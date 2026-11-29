@@ -6,17 +6,48 @@ ALTER TABLE paper_job_claim_v0_1 ADD COLUMN claim_read_allowance INTEGER;
 CREATE TABLE paper_writer_cost_v0_4 (
     writer_id TEXT NOT NULL,
     operation TEXT NOT NULL,
-    provider_requests INTEGER NOT NULL CHECK (provider_requests >= 0),
-    r2_class_a INTEGER NOT NULL CHECK (r2_class_a >= 0),
-    r2_class_b INTEGER NOT NULL CHECK (r2_class_b >= 0),
-    r2_new_bytes INTEGER NOT NULL CHECK (r2_new_bytes >= 0),
-    d1_queries INTEGER NOT NULL CHECK (d1_queries >= 2),
-    d1_rows_read INTEGER NOT NULL CHECK (d1_rows_read >= 1),
-    d1_rows_written INTEGER NOT NULL CHECK (d1_rows_written >= 7),
-    d1_storage_growth_bytes INTEGER NOT NULL CHECK (d1_storage_growth_bytes >= 0),
+    provider_requests INTEGER NOT NULL CHECK (provider_requests BETWEEN 0 AND 9007199254740991),
+    r2_class_a INTEGER NOT NULL CHECK (r2_class_a BETWEEN 0 AND 9007199254740991),
+    r2_class_b INTEGER NOT NULL CHECK (r2_class_b BETWEEN 0 AND 9007199254740991),
+    r2_new_bytes INTEGER NOT NULL CHECK (r2_new_bytes BETWEEN 0 AND 9007199254740991),
+    d1_queries INTEGER NOT NULL CHECK (d1_queries BETWEEN 2 AND 9007199254740991),
+    d1_rows_read INTEGER NOT NULL CHECK (d1_rows_read BETWEEN 1 AND 9007199254740991),
+    d1_rows_written INTEGER NOT NULL CHECK (d1_rows_written BETWEEN 7 AND 9007199254740991),
+    d1_storage_growth_bytes INTEGER NOT NULL CHECK (d1_storage_growth_bytes BETWEEN 0 AND 9007199254740991),
     PRIMARY KEY(writer_id, operation),
     CHECK (r2_class_a > 0 OR r2_class_b > 0)
 ) STRICT;
+
+-- The V0.4 limits table uses SQLite integer affinity. Text and out-of-range
+-- values may satisfy its original positive-value checks. In this admission
+-- path every ceiling must be present and exactly representable.
+CREATE VIEW paper_job_valid_limits_v0_4 AS
+SELECT * FROM cloudflare_shared_writer_budget_policy_v0_4
+WHERE policy_id = 1
+  AND typeof(max_reservations_per_utc_day) = 'integer'
+  AND max_reservations_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(provider_requests_per_utc_day) = 'integer'
+  AND provider_requests_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_class_a_per_utc_day) = 'integer'
+  AND r2_class_a_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_class_b_per_utc_day) = 'integer'
+  AND r2_class_b_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_new_bytes_per_utc_day) = 'integer'
+  AND r2_new_bytes_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(d1_queries_per_utc_day) = 'integer'
+  AND d1_queries_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(d1_rows_read_per_utc_day) = 'integer'
+  AND d1_rows_read_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(d1_rows_written_per_utc_day) = 'integer'
+  AND d1_rows_written_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(d1_storage_growth_bytes_per_utc_day) = 'integer'
+  AND d1_storage_growth_bytes_per_utc_day BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_class_a_per_rolling_31_days) = 'integer'
+  AND r2_class_a_per_rolling_31_days BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_class_b_per_rolling_31_days) = 'integer'
+  AND r2_class_b_per_rolling_31_days BETWEEN 1 AND 9007199254740991
+  AND typeof(r2_new_bytes_per_rolling_31_days) = 'integer'
+  AND r2_new_bytes_per_rolling_31_days BETWEEN 1 AND 9007199254740991;
 
 -- Old clients can still read historical claims. They cannot add a project
 -- writer claim without requesting the paired reservation.
@@ -51,7 +82,7 @@ BEGIN
            date(NEW.observed_at_ms / 1000, 'unixepoch'), NEW.observed_at_ms,
            cost.provider_requests, cost.r2_class_a, cost.r2_class_b, cost.r2_new_bytes, cost.d1_queries, cost.d1_rows_read, cost.d1_rows_written, cost.d1_storage_growth_bytes
     FROM paper_writer_cost_v0_4 AS cost
-    JOIN cloudflare_shared_writer_budget_policy_v0_4 AS policy ON policy.policy_id = 1
+    JOIN paper_job_valid_limits_v0_4 AS policy ON policy.policy_id = 1
     CROSS JOIN (
         SELECT COUNT(*) AS reservations, COALESCE(SUM(provider_requests), 0) AS provider_requests,
                COALESCE(SUM(r2_class_a), 0) AS r2_class_a,

@@ -17,5 +17,5 @@
   "journal_path": "workers/paper-gateway/manual-dispatch-journal.mjs",
   "journal_sha256": "39565cb7c3f9ee8ec7159451e439934914510854848ce09bfb7b43a60857b12b",
   "budget_migration_path": "migrations/paper_gateway_job_budget_candidate_v0_4.sql",
-  "budget_migration_sha256": "eaeda30e6c1af4f26c43bd35361623ab18d9bf3902ac41f4b67539be526ed4f2"
+  "budget_migration_sha256": "d7367476df2a1c669f803ccf021db663083bfb40d239813fecd4ed1b9c134fb0"
 }

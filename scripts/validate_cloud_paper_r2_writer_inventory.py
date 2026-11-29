@@ -87,7 +87,7 @@ _SYNTHETIC_WORKER_D1_CONTRACT = {
     "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
     "dispatch_sha256": "e32a615d2a42b9e51f1fbfbafac21beb687be46cad348e40ae6820e898fecdc1",
     "budget_migration_path": "migrations/paper_gateway_job_budget_candidate_v0_4.sql",
-    "budget_migration_sha256": "eaeda30e6c1af4f26c43bd35361623ab18d9bf3902ac41f4b67539be526ed4f2",
+    "budget_migration_sha256": "d7367476df2a1c669f803ccf021db663083bfb40d239813fecd4ed1b9c134fb0",
     "scope_migration_path": "migrations/paper_gateway_manual_job_scope_candidate_v0_3.sql",
     "scope_migration_sha256": "3295602aeb87fba412e64e24e23f495440eccfa214fefb748ccd391935fb6526",
     "journal_path": "workers/paper-gateway/manual-dispatch-journal.mjs",

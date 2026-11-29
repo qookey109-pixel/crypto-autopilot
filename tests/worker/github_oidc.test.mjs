@@ -630,6 +630,15 @@ test("verified project claim and shared debit survive restart or roll back toget
   db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_utc_day=NULL");
   assert.equal(await submit(db, a), "REVIEW_REQUIRED");
   db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_utc_day=10");
+  for (const [column, value] of [
+    ["max_reservations_per_utc_day", "unknown"], ["r2_class_b_per_rolling_31_days", "999oops"],
+    ["d1_queries_per_utc_day", 99.5], ["d1_rows_read_per_utc_day", 2 ** 53],
+  ]) {
+    db.prepare("UPDATE " + limitsTable + " SET " + column + "=?").run(value);
+    assert.equal(await submit(db, a), "REVIEW_REQUIRED", column);
+    assert.deepEqual(counts(), [0, 0, 0]);
+    db.exec("UPDATE " + limitsTable + " SET " + column + "=1000000");
+  }
   assert.equal(await submit(db, a), "CLAIMED");
   assert.equal(await submit(peer, a), "DUPLICATE_OR_CONFLICT");
   assert.deepEqual(counts(), [1, 1, 1]);
