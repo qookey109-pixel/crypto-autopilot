@@ -1,13 +1,18 @@
 from __future__ import annotations
 
+import sqlite3
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, replace
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from botocore.awsrequest import AWSResponse
 from botocore.httpsession import URLLib3Session
+
+import test_shared_writer_budget_gate_v0_4 as ledger_fixture
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import (
     BudgetBlocked, CloudBudgetGuard, R2UsageSnapshot,
@@ -15,6 +20,7 @@ from crypto_autopilot.paper.cloud_budget_v0_1 import (
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
 from crypto_autopilot.paper.shared_writer_budget_gate_v0_4 import SharedWriterReservation
 from crypto_autopilot.paper.shared_writer_r2_budget_v0_1 import SharedWriterR2Budget
+from crypto_autopilot.paper.shared_writer_r2_budget_v0_3 import SharedWriterR2BudgetV06
 
 NOW = 1_800_000_000_000
 
@@ -172,6 +178,45 @@ class SharedR2BudgetTests(unittest.TestCase):
                 store.list_keys("prefix/")
         self.assertEqual(wire.call_count, 1)
         self.assertEqual(budget.attempted_usage()["r2_class_a"], 1)
+
+    def test_lost_sdk_response_keeps_full_reservation_across_reopen(self):
+        seed = ledger_fixture.SharedWriterBudgetGateTests()
+        seed.setUp()
+        self.addCleanup(seed.tearDown)
+        seed.db.commit()
+        guard, _, meter, _, _, _ = self.fixture()
+        from crypto_autopilot.paper.shared_writer_budget_gate_v0_5 import SharedWriterReservation
+        reservation = SharedWriterReservation(**asdict(seed.reservation("project-a:writer", NOW)))
+
+        def admit(db):
+            return SharedWriterR2BudgetV06.admit(
+                guard=guard, reservation=reservation, execute=ledger_fixture.SQLiteQuery(db),
+                query_meter=meter, validate_binding=lambda: None, execution_enabled=True,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "account.sqlite"
+            db = sqlite3.connect(path, isolation_level=None)
+            try:
+                seed.db.backup(db)
+                store = self.sdk_store(admit(db))
+                with patch.object(URLLib3Session, "send", side_effect=RuntimeError("response lost")) as wire:
+                    with self.assertRaisesRegex(RuntimeError, "response lost"):
+                        store.put_bytes("key", b"1234")
+                    self.assertEqual(wire.call_count, 1)
+            finally:
+                db.close()
+            reopened = sqlite3.connect(path, isolation_level=None)
+            try:
+                with patch.object(URLLib3Session, "send") as wire:
+                    with self.assertRaisesRegex(BudgetBlocked, "EXISTING_RESERVATION"):
+                        self.sdk_store(admit(reopened))
+                    wire.assert_not_called()
+                self.assertEqual(reopened.execute(
+                    "SELECT r2_class_a, r2_new_bytes FROM cloudflare_shared_writer_reservations_v0_3"
+                ).fetchall(), [(1, 100)])
+            finally:
+                reopened.close()
 
     def test_sdk_time_and_put_size_are_checked_after_request_preparation(self):
         for failure in ("stale", "size"):
