@@ -77,15 +77,17 @@ def find_worker_d1_source_paths(source_files: dict[str, str]) -> set[str]:
 # This is a narrowly pinned source inventory, not a credential, route, runtime,
 # account-wide or production-admission boundary. Changes require a successor.
 _SYNTHETIC_WORKER_D1_CONTRACT = {
-    "schema": "qookey-worker-d1-synthetic-inventory-v0.8",
+    "schema": "qookey-worker-d1-synthetic-inventory-v0.9",
     "source_path": "workers/paper-gateway/d1-job-claim.mjs",
-    "source_sha256": "312a0c06e01de7ddcb04083a077a987822fd8d06e8158cda3d18f14d401ae752",
+    "source_sha256": "d841521e99b0edf07afa4c2a1226a50b814275561634e810314d503edaf35b71",
     "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
     "caller_sha256": "20a2d9259d66ae17de5086cf7482e6f0cea39c612a605fa7bf1775acc88bfa98",
     "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
     "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
     "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
     "dispatch_sha256": "e32a615d2a42b9e51f1fbfbafac21beb687be46cad348e40ae6820e898fecdc1",
+    "budget_migration_path": "migrations/paper_gateway_job_budget_candidate_v0_4.sql",
+    "budget_migration_sha256": "b19175049b806b7e79b26250802df464461072bdc72778ebe86bffcf7ae67e2d",
     "scope_migration_path": "migrations/paper_gateway_manual_job_scope_candidate_v0_3.sql",
     "scope_migration_sha256": "3295602aeb87fba412e64e24e23f495440eccfa214fefb748ccd391935fb6526",
     "journal_path": "workers/paper-gateway/manual-dispatch-journal.mjs",
@@ -125,7 +127,7 @@ def validate_synthetic_worker_d1_boundary(
         digest = hashlib.sha256(sources[item].encode("utf-8")).hexdigest()
         if digest != _SYNTHETIC_WORKER_D1_CONTRACT[key]:
             raise RuntimeError("Synthetic Worker D1 source digest mismatch")
-    for stem in ("clock_migration", "scope_migration"):
+    for stem in ("clock_migration", "scope_migration", "budget_migration"):
         migration = ROOT / _SYNTHETIC_WORKER_D1_CONTRACT[f"{stem}_path"]
         if hashlib.sha256(migration.read_bytes()).hexdigest() != _SYNTHETIC_WORKER_D1_CONTRACT[f"{stem}_sha256"]:
             raise RuntimeError("Synthetic Worker migration digest mismatch")
@@ -410,7 +412,7 @@ def main() -> int:
         if path.is_file() and path.suffix.lower() in WORKER_SOURCE_SUFFIXES
     }
     worker_contract = json.loads(
-        (ROOT / "config/synthetic_worker_d1_inventory_v0_8.json").read_text(encoding="utf-8")
+        (ROOT / "config/synthetic_worker_d1_inventory_v0_9.json").read_text(encoding="utf-8")
     )
     validate_synthetic_worker_d1_boundary(worker_sources, worker_contract)
     d1_client_paths = validate_d1_source_boundary(

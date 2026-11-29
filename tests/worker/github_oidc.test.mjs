@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { coordinatorGitObjects, openDispatchStorage } from "./manual_dispatch_journal_cases.mjs";
 import { prepareDispatchJournal, readConfirmedDispatch, sendApprovedManualJob } from "../../workers/paper-gateway/manual-dispatch-journal.mjs";
+import { installBudgetSchema, seedBudget, runClaimStatement, reservations, limitsTable, metrics, writers } from "./shared_writer_claim_cases.mjs";
 import signedJobCases from "./signed_job_cases.mjs";
 import { webcrypto } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -28,6 +29,7 @@ function installJobClaimSchema(db) {
   db.exec(legacySchema);
   db.exec(clockSchema);
   db.exec(scopeSchema);
+  installBudgetSchema(db);
 }
 
 test("unconfigured verifier fails closed without fetching keys", async () => {
@@ -149,6 +151,8 @@ test("a reopened claim database rejects clock rollback across writers", async t 
     first.exec(clockSchema);
     assert.equal(await submit(first, claim), "REVIEW_REQUIRED");
     first.exec(scopeSchema);
+    assert.equal(await submit(first, claim), "REVIEW_REQUIRED");
+    installBudgetSchema(first);
     assert.equal(await submit(first, claim), "CLAIMED");
   } finally { first.close(); }
 
@@ -172,6 +176,7 @@ test("a reopened claim database rejects clock rollback across writers", async t 
     legacy.exec("INSERT INTO paper_job_claim_v0_1 VALUES ('123','5','1','6','paper','slot:500')");
     legacy.exec(clockSchema);
     legacy.exec(scopeSchema);
+    installBudgetSchema(legacy);
     assert.equal(await submit(legacy, claim), "DUPLICATE_OR_CONFLICT");
     assert.equal(legacy.prepare("SELECT observed_at_ms FROM paper_job_claim_v0_1").get().observed_at_ms, null);
     assert.throws(() => legacy.exec("INSERT INTO paper_job_claim_v0_1 " +
@@ -313,8 +318,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   installJobClaimSchema(sql);
   const db = { prepare: statement => ({ bind: (...args) => ({ run: async () => {
     writes++;
-    const changes = Number(sql.prepare(statement).run(...args).changes);
-    return { success: true, meta: { changes, total_attempts: 1, rows_read: 1, rows_written: changes, size_after: 1024 } };
+    return runClaimStatement(sql, statement, args);
   } }) }) };
   const config = { enabled: true, policy, token, githubToken, fetcher, db, clock: () => now };
   // Integrate the finite envelope with admission. The SQLite and clock are synthetic.
@@ -407,6 +411,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   assert.equal((await admitScheduledJob({ ...config, reserve: async () => true })).status, "DUPLICATE_OR_CONFLICT");
   assert.equal(writes, 2);
 
+  seedBudget(sql);
   const project = "qookey109-pixel/crypto-autopilot";
   for (const [index, [writer, workflowId, file, jobName, start]] of [
     ["research-signal-layer-v0-2", "340924790", "research-signal-layer-v0-2.yml", "collect", "2026-11-22T02:17:00Z"],
@@ -419,7 +424,8 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     const fixed = { ...policy, repository: project, repositoryId: "1336841226", workflowId,
       workflowPath: path, workflowRef: project + "/" + path + "@refs/heads/main", jobName,
       subject: "repo:qookey109-pixel@297143956/crypto-autopilot@1336841226:ref:refs/heads/main",
-      writerId: "crypto-autopilot:" + writer };
+      writerId: "crypto-autopilot:" + writer,
+      admissionCosts: { ...policy.admissionCosts, d1RowsRead: 256, d1RowsWritten: 16 } };
     const seconds = at / 1000;
     const identity = { ...claims, sub: fixed.subject, repository: project, repository_id: fixed.repositoryId,
       workflow_ref: fixed.workflowRef, run_id: String(runId), check_run_id: String(checkId),
@@ -485,7 +491,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     const fixed = { ...policy, repository: project, repositoryId: "1336841226", writerId: "crypto-autopilot:" + writer,
       workflowId, workflowPath: path, workflowRef: project + "/" + path + "@refs/heads/main", jobName,
       subject: "repo:qookey109-pixel@297143956/crypto-autopilot@1336841226:ref:refs/heads/main",
-      admissionCosts: { ...policy.admissionCosts, githubRequests: jobName === "run-one-step" ? 5 : 4 },
+      admissionCosts: { ...policy.admissionCosts, d1RowsRead: 256, d1RowsWritten: 16, githubRequests: jobName === "run-one-step" ? 5 : 4 },
       approvedInputs: expectedInputs };
     const identity = { ...claims, sub: fixed.subject, repository: project, repository_id: fixed.repositoryId,
       workflow_ref: fixed.workflowRef, run_id: String(runId), check_run_id: String(checkId), event_name: "workflow_dispatch",
@@ -578,12 +584,65 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
       .get(String(runId)).operation_scope_json, JSON.stringify(operationScope));
   }
   dispatchStore.close();
+  assert.deepEqual(sql.prepare("SELECT r2_class_b AS cost FROM " + reservations + " ORDER BY reserved_at_ms")
+    .all().map(row => row.cost), [1, 2, 3, 4, 5]);
   assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM paper_job_claim_v0_1 WHERE operation_scope_json IS NOT NULL").get().n, 3);
   assert.throws(() => sql.exec("INSERT INTO paper_job_claim_v0_1 " +
-    "(repository_id,run_id,attempt,check_run_id,writer_id,slot_id,observed_at_ms) " +
-    "VALUES ('123','6','1','7','crypto-autopilot:live-paper-run-recovery-v0-1','slot:1000',1000)"), /PAPER_JOB_SCOPE_INVALID/);
+    "(repository_id,run_id,attempt,check_run_id,writer_id,slot_id,observed_at_ms,budget_protocol) " +
+    "VALUES ('1336841226','6','1','7','crypto-autopilot:live-paper-run-recovery-v0-1','slot:1000',1000,4)"), /PAPER_JOB_SCOPE_INVALID/);
 
   sql.close();
+});
+
+test("verified project claim and shared debit survive restart or roll back together", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "paper-shared-claim-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "budget.sqlite");
+  const db = new DatabaseSync(file);
+  const peer = new DatabaseSync(file);
+  t.after(() => { peer.close(); db.close(); });
+  installJobClaimSchema(db);
+  const day = 86400000;
+  const claim = (writerId, observedAtMs, runId) => ({
+    writerId, observedAtMs, runId, slotId: "slot:" + observedAtMs, repositoryId: "1336841226",
+    attempt: "1", checkRunId: runId,
+  });
+  const submit = (connection, item, rowsRead = 256) => claimJobSlot({
+    prepare: stmt => ({ bind: (...args) => ({ run: () => runClaimStatement(connection, stmt, args) }) }),
+  }, item, { enabled: true, limits: { rowsRead, rowsWritten: 16, maxDatabaseBytes: 8192 } });
+  const counts = () => [db.prepare("SELECT count(*) AS n FROM paper_job_claim_v0_1").get().n,
+    db.prepare("SELECT count(*) AS n FROM " + reservations).get().n,
+    db.prepare("SELECT retained_reservations AS n FROM cloudflare_shared_writer_lifecycle_policy_v0_3").get().n];
+  const a = claim(writers[0], day, "100");
+  const b = claim(writers[1], day + 1000, "101");
+  assert.equal(await submit(db, a), "REVIEW_REQUIRED");
+  assert.deepEqual(counts(), [0, 0, 0]);
+  seedBudget(db);
+  db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_utc_day=NULL");
+  assert.equal(await submit(db, a), "REVIEW_REQUIRED");
+  db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_utc_day=10");
+  assert.equal(await submit(db, a), "CLAIMED");
+  assert.equal(await submit(peer, a), "DUPLICATE_OR_CONFLICT");
+  assert.deepEqual(counts(), [1, 1, 1]);
+  assert.equal(await submit(peer, b, 32), "REVIEW_REQUIRED");
+  for (const metric of metrics) {
+    const cap = metric + "_per_utc_day";
+    db.exec("UPDATE " + limitsTable + " SET " + cap + "=(SELECT " + metric + " FROM " + reservations + ")");
+    assert.equal(await submit(peer, b), "REVIEW_REQUIRED", cap);
+    assert.deepEqual(counts(), [1, 1, 1]);
+    db.exec("UPDATE " + limitsTable + " SET " + cap + "=1000000");
+  }
+  const tomorrow = claim(writers[1], 2 * day, "102");
+  db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_rolling_31_days=2");
+  assert.equal(await submit(peer, tomorrow), "REVIEW_REQUIRED");
+  assert.deepEqual(counts(), [1, 1, 1]);
+  db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_rolling_31_days=3");
+  const restarted = new DatabaseSync(file);
+  try {
+    assert.equal(await submit(restarted, tomorrow), "CLAIMED");
+    assert.equal(await submit(restarted, tomorrow), "DUPLICATE_OR_CONFLICT");
+  } finally { restarted.close(); }
+  assert.deepEqual(counts(), [2, 2, 2]);
 });
 
 test("processing slot honors V0.5 freshness, UTC boundary and clock continuity", () => {

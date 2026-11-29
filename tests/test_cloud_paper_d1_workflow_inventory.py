@@ -120,7 +120,7 @@ class D1WorkflowInventoryTests(unittest.TestCase):
         dispatch = "workers/paper-gateway/manual-dispatch.mjs"
         journal = "workers/paper-gateway/manual-dispatch-journal.mjs"
         sources = {p: (root / p).read_text(encoding="utf-8") for p in (path, caller, dispatch, journal)}
-        contract = json.loads((root / "config/synthetic_worker_d1_inventory_v0_8.json").read_text())
+        contract = json.loads((root / "config/synthetic_worker_d1_inventory_v0_9.json").read_text())
         self.assertEqual(validate_synthetic_worker_d1_boundary(sources, contract), [path, caller])
         bad_cases = (
             ({**sources, path: sources[path] + "\\n// changed"}, contract),
@@ -140,6 +140,7 @@ class D1WorkflowInventoryTests(unittest.TestCase):
             (sources, {**contract, "source_path": "workers/extra.mjs"}),
             (sources, {**contract, "caller_sha256": "0" * 64}),
             (sources, {**contract, "clock_migration_sha256": "0" * 64}),
+            (sources, {**contract, "budget_migration_sha256": "0" * 64}),
             (sources, {**contract, "scope_migration_sha256": "0" * 64}),
             (sources, {**contract, "schema": "unexpected"}),
         )

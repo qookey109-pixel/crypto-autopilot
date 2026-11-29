@@ -1,11 +1,12 @@
-// Prepared adapter only: it is not an identity or account-budget boundary.
+// Prepared adapter. Registered project claims also debit the shared workload ledger.
 // The caller must prepay this write and supply verified, server-derived values.
 // No Worker route, D1 binding, table creation or live execution is authorized.
 import { isManualWriter, normalizeManualInputs, validGitOid } from "./manual-dispatch.mjs";
 const INSERT = "INSERT INTO paper_job_claim_v0_1 " +
-  "(repository_id, run_id, attempt, check_run_id, writer_id, slot_id, observed_at_ms, operation_scope_json) " +
-  "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 " +
-  "WHERE NOT EXISTS (SELECT 1 FROM paper_job_claim_v0_1 INDEXED BY paper_job_observed_clock_v0_2 " +
+  "(repository_id, run_id, attempt, check_run_id, writer_id, slot_id, observed_at_ms, operation_scope_json, budget_protocol, claim_read_allowance) " +
+  "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 " +
+  "WHERE (?9 IS NULL OR EXISTS (SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='paper_job_debit_v0_4')) " +
+  "AND NOT EXISTS (SELECT 1 FROM paper_job_claim_v0_1 INDEXED BY paper_job_observed_clock_v0_2 " +
   "WHERE observed_at_ms > ?7) AND NOT EXISTS " +
   "(SELECT 1 FROM paper_job_claim_v0_1 INDEXED BY paper_job_observed_clock_v0_2 " +
   "WHERE observed_at_ms IS NULL) ON CONFLICT DO NOTHING";
@@ -36,10 +37,13 @@ export async function claimJobSlot(database, claim, { enabled = false, limits } 
     }
     scopeJson = JSON.stringify(canonical);
   } else if (claim.operationScope != null) return "INVALID";
+  const project = claim.writerId.startsWith("crypto-autopilot:");
+  if (project && (limits.rowsWritten < 9 || limits.rowsRead < 32)) return "INVALID";
+  const statement = project ? INSERT + " RETURNING run_id, check_run_id, writer_id, slot_id" : INSERT;
   try {
-    const result = await database.prepare(INSERT).bind(
+    const result = await database.prepare(statement).bind(
       claim.repositoryId, claim.runId, claim.attempt, claim.checkRunId,
-      claim.writerId, claim.slotId, claim.observedAtMs, scopeJson,
+      claim.writerId, claim.slotId, claim.observedAtMs, scopeJson, project ? 4 : null, project ? limits.rowsRead : null,
     ).run();
     if (result?.success !== true || result.meta?.total_attempts !== 1 ||
         !Number.isSafeInteger(result.meta?.rows_read) || result.meta.rows_read < 0 ||
@@ -47,6 +51,13 @@ export async function claimJobSlot(database, claim, { enabled = false, limits } 
         result.meta.rows_written < 0 || result.meta.rows_written > limits.rowsWritten ||
         !Number.isSafeInteger(result.meta.size_after) || result.meta.size_after < 0 ||
         result.meta.size_after > limits.maxDatabaseBytes) return "REVIEW_REQUIRED";
+    if (project && result.meta.changes !== 0) {
+      const [row] = result.results ?? [];
+      return Number.isSafeInteger(result.meta.changes) && result.meta.changes > 0 &&
+        result.meta.changes <= result.meta.rows_written && result.meta.rows_written >= 3 &&
+        result.results?.length === 1 && row?.run_id === claim.runId && row.check_run_id === claim.checkRunId &&
+        row.writer_id === claim.writerId && row.slot_id === claim.slotId ? "CLAIMED" : "REVIEW_REQUIRED";
+    }
     if (result.meta.changes === 1 && result.meta.rows_written >= 1) return "CLAIMED";
     if (result.meta.changes === 0 && result.meta.rows_written === 0) return "DUPLICATE_OR_CONFLICT";
     return "REVIEW_REQUIRED";
