@@ -3,6 +3,11 @@ from __future__ import annotations
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, replace
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from botocore.awsrequest import AWSResponse
+from botocore.httpsession import URLLib3Session
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import (
     BudgetBlocked, CloudBudgetGuard, R2UsageSnapshot,
@@ -126,6 +131,66 @@ class SharedR2BudgetTests(unittest.TestCase):
             store.put_bytes("key", b"1234")
         self.assertEqual(backend.calls, 1)
         self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 4)
+
+    def sdk_store(self, budget):
+        return BudgetedR2Store.from_credentials(
+            account_id="fixture", bucket="fixture", access_key_id="test",
+            secret_access_key="test", before_external=budget.reserve,
+        )
+
+    def test_sdk_charges_final_send_and_denies_next_operation_above_envelope(self):
+        budget = self.admit(self.fixture())
+        store = self.sdk_store(budget)
+        def transport(request):
+            if request.method == "GET":
+                self.assertEqual(budget.attempted_usage()["r2_class_b"], 1)
+                body = b"<Error><Code>NoSuchKey</Code></Error>"
+                return AWSResponse(request.url, 404, {}, SimpleNamespace(stream=lambda: iter([body])))
+            self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 4)
+            return AWSResponse(request.url, 200, {}, SimpleNamespace(stream=lambda: iter(())))
+        with patch.object(URLLib3Session, "send", side_effect=transport) as wire:
+            self.assertIsNone(store.get_bytes_if_exists("key"))
+            self.assertEqual(store.put_bytes("key", b"1234").bytes, 4)
+            with self.assertRaisesRegex(BudgetBlocked, "EXHAUSTED"):
+                store.list_keys("prefix/")
+        self.assertEqual(wire.call_count, 2)
+        self.assertEqual(budget.attempted_usage(), {"r2_class_a": 1, "r2_class_b": 1, "r2_new_bytes": 4})
+
+    def test_sdk_retry_after_failed_list_does_not_spend_or_send_again(self):
+        budget = self.admit(self.fixture())
+        store = self.sdk_store(budget)
+        sdk = store.client._client
+        # Force the real pinned SDK retry loop, regardless of its zero-retry configuration.
+        sdk.meta.events.register_first("needs-retry.s3.ListObjectsV2",
+                                       lambda attempts, **kwargs: 0 if attempts == 1 else None)
+        body = b"<Error><Code>SlowDown</Code></Error>"
+        def unavailable(request):
+            self.assertEqual(budget.attempted_usage()["r2_class_a"], 1)
+            return AWSResponse(request.url, 503, {}, SimpleNamespace(stream=lambda: iter([body])))
+        with patch.object(URLLib3Session, "send", side_effect=unavailable) as wire:
+            with self.assertRaisesRegex(BudgetBlocked, "UNEXPECTED_SEND"):
+                store.list_keys("prefix/")
+        self.assertEqual(wire.call_count, 1)
+        self.assertEqual(budget.attempted_usage()["r2_class_a"], 1)
+
+    def test_sdk_time_and_put_size_are_checked_after_request_preparation(self):
+        for failure in ("stale", "size"):
+            with self.subTest(failure=failure):
+                fixture = self.fixture()
+                budget = self.admit(fixture)
+                store = self.sdk_store(budget)
+                def change(request, **kwargs):
+                    if failure == "stale":
+                        fixture[-1][0] += 60_001
+                    else:
+                        request.headers["x-amz-decoded-content-length"] = "999"
+                store.client._client.meta.events.register("before-sign.s3.PutObject", change)
+                with patch.object(URLLib3Session, "send") as wire:
+                    reason = "STALE" if failure == "stale" else "SIZE_MISMATCH"
+                    with self.assertRaisesRegex(BudgetBlocked, reason):
+                        store.put_bytes("key", b"1234")
+                wire.assert_not_called()
+                self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 0)
 
     def test_parallel_callbacks_cannot_overspend(self):
         budget = self.admit(self.fixture())
