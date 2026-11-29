@@ -136,6 +136,32 @@ def _legacy_authority() -> dict[str, object]:
 
 
 class ResearchSignalQualityTests(unittest.TestCase):
+    def test_rejects_other_manifest_before_reuse_or_second_read(self):
+        previous = evaluate_research_signal_quality(_fixture(), namespace=NAMESPACE, now=NOW)
+        for prior in (None, previous):
+            store = _fixture()
+            latest_key = f"{NAMESPACE}/latest.json"
+            latest = json.loads(store.objects[latest_key])
+            latest["manifest_key"] = f"{NAMESPACE}/runs/run=github-999-1/manifest.json"
+            store.objects[latest_key] = _bytes(latest)
+            with self.assertRaisesRegex(ResearchSignalQualityError, "exact signal run"):
+                evaluate_research_signal_quality(store, namespace=NAMESPACE, now=NOW, previous_report=prior)
+            self.assertEqual(store.reads, [latest_key])
+
+    def test_rejects_nested_payload_before_third_read(self):
+        store = _fixture()
+        latest_key = f"{NAMESPACE}/latest.json"
+        latest = json.loads(store.objects[latest_key])
+        manifest_key = latest["manifest_key"]
+        manifest = json.loads(store.objects[manifest_key])
+        manifest["payload_key"] = manifest["payload_key"].replace("/signals.json", "/archive/signals.json")
+        store.objects[manifest_key] = _bytes(manifest)
+        latest["manifest_sha256"] = hashlib.sha256(store.objects[manifest_key]).hexdigest()
+        store.objects[latest_key] = _bytes(latest)
+        with self.assertRaisesRegex(ResearchSignalQualityError, "exact signal run"):
+            evaluate_research_signal_quality(store, namespace=NAMESPACE, now=NOW)
+        self.assertEqual(store.reads, [latest_key, manifest_key])
+
     def test_versioned_forbidden_fields_reject_non_false_values(self) -> None:
         for field in sorted(_versioned_forbidden_authority_fields()):
             for value in (True, None, 0, 1, "false", [], {}):
