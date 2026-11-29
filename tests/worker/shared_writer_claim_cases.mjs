@@ -28,8 +28,9 @@ export function seedBudget(db) {
   db.exec("UPDATE " + limitsTable + " SET " + limits.map(key => key + "=1000000").join(", "));
   const profile = db.prepare("INSERT INTO paper_writer_cost_v0_4 VALUES (?, ?, 1, ?, ?, ?, 2, 8, 16, 128)");
   for (const [index, operation] of ["collect", "compare", "coordinate", "audit", "repair"].entries()) {
-    const audit = operation === "audit";
-    profile.run(writers[Math.min(index, 3)], operation, audit ? 0 : 1, index + 1, audit ? 0 : 128);
+    const recovery = operation === "audit" || operation === "repair";
+    profile.run(writers[Math.min(index, 3)], operation, recovery ? 8 : 1,
+      recovery ? 64 : index + 1, recovery ? 16384 : 128);
   }
 }
 

@@ -45,7 +45,7 @@ requires review of its provenance before the configuration is updated.
 The separate read-only Quality V0.1 check verifies the exact
 `latest -> manifest -> payload` lineage with at most three object reads. An
 exact verified-run reuse reads only the latest pointer and still rechecks
-freshness and upstream-run binding. Full evaluation requires the four
+freshness and upstream-run binding. The quality checker charges each GET before the SDK transport sends it. A retry, a fourth request, a different run path, or a LIST or PUT stops the check. The quality report records the admitted GET count, including sends that received an error. This allowance applies to one invocation and does not measure other account activity. Full evaluation requires the four
 model/order prohibition flags to be explicitly `false`; known optional
 prohibition flags may appear only as `false`; producer capability flags, when
 present, must be booleans; unknown authority fields fail closed. These input

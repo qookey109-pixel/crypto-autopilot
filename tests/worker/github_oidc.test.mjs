@@ -578,6 +578,15 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
       assert.equal(writes, before);
     }
     const operationScope = { sourceSha: sha, inputs: expectedInputs, ...blobBinding };
+    if (jobName === "reconcile") {
+      const mode = expectedInputs.repair_missing_result_seals ? "repair" : "audit";
+      sql.prepare("UPDATE paper_writer_cost_v0_4 SET r2_class_b=1000001 WHERE writer_id=? AND operation=?")
+        .run(fixed.writerId, mode);
+      assert.equal((await admitManualJob(manual)).status, "REVIEW_REQUIRED");
+      assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM paper_job_claim_v0_1 WHERE run_id=?").get(String(runId)).n, 0);
+      sql.prepare("UPDATE paper_writer_cost_v0_4 SET r2_class_b=64 WHERE writer_id=? AND operation=?")
+        .run(fixed.writerId, mode);
+    }
     assert.deepEqual(await admitManualJob(manual), { status: "CLAIMED", slotId: "slot:" + at, operationScope });
     assert.deepEqual(await admitManualJob(manual), { status: "DUPLICATE_OR_CONFLICT" });
     assert.equal(sql.prepare("SELECT operation_scope_json FROM paper_job_claim_v0_1 WHERE run_id=?")
@@ -585,7 +594,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   }
   dispatchStore.close();
   assert.deepEqual(sql.prepare("SELECT r2_class_b AS cost FROM " + reservations + " ORDER BY reserved_at_ms")
-    .all().map(row => row.cost), [1, 2, 3, 4, 5]);
+    .all().map(row => row.cost), [1, 2, 3, 64, 64]);
   assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM paper_job_claim_v0_1 WHERE operation_scope_json IS NOT NULL").get().n, 3);
   assert.throws(() => sql.exec("INSERT INTO paper_job_claim_v0_1 " +
     "(repository_id,run_id,attempt,check_run_id,writer_id,slot_id,observed_at_ms,budget_protocol) " +
@@ -643,6 +652,25 @@ test("verified project claim and shared debit survive restart or roll back toget
     assert.equal(await submit(restarted, tomorrow), "DUPLICATE_OR_CONFLICT");
   } finally { restarted.close(); }
   assert.deepEqual(counts(), [2, 2, 2]);
+
+  // A direct writer already reserved this slot without creating a job claim.
+  // Even an otherwise valid identity cannot adopt that reservation.
+  const separate = claim(writers[1], 3 * day, "103");
+  db.prepare("INSERT INTO " + reservations + " SELECT writer_id, ?, ?, ?, date(?/1000,'unixepoch'), ?, " +
+    metrics.join(", ") + " FROM " + reservations + " WHERE writer_id=? AND slot_id=?")
+    .run(separate.slotId, separate.slotId, 3 * day, 3 * day, 3 * day, tomorrow.writerId, tomorrow.slotId);
+  db.exec("UPDATE " + limitsTable + " SET r2_class_b_per_rolling_31_days=1000");
+  assert.equal(await submit(peer, separate), "REVIEW_REQUIRED");
+  assert.deepEqual(counts(), [2, 3, 3]);
+
+  const pending = claim(writers[0], 4 * day, "104");
+  db.exec("CREATE TRIGGER reject_synthetic_debit AFTER INSERT ON " + reservations +
+    " BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END");
+  assert.equal(await submit(peer, pending), "REVIEW_REQUIRED");
+  assert.deepEqual(counts(), [2, 3, 3]);
+  db.exec("DROP TRIGGER reject_synthetic_debit");
+  assert.equal(await submit(peer, pending), "CLAIMED");
+  assert.deepEqual(counts(), [3, 4, 4]);
 });
 
 test("processing slot honors V0.5 freshness, UTC boundary and clock continuity", () => {

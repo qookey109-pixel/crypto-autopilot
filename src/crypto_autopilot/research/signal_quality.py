@@ -94,11 +94,10 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def _validated_key(value: Any, *, prefix: str, suffix: str, label: str) -> str:
-    key = str(value or "")
-    if not key.startswith(prefix) or not key.endswith(suffix) or ".." in key:
-        raise ResearchSignalQualityError(f"{label} is outside the authorized namespace")
-    return key
+def _validated_key(value: Any, *, expected: str, label: str) -> str:
+    if value != expected:
+        raise ResearchSignalQualityError(f"{label} does not match the exact signal run")
+    return expected
 
 
 def _validated_sha256(value: Any, *, label: str) -> str:
@@ -171,9 +170,9 @@ def evaluate_research_signal_quality(
     if latest.get("schema") != "research-signal-layer-latest-v0.2":
         raise ResearchSignalQualityError("unexpected latest pointer schema")
 
-    run_id = str(latest.get("run_id") or "")
-    if not run_id:
-        raise ResearchSignalQualityError("latest research signal run ID is missing")
+    run_id = latest.get("run_id")
+    if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", run_id) or ".." in run_id:
+        raise ResearchSignalQualityError("latest research signal run ID is invalid")
     source_binding = "FALLBACK_LATEST"
     if expected_run_id:
         if run_id == expected_run_id:
@@ -193,8 +192,7 @@ def evaluate_research_signal_quality(
 
     manifest_key = _validated_key(
         latest.get("manifest_key"),
-        prefix=prefix,
-        suffix="/manifest.json",
+        expected=f"{prefix}{run_id}/manifest.json",
         label="manifest key",
     )
     manifest_sha256 = _validated_sha256(
@@ -250,8 +248,7 @@ def evaluate_research_signal_quality(
         raise ResearchSignalQualityError("latest and manifest run IDs disagree")
     payload_key = _validated_key(
         manifest.get("payload_key"),
-        prefix=f"{namespace}/runs/run={run_id}/",
-        suffix="/signals.json",
+        expected=f"{prefix}{run_id}/signals.json",
         label="payload key",
     )
     payload_sha256 = _validated_sha256(

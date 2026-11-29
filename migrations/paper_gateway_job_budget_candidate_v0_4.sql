@@ -15,8 +15,7 @@ CREATE TABLE paper_writer_cost_v0_4 (
     d1_rows_written INTEGER NOT NULL CHECK (d1_rows_written >= 7),
     d1_storage_growth_bytes INTEGER NOT NULL CHECK (d1_storage_growth_bytes >= 0),
     PRIMARY KEY(writer_id, operation),
-    CHECK (r2_class_a > 0 OR r2_class_b > 0),
-    CHECK (operation != 'audit' OR (r2_class_a = 0 AND r2_new_bytes = 0))
+    CHECK (r2_class_a > 0 OR r2_class_b > 0)
 ) STRICT;
 
 -- Old clients can still read historical claims. They cannot add a project

@@ -7,10 +7,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from crypto_autopilot.research.signal_quality import (
     ResearchSignalQualityError,
     evaluate_research_signal_quality,
 )
+from crypto_autopilot.research.signal_quality_reads import QualityReadAttempts
 from crypto_autopilot.storage.r2 import R2Store
 
 
@@ -67,6 +70,7 @@ def main() -> int:
     except (ResearchSignalQualityError, ValueError, json.JSONDecodeError) as exc:
         print(f"::warning::previous quality evidence ignored: {exc}")
 
+    meter = None
     try:
         store = R2Store(
             account_id=_required("CLOUDFLARE_ACCOUNT_ID"),
@@ -74,6 +78,8 @@ def main() -> int:
             access_key_id=_required("R2_ACCESS_KEY_ID"),
             secret_access_key=_required("R2_SECRET_ACCESS_KEY"),
         )
+        meter = QualityReadAttempts(endpoint=store.endpoint_url, bucket=store.bucket, namespace=storage["namespace"])
+        store.client.meta.events.register("before-send.s3", meter.before_send)
         report = evaluate_research_signal_quality(
             store,
             namespace=str(storage["namespace"]),
@@ -82,13 +88,13 @@ def main() -> int:
             expected_run_id=args.expected_run_id,
             previous_report=previous,
         )
-    except (ResearchSignalQualityError, ValueError) as exc:
+    except (ValueError, BotoCoreError, ClientError) as exc:
         report = {
             "schema": "research-signal-quality-v0.1",
             "status": "ALERT",
             "quality": "INVALID_OR_MISSING",
             "decision": "EVALUATION_FAILED",
-            "error": str(exc),
+            "error": str(exc) if isinstance(exc, ValueError) else "R2 quality read failed",
             "authority": {
                 "r2_exact_object_read_only": True,
                 "r2_list": False,
@@ -102,6 +108,7 @@ def main() -> int:
             },
         }
 
+    report["r2_admitted_get_attempts"] = meter.sends if meter is not None else 0
     report["execution_provenance"] = {
         "quality_workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
         "quality_workflow_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
