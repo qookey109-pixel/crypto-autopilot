@@ -74,6 +74,9 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
         typeof r2Boundary.sendOnce !== "function" || fixed.repository !== repository ||
         fixed.repositoryId !== repositoryId || !fixed.writerId.startsWith("crypto-autopilot:")))
       return { status: "INVALID" };
+    const boundary = deliver ? Object.freeze({
+      allow: r2Boundary.allow.bind(r2Boundary), sendOnce: r2Boundary.sendOnce.bind(r2Boundary),
+    }) : null;
     const minimum = { workerRequests: 1, githubRequests: coordinator ? 5 : 4, d1Queries: deliver ? 2 : 1,
       d1RowsRead: deliver ? 32 + R2_READBACK_ROWS : 1, d1RowsWritten: deliver ? 9 : 4, d1StorageBytes: 1 };
     if (!costs || typeof costs !== "object" || Array.isArray(costs) ||
@@ -139,7 +142,7 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
       let caps;
       try {
         fresh();
-        if (r2Boundary.allow(context, "ReadReservation", null, 0) !== true)
+        if (boundary.allow(context, "ReadReservation", null, 0) !== true)
           throw Error("Reservation read blocked");
         fresh();
         caps = await readJobR2Ceilings(db, claim, maxDatabaseBytes);
@@ -147,7 +150,7 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
         return { status: "REVIEW_REQUIRED", slotId, reason: "R2_RESERVATION_READBACK_UNVERIFIED",
           attemptedR2: { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 } };
       }
-      return await runReservedR2({ caps, context, scope, fresh, workload, boundary: r2Boundary });
+      return await runReservedR2({ caps, context, scope, fresh, workload, boundary });
     }
     return manual ? { status, slotId, operationScope: scope } : { status, slotId };
   } catch { return { status: "REVIEW_REQUIRED" }; }
@@ -183,9 +186,11 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
       // A failed or ambiguous response retains both this debit and the slot.
       stage = "R2_TRANSPORT";
       const response = await boundary.sendOnce(context, operation, key, payload);
-      stage = "R2_FRESHNESS";
-      fresh();
-      if (!failed) stage = "R2_WORKLOAD";
+      if (!failed) {
+        stage = "R2_FRESHNESS";
+        fresh();
+        stage = "R2_WORKLOAD";
+      }
       return response;
     } catch (error) {
       failed = true;
@@ -214,7 +219,14 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
   if (pending) {
     try { await pending; } catch { failed = true; }
   }
-  try { fresh(); } catch { failed = true; stage = "R2_FRESHNESS"; }
+  try {
+    fresh();
+    if (!failed && boundary.allow(context, "CompleteReservation", null, 0) !== true) {
+      failed = true;
+      stage = "R2_FINAL_HEADROOM";
+    }
+    fresh();
+  } catch { failed = true; stage = "R2_FRESHNESS"; }
   return { status: failed ? "REVIEW_REQUIRED" : "R2_DELIVERY_COMPLETED", ...(failed ? { reason: stage } : {}),
     slotId: context.slotId, attemptedR2: used };
 }

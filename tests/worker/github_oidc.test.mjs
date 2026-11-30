@@ -654,7 +654,7 @@ function deliveryBinding(db, afterRead = result => result) {
 }
 
 async function checkR2Delivery(registered, slot) {
-  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished"]) {
+  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished", "bytes", "late response", "final headroom", "unacknowledged"]) {
     const directory = mkdtempSync(join(tmpdir(), "paper-r2-delivery-"));
     const path = join(directory, "jobs.sqlite");
     let sql = new DatabaseSync(path);
@@ -669,10 +669,12 @@ async function checkR2Delivery(registered, slot) {
       }),
       r2Boundary: {
         allow: (ctx, op, key) => ctx.writerId === registered.policy.writerId &&
-          (op === "ReadReservation" || scenario !== "scope" && key.startsWith("research/")),
+          (op === "ReadReservation" || (op === "CompleteReservation" ? scenario !== "final headroom" :
+            scenario !== "scope" && key.startsWith("research/"))),
         sendOnce: (ctx, op, key, body) => {
           if (scenario === "success") checkSdkAttempt(op, key, body);
           sends.push([op, body?.length ?? 0]);
+          if (scenario === "late response") now += 600001;
           if (scenario === "response lost") throw Error("response lost");
           if (scenario === "overlap" || scenario === "unfinished") return new Promise(resolve => { release = resolve; });
           return "sent";
@@ -691,8 +693,8 @@ async function checkR2Delivery(registered, slot) {
         }
         await send("GetObject", "research/object");
         if (scenario === "cap") await send("GetObject", "research/object");
-        await send("PutObject", "research/result", new Uint8Array(4));
-        return "COMPLETED";
+        await send("PutObject", "research/result", new Uint8Array(scenario === "bytes" ? 129 : 4));
+        if (scenario !== "unacknowledged") return "COMPLETED";
       },
     };
     try {
@@ -702,13 +704,17 @@ async function checkR2Delivery(registered, slot) {
       assert.deepEqual(await admitScheduledJob({ ...options, policy: registered.policy }), { status: "INVALID" });
       const result = await admitScheduledJob(options);
       assert.equal(result.status, scenario === "success" ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
-      const expected = scenario === "success" ? [["GetObject", 0], ["PutObject", 4]] :
-        ["cap", "response lost", "overlap", "unfinished"].includes(scenario) ? [["GetObject", 0]] : [];
+      const bothSent = ["success", "final headroom", "unacknowledged"].includes(scenario);
+      if (scenario === "final headroom") assert.equal(result.reason, "R2_FINAL_HEADROOM");
+      if (scenario === "late response") assert.equal(result.reason, "R2_FRESHNESS");
+      const expected = bothSent ? [["GetObject", 0], ["PutObject", 4]] :
+        ["cap", "response lost", "overlap", "unfinished", "bytes", "late response"].includes(scenario)
+          ? [["GetObject", 0]] : [];
       assert.deepEqual(sends, expected, scenario);
       if (scenario === "readback") assert.equal(later, undefined);
       else {
-        assert.deepEqual(result.attemptedR2, { r2_class_a: Number(scenario === "success"),
-          r2_class_b: Number(expected.length > 0), r2_new_bytes: scenario === "success" ? 4 : 0 });
+        assert.deepEqual(result.attemptedR2, { r2_class_a: Number(bothSent),
+          r2_class_b: Number(expected.length > 0), r2_new_bytes: bothSent ? 4 : 0 });
         assert.throws(() => later("GetObject", "research/object"));
       }
       sql.close();

@@ -7,7 +7,7 @@
   "cloudflare_execution_authorized": false,
   "account_wide_coverage_proven": false,
   "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
-  "caller_sha256": "551c847a5bef8230c087ea597c76f80095e5ddc48de67fc7412df08af5bbcbdc",
+  "caller_sha256": "45e6b70d04005810e32de695393dad5f22d28f0cc224d9082b94a7b1bbb15e70",
   "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
   "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
   "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
