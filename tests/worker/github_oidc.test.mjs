@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { coordinatorGitObjects, openDispatchStorage } from "./manual_dispatch_journal_cases.mjs";
 import { prepareDispatchJournal, readConfirmedDispatch, sendApprovedManualJob } from "../../workers/paper-gateway/manual-dispatch-journal.mjs";
 import { installBudgetSchema, seedBudget, runClaimStatement, reservations, limitsTable, metrics, writers } from "./shared_writer_claim_cases.mjs";
@@ -587,7 +589,10 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
         const delivered = [];
         const result = await admitManualJob({
           ...manual, db: deliveryBinding(db), policy: withDeliveryCosts(fixed),
-          r2Boundary: { allow: () => true, sendOnce: (ctx, op) => delivered.push(op) },
+          r2Boundary: { allow: () => true, sendOnce: (ctx, op, key) => {
+            checkSdkAttempt(op, key);
+            delivered.push(op);
+          } },
           workload: async (send, ctx) => {
             assert.deepEqual(JSON.parse(ctx.operationScopeJson), operationScope);
             await send("ListObjectsV2", "run/");
@@ -624,6 +629,19 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   sql.close();
 });
 
+function checkSdkAttempt(operation, key, body) {
+  if (process.env.PAPER_SDK_FIXTURE !== "1") return;
+  const fixture = fileURLToPath(new URL("./paper_r2_sdk_fixture.py", import.meta.url));
+  const evidence = execFileSync("python", [fixture], {
+    input: JSON.stringify({ operation, key, payload: Array.from(body ?? []) }),
+    timeout: 15000, encoding: "utf8",
+  });
+  assert.deepEqual(JSON.parse(evidence), {
+    debits: [[operation === "GetObject" ? "R2_CLASS_B" : "R2_CLASS_A", body?.length ?? 0]],
+    methods: [operation === "PutObject" ? "PUT" : "GET"],
+  });
+}
+
 function withDeliveryCosts(policy) {
   return { ...policy, admissionCosts: { ...policy.admissionCosts, d1Queries: 2 } };
 }
@@ -653,6 +671,7 @@ async function checkR2Delivery(registered, slot) {
         allow: (ctx, op, key) => ctx.writerId === registered.policy.writerId &&
           (op === "ReadReservation" || scenario !== "scope" && key.startsWith("research/")),
         sendOnce: (ctx, op, key, body) => {
+          if (scenario === "success") checkSdkAttempt(op, key, body);
           sends.push([op, body?.length ?? 0]);
           if (scenario === "response lost") throw Error("response lost");
           if (scenario === "overlap" || scenario === "unfinished") return new Promise(resolve => { release = resolve; });
