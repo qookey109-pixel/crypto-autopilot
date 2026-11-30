@@ -17,6 +17,7 @@ def main() -> None:
     if targets.get(method) != key or len(body) > 128:
         raise ValueError("outside SDK fixture scope")
     expected = ("R2_CLASS_B" if method == "GetObject" else "R2_CLASS_A", len(body))
+    condition = item["precondition"]
     debits = []
     sends = []
 
@@ -28,6 +29,11 @@ def main() -> None:
     def transport(request):
         if debits != [expected] or sends:
             raise ValueError("unfunded SDK send")
+        if method == "PutObject":
+            field, value = next(iter(condition.items()))
+            header = {"IfMatch": "If-Match", "IfNoneMatch": "If-None-Match"}[field]
+            if request.headers.get(header) != value.encode("ascii"):
+                raise ValueError("write precondition missing from the prepared SDK request")
         sends.append(request.method)
         status, data = 200, b""
         if method == "GetObject":
@@ -42,7 +48,7 @@ def main() -> None:
             before_external=charge,
         )
         if method == "PutObject":
-            store.put_bytes(key, body)
+            store.client.put_object(Bucket=store.bucket, Key=key, Body=body, **condition)
         elif method == "GetObject":
             store.get_bytes_if_exists(key)
         else:

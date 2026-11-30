@@ -596,7 +596,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
           workload: async (send, ctx) => {
             assert.deepEqual(JSON.parse(ctx.operationScopeJson), operationScope);
             await send("ListObjectsV2", "run/");
-            await send("PutObject", "run/seal", new Uint8Array(1));
+            await send("PutObject", "run/seal", new Uint8Array(1), { IfNoneMatch: "*" });
           },
         });
         assert.equal(result.status, "REVIEW_REQUIRED");
@@ -629,11 +629,11 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   sql.close();
 });
 
-function checkSdkAttempt(operation, key, body) {
+function checkSdkAttempt(operation, key, body, precondition = null) {
   if (process.env.PAPER_SDK_FIXTURE !== "1") return;
   const fixture = fileURLToPath(new URL("./paper_r2_sdk_fixture.py", import.meta.url));
   const evidence = execFileSync("python", [fixture], {
-    input: JSON.stringify({ operation, key, payload: Array.from(body ?? []) }),
+    input: JSON.stringify({ operation, key, precondition, payload: Array.from(body ?? []) }),
     timeout: 15000, encoding: "utf8",
   });
   assert.deepEqual(JSON.parse(evidence), {
@@ -654,7 +654,7 @@ function deliveryBinding(db, afterRead = result => result) {
 }
 
 async function checkR2Delivery(registered, slot) {
-  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished", "bytes", "late response", "final headroom", "unacknowledged"]) {
+  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished", "bytes", "late response", "final headroom", "unacknowledged", "unconditional", "etag", "invalid etag"]) {
     const directory = mkdtempSync(join(tmpdir(), "paper-r2-delivery-"));
     const path = join(directory, "jobs.sqlite");
     let sql = new DatabaseSync(path);
@@ -671,8 +671,8 @@ async function checkR2Delivery(registered, slot) {
         allow: (ctx, op, key) => ctx.writerId === registered.policy.writerId &&
           (op === "ReadReservation" || (op === "CompleteReservation" ? scenario !== "final headroom" :
             scenario !== "scope" && key.startsWith("research/"))),
-        sendOnce: (ctx, op, key, body) => {
-          if (scenario === "success") checkSdkAttempt(op, key, body);
+        sendOnce: (ctx, op, key, body, precondition) => {
+          if (scenario === "success" || scenario === "etag") checkSdkAttempt(op, key, body, precondition);
           sends.push([op, body?.length ?? 0]);
           if (scenario === "late response") now += 600001;
           if (scenario === "response lost") throw Error("response lost");
@@ -693,7 +693,11 @@ async function checkR2Delivery(registered, slot) {
         }
         await send("GetObject", "research/object");
         if (scenario === "cap") await send("GetObject", "research/object");
-        await send("PutObject", "research/result", new Uint8Array(scenario === "bytes" ? 129 : 4));
+        let precondition = { IfNoneMatch: "*" };
+        if (scenario === "unconditional") precondition = undefined;
+        if (scenario === "etag") precondition = { IfMatch: '"old-version"' };
+        if (scenario === "invalid etag") precondition = { IfMatch: "*" };
+        await send("PutObject", "research/result", new Uint8Array(scenario === "bytes" ? 129 : 4), precondition);
         if (scenario !== "unacknowledged") return "COMPLETED";
       },
     };
@@ -703,12 +707,12 @@ async function checkR2Delivery(registered, slot) {
       // Readback has its own query and row allowance before any external step.
       assert.deepEqual(await admitScheduledJob({ ...options, policy: registered.policy }), { status: "INVALID" });
       const result = await admitScheduledJob(options);
-      assert.equal(result.status, scenario === "success" ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
-      const bothSent = ["success", "final headroom", "unacknowledged"].includes(scenario);
+      assert.equal(result.status, ["success", "etag"].includes(scenario) ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
+      const bothSent = ["success", "etag", "final headroom", "unacknowledged"].includes(scenario);
       if (scenario === "final headroom") assert.equal(result.reason, "R2_FINAL_HEADROOM");
       if (scenario === "late response") assert.equal(result.reason, "R2_FRESHNESS");
       const expected = bothSent ? [["GetObject", 0], ["PutObject", 4]] :
-        ["cap", "response lost", "overlap", "unfinished", "bytes", "late response"].includes(scenario)
+        ["cap", "response lost", "overlap", "unfinished", "bytes", "late response", "unconditional", "invalid etag"].includes(scenario)
           ? [["GetObject", 0]] : [];
       assert.deepEqual(sends, expected, scenario);
       if (scenario === "readback") assert.equal(later, undefined);

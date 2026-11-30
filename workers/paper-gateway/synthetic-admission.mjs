@@ -160,7 +160,7 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
   const used = { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 };
   let open = true, pending = null, failed = false;
   let stage = "R2_WORKLOAD";
-  const attempt = async (operation, key, body) => {
+  const attempt = async (operation, key, body, condition) => {
     try {
       stage = "R2_FRESHNESS";
       fresh();
@@ -172,11 +172,24 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
           (put ? !(body instanceof Uint8Array) : body !== undefined) ||
           (put && scope?.inputs?.repair_missing_result_seals === false))
         throw Error("R2 operation outside scope");
+      // Preserve the caller's conditional write through authorization and
+      // transport. A missing condition could otherwise overwrite an existing object.
+      let precondition = null;
+      if (put) {
+        if (!condition || typeof condition !== "object" || Object.keys(condition).length !== 1)
+          throw Error("R2 write condition required");
+        const [field] = Object.keys(condition);
+        const value = condition[field];
+        if (!(field === "IfNoneMatch" && value === "*" ||
+              field === "IfMatch" && typeof value === "string" && /^"[!#-~]{1,128}"$/.test(value)))
+          throw Error("R2 write condition invalid");
+        precondition = Object.freeze({ [field]: value });
+      } else if (condition !== undefined) throw Error("unexpected R2 read condition");
       const metric = operation === "GetObject" ? "r2_class_b" : "r2_class_a";
       const size = put ? body.byteLength : 0;
       stage = "R2_BUDGET_OR_HEADROOM";
       if (used[metric] >= caps[metric] || size > caps.r2_new_bytes - used.r2_new_bytes ||
-          boundary.allow(context, operation, key, size) !== true) throw Error("R2 budget or scope blocked");
+          boundary.allow(context, operation, key, size, precondition) !== true) throw Error("R2 budget or scope blocked");
       fresh();
       const payload = put ? new Uint8Array(body) : undefined;
       if (failed || (put && payload.byteLength !== size)) throw Error("R2 request changed");
@@ -185,7 +198,7 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
       // The server-owned transport must perform at most one physical attempt.
       // A failed or ambiguous response retains both this debit and the slot.
       stage = "R2_TRANSPORT";
-      const response = await boundary.sendOnce(context, operation, key, payload);
+      const response = await boundary.sendOnce(context, operation, key, payload, precondition);
       if (!failed) {
         stage = "R2_FRESHNESS";
         fresh();
@@ -197,7 +210,7 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
       throw error;
     }
   };
-  const send = (operation, key, body) => {
+  const send = (operation, key, body, condition) => {
     if (!open || pending || failed) {
       if (!failed) stage = "R2_DELIVERY_CLOSED_OR_CONCURRENT";
       failed = true;
@@ -205,7 +218,7 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
     }
     let settle;
     pending = new Promise(resolve => { settle = resolve; });
-    const result = attempt(operation, key, body).finally(() => { pending = null; settle(); });
+    const result = attempt(operation, key, body, condition).finally(() => { pending = null; settle(); });
     // The enclosing workload can exit before an attempted send settles.
     result.catch(() => {});
     return result;
