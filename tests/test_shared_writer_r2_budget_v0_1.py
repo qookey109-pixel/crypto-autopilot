@@ -1,8 +1,18 @@
 from __future__ import annotations
 
+import sqlite3
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from botocore.awsrequest import AWSResponse
+from botocore.httpsession import URLLib3Session
+
+import test_shared_writer_budget_gate_v0_4 as ledger_fixture
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import (
     BudgetBlocked, CloudBudgetGuard, R2UsageSnapshot,
@@ -10,6 +20,7 @@ from crypto_autopilot.paper.cloud_budget_v0_1 import (
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
 from crypto_autopilot.paper.shared_writer_budget_gate_v0_4 import SharedWriterReservation
 from crypto_autopilot.paper.shared_writer_r2_budget_v0_1 import SharedWriterR2Budget
+from crypto_autopilot.paper.shared_writer_r2_budget_v0_3 import SharedWriterR2BudgetV06
 
 NOW = 1_800_000_000_000
 
@@ -126,6 +137,105 @@ class SharedR2BudgetTests(unittest.TestCase):
             store.put_bytes("key", b"1234")
         self.assertEqual(backend.calls, 1)
         self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 4)
+
+    def sdk_store(self, budget):
+        return BudgetedR2Store.from_credentials(
+            account_id="fixture", bucket="fixture", access_key_id="test",
+            secret_access_key="test", before_external=budget.reserve,
+        )
+
+    def test_sdk_charges_final_send_and_denies_next_operation_above_envelope(self):
+        budget = self.admit(self.fixture())
+        store = self.sdk_store(budget)
+        def transport(request):
+            if request.method == "GET":
+                self.assertEqual(budget.attempted_usage()["r2_class_b"], 1)
+                body = b"<Error><Code>NoSuchKey</Code></Error>"
+                return AWSResponse(request.url, 404, {}, SimpleNamespace(stream=lambda: iter([body])))
+            self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 4)
+            return AWSResponse(request.url, 200, {}, SimpleNamespace(stream=lambda: iter(())))
+        with patch.object(URLLib3Session, "send", side_effect=transport) as wire:
+            self.assertIsNone(store.get_bytes_if_exists("key"))
+            self.assertEqual(store.put_bytes("key", b"1234").bytes, 4)
+            with self.assertRaisesRegex(BudgetBlocked, "EXHAUSTED"):
+                store.list_keys("prefix/")
+        self.assertEqual(wire.call_count, 2)
+        self.assertEqual(budget.attempted_usage(), {"r2_class_a": 1, "r2_class_b": 1, "r2_new_bytes": 4})
+
+    def test_sdk_retry_after_failed_list_does_not_spend_or_send_again(self):
+        budget = self.admit(self.fixture())
+        store = self.sdk_store(budget)
+        sdk = store.client._client
+        # Force the real pinned SDK retry loop, regardless of its zero-retry configuration.
+        sdk.meta.events.register_first("needs-retry.s3.ListObjectsV2",
+                                       lambda attempts, **kwargs: 0 if attempts == 1 else None)
+        body = b"<Error><Code>SlowDown</Code></Error>"
+        def unavailable(request):
+            self.assertEqual(budget.attempted_usage()["r2_class_a"], 1)
+            return AWSResponse(request.url, 503, {}, SimpleNamespace(stream=lambda: iter([body])))
+        with patch.object(URLLib3Session, "send", side_effect=unavailable) as wire:
+            with self.assertRaisesRegex(BudgetBlocked, "UNEXPECTED_SEND"):
+                store.list_keys("prefix/")
+        self.assertEqual(wire.call_count, 1)
+        self.assertEqual(budget.attempted_usage()["r2_class_a"], 1)
+
+    def test_lost_sdk_response_keeps_full_reservation_across_reopen(self):
+        seed = ledger_fixture.SharedWriterBudgetGateTests()
+        seed.setUp()
+        self.addCleanup(seed.tearDown)
+        seed.db.commit()
+        guard, _, meter, _, _, _ = self.fixture()
+        from crypto_autopilot.paper.shared_writer_budget_gate_v0_5 import SharedWriterReservation
+        reservation = SharedWriterReservation(**asdict(seed.reservation("project-a:writer", NOW)))
+
+        def admit(db):
+            return SharedWriterR2BudgetV06.admit(
+                guard=guard, reservation=reservation, execute=ledger_fixture.SQLiteQuery(db),
+                query_meter=meter, validate_binding=lambda: None, execution_enabled=True,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "account.sqlite"
+            db = sqlite3.connect(path, isolation_level=None)
+            try:
+                seed.db.backup(db)
+                store = self.sdk_store(admit(db))
+                with patch.object(URLLib3Session, "send", side_effect=RuntimeError("response lost")) as wire:
+                    with self.assertRaisesRegex(RuntimeError, "response lost"):
+                        store.put_bytes("key", b"1234")
+                    self.assertEqual(wire.call_count, 1)
+            finally:
+                db.close()
+            reopened = sqlite3.connect(path, isolation_level=None)
+            try:
+                with patch.object(URLLib3Session, "send") as wire:
+                    with self.assertRaisesRegex(BudgetBlocked, "EXISTING_RESERVATION"):
+                        self.sdk_store(admit(reopened))
+                    wire.assert_not_called()
+                self.assertEqual(reopened.execute(
+                    "SELECT r2_class_a, r2_new_bytes FROM cloudflare_shared_writer_reservations_v0_3"
+                ).fetchall(), [(1, 100)])
+            finally:
+                reopened.close()
+
+    def test_sdk_time_and_put_size_are_checked_after_request_preparation(self):
+        for failure in ("stale", "size"):
+            with self.subTest(failure=failure):
+                fixture = self.fixture()
+                budget = self.admit(fixture)
+                store = self.sdk_store(budget)
+                def change(request, **kwargs):
+                    if failure == "stale":
+                        fixture[-1][0] += 60_001
+                    else:
+                        request.headers["x-amz-decoded-content-length"] = "999"
+                store.client._client.meta.events.register("before-sign.s3.PutObject", change)
+                with patch.object(URLLib3Session, "send") as wire:
+                    reason = "STALE" if failure == "stale" else "SIZE_MISMATCH"
+                    with self.assertRaisesRegex(BudgetBlocked, reason):
+                        store.put_bytes("key", b"1234")
+                wire.assert_not_called()
+                self.assertEqual(budget.attempted_usage()["r2_new_bytes"], 0)
 
     def test_parallel_callbacks_cannot_overspend(self):
         budget = self.admit(self.fixture())

@@ -1,16 +1,17 @@
 """Cloud Paper Loop R2 wrapper with a reservation hook for every S3 request.
 
-Use from_credentials in the production composition so SDK retries are disabled.
-Supplying an externally configured client cannot prove its retry policy.
+The credential-backed factory budgets at the SDK send boundary and permits one
+send per operation. Injected transports reserve immediately before their call.
 """
 from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
-from crypto_autopilot.paper.cloud_budget_v0_1 import CloudBudgetGuard
+from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetGuard
 from crypto_autopilot.storage.r2 import R2ObjectReceipt
 
 
@@ -22,21 +23,57 @@ class BudgetedR2Client:
     ) -> None:
         self._client = client
         self._before_external = before_external
+        self._pending: ContextVar[tuple[str, str, int] | None] | None = None
+
+    def _bind_sdk_send(self) -> None:
+        pending: ContextVar[tuple[str, str, int] | None] = ContextVar("paper_r2_send", default=None)
+
+        def before_send(*, event_name: str, request: Any, **kwargs: Any) -> None:
+            expected = pending.get()
+            # Consume the send even if charging or the response fails.
+            pending.set(None)
+            if expected is None or event_name != "before-send.s3." + expected[0]:
+                raise BudgetBlocked("BLOCKED_PAPER_R2_UNEXPECTED_SEND")
+            if expected[0] == "PutObject":
+                # Chunked signing can add wire framing to Content-Length.
+                size = request.headers.get("x-amz-decoded-content-length")
+                if size is None:
+                    size = request.headers.get("Content-Length")
+                encoded = str(expected[2])
+                if size not in (encoded, encoded.encode("ascii")):
+                    raise BudgetBlocked("BLOCKED_PAPER_R2_PUT_SIZE_MISMATCH")
+            self._before_external(expected[1], expected[2])
+
+        self._client.meta.events.register_first("before-send.s3", before_send)
+        self._pending = pending
+
+    def _call(
+        self, method: Callable[..., Any], name: str, charge: str, size: int, kwargs: dict[str, Any],
+    ) -> dict[str, Any]:
+        pending = self._pending
+        if pending is None:
+            self._before_external(charge, size)
+            return method(**kwargs)
+        token = pending.set((name, charge, size))
+        try:
+            response = method(**kwargs)
+            if pending.get() is not None:
+                raise BudgetBlocked("BLOCKED_PAPER_R2_SEND_UNCONFIRMED")
+            return response
+        finally:
+            pending.reset(token)
 
     def put_object(self, **kwargs: Any) -> dict[str, Any]:
         body = kwargs.get("Body")
         if not isinstance(body, bytes):
             raise ValueError("budgeted R2 writes require a bounded bytes body")
-        self._before_external("R2_CLASS_A", len(body))
-        return self._client.put_object(**kwargs)
+        return self._call(self._client.put_object, "PutObject", "R2_CLASS_A", len(body), kwargs)
 
     def get_object(self, **kwargs: Any) -> dict[str, Any]:
-        self._before_external("R2_CLASS_B", 0)
-        return self._client.get_object(**kwargs)
+        return self._call(self._client.get_object, "GetObject", "R2_CLASS_B", 0, kwargs)
 
     def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
-        self._before_external("R2_CLASS_A", 0)
-        return self._client.list_objects_v2(**kwargs)
+        return self._call(self._client.list_objects_v2, "ListObjectsV2", "R2_CLASS_A", 0, kwargs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,11 +150,13 @@ class BudgetedR2Store:
             region_name="auto",
             config=Config(retries={"max_attempts": 0, "mode": "standard"}),
         )
-        return cls(
+        store = cls(
             client=client, bucket=bucket, before_external=before_external,
             budget_guard=budget_guard, freshness_check=freshness_check,
             policy=policy,
         )
+        store.client._bind_sdk_send()
+        return store
 
     def put_bytes(
         self,
