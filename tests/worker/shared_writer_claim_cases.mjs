@@ -38,6 +38,11 @@ export function seedBudget(db) {
 // separate from the hosted accounting that must precede activation.
 export function runClaimStatement(db, statement, args) {
   const prepared = db.prepare(statement);
+  if (statement.startsWith("SELECT r.r2_class_a")) {
+    return { success: true, results: prepared.all(...args), meta: {
+      changes: 0, total_attempts: 1, rows_read: 4, rows_written: 0, size_after: 1024,
+    } };
+  }
   if (!statement.includes(" RETURNING ")) {
     const { changes } = prepared.run(...args);
     return { success: true, meta: { changes, total_attempts: 1, rows_read: 1, rows_written: changes, size_after: 1024 } };

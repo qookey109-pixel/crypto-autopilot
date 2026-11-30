@@ -63,3 +63,29 @@ export async function claimJobSlot(database, claim, { enabled = false, limits } 
     return "REVIEW_REQUIRED";
   } catch { return "REVIEW_REQUIRED"; }
 }
+
+export const R2_READBACK_ROWS = 16;
+
+// This query reads immutable identity and cost evidence. The fresh successful
+// claim in admitJob is what permits the one delivery to the workload.
+export async function readJobR2Ceilings(database, claim, maxDatabaseBytes) {
+  const result = await database.prepare(
+    "SELECT r.r2_class_a, r.r2_class_b, r.r2_new_bytes " +
+    "FROM paper_job_claim_v0_1 AS j JOIN cloudflare_shared_writer_reservations_v0_3 AS r " +
+    "ON r.writer_id=j.writer_id AND r.slot_id=j.slot_id AND r.reserved_at_ms=j.observed_at_ms " +
+    "WHERE j.repository_id=?1 AND j.run_id=?2 AND j.attempt='1' AND j.check_run_id=?3 " +
+    "AND j.writer_id=?4 AND j.slot_id=?5 AND j.budget_protocol=4 AND j.observed_at_ms=?6 " +
+    "AND j.operation_scope_json IS ?7"
+  ).bind(claim.repositoryId, claim.runId, claim.checkRunId, claim.writerId, claim.slotId,
+    claim.observedAtMs, claim.operationScope ? JSON.stringify(claim.operationScope) : null).run();
+  const meta = result?.meta;
+  if (result?.success !== true || meta?.total_attempts !== 1 || meta.changes !== 0 ||
+      meta.rows_written !== 0 || !Number.isSafeInteger(meta.rows_read) || meta.rows_read < 1 ||
+      meta.rows_read > R2_READBACK_ROWS || !Number.isSafeInteger(meta.size_after) ||
+      meta.size_after < 0 || meta.size_after > maxDatabaseBytes || result.results?.length !== 1)
+    throw Error("R2 reservation readback unverified");
+  const row = result.results[0];
+  if (!row || ["r2_class_a", "r2_class_b", "r2_new_bytes"].some(key =>
+    !Number.isSafeInteger(row[key]) || row[key] < 0)) throw Error("R2 reservation limits invalid");
+  return row;
+}

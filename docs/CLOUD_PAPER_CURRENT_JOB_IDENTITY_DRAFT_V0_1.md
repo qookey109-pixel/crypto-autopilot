@@ -340,3 +340,11 @@ A verified project job claims its immutable GitHub identity and slot together wi
 One SQLite statement admits both records. A failed policy, missing registration, retired slot, or existing independent reservation aborts the claim. A duplicate identity or slot grants no new work. A lost response requires reconciliation with both records. Historical claims do not acquire reservations retroactively. The caller prepays ingress separately. The candidate bounds daily and rolling scans against retained reservations before aggregation. Its synthetic row allowances require hosted calibration.
 
 GitHub CI exercises the signed scheduled and manual paths, a reopened database, two connections, daily limits across writers, and rolling limits across dates. These checks cover only the named gateway paths. Direct writers, credential holders and operations under a granted reservation still require enforced accounting before account-wide protection can be established.
+
+## Using the reservation inside an admitted job
+
+The candidate admission path can hand newly reserved R2 capacity to a server-selected workload. The protected admission budget prepays a second indexed D1 query and assigns it a separate row-read allowance. After a fresh claim, the query reads the three R2 ceilings from the committed reservation and matches the immutable job, slot, timestamp and manual scope. A failed or ambiguous read leaves the slot consumed.
+
+The workload receives a send function for the duration of that invocation. Its counters cover physical attempts by a trusted single-attempt transport. Each read, list and byte-bounded write requires a current clock, remaining allowance and approval from the protected account and object-scope policy. Recovery audit rejects writes before transport. The function closes after the workload returns. Failed responses retain the debit; a duplicate admission after restart cannot deliver the allowance again. A callback must explicitly acknowledge completion. Reports retain attempted counts for review.
+
+GitHub-hosted tests run the signed job path, SQLite claim, reservation readback and a synthetic transport. A production transport and policy binding to the credential holder, calibrated hosted costs, and shared-account coverage are still required. No Cloudflare resource or workflow activation is included.

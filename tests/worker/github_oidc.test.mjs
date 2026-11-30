@@ -459,6 +459,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     }
     assert.equal(writes, before);
     assert.deepEqual(await admitScheduledJob(registered), { status: "CLAIMED", slotId: "slot:" + at });
+    if (jobName === "collect") await checkR2Delivery(registered, at);
     const row = sql.prepare("SELECT slot_id FROM paper_job_claim_v0_1 WHERE writer_id=?").get(fixed.writerId);
     assert.equal(row.slot_id, "slot:" + at);
     assert.equal((await admitScheduledJob(registered)).status, "DUPLICATE_OR_CONFLICT");
@@ -578,6 +579,26 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
       assert.equal(writes, before);
     }
     const operationScope = { sourceSha: sha, inputs: expectedInputs, ...blobBinding };
+    if (jobName === "reconcile" && !expectedInputs.repair_missing_result_seals) {
+      const db = new DatabaseSync(":memory:");
+      try {
+        installJobClaimSchema(db);
+        seedBudget(db);
+        const delivered = [];
+        const result = await admitManualJob({
+          ...manual, db: deliveryBinding(db), policy: withDeliveryCosts(fixed),
+          r2Boundary: { allow: () => true, sendOnce: (ctx, op) => delivered.push(op) },
+          workload: async (send, ctx) => {
+            assert.deepEqual(JSON.parse(ctx.operationScopeJson), operationScope);
+            await send("ListObjectsV2", "run/");
+            await send("PutObject", "run/seal", new Uint8Array(1));
+          },
+        });
+        assert.equal(result.status, "REVIEW_REQUIRED");
+        assert.deepEqual(delivered, ["ListObjectsV2"]);
+        assert.deepEqual(result.attemptedR2, { r2_class_a: 1, r2_class_b: 0, r2_new_bytes: 0 });
+      } finally { db.close(); }
+    }
     if (jobName === "reconcile") {
       const mode = expectedInputs.repair_missing_result_seals ? "repair" : "audit";
       sql.prepare("UPDATE paper_writer_cost_v0_4 SET r2_class_b=1000001 WHERE writer_id=? AND operation=?")
@@ -602,6 +623,87 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
 
   sql.close();
 });
+
+function withDeliveryCosts(policy) {
+  return { ...policy, admissionCosts: { ...policy.admissionCosts, d1Queries: 2 } };
+}
+
+function deliveryBinding(db, afterRead = result => result) {
+  return { prepare: statement => ({ bind: (...args) => ({ run: () => {
+    const result = runClaimStatement(db, statement, args);
+    return statement.startsWith("SELECT r.r2_class_a") ? afterRead(result) : result;
+  } }) }) };
+}
+
+async function checkR2Delivery(registered, slot) {
+  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished"]) {
+    const directory = mkdtempSync(join(tmpdir(), "paper-r2-delivery-"));
+    const path = join(directory, "jobs.sqlite");
+    let sql = new DatabaseSync(path);
+    let now = slot + 60000;
+    let later, release;
+    const sends = [];
+    const options = {
+      ...registered, policy: withDeliveryCosts(registered.policy), clock: () => now,
+      db: deliveryBinding(sql, result => {
+        if (scenario === "readback") result.meta.total_attempts = 2;
+        return result;
+      }),
+      r2Boundary: {
+        allow: (ctx, op, key) => ctx.writerId === registered.policy.writerId &&
+          (op === "ReadReservation" || scenario !== "scope" && key.startsWith("research/")),
+        sendOnce: (ctx, op, key, body) => {
+          sends.push([op, body?.length ?? 0]);
+          if (scenario === "response lost") throw Error("response lost");
+          if (scenario === "overlap" || scenario === "unfinished") return new Promise(resolve => { release = resolve; });
+          return "sent";
+        },
+      },
+      workload: async (send, ctx) => {
+        later = send;
+        assert.equal(ctx.slotId, "slot:" + slot);
+        if (scenario === "stale") now += 600001;
+        if (scenario === "overlap" || scenario === "unfinished") {
+          const first = send("GetObject", "research/object");
+          if (scenario === "overlap") assert.throws(() => send("GetObject", "research/object"));
+          setImmediate(release);
+          if (scenario === "overlap") await first;
+          return;
+        }
+        await send("GetObject", "research/object");
+        if (scenario === "cap") await send("GetObject", "research/object");
+        await send("PutObject", "research/result", new Uint8Array(4));
+        return "COMPLETED";
+      },
+    };
+    try {
+      installJobClaimSchema(sql);
+      seedBudget(sql);
+      // Readback has its own query and row allowance before any external step.
+      assert.deepEqual(await admitScheduledJob({ ...options, policy: registered.policy }), { status: "INVALID" });
+      const result = await admitScheduledJob(options);
+      assert.equal(result.status, scenario === "success" ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
+      const expected = scenario === "success" ? [["GetObject", 0], ["PutObject", 4]] :
+        ["cap", "response lost", "overlap", "unfinished"].includes(scenario) ? [["GetObject", 0]] : [];
+      assert.deepEqual(sends, expected, scenario);
+      if (scenario === "readback") assert.equal(later, undefined);
+      else {
+        assert.deepEqual(result.attemptedR2, { r2_class_a: Number(scenario === "success"),
+          r2_class_b: Number(expected.length > 0), r2_new_bytes: scenario === "success" ? 4 : 0 });
+        assert.throws(() => later("GetObject", "research/object"));
+      }
+      sql.close();
+      sql = new DatabaseSync(path);
+      now = slot + 60000;
+      assert.deepEqual(await admitScheduledJob({ ...options, db: deliveryBinding(sql) }), { status: "DUPLICATE_OR_CONFLICT" });
+      assert.deepEqual(sends, expected);
+      assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM " + reservations).get().n, 1);
+    } finally {
+      sql.close();
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+}
 
 test("verified project claim and shared debit survive restart or roll back together", async t => {
   const dir = mkdtempSync(join(tmpdir(), "paper-shared-claim-"));

@@ -77,11 +77,11 @@ def find_worker_d1_source_paths(source_files: dict[str, str]) -> set[str]:
 # This is a narrowly pinned source inventory, not a credential, route, runtime,
 # account-wide or production-admission boundary. Changes require a successor.
 _SYNTHETIC_WORKER_D1_CONTRACT = {
-    "schema": "qookey-worker-d1-synthetic-inventory-v0.9",
+    "schema": "qookey-worker-d1-synthetic-inventory-v0.10",
     "source_path": "workers/paper-gateway/d1-job-claim.mjs",
-    "source_sha256": "d841521e99b0edf07afa4c2a1226a50b814275561634e810314d503edaf35b71",
+    "source_sha256": "5c583a4b6fa7d76507d0e2c5a5cf3ee7c6a2d0c07925dc89fdf795016e702b7d",
     "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
-    "caller_sha256": "20a2d9259d66ae17de5086cf7482e6f0cea39c612a605fa7bf1775acc88bfa98",
+    "caller_sha256": "551c847a5bef8230c087ea597c76f80095e5ddc48de67fc7412df08af5bbcbdc",
     "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
     "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
     "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
@@ -412,7 +412,7 @@ def main() -> int:
         if path.is_file() and path.suffix.lower() in WORKER_SOURCE_SUFFIXES
     }
     worker_contract = json.loads(
-        (ROOT / "config/synthetic_worker_d1_inventory_v0_9.json").read_text(encoding="utf-8")
+        (ROOT / "config/synthetic_worker_d1_inventory_v0_10.json").read_text(encoding="utf-8")
     )
     validate_synthetic_worker_d1_boundary(worker_sources, worker_contract)
     d1_client_paths = validate_d1_source_boundary(

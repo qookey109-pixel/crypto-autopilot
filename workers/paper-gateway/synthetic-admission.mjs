@@ -7,7 +7,7 @@ import { readJobMetadata } from "./github-metadata-reader-v0-2.mjs";
 import { checkJobMetadata } from "./github-metadata.mjs";
 import { confirmedManualScope, processingSlot, readCoordinatorInputApproval } from "./manual-dispatch.mjs";
 export { processingSlot };
-import { claimJobSlot } from "./d1-job-claim.mjs";
+import { claimJobSlot, readJobR2Ceilings, R2_READBACK_ROWS } from "./d1-job-claim.mjs";
 
 
 const repository = "qookey109-pixel/crypto-autopilot";
@@ -56,7 +56,7 @@ export function admitManualJob(options) {
   return admitJob("workflow_dispatch", options);
 }
 
-async function admitJob(event, { enabled = false, policy, token, githubToken, fetcher, db, clock, reserve, readDispatch } = {}) {
+async function admitJob(event, { enabled = false, policy, token, githubToken, fetcher, db, clock, reserve, readDispatch, workload, r2Boundary } = {}) {
   if (enabled !== true) return { status: "DISABLED" };
   try {
     if (!policy || typeof clock !== "function" || typeof reserve !== "function") return { status: "INVALID" };
@@ -69,8 +69,13 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
     // it is not an upper bound or a substitute for real D1 calibration.
     const costs = fixed.admissionCosts;
     const coordinator = event === "workflow_dispatch" && fixed.writerId === "crypto-autopilot:live-paper-run-coordinator-v0-1";
-    const minimum = { workerRequests: 1, githubRequests: coordinator ? 5 : 4, d1Queries: 1,
-      d1RowsRead: 1, d1RowsWritten: 4, d1StorageBytes: 1 };
+    const deliver = workload !== undefined;
+    if (deliver && (typeof workload !== "function" || typeof r2Boundary?.allow !== "function" ||
+        typeof r2Boundary.sendOnce !== "function" || fixed.repository !== repository ||
+        fixed.repositoryId !== repositoryId || !fixed.writerId.startsWith("crypto-autopilot:")))
+      return { status: "INVALID" };
+    const minimum = { workerRequests: 1, githubRequests: coordinator ? 5 : 4, d1Queries: deliver ? 2 : 1,
+      d1RowsRead: deliver ? 32 + R2_READBACK_ROWS : 1, d1RowsWritten: deliver ? 9 : 4, d1StorageBytes: 1 };
     if (!costs || typeof costs !== "object" || Array.isArray(costs) ||
         Object.keys(costs).length !== Object.keys(minimum).length ||
         Object.entries(minimum).some(([key, min]) =>
@@ -108,16 +113,108 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
     if (!Number.isSafeInteger(claimTime) || claimTime < after || slotAt(claimTime) !== slot ||
         Math.floor(claimTime / 1000) >= identity.expiresAt) return { status: "SLOT_BLOCKED" };
     const slotId = "slot:" + slot;
-    const status = await claimJobSlot(db, { repositoryId: identity.repositoryId, runId: identity.runId,
-      attempt: "1", checkRunId: identity.checkRunId, writerId: fixed.writerId, slotId, operationScope: scope, observedAtMs: claimTime }, { enabled: true,
-      limits: { rowsRead: costs.d1RowsRead, rowsWritten: costs.d1RowsWritten,
-        maxDatabaseBytes: fixed.databaseBytesBefore + costs.d1StorageBytes } });
+    const claim = { repositoryId: identity.repositoryId, runId: identity.runId,
+      attempt: "1", checkRunId: identity.checkRunId, writerId: fixed.writerId, slotId, operationScope: scope, observedAtMs: claimTime };
+    const maxDatabaseBytes = fixed.databaseBytesBefore + costs.d1StorageBytes;
+    const status = await claimJobSlot(db, claim, { enabled: true,
+      limits: { rowsRead: costs.d1RowsRead - (deliver ? R2_READBACK_ROWS : 0),
+        rowsWritten: costs.d1RowsWritten, maxDatabaseBytes } });
     if (status !== "CLAIMED") return { status };
     // A commit can succeed after identity or processing-window expiry.
     // Keep the consumed claim and require review; never release work.
     const finished = clock();
     if (!Number.isSafeInteger(finished) || finished < claimTime || Math.floor(finished / 1000) >= identity.expiresAt ||
         slotAt(finished) !== slot) return { status: "REVIEW_REQUIRED" };
+    if (deliver) {
+      let latest = finished;
+      const fresh = () => {
+        const at = clock();
+        if (!Number.isSafeInteger(at) || at < latest || slotAt(at) !== slot ||
+            Math.floor(at / 1000) >= identity.expiresAt) throw Error("R2 job expired");
+        latest = at;
+      };
+      const context = Object.freeze({ repositoryId, writerId: fixed.writerId, runId: identity.runId,
+        checkRunId: identity.checkRunId, slotId, sourceSha: fixed.sha,
+        operationScopeJson: scope ? JSON.stringify(scope) : null });
+      let caps;
+      try {
+        fresh();
+        if (r2Boundary.allow(context, "ReadReservation", null, 0) !== true)
+          throw Error("Reservation read blocked");
+        fresh();
+        caps = await readJobR2Ceilings(db, claim, maxDatabaseBytes);
+      } catch {
+        return { status: "REVIEW_REQUIRED", slotId, reason: "R2_RESERVATION_READBACK_UNVERIFIED",
+          attemptedR2: { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 } };
+      }
+      return await runReservedR2({ caps, context, scope, fresh, workload, boundary: r2Boundary });
+    }
     return manual ? { status, slotId, operationScope: scope } : { status, slotId };
   } catch { return { status: "REVIEW_REQUIRED" }; }
+}
+
+async function runReservedR2({ caps, context, scope, fresh, workload, boundary }) {
+  const used = { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 };
+  let open = true, pending = null, failed = false;
+  let stage = "R2_WORKLOAD";
+  const attempt = async (operation, key, body) => {
+    try {
+      stage = "R2_FRESHNESS";
+      fresh();
+      stage = "R2_OPERATION_SCOPE";
+      if (!open || failed || typeof key !== "string" || !key || key.length > 1024)
+        throw Error("R2 request unavailable");
+      const put = operation === "PutObject";
+      if (!["GetObject", "ListObjectsV2", "PutObject"].includes(operation) ||
+          (put ? !(body instanceof Uint8Array) : body !== undefined) ||
+          (put && scope?.inputs?.repair_missing_result_seals === false))
+        throw Error("R2 operation outside scope");
+      const metric = operation === "GetObject" ? "r2_class_b" : "r2_class_a";
+      const size = put ? body.byteLength : 0;
+      stage = "R2_BUDGET_OR_HEADROOM";
+      if (used[metric] >= caps[metric] || size > caps.r2_new_bytes - used.r2_new_bytes ||
+          boundary.allow(context, operation, key, size) !== true) throw Error("R2 budget or scope blocked");
+      fresh();
+      const payload = put ? new Uint8Array(body) : undefined;
+      if (failed || (put && payload.byteLength !== size)) throw Error("R2 request changed");
+      used[metric]++;
+      used.r2_new_bytes += size;
+      // The server-owned transport must perform at most one physical attempt.
+      // A failed or ambiguous response retains both this debit and the slot.
+      stage = "R2_TRANSPORT";
+      const response = await boundary.sendOnce(context, operation, key, payload);
+      stage = "R2_FRESHNESS";
+      fresh();
+      if (!failed) stage = "R2_WORKLOAD";
+      return response;
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
+  };
+  const send = (operation, key, body) => {
+    if (!open || pending || failed) {
+      if (!failed) stage = "R2_DELIVERY_CLOSED_OR_CONCURRENT";
+      failed = true;
+      throw Error("R2 request unavailable");
+    }
+    let settle;
+    pending = new Promise(resolve => { settle = resolve; });
+    const result = attempt(operation, key, body).finally(() => { pending = null; settle(); });
+    // The enclosing workload can exit before an attempted send settles.
+    result.catch(() => {});
+    return result;
+  };
+  try {
+    fresh();
+    if (await workload(send, context) !== "COMPLETED") failed = true;
+    if (pending) { failed = true; stage = "R2_DELIVERY_UNFINISHED"; }
+  } catch { failed = true; }
+  finally { open = false; }
+  if (pending) {
+    try { await pending; } catch { failed = true; }
+  }
+  try { fresh(); } catch { failed = true; stage = "R2_FRESHNESS"; }
+  return { status: failed ? "REVIEW_REQUIRED" : "R2_DELIVERY_COMPLETED", ...(failed ? { reason: stage } : {}),
+    slotId: context.slotId, attemptedR2: used };
 }
