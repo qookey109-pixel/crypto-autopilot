@@ -195,6 +195,9 @@ class SharedSignalPublisherTests(unittest.TestCase):
         self.assertEqual(result["bucket_scans_performed"], 0)
         self.assertFalse(result["paper_activation_allowed"])
         keys = [key for key, _ in _objects(self.payload, "123")]
+        scope = self.mock_factory.call_args.kwargs["publication_scope"]
+        self.assertEqual(scope.immutable_keys, frozenset(keys[:2]))
+        self.assertEqual(scope.pointer_key, keys[2])
         self.assertEqual(self.backend.events, [
             ("get", keys[2]),
             ("get", keys[0]), ("put", keys[0]), ("get", keys[0]),
