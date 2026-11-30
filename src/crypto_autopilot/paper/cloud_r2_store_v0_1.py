@@ -6,13 +6,69 @@ send per operation. Injected transports reserve immediately before their call.
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetGuard
 from crypto_autopilot.storage.r2 import R2ObjectReceipt
+
+
+@dataclass(frozen=True, slots=True)
+class PublicationScope:
+    """One run's immutable keys and its conditional latest pointer in one R2 bucket."""
+
+    account_id: str
+    bucket: str
+    immutable_keys: frozenset[str]
+    pointer_key: str
+
+    def __post_init__(self) -> None:
+        if not all(re.fullmatch(r"[a-z0-9][a-z0-9-]*", value)
+                   for value in (self.account_id, self.bucket)):
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_TARGET")
+        if not self.immutable_keys or self.pointer_key in self.immutable_keys:
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_KEYS")
+
+    def validate_send(self, operation: str, args: dict[str, Any], request: Any) -> None:
+        key = args.get("Key")
+        if (operation not in {"GetObject", "PutObject"} or args.get("Bucket") != self.bucket
+                or (key != self.pointer_key and key not in self.immutable_keys)):
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_SCOPE")
+        host = f"{self.account_id}.r2.cloudflarestorage.com"
+        url = f"https://{host}/{self.bucket}/{quote(key, safe='/')}"
+        method = "GET" if operation == "GetObject" else "PUT"
+        if (request.method != method or request.url not in (url, f"{url}?x-id={operation}")
+                or request.headers.get("Host") not in (None, host, host.encode("ascii"))):
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_TARGET")
+
+        match, absent = args.get("IfMatch"), args.get("IfNoneMatch")
+        if operation == "PutObject":
+            create_only = absent == "*" and match is None
+            replace_pointer = (key == self.pointer_key and absent is None
+                               and isinstance(match, str)
+                               and re.fullmatch(r'"[^"\r\n]{1,128}"', match) is not None)
+            if not (create_only or replace_pointer):
+                raise BudgetBlocked("BLOCKED_R2_PUBLICATION_CONDITION")
+        elif match is not None or absent is not None:
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_CONDITION")
+        for header, expected in (("If-Match", match), ("If-None-Match", absent)):
+            actual = request.headers.get(header)
+            if isinstance(actual, bytes):
+                actual = actual.decode("latin-1")
+            if actual != expected:
+                raise BudgetBlocked("BLOCKED_R2_PUBLICATION_CONDITION")
+
+
+@dataclass(frozen=True, slots=True)
+class _PendingSend:
+    operation: str
+    charge: str
+    size: int
+    args: dict[str, Any]
 
 
 class BudgetedR2Client:
@@ -23,26 +79,28 @@ class BudgetedR2Client:
     ) -> None:
         self._client = client
         self._before_external = before_external
-        self._pending: ContextVar[tuple[str, str, int] | None] | None = None
+        self._pending: ContextVar[_PendingSend | None] | None = None
 
-    def _bind_sdk_send(self) -> None:
-        pending: ContextVar[tuple[str, str, int] | None] = ContextVar("paper_r2_send", default=None)
+    def _bind_sdk_send(self, scope: PublicationScope | None) -> None:
+        pending: ContextVar[_PendingSend | None] = ContextVar("paper_r2_send", default=None)
 
         def before_send(*, event_name: str, request: Any, **kwargs: Any) -> None:
             expected = pending.get()
             # Consume the send even if charging or the response fails.
             pending.set(None)
-            if expected is None or event_name != "before-send.s3." + expected[0]:
+            if expected is None or event_name != "before-send.s3." + expected.operation:
                 raise BudgetBlocked("BLOCKED_PAPER_R2_UNEXPECTED_SEND")
-            if expected[0] == "PutObject":
+            if scope is not None:
+                scope.validate_send(expected.operation, expected.args, request)
+            if expected.operation == "PutObject":
                 # Chunked signing can add wire framing to Content-Length.
                 size = request.headers.get("x-amz-decoded-content-length")
                 if size is None:
                     size = request.headers.get("Content-Length")
-                encoded = str(expected[2])
+                encoded = str(expected.size)
                 if size not in (encoded, encoded.encode("ascii")):
                     raise BudgetBlocked("BLOCKED_PAPER_R2_PUT_SIZE_MISMATCH")
-            self._before_external(expected[1], expected[2])
+            self._before_external(expected.charge, expected.size)
 
         self._client.meta.events.register_first("before-send.s3", before_send)
         self._pending = pending
@@ -54,7 +112,7 @@ class BudgetedR2Client:
         if pending is None:
             self._before_external(charge, size)
             return method(**kwargs)
-        token = pending.set((name, charge, size))
+        token = pending.set(_PendingSend(name, charge, size, kwargs))
         try:
             response = method(**kwargs)
             if pending.get() is not None:
@@ -136,7 +194,12 @@ class BudgetedR2Store:
         budget_guard: CloudBudgetGuard | None = None,
         freshness_check: Callable[[], None] | None = None,
         policy: BudgetedR2Policy = BudgetedR2Policy(),
+        publication_scope: PublicationScope | None = None,
     ) -> BudgetedR2Store:
+        if publication_scope is not None and (account_id, bucket) != (
+            publication_scope.account_id, publication_scope.bucket,
+        ):
+            raise BudgetBlocked("BLOCKED_R2_PUBLICATION_TARGET")
         if not all((account_id, bucket, access_key_id, secret_access_key)):
             raise ValueError("R2 account, bucket and S3 credentials are required")
         import boto3
@@ -148,14 +211,15 @@ class BudgetedR2Store:
             aws_access_key_id=access_key_id,
             aws_secret_access_key=secret_access_key,
             region_name="auto",
-            config=Config(retries={"max_attempts": 0, "mode": "standard"}),
+            config=Config(retries={"max_attempts": 0, "mode": "standard"},
+                          s3={"addressing_style": "path"} if publication_scope else None),
         )
         store = cls(
             client=client, bucket=bucket, before_external=before_external,
             budget_guard=budget_guard, freshness_check=freshness_check,
             policy=policy,
         )
-        store.client._bind_sdk_send()
+        store.client._bind_sdk_send(publication_scope)
         return store
 
     def put_bytes(

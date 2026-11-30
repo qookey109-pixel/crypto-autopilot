@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetGuard
-from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
+from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store, PublicationScope
 from crypto_autopilot.paper.shared_writer_budget_gate_v0_4 import (
     AdmissionQueryMeter, Query, SharedWriterReservation,
 )
@@ -108,9 +108,15 @@ def _latest_condition(
     return {"IfMatch": etag}
 
 
-def _objects(payload: Mapping[str, object], run_id: str) -> tuple[tuple[str, bytes], ...]:
+def _publication_keys(run_id: str) -> tuple[str, str, str]:
     if not _valid_signal_run_id(run_id):
         raise BudgetBlocked("BLOCKED_SIGNAL_RUN_ID")
+    prefix = f"{NAMESPACE}/runs/run={run_id}"
+    return f"{prefix}/signals.json", f"{prefix}/manifest.json", f"{NAMESPACE}/latest.json"
+
+
+def _objects(payload: Mapping[str, object], run_id: str) -> tuple[tuple[str, bytes], ...]:
+    signals_key, manifest_key, pointer_key = _publication_keys(run_id)
     authority = payload.get("authority")
     if (
         payload.get("schema") != "research-signal-layer-run-v0.2"
@@ -126,22 +132,19 @@ def _objects(payload: Mapping[str, object], run_id: str) -> tuple[tuple[str, byt
     ):
         raise BudgetBlocked("BLOCKED_SIGNAL_PAYLOAD_BINDING")
     _timestamp(payload["generated_at_utc"])
-    prefix = f"{NAMESPACE}/runs/run={run_id}"
     body = _encode(payload)
     manifest = _encode({
         "schema": "research-signal-layer-manifest-v0.2",
-        "run_id": run_id, "payload_key": f"{prefix}/signals.json",
+        "run_id": run_id, "payload_key": signals_key,
         "payload_sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body),
     })
     latest = _encode({
         "schema": "research-signal-layer-latest-v0.2",
-        "run_id": run_id, "manifest_key": f"{prefix}/manifest.json",
+        "run_id": run_id, "manifest_key": manifest_key,
         "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
         "generated_at_utc": payload["generated_at_utc"],
     })
-    objects = ((f"{prefix}/signals.json", body),
-               (f"{prefix}/manifest.json", manifest),
-               (f"{NAMESPACE}/latest.json", latest))
+    objects = ((signals_key, body), (manifest_key, manifest), (pointer_key, latest))
     if sum(len(body) for _, body in objects) > MAX_BYTES:
         raise BudgetBlocked("BLOCKED_SIGNAL_PAYLOAD_TOO_LARGE")
     return objects
@@ -203,11 +206,16 @@ def _publish_objects(
     verified = 0
     stage = "CONSTRUCT_STORE"
     try:
+        keys = _publication_keys(run_id)
+        if tuple(key for key, _ in objects) != keys:
+            raise BudgetBlocked("BLOCKED_SIGNAL_OBJECT_BINDING")
         store = BudgetedR2Store.from_credentials(
             account_id=credentials["account_id"], bucket=credentials["bucket"],
             access_key_id=credentials["access_key_id"],
             secret_access_key=credentials["secret_access_key"],
             before_external=budget.reserve,
+            publication_scope=PublicationScope(credentials["account_id"], credentials["bucket"],
+                                               frozenset(keys[:2]), keys[2]),
         )
         stage = "LATEST_POINTER_PREFLIGHT"
         condition = _latest_condition(
