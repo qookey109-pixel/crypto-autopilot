@@ -1,3 +1,5 @@
+## Current merged release checkpoint — 2026-10-27 Asia/Taipei
+
 ## Cloud Paper delivery checkpoint — 2026-11-30
 
 The project uses the existing shared Cloudflare account. The owner retained both existing R2 administrator credentials. Other consumers and their maximum use remain unknown. Cloud Paper is at `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`. Production activation still depends on protected credential custody and enforceable account-wide headroom before external operations.
@@ -5,8 +7,6 @@ The project uses the existing shared Cloudflare account. The owner retained both
 - [#946](https://github.com/qookey109-pixel/crypto-autopilot/pull/946) charges the credential-backed Paper S3 client at the SDK send boundary. [#947](https://github.com/qookey109-pixel/crypto-autopilot/pull/947) binds the prepared Research Signal publisher to its account, bucket, two immutable objects for the run and the latest pointer. The pointer can be created conditionally or replaced using the observed ETag. [Post-merge CI](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46365629032) verified the change with intercepted HTTP. The scheduled collector still uses its existing path.
 - [Draft #856](https://github.com/qookey109-pixel/crypto-autopilot/pull/856) binds the object paths to a verified job in its synthetic gateway. [GitHub CI](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46365755506) covered the signed identity, durable reservation and scoped SDK request. The hosted credential holder and D1 cost measurements are still outstanding. The next integration step is to put the operation policy and fresh shared-budget check at the credential holder and verify every active caller.
 - [Sunday Core100](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46268869249), attempt 1, retained `REVIEW_REQUIRED / RUNTIME_CHANGED` and model quality remains `REJECT`. [Natural Health](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46349255663) reported the weekly failure. [Maintenance](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46349319608) stopped at inspect with `STALE_DRAFT_REVIEW_REQUIRED` for [#942](https://github.com/qookey109-pixel/crypto-autopilot/pull/942) and skipped propose. Both bot edits were confined to identical generated blocks. The draft was closed unmerged and its [original snapshot](https://github.com/qookey109-pixel/crypto-autopilot/commit/8adbdd335cbc16bfd5367711eccaf764c376a1fb) is preserved. The next natural chain needs its own evidence.
-
-## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
 ## Cloud Paper delivery checkpoint — 2026-11-25
 
