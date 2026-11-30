@@ -81,7 +81,7 @@ _SYNTHETIC_WORKER_D1_CONTRACT = {
     "source_path": "workers/paper-gateway/d1-job-claim.mjs",
     "source_sha256": "5c583a4b6fa7d76507d0e2c5a5cf3ee7c6a2d0c07925dc89fdf795016e702b7d",
     "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
-    "caller_sha256": "faccc4d141538542284cf8ef2a5c5a458536583663ea84667fc005f45df58e00",
+    "caller_sha256": "37996e01b7b7f815b61cbd3d1ed2942e23e4bed6c71308cb99f2efe7005555f1",
     "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
     "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
     "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",

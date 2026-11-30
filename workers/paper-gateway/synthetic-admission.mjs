@@ -185,6 +185,14 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
           throw Error("R2 write condition invalid");
         precondition = Object.freeze({ [field]: value });
       } else if (condition !== undefined) throw Error("unexpected R2 read condition");
+      if (context.writerId === "crypto-autopilot:research-signal-layer-v0-2") {
+        const root = "research/signal-layer/v0-2";
+        const run = root + "/runs/run=github-" + context.runId + "-1";
+        const immutable = key === run + "/signals.json" || key === run + "/manifest.json";
+        if (operation === "ListObjectsV2" || (!immutable && key !== root + "/latest.json") ||
+            (put && immutable && precondition.IfNoneMatch !== "*"))
+          throw Error("outside admitted signal publication");
+      }
       const metric = operation === "GetObject" ? "r2_class_b" : "r2_class_a";
       const size = put ? body.byteLength : 0;
       stage = "R2_BUDGET_OR_HEADROOM";

@@ -461,7 +461,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     }
     assert.equal(writes, before);
     assert.deepEqual(await admitScheduledJob(registered), { status: "CLAIMED", slotId: "slot:" + at });
-    if (jobName === "collect") await checkR2Delivery(registered, at);
+    if (jobName === "collect") await checkR2Delivery(registered, at, runId);
     const row = sql.prepare("SELECT slot_id FROM paper_job_claim_v0_1 WHERE writer_id=?").get(fixed.writerId);
     assert.equal(row.slot_id, "slot:" + at);
     assert.equal((await admitScheduledJob(registered)).status, "DUPLICATE_OR_CONFLICT");
@@ -629,11 +629,11 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
   sql.close();
 });
 
-function checkSdkAttempt(operation, key, body, precondition = null) {
+function checkSdkAttempt(operation, key, body, precondition = null, runId = null) {
   if (process.env.PAPER_SDK_FIXTURE !== "1") return;
   const fixture = fileURLToPath(new URL("./paper_r2_sdk_fixture.py", import.meta.url));
   const evidence = execFileSync("python", [fixture], {
-    input: JSON.stringify({ operation, key, precondition, payload: Array.from(body ?? []) }),
+    input: JSON.stringify({ operation, key, precondition, runId, payload: Array.from(body ?? []) }),
     timeout: 15000, encoding: "utf8",
   });
   assert.deepEqual(JSON.parse(evidence), {
@@ -653,8 +653,12 @@ function deliveryBinding(db, afterRead = result => result) {
   } }) }) };
 }
 
-async function checkR2Delivery(registered, slot) {
-  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished", "bytes", "late response", "final headroom", "unacknowledged", "unconditional", "etag", "invalid etag"]) {
+async function checkR2Delivery(registered, slot, runId) {
+  const root = "research/signal-layer/v0-2";
+  const prefix = root + "/runs/run=github-" + runId + "-1";
+  const signals = prefix + "/signals.json";
+  const latest = root + "/latest.json";
+  for (const scenario of ["success", "cap", "stale", "scope", "response lost", "readback", "overlap", "unfinished", "bytes", "late response", "final headroom", "unacknowledged", "unconditional", "etag", "invalid etag", "foreign run", "namespace list", "replace immutable"]) {
     const directory = mkdtempSync(join(tmpdir(), "paper-r2-delivery-"));
     const path = join(directory, "jobs.sqlite");
     let sql = new DatabaseSync(path);
@@ -672,7 +676,7 @@ async function checkR2Delivery(registered, slot) {
           (op === "ReadReservation" || (op === "CompleteReservation" ? scenario !== "final headroom" :
             scenario !== "scope" && key.startsWith("research/"))),
         sendOnce: (ctx, op, key, body, precondition) => {
-          if (scenario === "success" || scenario === "etag") checkSdkAttempt(op, key, body, precondition);
+          if (scenario === "success" || scenario === "etag") checkSdkAttempt(op, key, body, precondition, ctx.runId);
           sends.push([op, body?.length ?? 0]);
           if (scenario === "late response") now += 600001;
           if (scenario === "response lost") throw Error("response lost");
@@ -685,19 +689,21 @@ async function checkR2Delivery(registered, slot) {
         assert.equal(ctx.slotId, "slot:" + slot);
         if (scenario === "stale") now += 600001;
         if (scenario === "overlap" || scenario === "unfinished") {
-          const first = send("GetObject", "research/object");
-          if (scenario === "overlap") assert.throws(() => send("GetObject", "research/object"));
+          const first = send("GetObject", signals);
+          if (scenario === "overlap") assert.throws(() => send("GetObject", signals));
           setImmediate(release);
           if (scenario === "overlap") await first;
           return;
         }
-        await send("GetObject", "research/object");
-        if (scenario === "cap") await send("GetObject", "research/object");
+        if (scenario === "foreign run") await send("GetObject", root + "/runs/run=github-199-1/signals.json");
+        if (scenario === "namespace list") await send("ListObjectsV2", root + "/");
+        await send("GetObject", signals);
+        if (scenario === "cap") await send("GetObject", signals);
         let precondition = { IfNoneMatch: "*" };
         if (scenario === "unconditional") precondition = undefined;
-        if (scenario === "etag") precondition = { IfMatch: '"old-version"' };
+        if (scenario === "etag" || scenario === "replace immutable") precondition = { IfMatch: '"old-version"' };
         if (scenario === "invalid etag") precondition = { IfMatch: "*" };
-        await send("PutObject", "research/result", new Uint8Array(scenario === "bytes" ? 129 : 4), precondition);
+        await send("PutObject", scenario === "etag" ? latest : prefix + "/manifest.json", new Uint8Array(scenario === "bytes" ? 129 : 4), precondition);
         if (scenario !== "unacknowledged") return "COMPLETED";
       },
     };
@@ -712,14 +718,14 @@ async function checkR2Delivery(registered, slot) {
       if (scenario === "final headroom") assert.equal(result.reason, "R2_FINAL_HEADROOM");
       if (scenario === "late response") assert.equal(result.reason, "R2_FRESHNESS");
       const expected = bothSent ? [["GetObject", 0], ["PutObject", 4]] :
-        ["cap", "response lost", "overlap", "unfinished", "bytes", "late response", "unconditional", "invalid etag"].includes(scenario)
+        ["cap", "response lost", "overlap", "unfinished", "bytes", "late response", "unconditional", "invalid etag", "replace immutable"].includes(scenario)
           ? [["GetObject", 0]] : [];
       assert.deepEqual(sends, expected, scenario);
       if (scenario === "readback") assert.equal(later, undefined);
       else {
         assert.deepEqual(result.attemptedR2, { r2_class_a: Number(bothSent),
           r2_class_b: Number(expected.length > 0), r2_new_bytes: bothSent ? 4 : 0 });
-        assert.throws(() => later("GetObject", "research/object"));
+        assert.throws(() => later("GetObject", signals));
       }
       sql.close();
       sql = new DatabaseSync(path);
