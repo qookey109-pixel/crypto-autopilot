@@ -1,6 +1,7 @@
 // Synthetic composition only. It is deliberately not a Worker fetch handler.
 // The injected policy, clock, reserve, transport and database are not a
 // production trust boundary. Never connect real credentials or bindings here.
+import { prepareSignalPublication, sha256Hex, signalByteLimit } from "./research-publication.mjs";
 import { readGithubKeys } from "./github-keys.mjs";
 import { verifyGithubJob } from "./github-oidc.mjs";
 import { readJobMetadata } from "./github-metadata-reader-v0-2.mjs";
@@ -52,11 +53,21 @@ export function admitScheduledJob(options) {
   return admitJob("schedule", options);
 }
 
+export function admitScheduledSignalPublication({ publication, ...options } = {}) {
+  if (options.enabled !== true) return Promise.resolve({ status: "DISABLED" });
+  if (options.workload !== undefined || !options.r2Boundary?.signalBucket)
+    return Promise.resolve({ status: "INVALID" });
+  let prepared;
+  try { prepared = prepareSignalPublication(publication, options.clock); }
+  catch { return Promise.resolve({ status: "INVALID" }); }
+  return admitJob("schedule", { ...options, workload: prepared.publish }, prepared.byteCount);
+}
+
 export function admitManualJob(options) {
   return admitJob("workflow_dispatch", options);
 }
 
-async function admitJob(event, { enabled = false, policy, token, githubToken, fetcher, db, clock, reserve, readDispatch, workload, r2Boundary } = {}) {
+async function admitJob(event, { enabled = false, policy, token, githubToken, fetcher, db, clock, reserve, readDispatch, workload, r2Boundary } = {}, publicationBytes = null) {
   if (enabled !== true) return { status: "DISABLED" };
   try {
     if (!policy || typeof clock !== "function" || typeof reserve !== "function") return { status: "INVALID" };
@@ -156,27 +167,21 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
         return { status: "REVIEW_REQUIRED", slotId, reason: "R2_RESERVATION_READBACK_UNVERIFIED",
           attemptedR2: { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 } };
       }
-      return await runReservedR2({ caps, context, scope, fresh, workload, boundary });
+      return await runReservedR2({ caps, context, scope, fresh, workload, boundary, publicationBytes });
     }
     return manual ? { status, slotId, operationScope: scope } : { status, slotId };
   } catch { return { status: "REVIEW_REQUIRED" }; }
 }
 
 const signalPointer = "research/signal-layer/v0-2/latest.json";
-const signalByteLimit = 2500000;
 const quotedEtag = /^"[!#-~]{1,128}"$/;
-
-async function sha256Hex(bytes) {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
-}
 
 async function readSignalObject(bucket, key) {
   // Limit bytes at the source as well as checking the full object's size.
   const object = await bucket.get(key, { range: { offset: 0, length: signalByteLimit } });
   if (object === null) return null;
   if (object.key !== key || !Number.isSafeInteger(object.size) || object.size <= 0 ||
-      object.size > signalByteLimit || !quotedEtag.test(object.httpEtag) ||
+      object.size > signalByteLimit || (typeof object.httpEtag !== "string" || !quotedEtag.test(object.httpEtag)) ||
       (object.range && (object.range.offset !== 0 || object.range.length !== object.size)) ||
       !/^[0-9a-f]{64}$/.test(object.customMetadata?.sha256)) {
     await object.body?.cancel();
@@ -190,12 +195,12 @@ async function readSignalObject(bucket, key) {
 
 async function writeSignalObject(bucket, key, bytes, options) {
   const receipt = await bucket.put(key, bytes, options);
-  if (!receipt || receipt.key !== key || receipt.size !== bytes.length || !quotedEtag.test(receipt.httpEtag))
+  if (!receipt || receipt.key !== key || receipt.size !== bytes.length || typeof receipt.httpEtag !== "string" || !quotedEtag.test(receipt.httpEtag))
     throw Error("Unconfirmed conditional signal write");
   return { etag: receipt.httpEtag };
 }
 
-async function runReservedR2({ caps, context, scope, fresh, workload, boundary }) {
+async function runReservedR2({ caps, context, scope, fresh, workload, boundary, publicationBytes }) {
   const used = { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 };
   let open = true, pending = null, failed = false;
   let stage = "R2_WORKLOAD";
@@ -300,6 +305,10 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
   };
   try {
     fresh();
+    if (publicationBytes !== null && (caps.r2_class_a < 3 || caps.r2_class_b < 6 || caps.r2_new_bytes < publicationBytes)) {
+      stage = "R2_PUBLICATION_ENVELOPE";
+      throw Error("Reservation cannot cover one complete publication");
+    }
     if (await workload(send, context) !== "COMPLETED") failed = true;
     if (pending) { failed = true; stage = "R2_DELIVERY_UNFINISHED"; }
   } catch { failed = true; }

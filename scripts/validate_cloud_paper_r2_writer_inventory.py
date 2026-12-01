@@ -80,8 +80,10 @@ _SYNTHETIC_WORKER_D1_CONTRACT = {
     "schema": "qookey-worker-d1-synthetic-inventory-v0.10",
     "source_path": "workers/paper-gateway/d1-job-claim.mjs",
     "source_sha256": "5c583a4b6fa7d76507d0e2c5a5cf3ee7c6a2d0c07925dc89fdf795016e702b7d",
+    "publication_path": "workers/paper-gateway/research-publication.mjs",
+    "publication_sha256": "3ca64e51bb84f48775511cbe6920dd5be609b9e5a683239509ad53dbeaf92c87",
     "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
-    "caller_sha256": "3e8df37fac55c289f823ba28ec4cac5e7d76a430c0439458cac466537eb05ada",
+    "caller_sha256": "2f3c2fea58d51ddf12f065f4a57cc60e1d656f1c78f22dd838b529e154effd05",
     "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
     "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
     "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
@@ -120,6 +122,7 @@ def validate_synthetic_worker_d1_boundary(
     dispatch = _SYNTHETIC_WORKER_D1_CONTRACT["dispatch_path"]
     journal = _SYNTHETIC_WORKER_D1_CONTRACT["journal_path"]
     for key, item in (
+        ("publication_sha256", contract["publication_path"]),
         ("source_sha256", path), ("caller_sha256", caller), ("dispatch_sha256", dispatch), ("journal_sha256", journal),
     ):
         if item not in sources:

@@ -16,7 +16,7 @@ import { createIngressReservation, prepareEnvelopeSchema, reserveEnvelope, snaps
 import { conservativeRemaining } from "../../workers/paper-gateway/lagged-usage.mjs";
 import { checkJobMetadata } from "../../workers/paper-gateway/github-metadata.mjs";
 import { readJobMetadata } from "../../workers/paper-gateway/github-metadata-reader.mjs";
-import { admitManualJob, admitScheduledJob, processingSlot, processingSlotForJob } from "../../workers/paper-gateway/synthetic-admission.mjs";
+import { admitManualJob, admitScheduledJob, admitScheduledSignalPublication, processingSlot, processingSlotForJob } from "../../workers/paper-gateway/synthetic-admission.mjs";
 import { verifyGithubJob } from "../../workers/paper-gateway/github-oidc.mjs";
 import { readGithubKeys } from "../../workers/paper-gateway/github-keys.mjs";
 
@@ -464,6 +464,7 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     if (jobName === "collect") {
       await checkR2Delivery(registered, at, runId);
       await checkSignalBucket(registered, at, runId);
+      if (process.env.PAPER_SDK_FIXTURE === "1") await checkPreparedPublication(registered, at, runId);
     }
     const row = sql.prepare("SELECT slot_id FROM paper_job_claim_v0_1 WHERE writer_id=?").get(fixed.writerId);
     assert.equal(row.slot_id, "slot:" + at);
@@ -654,6 +655,73 @@ function deliveryBinding(db, afterRead = result => result) {
     const result = runClaimStatement(db, statement, args);
     return statement.startsWith("SELECT r.r2_class_a") ? afterRead(result) : result;
   } }) }) };
+}
+
+async function checkPreparedPublication(registered, slot, runId) {
+  const fixture = fileURLToPath(new URL("./paper_r2_sdk_fixture.py", import.meta.url));
+  const generated = new Date(slot + 60000).toISOString();
+  const sample = execFileSync("python", [fixture, "publication", String(runId), generated], {
+    timeout: 15000, encoding: "utf8",
+  });
+  const originals = JSON.parse(sample).map(value => new Uint8Array(Buffer.from(value, "base64")));
+  const prefix = "research/signal-layer/v0-2";
+  const run = prefix + "/runs/run=github-" + runId + "-1";
+  const keys = [run + "/signals.json", run + "/manifest.json", prefix + "/latest.json"];
+  for (const scenario of ["success", "existing identical", "smaller envelope", "bad manifest",
+    "existing conflict", "bad readback", "pointer conflict"]) {
+    const parts = originals.map(value => value.slice());
+    const db = new DatabaseSync(":memory:");
+    const saved = new Map();
+    const events = [];
+    const hash = async bytes => Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex");
+    const record = async (key, bytes) => ({ key, size: bytes.length, httpEtag: '"fixture"',
+      customMetadata: { sha256: await hash(bytes) }, arrayBuffer: async () => bytes.slice().buffer });
+    if (scenario === "bad manifest") parts[1][0] = 0;
+    if (scenario === "existing identical") saved.set(keys[0], await record(keys[0], parts[0]));
+    if (scenario === "existing conflict") saved.set(keys[0], await record(keys[0], new Uint8Array([1])));
+    const signalBucket = {
+      async get(key) {
+        events.push(["get", key]);
+        return saved.get(key) ?? null;
+      },
+      async put(key, bytes, options) {
+        events.push(["put", key]);
+        assert.equal(options.onlyIf.get("If-None-Match"), "*");
+        assert.equal(options.customMetadata.sha256, await hash(bytes));
+        if (saved.has(key) || (key === keys[2] && scenario === "pointer conflict")) return null;
+        const object = await record(key, bytes);
+        saved.set(key, object);
+        if (scenario === "bad readback" && key === keys[1]) saved.set(key, await record(key, new Uint8Array([1])));
+        return object;
+      },
+    };
+    try {
+      installJobClaimSchema(db);
+      seedBudget(db);
+      const total = parts.reduce((n, part) => n + part.length, 0);
+      db.prepare("UPDATE paper_writer_cost_v0_4 SET r2_class_a=3,r2_class_b=6,r2_new_bytes=? " +
+        "WHERE writer_id=? AND operation='collect'").run(total - Number(scenario === "smaller envelope"), writers[0]);
+      const options = { ...registered, policy: withDeliveryCosts(registered.policy), db: deliveryBinding(db),
+        publication: parts, r2Boundary: { signalBucket, allow: () => true } };
+      const result = await admitScheduledSignalPublication(options);
+      const success = ["success", "existing identical"].includes(scenario);
+      assert.equal(result.status, success ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
+      const sequence = [["get", keys[2]], ["get", keys[0]], ["put", keys[0]], ["get", keys[0]],
+        ["get", keys[1]], ["put", keys[1]], ["get", keys[1]], ["put", keys[2]], ["get", keys[2]]];
+      const lengths = { "smaller envelope": 0, "bad manifest": 0, "existing conflict": 2,
+        "bad readback": 7, "pointer conflict": 8 };
+      const expected = sequence.slice(0, lengths[scenario] ?? 9)
+        .filter(([method, key]) => !(scenario === "existing identical" && method === "put" && key === keys[0]));
+      assert.deepEqual(events, expected, scenario);
+      const writes = expected.filter(([method]) => method === "put");
+      assert.deepEqual(result.attemptedR2, { r2_class_a: writes.length, r2_class_b: expected.length - writes.length,
+        r2_new_bytes: writes.reduce((sum, [, key]) => sum + parts[keys.indexOf(key)].length, 0) });
+      assert.equal(saved.has(keys[2]), success);
+      if (success) assert.deepEqual(new Uint8Array(await saved.get(keys[2]).arrayBuffer()), originals[2]);
+      assert.equal((await admitScheduledSignalPublication(options)).status, "DUPLICATE_OR_CONFLICT");
+      assert.deepEqual(events, expected);
+    } finally { db.close(); }
+  }
 }
 
 async function checkSignalBucket(registered, slot, runId) {

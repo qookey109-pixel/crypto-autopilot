@@ -1,4 +1,5 @@
 """CI transport for the signed-job test. HTTP ends at the in-process recorder."""
+import base64
 import json
 import sys
 from types import SimpleNamespace
@@ -8,7 +9,7 @@ from botocore.awsrequest import AWSResponse
 from botocore.httpsession import URLLib3Session
 
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store, PublicationScope
-from crypto_autopilot.research.shared_signal_publish_v0_1 import _publication_keys
+from crypto_autopilot.research.shared_signal_publish_v0_1 import _objects, _publication_keys
 
 
 def main() -> None:
@@ -64,4 +65,15 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 4 and sys.argv[1] == "publication":
+        run_id = f"github-{sys.argv[2]}-1"
+        payload = {
+            "schema": "research-signal-layer-run-v0.2", "mode": "RESEARCH_ONLY",
+            "run_id": run_id, "generated_at_utc": sys.argv[3],
+            "authority": {name: False for name in (
+                "automatic_model_promotion", "direct_trade_trigger", "real_money_order", "live_trading",
+            )},
+        }
+        print(json.dumps([base64.b64encode(body).decode("ascii") for _, body in _objects(payload, run_id)]))
+    else:
+        main()
