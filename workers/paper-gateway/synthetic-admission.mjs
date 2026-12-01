@@ -70,12 +70,18 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
     const costs = fixed.admissionCosts;
     const coordinator = event === "workflow_dispatch" && fixed.writerId === "crypto-autopilot:live-paper-run-coordinator-v0-1";
     const deliver = workload !== undefined;
+    const native = r2Boundary?.signalBucket !== undefined;
+    if (native && (!deliver || event !== "schedule" || fixed.writerId !== "crypto-autopilot:research-signal-layer-v0-2" ||
+        typeof r2Boundary.signalBucket?.get !== "function" || typeof r2Boundary.signalBucket?.put !== "function" ||
+        r2Boundary.sendOnce !== undefined)) return { status: "INVALID" };
     if (deliver && (typeof workload !== "function" || typeof r2Boundary?.allow !== "function" ||
-        typeof r2Boundary.sendOnce !== "function" || fixed.repository !== repository ||
+        (!native && typeof r2Boundary.sendOnce !== "function") || fixed.repository !== repository ||
         fixed.repositoryId !== repositoryId || !fixed.writerId.startsWith("crypto-autopilot:")))
       return { status: "INVALID" };
     const boundary = deliver ? Object.freeze({
-      allow: r2Boundary.allow.bind(r2Boundary), sendOnce: r2Boundary.sendOnce.bind(r2Boundary),
+      allow: r2Boundary.allow.bind(r2Boundary),
+      signalBucket: native ? r2Boundary.signalBucket : null,
+      sendOnce: native ? null : r2Boundary.sendOnce.bind(r2Boundary),
     }) : null;
     const minimum = { workerRequests: 1, githubRequests: coordinator ? 5 : 4, d1Queries: deliver ? 2 : 1,
       d1RowsRead: deliver ? 32 + R2_READBACK_ROWS : 1, d1RowsWritten: deliver ? 9 : 4, d1StorageBytes: 1 };
@@ -156,10 +162,45 @@ async function admitJob(event, { enabled = false, policy, token, githubToken, fe
   } catch { return { status: "REVIEW_REQUIRED" }; }
 }
 
+const signalPointer = "research/signal-layer/v0-2/latest.json";
+const signalByteLimit = 2500000;
+const quotedEtag = /^"[!#-~]{1,128}"$/;
+
+async function sha256Hex(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+}
+
+async function readSignalObject(bucket, key) {
+  // Limit bytes at the source as well as checking the full object's size.
+  const object = await bucket.get(key, { range: { offset: 0, length: signalByteLimit } });
+  if (object === null) return null;
+  if (object.key !== key || !Number.isSafeInteger(object.size) || object.size <= 0 ||
+      object.size > signalByteLimit || !quotedEtag.test(object.httpEtag) ||
+      (object.range && (object.range.offset !== 0 || object.range.length !== object.size)) ||
+      !/^[0-9a-f]{64}$/.test(object.customMetadata?.sha256)) {
+    await object.body?.cancel();
+    throw Error("Invalid signal read receipt");
+  }
+  const bytes = new Uint8Array(await object.arrayBuffer());
+  if (bytes.length !== object.size || await sha256Hex(bytes) !== object.customMetadata.sha256)
+    throw Error("Unverified signal readback");
+  return { bytes, etag: object.httpEtag, sha256: object.customMetadata.sha256 };
+}
+
+async function writeSignalObject(bucket, key, bytes, options) {
+  const receipt = await bucket.put(key, bytes, options);
+  if (!receipt || receipt.key !== key || receipt.size !== bytes.length || !quotedEtag.test(receipt.httpEtag))
+    throw Error("Unconfirmed conditional signal write");
+  return { etag: receipt.httpEtag };
+}
+
 async function runReservedR2({ caps, context, scope, fresh, workload, boundary }) {
   const used = { r2_class_a: 0, r2_class_b: 0, r2_new_bytes: 0 };
   let open = true, pending = null, failed = false;
   let stage = "R2_WORKLOAD";
+  // undefined means unread; null means a verified missing pointer in this invocation.
+  let observedPointer;
   const attempt = async (operation, key, body, condition) => {
     try {
       stage = "R2_FRESHNESS";
@@ -181,7 +222,7 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
         const [field] = Object.keys(condition);
         const value = condition[field];
         if (!(field === "IfNoneMatch" && value === "*" ||
-              field === "IfMatch" && typeof value === "string" && /^"[!#-~]{1,128}"$/.test(value)))
+              field === "IfMatch" && typeof value === "string" && quotedEtag.test(value)))
           throw Error("R2 write condition invalid");
         precondition = Object.freeze({ [field]: value });
       } else if (condition !== undefined) throw Error("unexpected R2 read condition");
@@ -196,17 +237,43 @@ async function runReservedR2({ caps, context, scope, fresh, workload, boundary }
       const metric = operation === "GetObject" ? "r2_class_b" : "r2_class_a";
       const size = put ? body.byteLength : 0;
       stage = "R2_BUDGET_OR_HEADROOM";
-      if (used[metric] >= caps[metric] || size > caps.r2_new_bytes - used.r2_new_bytes ||
-          boundary.allow(context, operation, key, size, precondition) !== true) throw Error("R2 budget or scope blocked");
-      fresh();
+      if (used[metric] >= caps[metric] || size > caps.r2_new_bytes - used.r2_new_bytes)
+        throw Error("R2 budget exhausted");
       const payload = put ? new Uint8Array(body) : undefined;
       if (failed || (put && payload.byteLength !== size)) throw Error("R2 request changed");
+      let options;
+      if (put && boundary.signalBucket) {
+        if (size === 0 || size > signalByteLimit) throw Error("Invalid publication size");
+        if (key === signalPointer && (observedPointer === undefined ||
+            (observedPointer === null ? precondition.IfNoneMatch !== "*" : precondition.IfMatch !== observedPointer)))
+          throw Error("Pointer condition differs from observed version");
+        options = {
+          onlyIf: precondition.IfMatch === undefined
+            ? new Headers({ "If-None-Match": "*" }) : new Headers({ "If-Match": precondition.IfMatch }),
+          httpMetadata: { contentType: "application/json" },
+          customMetadata: { sha256: await sha256Hex(payload), provider: "public_research", version: "v0.2" },
+        };
+      }
+      // Hashing can yield control. Check the live policy and time at the binding call.
+      fresh();
+      if (!open || failed || boundary.allow(context, operation, key, size, precondition) !== true)
+        throw Error("R2 budget or scope blocked");
+      fresh();
+      if (put && key === signalPointer) observedPointer = undefined;
       used[metric]++;
       used.r2_new_bytes += size;
       // The server-owned transport must perform at most one physical attempt.
       // A failed or ambiguous response retains both this debit and the slot.
       stage = "R2_TRANSPORT";
-      const response = await boundary.sendOnce(context, operation, key, payload, precondition);
+      let response;
+      if (!boundary.signalBucket) {
+        response = await boundary.sendOnce(context, operation, key, payload, precondition);
+      } else if (put) {
+        response = await writeSignalObject(boundary.signalBucket, key, payload, options);
+      } else {
+        response = await readSignalObject(boundary.signalBucket, key);
+        if (key === signalPointer) observedPointer = response?.etag ?? null;
+      }
       if (!failed) {
         stage = "R2_FRESHNESS";
         fresh();

@@ -461,7 +461,10 @@ test("signed identity and metadata precede a prepaid one-time slot claim", async
     }
     assert.equal(writes, before);
     assert.deepEqual(await admitScheduledJob(registered), { status: "CLAIMED", slotId: "slot:" + at });
-    if (jobName === "collect") await checkR2Delivery(registered, at, runId);
+    if (jobName === "collect") {
+      await checkR2Delivery(registered, at, runId);
+      await checkSignalBucket(registered, at, runId);
+    }
     const row = sql.prepare("SELECT slot_id FROM paper_job_claim_v0_1 WHERE writer_id=?").get(fixed.writerId);
     assert.equal(row.slot_id, "slot:" + at);
     assert.equal((await admitScheduledJob(registered)).status, "DUPLICATE_OR_CONFLICT");
@@ -651,6 +654,88 @@ function deliveryBinding(db, afterRead = result => result) {
     const result = runClaimStatement(db, statement, args);
     return statement.startsWith("SELECT r.r2_class_a") ? afterRead(result) : result;
   } }) }) };
+}
+
+async function checkSignalBucket(registered, slot, runId) {
+  const pointer = "research/signal-layer/v0-2/latest.json";
+  const immutable = "research/signal-layer/v0-2/runs/run=github-" + runId + "-1/manifest.json";
+  const bytes = new TextEncoder().encode("{}");
+  const hash = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a";
+  for (const scenario of ["create pointer", "replace pointer", "verify immutable", "condition failed",
+    "wrong observation", "unread pointer", "bad hash", "oversize", "lost write", "stale before binding"]) {
+    const db = new DatabaseSync(":memory:");
+    let now = slot + 60000, consumed = 0, cancelled = 0;
+    const calls = [];
+    const key = scenario === "verify immutable" ? immutable : pointer;
+    const signalBucket = {
+      async get(target, options) {
+        calls.push("get");
+        assert.equal(target, key);
+        assert.deepEqual(options.range, { offset: 0, length: 2500000 });
+        if (scenario === "create pointer") return null;
+        return { key, size: scenario === "oversize" ? 2500001 : 2, httpEtag: '"old"',
+          customMetadata: { sha256: scenario === "bad hash" ? "b".repeat(64) : hash },
+          body: { cancel: async () => { cancelled++; } },
+          arrayBuffer: async () => { consumed++; return bytes.slice().buffer; },
+        };
+      },
+      async put(target, payload, options) {
+        calls.push("put");
+        assert.equal(target, key);
+        assert.deepEqual([...payload], [...bytes]);
+        assert.deepEqual(options.customMetadata, { sha256: hash, provider: "public_research", version: "v0.2" });
+        assert.equal(options.httpMetadata.contentType, "application/json");
+        const create = key === immutable || scenario === "create pointer";
+        assert.deepEqual([...options.onlyIf], [create ? ["if-none-match", "*"] : ["if-match", '"old"']]);
+        if (scenario === "condition failed") return null;
+        if (scenario === "lost write") throw Error("ambiguous synthetic response");
+        return { key, size: 2, httpEtag: '"new"' };
+      },
+    };
+    const options = { ...registered, policy: withDeliveryCosts(registered.policy), clock: () => now,
+      db: deliveryBinding(db),
+      r2Boundary: { signalBucket, allow: (context, operation) => {
+        if (operation === "PutObject" && scenario === "stale before binding") now += 600001;
+        return true;
+      } },
+      workload: async send => {
+        if (scenario === "verify immutable") {
+          await send("PutObject", immutable, bytes, { IfNoneMatch: "*" });
+          const verified = await send("GetObject", immutable);
+          assert.equal(verified.sha256, hash);
+          assert.deepEqual([...verified.bytes], [...bytes]);
+          return "COMPLETED";
+        }
+        let previous;
+        if (scenario !== "unread pointer") previous = await send("GetObject", pointer);
+        const precondition = previous ? { IfMatch: scenario === "wrong observation" ? '"other"' : previous.etag }
+          : { IfNoneMatch: "*" };
+        await send("PutObject", pointer, bytes, precondition);
+        return "COMPLETED";
+      },
+    };
+    try {
+      installJobClaimSchema(db);
+      seedBudget(db);
+      assert.equal((await admitScheduledJob({ ...options,
+        r2Boundary: { ...options.r2Boundary, sendOnce() {} },
+      })).status, "INVALID");
+      const result = await admitScheduledJob(options);
+      const success = ["create pointer", "replace pointer", "verify immutable"].includes(scenario);
+      assert.equal(result.status, success ? "R2_DELIVERY_COMPLETED" : "REVIEW_REQUIRED", scenario);
+      const attempted = success || ["condition failed", "lost write"].includes(scenario);
+      const expected = scenario === "unread pointer" ? [] : scenario === "verify immutable" ? ["put", "get"]
+        : attempted ? ["get", "put"] : ["get"];
+      assert.deepEqual(calls, expected, scenario);
+      assert.deepEqual(result.attemptedR2, { r2_class_a: Number(attempted),
+        r2_class_b: Number(expected.includes("get")), r2_new_bytes: attempted ? 2 : 0 }, scenario);
+      assert.equal(cancelled, Number(scenario === "oversize"));
+      assert.equal(consumed, Number(!["oversize", "create pointer", "unread pointer"].includes(scenario)));
+      now = slot + 60000;
+      assert.equal((await admitScheduledJob(options)).status, "DUPLICATE_OR_CONFLICT");
+      assert.deepEqual(calls, expected);
+    } finally { db.close(); }
+  }
 }
 
 async function checkR2Delivery(registered, slot, runId) {
