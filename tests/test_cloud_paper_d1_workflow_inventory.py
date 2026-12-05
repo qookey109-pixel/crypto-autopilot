@@ -119,9 +119,21 @@ class D1WorkflowInventoryTests(unittest.TestCase):
         caller = "workers/paper-gateway/synthetic-admission.mjs"
         dispatch = "workers/paper-gateway/manual-dispatch.mjs"
         journal = "workers/paper-gateway/manual-dispatch-journal.mjs"
-        sources = {p: (root / p).read_text(encoding="utf-8") for p in (path, caller, dispatch, journal)}
         contract = json.loads((root / "config/synthetic_worker_d1_inventory_v0_10.json").read_text())
+        publication = contract["publication_path"]
+        sources = {
+            p: (root / p).read_text(encoding="utf-8")
+            for p in (path, caller, dispatch, journal, publication)
+        }
         self.assertEqual(validate_synthetic_worker_d1_boundary(sources, contract), [path, caller])
+        with self.assertRaisesRegex(RuntimeError, "reviewed source missing"):
+            validate_synthetic_worker_d1_boundary(
+                {p: contents for p, contents in sources.items() if p != publication}, contract,
+            )
+        with self.assertRaisesRegex(RuntimeError, "source digest mismatch"):
+            validate_synthetic_worker_d1_boundary(
+                {**sources, publication: sources[publication] + "\n// drift"}, contract,
+            )
         bad_cases = (
             ({**sources, path: sources[path] + "\\n// changed"}, contract),
             ({**sources, caller: sources[caller] + "\\n// changed"}, contract),
