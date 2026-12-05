@@ -1162,7 +1162,7 @@ function renderCloudPaperLoop(data) {
     set("#cloud-paper-regime", "未核實");
     set("#cloud-paper-account", "未核實");
     set("#cloud-paper-positions", "未核實");
-    set("#cloud-paper-budget", "BLOCKED_BUDGET · 無法核實");
+    set("#cloud-paper-budget", "UNKNOWN · 費用與可用額度未核實");
     set("#cloud-paper-storage-capacity", "用量未知 · 不顯示為 0");
     set("#cloud-paper-evidence-observed", "投影查核時間：未核實");
     set("#cloud-paper-evidence-snapshot", "來源資料時間：未核實");
@@ -1196,7 +1196,8 @@ function renderCloudPaperLoop(data) {
   set("#cloud-paper-regime", "REGIME_UNAVAILABLE · 缺 TOTAL3 / BTC dominance；23 市場 breadth 覆蓋未驗證");
   set("#cloud-paper-account", "尚未初始化");
   set("#cloud-paper-positions", "持倉與損益尚無正式證據");
-  set("#cloud-paper-budget", `BLOCKED_BUDGET · ${usageVersion} 部分用量證據待查`);
+  // BLOCKED_BUDGET is the projection's fail-closed activation gate, not a runtime refusal.
+  set("#cloud-paper-budget", `啟用暫緩 · ${usageVersion} 費用與額度證據不完整`);
   set("#cloud-paper-storage-capacity", usageVersion === "V0.3"
     ? "部分觀測 616,541,780 bytes（1 bucket）· 完整用量/headroom 未知 · 硬停 8.0 GB"
     : "實際 bytes/headroom 未知 · R2 1,297 組 · 硬停 8.0 GB");

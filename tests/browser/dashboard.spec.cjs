@@ -421,7 +421,7 @@ test("cloud paper dashboard shows inactive state without inventing account evide
   await expect(page.locator("#cloud-paper-regime")).toHaveText("REGIME_UNAVAILABLE · 缺 TOTAL3 / BTC dominance；23 市場 breadth 覆蓋未驗證");
   await expect(page.locator(".cloud-paper-panel")).toContainText("固定 23 市場 breadth 成員已準備，歷史覆蓋仍未驗證");
   await expect(page.locator("#cloud-paper-account")).toHaveText("尚未初始化");
-  await expect(page.locator("#cloud-paper-budget")).toHaveText("BLOCKED_BUDGET · V0.3 部分用量證據待查");
+  await expect(page.locator("#cloud-paper-budget")).toHaveText("啟用暫緩 · V0.3 費用與額度證據不完整");
   await expect(page.locator("#cloud-paper-storage-capacity")).toHaveText("部分觀測 616,541,780 bytes（1 bucket）· 完整用量/headroom 未知 · 硬停 8.0 GB");
   await expect(page.locator("#cloud-paper-trace-status")).toHaveText("尚無正式循環報告");
   await expect(page.locator("#cloud-paper-trace-detail")).toContainText("最新正式 run 為 NOT_RUN");
@@ -560,7 +560,7 @@ test("reviewed V0.2 historical projection remains readable", async ({ page, base
   }));
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator("#cloud-paper-status")).toHaveText("已實作 · 尚未啟用");
-  await expect(page.locator("#cloud-paper-budget")).toHaveText("BLOCKED_BUDGET · V0.2 部分用量證據待查");
+  await expect(page.locator("#cloud-paper-budget")).toHaveText("啟用暫緩 · V0.2 費用與額度證據不完整");
   await expect(page.locator("#cloud-paper-detail")).toContainText("10,000 組上限");
   await expect(page.locator("#cloud-paper-evidence-run")).toHaveAttribute("href",
     "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36584465739/artifacts/11041290995");
@@ -593,6 +593,8 @@ for (const [name, mutate] of [
     }));
     await page.locator("#refresh-button").click();
     await expect(page.locator("#cloud-paper-status")).toHaveText("無法核實");
+    await expect(page.locator("#cloud-paper-budget")).toHaveText("UNKNOWN · 費用與可用額度未核實");
+    await expect(page.locator("#cloud-paper-last-run")).toHaveText("未核實");
     await expect(page.locator("#cloud-paper-account")).toHaveText("未核實");
     await expect(page.locator("#cloud-paper-candidates")).toHaveText("未核實");
     await expect(page.locator("#cloud-paper-evidence-run")).toBeHidden();
@@ -612,6 +614,8 @@ for (const [name, status, body] of [
     }));
     await page.goto(baseURL, { waitUntil: "networkidle" });
     await expect(page.locator("#cloud-paper-status")).toHaveText("無法核實");
+    await expect(page.locator("#cloud-paper-budget")).toHaveText("UNKNOWN · 費用與可用額度未核實");
+    await expect(page.locator("#cloud-paper-last-run")).toHaveText("未核實");
     await expect(page.locator("#cloud-paper-storage-capacity")).toHaveText("用量未知 · 不顯示為 0");
     await expect(page.locator("#cloud-paper-evidence-run")).toBeHidden();
   });
