@@ -73,6 +73,7 @@ def run_prepaid_live_coordinator(
         raise BudgetBlocked("BLOCKED_COORDINATOR_CREDENTIAL_BINDING")
     credentials = dict(credentials)
     r2_guard = CloudBudgetGuard(snapshot=r2_snapshot, clock_ms=clock_ms)
+    r2_guard.require_full_run_headroom()
     d1_guard = D1UsageGuard(snapshot=d1_snapshot, clock_ms=clock_ms)
     slot_id = f"slot:{slot_at_ms}"
     database_id = os.environ.get("CLOUDFLARE_D1_DATABASE_ID", "")
@@ -102,8 +103,6 @@ def run_prepaid_live_coordinator(
         database_evidence=database_evidence, execution_enabled=True,
     )
     p = r2_guard.policy
-    if r2_snapshot.storage_bytes + r2_snapshot.pending_storage_bytes + p.r2_new_bytes_per_run >= p.r2_hard_stop_bytes:
-        raise BudgetBlocked("BLOCKED_BUDGET_STORAGE_HARD_STOP")
     ticket = query_meter.report()["ticket_envelope_charged_in_full"]
     reservation = SharedWriterReservation(
         writer_id=WRITER, slot_id=slot_id, idempotency_key=slot_id,
@@ -129,8 +128,11 @@ def run_prepaid_live_coordinator(
         r2_guard.reserve_provider_request()
         provider_count += 1
 
-    stage = "CONSTRUCT_STORE"
+    stage = "CHECK_ENVELOPE_AFTER_ADMISSION"
     try:
+        validate_binding()
+        r2_guard.require_full_run_headroom()
+        stage = "CONSTRUCT_STORE"
         r2 = BudgetedR2Store.from_credentials(
             account_id=credentials["account_id"], bucket=credentials["bucket"],
             access_key_id=credentials["access_key_id"],
