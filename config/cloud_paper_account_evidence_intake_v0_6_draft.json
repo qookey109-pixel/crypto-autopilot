@@ -63,7 +63,8 @@
         "reviewed_account_scope",
         "every_current_reader_and_writer",
         "credential_custody_and_external_consumers",
-        "per_operation_limits_and_authority"
+        "per_operation_limits_and_authority",
+        "conditional_manual_repair_modes_covered_or_proven_closed"
       ],
       "not_evidence": [
         "declaration_only",
@@ -133,5 +134,26 @@
     "primary_market_source": "PIONEX_PUBLIC_ONLY",
     "unknown_is_not_zero": true,
     "review_does_not_authorize_execution": true
+  },
+  "manual_repair_coverage": {
+    "status": "UNVERIFIED_READ_ONLY_SOURCE_DISCOVERY",
+    "workflow": ".github/workflows/binance-usdm-detailed-history-v0-1.yml",
+    "modes": [
+      "repair-bnx-1h",
+      "repair-bnx-bundle"
+    ],
+    "required_for_each_mode": {
+      "accepted_dispositions": [
+        "PROVEN_CLOSED_BEFORE_CLIENT_CONSTRUCTION",
+        "VERIFIED_SAME_ACCOUNT_ADMISSION_BEFORE_EXTERNAL_ACCESS"
+      ],
+      "rejected_substitutes": [
+        "cron_retired_only",
+        "old_per_workflow_headroom_only",
+        "synthetic_ci_only"
+      ],
+      "synthetic_negative_case": "With missing or denied shared reservation, neither provider nor object-store client is constructed and no external I/O occurs."
+    },
+    "runtime_authority_granted": false
   }
 }
