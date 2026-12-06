@@ -130,6 +130,7 @@ def run_prepaid_live_coordinator(
 
     stage = "CHECK_ENVELOPE_AFTER_ADMISSION"
     try:
+        validate_binding()
         r2_guard.require_full_run_headroom()
         stage = "CONSTRUCT_STORE"
         r2 = BudgetedR2Store.from_credentials(
