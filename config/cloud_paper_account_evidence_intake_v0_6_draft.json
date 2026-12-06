@@ -1,0 +1,137 @@
+{
+  "schema": "qookey-cloud-paper-account-evidence-intake-v0.6-draft",
+  "disposition": "DESIGN_ONLY_NO_EXECUTION_AUTHORITY",
+  "baseline": {
+    "main_sha": "435e7b6693d3764ac5d883bfc966567f78443ec1",
+    "registry": "config/cloudflare_shared_account_writer_registry_v0_1.json",
+    "free_policy": "config/cloud_free_tier_policy_v0_1.json",
+    "prior_diagnostic": {
+      "run_id": 41841230890,
+      "disposition": "CONSUMED_REVIEW_REQUIRED_NO_RERUN"
+    }
+  },
+  "execution": {
+    "external_requests": 0,
+    "create_or_change_resources": false,
+    "allow_credentials": false,
+    "allow_provider_access": false,
+    "allow_auto_retry": false,
+    "allow_scheduling": false,
+    "allow_paper_activation": false,
+    "allow_real_money": false,
+    "allow_source_switch": false,
+    "allow_holdout": false,
+    "allow_promotion": false
+  },
+  "evidence": [
+    {
+      "id": "billing_fixed",
+      "required": [
+        "verified_account_scope",
+        "billing_period",
+        "currency_usd",
+        "all_fixed_subscriptions_and_adjustments",
+        "sum_is_zero"
+      ],
+      "not_evidence": [
+        "metered_usage_zero",
+        "plan_name_free",
+        "old_subscription_snapshot"
+      ]
+    },
+    {
+      "id": "billing_metered",
+      "required": [
+        "verified_account_scope",
+        "billing_period",
+        "currency_usd",
+        "coverage_complete",
+        "measured_through_utc",
+        "observed_at_utc",
+        "rated_metered_costs_are_zero"
+      ],
+      "not_evidence": [
+        "zero_in_r2_filtered_view",
+        "download_time_as_watermark",
+        "missing_invoice_page_as_zero"
+      ]
+    },
+    {
+      "id": "shared_inventory",
+      "required": [
+        "account_owner_attestation",
+        "reviewed_account_scope",
+        "every_current_reader_and_writer",
+        "credential_custody_and_external_consumers",
+        "per_operation_limits_and_authority"
+      ],
+      "not_evidence": [
+        "declaration_only",
+        "historical_no_external_writers_attestation",
+        "ignoring_readers"
+      ]
+    },
+    {
+      "id": "persisted_gate",
+      "required": [
+        "verified_hosted_job_identity",
+        "protected_policy_and_time",
+        "singleton_budget_ledger",
+        "bounded_retries_and_failures",
+        "conditional_replay_safe_paper_store",
+        "hosted_d1_measured_query_row_and_index_costs"
+      ],
+      "not_evidence": [
+        "sqlite_fixture",
+        "green_ci_only",
+        "legacy_manual_dispatch"
+      ]
+    }
+  ],
+  "headroom": {
+    "account_metrics": [
+      "r2_class_a",
+      "r2_class_b",
+      "r2_storage_growth",
+      "d1_queries",
+      "d1_rows_read",
+      "d1_rows_written_and_indexes",
+      "d1_storage_growth",
+      "budget_gate_own_operation_costs"
+    ],
+    "formula": "verified_observed + full_pending_upper_bounds + candidate_envelope + safety_margin <= reviewed_limit for every counter and period",
+    "on_unknown_stale_untrusted_or_exceeded": "BLOCKED_BEFORE_NEW_EXTERNAL_OPERATIONS",
+    "report_default": "REVIEW_REQUIRED"
+  },
+  "review_order": [
+    "Decide a new exact read-only evidence scope; pin account, measurement periods, maximum calls, and safe-to-publish redacted fields before any provider access.",
+    "Verify account-wide scope, billed costs and limits, all known direct paths, and remaining capacity. If scope, watermark, or fee classification is incomplete, stop without assuming zero.",
+    "Separately approve and version any limited D1 setup and hosted calibration. Recheck limits with failure, rejection, and indexes included before persistence writes.",
+    "Only after verified cutover and a new one-run authority, use Pionex public market data for one PAPER cycle. Record run, attempt, slot, source commit and durable readback. NO_TRADE is valid only after an actual run."
+  ],
+  "privacy": {
+    "redact": [
+      "account_ids",
+      "token_values",
+      "invoice_ids",
+      "invoice_links",
+      "raw_billing_rows",
+      "credential_material",
+      "raw_provider_payload"
+    ],
+    "report_only": [
+      "reason_codes",
+      "verification_dates",
+      "windows",
+      "dimension_statuses",
+      "non-sensitive_commit_and_run_identifiers"
+    ]
+  },
+  "constraints": {
+    "monthly_budget_usd": 0,
+    "paper_only": true,
+    "primary_market_source": "PIONEX_PUBLIC_ONLY",
+    "unknown_is_not_zero": true,
+    "review_does_not_authorize_execution": true
+  }
+}
