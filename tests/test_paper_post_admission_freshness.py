@@ -2,6 +2,7 @@
 
 import os
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetPolicy
@@ -22,23 +23,34 @@ class PaperPostAdmissionFreshnessTests(unittest.TestCase):
         ))
 
     def test_short_tick_deadline_expires_with_r2_evidence_still_fresh(self):
-        self.assertGreater(CloudBudgetPolicy().max_evidence_age_ms, 60_001)
-        self._check_closed(lambda fixture: setattr(fixture.f, "now", fixture.f.now + 60_001))
+        self._check_closed(
+            lambda fixture: setattr(fixture.f, "now", fixture.f.now + 59_001),
+            newer_r2_evidence=True,
+        )
 
     def test_database_binding_changes_after_claim(self):
         self._check_closed(
             lambda fixture: os.environ.__setitem__("CLOUDFLARE_D1_DATABASE_ID", "different-database"),
         )
 
-    def _check_closed(self, change_runtime):
+    def _check_closed(self, change_runtime, *, newer_r2_evidence=False):
         module = "crypto_autopilot.paper.prepaid_live_coordinator_v0_2"
         with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
             args = fixture.args()
+            if newer_r2_evidence:
+                # The market tick preceded the official usage observation by one second.
+                fixture.f.now += 1000
+                args["r2_snapshot"] = replace(
+                    args["r2_snapshot"], observed_at_ms=fixture.f.now,
+                    measured_through_ms=fixture.f.now,
+                )
             original_admit = SharedWriterR2BudgetV06.admit
 
             def expire_after_admission(**kwargs):
                 admitted = original_admit(**kwargs)
                 change_runtime(fixture)
+                if newer_r2_evidence:
+                    kwargs["guard"].require_full_run_headroom()
                 return admitted
 
             with (
