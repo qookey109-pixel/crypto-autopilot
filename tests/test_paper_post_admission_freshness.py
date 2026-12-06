@@ -1,5 +1,6 @@
 """Verify expiring usage evidence does not release a prepaid reservation."""
 
+import os
 import unittest
 from unittest.mock import patch
 
@@ -16,6 +17,20 @@ from test_shared_paper_writer_restart import configured
 
 class PaperPostAdmissionFreshnessTests(unittest.TestCase):
     def test_stale_after_claim_keeps_reservation_and_never_opens_data_clients(self):
+        self._check_closed(lambda fixture: setattr(
+            fixture.f, "now", fixture.f.now + CloudBudgetPolicy().max_evidence_age_ms + 1,
+        ))
+
+    def test_short_tick_deadline_expires_with_r2_evidence_still_fresh(self):
+        self.assertGreater(CloudBudgetPolicy().max_evidence_age_ms, 60_001)
+        self._check_closed(lambda fixture: setattr(fixture.f, "now", fixture.f.now + 60_001))
+
+    def test_database_binding_changes_after_claim(self):
+        self._check_closed(
+            lambda fixture: os.environ.__setitem__("CLOUDFLARE_D1_DATABASE_ID", "different-database"),
+        )
+
+    def _check_closed(self, change_runtime):
         module = "crypto_autopilot.paper.prepaid_live_coordinator_v0_2"
         with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
             args = fixture.args()
@@ -23,7 +38,7 @@ class PaperPostAdmissionFreshnessTests(unittest.TestCase):
 
             def expire_after_admission(**kwargs):
                 admitted = original_admit(**kwargs)
-                fixture.f.now += CloudBudgetPolicy().max_evidence_age_ms + 1
+                change_runtime(fixture)
                 return admitted
 
             with (
