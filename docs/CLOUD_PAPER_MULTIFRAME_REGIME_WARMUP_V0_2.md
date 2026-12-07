@@ -49,6 +49,6 @@ validating every actual response, qualification and complete basket admission.
 
 The prepare-only entry consumes supplied snapshots. Each reused symbol must
 have the expected provider, interval, observation time and complete closed
-bar grid. The evaluator revalidates the full set before use. CI uses synthetic
+bar grid. The evaluator revalidates the full set and enforces the supplied plan’s decision time and candidate limit before use. CI uses synthetic
 inputs. Durable authenticated cache storage, its read/write budget, the real
 position continuity cost and the runtime binding still require evidence.

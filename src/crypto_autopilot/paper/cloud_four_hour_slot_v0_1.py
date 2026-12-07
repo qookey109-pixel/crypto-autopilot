@@ -28,6 +28,7 @@ class ClosedWindow:
 
 @dataclass(frozen=True, slots=True)
 class SlotPlan:
+    as_of_ms: int
     status: str
     position_calls: int
     refresh_symbols: tuple[str, ...] = ()
@@ -74,38 +75,46 @@ def plan_slot(
     Candidate capacity reserves both timeframes and both execution-frame calls.
     A scan capacity cannot authorize an order or trim an admitted basket.
     """
+    if type(as_of_ms) is not int or as_of_ms < 0:
+        raise ValueError("AS_OF_INVALID")
     if type(remaining_calls) is not int or not 0 <= remaining_calls <= RUN_CAP:
         raise ValueError("ALLOWANCE_INVALID")
     if type(candidate_limit) is not int or not 0 <= candidate_limit <= 5:
         raise ValueError("CANDIDATE_LIMIT_INVALID")
     if required_position_calls is None:
-        return SlotPlan("POSITION_EVIDENCE_UNKNOWN", 0)
+        return SlotPlan(as_of_ms, "POSITION_EVIDENCE_UNKNOWN", 0)
     if type(required_position_calls) is not int or required_position_calls < 0:
         raise ValueError("POSITION_ALLOWANCE_INVALID")
     if required_position_calls > remaining_calls:
-        return SlotPlan("POSITION_BUDGET_INSUFFICIENT", 0)
+        return SlotPlan(as_of_ms, "POSITION_BUDGET_INSUFFICIENT", 0)
     available = remaining_calls - required_position_calls
     if candidate_limit == 0:
-        return SlotPlan("POSITIONS_ONLY", required_position_calls)
+        return SlotPlan(as_of_ms, "POSITIONS_ONLY", required_position_calls)
     valid = current_windows(windows, as_of_ms)
     missing = tuple(symbol for symbol in SYMBOLS if symbol not in valid)
     refresh = missing[:available]
     capacity = min(candidate_limit, max(0, available - len(refresh) - 3) // 4)
     if len(refresh) < len(missing):
-        return SlotPlan("FOUR_HOUR_WARMUP_INCOMPLETE", required_position_calls, refresh)
+        return SlotPlan(as_of_ms, "FOUR_HOUR_WARMUP_INCOMPLETE", required_position_calls, refresh)
     if not capacity:
-        return SlotPlan("CANDIDATE_BUDGET_INSUFFICIENT", required_position_calls, refresh)
-    return SlotPlan("CONDITIONAL_CANDIDATE_CAPACITY", required_position_calls, refresh, 3, capacity)
+        return SlotPlan(as_of_ms, "CANDIDATE_BUDGET_INSUFFICIENT", required_position_calls, refresh)
+    return SlotPlan(as_of_ms, "CONDITIONAL_CANDIDATE_CAPACITY", required_position_calls, refresh, 3, capacity)
 
 
 def validate_slot_inputs(
-    *, as_of_ms: int, windows: Mapping[str, ClosedWindow],
+    *, plan: SlotPlan, as_of_ms: int, windows: Mapping[str, ClosedWindow],
     candidates: Mapping[str, Sequence[Candle]],
 ) -> MultiframeInputs:
     """Revalidate the received windows before handing data to the V0.2 evaluator."""
     valid = current_windows(windows, as_of_ms)
     if len(valid) != len(SYMBOLS):
         raise ValueError("FOUR_HOUR_WARMUP_INCOMPLETE")
+    if plan.as_of_ms != as_of_ms:
+        raise ValueError("SLOT_TIME_MISMATCH")
+    if plan.status != "CONDITIONAL_CANDIDATE_CAPACITY":
+        raise ValueError("CANDIDATE_SCAN_NOT_PLANNED")
+    if not isinstance(candidates, Mapping) or len(candidates) > plan.candidate_capacity:
+        raise ValueError("CANDIDATE_CAPACITY_EXCEEDED")
     return validate_multiframe_inputs(
         as_of_ms=as_of_ms, breadth={s: valid[s] for s in _BREADTH},
         references={s: valid[s] for s in _REFERENCES}, candidates=candidates,

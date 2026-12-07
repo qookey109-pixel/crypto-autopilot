@@ -27,14 +27,14 @@ def test_cold_start_then_partial_refresh_and_restart():
     assert first.maximum_calls == 18
     cached = {s: all_windows[s] for s in first.refresh_symbols}
     with pytest.raises(ValueError, match="WARMUP_INCOMPLETE"):
-        validate_slot_inputs(as_of_ms=AS_OF, windows=cached, candidates={})
+        validate_slot_inputs(plan=first, as_of_ms=AS_OF, windows=cached, candidates={})
     later = AS_OF + 900_000
     second = plan(dict(cached), time=later, positions=2)
     assert len(second.refresh_symbols) == 9
     assert (second.candidate_capacity, second.maximum_calls) == (1, 18)
     for s in second.refresh_symbols:
         cached[s] = replace(all_windows[s], observed_ms=later)
-    result = validate_slot_inputs(as_of_ms=later, windows=cached, candidates={})
+    result = validate_slot_inputs(plan=second, as_of_ms=later, windows=cached, candidates={})
     assert len(result.breadth_series) == 21
     assert not result.source_verified
     warm = plan(cached, time=later)
@@ -48,7 +48,7 @@ def test_rollover_and_missed_slots_require_current_bars():
         assert reset == plan({}, time=AS_OF + elapsed, positions=4)
         assert (len(reset.refresh_symbols), reset.candidate_capacity, reset.maximum_calls) == (14, 0, 18)
         with pytest.raises(ValueError, match="WARMUP_INCOMPLETE"):
-            validate_slot_inputs(as_of_ms=AS_OF + elapsed, windows=cached, candidates={})
+            validate_slot_inputs(plan=reset, as_of_ms=AS_OF + elapsed, windows=cached, candidates={})
     key = SYMBOLS[0]
     cached[key] = replace(cached[key], observed_ms=AS_OF + FOUR_HOURS)
     with pytest.raises(ValueError, match="BAR_GRID_INVALID"):
@@ -77,3 +77,20 @@ def test_future_or_misbound_window_rejected():
                     {"provider": "OTHER"}, {"interval": "60M"}):
         with pytest.raises(ValueError, match="PROVENANCE_INVALID"):
             plan({key: replace(cached[key], **changes)})
+
+
+def test_evaluator_accepts_only_current_affordable_candidate_scan():
+    cached = windows()
+    _, _, candidates = _fixture()
+    decision = plan(cached, budget=7)
+    assert decision.candidate_capacity == 1
+    result = validate_slot_inputs(plan=decision, as_of_ms=AS_OF, windows=cached, candidates=candidates)
+    assert set(result.candidate_technical) == set(candidates)
+    extra = {**candidates, "ETH_USDT_PERP": candidates["SOL_USDT_PERP"]}
+    with pytest.raises(ValueError, match="CANDIDATE_CAPACITY_EXCEEDED"):
+        validate_slot_inputs(plan=decision, as_of_ms=AS_OF, windows=cached, candidates=extra)
+    with pytest.raises(ValueError, match="SLOT_TIME_MISMATCH"):
+        validate_slot_inputs(plan=decision, as_of_ms=AS_OF + 900_000, windows=cached, candidates={})
+    blocked = plan(cached, positions=None)
+    with pytest.raises(ValueError, match="CANDIDATE_SCAN_NOT_PLANNED"):
+        validate_slot_inputs(plan=blocked, as_of_ms=AS_OF, windows=cached, candidates={})
