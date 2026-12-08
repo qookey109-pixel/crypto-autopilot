@@ -15,6 +15,14 @@ Status: PREPARED / NO EXECUTION AUTHORITY. Source-reviewed main: `607561e23d08e2
 
 Entries above are not exhaustive. Enumerate all active account consumers (including external and read-only routes), verify every current authority at cutover, and capture the disposition and evidence separately per route. Never invoke a consumed or expired authority to test whether it is closed.
 
+## Live reader gap: Research Signal Quality V0.1
+
+At the reviewed main, the quality workflow has three independent triggers: scheduled, successful source workflow, and manual. `scripts/check_research_signal_quality.py` constructs the credential-backed R2 client without a shared reservation and installs `QualityReadAttempts` on `before-send.s3`. The meter allows at most three physical sends in one process, in order: latest pointer, exact linked manifest, exact linked payload. Repeating a request out of order is rejected. Verified no-change uses one physical GET. Neither the per-process cap nor a successful read-only run accounts for overlap across jobs.
+
+Cutover profile: reserve **three R2 Class B physical sends per attempt**, before client construction, for all three trigger modes. Route, account, job and attempt must come from verified identity, not user input. No reads outside the existing exact-key scope, and no R2 Class A, write or Pionex authority. The shared ledger must charge a durable upper bound across concurrent attempts, including the gate's own D1 cost; do not refund after a failed or ambiguous send. Do not hard-code a daily upper bound based on cron: upstream and manual attempts can add to it. Before accepting any ramp, test missing, expired, wrong-account, replayed and concurrent reservations; test no-change and transport failures without external calls.
+
+Status: source reviewed, **shared admission not wired**. GitHub artifact reads are a separate service. No workflow, credentials or access changed.
+
 ## Stop conditions and release evidence
 
 1. **Closed routes:** prove denial for each route and exact checkout before a provider/R2/D1 client is constructed; assert zero external calls in an isolated test. **Retained routes:** verify same-account, same-job admission and a protected policy/clock before credentials can be used. Exercise unlisted route, altered workload, wrong account, expiry, overlap, duplicate attempt and lost response. No duplicate admission or refunded unknown usage.
