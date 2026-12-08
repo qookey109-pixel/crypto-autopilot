@@ -1,5 +1,9 @@
 ## Current operating checkpoint — 2026-10-27 Asia/Taipei
 
+## Delivery update — 2026-11-30
+
+Read the November 30 [delivery checkpoint](../CURRENT_STATUS.md) for the merged SDK scope, the separately tested draft gateway and the outcome of natural Maintenance. Continue with the existing shared account and preserve both existing R2 credentials. The next natural Health and Maintenance runs can be inspected independently of the Paper implementation.
+
 ## Delivery update — 2026-11-22
 
 Read the 2026-11-22 delivery checkpoint in [CURRENT_STATUS](../CURRENT_STATUS.md) before older sections below. Its prepared clock-guarded successors are disabled and do not prove production identity, complete shared admission, zero-cost headroom or a running Paper cycle. Existing workflows and consumed one-time authorities are unchanged.

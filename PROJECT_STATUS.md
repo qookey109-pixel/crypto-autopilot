@@ -1,4 +1,4 @@
-For the November 25 Research Signal, Worker identity and natural Health evidence, see the [Cloud Paper delivery checkpoint](CURRENT_STATUS.md). Earlier dated checkpoints retain their observation scope.
+For the November 30 shared-account, Research Signal and natural Health evidence, see the [Cloud Paper delivery checkpoint](CURRENT_STATUS.md). Earlier dated checkpoints retain their observation scope.
 
 ## Delivery checkpoint — 2026-11-22 Asia/Taipei
 
