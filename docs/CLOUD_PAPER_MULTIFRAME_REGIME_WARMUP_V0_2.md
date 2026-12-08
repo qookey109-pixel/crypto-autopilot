@@ -33,3 +33,22 @@ The official [Klines documentation](https://pionex-doc.gitbook.io/apidocs/restfu
 The provider [rate-limit documentation](https://pionex-doc.gitbook.io/apidocs/restful/general/rate-limit) states a shared IP limit of 10 weighted requests per second and that exceeding limits can result in a 429 and temporary ban. The Klines endpoint is documented with weight 1, while other endpoints may have different weights. The IP limit is not a daily allocation, a guarantee for a shared GitHub runner IP, or evidence that the project's own 18-call limit may be exceeded. Any future execution must account for concurrent workloads and fail closed on limits and incomplete data.
 
 Possible request reduction by reusing previously validated closed 4H windows is a design candidate only: it requires separately verified freshness, integrity, restart behavior, missed-slot handling, budgets and authorization. No cache, provider request, new schedule, additional budget, or source switch is authorized by this note.
+
+
+## Offline allocation at a 4H close — 2026-12-07
+
+The [slot planner](../src/crypto_autopilot/paper/cloud_four_hour_slot_v0_1.py) reserves the full supplied position workload first.
+Unknown position cost or an unaffordable basket stops the plan. The remaining
+allowance is capped at 18, after other costs. A cold slot can collect a partial
+set of the 25 fixed windows. Every new 4H close invalidates the previous set.
+The three shared requests and four calls per new candidate are allocated only
+when all missing windows fit and at least one complete candidate fits.
+With no holdings and all 25 windows current, three complete candidates fit
+in 15 calls. Five would require 23. A positive capacity is conditional on
+validating every actual response, qualification and complete basket admission.
+
+The prepare-only entry consumes supplied snapshots. Each reused symbol must
+have the expected provider, interval, observation time and complete closed
+bar grid. The evaluator revalidates the full set and enforces the supplied plan’s decision time and candidate limit before use. CI uses synthetic
+inputs. Durable authenticated cache storage, its read/write budget, the real
+position continuity cost and the runtime binding still require evidence.
