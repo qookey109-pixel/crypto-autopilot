@@ -2,7 +2,7 @@
   "schema": "qookey-cloud-paper-account-evidence-intake-v0.6-draft",
   "disposition": "DESIGN_ONLY_NO_EXECUTION_AUTHORITY",
   "baseline": {
-    "main_sha": "435e7b6693d3764ac5d883bfc966567f78443ec1",
+    "main_sha": "607561e23d08e273375c42dd2cb960858d793d0d",
     "registry": "config/cloudflare_shared_account_writer_registry_v0_1.json",
     "free_policy": "config/cloud_free_tier_policy_v0_1.json",
     "prior_diagnostic": {
@@ -136,7 +136,7 @@
     "review_does_not_authorize_execution": true
   },
   "manual_repair_coverage": {
-    "status": "UNVERIFIED_READ_ONLY_SOURCE_DISCOVERY",
+    "status": "SOURCE_VERIFIED_CLOSED_AT_EXACT_MAIN_CUTOVER_RECHECK_REQUIRED",
     "workflow": ".github/workflows/binance-usdm-detailed-history-v0-1.yml",
     "modes": [
       "repair-bnx-1h",
@@ -154,6 +154,28 @@
       ],
       "synthetic_negative_case": "With missing or denied shared reservation, neither provider nor object-store client is constructed and no external I/O occurs."
     },
-    "runtime_authority_granted": false
+    "runtime_authority_granted": false,
+    "closure_evidence": {
+      "main_sha": "607561e23d08e273375c42dd2cb960858d793d0d",
+      "checked_at_utc": "2026-12-08",
+      "expires_at_utc": "2026-10-01T00:00:00Z",
+      "preflight_stop": "CORE100_HISTORY_ORIGINAL_WINDOW_CLOSED",
+      "source_blobs": [
+        {
+          "path": ".github/workflows/binance-usdm-detailed-history-v0-1.yml",
+          "blob_sha": "3aed8504035c02f59f15ac6b6e3c11a07dd28ab2"
+        },
+        {
+          "path": "scripts/check_core100_history_retirement_v0_1.py",
+          "blob_sha": "3c68b8244c86c9fb21f7cc94d1b06bf7289c1f1f"
+        },
+        {
+          "path": "config/history_cadence_v0_1.json",
+          "blob_sha": "9a382745ea898c0bec5ce59d798f14412ffbbcdf"
+        }
+      ],
+      "scope": "Both declared manual repair modes; not diagnose-bnx or any other shared route.",
+      "hosted_dispatch_performed": false
+    }
   }
 }

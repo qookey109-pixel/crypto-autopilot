@@ -1,5 +1,9 @@
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
+## Natural maintenance and Paper data budget — 2026-12-07
+
+[Natural Health](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/47724248486) reported the weekly Core100 failure. The [linked Maintenance run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/47724320274) completed inspect and propose with `NO_CHANGE` and `commits_created=0`. The [offline 4H budget exercise](docs/CLOUD_PAPER_MULTIFRAME_REGIME_WARMUP_V0_2.md) covers cold starts and rollover. Production Cloud Paper remains `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`.
+
 ## Cloud Paper delivery checkpoint — 2026-11-30
 
 The project uses the existing shared Cloudflare account. The owner retained both existing R2 administrator credentials. Other consumers and their maximum use remain unknown. Cloud Paper is at `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`. Production activation still depends on protected credential custody and enforceable account-wide headroom before external operations.
