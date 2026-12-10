@@ -26,6 +26,12 @@ class Verification:
     reserved_market: int
     tick_time_ms: int
 
+# Bound only the pinned coordinator + append-only adapter data path.
+# 7 conditional inserts, 3 mandatory reads, up to 6 immutable collision
+# readbacks, and 2 predecessor reads. Shared admission and D1 row/size
+# metering must be reserved separately at the credential holder.
+COORDINATOR_D1_REQUEST_BOUND = 18
+
 class EntryGate:
     """The provider callback supplies an already-reserved, trusted envelope.
 
@@ -65,7 +71,7 @@ class EntryGate:
             if (now-q.as_of).total_seconds()>50:
                 raise StoreBlocked("evidence stale")
             sizes=(q.reserved_d1,q.reserved_market)
-            if any(type(n) is not int or n<0 for n in sizes) or q.reserved_d1<1:
+            if any(type(n) is not int or n<0 for n in sizes) or q.reserved_d1<COORDINATOR_D1_REQUEST_BOUND:
                 raise StoreBlocked("whole-run capacity not reserved")
             if self.initial is None:
                 self.initial=q
