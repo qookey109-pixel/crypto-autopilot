@@ -1,0 +1,33 @@
+name: Isolated PAPER hosted composition
+on:
+  push:
+    branches: [isolated/paper-hosted-composition-20261210]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1e424474d41234712ed3e4950b8772650002dfa9
+          fetch-depth: 0
+          path: .ledger
+      - name: Install exact merged coordinator
+        run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Verify existing restart regressions
+        run: PYTHONPATH="$PWD/source/tests:$PWD" python3 -m unittest -v test_restart.py
+      - name: Integrate verified remote debit before coordinator entry
+        run: PYTHONPATH="$PWD/source/tests:$PWD" python3 test_hosted_composition.py
