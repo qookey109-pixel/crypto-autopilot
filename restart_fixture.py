@@ -11,6 +11,59 @@ from paper_d1_guarded_entry import Verification, run_candidate
 from paper_d1_evidence_store import SCHEMA, INSERT, decode_wire, StoreBlocked
 from test_live_paper_v0_1 import candidate
 
+class FixtureControl:
+    """Synthetic protected head and reservation. No deployable authority."""
+    def __init__(self, path):
+        self.db=sqlite3.connect(path,timeout=7,isolation_level=None)
+        self.db.row_factory=sqlite3.Row
+        self.db.executescript("""CREATE TABLE IF NOT EXISTS head (
+            singleton INTEGER PRIMARY KEY CHECK(singleton=1), sequence INTEGER NOT NULL,
+            step TEXT, run TEXT, tick INTEGER NOT NULL);
+            INSERT OR IGNORE INTO head VALUES (1,0,NULL,NULL,0);
+            CREATE TABLE IF NOT EXISTS attempt (
+                slot TEXT PRIMARY KEY, tick INTEGER NOT NULL UNIQUE, prior INTEGER NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('pending','confirmed')));
+        """)
+    def reserve(self, slot, tick, expected):
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            if self.db.execute("SELECT 1 FROM attempt WHERE slot=? OR tick=?",(slot,tick)).fetchone():
+                raise StoreBlocked("DUPLICATE_SLOT")
+            if self.db.execute("SELECT 1 FROM attempt WHERE status='pending'").fetchone():
+                raise StoreBlocked("REVIEW_REQUIRED_PENDING")
+            head=dict(self.db.execute("SELECT * FROM head WHERE singleton=1").fetchone())
+            if head["sequence"]!=expected or tick<=head["tick"]:
+                raise StoreBlocked("CURSOR_MISMATCH")
+            if self.db.execute("SELECT count(*) FROM attempt").fetchone()[0]>=2:
+                raise StoreBlocked("BUDGET_BLOCKED")
+            self.db.execute("INSERT INTO attempt VALUES (?,?,?,'pending')",(slot,tick,expected))
+            self.db.commit()
+            return head
+        except Exception:
+            self.db.rollback()
+            raise
+    def complete(self, head, slot, tick, result):
+        step=result["run_step"]
+        if (result["state"]!="LIVE_PAPER_RUN_STEP_COMMITTED" or step["sequence"]!=head["sequence"]+1
+                or step["previous_step_id"]!=head["step"]
+                or (head["run"] is not None and result["run_id"]!=head["run"])):
+            raise StoreBlocked("CURSOR_RESULT_MISMATCH")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            updated=self.db.execute("""UPDATE head SET sequence=?,step=?,run=?,tick=?
+                WHERE singleton=1 AND sequence=? AND step IS ? AND run IS ? AND tick=?""",
+                (step["sequence"],result["step_id"],result["run_id"],tick,head["sequence"],
+                 head["step"],head["run"],head["tick"])).rowcount
+            confirmed=self.db.execute("""UPDATE attempt SET status='confirmed'
+                WHERE slot=? AND tick=? AND prior=? AND status='pending'""",
+                (slot,tick,head["sequence"])).rowcount
+            if updated!=1 or confirmed!=1:
+                raise StoreBlocked("CURSOR_CAS_FAILED")
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
 def main(path,slot,tick,expected,mode):
     events={"d1":0,"writes":0,"market":0}
     db=sqlite3.connect(path/"paper.sqlite")
@@ -47,15 +100,28 @@ def main(path,slot,tick,expected,mode):
     permit=Verification(*identity,now,now+timedelta(seconds=5),True,True,20,2,tick)
     candidates=({"candidate":candidate(symbol="BTC_USDT_PERP",family="TREND_FOLLOWING",
                   equity_usd=10000.0,as_of_ms=4000),"target_price":105.0},) if tick==5000 else ()
+    control=FixtureControl(path/"control.sqlite")
     try:
-        # Baseline: a fresh process simply boots cash genesis again.
+        head=control.reserve(slot,tick,expected)
+        def recover(store):
+            if head["sequence"]==0 and head["step"] is None and head["run"] is None:
+                return initialize_cloud_paper_state(), None
+            if head["sequence"]<1 or not head["step"] or not head["run"]:
+                raise StoreBlocked("CURSOR_UNVERIFIED")
+            previous=store.get_json("live-run-step",head["step"])
+            if (previous is None or previous.get("step_id")!=head["step"] or previous.get("run_id")!=head["run"]
+                    or previous.get("sequence")!=head["sequence"]):
+                raise StoreBlocked("CURSOR_UNVERIFIED")
+            return None,previous
         result=run_candidate(identity=identity,namespace="restart-fixture",clock=lambda:now,recheck=lambda:permit,
             d1_factory=lambda:query,market_factory=lambda:market,run_name="restart-paper-fixed-lineage",
-            tick_time_ms=tick,candidate_specs=candidates,initial_state=initialize_cloud_paper_state(),enabled=True)
+            tick_time_ms=tick,candidate_specs=candidates,recover=recover,enabled=True)
+        control.complete(head,slot,tick,result)
         return describe(result)
     except StoreBlocked as e:
         return {"status":str(e),"events":events}
     finally:
+        control.db.close()
         db.close()
 
 if __name__=="__main__":

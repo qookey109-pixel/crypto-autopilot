@@ -114,7 +114,7 @@ class GuardedPublicFeedClient(PionexPublicClient):
 
 def run_candidate(*, identity, namespace, clock, recheck, d1_factory, market_factory,
                   run_name,tick_time_ms,candidate_specs,initial_state=None,previous_step=None,
-                  enabled=False):
+                  enabled=False,recover=None):
     gate=EntryGate(identity=identity,clock=clock,recheck=recheck,enabled=enabled)
     if type(tick_time_ms) is not int or type(gate.initial.tick_time_ms) is not int or gate.initial.tick_time_ms!=tick_time_ms:
         raise StoreBlocked("unapproved tick for protected slot")
@@ -125,6 +125,10 @@ def run_candidate(*, identity, namespace, clock, recheck, d1_factory, market_fac
             wire=d1_factory()
         return wire(statement,args)
     store=EvidenceStore(namespace=namespace,reserve=lambda _:gate.before_send("d1"),query=query)
+    if recover is not None:
+        if initial_state is not None or previous_step is not None:
+            raise StoreBlocked("caller supplied a checkpoint")
+        initial_state,previous_step=recover(store)
     feed=PionexLivePaperFeed(GuardedPublicFeedClient(gate,market_factory))
     return coordinate_live_paper_run_step(run_name=run_name,tick_time_ms=tick_time_ms,
         candidate_specs=candidate_specs,feed=feed,store=store,initial_state=initial_state,

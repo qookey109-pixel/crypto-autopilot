@@ -12,7 +12,8 @@ class Restart(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
     def job(self, slot, tick, sequence, mode="ok"):
         r=subprocess.run([sys.executable,"restart_fixture.py",self.directory.name,slot,str(tick),
-                          str(sequence),mode],check=True,capture_output=True,text=True,timeout=25)
+                          str(sequence),mode],check=False,capture_output=True,text=True,timeout=25)
+        self.assertEqual(r.returncode,0,r.stderr)
         return json.loads(r.stdout)
     def counts(self):
         with sqlite3.connect(Path(self.directory.name)/"paper.sqlite") as db:
