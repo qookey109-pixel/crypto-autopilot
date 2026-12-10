@@ -1,0 +1,1 @@
+{"account": "fixture-account", "attempt": "1", "d1": 20, "database": "fixture-data", "kind": "synthetic-paper-predebit-v1", "market": 2, "parent": "1e424474d41234712ed3e4950b8772650002dfa9", "run": "48524619462", "slot": "start", "state": "PENDING", "tick": 5000}
