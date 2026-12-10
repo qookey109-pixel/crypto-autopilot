@@ -1,0 +1,88 @@
+name: Isolated GitHub-only PAPER fresh runners
+on:
+  push:
+    branches: [isolated/paper-github-only-fresh-runner-20261210]
+permissions:
+  contents: read
+jobs:
+  first:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      checkpoint: ${{ steps.cycle.outputs.checkpoint }}
+      digest: ${{ steps.cycle.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9ccb42d1addb74a67c81fed2902dbe124242d8f8
+          path: .ledger
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Install exact merged coordinator
+        run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Create and persist one synthetic open position
+        id: cycle
+        run: PYTHONPATH="$PWD/source/tests:$PWD" python3 checkpoint.py first
+  second:
+    needs: first
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      checkpoint: ${{ steps.cycle.outputs.checkpoint }}
+      digest: ${{ steps.cycle.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.first.outputs.checkpoint }}
+          path: .ledger
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Install exact merged coordinator
+        run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Restore verified checkpoint, settle and reject replay
+        id: cycle
+        env:
+          FIRST_REF: ${{ needs.first.outputs.checkpoint }}
+          FIRST_DIGEST: ${{ needs.first.outputs.digest }}
+        run: PYTHONPATH="$PWD/source/tests:$PWD" python3 checkpoint.py second
+  verify:
+    needs: [first, second]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.second.outputs.checkpoint }}
+          path: .ledger
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Independently verify final persisted state read-only
+        env:
+          FIRST_REF: ${{ needs.first.outputs.checkpoint }}
+          SECOND_REF: ${{ needs.second.outputs.checkpoint }}
+          SECOND_DIGEST: ${{ needs.second.outputs.digest }}
+        run: python3 checkpoint.py verify

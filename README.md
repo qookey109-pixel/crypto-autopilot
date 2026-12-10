@@ -1,5 +1,3 @@
-# Hosted PAPER composition — synthetic evidence only
+# Synthetic GitHub-only PAPER checkpoint
 
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER.
-
-This isolated candidate combines immutable GitHub test debit acknowledgement, the pinned Python PAPER coordinator, fake D1 and fixture-only market responses. It exercises the same virtual account across separate Python processes on one hosted runner. No provider credentials, real data, Cloudflare/Pionex calls, real orders, schedule or deployment. Do not merge this sparse branch. Production admission and account-wide budgeting remain unproven.
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Isolated standard GitHub-hosted jobs only. Synthetic fixtures, no Cloudflare, Pionex, private/account data, Actions artifact/cache upload, deployment, schedule or real orders. Do not merge sparse test branches. Test proof does not grant formal activation.
