@@ -1,1 +1,1 @@
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Synthetic only, no production permissions or provider calls. Disposable sparse branches; never merge. Standard GitHub-hosted jobs only. The isolated ledger ref is not a protected production authorization or proof of cost.
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Only synthetic immutable receipt branches, no Cloudflare, Pionex or production, no schedule. Never merge. This is not a production ruleset.

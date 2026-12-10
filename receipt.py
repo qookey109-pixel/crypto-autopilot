@@ -1,24 +1,21 @@
+import json,re,sys
 from pathlib import Path
-import hashlib, json, re, sys
 p=Path(".ledger/receipt.json")
-given=json.loads(p.read_text())
-assert given["version"]==1 and given["kind"]=="synthetic-only" and given["target"]=="fixture-not-a-live-account"
-if len(sys.argv)!=4 or not re.fullmatch(r"[0-9]+",sys.argv[2]) or sys.argv[3]!="1":
-    raise SystemExit("one scoped attempt only")
-mode, run=sys.argv[1:3]
-slot="fixture-"+run
-debit={"slot":slot,"reads":12,"writes":15,"storage_bytes":900,
-       "terminal_state":"PENDING_NO_AUTOMATIC_REFUND","account":"fixture-only"}
-if mode=="reserve":
-    assert given["debits"]==[], "non-empty ledger: refuse additional write"
-    given["debits"].append(debit)
-    p.write_text(json.dumps(given,sort_keys=True,separators=(",",":"))+"\n")
-elif mode=="reopen":
-    assert given["debits"]==[debit], "missing/changed/duplicate reservation after fresh checkout"
-    assert sum(d["writes"] for d in given["debits"])==15
-    assert sum(d["slot"]==slot for d in given["debits"])==1
-else:
-    raise SystemExit("unexpected phase")
-print(json.dumps({"phase":mode,"debits":len(given["debits"]),"reserved_writes":15,
-                  "receipt_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
-                  "market_calls":0,"d1_calls":0},sort_keys=True))
+v=json.loads(p.read_text())
+assert v["schema"]==1 and v["account"]=="fixture-only"
+mode, run, applicant, attempt=sys.argv[1:5]
+assert re.fullmatch(r"[0-9]+",run) and attempt=="1"
+named=("alpha","bravo")
+if mode=="propose":
+    assert v["available_rows"]==15 and v["records"]==[] and applicant in named
+    v["available_rows"]=0
+    v["records"]=[{"applicant":applicant,"run":run,"reserved_rows":15}]
+    p.write_text(json.dumps(v,sort_keys=True,separators=(",",":"))+"\n")
+elif mode in ("loser","verify"):
+    assert v["available_rows"]==0 and len(v["records"])==1
+    record,=v["records"]
+    assert record["run"]==run and record["reserved_rows"]==15 and record["applicant"] in named
+    if mode=="loser":
+        assert applicant in named and record["applicant"]!=applicant
+    print(json.dumps({"phase":mode,"winner":record["applicant"],"reservations":1,"remaining":0,"d1_calls":0,"market_calls":0}))
+else: raise SystemExit("invalid phase")
