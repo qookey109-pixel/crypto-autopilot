@@ -1,0 +1,96 @@
+name: Hosted staging adapter stub acceptance 20261210
+on:
+  push:
+    branches: [isolated/paper-hosted-d1-adapter-tests-20261210]
+permissions:
+  contents: read
+jobs:
+  adapter-stub:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '14b0b53c05508441479abcf892627ce1a863fbe6'
+          persist-credentials: false
+          path: draft
+      - name: Verify target and usage gate without contacting Cloudflare
+        shell: bash
+        run: |
+          cd draft
+          python3 - <<'PY'
+          from dataclasses import replace
+          from datetime import datetime,timedelta,timezone
+          import hashlib, io, json, unittest
+          from unittest.mock import Mock
+          from d1_hosted_staging_canary import Admission, HostedD1Canary, Rejected, PAYLOAD
+          
+          class HostedAdapter(unittest.TestCase):
+              def setUp(self):
+                  self.account="a"*32
+                  self.database="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+                  self.now=datetime(2026,12,10,4,tzinfo=timezone.utc)
+                  self.evidence=Admission(self.account,self.database,self.now,self.now,True,True,True,12,48000,120,196608)
+                  self.open=Mock()
+          
+              def new(self,evidence=None,clock=None,opener=None):
+                  return HostedD1Canary(account=self.account,database=self.database,token="synthetic-nonsecret-token-value",
+                      admission=evidence or self.evidence,clock=clock or (lambda:self.now),
+                      opener_factory=opener or self.open)
+          
+              def test_invalid_or_expired_evidence_never_opens_transport(self):
+                  cases=(replace(self.evidence,complete=False),replace(self.evidence,database="other"),
+                         replace(self.evidence,rows_written_headroom=119),
+                         replace(self.evidence,measured_through=self.now-timedelta(seconds=60)))
+                  for bad in cases:
+                      with self.assertRaises(Rejected): self.new(evidence=bad)
+                  self.open.assert_not_called()
+          
+              def test_wrong_target_never_sends_sql(self):
+                  conn=Mock()
+                  conn.open.return_value=io.BytesIO(json.dumps({"success":True,
+                      "result":{"name":"wrong-name","uuid":self.database}}).encode())
+                  run=self.new(opener=lambda:conn)
+                  with self.assertRaisesRegex(Rejected,"target mismatch"):run.verify_target()
+                  with self.assertRaises(Rejected):run.persist()
+                  self.assertEqual(conn.open.call_count,1)
+          
+              def test_targeted_canary_replay_and_cost_metadata(self):
+                  calls=[]
+                  records={}
+                  def fake(req, timeout):
+                      calls.append(req)
+                      if req.get_method()=="GET":
+                          result={"name":"crypto-paper-staging","uuid":self.database}
+                      else:
+                          request=json.loads(req.data)
+                          sql=request["sql"]
+                          rows=[]
+                          changes=0
+                          if sql.startswith("INSERT"):
+                              key,digest,payload=request["params"]
+                              changes=int(key not in records)
+                              records.setdefault(key,{"digest":digest,"payload":payload})
+                          elif sql.startswith("SELECT"):
+                              rows=[records[k] for k in request["params"] if k in records]
+                          result=[{"success":True,"meta":{"rows_read":len(rows),"rows_written":changes,
+                                   "changes":changes,"size_after":4096},"results":rows}]
+                      return io.BytesIO(json.dumps({"success":True,"result":result}).encode())
+                  conn=Mock()
+                  conn.open.side_effect=fake
+                  first=self.new(opener=lambda:conn)
+                  first.verify_target()
+                  first.prepare_empty_fixture()
+                  self.assertEqual(first.persist(),1)
+                  restarted=self.new(opener=lambda:conn)
+                  restarted.verify_target()
+                  self.assertEqual(restarted.persist(),0)
+                  self.assertTrue(restarted.verify_single())
+                  self.assertEqual(len(records),1)
+                  self.assertEqual(next(iter(records.values()))["digest"],hashlib.sha256(PAYLOAD.encode()).hexdigest())
+                  self.assertEqual(first.rows_written+restarted.rows_written,1)
+                  self.assertTrue(all(r.full_url.endswith(self.database) or r.full_url.endswith(self.database+"/query") for r in calls))
+          
+          if __name__=="__main__":
+              unittest.main(verbosity=2)
+          PY
