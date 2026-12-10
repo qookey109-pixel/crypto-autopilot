@@ -1,3 +1,3 @@
-# Isolated staging identity regression only
+# Cloudflare evidence classification, isolated
 
-Sparse branch; never merge intact. No real account, database, protected secret or provider. No schedule or deployment. CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. The positive case permits only a synthetic callback. This does not authenticate provider metrics or production readiness.
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Sparse candidate, never merge intact. No credential, provider request, worker, account activation or schedule. This documents and tests why a successful [billing response](https://developers.cloudflare.com/api/billing/usage/methods/query/) cannot fill a freshness gate: ChargePeriodEnd is a reporting-interval bound; [D1 analytics](https://developers.cloudflare.com/d1/observability/metrics-analytics/) does not advertise completeness for missing sends; the data caller must supply a separate protected proof, never accept this adapter as permission to send. Test success only transitions synthetic input to a separate budget check.

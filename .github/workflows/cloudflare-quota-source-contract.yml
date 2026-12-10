@@ -1,7 +1,7 @@
-name: Isolated exact-account D1 staging preflight
+name: Isolated Cloudflare quota source contract
 on:
   push:
-    branches: [isolated/d1-new-account-preflight]
+    branches: [isolated/cloudflare-quota-source-contract]
 permissions:
   contents: read
 jobs:
@@ -12,4 +12,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m unittest -v test_gate.py
+      - run: python3 -m unittest -v test_quota_source.py
