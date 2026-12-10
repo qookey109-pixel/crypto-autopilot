@@ -9,7 +9,8 @@ from crypto_autopilot.research.signal_quality_admission import (
 )
 
 
-BINDING = QualityReadBinding("fake-account", "test-bucket", "quality", "run:123:1")
+BINDING = QualityReadBinding("a" * 32, "test-bucket", "quality", "run:123:1")
+ENDPOINT = f"https://{BINDING.account}.r2.cloudflarestorage.com"
 
 
 class Grant:
@@ -29,13 +30,13 @@ class Grant:
 
 
 def hook(grant):
-    return AdmittedQualityReadAttempts(endpoint="https://storage.example", binding=BINDING, grant=grant)
+    return AdmittedQualityReadAttempts(endpoint=ENDPOINT, binding=BINDING, grant=grant)
 
 
 def request(meter, key, method="GET", event="before-send.s3.GetObject"):
     meter.before_send(
         event_name=event,
-        request=SimpleNamespace(url=f"https://storage.example/test-bucket/quality/{key}", method=method),
+        request=SimpleNamespace(url=f"{ENDPOINT}/test-bucket/quality/{key}", method=method),
     )
 
 
@@ -89,3 +90,11 @@ def test_retried_latest_is_blocked_without_a_second_debit():
     with pytest.raises(ResearchSignalQualityError):
         request(meter, "latest.json")
     assert meter.sends == 1 and grant.debits == [1]
+
+
+def test_endpoint_must_match_the_account_whose_budget_is_reserved():
+    grant = Grant([True])
+    other_endpoint = f"https://{'b' * 32}.r2.cloudflarestorage.com"
+    with pytest.raises(ResearchSignalQualityError):
+        AdmittedQualityReadAttempts(endpoint=other_endpoint, binding=BINDING, grant=grant)
+    assert grant.debits == []
