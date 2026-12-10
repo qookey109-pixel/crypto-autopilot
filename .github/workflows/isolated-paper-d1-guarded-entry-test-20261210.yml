@@ -1,0 +1,97 @@
+name: Isolated prepared PAPER zero-send gateway test
+on:
+  push:
+    branches: [isolated/paper-d1-guarded-entry-test-20261210]
+permissions:
+  contents: read
+jobs:
+  guarded-entry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '607561e23d08e273375c42dd2cb960858d793d0d'
+          persist-credentials: false
+          path: source
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4d6768ea6ffe9e560522517b17ef8dbe52dc91ae'
+          persist-credentials: false
+          path: candidate
+      - name: Prepare pinned repo dependencies
+        run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Verify exact guarded entry and mock send counts
+        shell: bash
+        run: |
+          cat > guarded.py <<'PY'
+          """No Cloudflare or Pionex requests. Both sends are counted synthetic callbacks."""
+          import sqlite3
+          import unittest
+          from datetime import datetime, timedelta, timezone
+          from dataclasses import replace
+          from unittest.mock import Mock
+          import test_live_paper_v0_1 as fixture
+          from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
+          from paper_d1_evidence_store import SCHEMA, INSERT, QueryReceipt, StoreBlocked
+          from paper_d1_guarded_entry import Verification, run_candidate
+          
+          class GuardedPaperCases(unittest.TestCase):
+              def setUp(self):
+                  self.now=datetime(2026,12,10,4,tzinfo=timezone.utc)
+                  self.id=("account-fixture","database-fixture","slot-fixture")
+                  self.permit=Verification(*self.id,self.now,self.now+timedelta(seconds=5),True,True,24,2)
+                  self.events=[]
+                  self.d1=Mock(return_value=self.sql)
+                  self.market=Mock(return_value=self.public)
+                  self.db=sqlite3.connect(":memory:")
+                  self.db.row_factory=sqlite3.Row
+                  self.db.execute(SCHEMA)
+                  self.addCleanup(self.db.close)
+          
+              def sql(self,stmt,params):
+                  self.events.append(("d1",stmt))
+                  with self.db:
+                      cur=self.db.execute(stmt,params)
+                      return QueryReceipt(max(cur.rowcount,0),tuple(dict(r) for r in cur.fetchall()))
+          
+              def public(self,path,params):
+                  self.events.append(("market",path))
+                  self.now += timedelta(seconds=6)
+                  return {"result":True,"data":{"bids":[[100.,1000.]],"asks":[[101.,1000.]],"updateTime":5000}}
+          
+              def entry(self,candidates=(),permit=None):
+                  return run_candidate(identity=self.id,namespace="isolated-guard",clock=lambda:self.now,
+                      recheck=lambda:permit or self.permit,d1_factory=self.d1,market_factory=self.market,
+                      run_name="test-guarded-paper",tick_time_ms=5000,candidate_specs=candidates,
+                      initial_state=initialize_cloud_paper_state(),enabled=True)
+          
+              def test_unknown_stale_wrong_target_or_insufficient_deny_both_transports(self):
+                  for p in (replace(self.permit,complete=False), replace(self.permit,database="wrong"),
+                            replace(self.permit,expires=self.now), replace(self.permit,reserved_d1=0)):
+                      with self.assertRaises(StoreBlocked):
+                          self.entry(permit=p)
+                      self.d1.assert_not_called()
+                      self.market.assert_not_called()
+                      self.assertEqual(self.events,[])
+          
+              def test_expiry_after_first_market_send_blocks_second_and_all_later_writes(self):
+                  candidate={"candidate":fixture.candidate(symbol="BTC_USDT_PERP",family="TREND_FOLLOWING",
+                             equity_usd=10000.0,as_of_ms=4000),"target_price":105.0}
+                  with self.assertRaisesRegex(StoreBlocked,"evidence expired"):
+                      self.entry((candidate,))
+                  self.assertEqual([e for e in self.events if e[0]=="market"],[("market","/api/v1/market/depth")])
+                  self.assertEqual(self.events[-1],("market","/api/v1/market/depth"))
+                  self.assertEqual(self.db.execute("SELECT count(*) FROM paper_objects_v1 WHERE kind='live-run-result'").fetchone()[0],0)
+          
+              def test_no_candidate_can_commit_without_market(self):
+                  result=self.entry()
+                  self.assertEqual(result["state"],"LIVE_PAPER_RUN_STEP_COMMITTED")
+                  self.assertEqual(result["provider_requests_performed"],0)
+                  self.market.assert_not_called()
+                  self.assertTrue(any(e==("d1",INSERT) for e in self.events))
+          
+          if __name__=="__main__":
+              unittest.main(verbosity=2)
+          PY
+          PYTHONPATH="$PWD/source/tests:$PWD/candidate" python3 guarded.py
