@@ -1,1 +1,0 @@
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Only synthetic immutable receipt branches, no Cloudflare, Pionex or production, no schedule. Never merge. This is not a production ruleset.
