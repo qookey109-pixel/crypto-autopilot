@@ -1,1 +1,1 @@
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Synthetic only, no production permissions or provider calls. Disposable sparse branches; never merge. Standard GitHub-hosted jobs only. The isolated ledger ref is not a protected production authorization or proof of cost.
+Synthetic disposable Git race ledger. No live data. Never merge.
