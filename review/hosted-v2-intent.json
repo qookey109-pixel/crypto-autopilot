@@ -1,0 +1,10 @@
+{
+  "scope": "synthetic-D1-test-only",
+  "authorization": "owner-one-shot-2026-12-10T09:17Z",
+  "max_d1_requests": 6,
+  "expected_processes": 2,
+  "max_attempts": 1,
+  "market": false,
+  "r2": false,
+  "production": false
+}
