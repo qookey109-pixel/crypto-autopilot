@@ -1,0 +1,29 @@
+name: Synthetic shared R2 reader and writer contention
+on:
+  push:
+    branches: [isolated/shared-r2-quality-signal-contention-20261210]
+permissions:
+  contents: read
+jobs:
+  contention:
+    if: ${{ github.run_attempt == 1 && github.event.before == '36418cf8d7ce3337713747951ef4bc28f9dc92dc' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5969a5d07e31eaf322918d55aee05490280ab1f2
+          path: inspected-main
+          persist-credentials: false
+      - name: Verify pinned input and run synthetic contention without providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '36418cf8d7ce3337713747951ef4bc28f9dc92dc'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/shared-r2-contention.yml'
+          test "$(git -C inspected-main rev-parse HEAD)" = '5969a5d07e31eaf322918d55aee05490280ab1f2'
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=inspected-main/src:inspected-main/tests python3 contention.py
