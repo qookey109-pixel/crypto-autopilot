@@ -1,0 +1,28 @@
+# Review only: outside .github/workflows; inert. No production or schedule.
+name: D1 hosted staging synthetic one-shot (candidate)
+on:
+  push:
+    branches: [isolated/paper-d1-hosted-once]
+    paths: [review/hosted-d1-one-shot-intent.json]
+permissions:
+  contents: read
+concurrency:
+  group: crypto-paper-hosted-staging-one-shot
+  cancel-in-progress: false
+jobs:
+  staging-test:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: crypto-paper-staging-verify
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run evidence-gated synthetic staging check
+        env:
+          D1_STAGING_ACCOUNT: ${{ secrets.D1_STAGING_ACCOUNT }}
+          D1_STAGING_DATABASE: ${{ secrets.D1_STAGING_DATABASE }}
+          D1_STAGING_RUN_EVIDENCE: ${{ secrets.D1_STAGING_RUN_EVIDENCE }}
+          D1_STAGING_TOKEN: ${{ secrets.D1_STAGING_TOKEN }}
+        run: python3 d1_hosted_staging_run.py
