@@ -1,1 +1,1 @@
-{"account": "fixture-account", "attempt": "1", "d1": 20, "database": "fixture-data", "kind": "synthetic-paper-predebit-v1", "market": 2, "parent": "43919f83edd420f91ae9b51ff011069f8d05cbe2", "run": "48524619462", "slot": "next", "state": "PENDING", "tick": 6000}
+{"account": "fixture-account", "attempt": "1", "d1": 20, "database": "fixture-data", "kind": "synthetic-paper-predebit-v1", "market": 2, "parent": "662ddad72a35c9684794f996aed8e076ec8b7f6d", "run": "48524619462", "slot": "lost", "state": "PENDING", "tick": 7000}
