@@ -1,0 +1,37 @@
+name: Isolated PAPER whole-run D1 budget
+on:
+  push:
+    branches: ['isolated/paper-d1-whole-run-budget']
+permissions:
+  contents: read
+jobs:
+  budget:
+    if: github.run_attempt == 1 && github.repository == 'qookey109-pixel/crypto-autopilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4272814d67ae54d6cd5b8e17e1ffa50b1385132d
+          path: candidate
+          persist-credentials: false
+      - run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Verify missing preflight then corrected gate with synthetic storage
+        run: |
+          export PYTHONPATH="$PWD/source/tests:$PWD/candidate"
+          if python3 budget_test.py ClaimIntegration.test_partial_reservation_stops_before_first_client > red.log 2>&1; then
+            echo 'Expected baseline failure was not observed'; exit 1
+          fi
+          cat red.log
+          grep -F "Expected 'mock' to not have been called" red.log
+          cp patched_gate.py candidate/paper_d1_guarded_entry.py
+          rm -rf candidate/__pycache__
+          python3 budget_test.py
