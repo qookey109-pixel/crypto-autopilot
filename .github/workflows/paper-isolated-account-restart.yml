@@ -1,7 +1,7 @@
-name: Isolated Paper coordinator shared admission
+name: Isolated Paper account restart
 on:
   push:
-    branches: [isolated/paper-combined-admission]
+    branches: [isolated/paper-isolated-account-restart]
 permissions:
   contents: read
 jobs:
@@ -18,8 +18,5 @@ jobs:
           persist-credentials: false
           ref: 607561e23d08e273375c42dd2cb960858d793d0d
           path: source
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22.15.0'
       - run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
-      - run: PYTHONPATH="$PWD/source/tests:$PWD" python3 -m unittest -v test_combined.py
+      - run: PYTHONPATH="$PWD/source/tests:$PWD" python3 -m unittest -v test_restart.py
