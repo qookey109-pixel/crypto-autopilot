@@ -1,0 +1,36 @@
+name: Isolated Paper read-only reconciliation
+on:
+  push:
+    branches: [isolated/paper-read-only-reconciliation]
+permissions:
+  contents: read
+jobs:
+  combined:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+      - run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 1e424474d41234712ed3e4950b8772650002dfa9
+          path: baseline
+      - run: |
+          cp test_audit.py baseline/
+          cd baseline
+          if PYTHONPATH="$PWD/../source/tests:$PWD" python3 -m unittest -v test_audit.py > red.log 2>&1; then
+            cat red.log
+            exit 1
+          fi
+          cat red.log
+          grep -q "'DUPLICATE_SLOT' != 'RECONCILED'" red.log
+      - run: PYTHONPATH="$PWD/source/tests:$PWD" python3 -m unittest -v test_restart.py test_audit.py

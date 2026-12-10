@@ -1,5 +1,6 @@
 """Restart contract fixture only, not production."""
 import json
+import hashlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
@@ -8,7 +9,9 @@ from unittest.mock import patch
 from contextlib import ExitStack
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from paper_d1_guarded_entry import Verification, run_candidate
-from paper_d1_evidence_store import SCHEMA, INSERT, decode_wire, StoreBlocked
+from paper_d1_evidence_store import SCHEMA, GET, INSERT, decode_wire, StoreBlocked, EvidenceStore
+from crypto_autopilot.paper.run_coordinator_v0_3 import read_live_paper_run_step_tick, _verify_committed_result
+from crypto_autopilot.paper.live_v0_1 import verify_live_paper_state
 from test_live_paper_v0_1 import candidate
 
 class FixtureControl:
@@ -22,7 +25,8 @@ class FixtureControl:
             INSERT OR IGNORE INTO head VALUES (1,0,NULL,NULL,0);
             CREATE TABLE IF NOT EXISTS attempt (
                 slot TEXT PRIMARY KEY, tick INTEGER NOT NULL UNIQUE, prior INTEGER NOT NULL,
-                status TEXT NOT NULL CHECK(status IN ('pending','confirmed')));
+                status TEXT NOT NULL CHECK(status IN ('pending','confirmed')),
+                result_id TEXT, digest TEXT, audit_used INTEGER NOT NULL DEFAULT 0);
         """)
     def reserve(self, slot, tick, expected):
         self.db.execute("BEGIN IMMEDIATE")
@@ -39,6 +43,28 @@ class FixtureControl:
             self.db.execute("INSERT INTO attempt VALUES (?,?,?,'pending')",(slot,tick,expected))
             self.db.commit()
             return head
+        except Exception:
+            self.db.rollback()
+            raise
+    def pin_result(self, slot, key, digest):
+        updated=self.db.execute("""UPDATE attempt SET result_id=?,digest=?
+            WHERE slot=? AND status='pending' AND result_id IS NULL""",(key,digest,slot)).rowcount
+        if updated!=1:
+            raise StoreBlocked("RESULT_PIN_FAILED")
+    def reserve_audit(self, slot, tick, expected):
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            head=dict(self.db.execute("SELECT * FROM head").fetchone())
+            attempt=self.db.execute("SELECT * FROM attempt WHERE slot=? AND tick=?",(slot,tick)).fetchone()
+            if attempt is None or attempt["status"]!="pending":
+                raise StoreBlocked("AUDIT_NOT_PENDING")
+            if attempt["audit_used"]:
+                raise StoreBlocked("AUDIT_ALREADY_SPENT")
+            if attempt["prior"]!=expected or head["sequence"]!=expected or not attempt["result_id"] or not attempt["digest"]:
+                raise StoreBlocked("AUDIT_UNVERIFIED")
+            self.db.execute("UPDATE attempt SET audit_used=1 WHERE slot=?",(slot,))
+            self.db.commit()
+            return head,dict(attempt)
         except Exception:
             self.db.rollback()
             raise
@@ -73,6 +99,8 @@ def main(path,slot,tick,expected,mode):
     now=datetime(2026,12,10,7,tzinfo=timezone.utc)
     identity=("fixture-account","fixture-data",slot)
     def query(sql,args):
+        if sql==INSERT and args[1]=="live-run-result":
+            control.pin_result(slot,args[2],args[3])
         events["d1"]+=1
         with db:
             rows=[dict(r) for r in db.execute(sql,args).fetchall()]
@@ -102,6 +130,32 @@ def main(path,slot,tick,expected,mode):
                   equity_usd=10000.0,as_of_ms=4000),"target_price":105.0},) if tick==5000 else ()
     control=FixtureControl(path/"control.sqlite")
     try:
+        if mode=="audit_denied":
+            raise StoreBlocked("AUDIT_BUDGET_DENIED")
+        if mode=="audit":
+            head,target=control.reserve_audit(slot,tick,expected)
+            def check_read(sql):
+                if sql!=GET or events["d1"]>=4:
+                    raise StoreBlocked("AUDIT_READ_CAP")
+            audit=EvidenceStore(namespace="restart-fixture",reserve=check_read,query=query)
+            data=audit.get_json("live-run-result",target["result_id"])
+            if data is None or hashlib.sha256(audit.encode(data).encode()).hexdigest()!=target["digest"]:
+                raise StoreBlocked("AUDIT_RECEIPT_UNVERIFIED")
+            try:
+                step_id,run_id,sequence=_verify_committed_result(data,request_id=target["result_id"])
+                step=audit.get_json("live-run-step",step_id)
+                if (step is None or step.get("run_id")!=run_id or step.get("sequence")!=sequence
+                        or step.get("request_id")!=target["result_id"] or step.get("tick_time_ms")!=tick):
+                    raise ValueError
+                report=read_live_paper_run_step_tick(audit,step)
+                state=audit.get_json("live-state",step["next_state_id"])
+                if state is None or verify_live_paper_state(state)!=step["next_state_id"] or state!=report["next_state"]:
+                    raise ValueError
+            except (TypeError, ValueError, KeyError):
+                raise StoreBlocked("AUDIT_RECEIPT_UNVERIFIED") from None
+            result={"state":"LIVE_PAPER_RUN_STEP_COMMITTED","run_step":step,"run_id":run_id,"step_id":step_id}
+            control.complete(head,slot,tick,result)
+            return {**describe(result),"status":"RECONCILED"}
         head=control.reserve(slot,tick,expected)
         def recover(store):
             if head["sequence"]==0 and head["step"] is None and head["run"] is None:
