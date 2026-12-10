@@ -8,6 +8,7 @@ from crypto_autopilot.paper.live_v0_1 import PionexLivePaperFeed
 from crypto_autopilot.paper.run_coordinator_v0_3 import (
     LivePaperRunCoordinatorPolicy, coordinate_live_paper_run_step,
 )
+from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
 from paper_d1_evidence_store import EvidenceStore, StoreBlocked
 
 MARKET_PATHS = frozenset(("/api/v1/market/depth","/api/v1/market/trades"))
@@ -23,6 +24,7 @@ class Verification:
     workers_free: bool
     reserved_d1: int
     reserved_market: int
+    tick_time_ms: int
 
 class EntryGate:
     """The provider callback supplies an already-reserved, trusted envelope.
@@ -108,6 +110,8 @@ def run_candidate(*, identity, namespace, clock, recheck, d1_factory, market_fac
                   run_name,tick_time_ms,candidate_specs,initial_state=None,previous_step=None,
                   enabled=False):
     gate=EntryGate(identity=identity,clock=clock,recheck=recheck,enabled=enabled)
+    if type(tick_time_ms) is not int or type(gate.initial.tick_time_ms) is not int or gate.initial.tick_time_ms!=tick_time_ms:
+        raise StoreBlocked("unapproved tick for protected slot")
     wire=None
     def query(statement,args):
         nonlocal wire
@@ -118,4 +122,6 @@ def run_candidate(*, identity, namespace, clock, recheck, d1_factory, market_fac
     feed=PionexLivePaperFeed(GuardedPublicFeedClient(gate,market_factory))
     return coordinate_live_paper_run_step(run_name=run_name,tick_time_ms=tick_time_ms,
         candidate_specs=candidate_specs,feed=feed,store=store,initial_state=initial_state,
-        previous_step=previous_step,policy=LivePaperRunCoordinatorPolicy(compact_tick_reference=True))
+        previous_step=previous_step,policy=LivePaperRunCoordinatorPolicy(
+            compact_tick_reference=True,run_slot_claim_required=True),
+        claim_policy=LivePaperRunClaimPolicy())
