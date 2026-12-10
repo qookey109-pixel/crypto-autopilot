@@ -1,1 +1,1 @@
-{"kind":"synthetic-only","scope":"lost-ack","remaining":15,"debits":[]}
+{"debits":[{"job":"fixed-test-slot","refund":false,"reserved":15,"run":"48519820225","status":"PENDING"}],"kind":"synthetic-only","remaining":0,"scope":"lost-ack"}
