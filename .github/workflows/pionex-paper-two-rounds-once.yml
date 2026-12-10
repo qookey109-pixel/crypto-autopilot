@@ -1,0 +1,86 @@
+name: One approved two-round Pionex PAPER canary
+on:
+  push:
+    branches: [isolated/pionex-paper-two-rounds-once-20261210]
+permissions:
+  contents: read
+jobs:
+  claim:
+    if: ${{ github.run_attempt == 1 && github.event.before == '6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    outputs:
+      claim: ${{ steps.take.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b
+          path: .claim
+          fetch-depth: 0
+      - name: Check fixed parser against synthetic inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/pionex-paper-two-rounds-once.yml"
+          python3 market.py selftest
+          python3 -m py_compile pilot.py
+      - name: Consume this two-round scope
+        id: take
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" = "qookey109-pixel/crypto-autopilot" && "$GITHUB_REF" = "refs/heads/isolated/pionex-paper-two-rounds-once-20261210" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$(date -u +%Y%m%d%H%M)" -ge 202612101240 && "$(date -u +%Y%m%d%H%M)" -lt 202612101305 ]]
+          test "$(git -C .claim rev-parse HEAD)" = "6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/pionex-paper-two-rounds-claim-20261210 | cut -f1)" = "6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b"
+          test ! -e .claim/two-round.claim
+          printf 'pionex-two-rounds %s %s %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > .claim/two-round.claim
+          git -C .claim config user.name 'github-actions[bot]'
+          git -C .claim config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C .claim add -- two-round.claim
+          git -C .claim commit -m 'Consume single two-round Pionex PAPER scope'
+          git -C .claim push origin HEAD:refs/heads/isolated/pionex-paper-two-rounds-claim-20261210
+          ack="$(git -C .claim rev-parse HEAD)"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/pionex-paper-two-rounds-claim-20261210 | cut -f1)" = "$ack"
+          printf 'commit=%s\n' "$ack" >> "$GITHUB_OUTPUT"
+  two-round-canary:
+    needs: claim
+    if: ${{ github.run_attempt == 1 && needs.claim.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 607561e23d08e273375c42dd2cb960858d793d0d
+          path: source
+          persist-credentials: false
+      - name: Install exact merged coordinator
+        run: python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Verify consumed claim and run two scoped rounds
+        shell: bash
+        env:
+          ACK: ${{ needs.claim.outputs.claim }}
+        run: |
+          set -euo pipefail
+          [[ "$ACK" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD^)" = "6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b"
+          test "$(git -C source rev-parse HEAD)" = "607561e23d08e273375c42dd2cb960858d793d0d"
+          git fetch --no-tags origin refs/heads/isolated/pionex-paper-two-rounds-claim-20261210
+          test "$(git rev-parse FETCH_HEAD)" = "$ACK"
+          test "$(git rev-parse "$ACK^")" = "6ef5e4daf90599013bf9a7519cd4ad9ce0c66f9b"
+          test "$(git show "$ACK:two-round.claim")" = "pionex-two-rounds $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_SHA"
+          export VERIFIED_TWO_ROUND_CLAIM=1
+          python3 pilot.py 1
+          python3 pilot.py 2
+          python3 pilot.py verify
