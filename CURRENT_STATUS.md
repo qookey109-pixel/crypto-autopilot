@@ -1,5 +1,13 @@
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
+## Shared-quota verification — 2026-12-10 follow-up
+
+The [account observation](research/receipts/2026-12-10-cloud-paper-shared-quota-observation.json) supersedes the earlier empty D1 inventory for this date. The dashboard now shows one database and explicit account hard limits for daily D1 reads and writes and total storage. Current D1 usage is below the project ceilings. The isolated D1 replay receipt applies only to its staging target.
+
+R2 usage increased during the same billing period. At the reviewed commit, Research Signal and Research Quality each construct an R2 client with their own per-run attempt meter. Their active entry points do not reserve against one shared account ledger. Cloudflare's [spending limits](https://developers.cloudflare.com/billing/manage/spend-management/) cover Workers and Durable Objects. R2 budget alerts only notify. Pending consumption across the shared account has no verified upper bound, so the shared-quota check returned `BLOCKED_ACCOUNT_COVERAGE`.
+
+Before formal PAPER, verify all active readers and writers reserve their worst-case costs at a protected shared entry point before each external operation, with zero sends when denied. Once that gate passes, run one controlled cycle against the private account ledger, resume in a fresh runner, and compare the account, slot and immutable writes on replay before enabling cron.
+
 ## Cloud Paper shared-account observation — 2026-12-10 Asia/Taipei
 
 The Cloudflare dashboard account matched the repository Actions account variable. The R2 overview for November 17–December 17 showed storage and Class A/B operations below the corresponding [project ceilings](config/cloud_free_tier_policy_v0_1.json) at observation. Its visible metered charges were zero. The December billable-usage selector offered only the R2 family. The overview's current storage and the billing table's GB-months measure different quantities.
