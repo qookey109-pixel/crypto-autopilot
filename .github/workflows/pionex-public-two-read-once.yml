@@ -1,0 +1,75 @@
+name: One approved Pionex public connectivity check
+on:
+  push:
+    branches: [isolated/pionex-public-two-read-once-20261210]
+permissions:
+  contents: read
+jobs:
+  claim:
+    if: ${{ github.run_attempt == 1 && github.event.before == '0914cd1e7771778db1c2a093b3f7db56dac94326' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    outputs:
+      verified_commit: ${{ steps.take.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0914cd1e7771778db1c2a093b3f7db56dac94326
+          path: .claim
+          fetch-depth: 0
+      - name: Run schema and time fixtures offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "0914cd1e7771778db1c2a093b3f7db56dac94326"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/pionex-public-two-read-once.yml"
+          python3 probe.py selftest
+      - name: Consume granted one-time attempt before market access
+        id: take
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" = "qookey109-pixel/crypto-autopilot" && "$GITHUB_REF" = "refs/heads/isolated/pionex-public-two-read-once-20261210" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$(date -u +%Y%m%d%H%M)" -ge 202612101230 && "$(date -u +%Y%m%d%H%M)" -lt 202612101255 ]]
+          test "$(git -C .claim rev-parse HEAD)" = "0914cd1e7771778db1c2a093b3f7db56dac94326"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/pionex-public-two-read-claim-20261210 | cut -f1)" = "0914cd1e7771778db1c2a093b3f7db56dac94326"
+          test ! -e .claim/one-read.claim
+          printf 'pionex-two-reads %s %s %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > .claim/one-read.claim
+          git -C .claim config user.name 'github-actions[bot]'
+          git -C .claim config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C .claim add -- one-read.claim
+          git -C .claim commit -m 'Consume single market-read probe'
+          git -C .claim push origin HEAD:refs/heads/isolated/pionex-public-two-read-claim-20261210
+          ack="$(git -C .claim rev-parse HEAD)"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/pionex-public-two-read-claim-20261210 | cut -f1)" = "$ack"
+          printf 'commit=%s\n' "$ack" >> "$GITHUB_OUTPUT"
+  public-probe:
+    needs: claim
+    if: ${{ github.run_attempt == 1 && needs.claim.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify immutable claim and check public responses once
+        shell: bash
+        env:
+          ACK: ${{ needs.claim.outputs.verified_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$ACK" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD^)" = "0914cd1e7771778db1c2a093b3f7db56dac94326"
+          git fetch --no-tags origin refs/heads/isolated/pionex-public-two-read-claim-20261210
+          test "$(git rev-parse FETCH_HEAD)" = "$ACK"
+          test "$(git rev-parse "$ACK^")" = "0914cd1e7771778db1c2a093b3f7db56dac94326"
+          test "$(git show "$ACK:one-read.claim")" = "pionex-two-reads $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_SHA"
+          VERIFIED_ONE_TIME_CLAIM=1 python3 probe.py probe
