@@ -1,0 +1,90 @@
+name: Isolated Cloudflare D1 simulator retry 20261210
+on:
+  push:
+    branches: [isolated/paper-miniflare-lost-ack-20261210]
+permissions: {}
+jobs:
+  d1-simulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run two cases through Cloudflare D1 binding using synthetic data
+        shell: bash
+        run: |
+          cd "$(mktemp -d)"
+          npm install --no-audit --no-fund --ignore-scripts --no-save miniflare@4.20260730.0
+          cat > replay.test.mjs <<'JS'
+          import assert from "node:assert/strict";
+          import { createHash } from "node:crypto";
+          import { mkdtemp, rm } from "node:fs/promises";
+          import { tmpdir } from "node:os";
+          import { join } from "node:path";
+          import { test } from "node:test";
+          import { Miniflare } from "miniflare";
+          
+          const account = "paper-fixture", event = "settlement-001";
+          const payload = {cash: 2500, positions: -1};
+          const open = (directory) => new Miniflare({
+            modules: true, script: 'export default {fetch(){return new Response("fixture")}}',
+            host: "127.0.0.1", port: 0, compatibilityDate: "2025-01-01",
+            d1Databases: {LEDGER: "synthetic-paper-ledger"}, d1Persist: directory,
+          });
+          async function schema(db) {
+            for (const sql of [
+              "CREATE TABLE IF NOT EXISTS account(id TEXT PRIMARY KEY, cash INTEGER NOT NULL, positions INTEGER NOT NULL)",
+              "CREATE TABLE IF NOT EXISTS settlement(account_id TEXT NOT NULL, event_id TEXT NOT NULL, digest TEXT NOT NULL, cash_delta INTEGER NOT NULL, position_delta INTEGER NOT NULL, PRIMARY KEY(account_id,event_id))",
+              "CREATE TRIGGER IF NOT EXISTS apply_once AFTER INSERT ON settlement BEGIN UPDATE account SET cash=cash+NEW.cash_delta, positions=positions+NEW.position_delta WHERE id=NEW.account_id; END",
+            ]) await db.prepare(sql).run();
+          }
+          const initialize = (db) => db.prepare("INSERT INTO account VALUES (?,1000000,1) ON CONFLICT(id) DO NOTHING").bind(account).run();
+          async function settle(db, data, failure) {
+            const digest = createHash("sha256").update(JSON.stringify([data.cash,data.positions])).digest("hex");
+            const sql = [
+              db.prepare("INSERT INTO settlement SELECT id,?,?,?,? FROM account WHERE id=? ON CONFLICT(account_id,event_id) DO NOTHING").bind(event,digest,data.cash,data.positions,account),
+              db.prepare("SELECT account_id,event_id,digest FROM settlement WHERE account_id=? AND event_id=?").bind(account,event),
+            ];
+            if (failure === "rollback") sql.push(db.prepare("INSERT INTO account VALUES (?,0,0)").bind(account));
+            const [,output] = await db.batch(sql);
+            const row = output.results?.[0];
+            assert.ok(row, "settlement receipt missing");
+            if (row.digest !== digest) throw Error("conflicting settlement payload");
+            if (failure === "lost-ack") throw Error("committed; acknowledgement suppressed");
+            return row;
+          }
+          async function snapshot(db, cash, positions, count) {
+            assert.deepEqual((await db.prepare("SELECT id,cash,positions FROM account").all()).results,[{id:account,cash,positions}]);
+            assert.equal((await db.prepare("SELECT count(*) AS count FROM settlement").first()).count,count);
+          }
+          for (const failure of ["lost-ack", "rollback"]) {
+            test(failure + ": restart and retry once without duplicate mutation", async () => {
+              const directory = await mkdtemp(join(tmpdir(),"paper-d1-"));
+              let mf;
+              try {
+                mf = open(directory);
+                let db = await mf.getD1Database("LEDGER");
+                await schema(db);
+                await initialize(db);
+                await assert.rejects(settle(db,payload,failure),failure==="rollback" ? /UNIQUE constraint failed/i : /acknowledgement suppressed/);
+                await mf.dispose();
+                mf = open(directory);
+                db = await mf.getD1Database("LEDGER");
+                await initialize(db);
+                if (failure==="rollback") await snapshot(db,1000000,1,0);
+                else await snapshot(db,1002500,0,1);
+                const receipt = await settle(db,payload);
+                assert.equal(receipt.account_id, account);
+                assert.equal(receipt.event_id, event);
+                assert.deepEqual(await settle(db,payload),receipt);
+                await assert.rejects(settle(db,{...payload,cash:999999}),/conflicting settlement payload/);
+                await snapshot(db,1002500,0,1);
+              } finally {
+                if (mf) await mf.dispose();
+                await rm(directory,{recursive:true,force:true});
+              }
+            });
+          }
+          JS
+          node --test replay.test.mjs
