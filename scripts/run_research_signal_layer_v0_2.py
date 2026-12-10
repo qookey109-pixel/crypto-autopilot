@@ -16,6 +16,7 @@ from crypto_autopilot.research.signal_ingest_v0_2 import (
     utc_now_iso,
 )
 from crypto_autopilot.research.signal_r2_attempts import SignalR2Attempts
+from crypto_autopilot.research.protected_research_entry_v0_1 import dispatch_protected_research
 from crypto_autopilot.storage.r2 import R2Store
 
 
@@ -26,13 +27,17 @@ def _required(name: str) -> str:
     return value
 
 
-def main() -> int:
+def main(*, protected_runner=None) -> int:
     parser = argparse.ArgumentParser(description="Collect public research signals without trading authority")
     parser.add_argument("--config", default="config/research_signal_layer_v0_2.json")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--publish-r2", action="store_true")
+    parser.add_argument("--require-shared-r2-budget", action="store_true")
     args = parser.parse_args()
+    protected_status = dispatch_protected_research(args=args, runner=protected_runner)
+    if protected_status is not None:
+        return protected_status
 
     config = load_config(args.config)
     if not args.publish_r2:

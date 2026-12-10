@@ -14,6 +14,7 @@ from crypto_autopilot.research.signal_quality import (
     evaluate_research_signal_quality,
 )
 from crypto_autopilot.research.signal_quality_reads import QualityReadAttempts
+from crypto_autopilot.research.protected_research_entry_v0_1 import dispatch_protected_research
 from crypto_autopilot.storage.r2 import R2Store
 
 
@@ -45,7 +46,7 @@ def _load_previous(path: str | None) -> dict[str, Any] | None:
     return value
 
 
-def main() -> int:
+def main(*, protected_runner=None) -> int:
     parser = argparse.ArgumentParser(description="Check public research signal quality")
     parser.add_argument("--config", default="config/research_signal_quality_v0_1.json")
     parser.add_argument("--output", required=True)
@@ -53,7 +54,11 @@ def main() -> int:
     parser.add_argument("--expected-run-id")
     parser.add_argument("--source-workflow-run-id")
     parser.add_argument("--source-head-sha")
+    parser.add_argument("--require-shared-r2-budget", action="store_true")
     args = parser.parse_args()
+    protected_status = dispatch_protected_research(args=args, runner=protected_runner)
+    if protected_status is not None:
+        return protected_status
 
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     if config.get("schema") != "research-signal-quality-v0.1":
