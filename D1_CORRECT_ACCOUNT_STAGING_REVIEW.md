@@ -1,0 +1,14 @@
+# Correct-account D1 staging — acceptance draft (disabled)
+
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / PAPER ONLY / 0 USD. Review scratch branch only; do not merge this sparse tree into main.
+
+The new empty database is in the Cloudflare account matching the GitHub Actions account variable. It is not the same database as the earlier same-named staging target. The [earlier hosted run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48475023985) is consumed and is historical comparison only. Do not repoint its protected environment, reuse its authority, or re-run it. The two existing Cloudflare read-only repository secrets are separate from the prospective staging query credential; refreshing them is not approval to use them for an old workflow.
+
+## Hard gates for the new test
+
+1. Independently match current account and newly provisioned database in a protected GitHub environment, without adding identity values, credentials or raw responses to this branch. Pin reviewed code and the exact allowed account/database pair. For any identity or prior evidence mismatch stop before initializing a D1 client; never implement an automatic switch by database name.
+2. Prove current UTC-day D1 read/write rows and storage capacity on the same Workers Free account, within the repository safety ceilings (4,000,000 reads, 75,000 writes, 4 GB). Prove the actual provider measured-through timestamp separately from observation, cap all tenant activity since that time, subtract pending reservations and conservative upper bounds, and stop on any gap. The current dashboard receipt proves existence of the database, not availability. The 2026-12-10 dashboard and #959 do not establish account-wide billable headroom for production.
+3. Only after new versioned run authority and separate protected review, use an expiring D1-only credential; if account-scoped, constrain exact database endpoint in the reviewed runner and require direct owner authorization. No Worker, R2, market, schedule, inherited production secrets, or retries. Invalid/stale/unknown approval or incomplete capacity means zero D1 and zero market sends.
+4. Candidate test is one attempt, up to six narrowly scoped D1 data requests, two independent processes, fixture account with $10,000 and immutable replay. Meter actual billed rows and storage, not just HTTP calls. Assert stable account, one synthetic settlement, zero new writes on replay, stop on response uncertainty without retry. Review invocation and test runner before setting any secret. This file is not a workflow, a budget grant, or permission to run on Cloudflare. Never enable formal paper or live trading here.
+
+Baseline [same-account restart, isolated](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48496417398) and [prepaid transport, isolated](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48499474045) are not on the new hosted database.
