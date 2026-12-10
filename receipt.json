@@ -1,6 +1,1 @@
-{
-  "version": 1,
-  "kind": "synthetic-only",
-  "target": "fixture-not-a-live-account",
-  "debits": []
-}
+{"debits":[{"account":"fixture-only","reads":12,"slot":"fixture-48517910157","storage_bytes":900,"terminal_state":"PENDING_NO_AUTOMATIC_REFUND","writes":15}],"kind":"synthetic-only","target":"fixture-not-a-live-account","version":1}
