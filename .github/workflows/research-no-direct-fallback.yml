@@ -1,0 +1,32 @@
+name: Synthetic protected Research R2 entrypoint check
+on:
+  push:
+    branches: [isolated/research-r2-no-fallback-20261210]
+permissions:
+  contents: read
+jobs:
+  isolated-entrypoints:
+    if: ${{ github.run_attempt == 1 && github.event.before == '51c9c9a09d46dbdc0ba492b2c3f113eebe75aade' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5969a5d07e31eaf322918d55aee05490280ab1f2
+          path: inspected-main
+          persist-credentials: false
+      - name: Test baseline and candidate without credentials, D1, R2, or data providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '51c9c9a09d46dbdc0ba492b2c3f113eebe75aade'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/research-no-direct-fallback.yml'
+          test "$(git -C inspected-main rev-parse HEAD)" = '5969a5d07e31eaf322918d55aee05490280ab1f2'
+          helper=src/crypto_autopilot/research/protected_research_entry_v0_1.py
+          test ! -e "inspected-main/$helper"
+          cp "$helper" "inspected-main/$helper"
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=inspected-main/src python3 checks/no_direct_fallback.py inspected-main .
