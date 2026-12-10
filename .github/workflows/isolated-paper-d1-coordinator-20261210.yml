@@ -1,0 +1,178 @@
+name: Isolated Crypto coordinator D1 simulation 20261210
+on:
+  push:
+    branches: [isolated/paper-d1-coordinator-20261210]
+permissions:
+  contents: read
+jobs:
+  paper-coordinator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '607561e23d08e273375c42dd2cb960858d793d0d'
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install isolated test dependencies
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts --no-save miniflare@4.20260730.0
+          python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+      - name: Run real PAPER coordinator with a synthetic D1 binding and no network provider
+        shell: bash
+        run: |
+          cat > bridge.mjs <<'JS'
+          import { Miniflare } from "miniflare";
+          import { createInterface } from "node:readline";
+          const mf = new Miniflare({modules:true, script:'export default {fetch(){return new Response("fixture")}}',
+            host:"127.0.0.1",port:0,compatibilityDate:"2025-01-01",
+            d1Databases:{LEDGER:"paper-coordinator-synthetic"},d1Persist:process.argv[2]});
+          try {
+            const db=await mf.getD1Database("LEDGER");
+            await db.prepare("CREATE TABLE IF NOT EXISTS objects(kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id))").run();
+            for await (const line of createInterface({input:process.stdin,crlfDelay:Infinity})) {
+              try {
+                const [op,kind,id,body]=JSON.parse(line);
+                const select=db.prepare("SELECT body FROM objects WHERE kind=? AND id=?").bind(kind,id);
+                let value;
+                if(op==="get") value=(await select.first())?.body??null;
+                else if(op==="put"){
+                  const [write,read]=await db.batch([
+                    db.prepare("INSERT INTO objects VALUES (?,?,?) ON CONFLICT(kind,id) DO NOTHING").bind(kind,id,body),
+                    select
+                  ]);
+                  if(read.results?.[0]?.body!==body) throw Error("immutable key conflict");
+                  value={replay:write.meta.changes===0};
+                } else if(op==="count") value=(await db.prepare("SELECT count(*) AS n FROM objects WHERE kind=?").bind(kind).first()).n;
+                else throw Error("unsupported fixture operation");
+                process.stdout.write(JSON.stringify({ok:true,value})+"\n");
+              } catch(e) {process.stdout.write(JSON.stringify({ok:false,error:String(e)})+"\n");}
+            }
+          } finally {await mf.dispose();}
+          JS
+          cat > isolated_test.py <<'PY'
+          from dataclasses import replace
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from subprocess import Popen, PIPE
+          from unittest.mock import patch
+          from contextlib import ExitStack
+          import json
+          import unittest
+          
+          import test_live_paper_v0_1 as market
+          from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
+          from crypto_autopilot.paper.run_coordinator_v0_3 import coordinate_live_paper_run_step, LivePaperRunCoordinatorPolicy
+          from crypto_autopilot.paper.run_store_v0_1 import PaperRunStoreReceipt
+          
+          class LostAck(Exception):
+              pass
+          
+          class IsolatedD1Store:
+              def __init__(self, directory, *, drop_result=False):
+                  self.child = Popen(["node", "bridge.mjs", str(directory)], stdin=PIPE, stdout=PIPE, text=True)
+                  self.drop_result = drop_result
+                  self.lost_id = None
+          
+              def __enter__(self):
+                  return self
+          
+              def __exit__(self, *exc):
+                  self.child.stdin.close()
+                  try:
+                      if self.child.wait(timeout=15) != 0:
+                          raise RuntimeError("D1 simulator stopped unsuccessfully")
+                  finally:
+                      if self.child.poll() is None:
+                          self.child.kill()
+                          self.child.wait()
+                      self.child.stdout.close()
+          
+              def call(self, op, kind, oid="", body=None):
+                  self.child.stdin.write(json.dumps([op,kind,oid,body])+"\n")
+                  self.child.stdin.flush()
+                  response = self.child.stdout.readline()
+                  if not response:
+                      raise RuntimeError("D1 simulator produced no response")
+                  result = json.loads(response)
+                  if not result["ok"]:
+                      raise ValueError(result["error"])
+                  return result["value"]
+          
+              def get_json(self, kind, object_id):
+                  value = self.call("get", kind, object_id)
+                  return None if value is None else json.loads(value)
+          
+              def put_json(self, kind, object_id, payload):
+                  body = json.dumps(dict(payload), sort_keys=True, separators=(",",":"), ensure_ascii=True, allow_nan=False)
+                  result = self.call("put", kind, object_id, body)
+                  if self.drop_result and kind == "live-run-result" and not result["replay"]:
+                      self.lost_id = object_id
+                      raise LostAck("final D1 commit succeeded; result acknowledgement lost")
+                  return PaperRunStoreReceipt(backend="isolated-d1", kind=kind, object_id=object_id,
+                      location=f"fixture:{kind}/{object_id}", bytes=len(body.encode()), replayed=result["replay"])
+          
+          class IntegratedReplay(unittest.TestCase):
+              def test_real_coordinator_replays_d1_result_after_restart(self):
+                  with ExitStack() as scope:
+                      for target in ("socket.getaddrinfo","socket.socket.connect","socket.socket.connect_ex"):
+                          scope.enter_context(patch(target,side_effect=AssertionError("unexpected provider/network transport")))
+                      temp=scope.enter_context(TemporaryDirectory())
+                      directory=Path(temp)
+                      run_name="isolated-d1-persistent-paper"
+                      policy=LivePaperRunCoordinatorPolicy(compact_tick_reference=True)
+                      initial=initialize_cloud_paper_state()
+                      symbol="BTC_USDT_PERP"
+                      candidate={"candidate":market.candidate(symbol=symbol,family="TREND_FOLLOWING",
+                          equity_usd=10000.0,as_of_ms=4000),"target_price":105.0}
+                      entry=replace(market.frame(symbol=symbol,tick=5000,open_=100.,high=101.,
+                          low=99.5,close=100.5,mark=100.5),available_notional_usd=100000.)
+                      last=replace(market.frame(symbol=symbol,tick=6000,open_=100.5,high=106.,
+                          low=100.,close=105.,mark=105.),available_notional_usd=100000.)
+                      with IsolatedD1Store(directory) as store:
+                          first=coordinate_live_paper_run_step(run_name=run_name,tick_time_ms=5000,
+                              candidate_specs=(candidate,),feed=market.SequenceFeed({(symbol,5000):entry}),
+                              store=store,initial_state=initial,policy=policy)
+                          self.assertEqual(first["state"],"LIVE_PAPER_RUN_STEP_COMMITTED")
+                      with IsolatedD1Store(directory, drop_result=True) as store:
+                          initial_step=store.get_json("live-run-step",first["step_id"])
+                          with self.assertRaisesRegex(LostAck,"commit succeeded"):
+                              coordinate_live_paper_run_step(run_name=run_name,tick_time_ms=6000,
+                                  candidate_specs=(),feed=market.SequenceFeed({(symbol,6000):last}),
+                                  store=store,previous_step=initial_step,policy=policy)
+                          lost_id=store.lost_id
+                          self.assertIsNotNone(lost_id)
+                      with IsolatedD1Store(directory) as store:
+                          counts=lambda: [store.call("count",kind) for kind in ("live-run","live-run-result","live-run-step","live-state")]
+                          before=counts()
+                          self.assertEqual(before[:3],[1,2,2])
+                          no_feed=market.SequenceFeed({})
+                          result=coordinate_live_paper_run_step(run_name=run_name,tick_time_ms=6000,
+                              candidate_specs=(),feed=no_feed,store=store,
+                              previous_step=store.get_json("live-run-step",first["step_id"]),policy=policy)
+                          self.assertEqual(result["state"],"COMMITTED_STEP_REPLAYED")
+                          self.assertEqual(result["request_id"],lost_id)
+                          self.assertEqual(result["run_id"],first["run_id"])
+                          self.assertEqual(result["provider_requests_performed"],0)
+                          self.assertEqual(result["persistent_objects_created"],0)
+                          self.assertEqual(no_feed.calls,[])
+                          self.assertEqual(counts(),before)
+                          state=store.get_json("live-state",result["run_step"]["next_state_id"])
+                          report=state["checkpoint_report"]
+                          self.assertEqual(report["next_account_input"]["initial_equity_usd"],10000.)
+                          self.assertEqual(len(report["next_account_input"]["records"]),1)
+                          self.assertEqual(report["account_snapshot"]["closed_position_count"],1)
+                          self.assertEqual(report["account_snapshot"]["open_position_count"],0)
+                          receipt=store.get_json("live-run-result",lost_id)
+                          with self.assertRaisesRegex(ValueError,"immutable key conflict"):
+                              store.put_json("live-run-result",lost_id,{**receipt,"unexpected":True})
+                          self.assertEqual(store.get_json("live-run-result",lost_id),receipt)
+                          self.assertEqual(counts(),before)
+          
+          if __name__ == "__main__":
+              unittest.main(verbosity=2)
+          PY
+          PYTHONPATH="$PWD/source/tests" python3 isolated_test.py
