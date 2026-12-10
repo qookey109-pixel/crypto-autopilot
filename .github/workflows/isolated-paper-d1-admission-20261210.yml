@@ -1,0 +1,86 @@
+name: Isolated paper D1 denied paths 20261210
+on:
+  push:
+    branches: [isolated/paper-d1-admission-20261210]
+permissions:
+  contents: read
+jobs:
+  budget-admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '607561e23d08e273375c42dd2cb960858d793d0d'
+          persist-credentials: false
+          path: source
+      - name: Verify denied or insufficient headroom never creates either client
+        shell: bash
+        run: |
+          python3 -m pip install --disable-pip-version-check -c source/requirements/ci-constraints.txt ./source
+          python3 - <<'PY'
+          from dataclasses import replace
+          from datetime import datetime, UTC
+          from unittest import TestCase, main
+          from unittest.mock import Mock
+          from crypto_autopilot.paper.cloud_budget_ledger_v0_1 import D1UsageGuard, D1UsagePolicy, D1UsageSnapshot
+          from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked
+          
+          # Preparation-only wrapper. A local query meter is not account-wide coordination.
+          # Static full-run envelope is a fixture, not a measured production bound.
+          RUN_QUERIES = 20
+          def open_test_run(*, snapshot, now, expected_account, observed_account, store_factory, market_factory):
+              if not expected_account or observed_account != expected_account:
+                  raise BudgetBlocked("BLOCKED_D1_ACCOUNT_IDENTITY")
+              if snapshot is None:
+                  raise BudgetBlocked("BLOCKED_D1_USAGE_EVIDENCE_UNKNOWN")
+              guard = D1UsageGuard(snapshot=snapshot,clock_ms=lambda: now)
+              for _ in range(RUN_QUERIES):
+                  guard.reserve_query()
+              return store_factory(),market_factory()
+          
+          class Admission(TestCase):
+              def setUp(self):
+                  self.now=int(datetime(2026,12,10,4,tzinfo=UTC).timestamp()*1000)
+                  self.snapshot=D1UsageSnapshot(account_wide=True,reservation_coverage_complete=True,
+                      observed_at_ms=self.now-1,measured_through_ms=self.now-2,rows_read_day=0,
+                      rows_written_day=0,storage_bytes=0)
+                  self.ledger_factory=Mock()
+                  self.market_factory=Mock()
+          
+              def open(self,snapshot,account="fixture-account"):
+                  return open_test_run(snapshot=snapshot,now=self.now,expected_account="fixture-account",
+                      observed_account=account,store_factory=self.ledger_factory,market_factory=self.market_factory)
+          
+              def assert_blocked(self, snapshot, code, account="fixture-account"):
+                  with self.assertRaisesRegex(BudgetBlocked,"^"+code+"$"):
+                      self.open(snapshot,account)
+                  self.ledger_factory.assert_not_called()
+                  self.market_factory.assert_not_called()
+          
+              def test_unknown_or_incomplete_evidence_stops_both_factories(self):
+                  self.assert_blocked(None,"BLOCKED_D1_USAGE_EVIDENCE_UNKNOWN")
+                  self.assert_blocked(replace(self.snapshot,rows_read_day=-1),"BLOCKED_D1_USAGE_EVIDENCE_UNKNOWN")
+                  self.assert_blocked(replace(self.snapshot,reservation_coverage_complete=False),"BLOCKED_D1_USAGE_EVIDENCE_INCOMPLETE")
+          
+              def test_stale_evidence_and_wrong_account_stop_both_factories(self):
+                  self.assert_blocked(replace(self.snapshot,measured_through_ms=self.now-55_000),"BLOCKED_D1_USAGE_EVIDENCE_STALE")
+                  self.assert_blocked(self.snapshot,"BLOCKED_D1_ACCOUNT_IDENTITY","wrong-account")
+          
+              def test_room_for_first_request_only_is_not_enough(self):
+                  p=D1UsagePolicy()
+                  near_read=replace(self.snapshot,rows_read_day=p.rows_read_per_day-p.rows_read_per_query)
+                  near_write=replace(self.snapshot,pending_rows_written_day=p.rows_written_per_day-p.rows_written_per_query)
+                  near_storage=replace(self.snapshot,pending_storage_bytes=p.storage_bytes_total-p.storage_growth_per_query_bytes)
+                  self.assert_blocked(near_read,"BLOCKED_D1_ROWS_READ_DAILY_LIMIT")
+                  self.assert_blocked(near_write,"BLOCKED_D1_ROWS_WRITTEN_DAILY_LIMIT")
+                  self.assert_blocked(near_storage,"BLOCKED_D1_STORAGE_HARD_STOP")
+          
+              def test_fresh_matching_snapshot_calls_both_factories_once(self):
+                  self.open(self.snapshot)
+                  self.ledger_factory.assert_called_once_with()
+                  self.market_factory.assert_called_once_with()
+          
+          if __name__=="__main__":
+              main(verbosity=2)
+          PY
