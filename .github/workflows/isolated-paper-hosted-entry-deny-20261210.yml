@@ -1,0 +1,36 @@
+name: Review staging runner denies unapproved starts 20261210
+on:
+  push:
+    branches: [isolated/paper-hosted-entry-deny-20261210]
+permissions:
+  contents: read
+jobs:
+  gated-entry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'b12315fd29d316ba501818a4413a91f24fb3fd9f'
+          persist-credentials: false
+          path: draft
+      - name: Verify unapproved starts never construct hosted transport
+        shell: bash
+        run: |
+          cd draft
+          python3 - <<'PY'
+          import os
+          from unittest.mock import patch
+          import d1_hosted_staging_run as entry
+          allowed={"GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":entry.REPO,"GITHUB_REF":entry.REF,
+                   "GITHUB_EVENT_NAME":"push","GITHUB_RUN_ATTEMPT":"1"}
+          for label, env in (("wrong ref",{**allowed,"GITHUB_REF":"refs/heads/other"}),
+              ("rerun",{**allowed,"GITHUB_RUN_ATTEMPT":"2"}),("no protected config",allowed)):
+              with patch.dict(os.environ,env,clear=True), patch.object(entry,"HostedD1Canary") as client:
+                  try:
+                      entry.phase("first")
+                      raise AssertionError("unexpected approval")
+                  except entry.Rejected:
+                      client.assert_not_called()
+                      print("PASS:",label,"zero client")
+          PY
