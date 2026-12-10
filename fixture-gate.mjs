@@ -1,4 +1,5 @@
 // Isolated harness, not a hosted identity verifier or production gateway.
+import { reserveEnvelope } from "./atomic-envelope.mjs";
 import { conservativeRemaining } from "./lagged-usage.mjs";
 export const keys = ["worker","github","provider","r2a","r2b","bytes","d1queries","d1read","d1write",
   "d1bytes","doReq","doGbMs","doRead","doWrite","doBytes"];
@@ -22,7 +23,17 @@ export async function runWork(storage, { slot, stale=false, fault="none", rendez
   if (preflight.status !== "READY_FOR_REVIEW" || keys.some(k => preflight.remaining[k] < cost[k]))
     return done("EVIDENCE_DENIED");
   await rendezvous(); // both processes saw the same last allocation
-  // RED fixture: data allowed by the preflight snapshot alone; no durable debit.
+  // Prepaid synthetic control operation, separate from the data allowance.
+  control();
+  const boundary = fault === "lost_ack" ? { ...storage, transactionSync(callback) {
+    storage.transactionSync(callback);
+    throw new Error("synthetic lost acknowledgement after commit");
+  } } : storage;
+  const result = reserveEnvelope(boundary, { enabled:true, policy, nowMs:now,
+    claim:{ writer:"paper-fixture", slot, run:"run:"+slot, cost } });
+  if (result !== "RESERVED") return done(result);
+  const beforeSend = fault === "expired" ? policy.endsMs : now + 1;
+  if (beforeSend >= policy.endsMs) return done("EXPIRED");
   data(); market();
   return done("NO_TRADE");
 }
