@@ -1,0 +1,97 @@
+name: Isolated paper SQLite lost acknowledgement 20261210
+on:
+  push:
+    branches: [isolated/paper-d1-lost-ack-20261210]
+permissions: {}
+jobs:
+  sqlite-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify durability and replay using synthetic data only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sqlite3, tempfile, unittest
+          
+          class LostAck(Exception):
+              pass
+          
+          def open_ledger(path):
+              db = sqlite3.connect(path)
+              db.executescript("""
+              CREATE TABLE IF NOT EXISTS account(id TEXT PRIMARY KEY, cash_cents INTEGER, open_positions INTEGER);
+              CREATE TABLE IF NOT EXISTS settlement(
+                account_id TEXT NOT NULL, event_id TEXT NOT NULL, digest TEXT NOT NULL,
+                cash_delta INTEGER NOT NULL, position_delta INTEGER NOT NULL,
+                PRIMARY KEY(account_id,event_id)
+              );
+              CREATE TRIGGER IF NOT EXISTS apply_once AFTER INSERT ON settlement
+              BEGIN
+                UPDATE account SET cash_cents=cash_cents+NEW.cash_delta,
+                  open_positions=open_positions+NEW.position_delta WHERE id=NEW.account_id;
+              END;
+              """)
+              return db
+          
+          def initialize(db, account_id):
+              with db:
+                  db.execute("INSERT INTO account VALUES (?,1000000,1) ON CONFLICT(id) DO NOTHING", (account_id,))
+          
+          def settle(db, account_id, event_id, payload, failure=None):
+              canonical = json.dumps(payload, sort_keys=True, separators=(",",":")).encode()
+              digest = hashlib.sha256(canonical).hexdigest()
+              if db.execute("SELECT count(*) FROM account WHERE id=?", (account_id,)).fetchone() != (1,):
+                  raise ValueError("unknown account")
+              with db:
+                  db.execute("INSERT INTO settlement VALUES (?,?,?,?,?) ON CONFLICT(account_id,event_id) DO NOTHING",
+                             (account_id,event_id,digest,payload["cash_delta"],payload["position_delta"]))
+                  receipt = db.execute("SELECT account_id,event_id,digest FROM settlement WHERE account_id=? AND event_id=?",
+                                       (account_id,event_id)).fetchone()
+                  if receipt != (account_id,event_id,digest):
+                      raise ValueError("settlement key reused with conflicting payload")
+                  if failure == "before_commit":
+                      raise LostAck("rolled back")
+              if failure == "after_commit":
+                  raise LostAck("commit succeeded; response lost")
+              return receipt
+          
+          class SettlementTests(unittest.TestCase):
+              def probe(self, failure, expected_first_snapshot):
+                  with tempfile.TemporaryDirectory() as temp:
+                      path = pathlib.Path(temp)/"isolated-synthetic.sqlite"
+                      account, event = "paper-fixture", "settlement-001"
+                      payload = {"cash_delta":2500,"position_delta":-1}
+                      db = open_ledger(path)
+                      initialize(db,account)
+                      with self.assertRaises(LostAck):
+                          settle(db,account,event,payload,failure)
+                      db.close()
+          
+                      db = open_ledger(path)
+                      try:
+                          initialize(db,account)
+                          def snapshot():
+                              return (db.execute("SELECT id,cash_cents,open_positions FROM account").fetchall(),
+                                      db.execute("SELECT count(*) FROM settlement").fetchone()[0])
+                          self.assertEqual(snapshot(),expected_first_snapshot)
+                          receipt = settle(db,account,event,payload)
+                          self.assertEqual(receipt[:2], (account,event))
+                          self.assertEqual(settle(db,account,event,payload),receipt)
+                          expected = ([(account,1002500,0)],1)
+                          self.assertEqual(snapshot(),expected)
+                          with self.assertRaisesRegex(ValueError,"conflicting payload"):
+                              settle(db,account,event,{**payload,"cash_delta":999999})
+                          self.assertEqual(snapshot(),expected)
+                      finally:
+                          db.close()
+          
+              def test_commit_succeeds_but_response_is_lost(self):
+                  self.probe("after_commit",([("paper-fixture",1002500,0)],1))
+          
+              def test_commit_never_happens_and_same_key_can_retry(self):
+                  self.probe("before_commit",([("paper-fixture",1000000,1)],0))
+          
+          if __name__ == "__main__":
+              unittest.main(verbosity=2)
+          PY
