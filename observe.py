@@ -8,8 +8,8 @@ import sys
 from datetime import datetime,timezone
 
 ACCOUNT_HASH="dcd102f9d893a5541b8863b7a65bead18821ae38a94726d8c22a944deef3f1b1"
-START=datetime(2026,12,10,12,53,tzinfo=timezone.utc)
-EXPIRY=datetime(2026,12,10,13,18,tzinfo=timezone.utc)
+START=datetime(2026,12,10,13,19,tzinfo=timezone.utc)
+EXPIRY=datetime(2026,12,10,13,49,tzinfo=timezone.utc)
 MAX_BYTES=196608
 
 def evaluate(obj):
@@ -62,12 +62,13 @@ def self_test():
 def run():
     status="NOT_RUN"
     attempts=0
+    http_status=None
     account=os.environ.get("AUTHORIZED_ACCOUNT","").strip()
     token=os.environ.get("EXISTING_BILLING_READ_TOKEN","").strip()
     conn=None
     try:
         if (os.environ.get("GITHUB_REPOSITORY")!="qookey109-pixel/crypto-autopilot"
-            or os.environ.get("GITHUB_REF")!="refs/heads/isolated/cloudflare-subscription-read-once-20261210"
+            or os.environ.get("GITHUB_REF")!="refs/heads/isolated/cloudflare-billing-verify-updated-20261210"
             or os.environ.get("GITHUB_RUN_ATTEMPT")!="1"
             or os.environ.get("VERIFIED_SINGLE_USE_SUBSCRIPTION_CLAIM")!="1"
             or not START<=datetime.now(timezone.utc)<EXPIRY):
@@ -82,6 +83,7 @@ def run():
             conn.request("GET",f"/client/v4/accounts/{account}/subscriptions",
                          headers={"Accept":"application/json","Authorization":"Bearer "+token})
             with conn.getresponse() as response:
+                http_status=response.status
                 if response.status!=200:
                     status=f"HTTP_{response.status}"
                 else:
@@ -92,7 +94,7 @@ def run():
     finally:
         if conn is not None:
             conn.close()
-    print(json.dumps({"subscription_observation":status,"get_attempts":attempts,"d1_calls":0,"r2_calls":0,
+    print(json.dumps({"subscription_observation":status,"http_status":http_status,"get_attempts":attempts,"d1_calls":0,"r2_calls":0,
                       "mutations":0,"retry":False,"formal_activation":False}))
     return 0 if status=="WORKERS_FREE_SUBSCRIPTION_OBSERVED" else 2
 

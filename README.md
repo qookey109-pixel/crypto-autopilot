@@ -1,1 +1,0 @@
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. One specifically approved GET of the same Cloudflare account's subscriptions. Existing Billing Read credential only. No plan changes, new credentials, output of identifiers/raw records, D1/R2, use of paid runner, schedule, or activation. Missing, paginated or ambiguous plan is never inferred as Free. Do not merge.
