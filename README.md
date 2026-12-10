@@ -1,1 +1,0 @@
-Synthetic only; no retries after non-accepted push, fetch verified competitor and exact original parent. Separate isolated ledger and run, not a re-run of V1. No D1, Pionex, funding, Cloudflare, or formal schedule. Never merge this sparse branch.
