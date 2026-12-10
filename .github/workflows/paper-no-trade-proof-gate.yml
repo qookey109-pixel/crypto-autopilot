@@ -1,0 +1,16 @@
+name: Isolated PAPER no-trade classification gate
+on:
+  push:
+    branches: [isolated/paper-no-trade-proof-gate-20261210]
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check no-trade gates with synthetic receipts only
+        run: python3 -m unittest -v test_slot_proof.py

@@ -1,6 +1,0 @@
-FROM python:3.13-alpine
-RUN apk add --no-cache ca-certificates
-WORKDIR /app
-COPY server.py /app/server.py
-EXPOSE 10000
-CMD ["python", "/app/server.py"]
