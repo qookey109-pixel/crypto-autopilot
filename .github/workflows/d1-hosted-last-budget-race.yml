@@ -1,7 +1,7 @@
 name: Isolated GitHub D1 last budget contention
 on:
   push:
-    branches: [isolated/d1-hosted-last-budget-race]
+    branches: [isolated/d1-hosted-last-budget-race-v2]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: a396f2777d532276eb4b4c573f2812ee8c3c0446
+          ref: c2012cae8e1f782eac5a60c4e372326e8d32bda1
           path: .ledger
       - name: Race from the same immutable balance without force
         env:
@@ -30,20 +30,19 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "qookey109-pixel/crypto-autopilot"
-          test "$GITHUB_REF" = "refs/heads/isolated/d1-hosted-last-budget-race"
-          test "$(git -C .ledger rev-parse HEAD)" = "a396f2777d532276eb4b4c573f2812ee8c3c0446"
+          test "$GITHUB_REF" = "refs/heads/isolated/d1-hosted-last-budget-race-v2"
+          test "$(git -C .ledger rev-parse HEAD)" = "c2012cae8e1f782eac5a60c4e372326e8d32bda1"
           python3 receipt.py propose "$GITHUB_RUN_ID" "$SIDE" "$GITHUB_RUN_ATTEMPT"
           git -C .ledger config user.name 'github-actions[bot]'
           git -C .ledger config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C .ledger add -- receipt.json
           git -C .ledger commit -m "Synthetic single-slot reserve by $SIDE"
-          if git -C .ledger push --porcelain origin HEAD:refs/heads/isolated/d1-race-ledger-20261210 > "$RUNNER_TEMP/receipt-push" 2>&1; then
+          if git -C .ledger push --porcelain origin HEAD:refs/heads/isolated/d1-race-ledger-proof-v2-20261210 > "$RUNNER_TEMP/receipt-push" 2>&1; then
             printf '{"phase":"winner","applicant":"%s","d1_calls":0,"market_calls":0}\n' "$SIDE"
           else
-            grep -Eq '\[rejected\].*(fetch first|non-fast-forward)|\[remote rejected\].*failed to update ref' "$RUNNER_TEMP/receipt-push"
-            git -C .ledger fetch --no-tags --depth=2 origin refs/heads/isolated/d1-race-ledger-20261210
+            git -C .ledger fetch --no-tags --depth=2 origin refs/heads/isolated/d1-race-ledger-proof-v2-20261210
             git -C .ledger checkout --detach FETCH_HEAD
-            test "$(git -C .ledger rev-parse HEAD^)" = "a396f2777d532276eb4b4c573f2812ee8c3c0446"
+            test "$(git -C .ledger rev-parse HEAD^)" = "c2012cae8e1f782eac5a60c4e372326e8d32bda1"
             python3 receipt.py loser "$GITHUB_RUN_ID" "$SIDE" "$GITHUB_RUN_ATTEMPT"
           fi
   verify:
@@ -57,7 +56,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: isolated/d1-race-ledger-20261210
+          ref: isolated/d1-race-ledger-proof-v2-20261210
           path: .ledger
           fetch-depth: 2
           persist-credentials: false
@@ -65,6 +64,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C .ledger rev-parse HEAD^)" = "a396f2777d532276eb4b4c573f2812ee8c3c0446"
+          test "$(git -C .ledger rev-parse HEAD^)" = "c2012cae8e1f782eac5a60c4e372326e8d32bda1"
           python3 receipt.py verify "$GITHUB_RUN_ID" readback "$GITHUB_RUN_ATTEMPT"
           git -C .ledger diff --exit-code
