@@ -1,0 +1,76 @@
+name: One approved Cloudflare subscription status observation
+on:
+  push:
+    branches: [isolated/cloudflare-subscription-read-once-20261210]
+permissions:
+  contents: read
+jobs:
+  claim:
+    if: ${{ github.run_attempt == 1 && github.event.before == 'ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.scope.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c
+          path: .claim
+          fetch-depth: 0
+      - name: Verify fixed code and synthetic response parser
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/subscription-read-once.yml"
+          python3 observe.py self-test
+      - name: Consume one attempt before external observation
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" = "qookey109-pixel/crypto-autopilot" && "$GITHUB_REF" = "refs/heads/isolated/cloudflare-subscription-read-once-20261210" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" = 1 && "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$(date -u +%Y%m%d%H%M)" -ge 202612101253 && "$(date -u +%Y%m%d%H%M)" -lt 202612101318 ]]
+          test "$(git -C .claim rev-parse HEAD)" = "ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/cloudflare-subscription-read-claim-20261210 | cut -f1)" = "ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c"
+          test ! -e .claim/subscription.claim
+          printf 'one-subscription-read %s %s %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > .claim/subscription.claim
+          git -C .claim config user.name 'github-actions[bot]'
+          git -C .claim config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C .claim add -- subscription.claim
+          git -C .claim commit -m 'Consume Cloudflare subscription observation authorization'
+          git -C .claim push origin HEAD:refs/heads/isolated/cloudflare-subscription-read-claim-20261210
+          c="$(git -C .claim rev-parse HEAD)"
+          test "$(git -C .claim ls-remote origin refs/heads/isolated/cloudflare-subscription-read-claim-20261210 | cut -f1)" = "$c"
+          printf 'commit=%s\n' "$c" >> "$GITHUB_OUTPUT"
+  observe:
+    needs: claim
+    if: ${{ github.run_attempt == 1 && needs.claim.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify single claim and read subscriptions at most once
+        shell: bash
+        env:
+          ACK: ${{ needs.claim.outputs.commit }}
+          AUTHORIZED_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          EXISTING_BILLING_READ_TOKEN: ${{ secrets.CLOUDFLARE_BILLING_READONLY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$ACK" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD^)" = "ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c"
+          git fetch --no-tags origin refs/heads/isolated/cloudflare-subscription-read-claim-20261210
+          test "$(git rev-parse FETCH_HEAD)" = "$ACK"
+          test "$(git rev-parse "$ACK^")" = "ff2f4a9453aa3a4e8fe1764958ff0e1092c6ed8c"
+          test "$(git show "$ACK:subscription.claim")" = "one-subscription-read $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_SHA"
+          VERIFIED_SINGLE_USE_SUBSCRIPTION_CLAIM=1 python3 observe.py observe
