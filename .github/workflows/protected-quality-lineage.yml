@@ -1,0 +1,22 @@
+name: Synthetic protected Quality lineage
+on:
+  push:
+    branches: [isolated/quality-protected-lineage-20261210]
+permissions:
+  contents: read
+jobs:
+  protected-lineage:
+    if: ${{ github.run_attempt == 1 && github.event.before == '3318b4a546bcf536516cd93ef4eb3471e91a796d' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify fixed branch input and run local fixture in GitHub Actions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '3318b4a546bcf536516cd93ef4eb3471e91a796d'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/protected-quality-lineage.yml'
+          node --experimental-global-webcrypto checks/protected-quality-lineage.mjs
