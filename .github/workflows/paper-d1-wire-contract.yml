@@ -1,0 +1,16 @@
+name: Isolated Paper D1 wire contract
+on:
+  push:
+    branches: [isolated/paper-d1-wire-contract]
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: PYTHONPATH=src python3 -m unittest -v test_wire_contract.py

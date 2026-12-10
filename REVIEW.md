@@ -1,3 +1,0 @@
-# PAPER D1 storage adapter candidate
-
-Cloud-only; no production scheduling or data access. This branch is isolated and must not be merged as a tree. Check out exact main `607561e23d08e273375c42dd2cb960858d793d0d` and test this adapter at its existing coordinator interface. The caller, not storage, must supply protected, fail-closed, account-bound reservation before **every** cloud request. Schema remains a reviewed migration, not a runtime side effect. The startup integration must deny D1 and Pionex when that authority is missing, and formal status stays disabled. This candidate must not reuse the already-consumed staging quota exception or token.
