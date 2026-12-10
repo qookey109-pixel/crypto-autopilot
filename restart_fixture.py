@@ -40,7 +40,7 @@ class FixtureControl:
                 raise StoreBlocked("CURSOR_MISMATCH")
             if self.db.execute("SELECT count(*) FROM attempt").fetchone()[0]>=2:
                 raise StoreBlocked("BUDGET_BLOCKED")
-            self.db.execute("INSERT INTO attempt VALUES (?,?,?,'pending')",(slot,tick,expected))
+            self.db.execute("INSERT INTO attempt(slot,tick,prior,status) VALUES (?,?,?,'pending')",(slot,tick,expected))
             self.db.commit()
             return head
         except Exception:
