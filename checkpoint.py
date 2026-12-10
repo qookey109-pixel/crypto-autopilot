@@ -8,6 +8,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import zlib
 from tempfile import TemporaryDirectory
 
 REPOSITORY="qookey109-pixel/crypto-autopilot"
@@ -15,7 +16,7 @@ CODE="refs/heads/isolated/paper-github-only-fresh-runner-20261210"
 DATA="refs/heads/isolated/paper-github-only-fresh-state-20261210"
 SEED="9ccb42d1addb74a67c81fed2902dbe124242d8f8"
 NAMES=("paper.sqlite","control.sqlite")
-MAX_DB=65536
+MAX_DB=262144
 MAX_MANIFEST=180000
 HEX40=re.compile(r"[0-9a-f]{40}")
 HEX64=re.compile(r"[0-9a-f]{64}")
@@ -49,10 +50,15 @@ def decode(raw, expected_digest, run, parent, prior_cycle):
     decoded={}
     for name in NAMES:
         item=o["files"][name]
-        if not isinstance(item,dict) or set(item)!={"body","sha256"}:
+        if not isinstance(item,dict) or set(item)!={"zlib_b64","sha256","bytes"}:
             raise ValueError("INVALID_CHECKPOINT_FILE")
-        b=base64.b64decode(item["body"],validate=True)
-        if not b.startswith(b"SQLite format 3\x00") or len(b)>MAX_DB or digest(b)!=item["sha256"]:
+        if type(item["bytes"]) is not int or not 0<item["bytes"]<=MAX_DB:
+            raise ValueError("INVALID_CHECKPOINT_SIZE")
+        packed=base64.b64decode(item["zlib_b64"],validate=True)
+        decoder=zlib.decompressobj()
+        b=decoder.decompress(packed,max_length=item["bytes"]+1)
+        if (len(b)!=item["bytes"] or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail
+                or not b.startswith(b"SQLite format 3\x00") or digest(b)!=item["sha256"]):
             raise ValueError("INVALID_CHECKPOINT_BYTES")
         decoded[name]=b
     return decoded
@@ -98,11 +104,13 @@ def publish(path,run,parent,cycle):
     files={}
     for n in NAMES:
         b=(path/n).read_bytes()
-        assert len(b)<=MAX_DB
-        files[n]={"sha256":digest(b),"body":base64.b64encode(b).decode("ascii")}
+        assert 0<len(b)<=MAX_DB, (n,len(b))
+        files[n]={"sha256":digest(b),"bytes":len(b),"zlib_b64":base64.b64encode(zlib.compress(b,9)).decode("ascii")}
     raw=json.dumps({"schema":"synthetic-paper-github-checkpoint-v1","run":run,"attempt":"1",
                     "parent":parent,"cycle":cycle,"files":files},separators=(",",":"),sort_keys=True).encode("ascii")
-    assert 0<len(raw)<=MAX_MANIFEST
+    assert 0<len(raw)<=MAX_MANIFEST, len(raw)
+    assert sum(x["bytes"] for x in files.values())<=2*MAX_DB
+    print("bounded synthetic manifest bytes:", len(raw), "uncompressed SQLite bytes:", [x["bytes"] for x in files.values()])
     (Path(".ledger")/"checkpoint.json").write_bytes(raw)
     git("config","user.name","github-actions[bot]")
     git("config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
