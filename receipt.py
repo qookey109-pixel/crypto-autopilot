@@ -1,21 +1,19 @@
-import json,re,sys
 from pathlib import Path
+import json,re,sys
+phase,run,attempt=sys.argv[1:]
+assert attempt=="1" and re.fullmatch(r"[0-9]+",run)
 p=Path(".ledger/receipt.json")
 v=json.loads(p.read_text())
-assert v["schema"]==1 and v["account"]=="fixture-only"
-mode, run, applicant, attempt=sys.argv[1:5]
-assert re.fullmatch(r"[0-9]+",run) and attempt=="1"
-named=("alpha","bravo")
-if mode=="propose":
-    assert v["available_rows"]==15 and v["records"]==[] and applicant in named
-    v["available_rows"]=0
-    v["records"]=[{"applicant":applicant,"run":run,"reserved_rows":15}]
+assert v["kind"]=="synthetic-only" and v["scope"]=="lost-ack"
+debit={"job":"fixed-test-slot","run":run,"reserved":15,"status":"PENDING","refund":False}
+if phase=="prepare":
+    assert v["remaining"]==15 and not v["debits"]
+    v["remaining"]=0
+    v["debits"]=[debit]
     p.write_text(json.dumps(v,sort_keys=True,separators=(",",":"))+"\n")
-elif mode in ("loser","verify"):
-    assert v["available_rows"]==0 and len(v["records"])==1
-    record,=v["records"]
-    assert record["run"]==run and record["reserved_rows"]==15 and record["applicant"] in named
-    if mode=="loser":
-        assert applicant in named and record["applicant"]!=applicant
-    print(json.dumps({"phase":mode,"winner":record["applicant"],"reservations":1,"remaining":0,"d1_calls":0,"market_calls":0}))
-else: raise SystemExit("invalid phase")
+elif phase=="recover":
+    assert v["remaining"]==0 and v["debits"]==[debit]
+    print(json.dumps({"decision":"HOLD_PENDING","existing_debits":1,"remaining":0,
+       "new_reservations":0,"refunds":0,"d1_calls":0,"market_calls":0}))
+else:
+    raise SystemExit("unrecognized phase")
