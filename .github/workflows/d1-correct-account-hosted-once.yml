@@ -1,0 +1,25 @@
+# Dormant until a one-shot intent is committed to the exact branch.
+name: New account D1 one-shot smoke
+on:
+  push:
+    branches: [isolated/d1-correct-account-hosted-once]
+    paths: [review/hosted-v2-intent.json]
+permissions:
+  contents: read
+concurrency:
+  group: correct-account-staging-d1-once-v2
+  cancel-in-progress: false
+jobs:
+  staging:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: crypto-paper-d1-v2-verify
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact-target isolated D1 write and fresh process replay
+        env:
+          D1_NEW_STAGING_CONFIG: ${{ secrets.D1_NEW_STAGING_CONFIG }}
+        run: python3 d1_hosted_staging_run.py

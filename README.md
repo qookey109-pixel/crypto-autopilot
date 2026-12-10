@@ -1,3 +1,1 @@
-# Isolated staging identity regression only
-
-Sparse branch; never merge intact. No real account, database, protected secret or provider. No schedule or deployment. CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. The positive case permits only a synthetic callback. This does not authenticate provider metrics or production readiness.
+Nonmergeable sparse staging-only branch. Frozen intent allows one run (up to 6 D1 requests), one account-scoped time-limited credential restricted in the runner to the protected exact database target, no retries/market/R2/main/production. Dormant until scope-specific intent file, current Free plan evidence, run and SHA binding, secret secured to a reviewer-gated environment restricted to this branch. Earlier canary authorization is not reused; new separate user authorization 2026-12-10 17:17 Asia/Taipei.
