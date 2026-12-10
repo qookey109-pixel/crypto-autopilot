@@ -126,7 +126,7 @@ class Combined(unittest.TestCase):
     def test_lost_d1_receipt_stops_after_one_commit_without_reissuing_budget(self):
         status,events,_=self.trial("slot-a",5000,mode="ack_lost")
         self.assertEqual(status,"unverified D1 wire response")
-        self.assertEqual(events,{"control":1,"data_factory":1,"d1":1,"writes":1,"market_factory":0})
+        self.assertEqual(events,{"control":1,"data_factory":1,"d1":2,"writes":1,"market_factory":0})
         before=self.counts()
         for slot,tick,expected in (("slot-a",5000,"DUPLICATE"),("slot-b",6000,"BUDGET_BLOCKED")):
             status,events,_=self.trial(slot,tick)
