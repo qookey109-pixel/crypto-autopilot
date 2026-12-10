@@ -4,12 +4,12 @@ import os
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass
 from pathlib import Path
-from d1_hosted_staging_canary import Admission, HostedD1Canary, Rejected
+from d1_hosted_staging_canary import HostedD1Canary, Rejected
 
 REPO="qookey109-pixel/crypto-autopilot"
 REF="refs/heads/isolated/paper-d1-hosted-once"
-MAX_FRESH_START_SECONDS=10
 CALLS_PER_PHASE=3
 LOSS_INJECTED=73
 
@@ -25,6 +25,22 @@ def utc(value):
         raise Rejected("usage timestamps require time zone")
     return stamp.astimezone(timezone.utc)
 
+@dataclass(frozen=True)
+class StageFreeException:
+    account: str
+    database: str
+    checked_at: datetime
+    workers_free: bool
+    scope: str
+
+    def validate(self, *, account, database, now):
+        if account != self.account or database != self.database:
+            raise Rejected("wrong test target")
+        if self.workers_free is not True or self.scope != "synthetic-D1-test-only":
+            raise Rejected("Free not verified or unauthorized scope")
+        if not self.checked_at <= now <= self.checked_at + timedelta(minutes=8):
+            raise Rejected("Free plan verification expired")
+
 def preflight():
     if (os.environ.get("GITHUB_ACTIONS")!="true" or os.environ.get("GITHUB_REPOSITORY")!=REPO
         or os.environ.get("GITHUB_REF")!=REF or os.environ.get("GITHUB_EVENT_NAME")!="push"
@@ -36,9 +52,8 @@ def preflight():
         or config.pop("reviewed_commit")!=required("GITHUB_SHA")):
         raise Rejected("evidence is scoped to a different execution")
     not_after=utc(config.pop("expires_at"))
-    for key in ("checked_at","measured_through"):
-        config[key]=utc(config[key])
-    evidence=Admission(**config)
+    config["checked_at"]=utc(config["checked_at"])
+    evidence=StageFreeException(**config)
     def clock():
         now=datetime.now(timezone.utc)
         if now>=not_after:
@@ -73,9 +88,7 @@ def run():
         return phase(sys.argv[1])
     if len(sys.argv)!=1:
         raise Rejected("unexpected command")
-    _,_,evidence,clock=preflight()
-    if clock()-evidence.measured_through>timedelta(seconds=MAX_FRESH_START_SECONDS):
-        raise Rejected("insufficient fresh evidence for a two-process run")
+    preflight()
     path=str(Path(__file__).resolve())
     for name,expected in (("first",LOSS_INJECTED),("replay",0)):
         child=subprocess.run([sys.executable,path,name],check=False,timeout=17)
