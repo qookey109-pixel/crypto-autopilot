@@ -43,7 +43,11 @@ class Contract(unittest.TestCase):
         def query(statement, args):
             calls.append(statement)
             rows = [dict(row) for row in sql.execute(statement, args).fetchall()]
-            return store.decode_wire(statement, args, raw(rows, metered=3 if statement == store.INSERT and rows else 0))
+            measured = 3 if statement == store.INSERT and rows else 0
+            reply = store.decode_wire(statement, args, raw(rows, metered=measured))
+            self.assertEqual(reply.meter, (1, measured, 20480))
+            self.assertEqual(reply.changes, int(measured == 3))
+            return reply
         payload = {"x": "\\" * 59000 + "終"}
         first = store.EvidenceStore(namespace="fixture", reserve=lambda _: None, query=query)
         self.assertFalse(first.put_json("run", "first", payload).replayed)
