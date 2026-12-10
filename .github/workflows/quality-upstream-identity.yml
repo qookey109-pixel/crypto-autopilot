@@ -1,0 +1,22 @@
+name: Synthetic pinned Quality workflow identity
+on:
+  push:
+    branches: [isolated/quality-upstream-identity-20261210]
+permissions:
+  contents: read
+jobs:
+  pinned-identity:
+    if: ${{ github.run_attempt == 1 && github.event.before == 'ed79806981d6d6a2f489f5be250aa65bd99fd64b' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check isolated branch and synthetic signed Claims
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'ed79806981d6d6a2f489f5be250aa65bd99fd64b'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/quality-upstream-identity.yml'
+          node checks/pinned-quality-identity.mjs
