@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import fields
 from datetime import datetime, timezone
 
 from hosted_client import Admission, HostedD1Canary, Rejected
@@ -13,6 +14,30 @@ READ = f"SELECT owner FROM {TABLE} WHERE slot=?"
 
 class InitializationRejected(Exception):
     """An allowlisted initialization reason safe for Actions logs."""
+
+
+def parse_evidence(raw):
+    if not isinstance(raw, dict):
+        raise InitializationRejected("EVIDENCE_OBJECT_REQUIRED")
+    expected = {field.name: field.type for field in fields(Admission)}
+    for name, field_type in expected.items():
+        if name not in raw:
+            raise InitializationRejected(f"EVIDENCE_MISSING:{name}")
+        expected_type = str if field_type is datetime else field_type
+        if type(raw[name]) is not expected_type:
+            raise InitializationRejected(f"EVIDENCE_TYPE_INVALID:{name}")
+    if raw.keys() - expected.keys():
+        raise InitializationRejected("EVIDENCE_UNEXPECTED_FIELDS")
+    evidence = dict(raw)
+    for name in ("checked_at", "measured_through"):
+        try:
+            stamp = datetime.fromisoformat(evidence[name])
+            if stamp.utcoffset() is None:
+                raise ValueError
+        except ValueError:
+            raise InitializationRejected(f"EVIDENCE_TIMESTAMP_INVALID:{name}") from None
+        evidence[name] = stamp
+    return Admission(**evidence)
 
 
 def prepare():
@@ -33,13 +58,7 @@ def prepare():
         raise InitializationRejected("CONFIG_FIELDS_INVALID")
     if (cfg["run_id"], cfg["sha"]) != (env["GITHUB_RUN_ID"], env["GITHUB_SHA"]):
         raise InitializationRejected("RUN_OR_SHA_MISMATCH")
-    try:
-        evidence = dict(cfg["evidence"])
-        for key in ("checked_at", "measured_through"):
-            evidence[key] = datetime.fromisoformat(evidence[key])
-        admission = Admission(**evidence)
-    except (TypeError, ValueError, KeyError):
-        raise InitializationRejected("EVIDENCE_FIELDS_INVALID") from None
+    admission = parse_evidence(cfg["evidence"])
     try:
         admission.validate(account=cfg["account"], database=cfg["database"], now=datetime.now(timezone.utc))
     except Rejected as exc:
