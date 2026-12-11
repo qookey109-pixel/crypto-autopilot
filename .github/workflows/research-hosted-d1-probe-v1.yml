@@ -1,0 +1,26 @@
+name: Research hosted D1 two-runner probe V1
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: research-hosted-d1-probe-v1
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: research-d1-probe-v1
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [signal, quality]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify shared D1 reservation across runner identities
+        env:
+          PROBE_ROLE: ${{ matrix.role }}
+          D1_PROBE_CONFIG: ${{ secrets.D1_PROBE_CONFIG }}
+        run: python3 -I -c "import sys, runpy; sys.path.insert(0, 'scripts/research_d1_probe_v1'); runpy.run_module('probe', run_name='__main__')"
