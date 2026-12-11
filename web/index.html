@@ -60,7 +60,18 @@
       </section>
       <!-- VNEXT_MARKET_END -->
 
-<!-- CLOUD_PAPER_LOOP_PANEL_START -->
+<section class="panel" aria-labelledby="cloud-paper-checkpoint-heading">
+        <h3 id="cloud-paper-checkpoint-heading">正式 PAPER 上線進度</h3>
+        <p><time datetime="2026-12-10">2026-12-10</time> 查核：正式帳本尚未接線，正式循環與定時排程尚未啟用。</p>
+        <ul>
+          <li><strong>行情試跑：</strong>兩輪 Pionex 公開行情均因沒有合格策略而不交易，零真實下單。<a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48548369688">行情試跑紀錄</a></li>
+          <li><strong>帳本恢復：</strong>隔離 D1 測試從新程序重播，新增寫入為零。正式帳戶續跑仍待驗證。<a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48513714620">隔離重播紀錄</a></li>
+          <li><strong>共用額度：</strong>D1 和 R2 的可見用量在查核時低於專案上限。共用帳戶仍缺跨流程的額度預留與攔截證據。<a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/5969a5d07e31eaf322918d55aee05490280ab1f2/research/receipts/2026-12-10-cloud-paper-shared-quota-observation.json">共用額度查核</a></li>
+        </ul>
+        <p>共用額度驗證通過後，才接正式帳本跑一輪 PAPER。確認新 runner 能接續帳戶、重播不增加寫入後，才啟用排程。</p>
+      </section>
+      <h3>歷史工程與用量查核</h3>
+      <!-- CLOUD_PAPER_LOOP_PANEL_START -->
       <section class="panel cloud-paper-panel" aria-labelledby="cloud-paper-heading">
         <div class="panel-header">
           <div><p class="card-kicker">CLOUD PAPER LOOP</p><h3 id="cloud-paper-heading">雲端模擬循環</h3></div>
