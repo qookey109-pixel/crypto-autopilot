@@ -11,6 +11,10 @@ TABLE = "research_budget_probe_v1"
 CLAIM = f"INSERT INTO {TABLE}(slot, owner) VALUES (?, ?) ON CONFLICT(slot) DO NOTHING"
 READ = f"SELECT owner FROM {TABLE} WHERE slot=?"
 
+class InitializationRejected(Exception):
+    """An allowlisted initialization reason safe for Actions logs."""
+
+
 def prepare():
     env = os.environ
     if (env["GITHUB_REPOSITORY"] != "qookey109-pixel/crypto-autopilot"
@@ -18,14 +22,38 @@ def prepare():
             or env["GITHUB_EVENT_NAME"] != "workflow_dispatch"
             or env["GITHUB_RUN_ATTEMPT"] != "1"):
         raise Rejected("unapproved execution")
-    cfg = json.loads(env["D1_PROBE_CONFIG"])
+    raw_config = env.get("D1_PROBE_CONFIG")
+    if not raw_config:
+        raise InitializationRejected("CONFIG_MISSING")
+    try:
+        cfg = json.loads(raw_config)
+    except (ValueError, RecursionError):
+        raise InitializationRejected("CONFIG_INVALID_JSON") from None
+    if not isinstance(cfg, dict) or not {"run_id", "sha", "evidence", "account", "database", "token"} <= cfg.keys():
+        raise InitializationRejected("CONFIG_FIELDS_INVALID")
     if (cfg["run_id"], cfg["sha"]) != (env["GITHUB_RUN_ID"], env["GITHUB_SHA"]):
-        raise Rejected("execution binding mismatch")
-    evidence = dict(cfg["evidence"])
-    for key in ("checked_at", "measured_through"):
-        evidence[key] = datetime.fromisoformat(evidence[key])
+        raise InitializationRejected("RUN_OR_SHA_MISMATCH")
+    try:
+        evidence = dict(cfg["evidence"])
+        for key in ("checked_at", "measured_through"):
+            evidence[key] = datetime.fromisoformat(evidence[key])
+        admission = Admission(**evidence)
+    except (TypeError, ValueError, KeyError):
+        raise InitializationRejected("EVIDENCE_FIELDS_INVALID") from None
+    try:
+        admission.validate(account=cfg["account"], database=cfg["database"], now=datetime.now(timezone.utc))
+    except Rejected as exc:
+        reason = {
+            "timestamp missing or ambiguous": "EVIDENCE_TIMESTAMP_INVALID",
+            "staging evidence stale or wrong UTC day": "EVIDENCE_STALE",
+            "unknown headroom": "EVIDENCE_HEADROOM_UNKNOWN",
+            "insufficient reserved staging headroom": "EVIDENCE_HEADROOM_INSUFFICIENT",
+        }.get(str(exc), "EVIDENCE_SCOPE_INVALID")
+        raise InitializationRejected(reason) from None
+    if not isinstance(cfg["token"], str) or len(cfg["token"]) < 20 or any(c.isspace() for c in cfg["token"]):
+        raise InitializationRejected("TOKEN_FORMAT_INVALID")
     api = HostedD1Canary(account=cfg["account"], database=cfg["database"],
-                         token=cfg["token"], admission=Admission(**evidence),
+                         token=cfg["token"], admission=admission,
                          clock=lambda: datetime.now(timezone.utc))
     role = env["PROBE_ROLE"]
     peer = {"signal": "quality", "quality": "signal"}[role]
@@ -35,8 +63,9 @@ def prepare():
 def run():
     try:
         api, role, peer = prepare()
-    except Exception:
-        print(json.dumps({"d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED",
+    except Exception as exc:
+        reason = str(exc) if isinstance(exc, InitializationRejected) else "INITIALIZATION_FAILED"
+        print(json.dumps({"initialization_reason": reason, "d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED",
                           "d1_rows_read_confirmed": 0, "d1_rows_written_confirmed": 0}))
         raise
     local_slot = os.environ["GITHUB_RUN_ID"] + ":" + role
