@@ -28,12 +28,14 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                    GITHUB_SHA="fixture", PROBE_ROLE="signal")
         with patch.object(sys, "path", [str(DIRECTORY), *sys.path]):
             import hosted_client
-            for scenario, attempts in (("initialization", 0), ("request_build", 0), ("timeout", 1)):
+            for scenario, attempts in (("initialization", 0), ("invalid_json", 0), ("request_build", 0), ("timeout", 1)):
                 with self.subTest(scenario=scenario):
                     output = io.StringIO()
                     opener = Mock()
                     opener.open.side_effect = TimeoutError(marker)
                     settings = dict(env, D1_PROBE_CONFIG="" if scenario == "initialization" else json.dumps(config))
+                    if scenario == "invalid_json":
+                        settings["D1_PROBE_CONFIG"] = marker
                     with (patch.dict(os.environ, settings, clear=True),
                           patch.object(hosted_client, "build_opener", return_value=opener),
                           patch.object(hosted_client, "Request", wraps=hosted_client.Request) as request,
@@ -44,6 +46,9 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                     self.assertEqual(stopped.exception.code, "D1_PROBE_BLOCKED_OR_UNVERIFIED")
                     self.assertNotIn(marker, output.getvalue())
                     report = json.loads(output.getvalue())
+                    if scenario in ("initialization", "invalid_json"):
+                        expected = "CONFIG_MISSING" if scenario == "initialization" else "CONFIG_INVALID_JSON"
+                        self.assertEqual(report["initialization_reason"], expected)
                     self.assertEqual(report["d1_api_attempts"], attempts)
                     self.assertEqual(opener.open.call_count, attempts)
                     self.assertEqual(report["last_transport_outcome"], "UNKNOWN" if attempts else "NOT_ATTEMPTED")
