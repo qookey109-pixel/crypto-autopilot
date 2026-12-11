@@ -168,6 +168,7 @@ class RollingOrderTests(unittest.TestCase):
         ), "EXISTING_RESERVATION")
 
     def test_reopened_ledger_keeps_class_b_exhausted_for_other_research_route(self):
+        self.f.db.commit()
         routes = (
             "crypto-autopilot:research-signal-layer-v0-2",
             "crypto-autopilot:research-signal-quality-v0-1",
