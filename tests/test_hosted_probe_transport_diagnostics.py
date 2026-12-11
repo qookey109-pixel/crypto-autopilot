@@ -28,7 +28,7 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                    GITHUB_SHA="fixture", PROBE_ROLE="signal")
         with patch.object(sys, "path", [str(DIRECTORY), *sys.path]):
             import hosted_client
-            for scenario, attempts in (("initialization", 0), ("invalid_json", 0), ("request_build", 0), ("timeout", 1)):
+            for scenario, attempts in (("initialization", 0), ("invalid_json", 0), ("missing_evidence", 0), ("invalid_timestamp", 0), ("request_build", 0), ("timeout", 1)):
                 with self.subTest(scenario=scenario):
                     output = io.StringIO()
                     opener = Mock()
@@ -36,6 +36,13 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                     settings = dict(env, D1_PROBE_CONFIG="" if scenario == "initialization" else json.dumps(config))
                     if scenario == "invalid_json":
                         settings["D1_PROBE_CONFIG"] = marker
+                    if scenario in ("missing_evidence", "invalid_timestamp"):
+                        altered = dict(evidence)
+                        if scenario == "missing_evidence":
+                            del altered["checked_at"]
+                        else:
+                            altered["measured_through"] = marker
+                        settings["D1_PROBE_CONFIG"] = json.dumps(dict(config, evidence=altered))
                     with (patch.dict(os.environ, settings, clear=True),
                           patch.object(hosted_client, "build_opener", return_value=opener),
                           patch.object(hosted_client, "Request", wraps=hosted_client.Request) as request,
@@ -46,9 +53,14 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                     self.assertEqual(stopped.exception.code, "D1_PROBE_BLOCKED_OR_UNVERIFIED")
                     self.assertNotIn(marker, output.getvalue())
                     report = json.loads(output.getvalue())
-                    if scenario in ("initialization", "invalid_json"):
-                        expected = "CONFIG_MISSING" if scenario == "initialization" else "CONFIG_INVALID_JSON"
-                        self.assertEqual(report["initialization_reason"], expected)
+                    expected = {
+                        "initialization": "CONFIG_MISSING",
+                        "invalid_json": "CONFIG_INVALID_JSON",
+                        "missing_evidence": "EVIDENCE_MISSING:checked_at",
+                        "invalid_timestamp": "EVIDENCE_TIMESTAMP_INVALID:measured_through",
+                    }
+                    if scenario in expected:
+                        self.assertEqual(report["initialization_reason"], expected[scenario])
                     self.assertEqual(report["d1_api_attempts"], attempts)
                     self.assertEqual(opener.open.call_count, attempts)
                     self.assertEqual(report["last_transport_outcome"], "UNKNOWN" if attempts else "NOT_ATTEMPTED")

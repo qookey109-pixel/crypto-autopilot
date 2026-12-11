@@ -291,7 +291,7 @@
       "reviewed_git_blobs": {
         ".github/workflows/research-hosted-d1-probe-v1.yml": "42b5e5be206f7db785bca94b8bc6748d8f630009",
         "scripts/research_d1_probe_v1/hosted_client.py": "acc747c99868e732af348331044e3f851b0f7e66",
-        "scripts/research_d1_probe_v1/probe.py": "dbd9c5aa22bedc756f0a5cc141e12faa90b66879"
+        "scripts/research_d1_probe_v1/probe.py": "4037e078bb2cfec198cfc551433901c928740444"
       }
     }
   },
