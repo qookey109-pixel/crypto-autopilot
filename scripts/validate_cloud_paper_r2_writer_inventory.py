@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -93,7 +94,7 @@ PREPAID_D1_QUERY_GUARD_ORDER = (
 
 def validate_d1_source_boundary(
     source_files: dict[str, str], expected_client_path: str,
-    *, successor_client_path: str | None = None,
+    *, successor_client_path: str | None = None, staging_probe: bool = False,
 ) -> list[str]:
     """Allow only named, independently guarded clients; account coverage stays separate."""
     expected = {expected_client_path}
@@ -101,6 +102,8 @@ def validate_d1_source_boundary(
         if successor_client_path != PREPAID_D1_CLIENT_PATH:
             raise RuntimeError("D1 successor client path is not the versioned implementation")
         expected.add(successor_client_path)
+    if staging_probe:
+        expected.add("scripts/research_d1_probe_v1/hosted_client.py")
     paths = find_d1_rest_source_paths(source_files)
     if paths != expected:
         raise RuntimeError(
@@ -356,9 +359,22 @@ def main() -> int:
             "Unreviewed Worker D1 markers require a versioned successor: "
             f"{sorted(worker_d1_paths)}"
         )
+    probe = inventory["d1_access_workflows"]["hosted_probe_v1"]
+    reviewed = probe["reviewed_git_blobs"]
+    if set(reviewed) != {
+        ".github/workflows/research-hosted-d1-probe-v1.yml",
+        "scripts/research_d1_probe_v1/hosted_client.py",
+        "scripts/research_d1_probe_v1/probe.py",
+    }:
+        raise RuntimeError("D1 staging probe inventory mismatch")
+    for path, digest in reviewed.items():
+        data = (ROOT / path).read_bytes()
+        header = f"blob {len(data)}".encode() + bytes([0])
+        if hashlib.sha1(header + data, usedforsecurity=False).hexdigest() != digest:
+            raise RuntimeError(f"D1 staging probe requires renewed review: {path}")
     d1_client_paths = validate_d1_source_boundary(
         source_files, expected_d1_client_path,
-        successor_client_path=successor["implementation"],
+        successor_client_path=successor["implementation"], staging_probe=True,
     )
     if source_boundary.get("scope") != "REPOSITORY_SOURCE_ONLY":
         raise RuntimeError("D1 source boundary scope must remain explicit")
