@@ -290,8 +290,8 @@
       "max_queries": 18,
       "reviewed_git_blobs": {
         ".github/workflows/research-hosted-d1-probe-v1.yml": "42b5e5be206f7db785bca94b8bc6748d8f630009",
-        "scripts/research_d1_probe_v1/hosted_client.py": "95cadba9cf8e88f27b67c5282f74b9ff3fe7475c",
-        "scripts/research_d1_probe_v1/probe.py": "69139e137078b7281110b64f115e296c33f570a2"
+        "scripts/research_d1_probe_v1/hosted_client.py": "acc747c99868e732af348331044e3f851b0f7e66",
+        "scripts/research_d1_probe_v1/probe.py": "c2721d808f3320174802b36731197d25891a7bc9"
       }
     }
   },

@@ -11,7 +11,7 @@ TABLE = "research_budget_probe_v1"
 CLAIM = f"INSERT INTO {TABLE}(slot, owner) VALUES (?, ?) ON CONFLICT(slot) DO NOTHING"
 READ = f"SELECT owner FROM {TABLE} WHERE slot=?"
 
-def run():
+def prepare():
     env = os.environ
     if (env["GITHUB_REPOSITORY"] != "qookey109-pixel/crypto-autopilot"
             or env["GITHUB_REF"] != "refs/heads/main"
@@ -29,8 +29,18 @@ def run():
                          clock=lambda: datetime.now(timezone.utc))
     role = env["PROBE_ROLE"]
     peer = {"signal": "quality", "quality": "signal"}[role]
-    local_slot = env["GITHUB_RUN_ID"] + ":" + role
-    peer_slot = env["GITHUB_RUN_ID"] + ":" + peer
+    return api, role, peer
+
+
+def run():
+    try:
+        api, role, peer = prepare()
+    except Exception:
+        print(json.dumps({"d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED",
+                          "d1_rows_read_confirmed": 0, "d1_rows_written_confirmed": 0}))
+        raise
+    local_slot = os.environ["GITHUB_RUN_ID"] + ":" + role
+    peer_slot = os.environ["GITHUB_RUN_ID"] + ":" + peer
     try:
         api.verify_target()
         api.query(f"CREATE TABLE IF NOT EXISTS {TABLE}(slot TEXT PRIMARY KEY, owner TEXT NOT NULL)")
@@ -51,6 +61,7 @@ def run():
             raise Rejected("peer claim changed")
     finally:
         print(json.dumps({"role": role, "d1_api_attempts": api.calls,
+                          "last_transport_outcome": api.last_outcome,
                           "d1_rows_read_confirmed": api.rows_read,
                           "d1_rows_written_confirmed": api.rows_written}))
     print("D1_PROBE_PASS")

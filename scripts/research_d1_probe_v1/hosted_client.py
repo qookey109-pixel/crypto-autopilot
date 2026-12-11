@@ -64,6 +64,7 @@ class HostedD1Canary:
         self.base=f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}"
         self.token=token
         self.opener=(opener_factory or (lambda: build_opener(NoRedirect())))()
+        self.last_outcome = "NOT_ATTEMPTED"
         self.calls=0
         self.failed=False
         self.bound=False
@@ -75,11 +76,12 @@ class HostedD1Canary:
         self.admission.validate(account=self.account,database=self.database,now=self.clock())
         if self.calls >= MAX_CALLS:
             raise Rejected("no retry or overdraft")
-        self.calls += 1
         try:
             req=Request(self.base+suffix,
                 headers={"Authorization":"Bearer "+self.token,"Content-Type":"application/json"},
                 data=None if body is None else json.dumps(body).encode())
+            self.calls += 1
+            self.last_outcome = "UNKNOWN"
             with self.opener.open(req,timeout=4) as res:
                 raw=res.read(128*1024+1)
             if len(raw)>128*1024:
@@ -87,7 +89,9 @@ class HostedD1Canary:
             data=json.loads(raw)
             if type(data) is not dict or data.get("success") is not True:
                 raise Rejected("staging request not confirmed")
-            return data["result"]
+            result = data["result"]
+            self.last_outcome = "RESPONSE_CONFIRMED"
+            return result
         except Exception as e:
             self.failed=True
             if isinstance(e,HTTPError):
