@@ -39,6 +39,8 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         screen = result["screen"]
         self.assertEqual(screen["by_family"], {"trend_following": 24, "mean_reversion": 36,
                                                "breakout": 36, "volume_flow": 24})
+        self.assertEqual(screen["by_missing_input"],
+                         {"CLOSE": 60, "OHLC_VOLUME": 36, "SIGNED_FLOW_AND_TAKER_RATIO": 24})
         self.assertEqual(len({c["id"] for c in screen["candidates"]}), 120)
         self.assertTrue(all(c["execution_authorized"] is False for c in screen["candidates"]))
         brief = subprocess.run([*command, "--summary"], cwd=pre.ROOT, text=True, capture_output=True, timeout=15)
@@ -55,11 +57,24 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         index = {"X": set(range(5, 12))}
         row = pre._summarize(events, index, 4, check_mask=False)
         self.assertEqual(row["internal_gap"], 1)
+        self.assertEqual(row["missing_symbol_hours"], 1)
+        self.assertEqual(row["missing_ranges_ms"], {"X": [[4 * hour, 5 * hour]]})
         self.assertEqual(row["complete"], 2)
         self.assertEqual(row["nonoverlap_selected"], 2)
         self.assertEqual(row["nonoverlap_complete"], 1)
         with self.assertRaisesRegex(ValueError, "mask mismatch"):
             pre._summarize(events, index, 4, check_mask=True)
+
+    def test_shared_missing_hours_count_once_per_symbol(self):
+        hour = pre.HOUR
+        events = [(3 * hour, "X", 1, 0), (4 * hour, "X", 2, 0), (3 * hour, "Y", 1, 0)]
+        row = pre._summarize(events, {"X": {4, 7}, "Y": {4, 6, 7}}, 4, check_mask=False)
+        self.assertEqual(row["missing_symbol_hours"], 4)
+        self.assertEqual(row["missing_ranges_ms"], {
+            "X": [[5 * hour, 7 * hour], [8 * hour, 9 * hour]], "Y": [[5 * hour, 6 * hour]],
+        })
+        self.assertEqual(row["internal_gap"], 2)
+        self.assertEqual(row["past_symbol_end"], 1)
 
     def test_reject_corruption_replays_and_candidate_authority(self):
         with self.assertRaisesRegex(ValueError, "Wrong #969 ZIP"):

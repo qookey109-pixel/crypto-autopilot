@@ -38,10 +38,22 @@ def _hours(rows):
     return index
 
 
+def _ranges(hours):
+    """Union of missing symbol-hours as half-open UTC millisecond intervals."""
+    ranges = []
+    for hour in sorted(hours):
+        if ranges and ranges[-1][1] == hour * HOUR:
+            ranges[-1][1] += HOUR
+        else:
+            ranges.append([hour * HOUR, (hour + 1) * HOUR])
+    return ranges
+
+
 def _summarize(events, index, horizon, *, check_mask):
     # Select non-overlapping target periods by clock alone *before* checking
     # coverage. Missing labels must not trigger a replacement selection.
-    counts = Counter()
+    counts = Counter(complete=0, internal_gap=0, past_symbol_end=0)
+    missing = defaultdict(set)
     by_market = defaultdict(Counter)
     next_hour = {}
     for available, symbol, run, mask in sorted(events):
@@ -51,7 +63,10 @@ def _summarize(events, index, horizon, *, check_mask):
         if selected:
             next_hour[symbol] = end
         hours = index[symbol]
-        complete = all(t in hours for t in range(start, end))
+        absent = set(range(start, end)).difference(hours)
+        if absent:
+            missing[symbol].update(absent)
+        complete = not absent
         if check_mask and complete != bool(mask & (1 << HORIZONS.index(horizon))):
             raise ValueError(f"Outcome mask mismatch for run {run} {symbol} {horizon}h")
         reason = "complete" if complete else ("past_symbol_end" if end - 1 > max(hours) else "internal_gap")
@@ -60,7 +75,9 @@ def _summarize(events, index, horizon, *, check_mask):
             counter["observations"] += 1
             counter["nonoverlap_selected"] += int(selected)
             counter["nonoverlap_complete"] += int(selected and complete)
-    return {**dict(counts), "markets": dict(by_market)}
+    return {**dict(counts), "markets": dict(by_market),
+            "missing_symbol_hours": sum(map(len, missing.values())),
+            "missing_ranges_ms": {k: _ranges(v) for k, v in sorted(missing.items())}}
 
 
 def audit_coverage(rows):
@@ -112,6 +129,7 @@ def screen(config):
                            "declared_window": length, "fits_prefix_length_only": length <= 240,
                            "missing_from_projection": missing, "execution_authorized": False})
     return {"registry_sha256": registry.registry_sha256, "reviewed": len(candidates),
+            "by_missing_input": dict(Counter(c["missing_from_projection"] for c in candidates)),
             "by_family": dict(Counter(c["family"] for c in candidates)), "candidates": candidates}
 
 
@@ -135,4 +153,5 @@ if __name__ == "__main__":
         for key in ("scheduled", "with_supplement"):
             for summary in result["coverage"][key]["horizons"].values():
                 summary.pop("markets")
+                summary.pop("missing_ranges_ms")
     print(json.dumps(result, sort_keys=True, allow_nan=False))

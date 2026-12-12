@@ -1,0 +1,52 @@
+# Shadow window and candidate preflight V0.1
+
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER. Research diagnostic, USD 0.
+No network access in the preflight. No schedule change, trade plan, holdout,
+historical universe, return matrix, execution, or admission authority.
+
+## Reproduction
+
+In the installed GitHub-hosted CI environment run
+`python scripts/shadow_window_preflight.py --summary`. Omit `--summary`
+for the per-market breakdown, missing-hour intervals and all registry rows.
+Run `python -m pytest tests/test_shadow_window_preflight.py -q` for the
+cohort, publication, overlap, coverage and policy tests.
+
+The frozen input is a timing and availability projection of the
+[PR 969 history receipt](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48935669185/artifacts/16599634854).
+The [one-time projection](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49002660214/job/150722810009)
+verified the exact ZIP size and digest before reading the two JSON members.
+The job was removed. Coverage can be recomputed from the stored projection without the original
+provider archives. For a separate extraction check while this summary archive
+is available, run `python scripts/project_shadow_coverage.py PATH_TO_PINNED_ZIP`
+in an authorized hosted job. The canonical SHA-256 must match the preflight.
+No price changes or raw bars are included in this projection.
+
+Rows contain the run number, run ID, capture time and publication time in UTC
+milliseconds, then the symbol map. The low four bits flag observed 1, 4, 12
+and 24 hour outcomes respectively. Each verified prefix covers 240 consecutive
+closed hourly bars ending at the UTC hour boundary before or at capture.
+The preflight rebuilds a union per symbol and checks each scheduled flag.
+Run 133 failed. Run 190 only extends outcome availability. Neither contributes
+to the 350 scheduled observations from 70 runs.
+
+## Interpretation
+
+The outcome starts at the first UTC hour strictly after publication.
+One missing hour excludes the entire target period. For each symbol and
+horizon the clock selects non-overlapping targets before looking at missing
+data. Counts are coverage diagnostics, not independent trades. The full
+report merges the missing hours by symbol into half-open intervals
+[start_ms, end_ms). Overlapping windows never double-count a missing hour
+within the same horizon and symbol. A target extending past the last known
+symbol hour is counted under past_symbol_end even if it also has a hole.
+Missing ranges are an audit inventory only. Do not backfill or rerun.
+
+The declared lookback comparison tests only the size of one window.
+The 120 configurations still lack executable market inputs in this projection.
+Close-based families need close prices, breakout also needs OHLC and volume,
+and volume flow needs signed flow and taker shares. The separate intraday
+strategy's 15-minute entry timing cannot be inferred from hourly bars.
+No horizon is mapped to an investment holding period. No thresholds change.
+A separately reviewed data and execution scope, independently verified
+chronology and complete strategy evidence are prerequisites for evaluation.
