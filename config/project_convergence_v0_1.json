@@ -96,7 +96,15 @@
     "prospective_shadow_collection_state": "AUTHORIZED_4H_RESEARCH_COLLECTION_ARTIFACT_ONLY_NO_R2_D1_NO_TRADING"
   },
   "scheduled_workflows": {
-    "current_window": [],
+    "current_window": [
+      {
+        "workflow": "github-paper-market-pilot-v0-1.yml",
+        "cron_utc": ["32 2,3 13 12 *"],
+        "active_from_utc": "2026-12-13T02:32:00Z",
+        "active_until_utc": "2026-12-13T04:02:00Z",
+        "scope": "TWO_BOUNDED_PUBLIC_MARKET_CASH_ONLY_PILOT_SLOTS_NO_REAL_ORDERS"
+      }
+    ],
     "continuous_research": [
       {
         "workflow": "research-signal-layer-v0-2.yml",
@@ -178,6 +186,7 @@
   ],
   "workflow_groups": {
     "current_execution_monitoring_or_release": [
+      "github-paper-market-pilot-v0-1.yml",
       "github-paper-remote-pilot-v0-1.yml",
       "binance-usdm-detailed-history-v0-1.yml",
       "binance-usdm-detailed-training-v0-1.yml",

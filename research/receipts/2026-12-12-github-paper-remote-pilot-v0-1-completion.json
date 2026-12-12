@@ -1,0 +1,39 @@
+{
+  "schema": "github-paper-remote-pilot-v0.1-completion",
+  "status": "PASS_SYNTHETIC_ONLY",
+  "head_sha": "e88fdda3b090ac8b8e48b617ee64da1637fb5a9f",
+  "workflow_run_id": 48959599187,
+  "attempt": 1,
+  "branch": "paper-ledger-fixture-v0-1",
+  "jobs": [
+    {
+      "id": 150585486909,
+      "stage": "seed",
+      "commit": "066f023592fca084ce7e576b1455a74840f310b9",
+      "remote_writes": 1
+    },
+    {
+      "id": 150585551689,
+      "stage": "continue",
+      "commit": "bd115ac46615763dbaa59b69852b3c615adf3322",
+      "remote_writes": 1
+    },
+    {
+      "id": 150585639109,
+      "stage": "readback",
+      "commit": "bd115ac46615763dbaa59b69852b3c615adf3322",
+      "remote_writes": 0
+    }
+  ],
+  "account": {
+    "cash_usd": 10000,
+    "equity_usd": 10000,
+    "open_positions": 0,
+    "closed_positions": 0,
+    "sequence": 2
+  },
+  "provider_calls": 0,
+  "production": false,
+  "cloudflare_access": false,
+  "real_money": false
+}

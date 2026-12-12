@@ -1,3 +1,7 @@
+## GitHub-first Paper checkpoint — 2026-12-12 Asia/Taipei
+
+The [remote fixture completion](research/receipts/2026-12-12-github-paper-remote-pilot-v0-1-completion.json) records GitHub Actions run [48959599187](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48959599187): two real remote commits, three independent jobs, cash USD 10,000 and zero replay writes. Synthetic only, no market access or formal Paper account. GitHub is the primary ledger candidate; D1/R2 formal Cloud Paper remains blocked independently. See [bounded market pilot](docs/GITHUB_PAPER_MARKET_PILOT_V0_1.md); its scheduled evidence is pending, no strategy qualification or real trading. The old fixture is consumed.
+
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
 ## Shared-quota verification — 2026-12-10 follow-up
