@@ -25,7 +25,7 @@ class ProbeDiagnosticsTests(unittest.TestCase):
                       run_id="101", sha="fixture", evidence=evidence)
         env = dict(GITHUB_REPOSITORY="qookey109-pixel/crypto-autopilot", GITHUB_REF="refs/heads/main",
                    GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1", GITHUB_RUN_ID="101",
-                   GITHUB_SHA="fixture", PROBE_ROLE="signal")
+                   GITHUB_SHA="fixture", PROBE_ROLE="signal", PROBE_MODE="probe")
         with patch.object(sys, "path", [str(DIRECTORY), *sys.path]):
             import hosted_client
             for scenario, attempts in (("initialization", 0), ("invalid_json", 0), ("missing_evidence", 0), ("invalid_timestamp", 0), ("request_build", 0), ("timeout", 1)):
