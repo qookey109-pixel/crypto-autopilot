@@ -1,0 +1,70 @@
+name: Paper and history acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/paper-history-acceptance.yml'
+      - 'scripts/acceptance_*.py'
+      - 'tests/test_acceptance_*.py'
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    if: >-
+      github.repository == 'qookey109-pixel/crypto-autopilot' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'verify/paper-history-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Check synthetic open, reopen, close and repeated settlement
+        run: python -m unittest discover -s tests -p test_acceptance_position.py -v
+      - name: Run paper acceptance
+        run: python scripts/acceptance_paper.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always() && hashFiles('acceptance-paper/*.json') != ''
+        with:
+          name: acceptance-paper-${{ github.run_id }}-${{ github.run_attempt }}
+          path: acceptance-paper/*.json
+          retention-days: 14
+          if-no-files-found: error
+
+  history:
+    if: >-
+      github.repository == 'qookey109-pixel/crypto-autopilot' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'verify/paper-history-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Run history acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/acceptance_history.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always() && hashFiles('acceptance-history/*.json') != ''
+        with:
+          name: acceptance-history-${{ github.run_id }}-${{ github.run_attempt }}
+          path: acceptance-history/*.json
+          retention-days: 14
+          if-no-files-found: error
