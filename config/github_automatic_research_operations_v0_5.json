@@ -92,7 +92,8 @@
     {
       "workflow": "github-paper-market-pilot-v0-1.yml",
       "cron_utc": [
-        "32 2,3 13 12 *"
+        "32 2 13 12 *",
+        "32 3 13 12 *"
       ],
       "scope": "TWO_BOUNDED_PUBLIC_MARKET_CASH_ONLY_PILOT_SLOTS_NO_REAL_ORDERS",
       "lifecycle_state": "CURRENT_EFFECTIVE"

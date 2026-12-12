@@ -50,6 +50,38 @@ class CloudRunStatusTests(unittest.TestCase):
             self.assertEqual(result["state"], "UNVERIFIED")
             self.assertIsNone(result["runId"])
 
+    def test_pilot_needs_both_jobs_and_readback_proof_before_reporting_cash(self):
+        now = datetime(2026, 12, 13, 4, 10, tzinfo=timezone.utc)
+        name = "github-paper-market-pilot-v0-1.yml"
+        run = self.run_fixture(id=81, display_title="Paper pilot / 32 2 13 12 *",
+                               path=".github/workflows/" + name, run_attempt=1,
+                               run_started_at="2026-12-13T02:40:00Z")
+        jobs = [dict(name=job, run_id=81, head_sha=run["head_sha"], conclusion="success", steps=[])
+                for job in ("observe", "verify")]
+
+        def fetch(url):
+            if url.endswith("/actions/runs/81/attempts/1/jobs"):
+                return {"total_count": 2, "jobs": jobs}
+            return {"workflow_runs": [run] if name in url else []}
+
+        def slots():
+            return next(row["pilotSlots"] for row in module.collect(fetch, now=now)["items"]
+                        if row["workflow"] == name)
+
+        self.assertEqual([s["status"] for s in slots()], ["UNVERIFIED", "MISSED"])
+        jobs[1]["steps"].append(dict(name="Confirm independent readback of USD 10000 and zero trades",
+                                     conclusion="success"))
+        self.assertEqual(slots()[0]["cash_usd"], 10000)
+        for update in (dict(conclusion="skipped"), dict(head_sha="c" * 40), dict(run_id=99)):
+            old = jobs[1]
+            jobs[1] = dict(old, **update)
+            self.assertNotIn("cash_usd", slots()[0])
+            jobs[1] = old
+        run["conclusion"] = "failure"
+        self.assertEqual(slots()[0]["status"], "FAILED")
+        run["run_started_at"] = "2026-12-13T03:35:00Z"
+        self.assertEqual([s["status"] for s in slots()], ["MISSED", "MISSED"])
+
     def test_latest_failure_supersedes_old_success(self):
         result = module.project_run([
             self.run_fixture(),

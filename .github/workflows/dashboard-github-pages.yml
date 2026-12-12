@@ -11,6 +11,7 @@ on:
       - "Binance USD-M Crypto Core 100 Training V0.1.2"
       - "Pionex Alternative Assets Observability V0.2"
       - "Research Automation Health V0.2"
+      - "GitHub Paper public market pilot V0.1"
       - "Research Signal Layer V0.2"
       - "Research Signal Quality V0.1"
       - "Resource Hub Supply Chain V0.2"
@@ -37,6 +38,7 @@ on:
       - "scripts/apply_dashboard_latest_authority.py"
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
+      - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
       - "research/status/current-operations-v0-3.json"
@@ -99,6 +101,7 @@ on:
       - "scripts/apply_dashboard_latest_authority.py"
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
+      - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
       - "research/status/current-operations-v0-3.json"
@@ -219,7 +222,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/build_cloud_run_status.py --output _site/data/cloud-runs.json
+        run: PYTHONPATH=src python scripts/build_cloud_run_status.py --output _site/data/cloud-runs.json
 
       - name: Assert current operations and historical authority boundaries
         shell: bash

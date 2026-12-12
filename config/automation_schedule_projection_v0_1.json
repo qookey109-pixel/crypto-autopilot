@@ -317,7 +317,8 @@
         "schedule"
       ],
       "expected_crons": [
-        "32 2,3 13 12 *"
+        "32 2 13 12 *",
+        "32 3 13 12 *"
       ],
       "local_schedule": "2026/12/13 10:32、11:32（各 30 分鐘視窗）",
       "dependency_ids": [],

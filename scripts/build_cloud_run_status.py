@@ -15,6 +15,8 @@ from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
+from crypto_autopilot.research.paper_pilot_status import WORKFLOW, pilot_slots
+
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,12 +309,14 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
     items: list[dict] = []
     for definition in definitions:
         workflow = definition["workflow"]
+        history = None
         try:
             payload = fetch_json(
                 f"{API}/actions/workflows/{workflow}/runs"
                 "?branch=main&event=schedule&per_page=20"
             )
-            latest = project_run(payload.get("workflow_runs", []), workflow)
+            history = payload["workflow_runs"]
+            latest = project_run(history, workflow)
         except Exception:
             latest = {
                 "state": "QUERY_FAILED",
@@ -329,6 +333,8 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
             "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
             "reason": "WORKFLOW_CONCLUSION_IS_NOT_BUSINESS_RESULT",
         }
+        if workflow == WORKFLOW:
+            item["pilotSlots"] = pilot_slots(history, observed, fetch_json)
         items.append(item)
 
     diagnostic_runs: list[dict] = []

@@ -1,0 +1,52 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+from scripts.run_synthetic_paper_batch import _fixture, _fixture_plans
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SyntheticBatchTests(unittest.TestCase):
+    def test_synthetic_batch_cli(self):
+        command = [sys.executable, "scripts/run_synthetic_paper_batch.py"]
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=40)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["source"], "SYNTHETIC_FIXTURE")
+        self.assertIs(report["eligible_for_promotion"], False)
+        rows = report["rows"]
+        self.assertEqual(len(rows), 24)
+        self.assertEqual(len({r["ledger_sha256"] for r in rows}), 24)
+        self.assertEqual(len({r["input_sha256"] for r in rows}), 3)
+        self.assertEqual(len({r["candidate_id"] for r in rows}), 8)
+        for case, state in (
+            ("flat", "INSUFFICIENT_SAMPLE"),
+            ("triangle", "ACCEPTABLE_FOR_CONTINUED_PAPER_RESEARCH"),
+            ("collision", "FRAGILE_REVIEW_REQUIRED"),
+        ):
+            group = [r for r in rows if r["case"] == case]
+            self.assertEqual(len(group), 8)
+            for row in group:
+                self.assertEqual(row["state"], state, row)
+                if case == "flat":
+                    self.assertEqual(row["trade_count"], 0)
+                else:
+                    self.assertGreaterEqual(row["trade_count"], 30)
+                if case == "collision":
+                    self.assertIn("expectancy_r_not_positive", row["reasons"])
+        invalid = subprocess.run([*command, "--live"], cwd=ROOT, capture_output=True, timeout=10)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertFalse(invalid.stdout)
+
+    def test_signal_prefix_and_confirmation(self):
+        bars = _fixture("triangle")
+        params = dict(fast_window=10, slow_window=50, confirmation_bars=1)
+        plans = list(_fixture_plans(bars, params))
+        prefix = list(_fixture_plans(bars[:400], params))
+        self.assertTrue(prefix)
+        self.assertEqual(prefix, [p for p in plans if p.signal_time_ms <= bars[399].time_ms])
+        later = next(_fixture_plans(bars, dict(params, confirmation_bars=2)))
+        self.assertEqual(later.signal_time_ms, plans[0].signal_time_ms + 900_000)

@@ -7,10 +7,12 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+
+from crypto_autopilot.research.paper_pilot_status import ALERTS, WORKFLOW, pilot_slots
 
 SUPPORTED_REPORT_SCHEMAS = {
     "research-automation-health-v0.1",
@@ -87,6 +89,7 @@ def evaluate_workflow(
     runs: Sequence[Mapping[str, Any]],
     *,
     now: datetime,
+    fetch_jobs: Callable | None = None,
 ) -> dict[str, Any]:
     """Classify one workflow without reading artifacts, providers or R2."""
 
@@ -101,6 +104,12 @@ def evaluate_workflow(
         "active_until_utc": expectation.active_until_utc,
         "max_age_seconds": expectation.max_age_seconds,
     }
+    if expectation.workflow == WORKFLOW:
+        slots = pilot_slots(runs, now, fetch_jobs)
+        alerts = [item["status"] for item in slots if item["status"] in ALERTS]
+        status = next((item["status"] for item in slots if item["status"] != "VERIFIED"), "VERIFIED")
+        return {**base, "status": alerts[0] if alerts else status, "alert": bool(alerts),
+                "last_run": None, "pilot_slots": slots}
     if active_from is not None and now < active_from:
         return {**base, "status": "WAITING_WINDOW", "alert": False, "last_run": None}
     if active_until is not None and now >= active_until:
@@ -202,12 +211,13 @@ def evaluate_automation_health(
     *,
     now: datetime,
     schema: str = "research-automation-health-v0.1",
+    fetch_jobs: Callable | None = None,
 ) -> dict[str, Any]:
     if schema not in SUPPORTED_REPORT_SCHEMAS:
         raise ResearchAutomationHealthError(f"unsupported report schema: {schema}")
     rows = [
         _health_dimensions(
-            evaluate_workflow(item, runs_by_workflow.get(item.workflow, ()), now=now)
+            evaluate_workflow(item, runs_by_workflow.get(item.workflow, ()), now=now, fetch_jobs=fetch_jobs)
         )
         for item in expectations
     ]
@@ -390,6 +400,10 @@ def markdown_summary(report: Mapping[str, Any]) -> str:
             f"| {row['label']} | {row['status']} | {last.get('conclusion') or '—'} | "
             f"{last.get('age_seconds', '—')} |"
         )
+        for slot in row.get("pilot_slots", []):
+            instant = datetime.fromtimestamp(slot["slot_ms"] / 1000, timezone.utc)
+            lines.append(f"| Paper {instant:%H:%M} UTC | {slot['status']} | "
+                         f"Run {slot.get('run_id') or '—'} | — |")
     inventory = report.get("workflow_inventory")
     if inventory:
         lines.extend(

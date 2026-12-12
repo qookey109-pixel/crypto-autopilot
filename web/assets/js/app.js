@@ -315,7 +315,7 @@ function renderOperationsSchedule(projection) {
   const inventory = projection.sourceStatus?.scheduleInventory || null;
   if (generated) {
     const countText = inventory
-      ? ` · Repo 宣告 ${number(inventory.repositoryScheduledWorkflowCount, 0)} / Health ${number(inventory.monitoredScheduledWorkflowCount, 0)} / 目前有效 ${number(inventory.currentEffectiveScheduledWorkflowCount, 0)} / Website ${number(inventory.projectedScheduledJobCount, 0)}`
+      ? ` · Repo 宣告 ${number(inventory.repositoryScheduledWorkflowCount, 0)} / Health ${number(inventory.monitoredScheduledWorkflowCount, 0)} / 已登記（依時窗執行） ${number(inventory.currentEffectiveScheduledWorkflowCount, 0)} / Website ${number(inventory.projectedScheduledJobCount, 0)}`
       : "";
     generated.textContent = `排程投影：${formatTrustedTime(projection.projectionGeneratedAtUtc)}${countText}`;
   }
@@ -840,6 +840,41 @@ function renderCloudRuns(report) {
         ? "Business result：GitHub run metadata 無法判定；需另讀正式 artifact / receipt。"
         : "Business result：待核實。";
       item.append(business);
+
+      if (row.workflow === "github-paper-market-pilot-v0-1.yml") {
+        const labels = {
+          PENDING: "尚未到時", WAITING: "等待啟動", RUNNING: "驗收中",
+          MISSED: "漏跑，未在時限內啟動", FAILED: "驗收失敗，請查執行紀錄",
+          DUPLICATE: "重複觸發，需核對", OVERDUE: "執行逾時，結果待核對",
+          UNVERIFIED: "缺少可核實的讀回紀錄", VERIFIED: "獨立讀回通過"
+        };
+        const slots = Array.isArray(row.pilotSlots) ? row.pilotSlots : [];
+        business.textContent = "兩輪現金帳本驗收 · 尚無合格策略，未啟用持續交易";
+        for (const [index, ms] of [1797129120000, 1797132720000].entries()) {
+          const slot = slots.length === 2 && slots[index]?.slot_ms === ms ? slots[index] : null;
+          const line = document.createElement("small");
+          line.className = "pilot-slot";
+          const started = Date.parse(slot?.started_at);
+          let status = Object.hasOwn(labels, slot?.status) ? slot.status : "UNVERIFIED";
+          if (status === "VERIFIED" &&
+              (!Number.isSafeInteger(slot.run_id) || slot.run_id <= 0 ||
+               !Number.isFinite(started) || started < ms || started >= ms + 1800000 ||
+               started > observed || slot.cash_usd !== 10000 || slot.trades !== 0)) {
+            status = "UNVERIFIED";
+          }
+          const scheduled = index === 0 ? "10:32" : "11:32";
+          const clock = Number.isFinite(started) ? " · 啟動 " + formatTrustedTime(slot.started_at) : "";
+          const lateSnapshot = ["PENDING", "WAITING", "RUNNING"].includes(status)
+            && Date.now() >= ms + 1800000 && observed < ms + 1800000;
+          const detail = lateSnapshot ? "已過時窗，等待最新監控資料" : labels[status];
+          const amount = status === "VERIFIED" ? " · 虛擬現金 US$10,000 · 零成交" : " · 餘額未核實";
+          line.textContent = "12/13 " + scheduled + " · " + detail + clock + amount;
+          if (["MISSED", "FAILED", "DUPLICATE", "OVERDUE"].includes(status)) {
+            line.setAttribute("role", "alert");
+          }
+          item.append(line);
+        }
+      }
 
       const links = document.createElement("span");
       links.className = "cloud-run-links";

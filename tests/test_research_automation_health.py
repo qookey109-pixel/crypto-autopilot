@@ -36,6 +36,19 @@ def _run(
 
 
 class ResearchAutomationHealthTests(unittest.TestCase):
+    def test_paper_missing_first_slot_alerts_despite_grace_or_expected_stop(self) -> None:
+        expectation = WorkflowExpectation(
+            workflow="github-paper-market-pilot-v0-1.yml", mode="bounded", label="Paper",
+            active_from_utc="2026-12-13T02:32:00Z", active_until_utc="2026-12-13T04:02:00Z",
+            allowed_events=("schedule",), max_age_seconds=5400,
+        )
+        for instant in ("2026-12-13T03:02:00+00:00", "2026-12-13T04:02:00+00:00"):
+            with self.subTest(instant=instant):
+                result = evaluate_workflow(expectation, [_run(event="workflow_dispatch")],
+                                           now=datetime.fromisoformat(instant))
+                self.assertTrue(result["alert"])
+                self.assertEqual(result["pilot_slots"][0]["status"], "MISSED")
+
     def test_future_bounded_workflow_waits_without_alert(self) -> None:
         expectation = WorkflowExpectation(
             workflow="future.yml",
