@@ -5,6 +5,9 @@ import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
+import test_prepaid_live_coordinator_v0_1 as prepaid
+from test_shared_paper_writer_restart import configured
+
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetPolicy
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
 from crypto_autopilot.paper.prepaid_live_coordinator_v0_2 import (
@@ -12,8 +15,6 @@ from crypto_autopilot.paper.prepaid_live_coordinator_v0_2 import (
     run_prepaid_live_coordinator,
 )
 from crypto_autopilot.paper.shared_writer_budget_gate_v0_5 import RESERVE_SHARED_WRITER_SQL
-import test_prepaid_live_coordinator_v0_1 as prepaid
-from test_shared_paper_writer_restart import configured
 
 
 class PaperPostAdmissionFreshnessTests(unittest.TestCase):

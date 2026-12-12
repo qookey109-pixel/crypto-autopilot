@@ -1,13 +1,15 @@
 """Cloud Paper must fund the full D1 ticket before the first reservation."""
-from dataclasses import replace
+
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
+
+import test_prepaid_live_coordinator_v0_1 as prepaid
+from test_shared_paper_writer_restart import configured
 
 from crypto_autopilot.paper.cloud_budget_ledger_v0_1 import D1UsagePolicy
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked
 from crypto_autopilot.paper.prepaid_live_coordinator_v0_2 import run_prepaid_live_coordinator
-import test_prepaid_live_coordinator_v0_1 as prepaid
-from test_shared_paper_writer_restart import configured
 
 
 class PaperD1HeadroomTests(unittest.TestCase):
@@ -59,6 +61,20 @@ class PaperD1HeadroomTests(unittest.TestCase):
             self.assertEqual(meter.report()["query_attempts_charged"], 2)
             self.assertEqual(fixture.opener.open.call_count, 1)
             self.assertEqual(len(fixture.statements), 1)
+
+    def test_invalid_ticket_stops_before_client_creation(self):
+        with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
+            args = fixture.args()
+            meter = args["query_meter"]
+            valid = meter.report()["ticket_envelope_charged_in_full"]
+            for invalid in (None, {}, dict(valid, queries=True), dict(valid, rows_written=-1)):
+                with self.subTest(ticket=invalid), patch.object(
+                    meter, "report", return_value={"ticket_envelope_charged_in_full": invalid},
+                ):
+                    with self.assertRaisesRegex(BudgetBlocked, "COORDINATOR_D1_TICKET_INVALID"):
+                        run_prepaid_live_coordinator(**args)
+            fixture.opener.open.assert_not_called()
+            self.assertEqual(fixture.f.sdk.calls, [])
 
     def test_check_is_read_only_and_includes_prior_reservations(self):
         with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:

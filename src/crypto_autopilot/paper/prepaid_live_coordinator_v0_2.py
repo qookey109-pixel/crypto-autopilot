@@ -96,7 +96,12 @@ def run_prepaid_live_coordinator(
             raise BudgetBlocked("BLOCKED_COORDINATOR_SLOT_STALE")
 
     validate_binding()
-    ticket = query_meter.report()["ticket_envelope_charged_in_full"]
+    ticket = query_meter.report().get("ticket_envelope_charged_in_full")
+    if not isinstance(ticket, dict) or any(
+        type(ticket.get(key)) is not int or ticket[key] < 0
+        for key in ("queries", "rows_read", "rows_written", "storage_bytes")
+    ):
+        raise BudgetBlocked("BLOCKED_COORDINATOR_D1_TICKET_INVALID")
     d1_guard.require_ticket_headroom(ticket["queries"])
     client = PaperPrepaidD1Client(
         api_token=os.environ.get("CLOUDFLARE_D1_API_TOKEN", ""),
