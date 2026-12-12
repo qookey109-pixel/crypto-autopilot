@@ -31,10 +31,10 @@ def test_policy_matches_every_repository_cron_exactly() -> None:
     expectations = [expectation_from_config(row) for row in health["workflows"]]
     coverage = validate_schedule_coverage(expectations, ROOT / ".github/workflows")
     assert coverage["complete"] is True
-    assert coverage["scheduled_workflow_count"] == 9
+    assert coverage["scheduled_workflow_count"] == 10
     assert coverage["workflows"] == scheduled
     assert "provider-equivalence-v0-12-successor-metadata-capture.yml" in scheduled
-    assert len(scheduled) == 9
+    assert len(scheduled) == 10
     effective = {
         row["workflow"]
         for row in policy["scheduled_workflows"]
@@ -45,12 +45,13 @@ def test_policy_matches_every_repository_cron_exactly() -> None:
         for row in policy["scheduled_workflows"]
         if row["lifecycle_state"] == "EXPIRED_BOUNDED_FROZEN_CRON_DECLARATION"
     }
-    assert len(effective) == 8
+    assert len(effective) == 9
+    assert "github-paper-market-pilot-v0-1.yml" in effective
     assert expired == {"provider-equivalence-v0-12-successor-metadata-capture.yml"}
     semantics = policy["schedule_semantics"]
-    assert semantics["repository_cron_declaration_count"] == 9
-    assert semantics["monitored_cron_declaration_count"] == 9
-    assert semantics["current_effective_schedule_count"] == 8
+    assert semantics["repository_cron_declaration_count"] == 10
+    assert semantics["monitored_cron_declaration_count"] == 10
+    assert semantics["current_effective_schedule_count"] == 9
     assert semantics["expired_frozen_cron_declaration_count"] == 1
     assert semantics["workflow_file_mutation_required"] is False
     assert semantics["outside_window_execution_effective"] is False
@@ -59,6 +60,10 @@ def test_policy_matches_every_repository_cron_exactly() -> None:
     v012_health = health_by_workflow[
         "provider-equivalence-v0-12-successor-metadata-capture.yml"
     ]
+    pilot = health_by_workflow["github-paper-market-pilot-v0-1.yml"]
+    assert pilot["mode"] == "bounded"
+    assert pilot["active_from_utc"] == "2026-12-13T02:32:00Z"
+    assert pilot["active_until_utc"] == "2026-12-13T04:02:00Z"
     assert v012_health["mode"] == "bounded"
     assert v012_health["active_until_utc"] == "2026-09-12T04:00:00Z"
     assert v012_health["allowed_events"] == ["schedule"]

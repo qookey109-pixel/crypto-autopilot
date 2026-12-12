@@ -359,6 +359,11 @@ def overview(root: Path = ROOT) -> tuple[str, str, dict, dict]:
       </section>'''
 
     labels = {
+        "github-paper-market-pilot-v0-1.yml": (
+            "GitHub Paper 行情驗收",
+            "2026/12/13 10:32、11:32",
+            "兩輪公開行情、現金帳本與獨立讀回；無成交，過期不補跑",
+        ),
         "binance-usdm-detailed-training-v0-1.yml": (
             "Core100 研究訓練",
             "每週日 12:37",

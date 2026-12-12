@@ -4,7 +4,7 @@
   "timezone": "Asia/Taipei",
   "projectionGeneratedAtUtc": null,
   "summary": {
-    "scheduledJobCount": 8,
+    "scheduledJobCount": 9,
     "waitingAuthorityCount": 2,
     "plannedNotScheduledCount": 5,
     "core100HistoryStatus": "COMPLETE",
@@ -13,11 +13,11 @@
     "zecDevelopmentCompletedCells": 256,
     "core100HistoryScheduleRetired": true,
     "core100TrainingDedupeState": "ACTIVE_FINGERPRINT_NO_CHANGE",
-    "projectedScheduledJobCount": 8,
-    "repositoryScheduledWorkflowCount": 9,
-    "monitoredScheduledWorkflowCount": 9,
+    "projectedScheduledJobCount": 9,
+    "repositoryScheduledWorkflowCount": 10,
+    "monitoredScheduledWorkflowCount": 10,
     "scheduleInventoryConverged": true,
-    "currentEffectiveScheduledWorkflowCount": 8,
+    "currentEffectiveScheduledWorkflowCount": 9,
     "expiredFrozenCronDeclarationCount": 1
   },
   "sourceStatus": {
@@ -55,10 +55,10 @@
     },
     "scheduleInventory": {
       "state": "CONVERGED_WITH_EXPIRED_FROZEN_DECLARATION",
-      "repositoryScheduledWorkflowCount": 9,
-      "projectedScheduledJobCount": 8,
-      "monitoredScheduledWorkflowCount": 9,
-      "currentEffectiveScheduledWorkflowCount": 8,
+      "repositoryScheduledWorkflowCount": 10,
+      "projectedScheduledJobCount": 9,
+      "monitoredScheduledWorkflowCount": 10,
+      "currentEffectiveScheduledWorkflowCount": 9,
       "expiredFrozenCronDeclarationCount": 1,
       "expiredFrozenWorkflows": [
         "provider-equivalence-v0-12-successor-metadata-capture.yml"
@@ -405,6 +405,26 @@
       "status": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
       "authority_link": "research/receipts/2026-09-21-zec-v0-4-development-run-35618367238-report.json",
       "detail": "6 candidates × 4 folds = 24/24 complete；selection = NO_ELIGIBLE_DEVELOPMENT_CANDIDATE；永久完整報告已保存於 Repository，fresh confirmation remains closed."
+    },
+    {
+      "id": "github-paper-market-pilot-v0-1",
+      "title": "GitHub Paper 行情驗收",
+      "workflow": ".github/workflows/github-paper-market-pilot-v0-1.yml",
+      "trigger": [
+        "schedule"
+      ],
+      "expected_crons": [
+        "32 2,3 13 12 *"
+      ],
+      "local_schedule": "2026/12/13 10:32、11:32（各 30 分鐘視窗）",
+      "dependency_ids": [],
+      "status": "ACTIVE_BOUNDED_CASH_ONLY_PILOT",
+      "authority_link": "config/github_paper_market_pilot_v0_1.json",
+      "detail": "兩輪公開行情與虛擬現金帳本；最多四次 Pionex GET，無合格策略不成交；過期不補跑，不代表正式交易已啟用。",
+      "active_from": "2026-12-13T02:32:00Z",
+      "active_until": "2026-12-13T04:02:00Z",
+      "freshness_seconds": 5400,
+      "freshness_source": "config/research_automation_health_v0_2.json"
     }
   ],
   "sourceAuthorities": [

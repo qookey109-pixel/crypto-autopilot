@@ -140,6 +140,20 @@
       "allowed_conclusions": [
         "success"
       ]
+    },
+    {
+      "workflow": "github-paper-market-pilot-v0-1.yml",
+      "label": "Bounded GitHub Paper public-market observation",
+      "mode": "bounded",
+      "active_from_utc": "2026-12-13T02:32:00Z",
+      "active_until_utc": "2026-12-13T04:02:00Z",
+      "max_age_seconds": 5400,
+      "allowed_events": [
+        "schedule"
+      ],
+      "allowed_conclusions": [
+        "success"
+      ]
     }
   ],
   "authority": {
