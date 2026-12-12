@@ -11,6 +11,13 @@ from datetime import datetime
 from pathlib import Path
 
 from crypto_autopilot.models import Candle
+from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
+    MARKET_SCHEMA,
+    select_qualified_candidates,
+    validate_strategy_registry,
+)
+from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
+from crypto_autopilot.paper.live_v0_1 import run_live_paper_tick, verify_live_paper_state
 from crypto_autopilot.research.causal_prefix_replay_v0_1 import HOUR_MS, replay_60m_at_cutoff
 from crypto_autopilot.research.prospective_shadow_continuity_v0_1 import (
     ContinuityReviewRequired,
@@ -145,6 +152,35 @@ def replay(sources):
             "distinct_bars": len(index) - conflicts, "conflicts": conflicts}
 
 
+def cash_control(sources):
+    """Current empty-registry control on archive timestamps, never replay historical signals."""
+    registry = json.loads(Path("config/cloud_paper_strategy_registry_v0_1.json").read_text())
+    if validate_strategy_registry(registry):
+        raise ValueError("Control only valid with empty registry")
+    state = initialize_cloud_paper_state()
+    count = 0
+    for receipt, report in sources:
+        if report is None:
+            continue
+        stamp = receipt["available_ms"]
+        control = {"schema": MARKET_SCHEMA, "candidate_specs": [], "as_of_ms": stamp}
+        selected = select_qualified_candidates(control, state, registry, allowed_base_assets=frozenset())
+        if selected.status != "NO_CANDIDATES" or selected.reasons != ("NO_ELIGIBLE_STRATEGY",):
+            raise ValueError("Expected explicit rejection of trading")
+        tick = run_live_paper_tick(state=state, tick_time_ms=stamp,
+                                   candidate_specs=selected.candidates, feed=object())
+        state = tick["next_state"]
+        snapshot = state["checkpoint_report"]["account_snapshot"]
+        if (verify_live_paper_state(state) != tick["next_state_id"]
+                or tick["state"] != "LIVE_PAPER_HEARTBEAT" or tick["provider_requests_performed"]
+                or snapshot["open_position_count"] or snapshot["closed_position_count"]
+                or snapshot["equity_usd"] != 10000 or state["active_session"] is not None):
+            raise ValueError("Cash-only control failed")
+        count += 1
+    return {"mode": "TIMESTAMPS_ONLY_CURRENT_EMPTY_REGISTRY", "ticks": count,
+            "trades": 0, "equity_usd": state["checkpoint_report"]["account_snapshot"]["equity_usd"]}
+
+
 def main():
     if (os.environ.get("GITHUB_REPOSITORY") != REPO or os.environ.get("GITHUB_ACTIONS") != "true"
             or len(set(RUN_IDS)) != len(RUN_IDS) or len(RUN_IDS) != 71):
@@ -165,6 +201,8 @@ def main():
     print("CONTINUITY", continuity["status"], continuity.get("observed_gap_count"),
           continuity.get("maximum_source_lag_minutes"), flush=True)
     result = replay(sources)
+    result["control"] = cash_control(sources)
+    print("CASH_CONTROL", result["control"])
     print("REPLAY", len(result["observations"]), "distinct bars", result["distinct_bars"],
           "excluded", len(result["excluded_prefixes"]), "conflicts", result["conflicts"])
     print("MARKET_CHANGE_ONLY", result["horizons"])

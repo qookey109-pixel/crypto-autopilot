@@ -282,6 +282,7 @@
       "provider-equivalence-v0-12-successor-metadata-capture.yml"
     ],
     "current_quality_or_security_visibility": [
+      "paper-history-acceptance.yml",
       "security-visibility-codeql.yml",
       "security-visibility-dependencies.yml"
     ],
