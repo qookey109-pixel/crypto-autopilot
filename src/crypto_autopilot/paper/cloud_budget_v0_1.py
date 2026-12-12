@@ -166,6 +166,43 @@ class CloudBudgetGuard:
             return "WARNING"
         return "OK"
 
+    def require_full_run_headroom(self) -> None:
+        """Check a complete configured envelope before opening any data transport.
+
+        This is an observational check, not an atomic reservation. The shared
+        admission ledger and the physical-send guards still enforce their own
+        limits. The check must run before a workload has consumed any allowance.
+        """
+        self._validate_evidence()
+        if any((self._provider_run, self._class_a_run, self._class_b_run, self._new_bytes_run)):
+            raise BudgetBlocked("BLOCKED_BUDGET_ENVELOPE_ALREADY_IN_USE")
+        s, p = self.snapshot, self.policy
+        # At the storage hard stop equality is denied; request quotas allow the
+        # last accounted request exactly at their ceiling.
+        if s.storage_bytes + s.pending_storage_bytes + p.r2_new_bytes_per_run >= p.r2_hard_stop_bytes:
+            raise BudgetBlocked("BLOCKED_BUDGET_STORAGE_HARD_STOP")
+        checks = (
+            (s.provider_requests_day + s.pending_provider_requests_day + p.provider_per_run,
+             p.provider_per_day, "PROVIDER_DAILY"),
+            (s.class_a_day + s.pending_class_a_day + p.r2_class_a_per_run,
+             p.r2_class_a_per_day, "CLASS_A_DAILY"),
+            (s.class_b_day + s.pending_class_b_day + p.r2_class_b_per_run,
+             p.r2_class_b_per_day, "CLASS_B_DAILY"),
+            (s.class_a_month + s.pending_class_a_month + p.r2_class_a_per_run,
+             min(p.project_class_a_per_month, p.free_class_a_per_month), "CLASS_A_MONTHLY"),
+            (s.class_b_month + s.pending_class_b_month + p.r2_class_b_per_run,
+             min(p.project_class_b_per_month, p.free_class_b_per_month), "CLASS_B_MONTHLY"),
+            (s.class_a_31_days + s.pending_class_a_31_days + p.r2_class_a_per_run,
+             p.r2_class_a_per_31_days, "CLASS_A_31_DAY"),
+            (s.class_b_31_days + s.pending_class_b_31_days + p.r2_class_b_per_run,
+             p.r2_class_b_per_31_days, "CLASS_B_31_DAY"),
+            (s.new_bytes_day + s.pending_new_bytes_day + p.r2_new_bytes_per_run,
+             p.r2_new_bytes_per_day, "DAILY_BYTES"),
+        )
+        for projected, ceiling, reason in checks:
+            if projected > ceiling:
+                raise BudgetBlocked(f"BLOCKED_BUDGET_ENVELOPE_{reason}")
+
     def reserve_provider_request(self) -> None:
         self._validate_evidence()
         s, p = self.snapshot, self.policy
