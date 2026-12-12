@@ -51,8 +51,10 @@ class OfflineOpener:
                 rows = [dict(owner=row[0]) for row in cursor.fetchall()]
                 changes = db.total_changes
                 db.commit()
+            if changes and os.environ.get("CORRUPT_CLAIM"):
+                changes = True  # JSON true is not a D1 change count.
             result = [dict(success=True, results=rows,
-                           meta=dict(rows_read=len(rows), rows_written=changes,
+                           meta=dict(rows_read=len(rows), rows_written=int(changes),
                                      changes=changes, size_after=12288))]
         return io.BytesIO(json.dumps(dict(success=True, result=result)).encode())
 
@@ -67,7 +69,7 @@ class D1ProbeTwoProcesses(unittest.TestCase):
         self.stamp = datetime(2026, 12, 12, 4, 0, tzinfo=UTC)
         self.marker = "synthetic-private-marker-for-redaction"
 
-    def start(self, role, *, mode="probe", **overrides):
+    def start(self, role, *, mode="probe", corrupt_claim=False, **overrides):
         stamp = self.stamp.isoformat()
         evidence = dict(
             account="a" * 32, database="12345678-1234-1234-1234-123456789abc",
@@ -84,6 +86,8 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             GITHUB_RUN_ID="101", GITHUB_SHA="fixture", PROBE_ROLE=role,
             D1_PROBE_CONFIG=json.dumps(cfg), PROBE_MODE=mode,
         )
+        if corrupt_claim:
+            env["CORRUPT_CLAIM"] = "yes"
         if mode is None:
             del env["PROBE_MODE"]
         if mode == "duplicate":
@@ -187,3 +191,68 @@ class D1ProbeTwoProcesses(unittest.TestCase):
         self.assertEqual(json.loads(out)["status"], "CONFIG_VALIDATED_NO_TRANSPORT")
         self.assertFalse(Path(str(self.path) + ".signal").exists())
         self.assertFalse(self.path.exists())
+
+    def check_diagnosis(self, expected, **updates):
+        proc = self.start("signal", mode="preflight", **updates)
+        out, err = proc.communicate(timeout=25)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn(self.marker, out + err)
+        self.assertNotIn("a" * 32, out + err)
+        result = json.loads(out)
+        self.assertEqual(result["d1_api_attempts"], 0)
+        self.assertFalse(Path(str(self.path) + ".signal").exists())
+        self.assertFalse(self.path.exists())
+        self.assertCountEqual(result.get("evidence_issues", []), expected)
+        return result
+
+    def test_known_dashboard_receipt_is_not_a_coverage_watermark(self):
+        path = PROBE.parents[1] / "research/receipts/2026-12-10-cloud-paper-shared-quota-observation.json"
+        receipt = json.loads(path.read_text())
+        self.assertTrue(receipt["d1"]["below_project_safety_ceilings_at_observation"])
+        self.assertIsNone(receipt["reading_data_through_utc"])
+        self.assertEqual(receipt["enforcement"]["unbounded_external_consumers"], "UNKNOWN")
+        # Missing observations remain unknown. Do not substitute the UI refresh time.
+        result = self.check_diagnosis(
+            ["CHECK_TIME_INVALID", "COVERAGE_TIME_UNKNOWN", "COVERAGE_INCOMPLETE",
+             "EXCLUSIVE_WRITER_UNPROVEN", "READ_BUDGET_UNKNOWN", "WRITE_BUDGET_UNKNOWN",
+             "STORAGE_BUDGET_UNKNOWN"],
+            checked_at=self.marker, measured_through=receipt["reading_data_through_utc"],
+            complete=False, no_other_writer_during_this_run=False,
+            rows_read_headroom=None, rows_written_headroom=None, storage_bytes_headroom=None,
+        )
+        self.assertEqual(result["initialization_reason"], "EVIDENCE_TYPE_INVALID:measured_through")
+
+    def test_coverage_and_check_time_are_diagnosed_independently(self):
+        for stamp, cause in (
+            ("2026-12-12T04:00:01Z", "COVERAGE_IN_FUTURE"),
+            ("2026-12-12T03:54:59Z", "COVERAGE_EXPIRED"),
+            ("2026-12-11T23:59:59Z", "COVERAGE_WRONG_UTC_DAY"),
+            ("2026-12-12 04:00:00", "COVERAGE_TIME_INVALID"),
+        ):
+            with self.subTest(cause=cause):
+                self.check_diagnosis(["CHECK_TIME_INVALID", cause],
+                                     measured_through=stamp, checked_at=self.marker)
+        self.check_diagnosis(["CHECK_IN_FUTURE"], checked_at="2026-12-12T04:00:01Z")
+        self.check_diagnosis(["COVERAGE_AFTER_CHECK"], checked_at="2026-12-12T03:59:59Z")
+
+    def test_overstated_budgets_never_pass_preflight_or_reach_transport(self):
+        policy = json.loads((PROBE.parents[1] / "config/cloud_free_tier_policy_v0_1.json").read_text())
+        caps = policy["cloudflare"]["d1"]["project_safety_ceiling"]
+        inflated = dict(rows_read_headroom=caps["rows_read_per_day"] + 1,
+                        rows_written_headroom=caps["rows_written_per_day"] + 1,
+                        storage_bytes_headroom=int(caps["storage_gb_total"] * 10**9) + 1)
+        self.check_diagnosis(["READ_BUDGET_OVER_CEILING", "WRITE_BUDGET_OVER_CEILING",
+                              "STORAGE_BUDGET_OVER_CEILING"], **inflated)
+        for field, value in inflated.items():
+            with self.subTest(field=field):
+                self.finish(self.start("quality", **{field: value}), "quality",
+                            "EVIDENCE_HEADROOM_OVER_CEILING")
+
+    def test_boolean_changes_is_not_a_confirmed_claim(self):
+        jobs = [self.start(role, corrupt_claim=True) for role in ("signal", "quality")]
+        for proc in jobs:
+            out, err = proc.communicate(timeout=25)
+            self.assertNotIn(self.marker, out + err)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertNotIn("D1_PROBE_PASS", out)
+            self.assertEqual(json.loads(out)["d1_api_attempts"], 3)
