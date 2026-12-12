@@ -1,5 +1,6 @@
 """Hosted fixture: actual pilot orchestration against disposable Git remotes."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import run_github_paper_market_pilot_v0_1 as pilot  # noqa: E402
 from run_github_paper_market_pilot_v0_1 import (  # noqa: E402
     BRANCH,
     SLOTS,
@@ -140,3 +142,16 @@ class MarketPilotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Outside authorized windows"):
                 run_slot(remote, root / "first", slot, "7", clock=lambda: next(ticks))
             opener.assert_not_called()
+
+    def test_hosted_entry_rejects_late_first_even_during_second_slot(self):
+        env = dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY=pilot.REPO, GITHUB_REF="refs/heads/main",
+                   GITHUB_EVENT_NAME="schedule", GITHUB_RUN_ATTEMPT="1", GITHUB_RUN_ID="912",
+                   PILOT_CRON="32 2 13 12 *")
+        for now in (SLOTS[0] + 1_800_000, SLOTS[1], SLOTS[1] + 1_800_000):
+            with self.subTest(now=now), patch.dict(os.environ, env, clear=True), \
+                    patch.object(sys, "argv", ["pilot", "--work", "unused"]), \
+                    patch.object(pilot, "clock_ms", return_value=now), \
+                    patch.object(pilot, "run_slot", side_effect=AssertionError("late run dispatched")) as run:
+                with self.assertRaisesRegex(ValueError, "MISSED"):
+                    pilot.main()
+                run.assert_not_called()
