@@ -1,6 +1,7 @@
 """Two isolated hosted runners contend for one-unit D1 budgets in opposite directions."""
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import fields
@@ -14,6 +15,26 @@ READ = f"SELECT owner FROM {TABLE} WHERE slot=?"
 
 class InitializationRejected(Exception):
     """An allowlisted initialization reason safe for Actions logs."""
+
+
+_STAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(?:\.[0-9]{1,6})?(?:Z| UTC|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+def _parse_stamp(value, field):
+    # Do not infer a timezone, round a watermark or use dispatch time as evidence.
+    try:
+        if not _STAMP.fullmatch(value) or value.endswith("-00:00"):
+            raise ValueError
+        for suffix in (" UTC", "Z"):
+            if value.endswith(suffix):
+                value = value.removesuffix(suffix) + "+00:00"
+                break
+        return datetime.fromisoformat(value).astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        raise InitializationRejected(f"EVIDENCE_TIMESTAMP_INVALID:{field}") from None
 
 
 def parse_evidence(raw):
@@ -30,14 +51,17 @@ def parse_evidence(raw):
         raise InitializationRejected("EVIDENCE_UNEXPECTED_FIELDS")
     evidence = dict(raw)
     for name in ("checked_at", "measured_through"):
-        try:
-            stamp = datetime.fromisoformat(evidence[name])
-            if stamp.utcoffset() is None:
-                raise ValueError
-        except ValueError:
-            raise InitializationRejected(f"EVIDENCE_TIMESTAMP_INVALID:{name}") from None
-        evidence[name] = stamp
+        evidence[name] = _parse_stamp(evidence[name], name)
     return Admission(**evidence)
+
+
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise InitializationRejected("CONFIG_DUPLICATE_FIELD")
+        result[key] = value
+    return result
 
 
 def prepare():
@@ -51,7 +75,7 @@ def prepare():
     if not raw_config:
         raise InitializationRejected("CONFIG_MISSING")
     try:
-        cfg = json.loads(raw_config)
+        cfg = json.loads(raw_config, object_pairs_hook=_unique_fields)
     except (ValueError, RecursionError):
         raise InitializationRejected("CONFIG_INVALID_JSON") from None
     if not isinstance(cfg, dict) or not {"run_id", "sha", "evidence", "account", "database", "token"} <= cfg.keys():
@@ -81,12 +105,19 @@ def prepare():
 
 def run():
     try:
+        mode = os.environ.get("PROBE_MODE", "preflight")
+        if mode not in ("preflight", "probe"):
+            raise InitializationRejected("PROBE_MODE_INVALID")
         api, role, peer = prepare()
     except Exception as exc:
         reason = str(exc) if isinstance(exc, InitializationRejected) else "INITIALIZATION_FAILED"
         print(json.dumps({"initialization_reason": reason, "d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED",
                           "d1_rows_read_confirmed": 0, "d1_rows_written_confirmed": 0}))
         raise
+    if mode == "preflight":
+        print(json.dumps({"status": "CONFIG_VALIDATED_NO_TRANSPORT", "role": role,
+                          "d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED"}))
+        return
     local_slot = os.environ["GITHUB_RUN_ID"] + ":" + role
     peer_slot = os.environ["GITHUB_RUN_ID"] + ":" + peer
     try:

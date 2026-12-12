@@ -84,6 +84,13 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             GITHUB_RUN_ID="101", GITHUB_SHA="fixture", PROBE_ROLE=role,
             D1_PROBE_CONFIG=json.dumps(cfg), PROBE_MODE=mode,
         )
+        if mode is None:
+            del env["PROBE_MODE"]
+        if mode == "duplicate":
+            env["PROBE_MODE"] = "probe"
+            env["D1_PROBE_CONFIG"] = env["D1_PROBE_CONFIG"].replace(
+                '"checked_at":', '"checked_at": "shadow", "checked_at":',
+            )
         proc = subprocess.Popen(
             [sys.executable, "-I", "-c", CHILD, str(PROBE), str(self.path)],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -157,6 +164,9 @@ class D1ProbeTwoProcesses(unittest.TestCase):
     def test_reject_invalid_mode_and_ambiguous_clock_without_transport(self):
         for role in ("signal", "quality"):
             for mode, update, reason in (
+                ("duplicate", {}, "CONFIG_DUPLICATE_FIELD"),
+                ("preflight", dict(checked_at="2026-12-12T04:00:00-00:00"), "EVIDENCE_TIMESTAMP_INVALID:checked_at"),
+                ("preflight", dict(checked_at="2026-12-12T04:00:00+00:60"), "EVIDENCE_TIMESTAMP_INVALID:checked_at"),
                 ("invalid", dict(checked_at=self.marker), "PROBE_MODE_INVALID"),
                 ("preflight", dict(checked_at="2026-12-12T04:00:00"), "EVIDENCE_TIMESTAMP_INVALID:checked_at"),
                 ("preflight", dict(checked_at="2026-12-12T04:00:01Z"), "EVIDENCE_STALE"),
@@ -168,4 +178,12 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             ):
                 with self.subTest(role=role, mode=mode, reason=reason):
                     self.finish(self.start(role, mode=mode, **update), role, reason)
+        self.assertFalse(self.path.exists())
+
+    def test_omitting_mode_only_validates_configuration(self):
+        proc = self.start("signal", mode=None)
+        out, err = proc.communicate(timeout=25)
+        self.assertEqual(proc.returncode, 0, err)
+        self.assertEqual(json.loads(out)["status"], "CONFIG_VALIDATED_NO_TRANSPORT")
+        self.assertFalse(Path(str(self.path) + ".signal").exists())
         self.assertFalse(self.path.exists())
