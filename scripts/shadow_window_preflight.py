@@ -106,6 +106,22 @@ def audit_coverage(rows):
     return result
 
 
+def _source_spans(hours, sources):
+    """Group adjacent witnessed hours without bridging holes or source changes."""
+    spans = []
+    for hour in hours:
+        if hour not in sources:
+            continue
+        published, run_id = sources[hour]
+        start = hour * HOUR
+        if spans and spans[-1]["end_ms"] == start and spans[-1]["run_id"] == run_id:
+            spans[-1]["end_ms"] += HOUR
+        else:
+            spans.append({"start_ms": start, "end_ms": start + HOUR,
+                          "run_id": run_id, "published_ms": published})
+    return spans
+
+
 def coverage_before(rows, cutoff_ms):
     """Scheduled-only evidence known strictly before a proposed split."""
     if type(cutoff_ms) is not int or cutoff_ms <= 0:
@@ -127,10 +143,12 @@ def coverage_before(rows, cutoff_ms):
             for hour in range(boundary - 240, boundary):
                 witnesses[symbol].setdefault(hour, (published, run_id))
 
+    last_hour = {symbol: max(index) for symbol, index in witnesses.items()}
     horizons = {}
     for horizon in HORIZONS:
         next_start = {}
-        counts = Counter(selected=0, crosses_cutoff=0, missing_evidence=0, complete=0)
+        counts = Counter(selected=0, crosses_cutoff=0, missing_evidence=0, complete=0,
+                         witnessed_hours=0, internal_gap_hours=0, past_symbol_end_hours=0)
         targets = []
         for published, number, run_id, symbol in events:
             start = published // HOUR + 1
@@ -147,7 +165,12 @@ def coverage_before(rows, cutoff_ms):
                 sources = witnesses[symbol]
                 hours = range(start, end)
                 absent = [hour for hour in hours if hour not in sources]
+                target["source_spans"] = _source_spans(hours, sources)
+                counts["witnessed_hours"] += horizon - len(absent)
                 if absent:
+                    past = sum(hour > last_hour[symbol] for hour in absent)
+                    counts["past_symbol_end_hours"] += past
+                    counts["internal_gap_hours"] += len(absent) - past
                     status = "missing_evidence"
                     target["missing_ranges_ms"] = _ranges(absent)
                 else:

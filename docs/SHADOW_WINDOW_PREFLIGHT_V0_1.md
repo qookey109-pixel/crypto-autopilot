@@ -67,3 +67,16 @@ published evidence. For complete targets, known_ms is the latest of the
 first publication times of all required hours. No earlier split may use
 that target until after known_ms. Counts describe recorded availability
 only. This does not choose a training split, read a holdout or compute returns.
+
+For closed targets, `source_spans` maps each covered half-open UTC range to
+the first scheduled publication and run ID, including partial targets.
+Adjacent hours from one source share a span. Each missing hour is classified
+relative to the last visible hour of its own symbol. An internal gap has a
+later observed hour. A trailing gap extends beyond available history.
+Neither classification establishes why an hour is absent.
+
+Within each horizon the witnessed, internal gap and trailing hour counts
+sum to the horizon times the number of selected closed targets. Crossing
+targets contribute no hours. Do not pool counts across horizons. The hosted
+CLI regression checks every span against the pinned capture intervals and
+prints the compact report under `SHADOW_CUTOFF_HOURS`.

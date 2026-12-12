@@ -129,9 +129,40 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertFalse(audit["backtest_executed"])
         day = audit["horizons"]["24"]
         self.assertEqual((day["selected"], day["complete"]), (142, 123))
-        for row in audit["horizons"].values():
+        rows = pre.load_rows(pre.SNAPSHOT)
+        for horizon, row in audit["horizons"].items():
+            hours = int(horizon) * (row["selected"] - row["crosses_cutoff"])
+            self.assertEqual(hours, row["witnessed_hours"] + row["internal_gap_hours"]
+                             + row["past_symbol_end_hours"])
             self.assertEqual(row["selected"], row["complete"] + row["missing_evidence"] + row["crosses_cutoff"])
             for target in row.pop("targets"):
+                if target["status"] == "crosses_cutoff":
+                    self.assertNotIn("source_spans", target)
+                    continue
+                # Independently scan original capture intervals for each UTC hour.
+                witnesses = {}
+                for span in target["source_spans"]:
+                    self.assertLess(span["start_ms"], span["end_ms"])
+                    for stamp in range(span["start_ms"], span["end_ms"], pre.HOUR):
+                        self.assertNotIn(stamp, witnesses)
+                        witnesses[stamp] = (span["published_ms"], span["run_id"])
+                expected = {}
+                missing = []
+                for stamp in range(target["start_ms"], target["end_ms"], pre.HOUR):
+                    matches = [(published, number, run_id)
+                               for number, run_id, capture, published, markets in rows
+                               if number < 190 and published < audit["before_ms"]
+                               and target["symbol"] in markets
+                               and stamp + pre.HOUR <= capture < stamp + 241 * pre.HOUR]
+                    if matches:
+                        published, _, run_id = min(matches)
+                        expected[stamp] = (published, run_id)
+                    else:
+                        missing.append(stamp)
+                self.assertEqual(witnesses, expected)
+                self.assertEqual(missing, [stamp for a, b in target.get("missing_ranges_ms", [])
+                                           for stamp in range(a, b, pre.HOUR)])
+                self.assertEqual(target["status"] == "complete", not missing)
                 if target["status"] == "complete":
                     self.assertLessEqual(target["end_ms"], target["known_ms"])
                     self.assertLess(target["known_ms"], audit["before_ms"])
@@ -139,3 +170,25 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         brief = subprocess.run([*command, "--summary"], cwd=pre.ROOT, text=True,
                                capture_output=True, timeout=15, check=True)
         self.assertEqual(audit, json.loads(brief.stdout))
+        print("SHADOW_CUTOFF_HOURS", brief.stdout.strip())
+
+    def test_partial_witness_spans_and_gap_boundaries(self):
+        h = pre.HOUR
+        # X has two early hours and two from a later prefix. Y has no later prefix.
+        rows = [
+            [119, 10, 3*h, 3*h, {"X": 0, "Y": 0}],
+            [120, 20, 6*h, 6*h, {"X": 0, "Y": 0}],
+            [121, 30, 254*h, 254*h, {"X": 0}],
+        ]
+        report = pre.coverage_before(rows, 255*h)["horizons"]["12"]
+        x, y, crossing = report["targets"]
+        self.assertEqual(x["missing_ranges_ms"], [[6*h, 14*h]])
+        self.assertEqual(x["source_spans"], [
+            {"start_ms": 4*h, "end_ms": 6*h, "run_id": 20, "published_ms": 6*h},
+            {"start_ms": 14*h, "end_ms": 16*h, "run_id": 30, "published_ms": 254*h},
+        ])
+        self.assertEqual(y["missing_ranges_ms"], [[6*h, 16*h]])
+        self.assertNotIn("known_ms", x)
+        self.assertEqual(crossing["status"], "crosses_cutoff")
+        self.assertEqual((report["witnessed_hours"], report["internal_gap_hours"],
+                          report["past_symbol_end_hours"]), (6, 8, 10))
