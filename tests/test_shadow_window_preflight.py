@@ -96,3 +96,46 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         policy["candidate_search"]["execution_authorized"] = True
         with self.assertRaisesRegex(ValueError, "policy changed"):
             pre.screen(policy)
+
+    def test_cutoff_requires_published_witnesses_and_ignores_final_masks(self):
+        h = pre.HOUR
+        # Target [4,8) is closed at 8h but the source arrives only at 9h.
+        first = [119, 10, 3*h, 3*h, {"X": 15}]
+        late = [120, 20, 8*h, 9*h, {"X": 0}]
+        manual = [190, 30, 10*h, 11*h, {"X": 0}]
+        before = pre.coverage_before([first], 9*h)
+        self.assertEqual(before, pre.coverage_before([first, late], 9*h))
+        self.assertEqual(before["horizons"]["4"]["missing_evidence"], 1)
+        self.assertEqual(before["horizons"]["12"]["crosses_cutoff"], 1)
+        first[4]["X"] = 0
+        self.assertEqual(before, pre.coverage_before([first], 9*h))
+        after = pre.coverage_before([late, first], 12*h)
+        self.assertEqual(after, pre.coverage_before([first, late, manual], 12*h))
+        target = after["horizons"]["4"]["targets"][0]
+        self.assertEqual((target["known_ms"], target["source_run_ids"]), (9*h, [20]))
+        self.assertEqual(pre.coverage_before([first], 3*h)["observations"], 0)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            pre.coverage_before([first, first], 9*h)
+        with self.assertRaisesRegex(ValueError, "publication"):
+            pre.coverage_before([[119, 10, 4*h, 3*h, {"X": 0}]], 9*h)
+        with self.assertRaisesRegex(ValueError, "cutoff"):
+            pre.coverage_before([first], 0)
+
+    def test_scheduled_cutoff_cli_reconciles_with_frozen_cohort(self):
+        command = [sys.executable, "scripts/shadow_window_preflight.py", "--before-ms", "1797052711001"]
+        full = subprocess.run(command, cwd=pre.ROOT, text=True, capture_output=True, timeout=15, check=True)
+        audit = json.loads(full.stdout)
+        self.assertEqual((audit["scheduled_runs"], audit["observations"]), (70, 350))
+        self.assertFalse(audit["backtest_executed"])
+        day = audit["horizons"]["24"]
+        self.assertEqual((day["selected"], day["complete"]), (142, 123))
+        for row in audit["horizons"].values():
+            self.assertEqual(row["selected"], row["complete"] + row["missing_evidence"] + row["crosses_cutoff"])
+            for target in row.pop("targets"):
+                if target["status"] == "complete":
+                    self.assertLessEqual(target["end_ms"], target["known_ms"])
+                    self.assertLess(target["known_ms"], audit["before_ms"])
+                    self.assertNotIn(48935461798, target["source_run_ids"])
+        brief = subprocess.run([*command, "--summary"], cwd=pre.ROOT, text=True,
+                               capture_output=True, timeout=15, check=True)
+        self.assertEqual(audit, json.loads(brief.stdout))

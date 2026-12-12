@@ -106,6 +106,62 @@ def audit_coverage(rows):
     return result
 
 
+def coverage_before(rows, cutoff_ms):
+    """Scheduled-only evidence known strictly before a proposed split."""
+    if type(cutoff_ms) is not int or cutoff_ms <= 0:
+        raise ValueError("Expected a positive UTC millisecond cutoff")
+    visible = [r for r in rows if r[0] != 190 and r[3] < cutoff_ms]
+    if any(r[3] < r[2] or not 119 <= r[0] < 190 or r[0] == 133 for r in visible):
+        raise ValueError("Unsafe source or publication")
+    if any(len({r[key] for r in visible}) != len(visible) for key in (0, 1)):
+        raise ValueError("Duplicate scheduled source")
+
+    # Keep the first published witness for each symbol-hour. A later archive
+    # may contain the same hour but cannot make it available any earlier.
+    witnesses = defaultdict(dict)
+    events = []
+    for number, run_id, capture, published, markets in sorted(visible, key=lambda r: (r[3], r[0])):
+        boundary = capture // HOUR
+        for symbol in sorted(markets):
+            events.append((published, number, run_id, symbol))
+            for hour in range(boundary - 240, boundary):
+                witnesses[symbol].setdefault(hour, (published, run_id))
+
+    horizons = {}
+    for horizon in HORIZONS:
+        next_start = {}
+        counts = Counter(selected=0, crosses_cutoff=0, missing_evidence=0, complete=0)
+        targets = []
+        for published, number, run_id, symbol in events:
+            start = published // HOUR + 1
+            end = start + horizon
+            if start < next_start.get(symbol, 0):
+                continue
+            next_start[symbol] = end
+            counts["selected"] += 1
+            target = {"number": number, "run_id": run_id, "symbol": symbol,
+                      "start_ms": start * HOUR, "end_ms": end * HOUR}
+            if end * HOUR > cutoff_ms:
+                status = "crosses_cutoff"
+            else:
+                sources = witnesses[symbol]
+                hours = range(start, end)
+                absent = [hour for hour in hours if hour not in sources]
+                if absent:
+                    status = "missing_evidence"
+                    target["missing_ranges_ms"] = _ranges(absent)
+                else:
+                    status = "complete"
+                    target["known_ms"] = max(sources[h][0] for h in hours)
+                    target["source_run_ids"] = sorted({sources[h][1] for h in hours})
+            counts[status] += 1
+            targets.append({**target, "status": status})
+        horizons[str(horizon)] = {**counts, "targets": targets}
+    return {"schema": "shadow-publication-cutoff-v0.1", "before_ms": cutoff_ms,
+            "scheduled_runs": len(visible), "observations": len(events), "horizons": horizons,
+            "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
+
+
 def screen(config):
     # V0.1 metadata checks only. A later authority needs its own admission path.
     if (config["candidate_search"]["execution_authorized"] is not False
@@ -146,7 +202,16 @@ def report():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--before-ms", type=int, help="Scheduled coverage published before UTC ms")
     options = parser.parse_args()
+    if options.before_ms is not None:
+        audit = coverage_before(load_rows(SNAPSHOT), options.before_ms)
+        audit["snapshot_sha256"] = SHA
+        if options.summary:
+            for summary in audit["horizons"].values():
+                summary.pop("targets")
+        print(json.dumps(audit, sort_keys=True, allow_nan=False))
+        raise SystemExit(0)
     result = report()
     if options.summary:
         result["screen"].pop("candidates")
