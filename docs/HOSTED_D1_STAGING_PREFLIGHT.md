@@ -36,3 +36,29 @@ and the existing transport diagnostics in CI. The isolated subprocesses deny
 network access and use synthetic data. A valid preflight creates no transport
 trace or database. An explicit synthetic probe must retain one owner per role
 after competing claims and a database reopen. No real secret is required.
+
+## Diagnosing a blocked preflight
+
+On evidence rejection after a matching run and commit, the no-send preflight
+preserves the first initialization reason. It can also report several fixed
+labels in `evidence_issues`. There are no raw values or user-supplied field
+names. The list only explains failures. It cannot override admission.
+
+- Check the observation timestamp separately from the measured coverage time.
+  Invalid or unknown coverage, a future reading, coverage after observation,
+  a different UTC day, and age above 300 seconds are separate conditions.
+- Resolve unknown coverage, plan, exclusive writer or reservation evidence with
+  the protected source. The 2026-12-10 dashboard receipt has a null watermark
+  and unknown external usage. Its low displayed counters cannot authorize a run.
+- Use verified remaining capacity after pending work, including other consumers.
+  The staging envelope needs 80,000 reads, 200 writes and 196,608 bytes.
+  Reject estimates larger than the entire project ceilings of 4,000,000 daily
+  reads, 75,000 daily writes or 4,000,000,000 total bytes. The ceilings are
+  upper bounds. They are never defaults for missing usage.
+- Obtain fresh evidence if the job waited too long. A dispatch timestamp never
+  establishes coverage. Each transport still rechecks the original watermark.
+
+A successful staging claim requires exactly one integer change with a positive
+row write count. Each conflicting claim requires integer zero changes and zero
+writes. Boolean change flags provide no confirmation. Treat an ambiguous result
+as unresolved and stop without retrying.

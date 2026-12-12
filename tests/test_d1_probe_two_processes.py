@@ -23,9 +23,12 @@ from contextlib import closing
 from unittest.mock import Mock
 
 class FixedClock(datetime.datetime):
+    elapsed = 0
+
     @classmethod
     def now(cls, tz=None):
-        return cls(2026, 12, 12, 4, 0, tzinfo=datetime.UTC).astimezone(tz)
+        start = cls(2026, 12, 12, 4, 0, tzinfo=datetime.UTC)
+        return (start + datetime.timedelta(seconds=cls.elapsed)).astimezone(tz)
 
 datetime.datetime = FixedClock
 
@@ -42,6 +45,7 @@ class OfflineOpener:
         with open(database + "." + role, "a") as log:
             log.write(req.get_method() + "\n")
         if req.get_method() == "GET":
+            FixedClock.elapsed = int(os.environ["TARGET_DELAY"])
             result = dict(name=hosted_client.DATABASE_NAME,
                           uuid=json.loads(os.environ["D1_PROBE_CONFIG"])["database"])
         else:
@@ -69,7 +73,7 @@ class D1ProbeTwoProcesses(unittest.TestCase):
         self.stamp = datetime(2026, 12, 12, 4, 0, tzinfo=UTC)
         self.marker = "synthetic-private-marker-for-redaction"
 
-    def start(self, role, *, mode="probe", corrupt_claim=False, **overrides):
+    def start(self, role, *, mode="probe", corrupt_claim=False, delay=0, **overrides):
         stamp = self.stamp.isoformat()
         evidence = dict(
             account="a" * 32, database="12345678-1234-1234-1234-123456789abc",
@@ -84,7 +88,7 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             GITHUB_REPOSITORY="qookey109-pixel/crypto-autopilot", GITHUB_REF="refs/heads/main",
             GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",
             GITHUB_RUN_ID="101", GITHUB_SHA="fixture", PROBE_ROLE=role,
-            D1_PROBE_CONFIG=json.dumps(cfg), PROBE_MODE=mode,
+            D1_PROBE_CONFIG=json.dumps(cfg), PROBE_MODE=mode, TARGET_DELAY=str(delay),
         )
         if corrupt_claim:
             env["CORRUPT_CLAIM"] = "yes"
@@ -256,3 +260,13 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertNotIn("D1_PROBE_PASS", out)
             self.assertEqual(json.loads(out)["d1_api_attempts"], 3)
+
+    def test_coverage_expires_between_target_confirmation_and_first_sql(self):
+        proc = self.start("signal", measured_through="2026-12-12T03:55:01Z", delay=2)
+        out, err = proc.communicate(timeout=25)
+        self.assertNotIn(self.marker, out + err)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("D1_PROBE_BLOCKED_OR_UNVERIFIED", err)
+        self.assertEqual(json.loads(out)["d1_api_attempts"], 1)
+        self.assertEqual(Path(str(self.path) + ".signal").read_text().splitlines(), ["GET"])
+        self.assertFalse(self.path.exists())
