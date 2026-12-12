@@ -227,3 +227,26 @@ jobs:
             type-visibility.json
           retention-days: 30
           if-no-files-found: warn
+
+  shadow-metadata-once:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'qookey109-pixel/crypto-autopilot' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'research/shadow-window-screen-20261213' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read only the pinned normalized history receipt from PR 969
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/qookey109-pixel/crypto-autopilot/actions/artifacts/16599634854/zip > "$RUNNER_TEMP/coverage.zip"
+      - name: Publish timing and coverage flags only
+        run: python scripts/project_shadow_coverage.py "$RUNNER_TEMP/coverage.zip"
