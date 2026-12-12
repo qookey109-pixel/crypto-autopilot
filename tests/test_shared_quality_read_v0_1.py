@@ -1,5 +1,6 @@
 """Exercise both readers against one real SQL policy, with isolated fake transports."""
 import io
+import json
 import os
 import unittest
 from copy import deepcopy
@@ -7,12 +8,13 @@ from dataclasses import replace
 from unittest.mock import Mock, patch
 from urllib.parse import unquote, urlsplit
 
+import test_prepaid_d1_runtime_v0_1 as paper
 import test_prepaid_query_controller_v0_1 as tickets
 import test_research_v05_collection_integration as fixtures
 from botocore.awsrequest import AWSResponse
 from botocore.httpsession import URLLib3Session
 
-from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked
+from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetPolicy
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
 from crypto_autopilot.paper.prepaid_query_controller_v0_1 import (
     AllocationEvidence,
@@ -172,3 +174,77 @@ class SharedQualityTest(unittest.TestCase):
             run_shared_quality_check(**self.args, execution_enabled=True)
         self.assertEqual(self.transport.call_count, 1)
         self.assertEqual(self.total(), 9)
+
+    def paper_runtime(self):
+        runtime = paper.PrepaidD1RuntimeTests("test_meter_readonly_checks_never_debit_or_refresh")
+        with patch.object(paper, "NOW", paper.NOW + paper.SLOT_MS):
+            runtime.setUp()
+        self.addCleanup(runtime.doCleanups)
+        size = [1024]
+
+        def send(request, timeout):
+            data = json.loads(request.data)
+            sql = data["sql"]
+            cursor = self.f.db.execute(sql, tuple(data["params"]))
+            names = tuple(item[0] for item in cursor.description or ())
+            rows = tuple(dict(zip(names, row, strict=True)) for row in cursor.fetchall())
+            self.f.db.commit()
+            size[0] += 64
+            return paper.Response(paper.body(rows=rows, reads=1, writes=7, size=size[0]))
+
+        opener = Mock()
+        opener.open.side_effect = send
+        self.enterContext(patch(f"{paper.CLIENT_MODULE}.build_opener", return_value=opener))
+
+        def advance(number, previous=None):
+            if previous is not None:
+                runtime.now += paper.SLOT_MS
+                runtime._set_run(number)
+                runtime.meter = runtime.claim(number)
+            self.assertGreater(runtime.now, self.start)
+            slot = runtime.runtime(database_size=size[0])
+            return slot.run_slot(tick_ms=runtime.now, previous_slot=previous,
+                                 activation_enabled=True, run_id=f"synthetic-main-{number}")
+
+        return runtime, advance
+
+    def test_two_paper_slots_resume_on_the_same_sql_budget_after_both_research_roles(self):
+        self.collect()
+        run_shared_quality_check(**self.args, execution_enabled=True)
+        per_slot = CloudBudgetPolicy().r2_class_b_per_run
+        self.limit(9 + 2 * per_slot)
+        runtime, advance = self.paper_runtime()
+        first = advance(101)
+        self.assertEqual(self.total(), 9 + per_slot)
+        resumed = advance(102, first["slot_id"])
+        for result in (first, resumed):
+            self.assertEqual(result["state"], "NO_TRADE")
+            self.assertEqual(result["account"]["initial_equity_usd"], 10000)
+            self.assertEqual(result["account"]["open_position_count"], 0)
+        self.assertEqual(self.total(), 9 + 2 * per_slot)
+        self.assertEqual(self.f.db.execute(
+            "SELECT COUNT(*) FROM cloud_paper_budget_reservations WHERE state='SETTLED'"
+        ).fetchone()[0], 2)
+        self.assertTrue(runtime.sdk.calls)
+
+    def test_one_short_after_research_blocks_paper_before_object_storage(self):
+        self.collect()
+        run_shared_quality_check(**self.args, execution_enabled=True)
+        self.limit(9 + CloudBudgetPolicy().r2_class_b_per_run - 1)
+        runtime, advance = self.paper_runtime()
+        with self.assertRaisesRegex(BudgetBlocked, "POLICY_OR_WRITER_GATE"):
+            advance(101)
+        self.assertEqual(runtime.sdk.calls, [])
+        self.assertEqual(self.total(), 9)
+
+    def test_expiry_after_committed_reservation_blocks_store_creation(self):
+        def delayed(sql, params):
+            result = self.f.sqlite_request(sql, params)[0]
+            self.host.now += 60_001
+            return result
+        self.args["execute"] = delayed
+        with self.assertRaises(BudgetBlocked):
+            run_shared_quality_check(**self.args, execution_enabled=True)
+        self.assertEqual(self.total(), 3)
+        self.factory.assert_not_called()
+        self.transport.assert_not_called()
