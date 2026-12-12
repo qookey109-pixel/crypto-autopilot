@@ -67,7 +67,7 @@ class D1ProbeTwoProcesses(unittest.TestCase):
         self.stamp = datetime(2026, 12, 12, 4, 0, tzinfo=UTC)
         self.marker = "synthetic-private-marker-for-redaction"
 
-    def start(self, role, **overrides):
+    def start(self, role, *, mode="probe", **overrides):
         stamp = self.stamp.isoformat()
         evidence = dict(
             account="a" * 32, database="12345678-1234-1234-1234-123456789abc",
@@ -82,7 +82,7 @@ class D1ProbeTwoProcesses(unittest.TestCase):
             GITHUB_REPOSITORY="qookey109-pixel/crypto-autopilot", GITHUB_REF="refs/heads/main",
             GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",
             GITHUB_RUN_ID="101", GITHUB_SHA="fixture", PROBE_ROLE=role,
-            D1_PROBE_CONFIG=json.dumps(cfg),
+            D1_PROBE_CONFIG=json.dumps(cfg), PROBE_MODE=mode,
         )
         proc = subprocess.Popen(
             [sys.executable, "-I", "-c", CHILD, str(PROBE), str(self.path)],
@@ -136,3 +136,36 @@ class D1ProbeTwoProcesses(unittest.TestCase):
         with closing(sqlite3.connect(self.path)) as db:
             rows = db.execute("SELECT slot, owner FROM research_budget_probe_v1 ORDER BY slot")
             self.assertEqual(rows.fetchall(), [("101:quality", "quality"), ("101:signal", "signal")])
+
+    def test_preflight_accepts_explicit_equivalent_times_without_transport(self):
+        for role in ("signal", "quality"):
+            for stamp in ("2026-12-12T04:00:00Z", "2026-12-12 04:00:00 UTC",
+                          "2026-12-12T12:00:00+08:00", "2026-12-12T04:00:00.000000+00:00"):
+                with self.subTest(role=role, stamp=stamp):
+                    proc = self.start(role, mode="preflight", checked_at=stamp,
+                                      measured_through="2026-12-12 03:55:00 UTC")
+                    out, err = proc.communicate(timeout=25)
+                    self.assertNotIn(self.marker, out + err)
+                    self.assertEqual(proc.returncode, 0, err)
+                    self.assertEqual(json.loads(out), {
+                        "status": "CONFIG_VALIDATED_NO_TRANSPORT", "role": role,
+                        "d1_api_attempts": 0, "last_transport_outcome": "NOT_ATTEMPTED",
+                    })
+                    self.assertFalse(Path(str(self.path) + "." + role).exists())
+        self.assertFalse(self.path.exists())
+
+    def test_reject_invalid_mode_and_ambiguous_clock_without_transport(self):
+        for role in ("signal", "quality"):
+            for mode, update, reason in (
+                ("invalid", dict(checked_at=self.marker), "PROBE_MODE_INVALID"),
+                ("preflight", dict(checked_at="2026-12-12T04:00:00"), "EVIDENCE_TIMESTAMP_INVALID:checked_at"),
+                ("preflight", dict(checked_at="2026-12-12T04:00:01Z"), "EVIDENCE_STALE"),
+                ("preflight", dict(checked_at="2026-12-12T03:59:59Z"), "EVIDENCE_STALE"),
+                ("preflight", dict(measured_through="2026-12-12T03:54:59.999999Z"), "EVIDENCE_STALE"),
+                ("preflight", dict(no_other_writer_during_this_run=False), "EVIDENCE_SCOPE_INVALID"),
+                ("preflight", dict(reserved_calls=19), "EVIDENCE_HEADROOM_INSUFFICIENT"),
+                ("probe", dict(checked_at="2026-12-12T04:00:00 UTC+8"), "EVIDENCE_TIMESTAMP_INVALID:checked_at"),
+            ):
+                with self.subTest(role=role, mode=mode, reason=reason):
+                    self.finish(self.start(role, mode=mode, **update), role, reason)
+        self.assertFalse(self.path.exists())
