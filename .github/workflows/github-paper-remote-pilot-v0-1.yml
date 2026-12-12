@@ -1,0 +1,84 @@
+name: GitHub Paper remote persistence pilot V0.1
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_fixture:
+        description: Confirm one-shot public synthetic ledger branch (no market calls)
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: github-paper-remote-pilot-v0-1
+  cancel-in-progress: false
+jobs:
+  seed:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_fixture == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.pilot.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: seed bounded synthetic ledger
+        id: pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_github_paper_remote_pilot_v0_1.py --stage seed --work "$RUNNER_TEMP/paper-pilot"
+  resume:
+    needs: seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.pilot.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: continue bounded synthetic ledger
+        id: pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PARENT: ${{ needs.seed.outputs.commit }}
+        run: |
+          gh auth setup-git
+          python scripts/run_github_paper_remote_pilot_v0_1.py --stage continue --work "$RUNNER_TEMP/paper-pilot" --expected "$EXPECTED_PARENT"
+  readback:
+    needs: resume
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: verify bounded synthetic ledger
+        id: pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PARENT: ${{ needs.resume.outputs.commit }}
+        run: |
+          gh auth setup-git
+          python scripts/run_github_paper_remote_pilot_v0_1.py --stage verify --work "$RUNNER_TEMP/paper-pilot" --expected "$EXPECTED_PARENT"
