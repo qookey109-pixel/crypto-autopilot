@@ -1,6 +1,7 @@
 """Read-only, bounded replay of existing scheduled main archives, no signal or P&L."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import statistics
@@ -8,7 +9,9 @@ import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
@@ -106,7 +109,7 @@ def forward_change(index, symbol, available, hours):
     return 100 * (bars[-1].close / bars[0].open - 1)
 
 
-def replay(sources):
+def replay(sources, *, outcome_only=()):
     # Freeze the observed cohort and features before joining any later bars.
     prefixes, index, skipped = [], {}, []
     for receipt, report in sources:
@@ -128,6 +131,10 @@ def replay(sources):
                              "first_ms": bars[0].time_ms, "bars": len(bars)})
             for bar in bars:
                 add_bar(index, symbol, bar)
+
+    for market in outcome_only:
+        for raw in market["candles_60m"]:
+            add_bar(index, market["symbol"], Candle(**raw))
 
     conflicts = sum(bar is None for bar in index.values())
     accepted = []
@@ -181,6 +188,113 @@ def cash_control(sources):
             "trades": 0, "equity_usd": state["checkpoint_report"]["account_snapshot"]["equity_usd"]}
 
 
+# The supplemental source is a single manual run. It is never passed to the
+# natural-schedule continuity check or used to select the earlier cohort.
+MANUAL_RUN = 48935461798
+MANUAL_ARTIFACT = 16599977117
+MANUAL_SHA = "436b2b8392a1d3665d21be15f131b26910a7ec38"
+MANUAL_DIGEST = "9e25a47189e207bc369251aec026cf2475fce5c05ba1d06409832f7095f4e849"
+
+
+def unpack_manual(raw):
+    if not 0 < len(raw) <= MAX_ARCHIVE_BYTES or hashlib.sha256(raw).hexdigest() != MANUAL_DIGEST:
+        raise ValueError("Manual ZIP digest mismatch")
+    with ZipFile(BytesIO(raw)) as archive:
+        if archive.namelist() != ["report.json"] or archive.getinfo("report.json").file_size > 2097152:
+            raise ValueError("Manual ZIP layout")
+        return json.loads(archive.read("report.json"))
+
+
+def verify_manual(report):
+    if (report["schema"] != "qookey-prospective-shadow-collection-execution-report-v0.1"
+            or report["status"] != "PASS" or report["github"] != {
+                "event_name": "workflow_dispatch", "ref": "refs/heads/main", "sha": MANUAL_SHA,
+                "run_id": str(MANUAL_RUN), "run_attempt": "1",
+            } or report["provider_requests"] != {"pionex": 8, "coinpaprika": 2, "total": 10}):
+        raise ValueError("Unexpected manual report")
+    record = report["collection"]
+    if (report["authority"]["artifact_only_persistence"] is not True
+            or record["authority"]["research_collection_only"] is not True
+            or record["replay_state"]["signal_selection_performed_in_collector"] is not False
+            or record["replay_state"]["outcome_evaluation_performed_in_collector"] is not False):
+        raise ValueError("Not an isolated observation")
+    for field in ("r2_accessed", "d1_accessed", "holdout_accessed", "training_performed",
+                  "model_promotion_performed", "paper_submission_performed",
+                  "real_money_order_performed", "live_trading_performed"):
+        if report["authority"].get(field) is not False or record["authority"].get(field) is not False:
+            raise ValueError("Unexpected authority")
+
+    def digest(value):
+        encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(encoded.encode()).hexdigest()
+
+    if digest({k: v for k, v in record.items() if k != "record_id"}) != record["record_id"]:
+        raise ValueError("Manual record hash")
+    capture = record["capture_timestamp_ms"]
+    symbols = record["universe_summary"]["top5_symbols"]
+    if (type(capture) is not int or len(symbols) != 5 or len(set(symbols)) != 5
+            or [x["symbol"] for x in record["market_evidence"]] != symbols):
+        raise ValueError("Manual universe mismatch")
+    for market in record["market_evidence"]:
+        bars = market["candles_60m"]
+        expected = [(capture // HOUR_MS - n) * HOUR_MS for n in range(240, 0, -1)]
+        if (digest(bars) != market["candles_sha256"]
+                or [b["time_ms"] for b in bars] != expected):
+            raise ValueError("Manual candle integrity")
+    return capture
+
+
+def manual_source():
+    run = github(f"runs/{MANUAL_RUN}")
+    artifact = github(f"artifacts/{MANUAL_ARTIFACT}")
+    if (run["id"] != MANUAL_RUN or run["workflow_id"] != 376238582 or run["run_number"] != 190
+            or run["head_sha"] != MANUAL_SHA or run["event"] != "workflow_dispatch"
+            or run["run_attempt"] != 1 or run["head_branch"] != "main"
+            or run["status"] != "completed" or run["conclusion"] != "success"
+            or artifact["id"] != MANUAL_ARTIFACT or artifact["workflow_run"]["id"] != MANUAL_RUN
+            or artifact["name"] != f"prospective-shadow-v0-1-{MANUAL_RUN}-1"
+            or artifact["expired"] is not False or artifact["digest"] != "sha256:" + MANUAL_DIGEST
+            or not 0 < artifact["size_in_bytes"] <= MAX_ARCHIVE_BYTES):
+        raise ValueError("Unverified manual archive")
+    report = unpack_manual(github(f"artifacts/{MANUAL_ARTIFACT}/zip"))
+    capture = verify_manual(report)
+    created = int(datetime.fromisoformat(run["created_at"]).timestamp() * 1000)
+    published = int(datetime.fromisoformat(run["updated_at"]).timestamp() * 1000)
+    if not created <= capture < published + 1000 or capture - created > 180000:
+        raise ValueError("Manual capture clock")
+    return {"run_id": MANUAL_RUN, "event": "workflow_dispatch", "sha": MANUAL_SHA,
+            "zip_sha256": MANUAL_DIGEST, "artifact_id": MANUAL_ARTIFACT,
+            "available_ms": max(capture, published), "capture_ms": capture}, report
+
+
+def supplement(sources, baseline, extra):
+    receipt, latest = extra
+    if receipt["capture_ms"] <= max(r["available_ms"] for r, report in sources if report):
+        raise ValueError("Supplement must follow the frozen cohort")
+    standalone = replay([extra])
+    if len(standalone["observations"]) != 5 or standalone["distinct_bars"] != 1200:
+        raise ValueError("Manual prefix replay incomplete")
+    extended = replay(sources, outcome_only=latest["collection"]["market_evidence"])
+    if extended["conflicts"] or extended["excluded_prefixes"]:
+        raise ValueError("Supplement conflicts with earlier archives")
+    counts = Counter()
+    for before, after in zip(baseline["observations"], extended["observations"], strict=True):
+        if any(before[k] != after[k] for k in before if k != "price_change_pct"):
+            raise ValueError("Frozen observation changed")
+        for h in HORIZONS:
+            old, new = before["price_change_pct"][h], after["price_change_pct"][h]
+            if old is not None and new != old:
+                raise ValueError("Previously observed outcome changed")
+            counts[h] += int(old is None and new is not None)
+    return {"mode": "MANUAL_SUPPLEMENT_ONLY", "counts_as_scheduled": False,
+            "strategy_backtest": False, "trade_authority": False,
+            "source": receipt, "requests": latest["provider_requests"],
+            "prefixes": standalone["observations"], "added_complete": dict(counts),
+            "updated_horizons": extended["horizons"], "distinct_bars": extended["distinct_bars"],
+            "new_bars": extended["distinct_bars"] - baseline["distinct_bars"],
+            "cash_control": cash_control([*sources, extra])}
+
+
 def main():
     if (os.environ.get("GITHUB_REPOSITORY") != REPO or os.environ.get("GITHUB_ACTIONS") != "true"
             or len(set(RUN_IDS)) != len(RUN_IDS) or len(RUN_IDS) != 71):
@@ -218,6 +332,14 @@ def main():
         raise ValueError("No complete windows for at least one horizon")
     if len(reports) != 70 or result["conflicts"] or result["excluded_prefixes"]:
         raise ValueError("Additional source exclusions require review")
+
+    manual = supplement(sources, result, manual_source())
+    print("MANUAL_VERIFIED", manual["source"], manual["requests"])
+    print("MANUAL_BARS", manual["new_bars"], manual["distinct_bars"],
+          [p["symbol"] for p in manual["prefixes"]])
+    print("ADDED_COMPLETE", manual["added_complete"], manual["updated_horizons"])
+    print("MANUAL_CASH_CONTROL", manual["cash_control"])
+    (output / "manual-190.json").write_text(json.dumps(manual, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
