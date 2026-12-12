@@ -274,28 +274,44 @@ class D1UsageGuard:
         with self._lock:
             self._validate_evidence_at(self.clock_ms())
 
+    def _check_headroom_locked(self, queries: int) -> None:
+        p, s = self.policy, self.snapshot
+        if (
+            self._reserved_reads_day + queries * p.rows_read_per_query
+            + s.rows_read_day + s.pending_rows_read_day > p.rows_read_per_day
+        ):
+            raise BudgetBlocked("BLOCKED_D1_ROWS_READ_DAILY_LIMIT")
+        if (
+            self._reserved_writes_day + queries * p.rows_written_per_query
+            + s.rows_written_day + s.pending_rows_written_day
+            > p.rows_written_per_day
+        ):
+            raise BudgetBlocked("BLOCKED_D1_ROWS_WRITTEN_DAILY_LIMIT")
+        if (
+            self._reserved_storage_bytes + queries * p.storage_growth_per_query_bytes
+            + s.storage_bytes + s.pending_storage_bytes > p.storage_bytes_total
+        ):
+            raise BudgetBlocked("BLOCKED_D1_STORAGE_HARD_STOP")
+
+    def require_ticket_headroom(self, queries: int) -> None:
+        """Check the complete local D1 envelope without consuming a query.
+
+        Use the same conservative costs as reserve_query, even if an individual
+        statement has a lower estimated cost. Shared admission is still required.
+        """
+        if type(queries) is not int or queries <= 0:
+            raise BudgetBlocked("BLOCKED_D1_TICKET_SIZE_INVALID")
+        with self._lock:
+            self._validate_evidence_at(self.clock_ms())
+            self._check_headroom_locked(queries)
+
     def reserve_query(self) -> None:
         """Reserve one conservative query envelope before its external request."""
         with self._lock:
             now_ms = self.clock_ms()
             self._validate_evidence_at(now_ms)
-            p, s = self.policy, self.snapshot
-            if (
-                self._reserved_reads_day + p.rows_read_per_query
-                + s.rows_read_day + s.pending_rows_read_day > p.rows_read_per_day
-            ):
-                raise BudgetBlocked("BLOCKED_D1_ROWS_READ_DAILY_LIMIT")
-            if (
-                self._reserved_writes_day + p.rows_written_per_query
-                + s.rows_written_day + s.pending_rows_written_day
-                > p.rows_written_per_day
-            ):
-                raise BudgetBlocked("BLOCKED_D1_ROWS_WRITTEN_DAILY_LIMIT")
-            if (
-                self._reserved_storage_bytes + p.storage_growth_per_query_bytes
-                + s.storage_bytes + s.pending_storage_bytes > p.storage_bytes_total
-            ):
-                raise BudgetBlocked("BLOCKED_D1_STORAGE_HARD_STOP")
+            self._check_headroom_locked(1)
+            p = self.policy
             self._reserved_reads_day += p.rows_read_per_query
             self._reserved_writes_day += p.rows_written_per_query
             self._reserved_storage_bytes += p.storage_growth_per_query_bytes

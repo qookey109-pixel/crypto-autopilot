@@ -1,23 +1,24 @@
 """Offline PAPER-only contracts: funding admission and durable settlement replay."""
 
-from dataclasses import replace
-from pathlib import Path
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 from unittest.mock import patch
+
+import test_live_paper_v0_1 as market
+import test_prepaid_live_coordinator_v0_1 as prepaid
+from test_shared_paper_writer_restart import configured
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked, CloudBudgetPolicy
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.cloud_r2_store_v0_1 import BudgetedR2Store
 from crypto_autopilot.paper.prepaid_live_coordinator_v0_2 import run_prepaid_live_coordinator
 from crypto_autopilot.paper.run_coordinator_v0_3 import (
-    coordinate_live_paper_run_step,
     LivePaperRunCoordinatorPolicy,
+    coordinate_live_paper_run_step,
 )
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
-import test_live_paper_v0_1 as market
-import test_prepaid_live_coordinator_v0_1 as prepaid
-from test_shared_paper_writer_restart import configured
 
 
 class PaperBudgetRestartAcceptanceTests(unittest.TestCase):

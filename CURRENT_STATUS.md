@@ -1,5 +1,25 @@
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
+## Shared-quota verification — 2026-12-10 follow-up
+
+The [account observation](research/receipts/2026-12-10-cloud-paper-shared-quota-observation.json) supersedes the earlier empty D1 inventory for this date. The dashboard now shows one database and explicit account hard limits for daily D1 reads and writes and total storage. Current D1 usage is below the project ceilings. The isolated D1 replay receipt applies only to its staging target.
+
+R2 usage increased during the same billing period. At the reviewed commit, Research Signal and Research Quality each construct an R2 client with their own per-run attempt meter. Their active entry points do not reserve against one shared account ledger. Cloudflare's [spending limits](https://developers.cloudflare.com/billing/manage/spend-management/) cover Workers and Durable Objects. R2 budget alerts only notify. Pending consumption across the shared account has no verified upper bound, so the shared-quota check returned `BLOCKED_ACCOUNT_COVERAGE`.
+
+Before formal PAPER, verify all active readers and writers reserve their worst-case costs at a protected shared entry point before each external operation, with zero sends when denied. Once that gate passes, run one controlled cycle against the private account ledger, resume in a fresh runner, and compare the account, slot and immutable writes on replay before enabling cron.
+
+## Cloud Paper shared-account observation — 2026-12-10 Asia/Taipei
+
+The Cloudflare dashboard account matched the repository Actions account variable. The R2 overview for November 17–December 17 showed storage and Class A/B operations below the corresponding [project ceilings](config/cloud_free_tier_policy_v0_1.json) at observation. Its visible metered charges were zero. The December billable-usage selector offered only the R2 family. The overview's current storage and the billing table's GB-months measure different quantities.
+
+Subscriptions listed Workers Free and R2 Paid. The latest listed invoice was dated November 17. The current billing period was open, and the view did not establish all fixed charges, adjustments, a usage data-through timestamp, or upper bounds for pending usage across consumers. At the dashboard observation, the D1 inventory showed no databases. Daily D1 row counts and hosted costs for the proposed budget ledger remain unmeasured.
+
+Later the same day, the [billing credential check](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48555098837) received HTTP 200 on its single GET after the [previous HTTP 401](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48550644530). The check concluded with `NO_AFFIRMATIVE_WORKERS_PLAN` and a failed job because its response did not establish the plan. The separate subscriptions dashboard displayed Workers Free. Neither result establishes complete fixed and rated cost evidence for the open period. Both one-shot checks are consumed.
+
+The [two-round Pionex canary](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48548369688) used one public depth request and one public trades request in each round. Both rounds reported `PILOT_NO_TRADE_NO_ELIGIBLE_STRATEGY` with zero Cloudflare calls and zero real orders. This was an ephemeral run on an isolated branch. The separate [hosted D1 staging smoke](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48513714620) confirmed zero duplicate writes on replay from a new process for its isolated test target.
+
+Account-wide remaining capacity for a complete run remains **UNKNOWN**. The next validation needs the missing billing coverage, bounded shared consumption and separately scoped hosted D1 measurements. The consumed [Billing V0.5 run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/41841230890) remains closed. Cloud Paper remains `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`.
+
 ## Natural maintenance and Paper data budget — 2026-12-07
 
 [Natural Health](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/47724248486) reported the weekly Core100 failure. The [linked Maintenance run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/47724320274) completed inspect and propose with `NO_CHANGE` and `commits_created=0`. The [offline 4H budget exercise](docs/CLOUD_PAPER_MULTIFRAME_REGIME_WARMUP_V0_2.md) covers cold starts and rollover. Production Cloud Paper remains `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`.

@@ -5,13 +5,13 @@
   "billing_lifecycle_evidence_basis_main_sha": "48e2d3c1aea72d6f4fb349d6f3a9e366c408c410",
   "is_latest_main_claim": false,
   "scan": {
-    "workflow_file_count": 104,
+    "workflow_file_count": 105,
     "workflows_with_r2_or_cloudflare_secret_references": 29,
     "scanner_contract": "scripts/validate_cloud_paper_r2_writer_inventory.py",
     "exact_reference_scan": true,
     "values_or_secret_contents_read": false,
     "workflow_count_before_nonaccess_preflight": 84,
-    "note": "Repository credential-reference inventory includes the V0.3 billing history successor and prepared V0.5 read-only billing metadata diagnostic. The GitHub identity diagnostic V0.4 raises the workflow-file count to 104; the identity diagnostics have no R2/Cloudflare secret reference or D1 marker. Credential-reference counts remain unchanged. Billing History V0.3 and Billing Metadata Diagnostic V0.5 are consumed; neither may be rerun. Owner attests no other current external R2 writers; repository shared admission, D1 and account-wide zero cost remain unproven. Consumed authorities must not be rerun.",
+    "note": "Repository credential-reference inventory includes the V0.3 billing history successor and prepared V0.5 read-only billing metadata diagnostic. The GitHub identity diagnostic V0.4 raises the workflow-file count to 104; the identity diagnostics have no R2/Cloudflare secret reference or D1 marker. Credential-reference counts remain unchanged. Billing History V0.3 and Billing Metadata Diagnostic V0.5 are consumed; neither may be rerun. Owner attests no other current external R2 writers; repository shared admission, D1 and account-wide zero cost remain unproven. Consumed authorities must not be rerun. The hosted D1 probe V1 adds one manual staging-only workflow.",
     "d1_access_marker_scan": "scripts/validate_cloud_paper_r2_writer_inventory.py"
   },
   "account_wide_reservation_coverage": {
@@ -256,13 +256,14 @@
     }
   ],
   "d1_access_workflows": {
-    "workflow_count": 2,
+    "workflow_count": 3,
     "workflow_paths": [
       ".github/workflows/cloud-paper-usage-audit-v0-1.yml",
-      ".github/workflows/cloud-paper-usage-audit-v0-2.yml"
+      ".github/workflows/cloud-paper-usage-audit-v0-2.yml",
+      ".github/workflows/research-hosted-d1-probe-v1.yml"
     ],
-    "classification": "READ_ONLY_ACCOUNT_D1_R2_ANALYTICS_AUDIT",
-    "scope_note": "Detects workflow-level D1 marker references and account analytics datasets. V0.1 is consumed; V0.2 is a one-time read-only dataset diagnostic. Neither issues D1 SQL, inspects database rows, accesses R2 objects, or proves external writer coverage.",
+    "classification": "READ_ONLY_ANALYTICS_AND_ISOLATED_STAGING_PROBE",
+    "scope_note": "Detects workflow-level D1 marker references and account analytics datasets. V0.1 is consumed; V0.2 is a one-time read-only dataset diagnostic. Neither issues D1 SQL, inspects database rows, accesses R2 objects, or proves external writer coverage. The third workflow is a separately registered D1 staging SQL probe; the prior CI evidence below covers the analytics workflows only.",
     "validated_in_pr_head": "446b8e8b9351f9e23337de7f575f9356662cb07d",
     "pull_request": 611,
     "pr_ci_status": "PASS",
@@ -277,6 +278,21 @@
       "readiness_run_id": 36471242643,
       "readiness_state": "BLOCKED_MISSING_READ_ONLY_CREDENTIAL",
       "cloudflare_requests_performed": 0
+    },
+    "hosted_probe_v1": {
+      "environment": "research-d1-probe-v1",
+      "secret": "D1_PROBE_CONFIG",
+      "database": "crypto-paper-staging",
+      "scope": "D1 target metadata and staging SQL only; no R2 or market credentials",
+      "attempts_per_runner": 10,
+      "max_runners": 2,
+      "max_api_attempts": 20,
+      "max_queries": 18,
+      "reviewed_git_blobs": {
+        ".github/workflows/research-hosted-d1-probe-v1.yml": "38e3a87ef1bd17dc9b3bdc65122d10af58d21faf",
+        "scripts/research_d1_probe_v1/hosted_client.py": "acc747c99868e732af348331044e3f851b0f7e66",
+        "scripts/research_d1_probe_v1/probe.py": "a6ec395d02b5c841df1f30e013fd00a8b2e48acf"
+      }
     }
   },
   "d1_source_boundary": {

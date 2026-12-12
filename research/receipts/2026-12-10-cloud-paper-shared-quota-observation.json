@@ -1,0 +1,60 @@
+{
+  "schema": "cloud-paper-shared-quota-observation-v1",
+  "observed_date_asia_taipei": "2026-12-10",
+  "reviewed_main": "0193a7517789c7580e0d6969c4735d72376e2b4c",
+  "scope": "READ_ONLY_DASHBOARD_OBSERVATION",
+  "account_matches_repository": true,
+  "reading_data_through_utc": null,
+  "d1": {
+    "period": "2026-12-10 UTC since midnight for read/write counters",
+    "displayed_hard_limits_verified": true,
+    "visible_database_count": 1,
+    "visible_database_limit": 10,
+    "displayed_rows_read": 2,
+    "daily_rows_read_limit": 5000000,
+    "displayed_rows_written": 5,
+    "daily_rows_written_limit": 100000,
+    "displayed_total_storage": "20.48 kB",
+    "total_storage_limit": "5 GB",
+    "below_project_safety_ceilings_at_observation": true,
+    "formal_paper_ledger_verified": false
+  },
+  "r2": {
+    "displayed_billing_period": "2026-11-17 to 2026-12-17",
+    "displayed_class_a_operations": 992,
+    "displayed_class_b_operations": 275,
+    "displayed_current_storage": "616.74 MB",
+    "displayed_current_storage_is_gb_months": false,
+    "account_wide_pending_usage_upper_bound": null
+  },
+  "enforcement": {
+    "common_pre_send_reservation_verified": false,
+    "reviewed_active_examples": [
+      {
+        "workflow": ".github/workflows/research-signal-quality-v0-1.yml",
+        "entry": "scripts/check_research_signal_quality.py",
+        "meter": "QualityReadAttempts"
+      },
+      {
+        "workflow": ".github/workflows/research-signal-layer-v0-2.yml",
+        "entry": "scripts/run_research_signal_layer_v0_2.py",
+        "meter": "SignalR2Attempts"
+      }
+    ],
+    "unbounded_external_consumers": "UNKNOWN",
+    "account_wide_r2_spending_limit_verified": false
+  },
+  "production_acceptance": {
+    "shared_quota": "BLOCKED_ACCOUNT_COVERAGE",
+    "formal_ledger": "NOT_WIRED",
+    "paper_cycle": "NOT_RUN",
+    "restart_and_replay": "NOT_VERIFIED_ON_FORMAL_LEDGER",
+    "schedule": "NOT_CONFIGURED"
+  },
+  "sources": [
+    "config/cloud_free_tier_policy_v0_1.json",
+    "config/cloudflare_shared_account_writer_registry_v0_1.json",
+    "https://developers.cloudflare.com/billing/manage/spend-management/",
+    "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48513714620"
+  ]
+}

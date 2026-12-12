@@ -1,4 +1,4 @@
-For the November 30 shared-account, Research Signal and natural Health evidence, see the [Cloud Paper delivery checkpoint](CURRENT_STATUS.md). Earlier dated checkpoints retain their observation scope.
+For the December 10 Cloudflare billing, R2 and D1 observations and the remaining Paper activation gates, see the [current delivery checkpoint](CURRENT_STATUS.md). Earlier dated checkpoints retain their observation scope.
 
 ## Delivery checkpoint — 2026-11-22 Asia/Taipei
 

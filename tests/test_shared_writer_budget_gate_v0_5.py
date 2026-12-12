@@ -1,9 +1,13 @@
 """Synthetic regression for shared budget V0.5 timestamp ordering."""
+import sqlite3
+import tempfile
 import unittest
+from contextlib import closing
 from dataclasses import replace
+from pathlib import Path
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked
-from test_shared_writer_budget_gate_v0_4 import NOW_MS, SharedWriterBudgetGateTests
+from test_shared_writer_budget_gate_v0_4 import NOW_MS, SharedWriterBudgetGateTests, SQLiteQuery, SyntheticPrepaidMeter
 
 try:
     from crypto_autopilot.paper.shared_writer_budget_gate_v0_5 import reserve_shared_writer_envelope
@@ -162,6 +166,45 @@ class RollingOrderTests(unittest.TestCase):
             execute=self.f.query, query_meter=self.f.meter, reservation=reservation,
             clock_ms=lambda: reservation.reserved_at_ms, execution_enabled=True,
         ), "EXISTING_RESERVATION")
+
+    def test_reopened_ledger_keeps_class_b_exhausted_for_other_research_route(self):
+        self.f.db.commit()
+        routes = (
+            "crypto-autopilot:research-signal-layer-v0-2",
+            "crypto-autopilot:research-signal-quality-v0-1",
+        )
+        for consuming_route, denied_route in (routes, routes[::-1]):
+            with self.subTest(consuming_route=consuming_route), tempfile.TemporaryDirectory() as directory:
+                ledger = Path(directory) / "shared-budget.sqlite"
+                with closing(sqlite3.connect(ledger)) as first_runner:
+                    self.f.db.backup(first_runner)
+                    first_runner.execute(
+                        "UPDATE cloudflare_shared_writer_budget_policy_v0_4 "
+                        "SET r2_class_b_per_utc_day=1"
+                    )
+                    for route in routes:
+                        first_runner.execute(
+                            "INSERT INTO cloudflare_shared_writer_identities_v0_3 VALUES (?, 'ACTIVE', ?, ?)",
+                            (route, "a" * 64, NOW_MS),
+                        )
+                    reserved = self.f.reservation(consuming_route, NOW_MS)
+                    self.assertEqual(reserve_shared_writer_envelope(
+                        execute=SQLiteQuery(first_runner), query_meter=SyntheticPrepaidMeter(),
+                        reservation=reserved, clock_ms=lambda: NOW_MS, execution_enabled=True,
+                    ), "RESERVED")
+                    first_runner.commit()
+
+                denied = self.f.reservation(denied_route, NOW_MS + 1)
+                for _ in range(2):
+                    with closing(sqlite3.connect(ledger)) as next_runner:
+                        with self.assertRaisesRegex(BudgetBlocked, "POLICY_OR_WRITER_GATE"):
+                            reserve_shared_writer_envelope(
+                                execute=SQLiteQuery(next_runner), query_meter=SyntheticPrepaidMeter(),
+                                reservation=denied, clock_ms=lambda: NOW_MS + 1, execution_enabled=True,
+                            )
+                        self.assertEqual(next_runner.execute(
+                            "SELECT writer_id, r2_class_b FROM cloudflare_shared_writer_reservations_v0_3"
+                        ).fetchall(), [(consuming_route, 1)])
 
 
 if __name__ == "__main__":
