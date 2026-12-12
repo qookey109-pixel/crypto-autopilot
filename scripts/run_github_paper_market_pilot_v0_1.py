@@ -20,13 +20,14 @@ from crypto_autopilot.paper.run_coordinator_v0_1 import (
 )
 from crypto_autopilot.paper.run_recovery_v0_1 import reconcile_live_paper_run
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from crypto_autopilot.research.paper_pilot_status import WINDOWS, WINDOW_MS
 
 ROOT = Path(__file__).resolve().parents[1]
 BRANCH = "paper-market-pilot-v0-1"
 REF = "refs/heads/" + BRANCH
-SLOTS = (1797129120000, 1797132720000)
+SLOTS = tuple(WINDOWS.values())
 SYMBOL = "BTC_USDT_PERP"
-LATE_MS = 1_800_000
+LATE_MS = WINDOW_MS
 AGE_MS = 60_000
 MAX_BYTES = 1_048_576
 
@@ -283,17 +284,30 @@ def main():
             or os.environ.get("GITHUB_EVENT_NAME") != "schedule"
             or os.environ.get("GITHUB_RUN_ATTEMPT") != "1"):
         raise ValueError("Scheduled main first attempt only")
-    if args.expected:
-        result = readback(REMOTE, args.work.resolve(), args.expected, args.slot)
+    slot = WINDOWS.get(os.environ.get("PILOT_CRON", ""))
+    if slot is None:
+        raise ValueError("Unknown schedule, no access")
+    if args.expected is not None or args.slot is not None:
+        if not args.expected or args.slot != slot:
+            raise ValueError("Missing or mismatched readback target")
+        work = args.work.resolve()
+        result = readback(REMOTE, work, args.expected, slot)
+        claim = load(work / "claims" / (str(slot) + ".json"))
+        if (claim["job_run_id"] != os.environ["GITHUB_RUN_ID"]
+                or result["status"] != "REMOTE_ACCOUNT_VERIFIED"
+                or result["cash_usd"] != 10000 or result["sequence"] != SLOTS.index(slot) + 1):
+            raise ValueError("Readback not bound to this scheduled attempt")
     else:
-        now = clock_ms()
-        matching = [slot for slot in SLOTS if slot <= now < slot + LATE_MS]
-        if len(matching) != 1:
-            print("OUTSIDE_BOUNDED_PILOT_WINDOW_NO_ACCESS")
-            return
-        result = run_slot(REMOTE, args.work.resolve(), matching[0], os.environ["GITHUB_RUN_ID"])
+        if not slot <= clock_ms() < slot + LATE_MS:
+            print("::error::MISSED_SLOT_NO_ACCESS")
+            raise ValueError("MISSED_SLOT_NO_ACCESS")
+        result = run_slot(REMOTE, args.work.resolve(), slot, os.environ["GITHUB_RUN_ID"])
+        if result["status"] != "NO_TRADE_NO_ELIGIBLE_STRATEGY":
+            raise ValueError("Existing slot is not a fresh observation")
     print(json.dumps(result, sort_keys=True))
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+        if args.expected:
+            output.write(f"verified_cash={result['cash_usd']}\n")
         output.write("commit=" + result["commit"] + "\n")
         output.write("slot=" + str(result["slot_ms"]) + "\n")
 

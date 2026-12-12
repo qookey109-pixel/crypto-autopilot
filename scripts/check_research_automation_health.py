@@ -5,6 +5,7 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 from crypto_autopilot.research.automation_health import (
     audit_workflow_inventory,
@@ -49,7 +50,13 @@ def main() -> int:
         if args.now_utc
         else datetime.now(timezone.utc)
     )
-    report = evaluate_automation_health(expectations, runs, now=now, schema=schema)
+    def fetch_jobs(url):
+        request = Request(url, headers={"Authorization": f"Bearer {token}",
+                                        "Accept": "application/vnd.github+json"})
+        with urlopen(request, timeout=15) as response:  # noqa: S310 - fixed GitHub API
+            return json.load(response)
+
+    report = evaluate_automation_health(expectations, runs, now=now, schema=schema, fetch_jobs=fetch_jobs)
     if schema == "research-automation-health-v0.2":
         report["schedule_coverage"] = validate_schedule_coverage(
             expectations,

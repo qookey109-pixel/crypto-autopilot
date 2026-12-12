@@ -734,3 +734,34 @@ test("VNext dark surfaces preserve readable contrast and contain every view on n
   });
   for (const result of results) expect(result.ratio, result.selector).toBeGreaterThanOrEqual(4.5);
 });
+
+test("Paper pilot shows verified cash only for a completed independent readback", async ({ page, baseURL }) => {
+  await page.clock.setFixedTime(new Date("2026-12-13T04:10:00Z"));
+  const slots = [
+    { slot_ms: 1797129120000, status: "VERIFIED", started_at: "2026-12-13T02:34:00Z",
+      run_id: 81, cash_usd: 10000, trades: 0 },
+    { slot_ms: 1797132720000, status: "MISSED" },
+  ];
+  await page.route("**/data/cloud-runs.json", route => route.fulfill({
+    json: {
+      schema: "qookey-cloud-run-status-v0.2", authority: false,
+      mode: "GITHUB_ACTIONS_METADATA_ONLY", observedAtUtc: "2026-12-13T04:07:00Z",
+      summary: { repositoryCronDeclarationCount: 1, monitoredCronDeclarationCount: 1,
+        currentEffectiveScheduleCount: 0, expiredScheduleCount: 1, pendingScheduleCount: 0,
+        expiredFrozenCronDeclarationCount: 0 },
+      items: [{ title: "GitHub Paper", workflow: "github-paper-market-pilot-v0-1.yml",
+        latestAutomaticRun: { state: "WORKFLOW_SUCCESS" }, pilotSlots: slots }],
+      safetyBoundary: SAFE_BOUNDARY,
+    },
+  }));
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  const rows = page.locator("#cloud-run-list .pilot-slot");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("虛擬現金 US$10,000");
+  await expect(rows.last()).toContainText("漏跑");
+  await expect(rows.last()).toHaveAttribute("role", "alert");
+  slots[0].cash_usd = 0;
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(rows.first()).toContainText("餘額未核實");
+  await expect(rows.first()).not.toContainText("10,000");
+});

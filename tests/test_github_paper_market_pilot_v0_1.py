@@ -155,3 +155,29 @@ class MarketPilotTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "MISSED"):
                     pilot.main()
                 run.assert_not_called()
+
+    def test_main_reopens_only_this_attempt_and_emits_cash_after_verification(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            env = dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY=pilot.REPO,
+                       GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="schedule",
+                       GITHUB_RUN_ATTEMPT="1", GITHUB_RUN_ID="815", PILOT_CRON="32 2 13 12 *",
+                       GITHUB_OUTPUT=str(root / "output"))
+            slot = SLOTS[0]
+            result = run_slot(remote, root / "seed", slot, "815", clock=lambda: slot + 1000, capture=quote)
+            for attempt in ("816", "815"):
+                env["GITHUB_RUN_ID"] = attempt
+                argv = ["pilot", "--work", str(root / attempt), "--slot", str(slot),
+                        "--expected", result["commit"]]
+                with patch.dict(os.environ, env, clear=True), patch.object(pilot, "REMOTE", remote), \
+                        patch.object(sys, "argv", argv):
+                    if attempt != "815":
+                        with self.assertRaisesRegex(ValueError, "not bound"):
+                            pilot.main()
+                        self.assertFalse((root / "output").exists())
+                    else:
+                        pilot.main()
+                        self.assertIn("verified_cash=10000", (root / "output").read_text().splitlines())
+                self.assertEqual(remote_head(root, remote), result["commit"])
