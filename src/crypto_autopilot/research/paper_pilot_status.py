@@ -57,7 +57,8 @@ def pilot_slots(runs, now, fetch=None):
         matching = [r for r in runs if isinstance(r, dict)
                     and r.get("event") == "schedule" and r.get("head_branch") == "main"
                     and r.get("path") == ".github/workflows/" + WORKFLOW
-                    and (r.get("head_repository") or {}).get("full_name") == REPO
+                    and isinstance(r.get("head_repository"), dict)
+                    and r["head_repository"].get("full_name") == REPO
                     and r.get("display_title") == "Paper pilot / " + cron]
         if not matching:
             entry["status"] = "MISSED" if now >= end else "WAITING"

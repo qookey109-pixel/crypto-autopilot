@@ -18,3 +18,16 @@ run after its deadline raises MISSED. A failure, duplicate, unverifiable job
 or overdue verification also requires review. Health uses its existing cadence,
 so notification may follow the deadline. No automatic retry or backfill.
 Remove the expired workflow and its inventory entries after recording results.
+
+## Isolated batch regression
+
+Run `python scripts/run_synthetic_paper_batch.py` in the existing installed
+GitHub CI environment. The CLI accepts no data or account inputs. A single
+process checks the eight intraday trend parameter combinations on flat,
+triangle and stop/target collision fixtures. Signals use closed bars only
+and the existing engine applies next-bar fills, fees and slippage. The
+original frozen audit screens each reconstructed fixture ledger. The 2%
+stop and 4% target are regression inputs only. CI checks insufficient sample,
+acceptable synthetic research and fragile outcomes. These deliberately
+constructed paths cannot establish market performance or qualify a strategy.
+No provider, promotion, additional schedule or production ledger writes.
