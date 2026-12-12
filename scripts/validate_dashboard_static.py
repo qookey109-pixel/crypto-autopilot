@@ -661,6 +661,7 @@ def main() -> int:
         "live-paper-hourly-v0-2",
         "automation-health-v0-2",
         "prospective-shadow-collection-v0-1",
+        "github-paper-market-pilot-v0-1",
         "dashboard-pages-projection",
         "core100-history-v0-1-2",
         "core100-training-v0-1-2",
@@ -673,7 +674,8 @@ def main() -> int:
         "zec-v0-3-development",
         "zec-v0-4-development",
     }
-    if {item.get("id") for item in operations_items} != required_operation_ids:
+    if (len(operations_items) != len(required_operation_ids)
+            or {item.get("id") for item in operations_items} != required_operation_ids):
         raise RuntimeError("dashboard automation schedule items changed without review")
 
     evidence = json.loads(RESEARCH_EVIDENCE.read_text(encoding="utf-8"))

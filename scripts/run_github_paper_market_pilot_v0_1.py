@@ -225,6 +225,8 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
         require_window(slot, clock())
         if attempts >= 2 or remote_head(work, remote) != claim_commit:
             raise ValueError("Market request budget or claim rejected")
+        # Checking ownership involves a remote round trip that can cross the deadline.
+        require_window(slot, clock())
         attempts += 1
 
     obs = capture(slot, clock, before_send)

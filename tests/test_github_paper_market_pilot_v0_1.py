@@ -4,6 +4,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -87,3 +89,54 @@ class MarketPilotTests(unittest.TestCase):
                        {"captured_at_ms": slot + 1_800_000}):
             with self.subTest(update=update), self.assertRaises(ValueError):
                 check_observation({**row, **update}, slot)
+
+    def test_pilot_uses_exact_public_requests_after_durable_claim(self):
+        slot = SLOTS[0]
+        calls = []
+
+        def open_fixture(req, timeout):
+            url = urlsplit(req.full_url)
+            self.assertEqual((req.get_method(), url.scheme, url.netloc),
+                             ("GET", "https", "api.pionex.com"))
+            self.assertIsNone(req.get_header("Authorization"))
+            self.assertIsNotNone(remote_head(root, remote))
+            calls.append((url.path, parse_qs(url.query)))
+            if url.path == "/api/v1/market/depth":
+                data = dict(updateTime=slot, bids=[["100", "1"]], asks=[["101", "2"]])
+            else:
+                data = dict(trades=[dict(symbol="BTC_USDT_PERP", timestamp=slot + 100,
+                                         tradeId="1", price="100.5", size="1", side="BUY")])
+            response = MagicMock()
+            response.__enter__.return_value = response
+            response.getcode.return_value = 200
+            response.headers = {}
+            response.read.return_value = json.dumps({"result": True, "data": data}).encode()
+            return response
+
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "crypto_autopilot.paper.cloud_pionex_client_v0_1.build_opener"
+        ) as opener:
+            root = Path(folder).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            opener.return_value.open.side_effect = open_fixture
+            result = run_slot(remote, root / "first", slot, "7", clock=lambda: slot + 1000)
+            self.assertEqual(result["status"], "NO_TRADE_NO_ELIGIBLE_STRATEGY")
+            self.assertEqual(readback(remote, root / "verify", result["commit"], slot)["cash_usd"], 10000)
+            self.assertEqual(calls, [
+                ("/api/v1/market/depth", {"symbol": ["BTC_USDT_PERP"], "limit": ["20"]}),
+                ("/api/v1/market/trades", {"symbol": ["BTC_USDT_PERP"], "limit": ["100"]}),
+            ])
+
+    def test_window_expiring_during_claim_check_denies_first_request(self):
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "crypto_autopilot.paper.cloud_pionex_client_v0_1.build_opener"
+        ) as opener:
+            root = Path(folder).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            slot = SLOTS[0]
+            ticks = iter([slot, slot + 1_799_999, slot + 1_800_000])
+            with self.assertRaisesRegex(ValueError, "Outside authorized windows"):
+                run_slot(remote, root / "first", slot, "7", clock=lambda: next(ticks))
+            opener.assert_not_called()
