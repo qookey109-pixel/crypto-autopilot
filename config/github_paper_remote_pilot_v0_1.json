@@ -1,0 +1,27 @@
+{
+  "schema": "github-paper-remote-pilot-v0.1",
+  "scope": "ONE_SHOT_SYNTHETIC_ONLY_AFTER_REVIEWED_MAIN_MERGE_AND_EXPLICIT_DISPATCH",
+  "repo": "qookey109-pixel/crypto-autopilot",
+  "branch": "paper-ledger-fixture-v0-1",
+  "initial_virtual_equity_usd": 10000,
+  "slots_ms": [
+    900000,
+    1800000
+  ],
+  "max_remote_pushes": 2,
+  "max_tracked_bytes": 1048576,
+  "max_standard_runner_minutes": 15,
+  "readback": "INDEPENDENT_READ_ONLY_JOB",
+  "confirmation": "confirm_fixture",
+  "automatic_schedule": false,
+  "automatic_retry": false,
+  "force_push": false,
+  "production_account": false,
+  "provider_access": false,
+  "cloudflare_access": false,
+  "real_money": false,
+  "holdout": false,
+  "source_switch": false,
+  "promotion": false,
+  "monthly_budget_usd": 0
+}
