@@ -1,0 +1,138 @@
+"""Measure availability only. This command cannot compute returns or admit strategies."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import hashlib
+import json
+from pathlib import Path
+
+from crypto_autopilot.strategy_research_loop import build_candidate_registry
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "research/diagnostics/shadow-119-190-coverage-v0-1.json"
+POLICY = ROOT / "config/strategy_research_loop_v0_1.json"
+SHA = "b6241d09e9beee90111768fe5264f47549a0a73f9b116f4e5eef1d65b0af4c37"
+HOUR = 3_600_000
+HORIZONS = (1, 4, 12, 24)
+
+
+def load_rows(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    if hashlib.sha256(canonical.encode()).hexdigest() != SHA:
+        raise ValueError("Coverage snapshot digest mismatch")
+    rows = data["rows"]
+    if [r[0] for r in rows] != [i for i in range(119, 191) if i != 133]:
+        raise ValueError("Wrong archive cohort")
+    return rows
+
+
+def _hours(rows):
+    index = defaultdict(set)
+    for _, _, capture, _, markets in rows:
+        # Every source was checked for 240 contiguous closed bars before projection.
+        end = capture // HOUR
+        for symbol in markets:
+            index[symbol].update(range(end - 240, end))
+    return index
+
+
+def _summarize(events, index, horizon, *, check_mask):
+    # Select non-overlapping target periods by clock alone *before* checking
+    # coverage. Missing labels must not trigger a replacement selection.
+    counts = Counter()
+    by_market = defaultdict(Counter)
+    next_hour = {}
+    for available, symbol, run, mask in sorted(events):
+        start = available // HOUR + 1
+        end = start + horizon
+        selected = start >= next_hour.get(symbol, 0)
+        if selected:
+            next_hour[symbol] = end
+        hours = index[symbol]
+        complete = all(t in hours for t in range(start, end))
+        if check_mask and complete != bool(mask & (1 << HORIZONS.index(horizon))):
+            raise ValueError(f"Outcome mask mismatch for run {run} {symbol} {horizon}h")
+        reason = "complete" if complete else ("past_symbol_end" if end - 1 > max(hours) else "internal_gap")
+        for counter in (counts, by_market[symbol]):
+            counter[reason] += 1
+            counter["observations"] += 1
+            counter["nonoverlap_selected"] += int(selected)
+            counter["nonoverlap_complete"] += int(selected and complete)
+    return {**dict(counts), "markets": dict(by_market)}
+
+
+def audit_coverage(rows):
+    if not rows or rows[-1][0] != 190 or any(r[0] >= 190 or r[0] == 133 for r in rows[:-1]):
+        raise ValueError("Manual source must appear only once at the end")
+    scheduled = rows[:-1]
+    if not scheduled or len({r[1] for r in rows}) != len(rows):
+        raise ValueError("Missing or duplicate source")
+    if any(r[3] < r[2] for r in rows) or rows[-1][2] <= max(r[3] for r in scheduled):
+        raise ValueError("Unsafe publication time")
+    captures = sorted(r[2] for r in scheduled)
+    gaps = [b - a for a, b in zip(captures, captures[1:]) if b - a > 6 * HOUR]
+    events = [(available, symbol, n, mask) for n, _, _, available, markets in scheduled
+              for symbol, mask in markets.items()]
+    result = {"scheduled_runs": len(scheduled), "observations": len(events),
+              "gaps_over_6h": len(gaps), "max_interval_minutes": max(gaps, default=0) // 60_000,
+              "manual_input_observations": 0}
+    for name, sources in (("scheduled", scheduled), ("with_supplement", rows)):
+        index = _hours(sources)
+        result[name] = {
+            "distinct_symbol_hours": sum(map(len, index.values())),
+            "symbols": len(index),
+            "horizons": {str(h): _summarize(events, index, h, check_mask=name == "scheduled")
+                         for h in HORIZONS},
+        }
+    return result
+
+
+def screen(config):
+    # V0.1 metadata checks only. A later authority needs its own admission path.
+    if (config["candidate_search"]["execution_authorized"] is not False
+            or config["execution"]["production_dataset_execution_authorized"] is not False
+            or config["execution"]["candidate_return_materialization_authorized"] is not False
+            or config["authority"]["backtest_admission_authorized"] is not False
+            or config["composition"]["automatic_promotion"] is not False):
+        raise ValueError("Research-only policy changed")
+    registry = build_candidate_registry(config)
+    families = {
+        "trend_following": ("slow_window", "CLOSE"),
+        "mean_reversion": ("lookback", "CLOSE"),
+        "breakout": ("donchian_window", "OHLC_VOLUME"),
+        "volume_flow": ("cvd_window", "SIGNED_FLOW_AND_TAKER_RATIO"),
+    }
+    candidates = []
+    for item in registry.candidates:
+        window, missing = families[item.family]
+        length = dict(item.parameters)[window]
+        candidates.append({"id": item.candidate_id, "family": item.family, "horizon": item.horizon,
+                           "declared_window": length, "fits_prefix_length_only": length <= 240,
+                           "missing_from_projection": missing, "execution_authorized": False})
+    return {"registry_sha256": registry.registry_sha256, "reviewed": len(candidates),
+            "by_family": dict(Counter(c["family"] for c in candidates)), "candidates": candidates}
+
+
+def report():
+    coverage = audit_coverage(load_rows(SNAPSHOT))
+    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
+    return {"schema": "shadow-window-preflight-v0.1", "snapshot_sha256": SHA,
+            "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False,
+            "blockers": ["HISTORICAL_CAPTURE_GAPS", "COVERAGE_ONLY_NO_PRICES",
+                         "NO_BACKTEST_ADMISSION", "NO_PROVEN_STRATEGY_EDGE"],
+            "coverage": coverage, "screen": research}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summary", action="store_true")
+    options = parser.parse_args()
+    result = report()
+    if options.summary:
+        result["screen"].pop("candidates")
+        for key in ("scheduled", "with_supplement"):
+            for summary in result["coverage"][key]["horizons"].values():
+                summary.pop("markets")
+    print(json.dumps(result, sort_keys=True, allow_nan=False))

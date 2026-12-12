@@ -1,0 +1,83 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts import shadow_window_preflight as pre
+from scripts.project_shadow_coverage import extract
+
+
+class ShadowWindowPreflightTests(unittest.TestCase):
+    def test_cli_and_exact_coverage(self):
+        command = [sys.executable, "scripts/shadow_window_preflight.py"]
+        run = subprocess.run(command, cwd=pre.ROOT, text=True, capture_output=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result["status"], "REVIEW_REQUIRED")
+        self.assertIs(result["backtest_executed"], False)
+        self.assertIs(result["automatic_promotion"], False)
+        data = result["coverage"]
+        self.assertEqual((data["scheduled_runs"], data["observations"], data["gaps_over_6h"]), (70, 350, 65))
+        self.assertEqual(data["manual_input_observations"], 0)
+        for label, size, expected in (
+            ("scheduled", 9762, [331, 331, 323, 314]),
+            ("with_supplement", 9929, [336, 336, 328, 319]),
+        ):
+            stage = data[label]
+            self.assertEqual(stage["distinct_symbol_hours"], size)
+            for h, count in zip(pre.HORIZONS, expected, strict=True):
+                row = stage["horizons"][str(h)]
+                self.assertEqual(row["complete"], count)
+                self.assertEqual(count + row.get("internal_gap", 0) + row.get("past_symbol_end", 0), 350)
+                self.assertEqual(sum(x["observations"] for x in row["markets"].values()), 350)
+                self.assertLessEqual(row["nonoverlap_complete"], row["nonoverlap_selected"])
+                self.assertLessEqual(row["nonoverlap_complete"], count)
+                self.assertEqual(row["nonoverlap_selected"],
+                                 data["scheduled"]["horizons"][str(h)]["nonoverlap_selected"])
+        screen = result["screen"]
+        self.assertEqual(screen["by_family"], {"trend_following": 24, "mean_reversion": 36,
+                                               "breakout": 36, "volume_flow": 24})
+        self.assertEqual(len({c["id"] for c in screen["candidates"]}), 120)
+        self.assertTrue(all(c["execution_authorized"] is False for c in screen["candidates"]))
+        brief = subprocess.run([*command, "--summary"], cwd=pre.ROOT, text=True, capture_output=True, timeout=15)
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+        self.assertNotIn("candidates", json.loads(brief.stdout)["screen"])
+        self.assertNotIn("price_change_pct", run.stdout)
+        print("SHADOW_PREFLIGHT", brief.stdout.strip())
+
+    def test_no_future_selection_or_partial_labels(self):
+        hour = pre.HOUR
+        # Publication exactly at 3h means first admissible open is 4h.
+        # The first 4h target lacks hour 4. Do not substitute a later event.
+        events = [(3 * hour, "X", 1, 0), (4 * hour, "X", 2, 0), (7 * hour, "X", 3, 0)]
+        index = {"X": set(range(5, 12))}
+        row = pre._summarize(events, index, 4, check_mask=False)
+        self.assertEqual(row["internal_gap"], 1)
+        self.assertEqual(row["complete"], 2)
+        self.assertEqual(row["nonoverlap_selected"], 2)
+        self.assertEqual(row["nonoverlap_complete"], 1)
+        with self.assertRaisesRegex(ValueError, "mask mismatch"):
+            pre._summarize(events, index, 4, check_mask=True)
+
+    def test_reject_corruption_replays_and_candidate_authority(self):
+        with self.assertRaisesRegex(ValueError, "Wrong #969 ZIP"):
+            extract(b"x" * 42485)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "receipt.json"
+            path.write_text(pre.SNAPSHOT.read_text().replace("42817748641", "42817748642"))
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                pre.load_rows(path)
+        rows = pre.load_rows(pre.SNAPSHOT)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            pre.audit_coverage([rows[0], *rows])
+        with self.assertRaisesRegex(ValueError, "Manual"):
+            pre.audit_coverage([rows[-1], *rows])
+        rows[0][3] = rows[0][2] - 1
+        with self.assertRaisesRegex(ValueError, "publication"):
+            pre.audit_coverage(rows)
+        policy = json.loads(pre.POLICY.read_text())
+        policy["candidate_search"]["execution_authorized"] = True
+        with self.assertRaisesRegex(ValueError, "policy changed"):
+            pre.screen(policy)
