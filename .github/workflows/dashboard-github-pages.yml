@@ -331,7 +331,11 @@ jobs:
               'SCHEDULED_READ_ONLY_CHANGE_WATCH'
           )
           assert operations['sourceStatus']['externalCapabilityRegistry']['candidateCount'] == 10
-          assert operations['summary']['scheduledJobCount'] == 8
+          automatic = json.loads(Path('config/github_automatic_research_operations_v0_5.json').read_text())
+          semantics = automatic['schedule_semantics']
+          assert operations['summary']['scheduledJobCount'] == semantics['current_effective_schedule_count']
+          assert operations['summary']['scheduleInventoryConverged'] is True
+          assert operations['summary']['scheduledJobCount'] + 1 == len(automation_health['workflows'])
           assert operations['summary']['core100HistoryRetirementPending'] is False
           assert operations['summary']['core100HistoryScheduleRetired'] is True
           assert operations['summary']['core100TrainingDedupeState'] == 'ACTIVE_FINGERPRINT_NO_CHANGE'

@@ -125,7 +125,7 @@
     "live_trading": false
   },
   "predecessor": "config/github_automatic_research_operations_v0_4.json",
-  "change_reason": "Preserve the expired V0.12 frozen declaration and inventory the separately authorized Prospective Shadow Collection V0.1 schedule. Repository and Health now inventory nine cron-bearing workflows; eight are current-effective and one remains expired/frozen. Inventory the separately versioned bounded GitHub public-market cash-only pilot; ten declarations, nine current-effective declarations (subject to respective windows), one expired/frozen. Inventory does not itself grant access.",
+  "change_reason": "Preserve the expired V0.12 frozen declaration and inventory the separately authorized Prospective Shadow Collection V0.1 schedule. Include the separately versioned GitHub public-market cash-only pilot. Repository and Health track ten cron declarations, nine subject to their respective windows and one expired/frozen. Inventory does not itself grant access.",
   "historical_schedule_appendix": "config/history_cadence_v0_1.json",
   "history_retirement": "config/core100_history_retirement_v0_1.json",
   "schedule_semantics": {

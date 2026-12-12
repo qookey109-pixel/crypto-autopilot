@@ -578,7 +578,18 @@ def main() -> int:
     operations_summary = operations.get("summary") or {}
     if operations_summary.get("core100HistoryStatus") != "COMPLETE":
         raise RuntimeError("automation projection lost Core100 completion")
-    if operations_summary.get("scheduledJobCount") != 8:
+    # The archived cloud-runs fixture above is a different, frozen snapshot.
+    policy = json.loads(Path("config/github_automatic_research_operations_v0_5.json").read_text())
+    active_crons = {
+        row["workflow"]: row["cron_utc"] for row in policy["scheduled_workflows"]
+        if row["lifecycle_state"] == "CURRENT_EFFECTIVE"
+    }
+    scheduled = [row for row in operations["items"] if row.get("expected_crons")]
+    if (operations_summary.get("scheduledJobCount") != len(scheduled)
+            or len(scheduled) != policy["schedule_semantics"]["current_effective_schedule_count"]
+            or len(scheduled) != len(active_crons)
+            or {Path(row["workflow"]).name: row["expected_crons"] for row in scheduled} != active_crons
+            or operations_summary.get("scheduleInventoryConverged") is not True):
         raise RuntimeError("automation projection scheduled job count changed")
     if operations_summary.get("core100HistoryRetirementPending") is not False:
         raise RuntimeError("Core100 History retirement must no longer be pending")
