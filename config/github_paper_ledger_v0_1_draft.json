@@ -1,0 +1,30 @@
+{
+  "schema": "github-paper-ledger-v0.1-draft",
+  "status": "FIXTURE_ONLY_NO_EXECUTION_AUTHORITY",
+  "primary_candidate": "GITHUB_JSON",
+  "fallback_candidates": [
+    "D1",
+    "R2"
+  ],
+  "active_formal_writer": null,
+  "initial_virtual_equity_usd": 10000,
+  "fixture": {
+    "branch": "paper-ledger-fixture-v0-1",
+    "max_steps": 96,
+    "slot_ms": 900000,
+    "registry": "EMPTY_NO_ELIGIBLE_STRATEGIES",
+    "remote_push_authorized": false,
+    "provider_access": false
+  },
+  "production": {
+    "enabled": false,
+    "automatic_schedule": false,
+    "github_remote_write": false,
+    "cloudflare_access": false,
+    "real_money": false,
+    "source_switch": false,
+    "holdout": false,
+    "promotion": false
+  },
+  "monthly_budget_usd": 0
+}
