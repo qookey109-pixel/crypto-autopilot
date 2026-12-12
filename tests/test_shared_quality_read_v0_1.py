@@ -20,6 +20,7 @@ from crypto_autopilot.paper.prepaid_query_controller_v0_1 import (
     AllocationEvidence,
     claim_prepaid_query_meter,
 )
+from crypto_autopilot.paper.shared_writer_budget_gate_v0_4 import READ_SHARED_WRITER_SQL
 from crypto_autopilot.research.shared_quality_read_v0_1 import (
     NAMESPACE,
     READER,
@@ -175,7 +176,7 @@ class SharedQualityTest(unittest.TestCase):
         self.assertEqual(self.transport.call_count, 1)
         self.assertEqual(self.total(), 9)
 
-    def paper_runtime(self):
+    def paper_runtime(self, *, corrupt_read_cost=False):
         runtime = paper.PrepaidD1RuntimeTests("test_meter_readonly_checks_never_debit_or_refresh")
         with patch.object(paper, "NOW", paper.NOW + paper.SLOT_MS):
             runtime.setUp()
@@ -185,12 +186,19 @@ class SharedQualityTest(unittest.TestCase):
         def send(request, timeout):
             data = json.loads(request.data)
             sql = data["sql"]
+            prior = self.f.db.total_changes
             cursor = self.f.db.execute(sql, tuple(data["params"]))
             names = tuple(item[0] for item in cursor.description or ())
             rows = tuple(dict(zip(names, row, strict=True)) for row in cursor.fetchall())
             self.f.db.commit()
-            size[0] += 64
-            return paper.Response(paper.body(rows=rows, reads=1, writes=7, size=size[0]))
+            writes = self.f.db.total_changes - prior
+            if sql == READ_SHARED_WRITER_SQL:
+                self.assertEqual(writes, 0)
+                if corrupt_read_cost:
+                    writes = 7
+            if writes:
+                size[0] += 64
+            return paper.Response(paper.body(rows=rows, reads=1, writes=writes, size=size[0]))
 
         opener = Mock()
         opener.open.side_effect = send
@@ -248,3 +256,13 @@ class SharedQualityTest(unittest.TestCase):
         self.assertEqual(self.total(), 3)
         self.factory.assert_not_called()
         self.transport.assert_not_called()
+
+    def test_inconsistent_cost_on_replay_remains_unverified_and_blocks_paper(self):
+        self.collect()
+        run_shared_quality_check(**self.args, execution_enabled=True)
+        self.limit(9 + CloudBudgetPolicy().r2_class_b_per_run - 1)
+        runtime, advance = self.paper_runtime(corrupt_read_cost=True)
+        with self.assertRaisesRegex(BudgetBlocked, "REPLAY_UNVERIFIED"):
+            advance(101)
+        self.assertEqual(runtime.sdk.calls, [])
+        self.assertEqual(self.total(), 9)
