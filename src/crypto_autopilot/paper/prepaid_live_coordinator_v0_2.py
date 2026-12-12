@@ -96,6 +96,8 @@ def run_prepaid_live_coordinator(
             raise BudgetBlocked("BLOCKED_COORDINATOR_SLOT_STALE")
 
     validate_binding()
+    ticket = query_meter.report()["ticket_envelope_charged_in_full"]
+    d1_guard.require_ticket_headroom(ticket["queries"])
     client = PaperPrepaidD1Client(
         api_token=os.environ.get("CLOUDFLARE_D1_API_TOKEN", ""),
         account_id=credentials["account_id"], database_id=database_id,
@@ -103,7 +105,6 @@ def run_prepaid_live_coordinator(
         database_evidence=database_evidence, execution_enabled=True,
     )
     p = r2_guard.policy
-    ticket = query_meter.report()["ticket_envelope_charged_in_full"]
     reservation = SharedWriterReservation(
         writer_id=WRITER, slot_id=slot_id, idempotency_key=slot_id,
         slot_at_ms=slot_at_ms, reserved_at_ms=now, provider_requests=p.provider_per_run,

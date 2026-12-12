@@ -43,7 +43,7 @@ class PaperD1HeadroomTests(unittest.TestCase):
                 self.assertEqual(fixture.statements, [])
                 self.assertEqual(fixture.f.sdk.calls, [])
 
-    def test_exact_limit_does_not_charge_the_ticket_twice(self):
+    def test_exact_limit_preserves_existing_admission_and_transport_charges(self):
         with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
             args = fixture.args()
             meter = args["query_meter"]
@@ -55,5 +55,24 @@ class PaperD1HeadroomTests(unittest.TestCase):
             args["d1_snapshot"] = replace(args["d1_snapshot"], **changes)
             result = run_prepaid_live_coordinator(**args)
             self.assertEqual(result["status"], "COMMITTED")
-            self.assertEqual(meter.report()["query_attempts_charged"], 1)
+            # Existing V0.5 admission and transport each debit once for one SQL send.
+            self.assertEqual(meter.report()["query_attempts_charged"], 2)
+            self.assertEqual(fixture.opener.open.call_count, 1)
             self.assertEqual(len(fixture.statements), 1)
+
+    def test_check_is_read_only_and_includes_prior_reservations(self):
+        with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
+            guard = fixture.f.make_guard()
+            p = guard.policy
+            guard.snapshot = replace(guard.snapshot, rows_read_day=p.rows_read_per_day - 2 * p.rows_read_per_query)
+            for invalid in (True, 0, -1, 1.5, "2"):
+                with self.assertRaisesRegex(BudgetBlocked, "TICKET_SIZE_INVALID"):
+                    guard.require_ticket_headroom(invalid)
+            guard.require_ticket_headroom(2)
+            guard.require_ticket_headroom(2)
+            guard.reserve_query()
+            with self.assertRaisesRegex(BudgetBlocked, "ROWS_READ_DAILY_LIMIT"):
+                guard.require_ticket_headroom(2)
+            guard.reserve_query()
+            with self.assertRaisesRegex(BudgetBlocked, "ROWS_READ_DAILY_LIMIT"):
+                guard.reserve_query()
