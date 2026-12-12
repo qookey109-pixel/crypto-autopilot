@@ -19,11 +19,11 @@ def test_checked_in_automation_projection_matches_versioned_sources() -> None:
     )
     assert actual == expected
     assert actual["authority"] is False
-    assert actual["summary"]["scheduledJobCount"] == 8
-    assert actual["summary"]["projectedScheduledJobCount"] == 8
-    assert actual["summary"]["repositoryScheduledWorkflowCount"] == 9
-    assert actual["summary"]["monitoredScheduledWorkflowCount"] == 9
-    assert actual["summary"]["currentEffectiveScheduledWorkflowCount"] == 8
+    assert actual["summary"]["scheduledJobCount"] == 9
+    assert actual["summary"]["projectedScheduledJobCount"] == 9
+    assert actual["summary"]["repositoryScheduledWorkflowCount"] == 10
+    assert actual["summary"]["monitoredScheduledWorkflowCount"] == 10
+    assert actual["summary"]["currentEffectiveScheduledWorkflowCount"] == 9
     assert actual["summary"]["expiredFrozenCronDeclarationCount"] == 1
     assert actual["summary"]["scheduleInventoryConverged"] is True
     scheduled_workflows = {
@@ -31,7 +31,8 @@ def test_checked_in_automation_projection_matches_versioned_sources() -> None:
         for row in actual["items"]
         if row.get("workflow") and row.get("expected_crons")
     }
-    assert len(scheduled_workflows) == 8
+    assert len(scheduled_workflows) == 9
+    assert "github-paper-market-pilot-v0-1.yml" in scheduled_workflows
     assert "provider-equivalence-v0-12-successor-metadata-capture.yml" not in scheduled_workflows
     assert actual["summary"]["waitingAuthorityCount"] == 2
     assert actual["summary"]["plannedNotScheduledCount"] == 5
@@ -41,10 +42,10 @@ def test_checked_in_automation_projection_matches_versioned_sources() -> None:
     assert actual["summary"]["core100TrainingDedupeState"] == "ACTIVE_FINGERPRINT_NO_CHANGE"
     assert actual["sourceStatus"]["scheduleInventory"] == {
         "state": "CONVERGED_WITH_EXPIRED_FROZEN_DECLARATION",
-        "repositoryScheduledWorkflowCount": 9,
-        "projectedScheduledJobCount": 8,
-        "monitoredScheduledWorkflowCount": 9,
-        "currentEffectiveScheduledWorkflowCount": 8,
+        "repositoryScheduledWorkflowCount": 10,
+        "projectedScheduledJobCount": 9,
+        "monitoredScheduledWorkflowCount": 10,
+        "currentEffectiveScheduledWorkflowCount": 9,
         "expiredFrozenCronDeclarationCount": 1,
         "expiredFrozenWorkflows": [
             "provider-equivalence-v0-12-successor-metadata-capture.yml"

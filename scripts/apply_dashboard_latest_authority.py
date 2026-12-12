@@ -751,7 +751,14 @@ def main() -> int:
     if automatic_operations.get("status") != "AUTHORIZED_ON_PROTECTED_MAIN_MERGE":
         raise RuntimeError("automatic-operations authority state changed")
     scheduled = automatic_operations.get("scheduled_workflows") or []
-    if not isinstance(scheduled, list) or len(scheduled) != 9:
+    semantics = automatic_operations["schedule_semantics"]
+    monitored = automation_health["workflows"]
+    if (not isinstance(scheduled, list)
+            or len(scheduled) != semantics["repository_cron_declaration_count"]
+            or len(scheduled) != len(monitored)
+            or len({row["workflow"] for row in scheduled}) != len(scheduled)
+            or {row["workflow"] for row in scheduled} != {row["workflow"] for row in monitored}
+            or len(scheduled) != semantics["current_effective_schedule_count"] + 1):
         raise RuntimeError("automatic-operations schedule inventory changed")
     automatic_boundary = require_dict(
         automatic_operations.get("authority") or {}, "automatic-operations boundary"

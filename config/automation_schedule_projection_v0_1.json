@@ -308,6 +308,22 @@
       "status": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
       "authority_link": "research/receipts/2026-09-21-zec-v0-4-development-run-35618367238-report.json",
       "detail": "6 candidates × 4 folds = 24/24 complete；selection = NO_ELIGIBLE_DEVELOPMENT_CANDIDATE；永久完整報告已保存於 Repository，fresh confirmation remains closed."
+    },
+    {
+      "id": "github-paper-market-pilot-v0-1",
+      "title": "GitHub Paper 行情驗收",
+      "workflow": ".github/workflows/github-paper-market-pilot-v0-1.yml",
+      "trigger": [
+        "schedule"
+      ],
+      "expected_crons": [
+        "32 2,3 13 12 *"
+      ],
+      "local_schedule": "2026/12/13 10:32、11:32（各 30 分鐘視窗）",
+      "dependency_ids": [],
+      "status": "ACTIVE_BOUNDED_CASH_ONLY_PILOT",
+      "authority_link": "config/github_paper_market_pilot_v0_1.json",
+      "detail": "兩輪公開行情與虛擬現金帳本；最多四次 Pionex GET，無合格策略不成交；過期不補跑，不代表正式交易已啟用。"
     }
   ],
   "authority": {

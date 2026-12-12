@@ -117,8 +117,19 @@ def load_monitor_definitions() -> list[dict]:
 
     if set(health_rows) != {row["workflow"] for row in definitions}:
         raise RuntimeError("health and automatic-operations workflow inventories diverged")
-    if sum(row["lifecycleState"] == "CURRENT_EFFECTIVE" for row in definitions) != 8:
-        raise RuntimeError("expected eight current-effective schedules")
+    semantics = automatic["schedule_semantics"]
+    effective = {
+        row["workflow"]: row["cron_utc"] for row in automatic_rows
+        if row["lifecycle_state"] == "CURRENT_EFFECTIVE"
+    }
+    if (len(definitions) != len(health_rows)
+            or len(health_rows) != len(health["workflows"])
+            or len(definitions) != semantics["repository_cron_declaration_count"]
+            or len(health_rows) != semantics["monitored_cron_declaration_count"]
+            or len(effective) != semantics["current_effective_schedule_count"]
+            or len(effective) + 1 != len(definitions)
+            or effective != {key: row["expected_crons"] for key, row in projected_rows.items()}):
+        raise RuntimeError("schedule policies disagree on live inventory or cron expressions")
     if sum(
         row["lifecycleState"] == "EXPIRED_BOUNDED_FROZEN_CRON_DECLARATION"
         for row in definitions

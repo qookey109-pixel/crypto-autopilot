@@ -1,0 +1,29 @@
+{
+  "schema": "github-paper-market-pilot-v0.1",
+  "scope": "TWO_BOUNDED_CASH_ONLY_PUBLIC_MARKET_SLOTS_EFFECTIVE_ON_REVIEWED_MAIN_MERGE",
+  "branch": "paper-market-pilot-v0-1",
+  "nominal_slots_ms": [
+    1797129120000,
+    1797132720000
+  ],
+  "maximum_lateness_ms": 1800000,
+  "provider": "PIONEX_PUBLIC",
+  "symbol": "BTC_USDT_PERP",
+  "max_public_requests_per_slot": 2,
+  "max_total_public_requests": 4,
+  "maximum_market_age_ms": 60000,
+  "initial_virtual_equity_usd": 10000,
+  "max_tracked_bytes": 1048576,
+  "remote_fixture_receipt": "research/receipts/2026-12-12-github-paper-remote-pilot-v0-1-completion.json",
+  "automatic_retry": false,
+  "force_push": false,
+  "production_account": false,
+  "trade_submission": false,
+  "cloudflare_access": false,
+  "private_api": false,
+  "holdout": false,
+  "source_switch": false,
+  "promotion": false,
+  "real_money": false,
+  "monthly_budget_usd": 0
+}
