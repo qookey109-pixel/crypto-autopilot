@@ -1,6 +1,7 @@
 """Prepared adapter. Not wired to a runtime, client, workflow, or credentials."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -36,6 +37,10 @@ class AdmittedQualityReadAttempts:
         self._binding = binding
         self._grant = grant
         if not all((binding.account, binding.bucket, binding.namespace, binding.execution_id)):
+            self._deny()
+        if not isinstance(binding.account, str) or not re.fullmatch(r"[0-9a-f]{32}", binding.account):
+            self._deny()
+        if endpoint != f"https://{binding.account}.r2.cloudflarestorage.com":
             self._deny()
         self._verify_grant()
         self._sequence = QualityReadAttempts(

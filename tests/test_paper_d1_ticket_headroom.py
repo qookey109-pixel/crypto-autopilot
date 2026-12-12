@@ -1,0 +1,59 @@
+"""Cloud Paper must fund the full D1 ticket before the first reservation."""
+from dataclasses import replace
+import unittest
+from unittest.mock import patch
+
+from crypto_autopilot.paper.cloud_budget_ledger_v0_1 import D1UsagePolicy
+from crypto_autopilot.paper.cloud_budget_v0_1 import BudgetBlocked
+from crypto_autopilot.paper.prepaid_live_coordinator_v0_2 import run_prepaid_live_coordinator
+import test_prepaid_live_coordinator_v0_1 as prepaid
+from test_shared_paper_writer_restart import configured
+
+
+class PaperD1HeadroomTests(unittest.TestCase):
+    def setUp(self):
+        for target in ("socket.getaddrinfo", "socket.socket.connect", "socket.socket.connect_ex"):
+            self.enterContext(patch(target, side_effect=AssertionError("unexpected network access")))
+
+    @staticmethod
+    def dimensions():
+        p = D1UsagePolicy()
+        return (
+            ("rows_read_day", "rows_read", p.rows_read_per_day, "ROWS_READ_DAILY_LIMIT"),
+            ("rows_written_day", "rows_written", p.rows_written_per_day, "ROWS_WRITTEN_DAILY_LIMIT"),
+            ("storage_bytes", "storage_bytes", p.storage_bytes_total, "STORAGE_HARD_STOP"),
+        )
+
+    def test_one_unit_short_refuses_before_d1_even_on_retry(self):
+        for field, cost, limit, reason in self.dimensions():
+            with self.subTest(field=field), configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
+                args = fixture.args()
+                meter = args["query_meter"]
+                before = meter.report()
+                ticket = before["ticket_envelope_charged_in_full"]
+                self.assertGreater(ticket["queries"], 1)
+                args["d1_snapshot"] = replace(
+                    args["d1_snapshot"], **{field: limit - ticket[cost], "pending_" + field: 1},
+                )
+                for _ in range(2):
+                    with self.assertRaisesRegex(BudgetBlocked, "^BLOCKED_D1_" + reason + "$"):
+                        run_prepaid_live_coordinator(**args)
+                self.assertEqual(meter.report(), before)
+                fixture.opener.open.assert_not_called()
+                self.assertEqual(fixture.statements, [])
+                self.assertEqual(fixture.f.sdk.calls, [])
+
+    def test_exact_limit_does_not_charge_the_ticket_twice(self):
+        with configured(prepaid.SharedLiveCoordinatorTests()) as fixture:
+            args = fixture.args()
+            meter = args["query_meter"]
+            ticket = meter.report()["ticket_envelope_charged_in_full"]
+            changes = {}
+            for field, cost, limit, _ in self.dimensions():
+                changes[field] = limit - ticket[cost] - 1
+                changes["pending_" + field] = 1
+            args["d1_snapshot"] = replace(args["d1_snapshot"], **changes)
+            result = run_prepaid_live_coordinator(**args)
+            self.assertEqual(result["status"], "COMMITTED")
+            self.assertEqual(meter.report()["query_attempts_charged"], 1)
+            self.assertEqual(len(fixture.statements), 1)
