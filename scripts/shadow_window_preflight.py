@@ -222,6 +222,40 @@ def gap_inventory(rows, cutoff_ms):
             "backtest_executed": False, "automatic_promotion": False}
 
 
+def internal_context(rows, cutoff_ms):
+    """Bound missing hours by the closest visible same-market capture windows."""
+    inventory = gap_inventory(rows, cutoff_ms)
+    windows = sorted((capture // HOUR, published, number, rid, markets)
+                     for number, rid, capture, published, markets in rows
+                     if number != 190 and published < cutoff_ms)
+    groups = {}
+    for span in inventory["ranges"]:
+        if span["kind"] != "internal":
+            continue
+        symbol = span["symbol"]
+        same = [w for w in windows if symbol in w[4]]
+        for hour in range(span["start_ms"] // HOUR, span["end_ms"] // HOUR):
+            # A capture ending at E covers [E-240, E). Sort ties by publication.
+            left = max(w[0] for w in same if w[0] <= hour)
+            previous = next(w for w in same if w[0] == left)
+            following = next(w for w in same if w[0] - 240 > hour)
+            covering = [w for w in windows if hour < w[0] <= hour + 240]
+            if any(symbol in w[4] for w in covering):
+                raise ValueError("Internal gap conflicts with scheduled evidence")
+            key = symbol, previous[3], following[3]
+            group = groups.setdefault(key, {
+                "symbol": symbol, "previous_run_id": previous[3], "next_run_id": following[3],
+                "previous_end_ms": left * HOUR, "next_start_ms": (following[0] - 240) * HOUR,
+                "other_market_only_hours": 0, "no_window_hours": 0, "hours": [],
+            })
+            group["other_market_only_hours" if covering else "no_window_hours"] += 1
+            group["hours"].append({"start_ms": hour * HOUR, "target_run_ids": span["target_run_ids"],
+                                   "other_market_run_ids": [w[3] for w in covering]})
+    return {"schema": "shadow-internal-context-v0.1", "before_ms": cutoff_ms,
+            "internal_hours": inventory["internal_hours"], "groups": list(groups.values()),
+            "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
+
+
 def screen(config):
     # V0.1 metadata checks only. A later authority needs its own admission path.
     if (config["candidate_search"]["execution_authorized"] is not False
@@ -263,15 +297,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--before-ms", type=int, help="Scheduled coverage published before UTC ms")
-    parser.add_argument("--gap-inventory", action="store_true",
-                        help="Deduplicate missing symbol-hours across closed targets")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--gap-inventory", action="store_true",
+                      help="Deduplicate missing symbol-hours across closed targets")
+    mode.add_argument("--internal-context", action="store_true",
+                      help="Trace internal gaps to adjacent same-symbol capture windows")
     options = parser.parse_args()
-    if options.gap_inventory:
+    if options.gap_inventory or options.internal_context:
         if options.before_ms is None:
-            parser.error("--gap-inventory requires --before-ms")
-        audit = gap_inventory(load_rows(SNAPSHOT), options.before_ms)
+            parser.error("This diagnostic requires --before-ms")
+        diagnostic = internal_context if options.internal_context else gap_inventory
+        audit = diagnostic(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
-        if options.summary:
+        if options.summary and options.internal_context:
+            for group in audit["groups"]:
+                group.pop("hours")
+        elif options.summary:
             audit.pop("ranges")
         print(json.dumps(audit, sort_keys=True, allow_nan=False))
         raise SystemExit(0)

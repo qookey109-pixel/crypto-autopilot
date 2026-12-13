@@ -100,3 +100,19 @@ establish a missing bar's cause, the number of trades or an entry price.
 Run `python -m pytest tests/test_shadow_window_preflight.py -q` in hosted CI
 to check CLI errors, overlapping horizons, delayed publication, manual exclusion
 and an independent expansion of the frozen capture intervals.
+
+## Internal gap context V0.1
+
+Run `python scripts/shadow_window_preflight.py --before-ms 1797052711001 --internal-context --summary`
+in hosted CI. Omit `--summary` for the missing hours, originating target runs
+and overlapping captures of other markets. This mode excludes trailing gaps
+and the manual supplement. Each group identifies the nearest earlier and later
+240-hour windows for the same symbol published before the exclusive cutoff.
+When boundaries tie, the first publication wins, then the lower run number.
+
+Only missing hours needed by selected closed targets count. The entire interval
+between the two windows may be longer. A covered hour for another symbol cannot
+supply a missing price. An hour without a window means none in this projection,
+not that a particular collection job failed. Neither category establishes why
+a market was absent or grants permission to fetch it. Reconcile both modes via
+`python -m pytest tests/test_shadow_window_preflight.py -q`.
