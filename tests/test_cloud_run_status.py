@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import unittest
 
+from crypto_autopilot.research.automation_health import WorkflowExpectation, evaluate_workflow
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
     "cloud_run_status", ROOT / "scripts/build_cloud_run_status.py")
@@ -54,10 +56,18 @@ class CloudRunStatusTests(unittest.TestCase):
         now = datetime(2026, 12, 13, 4, 10, tzinfo=timezone.utc)
         name = "github-paper-market-pilot-v0-1.yml"
         run = self.run_fixture(id=81, display_title="Paper pilot / 32 2 13 12 *",
-                               path=".github/workflows/" + name, run_attempt=1,
+                               path=".github/workflows/" + name, workflow_id=451308819, run_attempt=1,
                                run_started_at="2026-12-13T02:40:00Z")
-        jobs = [dict(name=job, run_id=81, head_sha=run["head_sha"], conclusion="success", steps=[])
+        jobs = [dict(name=job, run_id=81, head_sha=run["head_sha"], run_attempt=1,
+                     status="completed", conclusion="success", steps=[])
                 for job in ("observe", "verify")]
+        observe = dict(name="Reserve slot, read Pionex, commit cash-only heartbeat",
+                       status="completed", conclusion="success")
+        readback = dict(name="Independent remote account readback",
+                        status="completed", conclusion="success")
+        jobs[0]["steps"].append(observe)
+        jobs[1]["steps"].append(readback)
+        expectation = WorkflowExpectation(name, "bounded", "Paper", 5400)
 
         def fetch(url):
             if url.endswith("/actions/runs/81/attempts/1/jobs"):
@@ -65,13 +75,36 @@ class CloudRunStatusTests(unittest.TestCase):
             return {"workflow_runs": [run] if name in url else []}
 
         def slots():
-            return next(row["pilotSlots"] for row in module.collect(fetch, now=now)["items"]
+            page = next(row["pilotSlots"] for row in module.collect(fetch, now=now)["items"]
                         if row["workflow"] == name)
+            health = evaluate_workflow(expectation, [run], now=now, fetch_jobs=fetch)
+            self.assertEqual(page, health["pilot_slots"])
+            return page
 
         self.assertEqual([s["status"] for s in slots()], ["UNVERIFIED", "MISSED"])
         jobs[1]["steps"].append(dict(name="Confirm independent readback of USD 10000 and zero trades",
-                                     conclusion="success"))
+                                     status="completed", conclusion="success"))
         self.assertEqual(slots()[0]["cash_usd"], 10000)
+        proof = jobs[1]["steps"][-1]
+        for record, key, bad in (
+            (readback, "conclusion", "skipped"), (observe, "conclusion", "skipped"),
+            (proof, "status", "in_progress"), (jobs[0], "status", "queued"),
+            (jobs[1], "run_attempt", 2), (run, "run_attempt", True),
+            (run, "workflow_id", 451308820), (jobs[1], "steps", [proof]),
+            (jobs[1], "steps", [readback, readback, proof]),
+            (jobs[1], "steps", [proof, readback]),
+        ):
+            with self.subTest(field=key, value=bad):
+                original = record[key]
+                try:
+                    record[key] = bad
+                    slot = slots()[0]
+                    self.assertEqual(slot["status"], "UNVERIFIED")
+                    self.assertNotIn("cash_usd", slot)
+                    self.assertNotIn("trades", slot)
+                finally:
+                    record[key] = original
+        self.assertEqual(slots()[0]["status"], "VERIFIED")
         for update in (dict(conclusion="skipped"), dict(head_sha="c" * 40), dict(run_id=99)):
             old = jobs[1]
             jobs[1] = dict(old, **update)
