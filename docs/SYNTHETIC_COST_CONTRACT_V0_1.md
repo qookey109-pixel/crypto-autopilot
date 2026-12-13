@@ -98,3 +98,33 @@ removes a bar in the last case and checks that the engine was never called.
 Repeated or shifted timestamps and same-length price or volume changes must
 also fail. The synthetic CLI takes no external inputs. These checks imply
 nothing about actual historical candle or funding coverage.
+
+## Synthetic batch funding stress V0.1
+
+In hosted CI run `python scripts/run_synthetic_paper_batch.py --funding-stress`.
+The default command keeps its original candle-only fingerprints and rows.
+The optional scenario uses the same three fixed tapes and eight parameter
+combinations. It accepts no external inputs and cannot promote a candidate.
+
+For this synthetic control only, place one event every four elapsed hours
+from hour 4 through hour 1,276 inclusive. Cycle through +3, −2 and 0 basis
+points. All 319 events are required, even zero rates. Check their symbol,
+timestamp, order and rate before the first backtest. This constructed
+calendar makes no assumption about Pionex or any historical settlement.
+
+Each event is a JSON array of symbol, UTC milliseconds and fractional rate.
+Hash the ordered list with SHA-256 over compact, sorted-key UTF-8 JSON.
+The report's `funding_stress` object contains this digest, event count,
+scenario version, initial cash, fees and slippage. Add the individual
+`tape_sha256` to that object and hash it the same way to reproduce each
+`input_sha256`. This input fingerprint is bound to the audited ledger,
+including cases with no positions open at any settlement.
+
+Run `python -m pytest tests/test_synthetic_batch_funding_v0_1.py -q -s`
+for the CLI, inventory failures and reconciliation. The test rebuilds
+the calendar from elapsed hours, submits it in reverse order to the engine,
+and checks each ledger digest. Independently sum funding on entry notional
+over (entry, exit], fees on fills and slippage on raw prices. Recalculate
+settled cash and peak drawdown from raw moves. Monetary tolerances allow
+for per-trade rounding. The CI marker is `SYNTHETIC_FUNDING_RECONCILED`.
+These checks cover synthetic accounting only.

@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from crypto_autopilot.backtest import BacktestConfig, LongTradePlan, run_long_backtest
+from crypto_autopilot.backtest import BacktestConfig, FundingPoint, LongTradePlan, run_long_backtest
 from crypto_autopilot.models import Candle
 from crypto_autopilot.strategy_research_loop import (
     audit_paper_performance,
@@ -69,7 +69,29 @@ def _checked_fixture(case):
     return bars, fingerprint
 
 
-def batch():
+def _funding_fixture():
+    # Constructed four-hour cycle. No exchange calendar or rates are implied.
+    return tuple(FundingPoint(SYMBOL, i * 14_400_000, (0.0003, -0.0002, 0.0)[(i - 1) % 3])
+                 for i in range(1, 320))
+
+
+def _digest(value):
+    data = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def _funding_manifest(points, costs):
+    expected = [(SYMBOL, bar * 900_000, (3, -2, 0)[i % 3] / 10_000)
+                for i, bar in enumerate(range(16, 5120, 16))]
+    events = [(p.symbol, p.time_ms, p.rate) for p in points]
+    if events != expected:
+        raise ValueError("Unexpected synthetic funding inventory")
+    return {"scenario": "synthetic-funding-v0.1", "events": len(events),
+            "funding_sha256": _digest(events), "taker_fee_bps": costs.taker_fee_bps,
+            "slippage_bps": costs.slippage_bps, "initial_equity_usd": costs.initial_equity_usd}
+
+
+def batch(*, funding_stress=False):
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     if config["execution"]["repository_validation_and_synthetic_fixtures_authorized"] is not True:
         raise ValueError("Synthetic fixture scope missing")
@@ -80,29 +102,45 @@ def batch():
         raise ValueError("Unexpected fixture grid size")
     # Validate the whole batch before generating any signals or ledger rows.
     fixtures = {case: _checked_fixture(case) for case in ("flat", "triangle", "collision")}
+    costs = BacktestConfig()
+    points = _funding_fixture() if funding_stress else ()
+    manifest = _funding_manifest(points, costs) if funding_stress else None
     rows = []
-    for case, (bars, fingerprint) in fixtures.items():
+    for case, (bars, tape_sha) in fixtures.items():
+        fingerprint = _digest({**manifest, "tape_sha256": tape_sha}) if manifest else tape_sha
         for candidate in grid:
             result = run_long_backtest(
                 candles_by_symbol={SYMBOL: bars},
                 plans=list(_fixture_plans(bars, dict(candidate.parameters))),
-                config=BacktestConfig(),
+                config=costs, funding_points=points,
             )
             payload = paper_ledger_from_backtest_result(
                 result, provider="synthetic_fixture", candidate_id=candidate.candidate_id,
                 registry_sha256=registry.registry_sha256, edge_input_fingerprint=fingerprint,
             )
             audit = audit_paper_performance(paper_ledger_from_dict(payload), policy)
-            rows.append({
+            row = {
                 "case": case, "candidate_id": candidate.candidate_id,
                 "input_sha256": fingerprint, "ledger_sha256": audit["ledger_sha256"],
                 "trade_count": len(result.trades), "rejected_count": len(result.rejected_plans),
                 "state": audit["state"], "reasons": audit["reasons"],
-            })
-    return {"source": "SYNTHETIC_FIXTURE", "registry_sha256": registry.registry_sha256,
-            "eligible_for_promotion": False, "rows": rows}
+            }
+            if manifest:
+                row["tape_sha256"] = tape_sha
+                for key in ("total_funding_usd", "total_fees_usd", "total_slippage_cost_usd",
+                            "actual_maximum_drawdown_fraction"):
+                    row[key] = audit["metrics"][key]
+            rows.append(row)
+    report = {"source": "SYNTHETIC_FIXTURE", "registry_sha256": registry.registry_sha256,
+              "eligible_for_promotion": False, "rows": rows}
+    if manifest:
+        report["funding_stress"] = manifest
+    return report
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    print(json.dumps(batch(), sort_keys=True, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--funding-stress", action="store_true",
+                        help="Use the fixed synthetic funding calendar and report audited costs")
+    args = parser.parse_args()
+    print(json.dumps(batch(funding_stress=args.funding_stress), sort_keys=True, allow_nan=False))
