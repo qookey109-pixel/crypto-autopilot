@@ -87,8 +87,16 @@ def pilot_slots(runs, now, fetch=None):
                 or not re.fullmatch("[0-9a-f]{40}", str(run.get("head_sha", "")))):
             continue
         entry["run_id"] = run["id"]
-        started = parse_time(run.get("run_started_at") or run.get("created_at"))
-        if not started or started < start or started > now:
+        # Creation can precede runner admission. Never substitute it for a start.
+        created = parse_time(run.get("created_at"))
+        if not created or not start <= created <= now:
+            continue
+        if run.get("run_started_at") is None and run.get("status") in (
+                "queued", "waiting", "pending", "requested"):
+            entry["status"] = "OVERDUE" if now >= end else "WAITING"
+            continue
+        started = parse_time(run.get("run_started_at"))
+        if not started or not created <= started <= now:
             continue
         entry["started_at"] = started.isoformat()
         if started >= end:
