@@ -80,3 +80,23 @@ sum to the horizon times the number of selected closed targets. Crossing
 targets contribute no hours. Do not pool counts across horizons. The hosted
 CLI regression checks every span against the pinned capture intervals and
 prints the compact report under `SHADOW_CUTOFF_HOURS`.
+
+## Missing input inventory V0.1
+
+Run `python scripts/shadow_window_preflight.py --before-ms 1797052711001 --gap-inventory --summary`
+for the number of unique missing symbol-hours among selected closed targets.
+Omit `--summary` for half-open UTC millisecond ranges. The cutoff is mandatory.
+This mode uses the same pinned projection, excludes run 190 and never requests
+or fills missing values. The other report modes are unchanged.
+
+Each symbol-hour appears once even if multiple horizons need it. Ranges split
+at a change in symbol, gap type or target ownership. The keys of
+`target_run_ids` are horizons in hours and the values identify the original
+scheduled observations that need that input. They do not identify sources
+for the absent bars. Internal gaps precede later visible bars for that symbol.
+Trailing gaps extend beyond its last visible hour. This inventory cannot
+establish a missing bar's cause, the number of trades or an entry price.
+
+Run `python -m pytest tests/test_shadow_window_preflight.py -q` in hosted CI
+to check CLI errors, overlapping horizons, delayed publication, manual exclusion
+and an independent expansion of the frozen capture intervals.

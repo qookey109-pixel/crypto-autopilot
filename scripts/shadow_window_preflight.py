@@ -185,6 +185,43 @@ def coverage_before(rows, cutoff_ms):
             "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
 
 
+def gap_inventory(rows, cutoff_ms):
+    """Union missing input hours without combining horizon outcomes."""
+    audit = coverage_before(rows, cutoff_ms)
+    last_end = {}
+    for number, _, capture, published, markets in rows:
+        if number != 190 and published < cutoff_ms:
+            for symbol in markets:
+                last_end[symbol] = max(last_end.get(symbol, 0), capture // HOUR * HOUR)
+
+    missing = defaultdict(dict)
+    for horizon, report in audit["horizons"].items():
+        for target in report["targets"]:
+            symbol = target["symbol"]
+            for start, end in target.get("missing_ranges_ms", []):
+                for stamp in range(start, end, HOUR):
+                    missing[symbol, stamp][horizon] = target["run_id"]
+
+    spans = []
+    internal = 0
+    for (symbol, stamp), origins in sorted(missing.items()):
+        kind = "internal" if stamp < last_end[symbol] else "trailing"
+        internal += int(kind == "internal")
+        if (spans and spans[-1]["symbol"] == symbol and spans[-1]["end_ms"] == stamp
+                and spans[-1]["kind"] == kind and spans[-1]["target_run_ids"] == origins):
+            spans[-1]["end_ms"] += HOUR
+        else:
+            spans.append({"symbol": symbol, "start_ms": stamp, "end_ms": stamp + HOUR,
+                          "kind": kind, "target_run_ids": origins})
+
+    return {"schema": "shadow-gap-inventory-v0.1", "before_ms": cutoff_ms,
+            "scheduled_runs": audit["scheduled_runs"], "observations": audit["observations"],
+            "missing_symbol_hours": len(missing), "internal_hours": internal,
+            "trailing_hours": len(missing) - internal, "affected_symbols": len({s for s, _ in missing}),
+            "range_count": len(spans), "ranges": spans, "status": "REVIEW_REQUIRED",
+            "backtest_executed": False, "automatic_promotion": False}
+
+
 def screen(config):
     # V0.1 metadata checks only. A later authority needs its own admission path.
     if (config["candidate_search"]["execution_authorized"] is not False
@@ -226,7 +263,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--before-ms", type=int, help="Scheduled coverage published before UTC ms")
+    parser.add_argument("--gap-inventory", action="store_true",
+                        help="Deduplicate missing symbol-hours across closed targets")
     options = parser.parse_args()
+    if options.gap_inventory:
+        if options.before_ms is None:
+            parser.error("--gap-inventory requires --before-ms")
+        audit = gap_inventory(load_rows(SNAPSHOT), options.before_ms)
+        audit["snapshot_sha256"] = SHA
+        if options.summary:
+            audit.pop("ranges")
+        print(json.dumps(audit, sort_keys=True, allow_nan=False))
+        raise SystemExit(0)
     if options.before_ms is not None:
         audit = coverage_before(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
