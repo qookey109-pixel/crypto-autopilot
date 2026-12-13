@@ -192,3 +192,81 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(crossing["status"], "crosses_cutoff")
         self.assertEqual((report["witnessed_hours"], report["internal_gap_hours"],
                           report["past_symbol_end_hours"]), (6, 8, 10))
+
+    def test_gap_inventory_publication_boundary_and_overlapping_horizons(self):
+        h = pre.HOUR
+        first = [119, 10, 3*h, 3*h, {"X": 15, "Y": 0}]
+        late = [120, 20, 8*h, 9*h, {"X": 0}]
+        manual = [190, 30, 8*h, 8*h, {"Y": 15}]
+        before = pre.gap_inventory([first, late, manual], 9*h)
+        self.assertEqual(before, pre.gap_inventory([first], 9*h))
+        self.assertEqual(before["missing_symbol_hours"], 8)
+        self.assertEqual(before["range_count"], 4)
+        self.assertEqual(before["ranges"][0], {
+            "symbol": "X", "start_ms": 4*h, "end_ms": 5*h, "kind": "trailing",
+            "target_run_ids": {"1": 10, "4": 10},
+        })
+        after = pre.gap_inventory([late, manual, first], 9*h + 1)
+        self.assertEqual(after["missing_symbol_hours"], 4)
+        self.assertEqual({span["symbol"] for span in after["ranges"]}, {"Y"})
+        self.assertEqual(pre.gap_inventory([first], 3*h)["ranges"], [])
+
+    def test_gap_inventory_cli_matches_independent_symbol_hour_index(self):
+        cutoff = 1797052711001
+        command = [sys.executable, "scripts/shadow_window_preflight.py", "--gap-inventory"]
+
+        def invoke(*args):
+            return subprocess.run([*command, *args], cwd=pre.ROOT, text=True, capture_output=True,
+                                  timeout=15)
+
+        invalid = invoke()
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("requires --before-ms", invalid.stderr)
+        command.extend(["--before-ms", str(cutoff)])
+        full = invoke()
+        self.assertEqual(full.returncode, 0, full.stderr)
+        data = json.loads(full.stdout)
+        self.assertEqual(data["snapshot_sha256"], pre.SHA)
+        self.assertFalse(data["backtest_executed"] or data["automatic_promotion"])
+        self.assertEqual(data["status"], "REVIEW_REQUIRED")
+        ranges = data.pop("ranges")
+        self.assertEqual(data["range_count"], len(ranges))
+        actual = {}
+        for span in ranges:
+            self.assertLess(span["start_ms"], span["end_ms"])
+            self.assertEqual(span["start_ms"] % pre.HOUR, 0)
+            self.assertEqual(span["end_ms"] % pre.HOUR, 0)
+            for stamp in range(span["start_ms"], span["end_ms"], pre.HOUR):
+                key = (span["symbol"], stamp)
+                self.assertNotIn(key, actual)
+                actual[key] = (span["kind"], span["target_run_ids"])
+
+        # Select targets independently from the published schedule. Do not use
+        # availability masks, the cutoff report, or the manual supplement.
+        rows = [r for r in pre.load_rows(pre.SNAPSHOT) if r[0] < 190 and r[3] < cutoff]
+        expected = {}
+        for symbol in sorted({s for row in rows for s in row[4]}):
+            market = sorted((pub, n, rid, cap) for n, rid, cap, pub, symbols in rows if symbol in symbols)
+            witnessed = {hour for _, _, _, cap in market
+                         for hour in range(cap // pre.HOUR - 240, cap // pre.HOUR)}
+            for horizon in (1, 4, 12, 24):
+                end = 0
+                for pub, _, rid, _ in market:
+                    start = pub // pre.HOUR + 1
+                    if start < end:
+                        continue
+                    end = start + horizon
+                    if end * pre.HOUR > cutoff:
+                        break
+                    for hour in set(range(start, end)) - witnessed:
+                        kind = "trailing" if hour > max(witnessed) else "internal"
+                        expected.setdefault((symbol, hour * pre.HOUR), (kind, {}))[1][str(horizon)] = rid
+        self.assertEqual(actual, expected)
+        self.assertEqual(data["missing_symbol_hours"], len(expected))
+        self.assertEqual(data["affected_symbols"], len({key[0] for key in expected}))
+        for kind in ("internal", "trailing"):
+            self.assertEqual(data[kind + "_hours"], sum(v[0] == kind for v in expected.values()))
+        summary = invoke("--summary")
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertEqual(data, json.loads(summary.stdout))
+        print("SHADOW_GAP_INVENTORY", summary.stdout.strip())
