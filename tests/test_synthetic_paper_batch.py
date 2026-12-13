@@ -2,8 +2,11 @@ import json
 import subprocess
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
+from scripts import run_synthetic_paper_batch as runner
 from scripts.run_synthetic_paper_batch import _fixture, _fixture_plans
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +25,8 @@ class SyntheticBatchTests(unittest.TestCase):
         self.assertEqual(len({r["ledger_sha256"] for r in rows}), 24)
         self.assertEqual(len({r["input_sha256"] for r in rows}), 3)
         self.assertEqual(len({r["candidate_id"] for r in rows}), 8)
+        print("SYNTHETIC_TAPE_DIGESTS", json.dumps(
+            {r["case"]: r["input_sha256"] for r in rows}, sort_keys=True))
         for case, state in (
             ("flat", "INSUFFICIENT_SAMPLE"),
             ("triangle", "ACCEPTABLE_FOR_CONTINUED_PAPER_RESEARCH"),
@@ -50,3 +55,37 @@ class SyntheticBatchTests(unittest.TestCase):
         self.assertEqual(prefix, [p for p in plans if p.signal_time_ms <= bars[399].time_ms])
         later = next(_fixture_plans(bars, dict(params, confirmation_bars=2)))
         self.assertEqual(later.signal_time_ms, plans[0].signal_time_ms + 900_000)
+
+    def test_missing_bar_stops_batch_before_any_candidate(self):
+        def damaged(case):
+            bars = _fixture(case)
+            if case == "collision":
+                del bars[100]
+            return bars
+
+        with (
+            patch.object(runner, "_fixture", side_effect=damaged),
+            patch.object(runner, "run_long_backtest", wraps=runner.run_long_backtest) as engine,
+        ):
+            with self.assertRaisesRegex(ValueError, "collision"):
+                runner.batch()
+            engine.assert_not_called()
+
+    def test_same_length_damage_rejected_before_signal_generation(self):
+        bars = _fixture("flat")
+        for label, changed, reason in (
+            ("duplicate", bars[99], "15-minute grid"),
+            ("shifted", replace(bars[100], time_ms=bars[100].time_ms + 1), "15-minute grid"),
+            ("volume", replace(bars[100], volume=101.0), "tape digest"),
+            ("price", replace(bars[100], high=121.0), "tape digest"),
+        ):
+            damaged = bars.copy()
+            damaged[100] = changed
+            with (
+                self.subTest(label=label),
+                patch.object(runner, "_fixture", return_value=damaged),
+                patch.object(runner, "_fixture_plans") as plans,
+            ):
+                with self.assertRaisesRegex(ValueError, reason):
+                    runner.batch()
+                plans.assert_not_called()

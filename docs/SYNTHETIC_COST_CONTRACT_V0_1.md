@@ -75,3 +75,26 @@ the audit decision. A modified copy with different initial cash must fail
 digest validation. Temporary fixture files are discarded at test exit.
 No remote account, collector, scheduled execution or strategy admission is
 involved. The log marker is `SYNTHETIC_LEDGER_REPLAY`.
+
+## Fixed batch input integrity V0.1
+
+The [baseline CI run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49172536651/job/151266445345)
+recorded the intact CLI input digests under `SYNTHETIC_TAPE_DIGESTS`.
+The test-only change also reproduced acceptance of a missing bar in a
+separate in-memory collision fixture. An increasing timestamp sequence
+alone can still skip an interval.
+
+Before the first signal, verify all three tapes. Each starts at zero and
+contains 5,120 bars spaced exactly 900,000 milliseconds apart. SHA-256
+covers the existing JSON sequence of timestamp, open, high, low, close and
+volume for every bar in order. Each case has its own expected digest.
+Reject the whole batch on mismatch. Never interpolate, trim or silently
+refresh the references. A planned fixture revision needs a reviewed new
+baseline.
+
+Hosted CI runs `python -m pytest tests/test_synthetic_paper_batch.py -q`
+and exercises `python scripts/run_synthetic_paper_batch.py`. The regression
+removes a bar in the last case and checks that the engine was never called.
+Repeated or shifted timestamps and same-length price or volume changes must
+also fail. The synthetic CLI takes no external inputs. These checks imply
+nothing about actual historical candle or funding coverage.
