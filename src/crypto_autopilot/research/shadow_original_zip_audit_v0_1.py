@@ -74,8 +74,8 @@ def verify_existing_original_zip(
     created_ms = _utc_ms(created)
     _require(
         run.get("id") == run_id and type(run.get("id")) is int
-        and run.get("run_number") == run_number
-        and run.get("run_attempt") == 1
+        and type(run.get("run_number")) is int and run.get("run_number") == run_number
+        and type(run.get("run_attempt")) is int and run.get("run_attempt") == 1
         and run.get("event") == "schedule"
         and run.get("name") == WORKFLOW_NAME
         and run.get("path") == WORKFLOW_PATH
@@ -94,16 +94,28 @@ def verify_existing_original_zip(
         "GITHUB_ARTIFACT_IDENTITY",
     )
     origin = artifact.get("workflow_run")
-    _require(isinstance(origin, Mapping) and origin.get("id") == run_id,
-             "GITHUB_ARTIFACT_RUN_LINEAGE")
+    # Older projections contain only the run ID. Extra REST fields, when
+    # supplied, must agree with the checked run and actual downloaded bytes.
+    _require(
+        isinstance(origin, Mapping)
+        and type(origin.get("id")) is int and origin.get("id") == run_id
+        and origin.get("head_branch", "main") == "main"
+        and origin.get("head_sha", sha) == sha,
+        "GITHUB_ARTIFACT_RUN_LINEAGE",
+    )
+    if "size_in_bytes" in artifact:
+        size = artifact["size_in_bytes"]
+        _require(type(size) is int and size == len(raw_zip), "GITHUB_ARTIFACT_SIZE")
     _require(isinstance(jobs, (list, tuple)) and 0 < len(jobs) <= 32, "JOB_LIST")
     collection = [x for x in jobs if isinstance(x, Mapping) and x.get("name") == "collect"]
     _require(
         len(collection) == 1
         and collection[0].get("status") == "completed"
         and collection[0].get("conclusion") == "success"
-        and collection[0].get("run_id") == run_id
-        and collection[0].get("run_attempt") == 1,
+        and type(collection[0].get("run_id")) is int and collection[0].get("run_id") == run_id
+        and type(collection[0].get("run_attempt")) is int and collection[0].get("run_attempt") == 1
+        and collection[0].get("head_branch", "main") == "main"
+        and collection[0].get("head_sha", sha) == sha,
         "COLLECT_JOB",
     )
     _require(hashlib.sha256(raw_zip).hexdigest() == digest, "ORIGINAL_ZIP_DIGEST")
