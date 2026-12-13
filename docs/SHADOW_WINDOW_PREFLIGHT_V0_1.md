@@ -138,3 +138,26 @@ The two pairs of counts describe the same hours. Do not add the pairs together.
 This calculation creates no capture or price and grants no permission to
 collect, fill or admit data. Run `python -m pytest tests/test_shadow_window_preflight.py -q`
 to verify publication boundaries, manual exclusion and the inventory match.
+
+## Publication clock regression V0.1
+
+Run `python -m pytest tests/test_shadow_publication_clock_v0_1.py -q -s` in
+hosted CI. The test compares the normal cutoff diagnostic against a stream
+that receives one scheduled publication at a time. It checks all 70 distinct
+publication times P at two exclusive cutoffs, P and P + 1 millisecond.
+Only the second may use the new publication. The CLI also runs at the exact
+last scheduled publication, where only 69 runs should be visible.
+
+For each 1, 4, 12 and 24 hour horizon, select non-overlapping target windows
+by publication time before looking at availability. Require the same target
+IDs and intervals in both computations. A crossing target has no label
+evidence. A closed target with missing hours keeps its place. Complete
+coverage requires a first published witness for every hour, with the last
+such publication strictly before the cutoff. Neither final masks nor the
+manual supplement contribute to the reference stream.
+
+The `SHADOW_PUBLICATION_CLOCK` log records the number of cutoffs and the
+number of previously incomplete closed targets first covered at publication,
+separately by horizon. These counts illustrate when a retrospective join
+could introduce look-ahead. They do not select a training split or measure
+strategy performance. The test uses only the pinned availability projection.
