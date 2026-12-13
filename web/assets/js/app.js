@@ -844,7 +844,7 @@ function renderCloudRuns(report) {
       if (row.workflow === "github-paper-market-pilot-v0-1.yml") {
         const labels = {
           PENDING: "尚未到時", WAITING: "等待啟動", RUNNING: "驗收中",
-          MISSED: "漏跑，未在時限內啟動", FAILED: "驗收失敗，請查執行紀錄",
+          MISSED: "漏跑，啟動紀錄待核對", FAILED: "驗收失敗，請查執行紀錄",
           DUPLICATE: "重複觸發，需核對", OVERDUE: "執行逾時，結果待核對",
           UNVERIFIED: "缺少可核實的讀回紀錄", VERIFIED: "獨立讀回通過"
         };
@@ -866,11 +866,27 @@ function renderCloudRuns(report) {
           const clock = Number.isFinite(started) ? " · 啟動 " + formatTrustedTime(slot.started_at) : "";
           const lateSnapshot = ["PENDING", "WAITING", "RUNNING"].includes(status)
             && Date.now() >= ms + 1800000 && observed < ms + 1800000;
-          const detail = lateSnapshot ? "已過時窗，等待最新監控資料" : labels[status];
+          let detail = lateSnapshot ? "已過時窗，等待最新監控資料" : labels[status];
+          const hasRun = Number.isSafeInteger(slot?.run_id) && slot.run_id > 0;
+          if (status === "MISSED" && observed >= ms + 1800000) {
+            if (slot.run_id == null && slot.started_at == null) {
+              detail = "漏跑，未見觸發紀錄";
+            } else if (hasRun && started >= ms + 1800000 && started <= observed) {
+              detail = "時窗結束後才啟動，驗收未通過";
+            }
+          }
           const amount = status === "VERIFIED" ? " · 虛擬現金 US$10,000 · 零成交" : " · 餘額未核實";
           line.textContent = "12/13 " + scheduled + " · " + detail + clock + amount;
           if (["MISSED", "FAILED", "DUPLICATE", "OVERDUE"].includes(status)) {
             line.setAttribute("role", "alert");
+          }
+          if (hasRun) {
+            const link = document.createElement("a");
+            link.href = "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/" + slot.run_id;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "執行紀錄 #" + slot.run_id;
+            line.append(" · ", link);
           }
           item.append(line);
         }
