@@ -117,6 +117,21 @@ print(json.dumps(result))
             self.assertEqual(json.loads(events[0].read_text())["job_run_id"], "1")
             self.assertEqual(remote_head(root, remote), durable)
 
+            # The retry did not acquire ownership. Only a fresh owner may take slot 2.
+            second = SLOTS[1]
+            with self.assertRaisesRegex(ValueError, "Duplicate slot owner"):
+                run_slot(remote, root / "invalid", second, "1",
+                         clock=lambda: second + 1000, capture=denied)
+            self.assertEqual(remote_head(root, remote), durable)
+            fresh = run_slot(remote, root / "next", second, "2",
+                             clock=lambda: second + 1000, capture=quote)
+            verified = readback(remote, root / "next-reader", fresh["commit"], second)
+            self.assertEqual((verified["sequence"], verified["cash_usd"]), (2, 10000))
+            self.assertEqual((verified["provider_calls"], verified["remote_writes"]), (0, 0))
+            copied = root / "next-reader" / "observations"
+            self.assertEqual((copied / events[0].name).read_bytes(), events[0].read_bytes())
+            self.assertEqual(json.loads((copied / f"{second}.json").read_text())["job_run_id"], "2")
+
     def test_pending_claim_blocks_retry_and_next_slot(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()

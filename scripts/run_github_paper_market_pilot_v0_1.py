@@ -133,6 +133,13 @@ def bounded(root):
         raise ValueError("Pilot byte cap")
 
 
+def _slot_owner(value):
+    # GitHub run IDs have one canonical decimal spelling in persisted evidence.
+    if not isinstance(value, str) or not value.isascii() or not value.isdecimal() or value.startswith("0"):
+        raise ValueError("Invalid slot owner identity")
+    return value
+
+
 def audit(root):
     bounded(root)
     for folder in ("ledger", "claims", "observations"):
@@ -153,10 +160,15 @@ def audit(root):
         raise ValueError("Account audit mismatch")
     step_id = head["step_id"]
     latest = None
+    owners = set()
     for slot in reversed(SLOTS[:seq]):
         step = store.get_json("live-run-step", step_id)
         obs = load(root / "observations" / (str(slot) + ".json"))
         claim = load(root / "claims" / (str(slot) + ".json"))
+        owner = _slot_owner(claim["job_run_id"])
+        if owner in owners:
+            raise ValueError("Duplicate slot owner")
+        owners.add(owner)
         check_observation(obs, slot)
         if (step is None or step["run_name"] != BRANCH or step["candidate_specs"]
                 or obs["step_id"] != step_id or obs["run_id"] != head["run_id"]
@@ -195,7 +207,8 @@ def clone(remote, work, expected):
 def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market):
     require_window(slot, clock())
     registry_gate()
-    if work.exists() or not str(run_id).isdigit():
+    owner = _slot_owner(str(run_id) if type(run_id) is int else run_id)
+    if work.exists():
         raise ValueError("Invalid workspace or run identity")
     before = remote_head(work.parent, remote)
     previous = None
@@ -212,9 +225,12 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
                     "provider_calls": 0, "remote_writes": 0}
         if slot != SLOTS[1] or head["slot_ms"] != SLOTS[0]:
             raise ValueError("Unexpected previous slot")
+        prior = load(work / "claims" / (str(SLOTS[0]) + ".json"))
+        if prior["job_run_id"] == owner:
+            raise ValueError("Duplicate slot owner")
     git(work, "config", "user.name", "GitHub Paper pilot")
     git(work, "config", "user.email", "github-paper-pilot@users.noreply.github.com")
-    claim = {"slot_ms": slot, "job_run_id": str(run_id)}
+    claim = {"slot_ms": slot, "job_run_id": owner}
     write_new(work / "claims" / (str(slot) + ".json"), claim)
     git(work, "add", "--", ".")
     git(work, "commit", "-m", "Reserve bounded public observation slot")
@@ -248,7 +264,7 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
     head = {"run_id": report["run_id"], "step_id": report["step_id"],
             "sequence": report["sequence"], "slot_ms": slot}
     obs.update({"run_id": head["run_id"], "step_id": head["step_id"],
-                "job_run_id": str(run_id), "decision": "NO_TRADE_NO_ELIGIBLE_STRATEGY"})
+                "job_run_id": owner, "decision": "NO_TRADE_NO_ELIGIBLE_STRATEGY"})
     write_new(work / "observations" / (str(slot) + ".json"), obs)
     (work / "ledger/head.json").write_text(json.dumps(head, sort_keys=True) + "\n")
     git(work, "add", "--", "ledger", "observations")

@@ -50,3 +50,33 @@ strategy's 15-minute entry timing cannot be inferred from hourly bars.
 No horizon is mapped to an investment holding period. No thresholds change.
 A separately reviewed data and execution scope, independently verified
 chronology and complete strategy evidence are prerequisites for evaluation.
+
+## Publication cutoff audit V0.1
+
+Use `python scripts/shadow_window_preflight.py --before-ms 1797052711001 --summary`
+to reconcile scheduled evidence just after the manual publication. Run 190
+is always excluded in this mode. Omit `--summary` for selected targets,
+their originating run IDs and the first published sources covering each
+complete target. The default report remains unchanged.
+
+The positive UTC millisecond cutoff is exclusive for publications. Only the
+pinned availability projection is used. Final outcome masks are ignored.
+Selection is per symbol and horizon, before checking missing hours. A target
+ending after the split is counted separately from a closed period lacking
+published evidence. For complete targets, known_ms is the latest of the
+first publication times of all required hours. No earlier split may use
+that target until after known_ms. Counts describe recorded availability
+only. This does not choose a training split, read a holdout or compute returns.
+
+For closed targets, `source_spans` maps each covered half-open UTC range to
+the first scheduled publication and run ID, including partial targets.
+Adjacent hours from one source share a span. Each missing hour is classified
+relative to the last visible hour of its own symbol. An internal gap has a
+later observed hour. A trailing gap extends beyond available history.
+Neither classification establishes why an hour is absent.
+
+Within each horizon the witnessed, internal gap and trailing hour counts
+sum to the horizon times the number of selected closed targets. Crossing
+targets contribute no hours. Do not pool counts across horizons. The hosted
+CLI regression checks every span against the pinned capture intervals and
+prints the compact report under `SHADOW_CUTOFF_HOURS`.
