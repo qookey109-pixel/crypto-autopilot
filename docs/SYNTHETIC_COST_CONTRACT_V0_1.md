@@ -63,3 +63,15 @@ the plan with `no_future_entry_bar` and preserve cash. With one additional
 candle the entry must use its open. The collision fixture must take the
 stop first. These checks cover constructed bars only. They establish no
 historical timing, provider coverage or strategy eligibility.
+
+## Cross-process ledger replay
+
+Run `python -m pytest tests/test_synthetic_ledger_replay_v0_1.py -q -s` in
+installed hosted CI. The test invokes the fixed batch CLI, reconstructs each
+ledger with the existing engine and checks it against the batch digest.
+A fresh process runs the research audit CLI on each temporary JSON ledger.
+The tests compare trade counts, costs, realized drawdown, final equity and
+the audit decision. A modified copy with different initial cash must fail
+digest validation. Temporary fixture files are discarded at test exit.
+No remote account, collector, scheduled execution or strategy admission is
+involved. The log marker is `SYNTHETIC_LEDGER_REPLAY`.
