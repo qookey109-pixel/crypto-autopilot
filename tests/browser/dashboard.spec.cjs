@@ -760,10 +760,22 @@ test("Paper pilot shows verified cash only for a completed independent readback"
   await expect(rows.first()).toContainText("虛擬現金 US$10,000");
   await expect(rows.last()).toContainText("漏跑");
   await expect(rows.last()).toHaveAttribute("role", "alert");
+  await expect(rows.last()).toContainText("未見觸發紀錄");
+  await expect(rows.last().locator("a")).toHaveCount(0);
   slots[0].cash_usd = 0;
+  Object.assign(slots[1], { run_id: 82, started_at: "2026-12-13T04:02:00Z" });
   await page.reload({ waitUntil: "networkidle" });
   await expect(rows.first()).toContainText("餘額未核實");
   await expect(rows.first()).not.toContainText("10,000");
+  await expect(rows.last()).toContainText("時窗結束後才啟動");
+  await expect(rows.last()).toContainText("餘額未核實");
+  await expect(rows.last()).toHaveAttribute("role", "alert");
+  await expect(rows.last().locator("a")).toHaveAttribute("href",
+    "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/82");
+  slots[1].run_id = "82/other";
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(rows.last()).toContainText("待核對");
+  await expect(rows.last().locator("a")).toHaveCount(0);
 });
 
 test("deployed Paper windows match the published GitHub snapshot after reload", async ({ page, baseURL }) => {
@@ -779,6 +791,14 @@ test("deployed Paper windows match the published GitHub snapshot after reload", 
     await expect(rows).toHaveCount(2);
     for (const [index, slot] of pilot.pilotSlots.entries()) {
       await expect(rows.nth(index)).toContainText(index === 0 ? "10:32" : "11:32");
+      if (slot.status === "MISSED" && Number.isSafeInteger(slot.run_id) &&
+          Date.parse(slot.started_at) >= slot.slot_ms + 1800000) {
+        await expect(rows.nth(index)).toContainText("時窗結束後才啟動");
+        await expect(rows.nth(index)).toHaveAttribute("role", "alert");
+        await expect(rows.nth(index).locator("a")).toHaveAttribute("href",
+          "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/" + slot.run_id);
+        console.log("PAPER_LATE_RUN", index, slot.run_id, slot.started_at, reload);
+      }
       if (slot.status === "VERIFIED") {
         expect(slot.cash_usd).toBe(10000);
         expect(slot.trades).toBe(0);
