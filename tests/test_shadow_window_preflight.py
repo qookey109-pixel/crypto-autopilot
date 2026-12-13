@@ -339,3 +339,79 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(summary.returncode, 0, summary.stderr)
         self.assertEqual(json.loads(summary.stdout), data)
         print("SHADOW_INTERNAL_CONTEXT", summary.stdout.strip())
+
+    def test_trailing_context_respects_cutoff_and_final_prefix_hour(self):
+        h = pre.HOUR
+        rows = [
+            [119, 10, 3*h, 3*h, {"X": 0}],
+            [120, 20, 5*h, 5*h, {"Y": 0}],
+            [121, 30, 7*h, 245*h, {"X": 0}],
+            [190, 40, 8*h, 9*h, {"X": 0}],
+        ]
+
+        def first(cutoff):
+            return next(r for r in pre.trailing_context(rows[::-1], cutoff)["hours"]
+                        if r["symbol"] == "X")
+
+        self.assertEqual(pre.trailing_context(rows, 3*h)["hours"], [])
+        row = first(245*h - 1)
+        self.assertEqual((row["start_ms"], row["previous_run_id"]), (4*h, 10))
+        self.assertEqual(row["other_market_run_ids"], [20])
+        self.assertFalse(row["outside_prefix_at_cutoff"])
+        self.assertTrue(first(245*h)["outside_prefix_at_cutoff"])
+        self.assertEqual(first(245*h + 1)["start_ms"], 7*h)
+        self.assertEqual(first(245*h + 1)["other_market_run_ids"], [])
+
+    def test_trailing_context_cli_reconciles_frozen_hours(self):
+        cutoff = 1797052711001
+        command = [sys.executable, "scripts/shadow_window_preflight.py", "--trailing-context"]
+
+        def invoke(*args):
+            return subprocess.run([*command, *args], cwd=pre.ROOT, text=True, capture_output=True,
+                                  timeout=15)
+
+        self.assertEqual(invoke().returncode, 2)
+        command.extend(["--before-ms", str(cutoff)])
+        self.assertEqual(invoke("--internal-context").returncode, 2)
+        result = invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["snapshot_sha256"], pre.SHA)
+        self.assertEqual(data["status"], "REVIEW_REQUIRED")
+        self.assertFalse(data["automatic_promotion"] or data["backtest_executed"])
+        rows = pre.load_rows(pre.SNAPSHOT)
+        expected = {(r["symbol"], t): r["target_run_ids"]
+                    for r in pre.gap_inventory(rows, cutoff)["ranges"] if r["kind"] == "trailing"
+                    for t in range(r["start_ms"], r["end_ms"], pre.HOUR)}
+        self.assertEqual(data["trailing_hours"], 278)
+        self.assertEqual(data["affected_symbols"], len({symbol for symbol, _ in expected}))
+
+        def prefix(stamp):
+            end = stamp - stamp % pre.HOUR
+            return range(end - 240*pre.HOUR, end, pre.HOUR)
+
+        windows = [(prefix(cap), pub, n, rid, markets) for n, rid, cap, pub, markets in rows
+                   if n < 190 and pub < cutoff]
+        hours = data.pop("hours")
+        self.assertEqual(len(hours), data["trailing_hours"])
+        for row in hours:
+            symbol, t = row["symbol"], row["start_ms"]
+            self.assertEqual(expected.pop((symbol, t)), row["target_run_ids"])
+            last = min((-times.stop, pub, n, rid) for times, pub, n, rid, markets in windows
+                       if symbol in markets)
+            self.assertLessEqual(-last[0], t)
+            self.assertEqual((row["previous_run_id"], row["previous_end_ms"]), (last[3], -last[0]))
+            self.assertCountEqual(row["other_market_run_ids"],
+                                  [rid for times, _, _, rid, _ in windows if t in times])
+            self.assertEqual(row["outside_prefix_at_cutoff"], t not in prefix(cutoff))
+        self.assertFalse(expected)
+        other = sum(bool(r["other_market_run_ids"]) for r in hours)
+        outside = sum(r["outside_prefix_at_cutoff"] for r in hours)
+        self.assertEqual((data["other_market_only_hours"], data["no_window_hours"]),
+                         (other, len(hours) - other))
+        self.assertEqual((data["outside_prefix_hours"], data["within_prefix_hours"]),
+                         (outside, len(hours) - outside))
+        summary = invoke("--summary")
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertEqual(json.loads(summary.stdout), data)
+        print("SHADOW_TRAILING_CONTEXT", summary.stdout.strip())
