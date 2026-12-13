@@ -270,3 +270,72 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(summary.returncode, 0, summary.stderr)
         self.assertEqual(data, json.loads(summary.stdout))
         print("SHADOW_GAP_INVENTORY", summary.stdout.strip())
+
+    def test_internal_context_respects_publication_and_window_edges(self):
+        h = pre.HOUR
+        rows = [
+            [119, 10, 3*h, 3*h, {"X": 0}],
+            [120, 20, 5*h, 5*h, {"Y": 0}],
+            [121, 30, 248*h, 249*h, {"X": 0}],
+            [190, 40, 8*h, 9*h, {"X": 0}],
+        ]
+        self.assertEqual(pre.internal_context(rows, 249*h)["groups"], [])
+        report = pre.internal_context(rows[::-1], 249*h + 1)
+        group, = report["groups"]
+        self.assertEqual((group["previous_run_id"], group["next_run_id"]), (10, 30))
+        self.assertEqual([r["start_ms"] for r in group["hours"]], [4*h, 5*h, 6*h, 7*h])
+        self.assertEqual([r["other_market_run_ids"] for r in group["hours"]], [[20], [], [], []])
+        self.assertEqual((group["other_market_only_hours"], group["no_window_hours"]), (1, 3))
+
+    def test_internal_context_cli_reconciles_frozen_hours(self):
+        cutoff = 1797052711001
+        command = [sys.executable, "scripts/shadow_window_preflight.py", "--internal-context"]
+
+        def invoke(*args):
+            return subprocess.run([*command, *args], cwd=pre.ROOT, text=True, capture_output=True,
+                                  timeout=15)
+
+        self.assertEqual(invoke().returncode, 2)
+        command.extend(["--before-ms", str(cutoff)])
+        self.assertEqual(invoke("--gap-inventory").returncode, 2)
+        result = invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["snapshot_sha256"], pre.SHA)
+        self.assertFalse(data["automatic_promotion"] or data["backtest_executed"])
+        rows = pre.load_rows(pre.SNAPSHOT)
+        expected = {(r["symbol"], t): r["target_run_ids"]
+                    for r in pre.gap_inventory(rows, cutoff)["ranges"] if r["kind"] == "internal"
+                    for t in range(r["start_ms"], r["end_ms"], pre.HOUR)}
+        self.assertEqual(len(expected), 38)
+        self.assertEqual(data["internal_hours"], len(expected))
+        # Expand each original prefix independently, including both interval edges.
+        coverage = {}
+        for number, rid, cap, pub, markets in rows:
+            if number < 190 and pub < cutoff:
+                end = cap - cap % pre.HOUR
+                coverage[rid] = (set(range(end - 240*pre.HOUR, end, pre.HOUR)), markets)
+        for group in data["groups"]:
+            symbol = group["symbol"]
+            same = {rid: times for rid, (times, markets) in coverage.items() if symbol in markets}
+            visible = set().union(*same.values())
+            hours = group.pop("hours")
+            self.assertTrue(hours)
+            self.assertEqual(group["other_market_only_hours"] + group["no_window_hours"], len(hours))
+            self.assertEqual(group["no_window_hours"], sum(not r["other_market_run_ids"] for r in hours))
+            for row in hours:
+                t = row["start_ms"]
+                self.assertEqual(expected.pop((symbol, t)), row["target_run_ids"])
+                self.assertNotIn(t, visible)
+                left = max(hour for hour in visible if hour < t)
+                right = min(hour for hour in visible if hour > t)
+                self.assertIn(left, same[group["previous_run_id"]])
+                self.assertIn(right, same[group["next_run_id"]])
+                self.assertEqual((group["previous_end_ms"], group["next_start_ms"]), (left + pre.HOUR, right))
+                self.assertCountEqual(row["other_market_run_ids"],
+                                      [rid for rid, (times, _) in coverage.items() if t in times])
+        self.assertFalse(expected)
+        summary = invoke("--summary")
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertEqual(json.loads(summary.stdout), data)
+        print("SHADOW_INTERNAL_CONTEXT", summary.stdout.strip())
