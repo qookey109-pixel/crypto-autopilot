@@ -57,7 +57,7 @@ class CloudRunStatusTests(unittest.TestCase):
         name = "github-paper-market-pilot-v0-1.yml"
         run = self.run_fixture(id=81, display_title="Paper pilot / 32 2 13 12 *",
                                path=".github/workflows/" + name, workflow_id=451308819, run_attempt=1,
-                               run_started_at="2026-12-13T02:40:00Z")
+                               created_at="2026-12-13T02:39:57Z", run_started_at="2026-12-13T02:40:00Z")
         jobs = [dict(name=job, run_id=81, head_sha=run["head_sha"], run_attempt=1,
                      status="completed", conclusion="success", steps=[])
                 for job in ("observe", "verify")]
@@ -87,6 +87,9 @@ class CloudRunStatusTests(unittest.TestCase):
         self.assertEqual(slots()[0]["cash_usd"], 10000)
         proof = jobs[1]["steps"][-1]
         for record, key, bad in (
+            (run, "run_started_at", None), (run, "run_started_at", ""),
+            (run, "created_at", None), (run, "created_at", "2026-12-13T02:40:01Z"),
+            (run, "created_at", "2026-12-13T02:31:59Z"),
             (readback, "conclusion", "skipped"), (observe, "conclusion", "skipped"),
             (proof, "status", "in_progress"), (jobs[0], "status", "queued"),
             (jobs[1], "run_attempt", 2), (run, "run_attempt", True),
@@ -114,6 +117,29 @@ class CloudRunStatusTests(unittest.TestCase):
         self.assertEqual(slots()[0]["status"], "FAILED")
         run["run_started_at"] = "2026-12-13T03:35:00Z"
         self.assertEqual([s["status"] for s in slots()], ["MISSED", "MISSED"])
+
+    def test_paper_queue_time_is_not_a_start_or_readback(self):
+        name = "github-paper-market-pilot-v0-1.yml"
+        run = self.run_fixture(id=82, display_title="Paper pilot / 32 3 13 12 *",
+                               path=".github/workflows/" + name, workflow_id=451308819, run_attempt=1,
+                               created_at="2026-12-13T03:32:00Z", run_started_at=None,
+                               status="queued", conclusion=None)
+        expectation = WorkflowExpectation(name, "bounded", "Paper", 5400)
+
+        def slot(now):
+            health = evaluate_workflow(expectation, [run], now=datetime.fromisoformat(now))
+            return health["pilot_slots"][1]
+
+        queued = slot("2026-12-13T03:35:00+00:00")
+        self.assertIsNone(queued["started_at"])
+        self.assertEqual(queued["status"], "WAITING")
+        self.assertEqual(queued["run_id"], 82)
+        self.assertEqual(slot("2026-12-13T04:02:00+00:00")["status"], "OVERDUE")
+        run.update(status="completed", conclusion="failure", run_started_at="2026-12-13T04:02:00Z")
+        late = slot("2026-12-13T04:03:00+00:00")
+        self.assertEqual(late["status"], "MISSED")
+        self.assertEqual(late["started_at"], "2026-12-13T04:02:00+00:00")
+        self.assertNotIn("cash_usd", late)
 
     def test_latest_failure_supersedes_old_success(self):
         result = module.project_run([
