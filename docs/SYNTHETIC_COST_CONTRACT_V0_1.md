@@ -48,3 +48,18 @@ Run `python -m pytest tests/test_synthetic_cost_contract_v0_1.py -q` in
 the installed GitHub Actions environment. Normal CI also discovers both
 tests via `python -m pytest tests -q`. They exercise the public
 `run_long_backtest` and ledger audit interfaces without any workflow change.
+
+## Signal clock regression
+
+Run `python -m pytest tests/test_synthetic_trend_clock_v0_1.py -q` in the
+same environment. The clock test uses all eight frozen intraday parameter
+combinations on the three existing synthetic tapes. It checks every signal
+against direct moving average slices and observes the last bar consumed at
+each yield. A flat series must produce no plans.
+
+For each non-flat combination, stop immediately before the first signal,
+at that signal and one candle later. At the signal the engine must reject
+the plan with `no_future_entry_bar` and preserve cash. With one additional
+candle the entry must use its open. The collision fixture must take the
+stop first. These checks cover constructed bars only. They establish no
+historical timing, provider coverage or strategy eligibility.
