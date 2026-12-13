@@ -18,6 +18,13 @@ from crypto_autopilot.strategy_research_loop import (
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/strategy_research_loop_v0_1.json"
 SYMBOL = "SYNTHETIC_FIXTURE"
+# Baseline CLI inputs from the unmodified V0.1 generator. Review changes as
+# a new fixture version rather than accepting a digest computed from itself.
+TAPE_SHA256 = {
+    "flat": "8c50ae1198f18fbdf61268d6856fa3425782e04a9de4d81d50d89c616aab85e8",
+    "triangle": "19535c50d4ffd05465e517ddb66c70b65b5fc0e569fef8550cc0678f061d7911",
+    "collision": "0e1161b49501f691a7291d1874e99cdb8102fa29f74308ebea690c02f9826280",
+}
 
 
 def _fixture(case):
@@ -51,6 +58,17 @@ def _fixture_plans(bars, parameters):
             yield LongTradePlan(f"fixture-{i}", SYMBOL, bar.time_ms, bar.close * 0.98, bar.close * 1.04)
 
 
+def _checked_fixture(case):
+    bars = _fixture(case)
+    if len(bars) != 5120 or any(b.time_ms != i * 900_000 for i, b in enumerate(bars)):
+        raise ValueError(f"Unexpected 15-minute grid for {case}")
+    tape = [(b.time_ms, b.open, b.high, b.low, b.close, b.volume) for b in bars]
+    fingerprint = hashlib.sha256(json.dumps(tape, allow_nan=False).encode()).hexdigest()
+    if fingerprint != TAPE_SHA256[case]:
+        raise ValueError(f"Unexpected synthetic tape digest for {case}")
+    return bars, fingerprint
+
+
 def batch():
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     if config["execution"]["repository_validation_and_synthetic_fixtures_authorized"] is not True:
@@ -60,11 +78,10 @@ def batch():
     grid = [c for c in registry.candidates if c.family == "trend_following" and c.horizon == "INTRADAY"]
     if len(grid) != 8:
         raise ValueError("Unexpected fixture grid size")
+    # Validate the whole batch before generating any signals or ledger rows.
+    fixtures = {case: _checked_fixture(case) for case in ("flat", "triangle", "collision")}
     rows = []
-    for case in ("flat", "triangle", "collision"):
-        bars = _fixture(case)
-        tape = [(b.time_ms, b.open, b.high, b.low, b.close, b.volume) for b in bars]
-        fingerprint = hashlib.sha256(json.dumps(tape, allow_nan=False).encode()).hexdigest()
+    for case, (bars, fingerprint) in fixtures.items():
         for candidate in grid:
             result = run_long_backtest(
                 candles_by_symbol={SYMBOL: bars},
