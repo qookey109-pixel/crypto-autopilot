@@ -116,3 +116,25 @@ supply a missing price. An hour without a window means none in this projection,
 not that a particular collection job failed. Neither category establishes why
 a market was absent or grants permission to fetch it. Reconcile both modes via
 `python -m pytest tests/test_shadow_window_preflight.py -q`.
+
+## Trailing gap context V0.1
+
+Run `python scripts/shadow_window_preflight.py --before-ms 1797052711001 --trailing-context --summary`
+in hosted CI. Omit `--summary` to trace each missing symbol-hour after the
+last visible same-market prefix to its target runs, that prefix and any
+overlapping scheduled runs for other markets. Ties use the same publication
+and run-number order as internal gaps. Run 190 and publications at or after
+the cutoff are excluded.
+
+The two pairs of counts describe the same hours. Do not add the pairs together.
+
+- Other-market-only and no-window counts describe actual published coverage
+  in the projection. Neither explains a missing market.
+- Within-prefix and outside-prefix counts describe the time interval alone.
+  A 240-hour prefix ending at the cutoff rounded down to UTC hour E covers
+  [E−240h, E). An older hour cannot appear in a new 240-hour capture at or
+  after that cutoff. An earlier capture could still be published later.
+
+This calculation creates no capture or price and grants no permission to
+collect, fill or admit data. Run `python -m pytest tests/test_shadow_window_preflight.py -q`
+to verify publication boundaries, manual exclusion and the inventory match.

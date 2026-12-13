@@ -222,12 +222,16 @@ def gap_inventory(rows, cutoff_ms):
             "backtest_executed": False, "automatic_promotion": False}
 
 
+def _visible_windows(rows, cutoff_ms):
+    return sorted((capture // HOUR, published, number, rid, markets)
+                  for number, rid, capture, published, markets in rows
+                  if number != 190 and published < cutoff_ms)
+
+
 def internal_context(rows, cutoff_ms):
     """Bound missing hours by the closest visible same-market capture windows."""
     inventory = gap_inventory(rows, cutoff_ms)
-    windows = sorted((capture // HOUR, published, number, rid, markets)
-                     for number, rid, capture, published, markets in rows
-                     if number != 190 and published < cutoff_ms)
+    windows = _visible_windows(rows, cutoff_ms)
     groups = {}
     for span in inventory["ranges"]:
         if span["kind"] != "internal":
@@ -254,6 +258,43 @@ def internal_context(rows, cutoff_ms):
     return {"schema": "shadow-internal-context-v0.1", "before_ms": cutoff_ms,
             "internal_hours": inventory["internal_hours"], "groups": list(groups.values()),
             "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
+
+
+def trailing_context(rows, cutoff_ms):
+    """Trace closed, missing hours beyond a market's last visible prefix."""
+    inventory = gap_inventory(rows, cutoff_ms)
+    windows = _visible_windows(rows, cutoff_ms)
+    latest = {}
+    for window in windows:
+        for symbol in window[4]:
+            if symbol not in latest or window[0] > latest[symbol][0]:
+                latest[symbol] = window
+
+    hours = []
+    for span in inventory["ranges"]:
+        if span["kind"] != "trailing":
+            continue
+        symbol = span["symbol"]
+        previous = latest[symbol]
+        for stamp in range(span["start_ms"], span["end_ms"], HOUR):
+            hour = stamp // HOUR
+            covering = [w[3] for w in windows if hour < w[0] <= hour + 240]
+            # A capture at the cutoff has a closed prefix ending at floor(cutoff/H).
+            # Hour t is still included at E=t+240 and drops out at E=t+241.
+            hours.append({"symbol": symbol, "start_ms": stamp,
+                          "target_run_ids": span["target_run_ids"],
+                          "previous_run_id": previous[3], "previous_end_ms": previous[0] * HOUR,
+                          "other_market_run_ids": covering,
+                          "outside_prefix_at_cutoff": cutoff_ms // HOUR > hour + 240})
+
+    other = sum(bool(row["other_market_run_ids"]) for row in hours)
+    outside = sum(row["outside_prefix_at_cutoff"] for row in hours)
+    return {"schema": "shadow-trailing-context-v0.1", "before_ms": cutoff_ms,
+            "trailing_hours": len(hours), "affected_symbols": len({r["symbol"] for r in hours}),
+            "other_market_only_hours": other, "no_window_hours": len(hours) - other,
+            "outside_prefix_hours": outside, "within_prefix_hours": len(hours) - outside,
+            "hours": hours, "status": "REVIEW_REQUIRED",
+            "backtest_executed": False, "automatic_promotion": False}
 
 
 def screen(config):
@@ -302,18 +343,24 @@ if __name__ == "__main__":
                       help="Deduplicate missing symbol-hours across closed targets")
     mode.add_argument("--internal-context", action="store_true",
                       help="Trace internal gaps to adjacent same-symbol capture windows")
+    mode.add_argument("--trailing-context", action="store_true",
+                      help="Trace trailing gaps and check 240-hour prefix boundaries at cutoff")
     options = parser.parse_args()
-    if options.gap_inventory or options.internal_context:
+    if options.gap_inventory or options.internal_context or options.trailing_context:
         if options.before_ms is None:
             parser.error("This diagnostic requires --before-ms")
-        diagnostic = internal_context if options.internal_context else gap_inventory
+        diagnostic = gap_inventory
+        if options.internal_context:
+            diagnostic = internal_context
+        elif options.trailing_context:
+            diagnostic = trailing_context
         audit = diagnostic(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
         if options.summary and options.internal_context:
             for group in audit["groups"]:
                 group.pop("hours")
         elif options.summary:
-            audit.pop("ranges")
+            audit.pop("hours" if options.trailing_context else "ranges")
         print(json.dumps(audit, sort_keys=True, allow_nan=False))
         raise SystemExit(0)
     if options.before_ms is not None:
