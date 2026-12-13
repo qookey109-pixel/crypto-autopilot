@@ -31,3 +31,26 @@ stop and 4% target are regression inputs only. CI checks insufficient sample,
 acceptable synthetic research and fragile outcomes. These deliberately
 constructed paths cannot establish market performance or qualify a strategy.
 No provider, promotion, additional schedule or production ledger writes.
+
+## Delivery evidence 2026-12-14
+
+The 2026-12-13 12:30 Taipei review found no runs at that time. Both original
+scheduled attempts appeared later on [main 4cb022b](https://github.com/qookey109-pixel/crypto-autopilot/commit/4cb022be59869653a2f4593b52d8fb496cc28826).
+Workflow 451308819 missed both 30-minute windows. Times below are in Taipei.
+
+| Scheduled Dec 13 | Created and run started Dec 14 | Delay to creation | Creation to observe job | Results |
+| --- | --- | --- | --- | --- |
+| 10:32 | [00:34:33](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49134911366) | 14h 02m 33s | 2s | [observe failed](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49134911366/job/151146323190), [verify skipped](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49134911366/job/151146425643) |
+| 11:32 | [02:16:58](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49145795349) | 14h 44m 58s | 3s | [observe failed](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49145795349/job/151181029435), [verify skipped](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49145795349/job/151181139053) |
+
+Both logs show `MISSED_SLOT_NO_ACCESS` at the [pre-access guard](https://github.com/qookey109-pixel/crypto-autopilot/blob/4cb022be59869653a2f4593b52d8fb496cc28826/scripts/run_github_paper_market_pilot_v0_1.py#L317-L320).
+The pilot never reached its provider or ledger operations. There is no
+independent account proof, balance, trade count or market sample to report.
+The delay was already present at run creation. Its cause remains unknown.
+This record grants no retry or new window.
+
+Compare each scheduled UTC instant with its run's `created_at`, then compare
+that field with the observe job's `started_at`. Separately require an explicit
+`run_started_at` for a completed run. Creation alone cannot establish a start.
+A queued run with no start waits until the deadline and then becomes overdue.
+A completed record with missing or contradictory times remains unverified.
