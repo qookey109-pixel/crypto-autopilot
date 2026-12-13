@@ -5,10 +5,13 @@ from datetime import datetime, timedelta, timezone
 import re
 
 WORKFLOW = "github-paper-market-pilot-v0-1.yml"
+WORKFLOW_ID = 451308819
 REPO = "qookey109-pixel/crypto-autopilot"
 WINDOWS = {"32 2 13 12 *": 1797129120000, "32 3 13 12 *": 1797132720000}
 WINDOW_MS = 1_800_000
 ALERTS = {"MISSED", "FAILED", "UNVERIFIED", "DUPLICATE", "OVERDUE"}
+OBSERVE_STEP = "Reserve slot, read Pionex, commit cash-only heartbeat"
+READBACK_STEP = "Independent remote account readback"
 PROOF_STEP = "Confirm independent readback of USD 10000 and zero trades"
 
 
@@ -22,6 +25,13 @@ def parse_time(value):
         return None
 
 
+def _completed_steps(job, expected):
+    # Ignore setup/cleanup but require each evidence step once and in order.
+    steps = [s for s in job["steps"] if s["name"] in expected]
+    return ([s["name"] for s in steps] == expected
+            and all(s["status"] == "completed" and s["conclusion"] == "success" for s in steps))
+
+
 def _verified(run, fetch):
     # A successful workflow can contain skipped jobs. Require the verifier's
     # explicit post-readback step in the original attempt for this exact SHA.
@@ -33,11 +43,14 @@ def _verified(run, fetch):
             return False
         if {job["name"] for job in jobs} != {"observe", "verify"}:
             return False
-        if not all(job["run_id"] == run["id"] and job["head_sha"] == run["head_sha"]
+        if not all(type(job["run_id"]) is int and job["run_id"] == run["id"]
+                   and type(job["run_attempt"]) is int and job["run_attempt"] == 1
+                   and job["head_sha"] == run["head_sha"] and job["status"] == "completed"
                    and job["conclusion"] == "success" for job in jobs):
             return False
-        verify = next(job for job in jobs if job["name"] == "verify")
-        return [s["conclusion"] for s in verify["steps"] if s["name"] == PROOF_STEP] == ["success"]
+        by_name = {job["name"]: job for job in jobs}
+        return (_completed_steps(by_name["observe"], [OBSERVE_STEP])
+                and _completed_steps(by_name["verify"], [READBACK_STEP, PROOF_STEP]))
     except Exception:
         return False
 
@@ -68,7 +81,9 @@ def pilot_slots(runs, now, fetch=None):
             continue
         run = matching[0]
         entry["status"] = "UNVERIFIED"
-        if (type(run.get("id")) is not int or run["id"] <= 0 or run.get("run_attempt") != 1
+        if (type(run.get("id")) is not int or run["id"] <= 0
+                or type(run.get("workflow_id")) is not int or run["workflow_id"] != WORKFLOW_ID
+                or type(run.get("run_attempt")) is not int or run["run_attempt"] != 1
                 or not re.fullmatch("[0-9a-f]{40}", str(run.get("head_sha", "")))):
             continue
         entry["run_id"] = run["id"]

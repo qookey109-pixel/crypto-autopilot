@@ -101,6 +101,39 @@ class PureExistingShadowZipAuditTests(unittest.TestCase):
             with self.subTest(case=len(row[0])), self.assertRaises(OriginalZipReviewRequired):
                 verify_existing_original_zip(*row)
 
+    def test_archive_metadata_must_agree_with_run_and_download(self):
+        raw, expected, run, artifact, jobs = fixture(0)
+        origin = dict(artifact["workflow_run"], head_branch="main", head_sha=run["head_sha"])
+        full = dict(artifact, workflow_run=origin, size_in_bytes=len(raw))
+        verified = verify_existing_original_zip(raw, expected, run, full, jobs)
+        self.assertEqual(verified, verify_existing_original_zip(raw, expected, run, artifact, jobs))
+
+        for field, bad in (("head_sha", "different-sha"), ("head_branch", "other"),
+                           ("head_sha", None), ("id", float(run["id"]))):
+            changed = dict(full, workflow_run={**origin, field: bad})
+            with self.subTest(field=field, bad=bad), self.assertRaisesRegex(
+                OriginalZipReviewRequired, "GITHUB_ARTIFACT_RUN_LINEAGE"
+            ):
+                verify_existing_original_zip(raw, expected, run, changed, jobs)
+        for size in (len(raw) + 1, float(len(raw)), None):
+            with self.subTest(size=size), self.assertRaisesRegex(
+                OriginalZipReviewRequired, "GITHUB_ARTIFACT_SIZE"
+            ):
+                verify_existing_original_zip(raw, expected, run, dict(full, size_in_bytes=size), jobs)
+
+    def test_collector_metadata_cannot_contradict_archive_source(self):
+        raw, expected, run, artifact, jobs = fixture(0)
+        job = dict(jobs[0], head_sha=run["head_sha"], head_branch="main")
+        self.assertEqual(verify_existing_original_zip(raw, expected, run, artifact, [job]),
+                         verify_existing_original_zip(raw, expected, run, artifact, jobs))
+        for field, bad in (("head_sha", "different-sha"), ("head_branch", "other"),
+                           ("run_attempt", True), ("run_id", float(run["id"]))):
+            with self.subTest(field=field), self.assertRaisesRegex(OriginalZipReviewRequired, "COLLECT_JOB"):
+                verify_existing_original_zip(raw, expected, run, artifact, [{**job, field: bad}])
+        for field, bad in (("run_attempt", True), ("run_number", float(run["run_number"]))):
+            with self.subTest(field=field), self.assertRaisesRegex(OriginalZipReviewRequired, "GITHUB_RUN_IDENTITY"):
+                verify_existing_original_zip(raw, expected, {**run, field: bad}, artifact, jobs)
+
     def test_source_run_identity_and_collector_job_fail_closed(self):
         base = fixture(0)
         for group, field, bad in (
