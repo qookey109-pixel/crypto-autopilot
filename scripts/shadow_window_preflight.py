@@ -390,6 +390,33 @@ def _cscv_layout(update, origins, partitions):
     return {"remainder_rows": 0, "rows_per_partition": width, "overlapping_cuts": overlaps}
 
 
+def _disjoint_clock_bound(targets, cutoff_ms, minimum):
+    """Count time capacity only. Never return a replacement sample or split."""
+    # A shared interval counts at most once, even when many symbols have labels.
+    closed = set()
+    complete = set()
+    for target in targets:
+        interval = target["start_ms"], target["end_ms"]
+        if interval[1] <= cutoff_ms:
+            closed.add(interval)
+            if target["status"] == "complete":
+                complete.add(interval)
+
+    def capacity(intervals):
+        # Earliest finish leaves the most room for later half-open intervals.
+        count = 0
+        end = None
+        for start, stop in sorted(intervals, key=lambda pair: pair[1]):
+            if end is None or start >= end:
+                count += 1
+                end = stop
+        return count
+
+    ceiling = capacity(closed)
+    return {"closed_upper_bound": ceiling, "complete_upper_bound": capacity(complete),
+            "shortfall_even_ignoring_gaps": max(0, minimum - ceiling)}
+
+
 def split_capacity(rows, cutoff_ms):
     """Bound counts at each publication without selecting a split or scoring any trial."""
     raw = EDGE_POLICY.read_bytes()
@@ -423,6 +450,8 @@ def split_capacity(rows, cutoff_ms):
         horizons[horizon] = {
             "selected": report["selected"], "complete": len(complete),
             "complete_by_symbol": dict(sorted(by_symbol.items())),
+            "disjoint_clock": _disjoint_clock_bound(
+                report["targets"], cutoff_ms, update_min + validation_min),
             "distinct_complete_origins": len({origins[t["run_id"]] for t in complete}),
             "max_validation_rows_after_min_update": max(
                 (s["validation_rows"] for s in splits if s["update_rows"] >= update_min),

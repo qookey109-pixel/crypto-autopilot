@@ -1,4 +1,5 @@
 """Test publication-time capacity without prices, returns or a chosen split."""
+from bisect import bisect_right
 from collections import Counter
 import json
 import subprocess
@@ -15,6 +16,18 @@ from scripts import shadow_window_preflight as pre
 
 CUTOFF = 1797052711001
 CLI = [sys.executable, "scripts/shadow_window_preflight.py", "--split-capacity"]
+
+
+def clock_reference(targets):
+    # Dynamic programming over all rows, including simultaneous markets.
+    # Each optimum either skips the next row or adds it to a compatible prefix.
+    best = [0]
+    ends = []
+    for target in sorted(targets, key=lambda t: t["end_ms"]):
+        prefix = bisect_right(ends, target["start_ms"])
+        best.append(max(best[-1], best[prefix] + 1))
+        ends.append(target["end_ms"])
+    return best[-1]
 
 
 class SplitCapacityTests(unittest.TestCase):
@@ -82,6 +95,31 @@ class SplitCapacityTests(unittest.TestCase):
             {"after_partition": 1, "shared_range_ms": [3 * pre.HOUR, 5 * pre.HOUR],
              "same_publication": False, "left": [0, "S0"], "right": [1, "S1"]}])
 
+    def test_disjoint_clock_counts_shared_hours_once_without_filling_gaps(self):
+        h = pre.HOUR
+        rows = [
+            [119, 1, 10*h, 10*h, {"A": 0, "B": 15}],
+            [120, 2, 10*h, 10*h + 1, {"C": 0}],
+            [121, 3, 12*h, 12*h, {"D": 0}],
+            [122, 4, 14*h, 14*h, {"E": 15}],
+            [123, 5, 18*h, 18*h, {"A": 0, "C": 0, "D": 0}],
+            [124, 6, 19*h, 20*h, {"E": 0}],
+            [190, 7, 19*h, 19*h, {"E": 15}],
+        ]
+
+        def clock(cutoff):
+            return pre.split_capacity(rows[::-1], cutoff)["horizons"]["4"]["disjoint_clock"]
+
+        # A and C share [11,15). D spans [13,17). E starts at 15 but
+        # its only scheduled witness is unavailable until after hour 20.
+        self.assertEqual(clock(10*h), {"closed_upper_bound": 0, "complete_upper_bound": 0,
+                                       "shortfall_even_ignoring_gaps": 180})
+        self.assertEqual(clock(19*h - 1)["closed_upper_bound"], 1)
+        self.assertEqual(clock(19*h), {"closed_upper_bound": 2, "complete_upper_bound": 1,
+                                       "shortfall_even_ignoring_gaps": 178})
+        self.assertEqual(clock(20*h)["complete_upper_bound"], 1)
+        self.assertEqual(clock(20*h + 1)["complete_upper_bound"], 2)
+
     def test_policy_drift_and_missing_cutoff(self):
         with patch.object(pre, "EDGE_POLICY") as policy:
             policy.read_bytes.return_value = pre.POLICY.read_bytes()
@@ -120,6 +158,12 @@ class SplitCapacityTests(unittest.TestCase):
         for horizon, item in report["horizons"].items():
             targets = full["horizons"][horizon]["targets"]
             complete = [t for t in targets if t["status"] == "complete"]
+            ceiling = clock_reference(t for t in targets if t["status"] != "crosses_cutoff")
+            self.assertEqual(item["disjoint_clock"], {
+                "closed_upper_bound": ceiling, "complete_upper_bound": clock_reference(complete),
+                "shortfall_even_ignoring_gaps": max(0, 180 - ceiling),
+            })
+            self.assertLessEqual(ceiling, len(splits))
             self.assertEqual(item["selected"], len(targets))
             self.assertEqual(item["complete"], len(complete))
             self.assertEqual(item.pop("complete_by_symbol"), Counter(t["symbol"] for t in complete))

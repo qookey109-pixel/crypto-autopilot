@@ -251,3 +251,28 @@ cuts sharing target hours across markets. This last count is a timing
 diagnostic only. Independence, feature lookback, publication delays within
 blocks, strategy evidence and formal partition integrity remain separate.
 No overfitting probability is calculated from the projection.
+
+### How much time coverage is available across markets?
+
+The same `--split-capacity` report includes a separate `disjoint_clock`
+diagnostic. It assumes at most one observation for a given target interval
+across markets and no shared target hours anywhere. This is a sensitivity
+check, not an additional policy gate. The pooled results stay unchanged.
+
+For each horizon, start from the original per-market selection. Count the
+maximum number of mutually disjoint, closed intervals. Taking the earliest
+end leaves at least as much room for later intervals as any other first
+choice. Intervals that just touch may both count. CI checks the result with
+a separate dynamic program that keeps simultaneous markets in its input.
+
+- `closed_upper_bound` ignores gaps for an optimistic ceiling. It never
+  credits an unfinished window or creates evidence.
+- `complete_upper_bound` additionally requires at least one market with all
+  hours witnessed before the cutoff. It does not require all markets to be
+  complete. Neither number is a usable sample or an independence claim.
+- `shortfall_even_ignoring_gaps` compares the closed ceiling with the sum
+  of the frozen UPDATE and VALIDATION minima. It shows how far timing alone
+  falls short under this assumption. It is not a count of required runs.
+
+The calculation returns counts only. No rows are replaced, no split is
+selected, and no coverage, schedule or execution authority changes.
