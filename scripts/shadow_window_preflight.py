@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "research/diagnostics/shadow-119-190-coverage-v0-1.json"
 POLICY = ROOT / "config/strategy_research_loop_v0_1.json"
 SHA = "b6241d09e9beee90111768fe5264f47549a0a73f9b116f4e5eef1d65b0af4c37"
+FUNDING_POLICY = ROOT / "config/simulation_funding_admission_v0_1.json"
+FUNDING_SHA = "b9871ca38bcb69d0850effc4ea56c9e43ff710e798a73966425b000f83521f6c"
 HOUR = 3_600_000
 HORIZONS = (1, 4, 12, 24)
 
@@ -39,7 +42,7 @@ def _hours(rows):
 
 
 def _ranges(hours):
-    """Union of missing symbol-hours as half-open UTC millisecond intervals."""
+    """Union of symbol-hours as half-open UTC millisecond intervals."""
     ranges = []
     for hour in sorted(hours):
         if ranges and ranges[-1][1] == hour * HOUR:
@@ -122,7 +125,7 @@ def _source_spans(hours, sources):
     return spans
 
 
-def coverage_before(rows, cutoff_ms):
+def _publication_index(rows, cutoff_ms):
     """Scheduled-only evidence known strictly before a proposed split."""
     if type(cutoff_ms) is not int or cutoff_ms <= 0:
         raise ValueError("Expected a positive UTC millisecond cutoff")
@@ -143,6 +146,11 @@ def coverage_before(rows, cutoff_ms):
             for hour in range(boundary - 240, boundary):
                 witnesses[symbol].setdefault(hour, (published, run_id))
 
+    return len(visible), witnesses, events
+
+
+def coverage_before(rows, cutoff_ms):
+    count, witnesses, events = _publication_index(rows, cutoff_ms)
     last_hour = {symbol: max(index) for symbol, index in witnesses.items()}
     horizons = {}
     for horizon in HORIZONS:
@@ -181,7 +189,7 @@ def coverage_before(rows, cutoff_ms):
             targets.append({**target, "status": status})
         horizons[str(horizon)] = {**counts, "targets": targets}
     return {"schema": "shadow-publication-cutoff-v0.1", "before_ms": cutoff_ms,
-            "scheduled_runs": len(visible), "observations": len(events), "horizons": horizons,
+            "scheduled_runs": count, "observations": len(events), "horizons": horizons,
             "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
 
 
@@ -324,6 +332,39 @@ def screen(config):
             "by_family": dict(Counter(c["family"] for c in candidates)), "candidates": candidates}
 
 
+def funding_context(rows, cutoff_ms):
+    """Compare symbol-hour coverage with the frozen funding scope, without reading rates."""
+    count, witnesses, events = _publication_index(rows, cutoff_ms)
+    raw = FUNDING_POLICY.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != FUNDING_SHA:
+        raise ValueError("Funding scope digest mismatch")
+    contract = json.loads(raw)["input_contract"]
+    symbol = contract["symbol"]
+    start = int(datetime.fromisoformat(contract["window_start_utc"]).timestamp()) * 1000
+    end = int(datetime.fromisoformat(contract["window_end_exclusive_utc"]).timestamp()) * 1000
+
+    sources = witnesses.get(symbol, {})
+    hours = set(sources)
+    common = {hour for hour in hours if start <= hour * HOUR and (hour + 1) * HOUR <= end}
+    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
+    return {
+        "schema": "shadow-funding-context-v0.1", "before_ms": cutoff_ms,
+        "status": "REVIEW_REQUIRED", "symbol": symbol, "funding_config_sha256": FUNDING_SHA,
+        "funding_window_ms": [start, end],
+        "symbol_windows": sum(event[3] == symbol for event in events),
+        "distinct_symbol_hours": len(hours), "hours_inside_funding_window": len(common),
+        "hours_outside_funding_window": len(hours - common),
+        "outside_ranges_ms": _ranges(hours - common), "inside_ranges_ms": _ranges(common),
+        "source_spans": _source_spans(sorted(hours), sources),
+        "scheduled_runs": count, "observations": len(events),
+        "screened_parameters": research["reviewed"], "by_family": research["by_family"],
+        "research_registry_sha256": research["registry_sha256"],
+        "missing_inputs": research["by_missing_input"],
+        "price_inputs_present": False, "funding_observations_read": False,
+        "backtest_executed": False, "automatic_promotion": False,
+    }
+
+
 def report():
     coverage = audit_coverage(load_rows(SNAPSHOT))
     research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
@@ -345,8 +386,11 @@ if __name__ == "__main__":
                       help="Trace internal gaps to adjacent same-symbol capture windows")
     mode.add_argument("--trailing-context", action="store_true",
                       help="Trace trailing gaps and check 240-hour prefix boundaries at cutoff")
+    mode.add_argument("--funding-context", action="store_true",
+                      help="Compare scheduled BTC coverage with the frozen funding window")
     options = parser.parse_args()
-    if options.gap_inventory or options.internal_context or options.trailing_context:
+    if (options.gap_inventory or options.internal_context
+            or options.trailing_context or options.funding_context):
         if options.before_ms is None:
             parser.error("This diagnostic requires --before-ms")
         diagnostic = gap_inventory
@@ -354,9 +398,13 @@ if __name__ == "__main__":
             diagnostic = internal_context
         elif options.trailing_context:
             diagnostic = trailing_context
+        elif options.funding_context:
+            diagnostic = funding_context
         audit = diagnostic(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
-        if options.summary and options.internal_context:
+        if options.summary and options.funding_context:
+            audit.pop("source_spans")
+        elif options.summary and options.internal_context:
             for group in audit["groups"]:
                 group.pop("hours")
         elif options.summary:
