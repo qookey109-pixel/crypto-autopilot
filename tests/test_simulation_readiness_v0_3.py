@@ -161,6 +161,77 @@ class SimulationReadinessV03Tests(unittest.TestCase):
                 with self.assertRaisesRegex(SimulationReadinessError, name):
                     run_readiness({**self.payloads, "4H": data}, receipt)
 
+    def _repack_four_hour(self, table):
+        import pyarrow.parquet as pq
+
+        # Exercise the final row group without relying on optional footer statistics.
+        buffer = BytesIO()
+        pq.write_table(table, buffer, compression="zstd", row_group_size=81, write_statistics=False)
+        data = buffer.getvalue()
+        receipt = copy.deepcopy(self.receipt)
+        receipt["intervals"][-1].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+        return {**self.payloads, "4H": data}, receipt
+
+    def test_rehashed_incomplete_or_rounded_values_stop_both_paths_before_decode(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        from test_simulation_funding_v0_1 import funding_report
+
+        from crypto_autopilot.paper.simulation_funding_v0_1 import (
+            run_readiness_with_verified_funding,
+        )
+
+        table = pq.ParquetFile(BytesIO(self.payloads["4H"])).read(use_threads=False)
+        n = table.num_rows
+
+        def replace(source, name, values, dtype):
+            index = source.schema.get_field_index(name)
+            return source.set_column(index, name, pa.array(values, type=dtype))
+
+        # Converting to float first would conceal open > high in the final candle.
+        impossible = table
+        for name in ("open", "high", "low", "close"):
+            last = 2**53 + int(name == "open")
+            impossible = replace(impossible, name, [100] * (n - 1) + [last], pa.int64())
+        times = table.column("time_ms").to_pylist()
+        rounded = replace(table, "volume", [0] * (n - 1) + [2**63 + 1], pa.uint64())
+        missing = replace(table, "volume", [1.0] * (n - 1) + [None], pa.float64())
+        missing_time = replace(table, "time_ms", times[:-1] + [None], pa.int64())
+        cases = (
+            ("rounded price", impossible, "4H open"),
+            ("rounded volume", rounded, "4H volume"),
+            ("missing volume", missing, "4H volume"),
+            ("missing time", missing_time, "4H time_ms"),
+            ("short file", table.slice(0, n - 1), "row count.*4H"),
+        )
+        for case, changed, reason in cases:
+            payloads, receipt = self._repack_four_hour(changed)
+            for run, args in (
+                (run_readiness, ()),
+                (run_readiness_with_verified_funding, (funding_report(),)),
+            ):
+                with self.subTest(case=case, entry=run.__name__), mock.patch(
+                    "crypto_autopilot.storage.parquet.parquet_to_candles", wraps=parquet_to_candles
+                ) as decode:
+                    with self.assertRaisesRegex(SimulationReadinessError, reason):
+                        run(payloads, receipt, *args)
+                    decode.assert_not_called()
+
+    def test_exact_large_integers_and_zero_volume_survive_parquet_readback(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        table = pq.ParquetFile(BytesIO(self.payloads["4H"])).read(use_threads=False)
+        index = table.schema.get_field_index("volume")
+        for dtype, value in ((pa.int64(), 2**53 + 2), (pa.uint64(), 2**63)):
+            with self.subTest(dtype=dtype):
+                volume = pa.array([0] * (table.num_rows - 1) + [value], type=dtype)
+                changed = table.set_column(index, "volume", volume)
+                payloads, receipt = self._repack_four_hour(changed)
+                candles = load_verified_sample(payloads, receipt)["4H"]
+                self.assertEqual(candles[0].volume, 0.0)
+                self.assertEqual(int(candles[-1].volume), value)
+
     def test_plans_are_candle_derived_and_causal(self):
         plans = generate_plans(self.candles)
         self.assertGreater(len(plans), 0)
