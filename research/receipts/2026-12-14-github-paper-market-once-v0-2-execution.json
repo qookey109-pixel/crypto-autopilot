@@ -1,0 +1,8 @@
+{
+  "schema": "github-paper-once-release-v0.2",
+  "status": "OWNER_DISPATCH_ONLY_AFTER_REVIEWED_MAIN_MERGE",
+  "config": "config/github_paper_market_once_v0_2_execution.json",
+  "config_git_blob_sha": "f359653de0ea723aa91c347e7fa8e444549a289e",
+  "reviewed_revision": "ac4cc9d270f2435d03a917bba6ec1cd42495b1c5",
+  "scope": "CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0"
+}
