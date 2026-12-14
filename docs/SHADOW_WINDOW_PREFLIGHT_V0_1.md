@@ -161,3 +161,31 @@ number of previously incomplete closed targets first covered at publication,
 separately by horizon. These counts illustrate when a retrospective join
 could introduce look-ahead. They do not select a training split or measure
 strategy performance. The test uses only the pinned availability projection.
+
+## Funding window comparison
+
+In the installed GitHub CI environment run
+`python scripts/shadow_window_preflight.py --funding-context --before-ms 1797052711001 --summary`.
+Omit `--summary` to trace each continuous span to its first published run.
+Run `python -m pytest tests/test_shadow_funding_context_v0_1.py -q -s` for
+a separate reconstruction and the `SHADOW_FUNDING_CONTEXT` log.
+
+The input is the pinned availability projection. The comparison uses the
+[prepared funding contract](../config/simulation_funding_admission_v0_1.json)
+with the digest from its [receipt](../research/receipts/2026-09-11-simulation-funding-admission-v0-1-prepared.json).
+Count a closed hour once for the exact contract symbol. Its full interval
+must fit inside the funding window. Exclude manual runs and publications at
+or after the cutoff. A match establishes only time overlap. Never infer a
+rate, fill a gap with zero, or substitute the rate from a different hour.
+
+At the cutoff above, 70 published BTC prefixes give 982 distinct hours
+from 2026-10-31 12:00 through 2026-12-11 10:00 UTC, end exclusive. None
+overlap the August 1 to August 28 UTC funding scope. The 316 missing
+symbol-hours across all markets refer to target coverage in the gap
+inventory and are counted separately.
+
+The 120 research parameter sets include 24 trend configurations. The
+projection lacks prices. Evaluating any of them would first require approved
+price and funding evidence for the same symbol and period, a reviewed
+chronological split and separate admission. No return calculation, strategy
+registration, provider read or backfill occurs here.
