@@ -10,7 +10,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping, Sequence
-from typing import TypedDict
+from typing import TypeGuard, TypedDict
 
 HOUR_MS = 3_600_000
 MAX_REPORTS = 100
@@ -45,8 +45,12 @@ def _canonical_hash(value: object) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _is_json_number(value: object) -> TypeGuard[int | float]:
+    return type(value) in (int, float)
+
+
 def _candle_number(value: object) -> int | float:
-    if type(value) is not int and type(value) is not float:
+    if not _is_json_number(value):
         raise ContinuityReviewRequired("CANDLE_OHLCV")
     try:
         _require(math.isfinite(value), "CANDLE_OHLCV")
