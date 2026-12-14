@@ -5,7 +5,7 @@ import hashlib
 import io
 import json
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from crypto_autopilot.research.shadow_original_zip_audit_v0_1 import (
@@ -179,6 +179,50 @@ class PureExistingShadowZipAuditTests(unittest.TestCase):
         artifact["digest"] = "sha256:" + expected["zip_sha256"]
         with self.assertRaisesRegex(OriginalZipReviewRequired, "ZIP_CONTENT_BOUND"):
             verify_existing_original_zip(raw, expected, run, artifact, jobs)
+
+    def test_optional_publication_times_must_form_a_possible_timeline(self):
+        raw, expected, run, artifact, jobs = fixture(0)
+        stamp = run["created_at"]
+        origin = datetime.fromisoformat(stamp)
+
+        def at(seconds):
+            return (origin + timedelta(seconds=seconds)).isoformat().replace("+00:00", "Z")
+
+        started = dict(run, run_started_at=stamp, updated_at=at(4))
+        uploaded = dict(artifact, created_at=at(3))
+        full = (raw, expected, started, uploaded, jobs)
+        self.assertEqual(verify_existing_original_zip(*full),
+                         verify_existing_original_zip(raw, expected, run, artifact, jobs))
+        for group, field, value in (
+            (2, "run_started_at", at(-1)),
+            (2, "run_started_at", at(1)),  # The capture predates this start.
+            (2, "updated_at", at(2)),  # The artifact was created after publication.
+            (3, "created_at", at(-1)),
+            (2, "run_started_at", None),
+            (3, "created_at", "not-a-time"),
+            (2, "updated_at", stamp[:-1]),
+        ):
+            item = copy.deepcopy(full)
+            item[group][field] = value
+            with self.subTest(group=group, field=field, value=value), self.assertRaisesRegex(
+                OriginalZipReviewRequired, "RUN_TIME|PUBLICATION_CLOCK"
+            ):
+                verify_existing_original_zip(*item)
+
+    def test_capture_at_upload_second_and_after_publication(self):
+        raw, expected, run, artifact, jobs = fixture(0)
+        stamp = run["created_at"]
+        full = (raw, expected, dict(run, updated_at=stamp), dict(artifact, created_at=stamp), jobs)
+        same_second = replace_zip(full, report_fixture(0, capture_shift_ms=999))
+        self.assertEqual(audit_existing_original_zip_batch([same_second])["report_count"], 1)
+
+        late = report_fixture(0, capture_shift_ms=1000)
+        for source in (full, (raw, expected, full[2], artifact, jobs),
+                       (raw, expected, run, full[3], jobs)):
+            with self.subTest(run=source[2].keys(), artifact=source[3].keys()), self.assertRaisesRegex(
+                OriginalZipReviewRequired, "PUBLICATION_CLOCK"
+            ):
+                audit_existing_original_zip_batch([replace_zip(source, late)])
 
     def test_capture_time_cannot_be_backdated_or_future_leaked(self):
         original = fixture(0)
