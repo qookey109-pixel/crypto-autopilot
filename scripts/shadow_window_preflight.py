@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from crypto_autopilot.strategy_edge_validation import policy_from_dict
 from crypto_autopilot.strategy_research_loop import build_candidate_registry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,8 @@ POLICY = ROOT / "config/strategy_research_loop_v0_1.json"
 SHA = "b6241d09e9beee90111768fe5264f47549a0a73f9b116f4e5eef1d65b0af4c37"
 FUNDING_POLICY = ROOT / "config/simulation_funding_admission_v0_1.json"
 FUNDING_SHA = "b9871ca38bcb69d0850effc4ea56c9e43ff710e798a73966425b000f83521f6c"
+EDGE_POLICY = ROOT / "config/strategy_edge_validation_v0_1.json"
+EDGE_SHA = "9055265303a55111566c5d3be2cb3c7e80e0d460e51c647cec0e0c93e02a7497"
 HOUR = 3_600_000
 HORIZONS = (1, 4, 12, 24)
 
@@ -365,6 +368,50 @@ def funding_context(rows, cutoff_ms):
     }
 
 
+def split_capacity(rows, cutoff_ms):
+    """Bound counts at each publication without selecting a split or scoring any trial."""
+    raw = EDGE_POLICY.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != EDGE_SHA:
+        raise ValueError("Edge policy digest mismatch")
+    policy = policy_from_dict(json.loads(raw))
+    update_min = policy.minimum_update_observations
+    validation_min = policy.minimum_validation_observations
+    coverage = coverage_before(rows, cutoff_ms)
+    origins = {rid: published for _, published, _, rid, _ in _visible_windows(rows, cutoff_ms)}
+    boundaries = sorted(set(origins.values()))
+    horizons = {}
+    for horizon, report in coverage["horizons"].items():
+        # Keep the original clock-selected targets. Completeness may remove a
+        # target from the count but must never release its slot for reuse.
+        complete = [t for t in report["targets"] if t["status"] == "complete"]
+        by_symbol = Counter(t["symbol"] for t in complete)
+        splits = []
+        for split in boundaries:
+            # known_ms is the last first-witness publication. An outcome
+            # published exactly at the boundary is already too late for UPDATE.
+            update = sum(t["known_ms"] < split for t in complete)
+            validation = sum(origins[t["run_id"]] >= split for t in complete)
+            splits.append({"split_ms": split, "update_rows": update, "validation_rows": validation,
+                           "excluded_complete_rows": len(complete) - update - validation})
+        horizons[horizon] = {
+            "selected": report["selected"], "complete": len(complete),
+            "complete_by_symbol": dict(sorted(by_symbol.items())),
+            "distinct_complete_origins": len({origins[t["run_id"]] for t in complete}),
+            "max_validation_rows_after_min_update": max(
+                (s["validation_rows"] for s in splits if s["update_rows"] >= update_min),
+                default=None),
+            "pooled_boundaries_meeting_counts": sum(
+                s["update_rows"] >= update_min and s["validation_rows"] >= validation_min
+                for s in splits),
+            "boundaries": splits,
+        }
+    return {"schema": "shadow-split-capacity-v0.1", "before_ms": cutoff_ms,
+            "edge_config_sha256": EDGE_SHA, "minimum_update_rows": update_min,
+            "minimum_validation_rows": validation_min, "publication_boundaries": len(boundaries),
+            "horizons": horizons, "status": "REVIEW_REQUIRED", "counts_only": True,
+            "split_selected": False, "backtest_executed": False, "automatic_promotion": False}
+
+
 def report():
     coverage = audit_coverage(load_rows(SNAPSHOT))
     research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
@@ -388,9 +435,11 @@ if __name__ == "__main__":
                       help="Trace trailing gaps and check 240-hour prefix boundaries at cutoff")
     mode.add_argument("--funding-context", action="store_true",
                       help="Compare scheduled BTC coverage with the frozen funding window")
+    mode.add_argument("--split-capacity", action="store_true",
+                      help="Bound time-separated row counts at every scheduled publication")
     options = parser.parse_args()
     if (options.gap_inventory or options.internal_context
-            or options.trailing_context or options.funding_context):
+            or options.trailing_context or options.funding_context or options.split_capacity):
         if options.before_ms is None:
             parser.error("This diagnostic requires --before-ms")
         diagnostic = gap_inventory
@@ -400,9 +449,15 @@ if __name__ == "__main__":
             diagnostic = trailing_context
         elif options.funding_context:
             diagnostic = funding_context
+        elif options.split_capacity:
+            diagnostic = split_capacity
         audit = diagnostic(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
-        if options.summary and options.funding_context:
+        if options.summary and options.split_capacity:
+            for item in audit["horizons"].values():
+                item.pop("boundaries")
+                item.pop("complete_by_symbol")
+        elif options.summary and options.funding_context:
             audit.pop("source_spans")
         elif options.summary and options.internal_context:
             for group in audit["groups"]:

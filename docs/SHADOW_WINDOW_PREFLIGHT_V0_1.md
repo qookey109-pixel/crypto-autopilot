@@ -189,3 +189,39 @@ projection lacks prices. Evaluating any of them would first require approved
 price and funding evidence for the same symbol and period, a reviewed
 chronological split and separate admission. No return calculation, strategy
 registration, provider read or backfill occurs here.
+
+## Chronological split capacity V0.1
+
+In installed GitHub-hosted CI run
+`python scripts/shadow_window_preflight.py --split-capacity --before-ms 1797052711001 --summary`.
+Omit `--summary` for every boundary and the complete target counts by symbol.
+Use `python -m pytest tests/test_shadow_split_capacity_v0_1.py -q -s` to
+compare UPDATE against prefixes with later publications removed.
+
+This diagnostic asks how many already selected, non-overlapping targets could
+appear on each side of a time split. It uses the minimum row counts from the
+[frozen edge policy](../config/strategy_edge_validation_v0_1.json) pinned by
+its [receipt](../research/receipts/2026-08-28-strategy-edge-validation-v0-1-prepared.json).
+For each horizon, keep the selection clock running across the boundary.
+Consider every distinct scheduled publication S before the outer cutoff.
+Publications tied at S stay together.
+
+- UPDATE requires every target hour to have a published witness strictly before S.
+- VALIDATION requires an origin published at or after S and complete coverage
+  published strictly before the outer cutoff.
+- Exclude earlier origins whose outcomes only become known at S or later.
+  Do not replace them, restart selection or count missing labels as zero.
+
+For a nonempty validation side, moving an intermediate boundary forward to
+the next publication keeps its validation origins and can only increase the
+UPDATE count. The sweep therefore covers the most generous counts for every
+such grouping. A null validation maximum means no tested publication had
+enough UPDATE rows. Zero means the UPDATE minimum was possible but no
+complete validation row remained.
+
+The pooled count is an optimistic upper bound of one row per complete
+symbol target. Markets can share a publication and common risk. Neither
+independence nor a return matrix follows from that count. Inspect distinct
+origin times and single-symbol totals separately. Never pool horizons.
+No split is chosen, no price or funding input is read, and all existing
+gates including disjointness and costs still apply.
