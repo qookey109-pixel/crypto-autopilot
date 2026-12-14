@@ -8,9 +8,13 @@ from pathlib import Path
 
 from crypto_autopilot.backtest import BacktestConfig, FundingPoint, LongTradePlan, run_long_backtest
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research.frozen_trials_v0_1 import (
+    RESEARCH_CONFIG_SHA256,
+    build_frozen_registry,
+    read_frozen_policy,
+)
 from crypto_autopilot.strategy_research_loop import (
     audit_paper_performance,
-    build_candidate_registry,
     paper_ledger_from_backtest_result,
     paper_ledger_from_dict,
     policy_from_config,
@@ -92,10 +96,10 @@ def _funding_manifest(points, costs):
 
 
 def batch(*, funding_stress=False):
-    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    config = read_frozen_policy(CONFIG)
     if config["execution"]["repository_validation_and_synthetic_fixtures_authorized"] is not True:
         raise ValueError("Synthetic fixture scope missing")
-    registry = build_candidate_registry(config)
+    registry = build_frozen_registry(config)
     policy = policy_from_config(config)
     grid = [c for c in registry.candidates if c.family == "trend_following" and c.horizon == "INTRADAY"]
     if len(grid) != 8:
@@ -132,6 +136,7 @@ def batch(*, funding_stress=False):
                     row[key] = audit["metrics"][key]
             rows.append(row)
     report = {"source": "SYNTHETIC_FIXTURE", "registry_sha256": registry.registry_sha256,
+              "research_config_sha256": RESEARCH_CONFIG_SHA256,
               "eligible_for_promotion": False, "rows": rows}
     if manifest:
         report["funding_stress"] = manifest

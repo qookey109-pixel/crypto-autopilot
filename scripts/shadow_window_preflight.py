@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from datetime import datetime
 import hashlib
 import json
+from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
+from crypto_autopilot.research.frozen_trials_v0_1 import (
+    RESEARCH_CONFIG_SHA256,
+    build_frozen_registry,
+    read_frozen_policy,
+)
 from crypto_autopilot.strategy_edge_validation import policy_from_dict
-from crypto_autopilot.strategy_research_loop import build_candidate_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "research/diagnostics/shadow-119-190-coverage-v0-1.json"
@@ -316,7 +320,7 @@ def screen(config):
             or config["authority"]["backtest_admission_authorized"] is not False
             or config["composition"]["automatic_promotion"] is not False):
         raise ValueError("Research-only policy changed")
-    registry = build_candidate_registry(config)
+    registry = build_frozen_registry(config)
     families = {
         "trend_following": ("slow_window", "CLOSE"),
         "mean_reversion": ("lookback", "CLOSE"),
@@ -349,7 +353,7 @@ def funding_context(rows, cutoff_ms):
     sources = witnesses.get(symbol, {})
     hours = set(sources)
     common = {hour for hour in hours if start <= hour * HOUR and (hour + 1) * HOUR <= end}
-    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
+    research = screen(read_frozen_policy(POLICY))
     return {
         "schema": "shadow-funding-context-v0.1", "before_ms": cutoff_ms,
         "status": "REVIEW_REQUIRED", "symbol": symbol, "funding_config_sha256": FUNDING_SHA,
@@ -361,6 +365,7 @@ def funding_context(rows, cutoff_ms):
         "source_spans": _source_spans(sorted(hours), sources),
         "scheduled_runs": count, "observations": len(events),
         "screened_parameters": research["reviewed"], "by_family": research["by_family"],
+        "research_config_sha256": RESEARCH_CONFIG_SHA256,
         "research_registry_sha256": research["registry_sha256"],
         "missing_inputs": research["by_missing_input"],
         "price_inputs_present": False, "funding_observations_read": False,
@@ -423,6 +428,7 @@ def split_capacity(rows, cutoff_ms):
     if hashlib.sha256(raw).hexdigest() != EDGE_SHA:
         raise ValueError("Edge policy digest mismatch")
     policy = policy_from_dict(json.loads(raw))
+    research = screen(read_frozen_policy(POLICY))
     update_min = policy.minimum_update_observations
     validation_min = policy.minimum_validation_observations
     coverage = coverage_before(rows, cutoff_ms)
@@ -463,6 +469,8 @@ def split_capacity(rows, cutoff_ms):
             "boundaries": splits,
         }
     return {"schema": "shadow-split-capacity-v0.1", "before_ms": cutoff_ms,
+            "research_config_sha256": RESEARCH_CONFIG_SHA256,
+            "research_registry_sha256": research["registry_sha256"],
             "edge_config_sha256": EDGE_SHA, "minimum_update_rows": update_min,
             "minimum_validation_rows": validation_min, "publication_boundaries": len(boundaries),
             "cscv_partitions": policy.cscv_partitions,
@@ -471,9 +479,10 @@ def split_capacity(rows, cutoff_ms):
 
 
 def report():
+    research = screen(read_frozen_policy(POLICY))
     coverage = audit_coverage(load_rows(SNAPSHOT))
-    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
     return {"schema": "shadow-window-preflight-v0.1", "snapshot_sha256": SHA,
+            "research_config_sha256": RESEARCH_CONFIG_SHA256,
             "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False,
             "blockers": ["HISTORICAL_CAPTURE_GAPS", "COVERAGE_ONLY_NO_PRICES",
                          "NO_BACKTEST_ADMISSION", "NO_PROVEN_STRATEGY_EDGE"],

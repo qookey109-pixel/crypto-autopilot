@@ -276,3 +276,29 @@ a separate dynamic program that keeps simultaneous markets in its input.
 
 The calculation returns counts only. No rows are replaced, no split is
 selected, and no coverage, schedule or execution authority changes.
+
+## Frozen research inputs
+
+The default report, `--funding-context`, `--split-capacity` and both
+[synthetic batch modes](SYNTHETIC_COST_CONTRACT_V0_1.md) check the same
+[research configuration](../config/strategy_research_loop_v0_1.json).
+Verify its exact bytes against the [preparation receipt](../research/receipts/2026-08-28-strategy-research-loop-v0-1-prepared.json).
+This also covers the paper audit seed, which does not affect candidate IDs.
+
+Before selecting the eight intraday trend cases, recompute the digest of
+all 120 ordered candidate payloads. Use compact JSON with sorted object keys
+and preserve list order. Require agreement with the registry's own digest
+and the original [SHADOW_PREFLIGHT output](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49256132761/job/151538146551).
+IDs contain an ordinal, so counting distinct IDs alone misses duplicate
+hypotheses. Never refresh the reference from the input under review.
+
+Reports include `research_config_sha256`. Compare `screen.registry_sha256`
+in the default report, `research_registry_sha256` in funding and split reports,
+and `registry_sha256` in the synthetic batch. The shared identifiers cover
+the trial definitions only. They do not map the Shadow time horizons to
+holding periods, supply prices or make synthetic results historical.
+
+In hosted CI run `python -m pytest tests/test_frozen_trials_v0_1.py -q -s`.
+A one-byte change in a temporary copy, a reordered candidate list or an
+incorrect claimed digest must stop the affected reports before signal
+generation. The timing-only gap inventory does not require a trial grid.

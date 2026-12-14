@@ -1,16 +1,16 @@
 """The Shadow diagnostics and the synthetic batch must use the same frozen trials."""
+
+import json
+import unittest
 from dataclasses import replace
 from hashlib import sha256
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
 
 from crypto_autopilot import strategy_research_loop as loop
 from scripts import run_synthetic_paper_batch as batch
 from scripts import shadow_window_preflight as pre
-
 
 RECEIPT = pre.ROOT / "research/receipts/2026-08-28-strategy-research-loop-v0-1-prepared.json"
 REGISTRY = "a72fd246aad74b8715d1128064be35362cdc2176a738fb9256c2c66e9c76b654"
@@ -87,4 +87,10 @@ class FrozenTrialTests(unittest.TestCase):
         self.assertEqual(screen["screen"]["registry_sha256"], REGISTRY)
         self.assertEqual(funding["research_registry_sha256"], REGISTRY)
         self.assertEqual(split["research_registry_sha256"], REGISTRY)
+        for stress in (False, True):
+            report = batch.batch(funding_stress=stress)
+            self.assertEqual(report["research_config_sha256"], receipt["sha256"])
+            self.assertEqual(report["registry_sha256"], REGISTRY)
+            self.assertIs(report["eligible_for_promotion"], False)
+            self.assertEqual(len(report["rows"]), 24)
         print("FROZEN_TRIAL_INPUTS", receipt["sha256"], REGISTRY, "120 trials, 8 intraday trend")
