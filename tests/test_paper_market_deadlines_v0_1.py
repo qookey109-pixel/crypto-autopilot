@@ -64,6 +64,26 @@ class PaperMarketDeadlines(unittest.TestCase):
         self.send.assert_not_called()
         self.assertIsNone(original(self.root, self.remote))
 
+    def test_expiry_during_first_request_check_preserves_only_the_reservation(self):
+        now = self.slot + pilot.LATE_MS - 1
+        original = pilot.remote_head
+        published = None
+
+        def slow_lookup(root, remote):
+            nonlocal now, published
+            result = original(root, remote)
+            if published is not None:
+                now += 1
+            published = result
+            return result
+
+        with patch.object(pilot, "remote_head", slow_lookup):
+            with self.assertRaisesRegex(ValueError, "Outside authorized windows"):
+                pilot.run_slot(self.remote, self.root / "writer", self.slot, "5", clock=lambda: now)
+        self.send.assert_not_called()
+        self.assertIsNotNone(published)
+        self.assertEqual(original(self.root, self.remote), published)
+
     def test_book_expires_during_second_ownership_check(self):
         now = self.slot + pilot.AGE_MS
         self.send.side_effect = quotes(self.slot)
@@ -92,6 +112,23 @@ class PaperMarketDeadlines(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Crossed"):
             pilot.capture_market(self.slot, lambda: self.slot + 500, lambda: None)
         self.send.assert_called_once()
+
+    def test_book_expires_while_trades_are_in_flight(self):
+        replies = iter(quotes(self.slot))
+        now = self.slot + pilot.AGE_MS
+
+        def delayed_reply(*args, **kwargs):
+            nonlocal now
+            if self.send.call_count == 2:
+                now += 1
+            return next(replies)
+
+        self.send.side_effect = delayed_reply
+        with self.assertRaisesRegex(ValueError, "stale"):
+            pilot.run_slot(self.remote, self.root / "writer", self.slot, "4", clock=lambda: now)
+        self.assertEqual(self.send.call_count, 2)
+        files = pilot.git(self.root, "--git-dir", self.remote, "ls-tree", "-r", "--name-only", "HEAD")
+        self.assertEqual(files.stdout.splitlines(), ["README.md", f"claims/{self.slot}.json"])
 
     def entry(self, name, cron, owner, slot, *extra):
         work = self.root / name
@@ -145,3 +182,5 @@ class PaperMarketDeadlines(unittest.TestCase):
                     path = Path(folder, f"{self.slot}.json")
                     self.assertEqual((work / path).read_bytes(),
                                      (self.root / "verify1" / path).read_bytes())
+        print("PAPER_MARKET_SYNTHETIC file_only=true mocked_requests=4 "
+              "fresh_readbacks=2 sequence=1,2 cash_usd=10000 positions=0 decision=NO_TRADE")

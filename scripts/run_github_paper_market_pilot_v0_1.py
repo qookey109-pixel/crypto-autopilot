@@ -77,6 +77,16 @@ def write_new(path, row):
         file.write("\n")
 
 
+def _check_market_time(value, now):
+    if type(value) is not int or not 0 <= now - value <= AGE_MS:
+        raise ValueError("Market timestamp stale or future")
+
+
+def _check_spread(bid, ask):
+    if bid > ask:
+        raise ValueError("Crossed market")
+
+
 def check_observation(row, slot):
     if (row.get("provider") != "PIONEX_PUBLIC" or row.get("symbol") != SYMBOL
             or row.get("provider_calls") != 2 or row.get("slot_ms") != slot):
@@ -86,33 +96,44 @@ def check_observation(row, slot):
         raise ValueError("Market time invalid")
     require_window(slot, now)
     for field in ("book_time_ms", "trade_time_ms"):
-        value = row[field]
-        if type(value) is not int or not 0 <= now - value <= AGE_MS:
-            raise ValueError("Market timestamp stale or future")
+        _check_market_time(row[field], now)
     for field in ("bid", "ask", "trade_price"):
         value = row[field]
         if type(value) not in (float, int) or not math.isfinite(value) or value <= 0:
             raise ValueError("Market price invalid")
-    if row["bid"] > row["ask"]:
-        raise ValueError("Crossed market")
+    _check_spread(row["bid"], row["ask"])
 
 
 def capture_market(slot, clock, before_send):
-    client = CloudPaperPionexPublicClient(before_send=before_send)
+    book = None
+
+    def check_send():
+        before_send()
+        # Pacing and the remote claim lookup can age an initially usable book.
+        if book is not None:
+            now = clock()
+            require_window(slot, now)
+            _check_market_time(book.update_time_ms, now)
+
+    client = CloudPaperPionexPublicClient(before_send=check_send)
     book = client.get_order_book(SYMBOL, limit=20)
-    trades = client.get_recent_trades(SYMBOL, limit=100)
-    if (book.symbol != SYMBOL or not book.bids or not book.asks
-            or not trades or any(t.symbol != SYMBOL for t in trades)):
+    if book.symbol != SYMBOL or not book.bids or not book.asks:
         raise ValueError("Market data missing or mismatched")
     if any(not math.isfinite(p) or not math.isfinite(q) or p <= 0 or q <= 0
            for p, q in (*book.bids, *book.asks)):
         raise ValueError("Invalid order book")
+    bid = max(p for p, _ in book.bids)
+    ask = min(p for p, _ in book.asks)
+    _check_spread(bid, ask)
+    _check_market_time(book.update_time_ms, clock())
+    trades = client.get_recent_trades(SYMBOL, limit=100)
+    if not trades or any(t.symbol != SYMBOL for t in trades):
+        raise ValueError("Market data missing or mismatched")
     latest = max(trades, key=lambda item: item.time_ms)
     row = {
         "provider": "PIONEX_PUBLIC", "symbol": SYMBOL, "slot_ms": slot,
         "captured_at_ms": clock(), "book_time_ms": book.update_time_ms,
-        "trade_time_ms": latest.time_ms, "bid": max(p for p, _ in book.bids),
-        "ask": min(p for p, _ in book.asks), "trade_price": latest.price,
+        "trade_time_ms": latest.time_ms, "bid": bid, "ask": ask, "trade_price": latest.price,
         "provider_calls": 2,
     }
     check_observation(row, slot)
@@ -187,15 +208,23 @@ def audit(root):
     return head, latest
 
 
-def push(root, remote, expected):
+def _publish(root, remote, expected, *, check_reservation=None):
     if remote_head(root, remote) != expected:
         raise ValueError("Competing writer")
     bounded(root)
     commit = git(root, "rev-parse", "HEAD").stdout.strip()
+    if check_reservation is not None:
+        check_reservation()
     git(root, "push", remote, "HEAD:" + REF)
     if remote_head(root, remote) != commit:
         raise ValueError("Push readback mismatch; no retry")
     return commit
+
+
+def push(root, remote, expected):
+    # Preserve evidence for an in-window capture even if the audit finishes later.
+    audit(root)
+    return _publish(root, remote, expected)
 
 
 def clone(remote, work, expected):
@@ -234,7 +263,9 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
     write_new(work / "claims" / (str(slot) + ".json"), claim)
     git(work, "add", "--", ".")
     git(work, "commit", "-m", "Reserve bounded public observation slot")
-    claim_commit = push(work, remote, before)
+    claim_commit = _publish(
+        work, remote, before, check_reservation=lambda: require_window(slot, clock()),
+    )
     attempts = 0
 
     def before_send():
@@ -269,7 +300,6 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
     (work / "ledger/head.json").write_text(json.dumps(head, sort_keys=True) + "\n")
     git(work, "add", "--", "ledger", "observations")
     git(work, "commit", "-m", "Commit audited observation and Paper heartbeat")
-    audit(work)
     commit = push(work, remote, claim_commit)
     return {"status": "NO_TRADE_NO_ELIGIBLE_STRATEGY", "commit": commit,
             "slot_ms": slot, "sequence": head["sequence"], "cash_usd": 10000,
