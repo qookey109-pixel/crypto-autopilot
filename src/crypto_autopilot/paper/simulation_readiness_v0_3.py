@@ -104,23 +104,44 @@ def _validate_candles(
     return result
 
 
-def _validate_parquet_schema(payload: bytes, interval: str) -> None:
-    """Check source types before the shared reader converts values to int and float."""
+def _validate_parquet_input(payload: bytes, interval: str) -> None:
+    """Reject incomplete or lossy source values before any candle conversion."""
     import pyarrow as pa
     import pyarrow.parquet as pq
 
+    names = ("time_ms", "open", "high", "low", "close", "volume")
+    expected_rows = (END_MS - START_MS) // INTERVAL_MS[interval]
     try:
-        schema = pq.read_schema(pa.BufferReader(payload))
-    except (pa.ArrowInvalid, OSError) as exc:
-        raise SimulationReadinessError(f"Invalid Parquet schema: {interval}") from exc
-    for name in ("time_ms", "open", "high", "low", "close", "volume"):
-        index = schema.get_field_index(name)
-        if index < 0:
-            raise SimulationReadinessError(f"Missing or duplicate column: {interval} {name}")
-        dtype = schema.field(index).type
-        if pa.types.is_integer(dtype) or (name != "time_ms" and pa.types.is_floating(dtype)):
-            continue
-        raise SimulationReadinessError(f"Invalid Parquet column type: {interval} {name}")
+        reader = pq.ParquetFile(pa.BufferReader(payload))
+        if reader.metadata.num_rows != expected_rows:
+            raise SimulationReadinessError(f"Parquet row count mismatch: {interval}")
+        schema = reader.schema_arrow
+        for name in names:
+            index = schema.get_field_index(name)
+            if index < 0:
+                raise SimulationReadinessError(f"Missing or duplicate column: {interval} {name}")
+            dtype = schema.field(index).type
+            if pa.types.is_integer(dtype) or (name != "time_ms" and pa.types.is_floating(dtype)):
+                continue
+            raise SimulationReadinessError(f"Invalid Parquet column type: {interval} {name}")
+        table = reader.read(columns=list(names), use_threads=False)
+    except (pa.ArrowInvalid, pa.ArrowNotImplementedError, OSError) as exc:
+        raise SimulationReadinessError(f"Invalid Parquet schema or data: {interval}") from exc
+
+    if table.num_rows != expected_rows:
+        raise SimulationReadinessError(f"Parquet row count mismatch: {interval}")
+    for name in names:
+        column = table.column(name)
+        if column.null_count:
+            raise SimulationReadinessError(f"Missing Parquet value: {interval} {name}")
+        # Only 64-bit integer OHLCV can lose precision in the shared float conversion.
+        if (
+            name != "time_ms"
+            and pa.types.is_integer(column.type)
+            and column.type.bit_width == 64
+            and any(int(float(value)) != value for value in column.to_pylist())
+        ):
+            raise SimulationReadinessError(f"Lossy Parquet integer: {interval} {name}")
 
 
 def load_verified_sample(
@@ -143,7 +164,7 @@ def load_verified_sample(
         verified[interval] = payload
 
     for interval, payload in verified.items():
-        _validate_parquet_schema(payload, interval)
+        _validate_parquet_input(payload, interval)
     return _validate_candles({
         interval: parquet_to_candles(payload) for interval, payload in verified.items()
     })

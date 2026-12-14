@@ -32,13 +32,26 @@ Verify byte lengths and SHA-256 digests for all three files before inspecting
 their schemas. Require a single integer `time_ms` column and a single integer
 or floating-point column for each OHLCV field. Reject fractional timestamps,
 numeric strings and boolean volumes before the shared reader can coerce
-them. Only then decode the same bytes and check candle validity, continuity
-and exact coverage. A matching digest alone cannot establish input validity.
+them.
+
+Check the Parquet row count against the fixed interval size. Read the six
+required columns from the verified bytes with threading disabled. Reject null
+cells even when row-group statistics are absent. For 64-bit integer OHLCV
+values, require the integer to survive conversion to a Python float and back
+unchanged. For example, rounding `2**53 + 1` to `2**53` could hide an open
+price above the high. Zero and exactly representable volumes such as
+`2**53 + 2` remain valid.
+
+Both readiness paths complete this in-memory check across all three files
+before calling the shared candle reader. The extra pass covers 3,402 rows
+in a complete sample and requires no additional provider or storage reads.
+The existing candle audit still checks prices, continuity and exact coverage.
 
 In installed GitHub Actions CI run
 `python -m pytest tests/test_simulation_readiness_v0_3.py tests/test_simulation_funding_v0_1.py tests/test_simulation_btc_execution_v0_1.py -q`.
 The synthetic cases include a half-millisecond shift with recomputed size
-and digest, a corrupt final file and valid end-to-end fixture controls.
+and digest, a corrupt final file, missing cells in the last row group,
+a short file, lossy signed and unsigned integers and valid readback controls.
 
 No production R2 read is authorized by this prepared stage.
 
