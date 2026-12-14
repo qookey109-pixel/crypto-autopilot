@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping, Sequence
 from typing import TypedDict
 
@@ -35,10 +36,35 @@ def _require(ok: bool, reason: str) -> None:
 
 
 def _canonical_hash(value: object) -> str:
-    payload = json.dumps(
-        value, sort_keys=True, separators=(",", ":"), allow_nan=False,
-    ).encode("utf-8")
+    try:
+        payload = json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, OverflowError):
+        raise ContinuityReviewRequired("NONCANONICAL_RECORD") from None
     return hashlib.sha256(payload).hexdigest()
+
+
+def _candle_number(value: object) -> int | float:
+    if type(value) is not int and type(value) is not float:
+        raise ContinuityReviewRequired("CANDLE_OHLCV")
+    try:
+        _require(math.isfinite(value), "CANDLE_OHLCV")
+    except OverflowError:
+        raise ContinuityReviewRequired("CANDLE_OHLCV") from None
+    return value
+
+
+def _candle_digest(candle: Mapping[str, object]) -> str:
+    # Check the collector's OHLCV invariants without coercing the archived fields.
+    opening, high, low, close, volume = (
+        _candle_number(candle.get(key)) for key in ("open", "high", "low", "close", "volume")
+    )
+    _require(
+        0 < low <= opening <= high and low <= close <= high and volume >= 0,
+        "CANDLE_OHLCV",
+    )
+    return _canonical_hash(candle)
 
 
 def _integer(value: object) -> bool:
@@ -167,6 +193,8 @@ def _validate_report(report: object) -> _ValidatedReport:
             all(b - a == HOUR_MS for a, b in zip(times, times[1:])),
             "CANDLE_GAP_OR_DUPLICATE",
         )
+        # Consecutive intervals alone also match a series shifted off the UTC grid.
+        _require(times[0] >= 0 and times[0] % HOUR_MS == 0, "CANDLE_TIME_GRID")
         _require(times[-1] + HOUR_MS <= capture, "UNCLOSED_OR_FUTURE_CANDLE")
         _require(row.get("candles_sha256") == _canonical_hash(candles), "CANDLE_HASH")
         _require(
@@ -184,7 +212,7 @@ def _validate_report(report: object) -> _ValidatedReport:
             )
         symbol = row["symbol"]
         validated_markets[symbol] = {
-            c["time_ms"]: _canonical_hash(c) for c in candles
+            c["time_ms"]: _candle_digest(c) for c in candles
         }
         closed_ends.append(times[-1] + HOUR_MS)
     return {
