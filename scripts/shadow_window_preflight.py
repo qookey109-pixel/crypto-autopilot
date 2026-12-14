@@ -368,6 +368,28 @@ def funding_context(rows, cutoff_ms):
     }
 
 
+def _cscv_layout(update, origins, partitions):
+    """Inspect contiguous UPDATE blocks without creating returns or changing row counts."""
+    width, remainder = divmod(len(update), partitions)
+    if remainder or not width:
+        return {"remainder_rows": remainder, "rows_per_partition": None, "overlapping_cuts": None}
+
+    # One horizon, ordered by publication, so both start and end are monotone.
+    # The two adjacent targets bound the intersection at each cut.
+    overlaps = []
+    for offset in range(width, len(update), width):
+        left, right = update[offset - 1], update[offset]
+        if left["end_ms"] > right["start_ms"]:
+            overlaps.append({
+                "after_partition": offset // width,
+                "shared_range_ms": [right["start_ms"], left["end_ms"]],
+                "same_publication": origins[left["run_id"]] == origins[right["run_id"]],
+                "left": [left["run_id"], left["symbol"]],
+                "right": [right["run_id"], right["symbol"]],
+            })
+    return {"remainder_rows": 0, "rows_per_partition": width, "overlapping_cuts": overlaps}
+
+
 def split_capacity(rows, cutoff_ms):
     """Bound counts at each publication without selecting a split or scoring any trial."""
     raw = EDGE_POLICY.read_bytes()
@@ -389,10 +411,15 @@ def split_capacity(rows, cutoff_ms):
         for split in boundaries:
             # known_ms is the last first-witness publication. An outcome
             # published exactly at the boundary is already too late for UPDATE.
-            update = sum(t["known_ms"] < split for t in complete)
+            update = [t for t in complete if t["known_ms"] < split]
             validation = sum(origins[t["run_id"]] >= split for t in complete)
-            splits.append({"split_ms": split, "update_rows": update, "validation_rows": validation,
-                           "excluded_complete_rows": len(complete) - update - validation})
+            layout = None
+            if len(update) >= update_min and validation >= validation_min:
+                layout = _cscv_layout(update, origins, policy.cscv_partitions)
+            splits.append({"split_ms": split, "update_rows": len(update), "validation_rows": validation,
+                           "excluded_complete_rows": len(complete) - len(update) - validation,
+                           "cscv": layout})
+        layouts = [s["cscv"] for s in splits if s["cscv"] is not None]
         horizons[horizon] = {
             "selected": report["selected"], "complete": len(complete),
             "complete_by_symbol": dict(sorted(by_symbol.items())),
@@ -400,14 +427,16 @@ def split_capacity(rows, cutoff_ms):
             "max_validation_rows_after_min_update": max(
                 (s["validation_rows"] for s in splits if s["update_rows"] >= update_min),
                 default=None),
-            "pooled_boundaries_meeting_counts": sum(
-                s["update_rows"] >= update_min and s["validation_rows"] >= validation_min
-                for s in splits),
+            "pooled_boundaries_meeting_counts": len(layouts),
+            "pooled_equal_blocks": sum(x["rows_per_partition"] is not None for x in layouts),
+            "pooled_equal_blocks_without_shared_hours": sum(
+                x["overlapping_cuts"] == [] for x in layouts),
             "boundaries": splits,
         }
     return {"schema": "shadow-split-capacity-v0.1", "before_ms": cutoff_ms,
             "edge_config_sha256": EDGE_SHA, "minimum_update_rows": update_min,
             "minimum_validation_rows": validation_min, "publication_boundaries": len(boundaries),
+            "cscv_partitions": policy.cscv_partitions,
             "horizons": horizons, "status": "REVIEW_REQUIRED", "counts_only": True,
             "split_selected": False, "backtest_executed": False, "automatic_promotion": False}
 

@@ -225,3 +225,29 @@ independence nor a return matrix follows from that count. Inspect distinct
 origin times and single-symbol totals separately. Never pool horizons.
 No split is chosen, no price or funding input is read, and all existing
 gates including disjointness and costs still apply.
+
+### Equal UPDATE partitions
+
+The [edge validator](../src/crypto_autopilot/strategy_edge_validation.py)
+requires the UPDATE matrix to divide evenly into eight contiguous blocks for
+combinatorially symmetric cross-validation (CSCV). Inspect this shape only
+when both row minima are met. Leave VALIDATION untouched. Keep every complete
+UPDATE row in publication order, including its original run and symbol.
+Do not drop rows, pad blocks or move a cut to resolve a remainder.
+
+In the full report, a null `cscv` means a row minimum was missed. For an
+uneven UPDATE count, `remainder_rows` reports the excess and the block size
+and overlap list are null. For equal blocks, each overlapping cut identifies
+the adjacent run IDs and symbols, the shared half-open UTC interval and
+whether both origins were published together. Equal-length targets are
+ordered by start time, so the last target on the left and the first on the
+right bound all shared hours. An end exactly at the next start is safe
+for this interval check. The CLI regression independently intersects the
+complete sets of hours on either side of every cut.
+
+`pooled_equal_blocks` counts boundaries meeting both minima and exact
+divisibility. `pooled_equal_blocks_without_shared_hours` further excludes
+cuts sharing target hours across markets. This last count is a timing
+diagnostic only. Independence, feature lookback, publication delays within
+blocks, strategy evidence and formal partition integrity remain separate.
+No overfitting probability is calculated from the projection.

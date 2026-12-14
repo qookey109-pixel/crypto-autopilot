@@ -6,6 +6,10 @@ import sys
 import unittest
 from unittest.mock import patch
 
+from crypto_autopilot.strategy_edge_validation import (
+    EdgeValidationError,
+    probability_of_backtest_overfitting,
+)
 from scripts import shadow_window_preflight as pre
 
 
@@ -38,6 +42,46 @@ class SplitCapacityTests(unittest.TestCase):
         self.assertEqual(empty["publication_boundaries"], 0)
         self.assertEqual(empty["horizons"]["1"]["boundaries"], [])
 
+    def test_equal_blocks_keep_all_rows_and_trace_shared_publications(self):
+        def boundaries(markets):
+            # At each publication the previous hour target is first known.
+            rows = []
+            for i, number in enumerate(n for n in range(119, 159) if n != 133):
+                time = (300 + 6 * i) * pre.HOUR
+                rows.append([number, i + 1, time, time, {f"S{j}": 0 for j in range(markets)}])
+            return pre.split_capacity(rows, 540 * pre.HOUR)["horizons"]["1"]["boundaries"]
+
+        five = boundaries(5)
+        self.assertIsNone(five[24]["cscv"])  # Below the UPDATE minimum.
+        self.assertEqual((five[25]["update_rows"], five[25]["validation_rows"]), (120, 65))
+        self.assertEqual(five[25]["cscv"], {"rows_per_partition": 15, "remainder_rows": 0,
+                                            "overlapping_cuts": []})
+        self.assertEqual((five[26]["update_rows"], five[26]["validation_rows"]), (125, 60))
+        self.assertEqual(five[26]["cscv"], {"rows_per_partition": None, "remainder_rows": 5,
+                                            "overlapping_cuts": None})
+        self.assertIsNone(five[27]["cscv"])  # Below the VALIDATION minimum.
+        # The actual edge routine rejects this shape before scoring any trial.
+        with self.assertRaisesRegex(EdgeValidationError, "divide evenly"):
+            probability_of_backtest_overfitting([(0.0,) * 5] * 125, partitions=8)
+
+        ten = boundaries(10)[13]
+        cuts = ten["cscv"]["overlapping_cuts"]
+        self.assertEqual([c["after_partition"] for c in cuts], [1, 3, 5, 7])
+        self.assertTrue(all(c["same_publication"] for c in cuts))
+        self.assertEqual(cuts[0]["left"], [2, "S4"])
+        self.assertEqual(cuts[0]["right"], [2, "S5"])
+        self.assertEqual(cuts[0]["shared_range_ms"], [307 * pre.HOUR, 308 * pre.HOUR])
+
+    def test_distinct_origins_can_overlap_but_touching_hours_do_not(self):
+        starts = [1, 3, 7, 11, 15, 19, 23, 27]
+        update = [{"start_ms": start * pre.HOUR, "end_ms": (start + 4) * pre.HOUR,
+                   "run_id": index, "symbol": f"S{index}"} for index, start in enumerate(starts)]
+        times = {i: (start - 1) * pre.HOUR for i, start in enumerate(starts)}
+        layout = pre._cscv_layout(update, times, 8)
+        self.assertEqual(layout["overlapping_cuts"], [
+            {"after_partition": 1, "shared_range_ms": [3 * pre.HOUR, 5 * pre.HOUR],
+             "same_publication": False, "left": [0, "S0"], "right": [1, "S1"]}])
+
     def test_policy_drift_and_missing_cutoff(self):
         with patch.object(pre, "EDGE_POLICY") as policy:
             policy.read_bytes.return_value = pre.POLICY.read_bytes()
@@ -60,6 +104,7 @@ class SplitCapacityTests(unittest.TestCase):
         for key in ("split_selected", "backtest_executed", "automatic_promotion"):
             self.assertIs(report[key], False)
         self.assertEqual((report["minimum_update_rows"], report["minimum_validation_rows"]), (120, 60))
+        self.assertEqual(report["cscv_partitions"], 8)
         rows = [r for r in pre.load_rows(pre.SNAPSHOT) if r[0] < 190 and r[3] < CUTOFF]
         published = {r[1]: r[3] for r in rows}
         splits = sorted(set(published.values()))
@@ -69,7 +114,8 @@ class SplitCapacityTests(unittest.TestCase):
         prefixes = []
         for s in splits:
             prefix = pre.coverage_before([r for r in rows if r[3] < s], s)
-            prefixes.append({h: v["complete"] for h, v in prefix["horizons"].items()})
+            prefixes.append({h: [t for t in v["targets"] if t["status"] == "complete"]
+                             for h, v in prefix["horizons"].items()})
         full = pre.coverage_before(rows, CUTOFF)
         for horizon, item in report["horizons"].items():
             targets = full["horizons"][horizon]["targets"]
@@ -80,8 +126,11 @@ class SplitCapacityTests(unittest.TestCase):
             self.assertEqual(item["distinct_complete_origins"],
                              len({published[t["run_id"]] for t in complete}))
             possible = []
+            divisible = separated = 0
             for split, prefix, counts in zip(splits, prefixes, item.pop("boundaries"), strict=True):
-                left = prefix[horizon]
+                update = prefix[horizon]
+                left = len(update)
+                layout = counts.pop("cscv")
                 right = len([t for t in complete if published[t["run_id"]] >= split])
                 self.assertEqual(counts, {"split_ms": split, "update_rows": left,
                                           "validation_rows": right,
@@ -89,6 +138,30 @@ class SplitCapacityTests(unittest.TestCase):
                 self.assertLessEqual(left + right, len(complete))
                 if left >= 120:
                     possible.append(right)
+                if left < 120 or right < 60:
+                    self.assertIsNone(layout)
+                    continue
+                self.assertEqual(layout["remainder_rows"], left % 8)
+                if left % 8:
+                    self.assertIsNone(layout["rows_per_partition"])
+                    self.assertIsNone(layout["overlapping_cuts"])
+                    continue
+                divisible += 1
+                width = left // 8
+                self.assertEqual(layout["rows_per_partition"], width)
+                # Independent reference uses every target hour in each block.
+                blocks = [{hour for t in update[i:i + width]
+                           for hour in range(t["start_ms"], t["end_ms"], pre.HOUR)}
+                          for i in range(0, left, width)]
+                shared = {k: blocks[k - 1] & blocks[k] for k in range(1, 8)}
+                expected = {k: hours for k, hours in shared.items() if hours}
+                cuts = layout["overlapping_cuts"]
+                self.assertEqual(len(cuts), len(expected))
+                self.assertEqual({c["after_partition"]: set(range(*c["shared_range_ms"], pre.HOUR))
+                                  for c in cuts}, expected)
+                separated += int(not expected)
+            self.assertEqual(item["pooled_equal_blocks"], divisible)
+            self.assertEqual(item["pooled_equal_blocks_without_shared_hours"], separated)
             self.assertEqual(item["max_validation_rows_after_min_update"], max(possible, default=None))
             self.assertEqual(item["pooled_boundaries_meeting_counts"], sum(n >= 60 for n in possible))
         self.assertEqual(report, invoke("--summary"))
