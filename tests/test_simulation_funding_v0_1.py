@@ -76,6 +76,12 @@ def funding_report() -> dict[str, object]:
     }
 
 
+def single_funding_report(rate: object) -> dict[str, object]:
+    observation = {"symbol": SYMBOL, "funding_time_ms": START_MS, "funding_rate": rate}
+    return {**funding_report(), "observations": [observation],
+            "observation_count": 1, "first_time_ms": START_MS, "last_time_ms": START_MS}
+
+
 def encoded_kline_sample():
     payloads, details = {}, []
     run_id = "github-123456789-1"
@@ -135,6 +141,7 @@ class SimulationFundingV01Tests(unittest.TestCase):
     def test_funding_metadata_requires_exact_json_types(self) -> None:
         report = funding_report()
         for key, expected in report.items():
+            substitutes: tuple[object, ...]
             if type(expected) is bool:
                 substitutes = (int(expected), float(expected))
             elif type(expected) is int:
@@ -149,11 +156,19 @@ class SimulationFundingV01Tests(unittest.TestCase):
                     with self.assertRaises(SimulationFundingError):
                         load_verified_funding({**report, key: value})
 
-        single = {**report, "observations": report["observations"][:1],
-                  "observation_count": 1, "last_time_ms": report["first_time_ms"]}
+        single = single_funding_report(0.0001)
         self.assertEqual(len(load_verified_funding(single)), 1)
         with self.assertRaises(SimulationFundingError):
             load_verified_funding({**single, "observation_count": True})
+
+    def test_numeric_funding_rates_remain_valid_but_booleans_do_not(self) -> None:
+        for rate in (0, 0.0, -0.0001):
+            with self.subTest(rate=rate):
+                point, = load_verified_funding(single_funding_report(rate))
+                self.assertEqual(point.rate, rate)
+        for flag in (False, True):
+            with self.subTest(flag=flag), self.assertRaises(SimulationFundingError):
+                load_verified_funding(single_funding_report(flag))
 
     def test_funding_report_drift_fails_closed(self) -> None:
         for key, value in (

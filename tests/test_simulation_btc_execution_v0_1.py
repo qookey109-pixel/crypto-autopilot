@@ -9,6 +9,7 @@ from urllib.request import Request
 import zipfile
 
 from crypto_autopilot.backtest import BacktestMetrics, BacktestResult
+from crypto_autopilot.paper.simulation_funding_v0_1 import SimulationFundingError
 from test_simulation_funding_v0_1 import encoded_kline_sample, funding_report
 
 SPEC = importlib.util.spec_from_file_location(
@@ -53,22 +54,32 @@ class BtcExecutionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.require_context(self.config, self.env, self.event, self.now)
 
-    def test_funding_archive_hash_and_run_identity_are_verified(self):
+    def funding_archive(self, **overrides):
         report = funding_report()
         report["observations"] = report["observations"][::32]
         report["observation_count"] = len(report["observations"])
         report["last_time_ms"] = report["observations"][-1]["funding_time_ms"]
+        report.update(overrides)
         stream = io.BytesIO()
         with zipfile.ZipFile(stream, "w") as archive:
             archive.writestr("report.json", json.dumps(report))
         payload = stream.getvalue()
         config = {**self.config, "funding_zip_sha256": module.digest(payload),
                   "funding_run_id": report["run_id"]}
+        return payload, config, report
+
+    def test_funding_archive_hash_and_run_identity_are_verified(self):
+        payload, config, report = self.funding_archive()
         self.assertEqual(module.funding_from_zip(payload, config), report)
         with self.assertRaises(ValueError):
             module.funding_from_zip(payload + b"changed", config)
         with self.assertRaises(ValueError):
             module.funding_from_zip(payload, {**config, "funding_run_id": "wrong"})
+
+    def test_matching_archive_digest_cannot_override_malformed_funding_flags(self):
+        payload, config, _ = self.funding_archive(holdout_accessed=0)
+        with self.assertRaisesRegex(SimulationFundingError, "holdout_accessed"):
+            module.funding_from_zip(payload, config)
 
     def test_redirect_drops_token_and_rejects_plain_http(self):
         redirect = module.ArtifactRedirect()

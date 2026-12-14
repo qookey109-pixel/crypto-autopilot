@@ -36,6 +36,11 @@ class SimulationFundingError(RuntimeError):
     pass
 
 
+def _matches_scalar(actual: object, expected: object) -> bool:
+    # Python equates False, 0 and 0.0, but the report contract distinguishes them.
+    return type(actual) is type(expected) and actual == expected
+
+
 def load_verified_funding(
     report: Mapping[str, object],
 ) -> tuple[FundingPoint, ...]:
@@ -66,7 +71,7 @@ def load_verified_funding(
         "automatic_retries": 0,
     }
     for key, value in expected.items():
-        if report.get(key) != value:
+        if not _matches_scalar(report.get(key), value):
             raise SimulationFundingError(f"funding report mismatch: {key}")
 
     run_id = report.get("run_id")
@@ -83,7 +88,7 @@ def load_verified_funding(
     raw = report.get("observations")
     if not isinstance(raw, Sequence) or isinstance(raw, (str, bytes)) or not raw:
         raise SimulationFundingError("funding observations are required")
-    if report.get("observation_count") != len(raw):
+    if not _matches_scalar(report.get("observation_count"), len(raw)):
         raise SimulationFundingError("funding observation_count mismatch")
 
     points: list[FundingPoint] = []
@@ -106,9 +111,9 @@ def load_verified_funding(
         points.append(FundingPoint(SYMBOL, time_ms, float(rate)))
         previous_time = time_ms
 
-    if report.get("first_time_ms") != points[0].time_ms:
+    if not _matches_scalar(report.get("first_time_ms"), points[0].time_ms):
         raise SimulationFundingError("funding first_time_ms mismatch")
-    if report.get("last_time_ms") != points[-1].time_ms:
+    if not _matches_scalar(report.get("last_time_ms"), points[-1].time_ms):
         raise SimulationFundingError("funding last_time_ms mismatch")
     return tuple(points)
 
