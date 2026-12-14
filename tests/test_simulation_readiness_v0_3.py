@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import copy
 import hashlib
+from io import BytesIO
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from crypto_autopilot.historical import INTERVAL_MS
 from crypto_autopilot.models import Candle
@@ -21,7 +24,7 @@ from crypto_autopilot.paper.simulation_readiness_v0_3 import (
     load_verified_sample,
     run_readiness,
 )
-from crypto_autopilot.storage.parquet import candles_to_parquet
+from crypto_autopilot.storage.parquet import candles_to_parquet, parquet_to_candles
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -102,6 +105,61 @@ class SimulationReadinessV03Tests(unittest.TestCase):
         bad_receipt["holdout_accessed"] = True
         with self.assertRaisesRegex(SimulationReadinessError, "holdout_accessed"):
             load_verified_sample(self.payloads, bad_receipt)
+
+    def test_receipt_requires_json_booleans_and_integer_coverage(self):
+        for flag in ("holdout_accessed", "live_trading_authorized"):
+            for value in (0, 0.0):
+                with self.subTest(flag=flag, value_type=type(value).__name__):
+                    with self.assertRaisesRegex(SimulationReadinessError, flag):
+                        load_verified_sample(self.payloads, {**self.receipt, flag: value})
+
+        for index, item in enumerate(self.receipt["intervals"]):
+            for key in ("rows", "first_time_ms", "last_time_ms", "bytes"):
+                receipt = copy.deepcopy(self.receipt)
+                receipt["intervals"][index][key] = float(item[key])
+                with self.subTest(interval=item["interval"], field=key):
+                    with self.assertRaisesRegex(SimulationReadinessError, "receipt coverage"):
+                        load_verified_sample(self.payloads, receipt)
+        receipt = copy.deepcopy(self.receipt)
+        receipt["intervals"][-1]["bytes"] = True
+        with self.assertRaisesRegex(SimulationReadinessError, "receipt coverage"):
+            load_verified_sample(self.payloads, receipt)
+
+    def test_last_payload_digest_is_checked_before_any_candle_decoding(self):
+        bad = dict(self.payloads)
+        bad["4H"] = bad["4H"][:-1] + bytes([bad["4H"][-1] ^ 1])
+        with mock.patch("crypto_autopilot.storage.parquet.parquet_to_candles",
+                        wraps=parquet_to_candles) as decode:
+            with self.assertRaisesRegex(SimulationReadinessError, "SHA-256"):
+                load_verified_sample(bad, self.receipt)
+            self.assertEqual(decode.call_count, 0)
+
+    def test_matching_digests_cannot_hide_lossy_parquet_inputs(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        table = pq.ParquetFile(BytesIO(self.payloads["4H"])).read(use_threads=False)
+        times = table.column("time_ms").to_pylist()
+        shifted = [float(t) for t in times]
+        shifted[1] += 0.5  # int() would restore the expected timestamp.
+        for name, values in (
+            ("time_ms", shifted),
+            ("time_ms", [str(t) for t in times]),
+            ("volume", [False] * len(times)),
+            ("close", [str(v) for v in table.column("close").to_pylist()]),
+        ):
+            with self.subTest(column=name, value_type=type(values[0]).__name__):
+                index = table.schema.get_field_index(name)
+                changed = table.set_column(index, name, pa.array(values))
+                buffer = BytesIO()
+                pq.write_table(changed, buffer, compression="zstd")
+                data = buffer.getvalue()
+                receipt = copy.deepcopy(self.receipt)
+                receipt["intervals"][-1].update(
+                    bytes=len(data), sha256=hashlib.sha256(data).hexdigest()
+                )
+                with self.assertRaisesRegex(SimulationReadinessError, name):
+                    run_readiness({**self.payloads, "4H": data}, receipt)
 
     def test_plans_are_candle_derived_and_causal(self):
         plans = generate_plans(self.candles)
