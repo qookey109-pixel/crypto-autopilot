@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 from crypto_autopilot.backtest import BacktestConfig, FundingPoint, LongTradePlan, run_long_backtest
@@ -22,6 +23,9 @@ from crypto_autopilot.strategy_research_loop import (
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/strategy_research_loop_v0_1.json"
 SYMBOL = "SYNTHETIC_FIXTURE"
+# Hosted synthetic references. See docs/SYNTHETIC_COST_CONTRACT_V0_1.md.
+EXECUTION_SHA256 = "a8b84982d49ef68afa5cc0e232cf73fb2e34c6c47202a4ec1ebb33440186f9be"
+FUNDING_SHA256 = "d491b11e59baa043410b418c9e69f3a355990298708759a2747836055ff9e183"
 # Baseline CLI inputs from the unmodified V0.1 generator. Review changes as
 # a new fixture version rather than accepting a digest computed from itself.
 TAPE_SHA256 = {
@@ -84,14 +88,23 @@ def _digest(value):
     return hashlib.sha256(data.encode()).hexdigest()
 
 
+def _checked_execution(costs: BacktestConfig) -> dict[str, object]:
+    record = {"schema": "synthetic-execution-v0.1", "backtest": asdict(costs)}
+    checksum = _digest(record)
+    if checksum != EXECUTION_SHA256:
+        raise ValueError("Unexpected synthetic execution settings")
+    return {**record, "sha256": checksum}
+
+
 def _funding_manifest(points, costs):
     expected = [(SYMBOL, bar * 900_000, (3, -2, 0)[i % 3] / 10_000)
                 for i, bar in enumerate(range(16, 5120, 16))]
     events = [(p.symbol, p.time_ms, p.rate) for p in points]
-    if events != expected:
+    checksum = _digest(events)
+    if events != expected or checksum != FUNDING_SHA256:
         raise ValueError("Unexpected synthetic funding inventory")
     return {"scenario": "synthetic-funding-v0.1", "events": len(events),
-            "funding_sha256": _digest(events), "taker_fee_bps": costs.taker_fee_bps,
+            "funding_sha256": checksum, "taker_fee_bps": costs.taker_fee_bps,
             "slippage_bps": costs.slippage_bps, "initial_equity_usd": costs.initial_equity_usd}
 
 
@@ -105,9 +118,11 @@ def batch(*, funding_stress=False):
     if len(grid) != 8:
         raise ValueError("Unexpected fixture grid size")
     # Validate the whole batch before generating any signals or ledger rows.
-    fixtures = {case: _checked_fixture(case) for case in ("flat", "triangle", "collision")}
     costs = BacktestConfig()
-    points = _funding_fixture() if funding_stress else ()
+    execution = _checked_execution(costs)
+    fixtures = {case: _checked_fixture(case) for case in ("flat", "triangle", "collision")}
+    # Validate and reuse one snapshot even if the calendar is produced lazily.
+    points = tuple(_funding_fixture()) if funding_stress else ()
     manifest = _funding_manifest(points, costs) if funding_stress else None
     rows = []
     for case, (bars, tape_sha) in fixtures.items():
@@ -136,7 +151,7 @@ def batch(*, funding_stress=False):
                     row[key] = audit["metrics"][key]
             rows.append(row)
     report = {"source": "SYNTHETIC_FIXTURE", "registry_sha256": registry.registry_sha256,
-              "research_config_sha256": RESEARCH_CONFIG_SHA256,
+              "research_config_sha256": RESEARCH_CONFIG_SHA256, "execution": execution,
               "eligible_for_promotion": False, "rows": rows}
     if manifest:
         report["funding_stress"] = manifest
