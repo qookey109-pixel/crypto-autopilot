@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from crypto_autopilot.research.prospective_shadow_continuity_v0_1 import (
+    HOUR_MS,
     ContinuityReviewRequired,
     inspect_shadow_batch_continuity,
 )
@@ -290,6 +291,78 @@ class PureExistingShadowZipAuditTests(unittest.TestCase):
             OriginalZipReviewRequired, "^BATCH_REVISED_OVERLAPPING_CANDLE$"
         ):
             audit_existing_original_zip_batch([revised, first, middle])
+
+    def _check_invalid_market(self, report, reason):
+        market = report["collection"]["market_evidence"][-1]
+        market["candles_sha256"] = canonical_digest(market["candles_60m"])
+        resign(report)
+        forged = replace_zip(fixture(0), report)
+        for check in (inspect_shadow_batch_continuity, inspect_shadow_feature_coverage):
+            with self.subTest(check=check.__name__), self.assertRaisesRegex(
+                ContinuityReviewRequired, f"^{reason}$"
+            ):
+                check([report])
+        with self.subTest(check="batch"), self.assertRaisesRegex(
+            OriginalZipReviewRequired, f"^REPORT_{reason}$"
+        ):
+            audit_existing_original_zip_batch([forged])
+
+    def test_rehashed_invalid_hours_never_count_as_coverage(self):
+        for case in ("shifted", "pre_epoch"):
+            report = report_fixture(0)
+            candles = report["collection"]["market_evidence"][-1]["candles_60m"]
+            # Preserve both the 240-bar count and every one-hour interval.
+            shift = 1 if case == "shifted" else candles[0]["time_ms"] + HOUR_MS
+            for candle in candles:
+                candle["time_ms"] -= shift
+            with self.subTest(case=case):
+                self._check_invalid_market(report, "CANDLE_TIME_GRID")
+
+    def test_rehashed_invalid_ohlcv_never_counts_as_coverage(self):
+        template = report_fixture(0)
+        original = template["collection"]["market_evidence"][-1]["candles_60m"][117]
+        for case, change in (
+            ("missing", None),
+            ("null", {"close": None}),
+            ("boolean", {"volume": False}),
+            ("string", {"open": str(original["open"])}),
+            ("overflow", {"volume": 10**400}),
+            ("zero_price", {"low": 0}),
+            ("negative_volume", {"volume": -0.01}),
+            ("open_below_low", {"open": original["low"] - 1}),
+            ("close_above_high", {"close": original["high"] + 1}),
+        ):
+            report = copy.deepcopy(template)
+            bar = report["collection"]["market_evidence"][-1]["candles_60m"][117]
+            if change is None:
+                del bar["volume"]
+            else:
+                bar.update(change)
+            with self.subTest(case=case):
+                self._check_invalid_market(report, "CANDLE_OHLCV")
+
+    def test_nonfinite_report_requires_review_before_hash_comparison(self):
+        report = report_fixture(0)
+        report["collection"]["market_evidence"][0]["candles_60m"][1]["high"] = float("inf")
+        with self.assertRaisesRegex(ContinuityReviewRequired, "^NONCANONICAL_RECORD$"):
+            inspect_shadow_feature_coverage([report])
+        with self.assertRaisesRegex(OriginalZipReviewRequired, "^REPORT_NONCANONICAL_RECORD$"):
+            verify_existing_original_zip(*replace_zip(fixture(0), report))
+
+    def test_zero_volume_flat_bar_keeps_its_actual_source_lag(self):
+        report = report_fixture(0, source_lag_hours=4)
+        market = report["collection"]["market_evidence"][0]
+        market["candles_60m"][0].update(open=1, high=1, low=1, close=1, volume=0)
+        market["candles_sha256"] = canonical_digest(market["candles_60m"])
+        resign(report)
+        item = replace_zip(fixture(0), report)
+        self.assertEqual(verify_existing_original_zip(*item), report)
+        result = audit_existing_original_zip_batch([item])
+        self.assertEqual(result["status"], "REVIEW_REQUIRED")
+        self.assertEqual(result["continuity"]["maximum_source_lag_minutes"], 240)
+        coverage = inspect_shadow_feature_coverage([report])
+        self.assertEqual(coverage["unique_closed_60m_symbol_time_pairs"], 1200)
+        self.assertFalse(result["execution_authority"])
 
     def test_duplication_and_unsupported_batch_shape_are_rejected(self):
         item = fixture(0)
