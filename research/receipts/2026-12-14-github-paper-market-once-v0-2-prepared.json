@@ -1,0 +1,14 @@
+{
+  "schema": "github-paper-market-once-v0.2-prepared",
+  "status": "PREPARED_REVIEW_REQUIRED",
+  "scope": "CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER",
+  "config": "config/github_paper_market_once_v0_2.json",
+  "config_git_blob_sha": "0f90c8197d0d88102ce53b7ad4cdf5d62945bed1",
+  "review_base": "1a6a4a20fbdd1f6f9c9aa5a57d6ac009cae87523",
+  "provider_access_authorized": false,
+  "workflow_enabled": false,
+  "provider_requests_performed": 0,
+  "account_created": false,
+  "market_verified": false,
+  "acceptance": "Use a dedicated GitHub-hosted run with two sequential observations and two independent read-only jobs. Bind the run ID, round, immutable commit and same account across jobs. Reject stale or future quotes, duplicate claims, incomplete evidence and nonempty strategy registry. Preserve the first receipt unchanged. Fail closed on any error without retry. Require REMOTE_ACCOUNT_VERIFIED at sequences 1 and 2 with USD 10000 cash, zero positions and zero fills. Never reuse the expired V0.1 campaign."
+}
