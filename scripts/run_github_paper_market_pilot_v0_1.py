@@ -208,7 +208,7 @@ def audit(root):
     return head, latest
 
 
-def _publish(root, remote, expected, *, check_reservation=None):
+def _publish(root, remote, expected, *, check_reservation):
     if remote_head(root, remote) != expected:
         raise ValueError("Competing writer")
     bounded(root)
@@ -222,9 +222,8 @@ def _publish(root, remote, expected, *, check_reservation=None):
 
 
 def push(root, remote, expected):
-    # Preserve evidence for an in-window capture even if the audit finishes later.
-    audit(root)
-    return _publish(root, remote, expected)
+    """Publish a prepared commit without reserving a new market slot."""
+    return _publish(root, remote, expected, check_reservation=None)
 
 
 def clone(remote, work, expected):
@@ -300,6 +299,7 @@ def run_slot(remote, work, slot, run_id, clock=clock_ms, capture=capture_market)
     (work / "ledger/head.json").write_text(json.dumps(head, sort_keys=True) + "\n")
     git(work, "add", "--", "ledger", "observations")
     git(work, "commit", "-m", "Commit audited observation and Paper heartbeat")
+    audit(work)
     commit = push(work, remote, claim_commit)
     return {"status": "NO_TRADE_NO_ELIGIBLE_STRATEGY", "commit": commit,
             "slot_ms": slot, "sequence": head["sequence"], "cash_usd": 10000,
