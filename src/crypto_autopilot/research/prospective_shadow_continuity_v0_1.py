@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
+from typing import TypedDict
 
 HOUR_MS = 3_600_000
 MAX_REPORTS = 100
@@ -44,7 +45,16 @@ def _integer(value: object) -> bool:
     return type(value) is int
 
 
-def _validate_report(report: object) -> dict[str, object]:
+class _ValidatedReport(TypedDict):
+    run_id: int
+    capture_timestamp_ms: int
+    record_id: str
+    symbols: tuple[str, ...]
+    candles: dict[str, dict[int, str]]
+    max_source_lag_ms: int
+
+
+def _validate_report(report: object) -> _ValidatedReport:
     _require(isinstance(report, Mapping), "INVALID_REPORT")
     _require(report.get("schema") == _REPORT_SCHEMA, "REPORT_SCHEMA")
     _require(report.get("status") == "PASS", "COLLECTOR_STATUS")
@@ -211,14 +221,20 @@ def inspect_shadow_batch_continuity(
         len(set(row["record_id"] for row in records)) == len(records),
         "DUPLICATE_RECORD_ID",
     )
-    # Identical historical candles must not mutate between immutable reports.
+    # A market can leave the top five and return with overlapping history.
+    # Check the whole batch but keep the published count adjacent-only.
+    seen: dict[str, dict[int, str]] = {}
+    previous: dict[str, dict[int, str]] = {}
     shared_candles = 0
-    for earlier, later in zip(records, records[1:]):
-        for symbol in set(earlier["symbols"]) & set(later["symbols"]):
-            c1, c2 = earlier["candles"][symbol], later["candles"][symbol]
-            for stamp in c1.keys() & c2.keys():
-                shared_candles += 1
-                _require(c1[stamp] == c2[stamp], "REVISED_OVERLAPPING_CANDLE")
+    for record in records:
+        for symbol, candles in record["candles"].items():
+            history = seen.setdefault(symbol, {})
+            for stamp, digest in candles.items():
+                original = history.setdefault(stamp, digest)
+                _require(original == digest, "REVISED_OVERLAPPING_CANDLE")
+            if symbol in previous:
+                shared_candles += len(candles.keys() & previous[symbol].keys())
+        previous = record["candles"]
     gaps = [
         {"before_run": earlier["run_id"], "after_run": later["run_id"],
          "elapsed_minutes": (later["capture_timestamp_ms"] - earlier["capture_timestamp_ms"]) // 60_000}
