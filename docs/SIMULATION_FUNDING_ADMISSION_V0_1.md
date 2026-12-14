@@ -27,6 +27,12 @@ Funding evidence must match all of the following:
 - no R2 or holdout access;
 - no simulation-data admission or live-trading claim in the source report.
 
+Compare both type and value after JSON decoding. Authority and boundary flags
+require booleans. Request, retry and observation counts and millisecond
+timestamps require integers. A matching archive digest and run ID do not
+replace these checks. Funding rates accept finite integer and floating-point
+values, including zero, and reject booleans.
+
 Every funding observation must preserve the exact symbol, use a finite rate, remain inside the fixed half-open window, and have a strictly increasing unique provider timestamp. No cadence is invented and no missing funding event is zero-filled.
 
 ## Simulation path
