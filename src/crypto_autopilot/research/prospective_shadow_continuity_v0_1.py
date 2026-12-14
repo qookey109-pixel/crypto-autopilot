@@ -10,7 +10,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping, Sequence
-from typing import TypeGuard, TypedDict
+from typing import TypedDict
 
 HOUR_MS = 3_600_000
 MAX_REPORTS = 100
@@ -45,12 +45,15 @@ def _canonical_hash(value: object) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _is_json_number(value: object) -> TypeGuard[int | float]:
-    return type(value) in (int, float)
+def _candle_time(candle: object) -> int:
+    stamp = candle.get("time_ms") if isinstance(candle, Mapping) else None
+    if type(stamp) is not int:
+        raise ContinuityReviewRequired("CANDLE_TIME_TYPE")
+    return stamp
 
 
 def _candle_number(value: object) -> int | float:
-    if not _is_json_number(value):
+    if type(value) is not int and type(value) is not float:
         raise ContinuityReviewRequired("CANDLE_OHLCV")
     try:
         _require(math.isfinite(value), "CANDLE_OHLCV")
@@ -189,10 +192,7 @@ def _validate_report(report: object) -> _ValidatedReport:
             isinstance(candles, list) and len(candles) == EXPECTED_CANDLES,
             "CANDLE_COVERAGE",
         )
-        times = [
-            c.get("time_ms") if isinstance(c, Mapping) else None for c in candles
-        ]
-        _require(all(_integer(t) for t in times), "CANDLE_TIME_TYPE")
+        times = [_candle_time(c) for c in candles]
         _require(
             all(b - a == HOUR_MS for a, b in zip(times, times[1:])),
             "CANDLE_GAP_OR_DUPLICATE",
