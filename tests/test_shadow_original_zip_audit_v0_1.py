@@ -8,12 +8,17 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from crypto_autopilot.research.prospective_shadow_continuity_v0_1 import (
+    ContinuityReviewRequired,
+    inspect_shadow_batch_continuity,
+)
+from crypto_autopilot.research.shadow_feature_coverage_v0_1 import inspect_shadow_feature_coverage
 from crypto_autopilot.research.shadow_original_zip_audit_v0_1 import (
     OriginalZipReviewRequired,
     audit_existing_original_zip_batch,
     verify_existing_original_zip,
 )
-from test_prospective_shadow_continuity_v0_1 import report_fixture
+from test_prospective_shadow_continuity_v0_1 import SYMBOLS, report_fixture, resign
 
 
 def canonical_digest(value):
@@ -253,6 +258,38 @@ class PureExistingShadowZipAuditTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(OriginalZipReviewRequired, "REVISED_OVERLAPPING_CANDLE"):
             audit_existing_original_zip_batch([fixture(0), changed_zip])
+
+    def test_rotated_market_cannot_revise_history_after_rehash(self):
+        first, last = fixture(0), fixture(2)
+        rotated = report_fixture(1, symbols=(*SYMBOLS[:4], "LINK_USDT_PERP"))
+        middle = replace_zip(fixture(1), rotated)
+        # The fifth symbol disappears for one batch. Its return is legitimate.
+        rows = [last, first, middle]
+        result = audit_existing_original_zip_batch(rows)
+        self.assertEqual(result["status"], "PARTIAL_OBSERVATION_ONLY")
+        self.assertEqual(result["continuity"]["shared_overlapping_candles_consistent"], 2 * 4 * 236)
+        reports = [verify_existing_original_zip(*row) for row in rows]
+        coverage = inspect_shadow_feature_coverage(reports)
+        self.assertEqual(coverage["unique_closed_60m_symbol_time_pairs"], 5 * 248 + 240)
+
+        # The ninth candle from the end is the last hour shared with the first batch.
+        market = reports[0]["collection"]["market_evidence"][-1]
+        prior = reports[1]["collection"]["market_evidence"][-1]["candles_60m"][-1]
+        self.assertEqual(market["candles_60m"][-9], prior)
+        market["candles_60m"][-9]["volume"] += 1
+        market["candles_sha256"] = canonical_digest(market["candles_60m"])
+        resign(reports[0])
+        revised = replace_zip(last, reports[0])
+        self.assertEqual(verify_existing_original_zip(*revised), reports[0])
+        for check in (inspect_shadow_batch_continuity, inspect_shadow_feature_coverage):
+            with self.subTest(check=check.__name__), self.assertRaisesRegex(
+                ContinuityReviewRequired, "^REVISED_OVERLAPPING_CANDLE$"
+            ):
+                check(reports)
+        with self.assertRaisesRegex(
+            OriginalZipReviewRequired, "^BATCH_REVISED_OVERLAPPING_CANDLE$"
+        ):
+            audit_existing_original_zip_batch([revised, first, middle])
 
     def test_duplication_and_unsupported_batch_shape_are_rejected(self):
         item = fixture(0)
