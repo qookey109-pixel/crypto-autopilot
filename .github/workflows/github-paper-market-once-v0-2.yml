@@ -1,0 +1,115 @@
+name: GitHub Paper one-time public acceptance V0.2
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: paper-market-once-v0-2
+  cancel-in-progress: false
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Require owner, first dispatch and public protected main
+        env:
+          ALLOWED: ${{ github.repository == 'qookey109-pixel/crypto-autopilot' && !github.event.repository.private && github.actor == github.repository_owner && github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1 }}
+        run: |
+          test "$ALLOWED" = true
+          test "$GITHUB_REF_PROTECTED" = true
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+  observe1:
+    needs: admit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.paper.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Claim and observe round 1
+        id: paper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_github_paper_market_once_v0_2.py observe1
+  verify1:
+    needs: observe1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.paper.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Independently clone and verify round 1
+        id: paper
+        env:
+          EXPECTED: ${{ needs.observe1.outputs.commit }}
+        run: |
+          python scripts/run_github_paper_market_once_v0_2.py verify1
+  observe2:
+    needs: verify1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.paper.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Claim and observe round 2
+        id: paper
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_VERIFIED: ${{ needs.verify1.outputs.commit }}
+        run: |
+          gh auth setup-git
+          python scripts/run_github_paper_market_once_v0_2.py observe2
+  verify2:
+    needs: [verify1, observe2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.paper.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Independently clone and verify round 2
+        id: paper
+        env:
+          EXPECTED: ${{ needs.observe2.outputs.commit }}
+          FIRST_VERIFIED: ${{ needs.verify1.outputs.commit }}
+        run: |
+          python scripts/run_github_paper_market_once_v0_2.py verify2
