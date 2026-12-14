@@ -132,6 +132,29 @@ class SimulationFundingV01Tests(unittest.TestCase):
         self.assertEqual(points[0].time_ms, START_MS)
         self.assertTrue(all(math.isfinite(point.rate) for point in points))
 
+    def test_funding_metadata_requires_exact_json_types(self) -> None:
+        report = funding_report()
+        for key, expected in report.items():
+            if type(expected) is bool:
+                substitutes = (int(expected), float(expected))
+            elif type(expected) is int:
+                substitutes = (float(expected),)
+                if expected in (0, 1):
+                    substitutes += (bool(expected),)
+            else:
+                continue
+            for value in substitutes:
+                with self.subTest(key=key, value=value):
+                    self.assertEqual(value, expected)
+                    with self.assertRaises(SimulationFundingError):
+                        load_verified_funding({**report, key: value})
+
+        single = {**report, "observations": report["observations"][:1],
+                  "observation_count": 1, "last_time_ms": report["first_time_ms"]}
+        self.assertEqual(len(load_verified_funding(single)), 1)
+        with self.assertRaises(SimulationFundingError):
+            load_verified_funding({**single, "observation_count": True})
+
     def test_funding_report_drift_fails_closed(self) -> None:
         for key, value in (
             ("protocol_config_sha256", "0" * 64),
