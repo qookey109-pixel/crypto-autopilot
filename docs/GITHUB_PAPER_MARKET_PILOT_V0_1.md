@@ -54,3 +54,28 @@ that field with the observe job's `started_at`. Separately require an explicit
 `run_started_at` for a completed run. Creation alone cannot establish a start.
 A queued run with no start waits until the deadline and then becomes overdue.
 A completed record with missing or contradictory times remains unverified.
+
+## Offline deadline checks
+
+Run `python -m pytest tests/test_paper_market_deadlines_v0_1.py -q -s` in
+hosted CI. Use only the disposable file transport and synthetic HTTP replies
+provided by the test. The normal entry points reopen separate checkouts.
+The `PAPER_MARKET_SYNTHETIC` marker describes fixture evidence only.
+
+- A delay in the last remote ownership lookup must prevent initiating a
+  reservation push at or after the exclusive deadline. A push already in
+  flight can still finish later. Check ownership and time again before access.
+- Reject missing, crossed, future or stale depth before requesting trades.
+  Check the book again after pacing and remote verification. At 60,000 ms
+  the book is within the limit. At 60,001 ms it is stale. If the book ages
+  out in flight, reject the pair and leave the reservation pending.
+- Only a pair captured within the window can advance the account. Preserve
+  the evidence for such a pair if persistence finishes later. A fresh
+  readback must confirm the same account, sequence and unchanged first slot.
+
+These checks cannot fix late GitHub event creation. Both December slots
+remain expired. A future public integration test would require separate
+review and a new bounded authorization. It must isolate the account, bind
+the exact revision and absolute expiry, preserve the four-request ceiling
+and verify the first observation before any second one. No such test is
+enabled here. The empty registry still requires zero positions.
