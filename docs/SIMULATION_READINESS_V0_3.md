@@ -24,11 +24,21 @@ The adapter accepts only the V0.2 bounded-capacity shape:
 - receipt config SHA-256:
   `a66fdf7def02023590163091fbdd1eceabe5d96a774ffa0207e7b7a7f506f932`
 
-Before candle decoding, each Parquet payload must match the V0.2 PASS receipt's
-exact byte count and SHA-256. Decoded candles must then pass the Repository
-continuity/validity audit and exact range checks. Missing intervals, gaps,
-duplicates, out-of-range data, a forged receipt shape, or byte/hash mismatch
-fail closed.
+Require JSON booleans for both authority flags and integers for the row count,
+byte count and first and last timestamps of each interval. Reject a numeric
+zero in place of false, even if the funding report is valid.
+
+Verify byte lengths and SHA-256 digests for all three files before inspecting
+their schemas. Require a single integer `time_ms` column and a single integer
+or floating-point column for each OHLCV field. Reject fractional timestamps,
+numeric strings and boolean volumes before the shared reader can coerce
+them. Only then decode the same bytes and check candle validity, continuity
+and exact coverage. A matching digest alone cannot establish input validity.
+
+In installed GitHub Actions CI run
+`python -m pytest tests/test_simulation_readiness_v0_3.py tests/test_simulation_funding_v0_1.py tests/test_simulation_btc_execution_v0_1.py -q`.
+The synthetic cases include a half-millisecond shift with recomputed size
+and digest, a corrupt final file and valid end-to-end fixture controls.
 
 No production R2 read is authorized by this prepared stage.
 

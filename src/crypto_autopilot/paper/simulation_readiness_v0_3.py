@@ -39,7 +39,8 @@ def _validate_receipt(receipt: Mapping[str, object]) -> dict[str, Mapping[str, o
         "live_trading_authorized": False,
     }
     for key, value in expected.items():
-        if receipt.get(key) != value:
+        actual = receipt.get(key)
+        if type(actual) is not type(value) or actual != value:
             raise SimulationReadinessError(f"V0.2 receipt mismatch: {key}")
 
     run_id = receipt.get("run_id")
@@ -67,11 +68,12 @@ def _validate_receipt(receipt: Mapping[str, object]) -> dict[str, Mapping[str, o
         size = item.get("bytes")
         key = f"{V0_2_NAMESPACE}/run={run_id}/{interval}.parquet"
         if (
-            item.get("rows") != (END_MS - START_MS) // step
+            any(type(item.get(k)) is not int for k in ("rows", "first_time_ms", "last_time_ms"))
+            or item.get("rows") != (END_MS - START_MS) // step
             or item.get("first_time_ms") != START_MS
             or item.get("last_time_ms") != END_MS - step
             or item.get("key") != key
-            or not isinstance(size, int)
+            or type(size) is not int
             or size <= 0
             or not isinstance(digest, str)
             or re.fullmatch(r"[0-9a-f]{64}", digest) is None
@@ -102,6 +104,25 @@ def _validate_candles(
     return result
 
 
+def _validate_parquet_schema(payload: bytes, interval: str) -> None:
+    """Check source types before the shared reader converts values to int and float."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    try:
+        schema = pq.read_schema(pa.BufferReader(payload))
+    except (pa.ArrowInvalid, OSError) as exc:
+        raise SimulationReadinessError(f"Invalid Parquet schema: {interval}") from exc
+    for name in ("time_ms", "open", "high", "low", "close", "volume"):
+        index = schema.get_field_index(name)
+        if index < 0:
+            raise SimulationReadinessError(f"Missing or duplicate column: {interval} {name}")
+        dtype = schema.field(index).type
+        if pa.types.is_integer(dtype) or (name != "time_ms" and pa.types.is_floating(dtype)):
+            continue
+        raise SimulationReadinessError(f"Invalid Parquet column type: {interval} {name}")
+
+
 def load_verified_sample(
     parquet_by_interval: Mapping[str, bytes],
     receipt: Mapping[str, object],
@@ -111,15 +132,21 @@ def load_verified_sample(
     details = _validate_receipt(receipt)
     from crypto_autopilot.storage.parquet import parquet_to_candles
 
-    decoded: dict[str, tuple[Candle, ...]] = {}
+    # Keep the exact immutable bytes checked here for both later passes.
+    verified: dict[str, bytes] = {}
     for interval in INTERVALS:
         payload = parquet_by_interval[interval]
-        if len(payload) != details[interval]["bytes"]:
+        if not isinstance(payload, bytes) or len(payload) != details[interval]["bytes"]:
             raise SimulationReadinessError(f"Parquet byte size mismatch: {interval}")
         if hashlib.sha256(payload).hexdigest() != details[interval]["sha256"]:
             raise SimulationReadinessError(f"Parquet SHA-256 mismatch: {interval}")
-        decoded[interval] = tuple(parquet_to_candles(payload))
-    return _validate_candles(decoded)
+        verified[interval] = payload
+
+    for interval, payload in verified.items():
+        _validate_parquet_schema(payload, interval)
+    return _validate_candles({
+        interval: parquet_to_candles(payload) for interval, payload in verified.items()
+    })
 
 
 def _trend(snapshot, *, max_extension: float | None) -> bool:
