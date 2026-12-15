@@ -74,6 +74,23 @@ The provisional rule is deliberately simple and causal:
    1% equity risk, max 3x leverage, max 3 new trades/day, -3R daily gate.
 8. Maximum holding time: 12 hours.
 
+### Closed-bar timing
+
+For each 15M decision, use the last 60M and 4H candles that have closed
+by the 15M close, including a candle closing at that exact instant. Check
+readiness on those specific snapshots. A zero rolling volume average over
+20 candles leaves the volume ratio undefined. In that case skip the decision
+until the latest closed snapshots are ready again. Never substitute an older
+trend or fill the missing ratio. A zero-volume candle remains a valid input.
+
+The synthetic regression changes volume on one interval at a time. It
+recomputes indicators from truncated histories around the affected closes
+and checks that decisions outside the unavailable window remain identical.
+With a single 15M breakout, both the K-line and funding paths must suppress
+the simulated fill during the gap. The ready control fills at the next open.
+The plan timestamp identifies the start of the signal bar, so the decision
+time is that timestamp plus 15 minutes.
+
 Gap-stop handling, kill-switch behavior and finite-number checks remain owned by
 the canonical backtest/risk engine introduced in the preceding P0 hardening
 commit; the adapter does not create a second broker.

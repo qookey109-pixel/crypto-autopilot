@@ -202,8 +202,9 @@ def generate_plans(
     for entry in series["15M"]:
         if not entry.ready:
             continue
-        hour = latest_closed_snapshot(series["60M"], entry.available_at_ms, require_ready=True)
-        four_hour = latest_closed_snapshot(series["4H"], entry.available_at_ms, require_ready=True)
+        # Select by close time first. Filtering on readiness here can revive an older trend.
+        hour = latest_closed_snapshot(series["60M"], entry.available_at_ms)
+        four_hour = latest_closed_snapshot(series["4H"], entry.available_at_ms)
         if hour is None or four_hour is None or not _trend(four_hour, max_extension=None):
             continue
         if not _trend(hour, max_extension=2.5):
