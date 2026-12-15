@@ -227,3 +227,184 @@ jobs:
             type-visibility.json
           retention-days: 30
           if-no-files-found: warn
+
+  shadow-original-once:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
+      github.event.pull_request.number == 998 && github.run_attempt == '1' &&
+      github.repository == 'qookey109-pixel/crypto-autopilot' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'fix/shadow-artifact-chronology' &&
+      github.event.before == '5792374cd98ead92e69adb40f1257c3b4ac23f4e' &&
+      github.event.pull_request.base.sha == '9efb0bb95741eebce1591e4112169b4c65b4561e'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 5792374cd98ead92e69adb40f1257c3b4ac23f4e
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/crypto_autopilot/__init__.py
+            /src/crypto_autopilot/research/__init__.py
+            /src/crypto_autopilot/research/shadow_original_zip_audit_v0_1.py
+            /src/crypto_autopilot/research/prospective_shadow_continuity_v0_1.py
+            /src/crypto_autopilot/research/shadow_feature_coverage_v0_1.py
+            /research/diagnostics/shadow-119-190-coverage-v0-1.json
+            /config/simulation_funding_admission_v0_1.json
+      - name: Read Shadow 191 original ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48938563968'
+          artifact-ids: '16601377170'
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/shadow-191
+      - name: Read Shadow 192 original ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49044065658'
+          artifact-ids: '16646730048'
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/shadow-192
+      - name: Read Shadow 193 original ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49115571293'
+          artifact-ids: '16676309744'
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/shadow-193
+      - name: Read Shadow 194 original ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49227107153'
+          artifact-ids: '16723129683'
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/shadow-194
+      - name: Read Shadow 195 original ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49468930018'
+          artifact-ids: '16846265940'
+          skip-decompress: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/shadow-195
+      - name: Verify against pinned GitHub REST fields and summarize coverage only
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 - <<'PY'
+          import hashlib
+          import json
+          import math
+          import os
+          from datetime import datetime
+          from pathlib import Path
+          from crypto_autopilot.research.shadow_original_zip_audit_v0_1 import (
+              audit_existing_original_zip_batch, verify_existing_original_zip,
+          )
+          from crypto_autopilot.research.shadow_feature_coverage_v0_1 import inspect_shadow_feature_coverage
+
+          # Compare time keys only. Neither the old projection nor its masks are revised.
+          def canonical(obj):
+              return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+          hour = 3600000
+          frozen = json.loads(Path("research/diagnostics/shadow-119-190-coverage-v0-1.json").read_bytes())
+          assert hashlib.sha256(canonical(frozen)).hexdigest() == "b6241d09e9beee90111768fe5264f47549a0a73f9b116f4e5eef1d65b0af4c37"
+          policy = Path("config/simulation_funding_admission_v0_1.json").read_bytes()
+          assert hashlib.sha256(policy).hexdigest() == "b9871ca38bcb69d0850effc4ea56c9e43ff710e798a73966425b000f83521f6c"
+          scope = json.loads(policy)["input_contract"]
+          btc = scope["symbol"]
+          assert btc == "BTC_USDT_PERP"
+          first = int(datetime.fromisoformat(scope["window_start_utc"]).timestamp()) * 1000
+          end = int(datetime.fromisoformat(scope["window_end_exclusive_utc"]).timestamp()) * 1000
+          scheduled, all_keys = set(), set()
+          for seq, _, capture, _, symbols in frozen["rows"]:
+              stop = capture // hour
+              keys = {(s, h * hour) for s in symbols for h in range(stop - 240, stop)}
+              all_keys.update(keys)
+              if seq != 190:
+                  scheduled.update(keys)
+          assert len(scheduled) == 9762 and len(all_keys) == 9929
+          sources = json.loads(r'''[
+              [{"run_id":48938563968,"run_number":191,"head_sha":"436b2b8392a1d3665d21be15f131b26910a7ec38","created_at_utc":"2026-12-12T05:52:51Z","artifact_id":16601377170,"zip_sha256":"8419c763d0675f99566d398639dc7bbf9a5289c344f8338a1e96b8a40d9ad2b4","job_id":150517726961},{"id":48938563968,"run_number":191,"run_attempt":1,"name":"Prospective Shadow Collection V0.1","path":".github/workflows/prospective-shadow-collection-v0-1.yml","workflow_id":376238582,"event":"schedule","head_branch":"main","head_sha":"436b2b8392a1d3665d21be15f131b26910a7ec38","created_at":"2026-12-12T05:52:51Z","run_started_at":"2026-12-12T05:52:51Z","updated_at":"2026-12-12T05:53:07Z","status":"completed","conclusion":"success"},{"id":16601377170,"name":"prospective-shadow-v0-1-48938563968-1","digest":"sha256:8419c763d0675f99566d398639dc7bbf9a5289c344f8338a1e96b8a40d9ad2b4","expired":false,"created_at":"2026-12-12T05:53:05Z","size_in_bytes":31917,"workflow_run":{"id":48938563968,"repository_id":1336841226,"head_repository_id":1336841226,"head_branch":"main","head_sha":"436b2b8392a1d3665d21be15f131b26910a7ec38"}},[{"id":150517726961,"run_id":48938563968,"run_attempt":1,"name":"collect","status":"completed","conclusion":"success","head_sha":"436b2b8392a1d3665d21be15f131b26910a7ec38","head_branch":"main","started_at":"2026-12-12T05:52:53Z","completed_at":"2026-12-12T05:53:06Z"}]],
+              [{"run_id":49044065658,"run_number":192,"head_sha":"55a0880986502cec458d0e1e6ddbf1a33e149dbd","created_at_utc":"2026-12-13T00:09:19Z","artifact_id":16646730048,"zip_sha256":"a1368e78cf4927331c20e79373dda3d0e11916817fd19a373ee58153b0deb217","job_id":150857068069},{"id":49044065658,"run_number":192,"run_attempt":1,"name":"Prospective Shadow Collection V0.1","path":".github/workflows/prospective-shadow-collection-v0-1.yml","workflow_id":376238582,"event":"schedule","head_branch":"main","head_sha":"55a0880986502cec458d0e1e6ddbf1a33e149dbd","created_at":"2026-12-13T00:09:19Z","run_started_at":"2026-12-13T00:09:19Z","updated_at":"2026-12-13T00:09:36Z","status":"completed","conclusion":"success"},{"id":16646730048,"name":"prospective-shadow-v0-1-49044065658-1","digest":"sha256:a1368e78cf4927331c20e79373dda3d0e11916817fd19a373ee58153b0deb217","expired":false,"created_at":"2026-12-13T00:09:33Z","size_in_bytes":33785,"workflow_run":{"id":49044065658,"repository_id":1336841226,"head_repository_id":1336841226,"head_branch":"main","head_sha":"55a0880986502cec458d0e1e6ddbf1a33e149dbd"}},[{"id":150857068069,"run_id":49044065658,"run_attempt":1,"name":"collect","status":"completed","conclusion":"success","head_sha":"55a0880986502cec458d0e1e6ddbf1a33e149dbd","head_branch":"main","started_at":"2026-12-13T00:09:21Z","completed_at":"2026-12-13T00:09:35Z"}]],
+              [{"run_id":49115571293,"run_number":193,"head_sha":"62252cf6e3021c365951afc971d2c40c218028f0","created_at_utc":"2026-12-13T13:29:25Z","artifact_id":16676309744,"zip_sha256":"7efdc941fe07057a388d47e63e23610b2d16a720c988536dc49363d70585b58f","job_id":151084972916},{"id":49115571293,"run_number":193,"run_attempt":1,"name":"Prospective Shadow Collection V0.1","path":".github/workflows/prospective-shadow-collection-v0-1.yml","workflow_id":376238582,"event":"schedule","head_branch":"main","head_sha":"62252cf6e3021c365951afc971d2c40c218028f0","created_at":"2026-12-13T13:29:25Z","run_started_at":"2026-12-13T13:29:25Z","updated_at":"2026-12-13T13:29:49Z","status":"completed","conclusion":"success"},{"id":16676309744,"name":"prospective-shadow-v0-1-49115571293-1","digest":"sha256:7efdc941fe07057a388d47e63e23610b2d16a720c988536dc49363d70585b58f","expired":false,"created_at":"2026-12-13T13:29:46Z","size_in_bytes":33549,"workflow_run":{"id":49115571293,"repository_id":1336841226,"head_repository_id":1336841226,"head_branch":"main","head_sha":"62252cf6e3021c365951afc971d2c40c218028f0"}},[{"id":151084972916,"run_id":49115571293,"run_attempt":1,"name":"collect","status":"completed","conclusion":"success","head_sha":"62252cf6e3021c365951afc971d2c40c218028f0","head_branch":"main","started_at":"2026-12-13T13:29:27Z","completed_at":"2026-12-13T13:29:48Z"}]],
+              [{"run_id":49227107153,"run_number":194,"head_sha":"0857c230aff24f8408a04263f118dbcc6be0e70e","created_at_utc":"2026-12-14T06:27:15Z","artifact_id":16723129683,"zip_sha256":"501c2ec9b01dc9745589a1061f37bc343d58bedfc345c8e27a68ee197e2b3cdf","job_id":151442032329},{"id":49227107153,"run_number":194,"run_attempt":1,"name":"Prospective Shadow Collection V0.1","path":".github/workflows/prospective-shadow-collection-v0-1.yml","workflow_id":376238582,"event":"schedule","head_branch":"main","head_sha":"0857c230aff24f8408a04263f118dbcc6be0e70e","created_at":"2026-12-14T06:27:15Z","run_started_at":"2026-12-14T06:27:15Z","updated_at":"2026-12-14T06:27:37Z","status":"completed","conclusion":"success"},{"id":16723129683,"name":"prospective-shadow-v0-1-49227107153-1","digest":"sha256:501c2ec9b01dc9745589a1061f37bc343d58bedfc345c8e27a68ee197e2b3cdf","expired":false,"created_at":"2026-12-14T06:27:34Z","size_in_bytes":31852,"workflow_run":{"id":49227107153,"repository_id":1336841226,"head_repository_id":1336841226,"head_branch":"main","head_sha":"0857c230aff24f8408a04263f118dbcc6be0e70e"}},[{"id":151442032329,"run_id":49227107153,"run_attempt":1,"name":"collect","status":"completed","conclusion":"success","head_sha":"0857c230aff24f8408a04263f118dbcc6be0e70e","head_branch":"main","started_at":"2026-12-14T06:27:18Z","completed_at":"2026-12-14T06:27:37Z"}]],
+              [{"run_id":49468930018,"run_number":195,"head_sha":"9efb0bb95741eebce1591e4112169b4c65b4561e","created_at_utc":"2026-12-15T05:11:09Z","artifact_id":16846265940,"zip_sha256":"03ff01066c9be780dc182954ec564097245fffbb606ee3109aaad3c600bba62f","job_id":152284134709},{"id":49468930018,"run_number":195,"run_attempt":1,"name":"Prospective Shadow Collection V0.1","path":".github/workflows/prospective-shadow-collection-v0-1.yml","workflow_id":376238582,"event":"schedule","head_branch":"main","head_sha":"9efb0bb95741eebce1591e4112169b4c65b4561e","created_at":"2026-12-15T05:11:09Z","run_started_at":"2026-12-15T05:11:09Z","updated_at":"2026-12-15T05:11:32Z","status":"completed","conclusion":"success"},{"id":16846265940,"name":"prospective-shadow-v0-1-49468930018-1","digest":"sha256:03ff01066c9be780dc182954ec564097245fffbb606ee3109aaad3c600bba62f","expired":false,"created_at":"2026-12-15T05:11:29Z","size_in_bytes":31976,"workflow_run":{"id":49468930018,"repository_id":1336841226,"head_repository_id":1336841226,"head_branch":"main","head_sha":"9efb0bb95741eebce1591e4112169b4c65b4561e"}},[{"id":152284134709,"run_id":49468930018,"run_attempt":1,"name":"collect","status":"completed","conclusion":"success","head_sha":"9efb0bb95741eebce1591e4112169b4c65b4561e","head_branch":"main","started_at":"2026-12-15T05:11:12Z","completed_at":"2026-12-15T05:11:31Z"}]]
+          ]''')
+          inputs, reports, seen = [], [], {}
+          overlaps = matching = 0
+          for expected, run, artifact, jobs in sources:
+              n = expected["run_number"]
+              assert run["workflow_id"] == 376238582 and jobs[0]["id"] == expected["job_id"]
+              origin = artifact["workflow_run"]
+              assert origin["repository_id"] == origin["head_repository_id"] == 1336841226
+              root = Path(os.environ["RUNNER_TEMP"]) / f"shadow-{n}"
+              files = [p for p in root.rglob("*") if p.is_file()]
+              assert len(files) == 1 and not files[0].is_symlink()
+              assert files[0].stat().st_size == artifact["size_in_bytes"] <= 2097152
+              entry = (files[0].read_bytes(), expected, run, artifact, jobs)
+              report = verify_existing_original_zip(*entry)
+              inputs.append(entry)
+              reports.append(report)
+              record = report["collection"]
+              capture = record["capture_timestamp_ms"]
+              previous = set(seen)
+              aligned = 0
+              for row in record["market_evidence"]:
+                  bars = row["candles_60m"]
+                  last, tech = bars[-1], row["technical"]
+                  close = last["time_ms"] + hour
+                  assert close == capture // hour * hour
+                  assert tech["bar_time_ms"] == last["time_ms"] and tech["available_at_ms"] == close
+                  assert tech["close"] == last["close"] and tech["volume"] == last["volume"]
+                  mean = math.fsum(c["volume"] for c in bars[-20:]) / 20
+                  assert mean > 0 and math.isclose(tech["volume_sma20"], mean, rel_tol=1e-9)
+                  assert math.isclose(tech["volume_ratio"], last["volume"] / mean, rel_tol=1e-9)
+                  aligned += 1
+                  for candle in bars:
+                      key = (row["symbol"], candle["time_ms"])
+                      if key in seen:
+                          assert seen[key] == canonical(candle)
+                          overlaps += 1
+                      else:
+                          seen[key] = canonical(candle)
+              new = set(seen) - previous
+              matching += aligned
+              print("SOURCE_CHECK", n, run["id"], artifact["id"], capture, aligned, len(new),
+                    len(new - all_keys), sum(s == btc for s, _ in new), report["provider_requests"]["total"])
+          result = audit_existing_original_zip_batch(inputs)
+          d = result["continuity"]
+          assert d["run_ids"] == [row[0]["run_id"] for row in sources]
+          assert result["report_count"] == 5 and result["execution_authority"] is False
+          assert result["production_eligibility_proven"] is False
+          assert len(seen) + overlaps == 5 * 5 * 240
+          available = inspect_shadow_feature_coverage(reports)
+          assert available["unique_closed_60m_symbol_time_pairs"] == len(seen)
+          keys = set(seen)
+          btc_keys = {k for k in keys if k[0] == btc}
+          print("COVERAGE_CHECK", json.dumps({
+              "unique": len(keys), "repeats": overlaps, "adjacent": d["shared_overlapping_candles_consistent"],
+              "aligned": matching, "overlap_scheduled": len(keys & scheduled),
+              "overlap_all": len(keys & all_keys), "outside_old_projection": len(keys - all_keys),
+              "btc": len(btc_keys), "btc_outside_old_projection": len(btc_keys - all_keys),
+              "btc_in_funding_scope": sum(first <= t and t + hour <= end for s, t in btc_keys),
+              "gaps_minutes": [g["elapsed_minutes"] for g in d["observed_gaps"]],
+              "max_lag_minutes": d["maximum_source_lag_minutes"], "continuity": d["status"],
+              "execution": result["execution_authority"],
+          }, sort_keys=True))
+          PY
