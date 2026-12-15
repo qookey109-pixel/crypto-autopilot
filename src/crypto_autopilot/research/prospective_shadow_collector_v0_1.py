@@ -131,11 +131,8 @@ def _latest_market_evidence(
 ) -> tuple[dict[str, object], bool, bool]:
     validated = validated_candles(candles, as_of_ms=as_of_ms)
     technical_series = build_technical_series(validated, "60M")
-    technical = latest_closed_snapshot(
-        technical_series,
-        as_of_ms,
-        require_ready=True,
-    )
+    # Technical evidence must describe the same closing bar as the candle digest.
+    technical = latest_closed_snapshot(technical_series, as_of_ms)
     if technical is None or not technical.ready_v0_2:
         raise ValueError(f"technical evidence not ready for {symbol}")
 
