@@ -30,6 +30,28 @@ def clock_reference(targets):
     return best[-1]
 
 
+def delay_reference(prefixes, horizon, complete, published, splits):
+    # Only a new publication can complete a target. The next strict prefix
+    # includes the ties at this boundary and no later witnesses.
+    after = [len(prefix[horizon]) for prefix in prefixes[1:]] + [len(complete)]
+    closed = [sum(t["end_ms"] <= s for t in complete) for s in splits]
+    before = [len(prefix[horizon]) for prefix in prefixes]
+    right_counts = [sum(published[t["run_id"]] >= s for t in complete) for s in splits]
+
+    def meeting_minima(left_counts):
+        pairs = zip(left_counts, right_counts, strict=True)
+        return sum(a >= 120 and b >= 60 for a, b in pairs)
+
+    missing = [a - b for a, b in zip(closed, before, strict=True)]
+    delay = {
+        "boundaries_with_unavailable_rows": sum(n > 0 for n in missing),
+        "max_closed_unavailable_rows": max(missing),
+        "false_passes_by_close": meeting_minima(closed) - meeting_minima(before),
+        "false_passes_by_inclusive_cutoff": meeting_minima(after) - meeting_minima(before),
+    }
+    return delay, missing, after, right_counts
+
+
 class SplitCapacityTests(unittest.TestCase):
     def test_late_witness_ties_and_exclusive_outer_cutoff(self):
         h = pre.HOUR
@@ -73,6 +95,10 @@ class SplitCapacityTests(unittest.TestCase):
         self.assertEqual(five[26]["cscv"], {"rows_per_partition": None, "remainder_rows": 5,
                                             "overlapping_cuts": None})
         self.assertIsNone(five[27]["cscv"])  # Below the VALIDATION minimum.
+        # Counting at the split would incorrectly lift 115 known rows to 120.
+        self.assertEqual(five[24]["update_rows"], 115)
+        self.assertEqual(five[24]["witness_at_split_rows"], 5)
+        self.assertEqual(five[24]["closed_unavailable_rows"], 5)
         # The actual edge routine rejects this shape before scoring any trial.
         with self.assertRaisesRegex(EdgeValidationError, "divide evenly"):
             probability_of_backtest_overfitting([(0.0,) * 5] * 125, partitions=8)
@@ -119,6 +145,39 @@ class SplitCapacityTests(unittest.TestCase):
                                        "shortfall_even_ignoring_gaps": 178})
         self.assertEqual(clock(20*h)["complete_upper_bound"], 1)
         self.assertEqual(clock(20*h + 1)["complete_upper_bound"], 2)
+
+    def test_origins_and_witnesses_share_one_input_pass(self):
+        h = pre.HOUR
+        rows = [[119, 1, 10*h, 10*h, {"A": 0}], [120, 2, 12*h, 12*h, {"A": 0}]]
+        for cutoff in (11*h, 13*h):
+            with self.subTest(cutoff=cutoff):
+                expected = pre.split_capacity(rows, cutoff)
+                self.assertEqual(pre.split_capacity(iter(rows), cutoff), expected)
+
+    def test_closed_targets_need_a_strictly_earlier_final_witness(self):
+        h = pre.HOUR
+        rows = [
+            [119, 1, 10*h, 10*h, {"A": 0, "B": 0, "C": 15}],
+            [120, 2, 11*h, 11*h, {"D": 0}],
+            [121, 3, 12*h, 12*h, {"A": 0}],
+            [122, 4, 12*h, 14*h, {"B": 0}],
+            [123, 5, 15*h, 15*h, {"A": 0, "B": 0}],
+            [190, 6, 16*h, 16*h, {"C": 15}],
+        ]
+        # A and B both close at 12. C has no scheduled witness at any cutoff.
+        report = pre.split_capacity(rows[::-1], 17*h)["horizons"]["1"]
+        self.assertEqual(report["complete"], 3)
+        self.assertEqual(
+            [(s["split_ms"] // h, s["update_rows"], s["closed_unavailable_rows"],
+              s["witness_at_split_rows"]) for s in report["boundaries"]],
+            [(10, 0, 0, 0), (11, 0, 0, 0), (12, 0, 2, 1), (14, 1, 2, 1), (15, 2, 1, 1)],
+        )
+        # A later witness outside the outer cutoff must not enter the retrospective count.
+        early = pre.split_capacity(rows, 14*h)["horizons"]["1"]
+        self.assertEqual(early["boundaries"][-1]["closed_unavailable_rows"], 1)
+        self.assertEqual(early["publication_delay"]["max_closed_unavailable_rows"], 1)
+        empty = pre.split_capacity([], 10*h)["horizons"]["1"]
+        self.assertEqual(empty["publication_delay"]["max_closed_unavailable_rows"], 0)
 
     def test_policy_drift_and_missing_cutoff(self):
         with patch.object(pre, "EDGE_POLICY") as policy:
@@ -171,14 +230,25 @@ class SplitCapacityTests(unittest.TestCase):
                              len({published[t["run_id"]] for t in complete}))
             possible = []
             divisible = separated = 0
-            for split, prefix, counts in zip(splits, prefixes, item.pop("boundaries"), strict=True):
+            delay, missing, after, right_counts = delay_reference(
+                prefixes, horizon, complete, published, splits)
+            print("SHADOW_PUBLICATION_DELAY", horizon, json.dumps(delay, sort_keys=True))
+            self.assertEqual(item.get("publication_delay"), delay)
+            boundaries = item.pop("boundaries")
+            for i, values in enumerate(zip(splits, prefixes, boundaries, strict=True)):
+                split, prefix, counts = values
                 update = prefix[horizon]
                 left = len(update)
                 layout = counts.pop("cscv")
-                right = len([t for t in complete if published[t["run_id"]] >= split])
+                right = right_counts[i]
                 self.assertEqual(counts, {"split_ms": split, "update_rows": left,
                                           "validation_rows": right,
-                                          "excluded_complete_rows": len(complete) - left - right})
+                                          "excluded_complete_rows": len(complete) - left - right,
+                                          "closed_unavailable_rows": missing[i],
+                                          "witness_at_split_rows": after[i] - left})
+                self.assertLessEqual(0, after[i] - left)
+                self.assertLessEqual(after[i] - left, missing[i])
+                self.assertLessEqual(missing[i], counts["excluded_complete_rows"])
                 self.assertLessEqual(left + right, len(complete))
                 if left >= 120:
                     possible.append(right)
