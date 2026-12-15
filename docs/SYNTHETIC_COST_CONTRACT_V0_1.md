@@ -128,3 +128,30 @@ over (entry, exit], fees on fills and slippage on raw prices. Recalculate
 settled cash and peak drawdown from raw moves. Monetary tolerances allow
 for per-trade rounding. The CI marker is `SYNTHETIC_FUNDING_RECONCILED`.
 These checks cover synthetic accounting only.
+
+## Fixed synthetic execution settings V0.1
+
+Both batch modes check the effective engine configuration before the first
+signal. The report's `execution` object contains `schema` set to
+`synthetic-execution-v0.1`, the complete `backtest` settings and `sha256`.
+Recompute the checksum from the first two fields with sorted keys, compact
+separators and UTF-8 JSON. Preserve numeric types. An omitted field or
+changed default requires review before producing another batch.
+
+The fixed synthetic run uses USD 10,000, 5 bp taker fees, 2 bp slippage,
+1% risk per trade, a 3x leverage cap, a 3R daily loss limit and at most
+three entries per day. Stops take precedence on a same-bar collision.
+The fixture sets neither a holding timeout nor a kill-switch timestamp.
+These are the existing synthetic defaults only. The original tape, input
+and ledger fingerprints retain their meanings.
+
+Funding stress snapshots the calendar once. The typed JSON digest must
+match the [319-event baseline](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49374655548/job/151956527288)
+as well as the exact event list. Boolean false cannot replace a zero rate.
+Use the same immutable events for all 24 engine calls.
+
+Run `python -m pytest tests/test_frozen_trials_v0_1.py -q -s` in hosted CI.
+Compare `SYNTHETIC_EXECUTION_REFERENCE` with the [settings baseline](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49421328393/job/152122221594).
+The tests vary each setting in isolation, check both reports and pass a
+single-use calendar through the funding path. They grant no market access
+or strategy eligibility.
