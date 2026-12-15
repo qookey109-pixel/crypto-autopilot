@@ -422,6 +422,23 @@ def _disjoint_clock_bound(targets, cutoff_ms, minimum):
             "shortfall_even_ignoring_gaps": max(0, minimum - ceiling)}
 
 
+def _publication_delay(splits, update_min, validation_min):
+    """Count misleading row minima without changing either side of a split."""
+    shortfalls = [
+        (update_min - s["update_rows"], s) for s in splits
+        if s["update_rows"] < update_min and s["validation_rows"] >= validation_min
+    ]
+    late = [s["closed_unavailable_rows"] for s in splits]
+    return {
+        "boundaries_with_unavailable_rows": sum(n > 0 for n in late),
+        "max_closed_unavailable_rows": max(late, default=0),
+        "false_passes_by_close": sum(
+            s["closed_unavailable_rows"] >= gap for gap, s in shortfalls),
+        "false_passes_by_inclusive_cutoff": sum(
+            s["witness_at_split_rows"] >= gap for gap, s in shortfalls),
+    }
+
+
 def split_capacity(rows, cutoff_ms):
     """Bound counts at each publication without selecting a split or scoring any trial."""
     raw = EDGE_POLICY.read_bytes()
@@ -431,6 +448,8 @@ def split_capacity(rows, cutoff_ms):
     research = screen(read_frozen_policy(POLICY))
     update_min = policy.minimum_update_observations
     validation_min = policy.minimum_validation_observations
+    # Coverage and origin clocks must see the same publications, even for an iterator.
+    rows = tuple(rows)
     coverage = coverage_before(rows, cutoff_ms)
     origins = {rid: published for _, published, _, rid, _ in _visible_windows(rows, cutoff_ms)}
     boundaries = sorted(set(origins.values()))
@@ -446,11 +465,15 @@ def split_capacity(rows, cutoff_ms):
             # published exactly at the boundary is already too late for UPDATE.
             update = [t for t in complete if t["known_ms"] < split]
             validation = sum(origins[t["run_id"]] >= split for t in complete)
+            # These counts explain exclusions retrospectively. They cannot enter UPDATE.
+            late = [t for t in complete if t["end_ms"] <= split <= t["known_ms"]]
             layout = None
             if len(update) >= update_min and validation >= validation_min:
                 layout = _cscv_layout(update, origins, policy.cscv_partitions)
             splits.append({"split_ms": split, "update_rows": len(update), "validation_rows": validation,
                            "excluded_complete_rows": len(complete) - len(update) - validation,
+                           "closed_unavailable_rows": len(late),
+                           "witness_at_split_rows": sum(t["known_ms"] == split for t in late),
                            "cscv": layout})
         layouts = [s["cscv"] for s in splits if s["cscv"] is not None]
         horizons[horizon] = {
@@ -462,6 +485,7 @@ def split_capacity(rows, cutoff_ms):
             "max_validation_rows_after_min_update": max(
                 (s["validation_rows"] for s in splits if s["update_rows"] >= update_min),
                 default=None),
+            "publication_delay": _publication_delay(splits, update_min, validation_min),
             "pooled_boundaries_meeting_counts": len(layouts),
             "pooled_equal_blocks": sum(x["rows_per_partition"] is not None for x in layouts),
             "pooled_equal_blocks_without_shared_hours": sum(

@@ -226,6 +226,31 @@ origin times and single-symbol totals separately. Never pool horizons.
 No split is chosen, no price or funding input is read, and all existing
 gates including disjointness and costs still apply.
 
+### How many closed targets were still unavailable?
+
+A closed candle can appear in an archive published later. For each split S,
+`closed_unavailable_rows` counts only targets complete by the outer cutoff
+with `end_ms <= S <= known_ms`. The subset `witness_at_split_rows` first
+became complete exactly at S. Both counts are retrospective. Neither enters
+UPDATE. Targets still incomplete at the outer cutoff contribute to neither.
+
+For provenance, run the same `--before-ms` command without `--split-capacity`
+or `--summary`. Filter the complete targets for the horizon by that inequality.
+Their `run_id` and `symbol` identify the origin. The last publication time
+among the first witnesses in `source_spans` determines `known_ms`.
+
+The `publication_delay` summary counts affected boundaries and the largest
+overstatement at any one boundary. Two comparisons keep VALIDATION fixed
+and require both row minima. `false_passes_by_close` counts extra boundaries
+that would appear to qualify if closing by S sufficed for UPDATE.
+`false_passes_by_inclusive_cutoff` counts the subset caused by allowing
+publication exactly at S. Do not add these numbers or treat qualifying
+row counts as a statistical pass. A target can recur across boundaries.
+
+The hosted regression compares each split with a physically truncated
+publication history. The next strict prefix reveals exactly how many rows
+the tied publications supplied. See `SHADOW_PUBLICATION_DELAY` in CI.
+
 ### Equal UPDATE partitions
 
 The [edge validator](../src/crypto_autopilot/strategy_edge_validation.py)
