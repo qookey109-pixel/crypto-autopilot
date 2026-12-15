@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
@@ -82,6 +83,50 @@ class CloudMarketTests(unittest.TestCase):
             trace["execution_selection_status"], "NOT_PERFORMED_BY_MARKET_ADAPTER",
         )
         self.assertEqual(trace["reason_codes"], ["REGIME_UNAVAILABLE"])
+
+    def test_only_latest_hour_can_supply_paper_evidence(self) -> None:
+        from test_opportunity_engine import regime
+
+        allowed = frozenset({"BTC"})
+        client = Client()
+        capture = capture_market(
+            client, as_of_ms=NOW, allowed_base_assets=allowed, before_request=lambda: None,
+        )
+        (symbol,) = capture.symbols
+        rows = capture.candles[symbol]
+        context = regime(available_at_ms=NOW)
+
+        # At 19 quiet hours the ratio is zero. At 20 the denominator is zero.
+        for quiet, recover in ((19, False), (20, False), (21, False), (21, True)):
+            with self.subTest(quiet=quiet, recover=recover):
+                changed = list(rows)
+                changed[-quiet:] = [replace(c, volume=0.0) for c in rows[-quiet:]]
+                if recover:
+                    changed[-1] = rows[-1]
+                report = analyze_capture(
+                    replace(capture, candles={symbol: tuple(changed)}),
+                    allowed_base_assets=allowed, regime=context,
+                )
+                (trace,) = report["decision_trace"]
+                self.assertEqual(report["candidate_specs"], [])
+                self.assertFalse(report["execution_selection_performed"])
+                if quiet < 20 or recover:
+                    self.assertEqual(trace["input_status"], "ANALYZED")
+                    evidence = report["market_evidence"][symbol]
+                    technical = evidence["technical"]
+                    self.assertEqual(technical["bar_time_ms"], rows[-1].time_ms)
+                    self.assertEqual(technical["available_at_ms"], NOW // HOUR_MS * HOUR_MS)
+                    self.assertEqual(technical["volume_ratio"], 20.0 if recover else 0.0)
+                else:
+                    if symbol in report["market_evidence"]:
+                        evidence = report["market_evidence"][symbol]
+                        lag_ms = evidence["last_bar_ms"] - evidence["technical"]["bar_time_ms"]
+                        self.fail(f"unready close published technical evidence {lag_ms} ms old")
+                    self.assertEqual(trace["input_status"], "TECHNICAL_NOT_READY")
+                    self.assertIn("TECHNICAL_EVIDENCE_UNAVAILABLE", trace["reason_codes"])
+                    self.assertEqual(report["opportunity_status"], "NO_CANDIDATE")
+                    self.assertEqual(report["routes"], [])
+        self.assertEqual(client.calls, ["symbols", "tickers", "books", symbol])
 
     def test_budget_rejection_precedes_provider(self):
         client = Client()
