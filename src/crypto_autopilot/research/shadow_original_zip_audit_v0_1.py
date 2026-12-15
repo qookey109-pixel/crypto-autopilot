@@ -47,6 +47,30 @@ def _utc_ms(timestamp: object) -> int:
     return int(parsed.timestamp() * 1_000)
 
 
+def _check_publication_clock(
+    run: Mapping[str, object], artifact: Mapping[str, object], created_ms: int, capture_ms: int,
+) -> None:
+    """Older receipts omit these fields. Check every supplied bound independently."""
+    previous = created_ms
+    if "run_started_at" in run:
+        previous = _utc_ms(run["run_started_at"])
+        _require(created_ms <= previous <= capture_ms, "PUBLICATION_CLOCK")
+
+    # A report must already exist when its archive is created. The final
+    # run timestamp used by the projection cannot predate that archive.
+    for source, key in ((artifact, "created_at"), (run, "updated_at")):
+        if key not in source:
+            continue
+        stamp = source[key]
+        boundary = _utc_ms(stamp)
+        _require(previous <= boundary, "PUBLICATION_CLOCK")
+        # GitHub reports whole seconds. Only a whole-second timestamp
+        # permits the remaining milliseconds of that same second.
+        whole_second = isinstance(stamp, str) and re.fullmatch(r".*T\d\d:\d\d:\d\dZ", stamp)
+        _require(capture_ms <= boundary + (999 if whole_second else 0), "PUBLICATION_CLOCK")
+        previous = boundary
+
+
 def verify_existing_original_zip(
     raw_zip: bytes,
     expected: Mapping[str, object],
@@ -152,6 +176,7 @@ def verify_existing_original_zip(
         <= created_ms + CAPTURE_CLOCK_TOLERANCE_MS,
         "CAPTURE_VS_RUN_CLOCK",
     )
+    _check_publication_clock(run, artifact, created_ms, capture)
     try:
         diagnostic = inspect_shadow_batch_continuity([report])
     except ContinuityReviewRequired as exc:
