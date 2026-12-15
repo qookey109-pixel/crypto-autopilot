@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 import unittest
+from collections.abc import Callable
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import Mock
 
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
 from crypto_autopilot.research.prospective_shadow_collector_v0_1 import (
@@ -17,7 +19,8 @@ NOW = 1_800_000_000_000
 
 
 class FakeClient:
-    def __init__(self) -> None:
+    def __init__(self, *, quiet: int = 0) -> None:
+        self.quiet = quiet
         bases = ["BTC", "ETH"] + [f"X{index:03d}" for index in range(158)]
         self.symbols = [f"{base}_USDT_PERP" for base in bases]
         self.tickers = [
@@ -70,7 +73,7 @@ class FakeClient:
                 high=101.0 + index * 0.1,
                 low=99.0 + index * 0.1,
                 close=100.5 + index * 0.1,
-                volume=1_000.0 + index,
+                volume=0.0 if index >= 240 - self.quiet else 1_000.0 + index,
             )
             for index in range(240)
         ]
@@ -114,9 +117,10 @@ def fetch_context(url: str) -> bytes:
 
 
 class ProspectiveShadowCollectorV01Tests(unittest.TestCase):
-    def test_collects_normalized_top5_evidence_without_trading_authority(self) -> None:
-        client = FakeClient()
-        record = build_collection_record(
+    def _collect(
+        self, client: FakeClient, fetch: Callable[[str], bytes] = fetch_context,
+    ) -> dict[str, object]:
+        return build_collection_record(
             execution_config=load(
                 "config/prospective_shadow_collection_execution_v0_1.json"
             ),
@@ -129,10 +133,32 @@ class ProspectiveShadowCollectorV01Tests(unittest.TestCase):
                 ROOT / "config/context_source_lineage_v0_1.json"
             ).read_bytes(),
             client=client,
-            fetch_public_bytes=fetch_context,
+            fetch_public_bytes=fetch,
             capture_timestamp_ms=NOW,
         )
 
+    def test_unready_hour_stops_shadow_before_context_fetch(self) -> None:
+        for quiet in (20, 21):
+            with self.subTest(quiet=quiet):
+                client = FakeClient(quiet=quiet)
+                fetch = Mock(wraps=fetch_context)
+                with self.assertRaisesRegex(ValueError, "technical evidence not ready"):
+                    self._collect(client, fetch)
+                self.assertEqual(len(client.kline_symbols), 1)
+                fetch.assert_not_called()
+
+    def test_zero_ratio_on_last_closed_hour_remains_valid(self) -> None:
+        record = self._collect(FakeClient(quiet=19))
+        self.assertEqual(len(record["market_evidence"]), 5)
+        for market in record["market_evidence"]:
+            technical = market["technical"]
+            self.assertEqual(technical["bar_time_ms"], NOW - HOUR_MS)
+            self.assertEqual(technical["available_at_ms"], NOW)
+            self.assertEqual(technical["volume_ratio"], 0.0)
+
+    def test_collects_normalized_top5_evidence_without_trading_authority(self) -> None:
+        client = FakeClient()
+        record = self._collect(client)
         self.assertEqual(
             record["schema"],
             "qookey-prospective-shadow-collection-run-v0.1",
