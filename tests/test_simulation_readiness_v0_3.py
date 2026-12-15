@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from io import BytesIO
 import json
 import unittest
+from dataclasses import replace
+from io import BytesIO
 from pathlib import Path
 from unittest import mock
 
@@ -25,6 +26,7 @@ from crypto_autopilot.paper.simulation_readiness_v0_3 import (
     run_readiness,
 )
 from crypto_autopilot.storage.parquet import candles_to_parquet, parquet_to_candles
+from crypto_autopilot.technical import build_technical_series
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -251,6 +253,71 @@ class SimulationReadinessV03Tests(unittest.TestCase):
             tuple(plan for plan in plans if plan.signal_time_ms < last.time_ms),
             tuple(plan for plan in revised if plan.signal_time_ms < last.time_ms),
         )
+
+    def test_unready_higher_close_blocks_only_its_own_decisions(self) -> None:
+        entry_step = INTERVAL_MS["15M"]
+        baseline = generate_plans(self.candles)
+        decisions = {plan.signal_time_ms + entry_step for plan in baseline}
+        for interval in ("60M", "4H"):
+            with self.subTest(interval=interval):
+                step = INTERVAL_MS[interval]
+                bars = self.candles[interval]
+                # After warmup, make the rolling volume denominator zero for two closes.
+                n = len(bars) // 2
+                changed = list(bars)
+                changed[n - 20:n + 1] = [replace(c, volume=0.0) for c in bars[n - 20:n + 1]]
+                blocked = START_MS + n * step
+                resumed = blocked + 2 * step
+                full = build_technical_series(changed, interval)
+                for count, ready in ((n - 1, True), (n, False), (n + 1, False), (n + 2, True)):
+                    prefix = build_technical_series(changed[:count], interval)
+                    self.assertEqual(prefix[-1], full[count - 1])
+                    self.assertEqual(prefix[-1].ready, ready)
+
+                # Prove sensitivity before, throughout and after the exact close boundary.
+                slots = set(range(blocked, resumed, entry_step))
+                self.assertTrue((slots | {blocked - entry_step, resumed}) <= decisions)
+                revised = generate_plans({**self.candles, interval: changed})
+                leaked = [p for p in revised if p.signal_time_ms + entry_step in slots]
+                self.assertEqual(len(leaked), 0)
+                expected = tuple(p for p in baseline if p.signal_time_ms + entry_step not in slots)
+                self.assertEqual(revised, expected)
+
+    def test_stale_context_cannot_create_a_trade_with_or_without_funding(self) -> None:
+        from test_simulation_funding_v0_1 import funding_report
+
+        from crypto_autopilot.paper.simulation_funding_v0_1 import (
+            run_readiness_with_verified_funding,
+        )
+
+        # Isolate one breakout while the next 4H candle is still open.
+        signal = START_MS + 100 * INTERVAL_MS["4H"]
+        step = INTERVAL_MS["15M"]
+        entries = [
+            c if c.time_ms == signal - step else replace(c, high=c.high + 1.0)
+            for c in self.candles["15M"]
+        ]
+        control = {**self.candles, "15M": entries}
+        context = list(control["4H"])
+        context[80:100] = [replace(c, volume=0.0) for c in context[80:100]]
+        valid = encode(control)
+        unavailable = encode({**control, "4H": context})
+        for run, args in (
+            (run_readiness, ()),
+            (run_readiness_with_verified_funding, (funding_report(),)),
+        ):
+            with self.subTest(entry=run.__name__):
+                positive = run(*valid, *args)
+                self.assertEqual(positive["generated_plan_count"], 1)
+                (trade,) = positive["result"].trades
+                self.assertEqual(trade.signal_time_ms, signal)
+                self.assertEqual(trade.entry_time_ms, signal + step)
+                blocked = run(*unavailable, *args)
+                counts = (blocked["generated_plan_count"], blocked["executed_trade_count"])
+                self.assertEqual(counts, (0, 0))
+                self.assertTrue(blocked["status"].endswith("_NO_SIGNAL"))
+                self.assertFalse(blocked["pipeline_exercised"])
+                self.assertFalse(blocked["full_simulation_ready"])
 
     def test_pipeline_pass_is_kline_only_not_full_ready(self):
         report = run_readiness(self.payloads, self.receipt)
