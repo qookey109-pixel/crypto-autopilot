@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
-from crypto_autopilot.ai_lab_v0_1 import Sample, benchmark
+from crypto_autopilot.research.ai_lab_v0_1 import Sample, benchmark
 
 
 def series(*prices):
@@ -46,7 +46,7 @@ class ForecastLabTests(unittest.TestCase):
 
     def test_incomplete_or_invalid_input_stops_before_prediction(self):
         data = series(10, 11, 12, 13, 14)
-        with patch("crypto_autopilot.ai_lab_v0_1.MODELS", (("trap", self.fail),)):
+        with patch("crypto_autopilot.research.ai_lab_v0_1.MODELS", (("trap", self.fail),)):
             for invalid in (data[:-2], data[:2] + data[3:], data + data[-1:],
                             data[::-1], data * 410):
                 with self.assertRaises(ValueError):
