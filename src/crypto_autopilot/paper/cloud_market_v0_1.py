@@ -163,7 +163,8 @@ def analyze_capture(
     for symbol, candles in capture.candles.items():
         source = validated_candles(candles, as_of_ms=capture.as_of_ms)
         series = build_technical_series(source, "60M")
-        snapshot = latest_closed_snapshot(series, capture.as_of_ms, require_ready=True)
+        # Check readiness on the latest close so an older trend cannot fill a gap.
+        snapshot = latest_closed_snapshot(series, capture.as_of_ms)
         if snapshot is None or not snapshot.ready_v0_2:
             continue
         technical[symbol] = snapshot
