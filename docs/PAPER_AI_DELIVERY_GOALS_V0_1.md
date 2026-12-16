@@ -28,6 +28,8 @@
 
 ## 29 個候選的採用順序
 
+[逐項狀態與驗證條件](RESEARCH_CANDIDATE_STATUS_V0_1.md) 記錄各候選的證據與待辦事項。
+
 所有名稱代表候選。逐項記錄用途、版本、授權、資料條款、費用、測試環境、結果及淘汰原因，通過才加入對應模組。
 
 - **P0（6）** 帳本狀態測試 Hypothesis、防洩漏及暖機驗證 Freqtrade 方法、統計基準 StatsForecast、CPU 模型 IBM Granite TinyTimeMixer 和 Kronos Mini、歷史研究查詢 DuckDB。
