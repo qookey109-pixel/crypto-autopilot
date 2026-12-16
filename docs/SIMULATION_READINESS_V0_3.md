@@ -24,11 +24,34 @@ The adapter accepts only the V0.2 bounded-capacity shape:
 - receipt config SHA-256:
   `a66fdf7def02023590163091fbdd1eceabe5d96a774ffa0207e7b7a7f506f932`
 
-Before candle decoding, each Parquet payload must match the V0.2 PASS receipt's
-exact byte count and SHA-256. Decoded candles must then pass the Repository
-continuity/validity audit and exact range checks. Missing intervals, gaps,
-duplicates, out-of-range data, a forged receipt shape, or byte/hash mismatch
-fail closed.
+Require JSON booleans for both authority flags and integers for the row count,
+byte count and first and last timestamps of each interval. Reject a numeric
+zero in place of false, even if the funding report is valid.
+
+Verify byte lengths and SHA-256 digests for all three files before inspecting
+their schemas. Require a single integer `time_ms` column and a single integer
+or floating-point column for each OHLCV field. Reject fractional timestamps,
+numeric strings and boolean volumes before the shared reader can coerce
+them.
+
+Check the Parquet row count against the fixed interval size. Read the six
+required columns from the verified bytes with threading disabled. Reject null
+cells even when row-group statistics are absent. For 64-bit integer OHLCV
+values, require the integer to survive conversion to a Python float and back
+unchanged. For example, rounding `2**53 + 1` to `2**53` could hide an open
+price above the high. Zero and exactly representable volumes such as
+`2**53 + 2` remain valid.
+
+Both readiness paths complete this in-memory check across all three files
+before calling the shared candle reader. The extra pass covers 3,402 rows
+in a complete sample and requires no additional provider or storage reads.
+The existing candle audit still checks prices, continuity and exact coverage.
+
+In installed GitHub Actions CI run
+`python -m pytest tests/test_simulation_readiness_v0_3.py tests/test_simulation_funding_v0_1.py tests/test_simulation_btc_execution_v0_1.py -q`.
+The synthetic cases include a half-millisecond shift with recomputed size
+and digest, a corrupt final file, missing cells in the last row group,
+a short file, lossy signed and unsigned integers and valid readback controls.
 
 No production R2 read is authorized by this prepared stage.
 
@@ -50,6 +73,23 @@ The provisional rule is deliberately simple and causal:
 7. Costs/risk: 5 bps taker fee each side, 2 bps adverse slippage each fill,
    1% equity risk, max 3x leverage, max 3 new trades/day, -3R daily gate.
 8. Maximum holding time: 12 hours.
+
+### Closed-bar timing
+
+For each 15M decision, use the last 60M and 4H candles that have closed
+by the 15M close, including a candle closing at that exact instant. Check
+readiness on those specific snapshots. A zero rolling volume average over
+20 candles leaves the volume ratio undefined. In that case skip the decision
+until the latest closed snapshots are ready again. Never substitute an older
+trend or fill the missing ratio. A zero-volume candle remains a valid input.
+
+The synthetic regression changes volume on one interval at a time. It
+recomputes indicators from truncated histories around the affected closes
+and checks that decisions outside the unavailable window remain identical.
+With a single 15M breakout, both the K-line and funding paths must suppress
+the simulated fill during the gap. The ready control fills at the next open.
+The plan timestamp identifies the start of the signal bar, so the decision
+time is that timestamp plus 15 minutes.
 
 Gap-stop handling, kill-switch behavior and finite-number checks remain owned by
 the canonical backtest/risk engine introduced in the preceding P0 hardening

@@ -25,6 +25,7 @@ from crypto_autopilot.paper.simulation_readiness_v0_3 import (
     SYMBOL,
     V0_2_CONFIG_SHA256,
     V0_2_NAMESPACE,
+    SimulationReadinessError,
 )
 from crypto_autopilot.storage.parquet import candles_to_parquet
 
@@ -186,6 +187,13 @@ class SimulationFundingV01Tests(unittest.TestCase):
         report["observations"][1]["funding_time_ms"] = report["observations"][0]["funding_time_ms"]
         with self.assertRaisesRegex(SimulationFundingError, "strictly increasing"):
             load_verified_funding(report)
+
+    def test_valid_funding_cannot_override_numeric_kline_authority(self) -> None:
+        payloads, receipt = encoded_kline_sample()
+        with self.assertRaisesRegex(SimulationReadinessError, "holdout_accessed"):
+            run_readiness_with_verified_funding(
+                payloads, {**receipt, "holdout_accessed": 0}, funding_report()
+            )
 
     def test_verified_funding_reaches_canonical_backtest_without_ready_claim(self) -> None:
         payloads, kline_receipt = encoded_kline_sample()

@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from datetime import datetime
 import hashlib
 import json
+from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
-from crypto_autopilot.strategy_research_loop import build_candidate_registry
+from crypto_autopilot.research.frozen_trials_v0_1 import (
+    RESEARCH_CONFIG_SHA256,
+    build_frozen_registry,
+    read_frozen_policy,
+)
+from crypto_autopilot.strategy_edge_validation import policy_from_dict
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "research/diagnostics/shadow-119-190-coverage-v0-1.json"
@@ -16,6 +21,8 @@ POLICY = ROOT / "config/strategy_research_loop_v0_1.json"
 SHA = "b6241d09e9beee90111768fe5264f47549a0a73f9b116f4e5eef1d65b0af4c37"
 FUNDING_POLICY = ROOT / "config/simulation_funding_admission_v0_1.json"
 FUNDING_SHA = "b9871ca38bcb69d0850effc4ea56c9e43ff710e798a73966425b000f83521f6c"
+EDGE_POLICY = ROOT / "config/strategy_edge_validation_v0_1.json"
+EDGE_SHA = "9055265303a55111566c5d3be2cb3c7e80e0d460e51c647cec0e0c93e02a7497"
 HOUR = 3_600_000
 HORIZONS = (1, 4, 12, 24)
 
@@ -313,7 +320,7 @@ def screen(config):
             or config["authority"]["backtest_admission_authorized"] is not False
             or config["composition"]["automatic_promotion"] is not False):
         raise ValueError("Research-only policy changed")
-    registry = build_candidate_registry(config)
+    registry = build_frozen_registry(config)
     families = {
         "trend_following": ("slow_window", "CLOSE"),
         "mean_reversion": ("lookback", "CLOSE"),
@@ -346,7 +353,7 @@ def funding_context(rows, cutoff_ms):
     sources = witnesses.get(symbol, {})
     hours = set(sources)
     common = {hour for hour in hours if start <= hour * HOUR and (hour + 1) * HOUR <= end}
-    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
+    research = screen(read_frozen_policy(POLICY))
     return {
         "schema": "shadow-funding-context-v0.1", "before_ms": cutoff_ms,
         "status": "REVIEW_REQUIRED", "symbol": symbol, "funding_config_sha256": FUNDING_SHA,
@@ -358,6 +365,7 @@ def funding_context(rows, cutoff_ms):
         "source_spans": _source_spans(sorted(hours), sources),
         "scheduled_runs": count, "observations": len(events),
         "screened_parameters": research["reviewed"], "by_family": research["by_family"],
+        "research_config_sha256": RESEARCH_CONFIG_SHA256,
         "research_registry_sha256": research["registry_sha256"],
         "missing_inputs": research["by_missing_input"],
         "price_inputs_present": False, "funding_observations_read": False,
@@ -365,10 +373,140 @@ def funding_context(rows, cutoff_ms):
     }
 
 
+def _cscv_layout(update, origins, partitions):
+    """Inspect contiguous UPDATE blocks without creating returns or changing row counts."""
+    width, remainder = divmod(len(update), partitions)
+    if remainder or not width:
+        return {"remainder_rows": remainder, "rows_per_partition": None, "overlapping_cuts": None}
+
+    # One horizon, ordered by publication, so both start and end are monotone.
+    # The two adjacent targets bound the intersection at each cut.
+    overlaps = []
+    for offset in range(width, len(update), width):
+        left, right = update[offset - 1], update[offset]
+        if left["end_ms"] > right["start_ms"]:
+            overlaps.append({
+                "after_partition": offset // width,
+                "shared_range_ms": [right["start_ms"], left["end_ms"]],
+                "same_publication": origins[left["run_id"]] == origins[right["run_id"]],
+                "left": [left["run_id"], left["symbol"]],
+                "right": [right["run_id"], right["symbol"]],
+            })
+    return {"remainder_rows": 0, "rows_per_partition": width, "overlapping_cuts": overlaps}
+
+
+def _disjoint_clock_bound(targets, cutoff_ms, minimum):
+    """Count time capacity only. Never return a replacement sample or split."""
+    # A shared interval counts at most once, even when many symbols have labels.
+    closed = set()
+    complete = set()
+    for target in targets:
+        interval = target["start_ms"], target["end_ms"]
+        if interval[1] <= cutoff_ms:
+            closed.add(interval)
+            if target["status"] == "complete":
+                complete.add(interval)
+
+    def capacity(intervals):
+        # Earliest finish leaves the most room for later half-open intervals.
+        count = 0
+        end = None
+        for start, stop in sorted(intervals, key=lambda pair: pair[1]):
+            if end is None or start >= end:
+                count += 1
+                end = stop
+        return count
+
+    ceiling = capacity(closed)
+    return {"closed_upper_bound": ceiling, "complete_upper_bound": capacity(complete),
+            "shortfall_even_ignoring_gaps": max(0, minimum - ceiling)}
+
+
+def _publication_delay(splits, update_min, validation_min):
+    """Count misleading row minima without changing either side of a split."""
+    shortfalls = [
+        (update_min - s["update_rows"], s) for s in splits
+        if s["update_rows"] < update_min and s["validation_rows"] >= validation_min
+    ]
+    late = [s["closed_unavailable_rows"] for s in splits]
+    return {
+        "boundaries_with_unavailable_rows": sum(n > 0 for n in late),
+        "max_closed_unavailable_rows": max(late, default=0),
+        "false_passes_by_close": sum(
+            s["closed_unavailable_rows"] >= gap for gap, s in shortfalls),
+        "false_passes_by_inclusive_cutoff": sum(
+            s["witness_at_split_rows"] >= gap for gap, s in shortfalls),
+    }
+
+
+def split_capacity(rows, cutoff_ms):
+    """Bound counts at each publication without selecting a split or scoring any trial."""
+    raw = EDGE_POLICY.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != EDGE_SHA:
+        raise ValueError("Edge policy digest mismatch")
+    policy = policy_from_dict(json.loads(raw))
+    research = screen(read_frozen_policy(POLICY))
+    update_min = policy.minimum_update_observations
+    validation_min = policy.minimum_validation_observations
+    # Coverage and origin clocks must see the same publications, even for an iterator.
+    rows = tuple(rows)
+    coverage = coverage_before(rows, cutoff_ms)
+    origins = {rid: published for _, published, _, rid, _ in _visible_windows(rows, cutoff_ms)}
+    boundaries = sorted(set(origins.values()))
+    horizons = {}
+    for horizon, report in coverage["horizons"].items():
+        # Keep the original clock-selected targets. Completeness may remove a
+        # target from the count but must never release its slot for reuse.
+        complete = [t for t in report["targets"] if t["status"] == "complete"]
+        by_symbol = Counter(t["symbol"] for t in complete)
+        splits = []
+        for split in boundaries:
+            # known_ms is the last first-witness publication. An outcome
+            # published exactly at the boundary is already too late for UPDATE.
+            update = [t for t in complete if t["known_ms"] < split]
+            validation = sum(origins[t["run_id"]] >= split for t in complete)
+            # These counts explain exclusions retrospectively. They cannot enter UPDATE.
+            late = [t for t in complete if t["end_ms"] <= split <= t["known_ms"]]
+            layout = None
+            if len(update) >= update_min and validation >= validation_min:
+                layout = _cscv_layout(update, origins, policy.cscv_partitions)
+            splits.append({"split_ms": split, "update_rows": len(update), "validation_rows": validation,
+                           "excluded_complete_rows": len(complete) - len(update) - validation,
+                           "closed_unavailable_rows": len(late),
+                           "witness_at_split_rows": sum(t["known_ms"] == split for t in late),
+                           "cscv": layout})
+        layouts = [s["cscv"] for s in splits if s["cscv"] is not None]
+        horizons[horizon] = {
+            "selected": report["selected"], "complete": len(complete),
+            "complete_by_symbol": dict(sorted(by_symbol.items())),
+            "disjoint_clock": _disjoint_clock_bound(
+                report["targets"], cutoff_ms, update_min + validation_min),
+            "distinct_complete_origins": len({origins[t["run_id"]] for t in complete}),
+            "max_validation_rows_after_min_update": max(
+                (s["validation_rows"] for s in splits if s["update_rows"] >= update_min),
+                default=None),
+            "publication_delay": _publication_delay(splits, update_min, validation_min),
+            "pooled_boundaries_meeting_counts": len(layouts),
+            "pooled_equal_blocks": sum(x["rows_per_partition"] is not None for x in layouts),
+            "pooled_equal_blocks_without_shared_hours": sum(
+                x["overlapping_cuts"] == [] for x in layouts),
+            "boundaries": splits,
+        }
+    return {"schema": "shadow-split-capacity-v0.1", "before_ms": cutoff_ms,
+            "research_config_sha256": RESEARCH_CONFIG_SHA256,
+            "research_registry_sha256": research["registry_sha256"],
+            "edge_config_sha256": EDGE_SHA, "minimum_update_rows": update_min,
+            "minimum_validation_rows": validation_min, "publication_boundaries": len(boundaries),
+            "cscv_partitions": policy.cscv_partitions,
+            "horizons": horizons, "status": "REVIEW_REQUIRED", "counts_only": True,
+            "split_selected": False, "backtest_executed": False, "automatic_promotion": False}
+
+
 def report():
+    research = screen(read_frozen_policy(POLICY))
     coverage = audit_coverage(load_rows(SNAPSHOT))
-    research = screen(json.loads(POLICY.read_text(encoding="utf-8")))
     return {"schema": "shadow-window-preflight-v0.1", "snapshot_sha256": SHA,
+            "research_config_sha256": RESEARCH_CONFIG_SHA256,
             "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False,
             "blockers": ["HISTORICAL_CAPTURE_GAPS", "COVERAGE_ONLY_NO_PRICES",
                          "NO_BACKTEST_ADMISSION", "NO_PROVEN_STRATEGY_EDGE"],
@@ -388,9 +526,11 @@ if __name__ == "__main__":
                       help="Trace trailing gaps and check 240-hour prefix boundaries at cutoff")
     mode.add_argument("--funding-context", action="store_true",
                       help="Compare scheduled BTC coverage with the frozen funding window")
+    mode.add_argument("--split-capacity", action="store_true",
+                      help="Bound time-separated row counts at every scheduled publication")
     options = parser.parse_args()
     if (options.gap_inventory or options.internal_context
-            or options.trailing_context or options.funding_context):
+            or options.trailing_context or options.funding_context or options.split_capacity):
         if options.before_ms is None:
             parser.error("This diagnostic requires --before-ms")
         diagnostic = gap_inventory
@@ -400,9 +540,15 @@ if __name__ == "__main__":
             diagnostic = trailing_context
         elif options.funding_context:
             diagnostic = funding_context
+        elif options.split_capacity:
+            diagnostic = split_capacity
         audit = diagnostic(load_rows(SNAPSHOT), options.before_ms)
         audit["snapshot_sha256"] = SHA
-        if options.summary and options.funding_context:
+        if options.summary and options.split_capacity:
+            for item in audit["horizons"].values():
+                item.pop("boundaries")
+                item.pop("complete_by_symbol")
+        elif options.summary and options.funding_context:
             audit.pop("source_spans")
         elif options.summary and options.internal_context:
             for group in audit["groups"]:

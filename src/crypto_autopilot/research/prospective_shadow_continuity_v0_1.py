@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping, Sequence
+from typing import TypedDict
 
 HOUR_MS = 3_600_000
 MAX_REPORTS = 100
@@ -34,17 +36,58 @@ def _require(ok: bool, reason: str) -> None:
 
 
 def _canonical_hash(value: object) -> str:
-    payload = json.dumps(
-        value, sort_keys=True, separators=(",", ":"), allow_nan=False,
-    ).encode("utf-8")
+    try:
+        payload = json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, OverflowError):
+        raise ContinuityReviewRequired("NONCANONICAL_RECORD") from None
     return hashlib.sha256(payload).hexdigest()
+
+
+def _candle_time(candle: object) -> int:
+    stamp = candle.get("time_ms") if isinstance(candle, Mapping) else None
+    if type(stamp) is not int:
+        raise ContinuityReviewRequired("CANDLE_TIME_TYPE")
+    return stamp
+
+
+def _candle_number(value: object) -> int | float:
+    if type(value) is not int and type(value) is not float:
+        raise ContinuityReviewRequired("CANDLE_OHLCV")
+    try:
+        _require(math.isfinite(value), "CANDLE_OHLCV")
+    except OverflowError:
+        raise ContinuityReviewRequired("CANDLE_OHLCV") from None
+    return value
+
+
+def _candle_digest(candle: Mapping[str, object]) -> str:
+    # Check the collector's OHLCV invariants without coercing the archived fields.
+    opening, high, low, close, volume = (
+        _candle_number(candle.get(key)) for key in ("open", "high", "low", "close", "volume")
+    )
+    _require(
+        0 < low <= opening <= high and low <= close <= high and volume >= 0,
+        "CANDLE_OHLCV",
+    )
+    return _canonical_hash(candle)
 
 
 def _integer(value: object) -> bool:
     return type(value) is int
 
 
-def _validate_report(report: object) -> dict[str, object]:
+class _ValidatedReport(TypedDict):
+    run_id: int
+    capture_timestamp_ms: int
+    record_id: str
+    symbols: tuple[str, ...]
+    candles: dict[str, dict[int, str]]
+    max_source_lag_ms: int
+
+
+def _validate_report(report: object) -> _ValidatedReport:
     _require(isinstance(report, Mapping), "INVALID_REPORT")
     _require(report.get("schema") == _REPORT_SCHEMA, "REPORT_SCHEMA")
     _require(report.get("status") == "PASS", "COLLECTOR_STATUS")
@@ -149,14 +192,13 @@ def _validate_report(report: object) -> dict[str, object]:
             isinstance(candles, list) and len(candles) == EXPECTED_CANDLES,
             "CANDLE_COVERAGE",
         )
-        times = [
-            c.get("time_ms") if isinstance(c, Mapping) else None for c in candles
-        ]
-        _require(all(_integer(t) for t in times), "CANDLE_TIME_TYPE")
+        times = [_candle_time(c) for c in candles]
         _require(
             all(b - a == HOUR_MS for a, b in zip(times, times[1:])),
             "CANDLE_GAP_OR_DUPLICATE",
         )
+        # Consecutive intervals alone also match a series shifted off the UTC grid.
+        _require(times[0] >= 0 and times[0] % HOUR_MS == 0, "CANDLE_TIME_GRID")
         _require(times[-1] + HOUR_MS <= capture, "UNCLOSED_OR_FUTURE_CANDLE")
         _require(row.get("candles_sha256") == _canonical_hash(candles), "CANDLE_HASH")
         _require(
@@ -174,7 +216,7 @@ def _validate_report(report: object) -> dict[str, object]:
             )
         symbol = row["symbol"]
         validated_markets[symbol] = {
-            c["time_ms"]: _canonical_hash(c) for c in candles
+            c["time_ms"]: _candle_digest(c) for c in candles
         }
         closed_ends.append(times[-1] + HOUR_MS)
     return {
@@ -211,14 +253,20 @@ def inspect_shadow_batch_continuity(
         len(set(row["record_id"] for row in records)) == len(records),
         "DUPLICATE_RECORD_ID",
     )
-    # Identical historical candles must not mutate between immutable reports.
+    # A market can leave the top five and return with overlapping history.
+    # Check the whole batch but keep the published count adjacent-only.
+    seen: dict[str, dict[int, str]] = {}
+    previous: dict[str, dict[int, str]] = {}
     shared_candles = 0
-    for earlier, later in zip(records, records[1:]):
-        for symbol in set(earlier["symbols"]) & set(later["symbols"]):
-            c1, c2 = earlier["candles"][symbol], later["candles"][symbol]
-            for stamp in c1.keys() & c2.keys():
-                shared_candles += 1
-                _require(c1[stamp] == c2[stamp], "REVISED_OVERLAPPING_CANDLE")
+    for record in records:
+        for symbol, candles in record["candles"].items():
+            history = seen.setdefault(symbol, {})
+            for stamp, digest in candles.items():
+                original = history.setdefault(stamp, digest)
+                _require(original == digest, "REVISED_OVERLAPPING_CANDLE")
+            if symbol in previous:
+                shared_candles += len(candles.keys() & previous[symbol].keys())
+        previous = record["candles"]
     gaps = [
         {"before_run": earlier["run_id"], "after_run": later["run_id"],
          "elapsed_minutes": (later["capture_timestamp_ms"] - earlier["capture_timestamp_ms"]) // 60_000}
