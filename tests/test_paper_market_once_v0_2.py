@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -197,3 +198,140 @@ class OneTimeMarket(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "account changed"):
             self.entry("observe2", FIRST_VERIFIED=write["commit"])
         self.assertEqual(self.send.call_count, 2)
+
+    def _verified_first(self) -> str:
+        first = self.entry("observe1")["commit"]
+        verified = self.entry("verify1", EXPECTED=first)
+        self.assertEqual(verified["status"], "REMOTE_ACCOUNT_VERIFIED")
+        self.assertEqual(verified["commit"], first)
+        self.now += 30_000
+        return first
+
+    def _lose_second_ack(self, push_number: int) -> tuple[str, str]:
+        first = self._verified_first()
+        git = once.git
+        proposed = []
+
+        def interrupt(root, command, *args, **kwargs):
+            if command == "push":
+                proposed.append(once.oid(root))
+            result = git(root, command, *args, **kwargs)
+            if command == "push" and len(proposed) == push_number:
+                raise TimeoutError("lost push acknowledgement")
+            return result
+
+        with (patch.object(once, "git", interrupt),
+              self.assertRaisesRegex(TimeoutError, "lost push")):
+            self.entry("observe2", FIRST_VERIFIED=first)
+        self.assertFalse((self.temp / "output-observe2").exists())
+        self.assertEqual(len(proposed), push_number)
+        self.assertEqual(once.ref_at(self.temp, once.REF), proposed[-1])
+        self.assertEqual(self.send.call_count, 2 * push_number)
+        self.send.side_effect = AssertionError("market access after interruption")
+
+        def read_only_git(root, command, *args, **kwargs):
+            if command == "push":
+                raise AssertionError("push after interruption")
+            return git(root, command, *args, **kwargs)
+
+        self.enterContext(patch.object(once, "git", read_only_git))
+        return first, proposed[-1]
+
+    def _audit_clone(self, expected: str, sequence: int) -> None:
+        reader = self.temp / "paper-once-verify2"
+        self.assertEqual(once.oid(reader), expected)
+        count = once.git(reader, "rev-list", "--count", "HEAD").stdout.strip()
+        self.assertEqual(int(count), 2 + sequence)
+        claims = sorted(p.name for p in (reader / "claims").iterdir())
+        self.assertEqual(claims, ["1.json", "2.json"])
+        events = sorted(p.name for p in (reader / "observations").iterdir())
+        self.assertEqual(events, [f"{i}.json" for i in range(1, sequence + 1)])
+        head = once.load(reader / "ledger/head.json")
+        self.assertEqual(head["sequence"], sequence)
+        event = once.load(reader / f"observations/{sequence}.json")
+        self.assertEqual(head["step_id"], event["step_id"])
+
+        # Inspect only the cloned object store in a separate interpreter, without repair.
+        result = subprocess.run(
+            [sys.executable, "scripts/reconcile_live_paper_run_v0_1.py",
+             "--run-id", head["run_id"], "--store-backend", "local",
+             "--local-root", str(reader / "ledger/objects")],
+            cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "GIT_ALLOW_PROTOCOL": "file"},
+            capture_output=True, text=True, timeout=45, check=True,
+        )
+        report = json.loads(result.stdout)
+        self.assertEqual(report["state"], "RUN_CONSISTENT")
+        self.assertEqual(report["step_count"], sequence)
+        self.assertEqual(report["terminal_step_id"], head["step_id"])
+        self.assertEqual(report["storage_receipts"], [])
+        for key in ("provider_requests_performed", "account_state_mutations_performed",
+                    "step_state_tick_rewrites_performed", "result_seal_writes_performed"):
+            self.assertEqual(report[key], 0)
+        self.assertEqual(once.git(reader, "status", "--porcelain").stdout, "")
+        self.assertEqual(once.ref_at(self.temp, once.REF), expected)
+        self.assertEqual(self.send.call_count, 2 * sequence)
+
+    def test_lost_second_claim_ack_does_not_certify_a_partial_account(self) -> None:
+        first, pending = self._lose_second_ack(1)
+        with self.assertRaisesRegex(ValueError, "Unexpected account history"):
+            self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=pending)
+        self.assertFalse((self.temp / "output-verify2").exists())
+        # The inner ledger is still consistent at 1. It cannot certify observation 2.
+        self._audit_clone(pending, 1)
+        print("ONCE_SYNTHETIC_PENDING claims=2 observations=1 sequence=1 verify2=rejected")
+
+    def test_lost_second_observation_ack_allows_read_only_reconciliation(self) -> None:
+        first, durable = self._lose_second_ack(2)
+        with self.assertRaisesRegex(ValueError, "Readback target changed"):
+            self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=first)
+        verified = self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=durable)
+        self.assertEqual(verified["status"], "REMOTE_ACCOUNT_VERIFIED")
+        self.assertEqual((verified["commit"], verified["sequence"]), (durable, 2))
+        self.assertEqual((verified["cash_usd"], verified["positions"]), (10000, 0))
+        self.assertEqual((verified["provider_calls"], verified["remote_writes"]), (0, 0))
+        reader = self.temp / "paper-once-verify2"
+        store = once.LocalPaperRunStore(reader / "ledger/objects")
+        prior = once.load(reader / "observations/1.json")
+        current = once.load(reader / "observations/2.json")
+        self.assertEqual(prior["run_id"], current["run_id"])
+        self.assertEqual(current["run_id"], verified["account"])
+        with (patch.object(store, "put_json", side_effect=AssertionError("write on replay")),
+              patch.object(store, "put_json_if_absent", side_effect=AssertionError("new claim"))):
+            replay = once.coordinate_live_paper_run_step(
+                run_name=once.BRANCH, tick_time_ms=current["captured_at_ms"],
+                candidate_specs=(), feed=once.DeniedFeed(), store=store,
+                previous_step=store.get_json("live-run-step", prior["step_id"]),
+                policy=once.LivePaperRunCoordinatorPolicy(run_slot_claim_required=True),
+                claim_policy=once.LivePaperRunClaimPolicy(),
+            )
+        self.assertEqual(replay["state"], "COMMITTED_STEP_REPLAYED")
+        self.assertEqual(replay["step_id"], current["step_id"])
+        self.assertEqual(replay["storage_receipts"], [])
+        self.assertEqual(replay["persistent_objects_created"], 0)
+        self.assertEqual(replay["provider_requests_performed"], 0)
+        self._audit_clone(durable, 2)
+        print("ONCE_SYNTHETIC_DURABLE sequence=2 commits=4 replay_requests=0 replay_writes=0")
+
+    def test_competing_second_claim_commit_stops_before_quote(self) -> None:
+        first = self._verified_first()
+        git = once.git
+        winners = []
+
+        def race(root, command, *args, **kwargs):
+            if command == "push":
+                # A competing commit wins between the guard and the non-forced push.
+                tree = once.oid(root, "HEAD^{tree}")
+                winner = git(root, "commit-tree", tree, "-p", first, "-m",
+                             "Competing reservation").stdout.strip()
+                git(root, "push", self.remote, winner + ":" + once.REF)
+                winners.append(winner)
+            return git(root, command, *args, **kwargs)
+
+        with (patch.object(once, "git", race),
+              self.assertRaises(subprocess.CalledProcessError) as failure):
+            self.entry("observe2", FIRST_VERIFIED=first)
+        self.assertEqual(failure.exception.cmd[-3:], ["push", self.remote, "HEAD:" + once.REF])
+        self.assertEqual(winners, [once.ref_at(self.temp, once.REF)])
+        self.assertFalse((self.temp / "output-observe2").exists())
+        self.assertEqual(self.send.call_count, 2)
+        print("ONCE_SYNTHETIC_CONFLICT losing_writer_requests=0 winner_preserved=true")
