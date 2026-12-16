@@ -1,5 +1,11 @@
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
+## GitHub Paper V0.2 checkpoint — 2026-12-15 Asia/Taipei
+
+[Run 49439264626](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626) completed the [one-time cash-only acceptance](research/receipts/2026-12-15-github-paper-once-v0-2-completion.json) on 0857c230aff24f8408a04263f118dbcc6be0e70e. Two independent readers confirmed the same USD 10,000 simulated account at sequences 1 and 2. Four public Pionex requests total. Both observations required NO_TRADE. Readers made zero provider calls and zero writes. The permit is consumed. Preserve the evidence branch. No retry.
+
+Remote readback does not exercise duplicate submission. Formal activation and recurring Paper remain pending. Follow the [parallel delivery goals](docs/PAPER_AI_DELIVERY_GOALS_V0_1.md) for replay, operating health and isolated research. Earlier V0.1 timing failures remain separate.
+
 ## GitHub Paper delivery update — 2026-12-14 Asia/Taipei
 
 Both original scheduled attempts appeared after expiry and stopped before

@@ -4,6 +4,10 @@ Cloud-first, exchange-agnostic crypto trading research and automation platform.
 
 > **Current mode: PAPER / LIVE-PAPER ONLY.** Public live market data, simulated live paper execution and paper-state persistence may be authorized by their versioned contracts; private exchange APIs, real-money orders and real live trading remain closed.
 
+## Delivery goals
+
+Follow the [prioritized PAPER and AI research tracks](docs/PAPER_AI_DELIVERY_GOALS_V0_1.md) for the product goals, acceptance gates and integration candidates. Research has no trading authority.
+
 ## Start here
 
 For current work, read in this order:
