@@ -9,7 +9,8 @@ from unittest.mock import Mock
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
 from crypto_autopilot.paper.run_coordinator_v0_1 import (
-    LivePaperRunCoordinatorPolicy, coordinate_live_paper_run_step,
+    LivePaperRunCoordinatorPolicy,
+    coordinate_live_paper_run_step,
 )
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
 
