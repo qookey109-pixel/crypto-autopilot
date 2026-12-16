@@ -13,6 +13,7 @@ from crypto_autopilot.features.structure import (
 )
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
 from crypto_autopilot.paper.cloud_market_v0_1 import validated_candles
+from crypto_autopilot.paper.volume_window_v0_1 import build_volume_checked_series
 from crypto_autopilot.providers.context_forward_capture import (
     ETH_TICKER_URL,
     GLOBAL_URL,
@@ -26,10 +27,7 @@ from crypto_autopilot.research.technical_pattern_detectors_v0_1 import (
     build_technical_pattern_series,
     latest_technical_pattern_as_of,
 )
-from crypto_autopilot.technical import (
-    build_technical_series,
-    latest_closed_snapshot,
-)
+from crypto_autopilot.technical import latest_closed_snapshot
 
 
 class PublicCollectionClient(Protocol):
@@ -130,7 +128,7 @@ def _latest_market_evidence(
     as_of_ms: int,
 ) -> tuple[dict[str, object], bool, bool]:
     validated = validated_candles(candles, as_of_ms=as_of_ms)
-    technical_series = build_technical_series(validated, "60M")
+    technical_series = build_volume_checked_series(validated, "60M")
     # Technical evidence must describe the same closing bar as the candle digest.
     technical = latest_closed_snapshot(technical_series, as_of_ms)
     if technical is None or not technical.ready_v0_2:

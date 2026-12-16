@@ -283,6 +283,27 @@ class SimulationReadinessV03Tests(unittest.TestCase):
                 expected = tuple(p for p in baseline if p.signal_time_ms + entry_step not in slots)
                 self.assertEqual(revised, expected)
 
+    def test_fractional_volume_blocks_only_empty_higher_timeframe_windows(self) -> None:
+        entry_step = INTERVAL_MS["15M"]
+        baseline = generate_plans(self.candles)
+        decisions = {plan.signal_time_ms + entry_step for plan in baseline}
+        for interval in ("60M", "4H"):
+            with self.subTest(interval=interval):
+                bars = self.candles[interval]
+                n = len(bars) // 2
+                changed = [
+                    replace(c, volume=0.0 if n - 20 <= i <= n else 0.3)
+                    for i, c in enumerate(bars)
+                ]
+                blocked = START_MS + n * INTERVAL_MS[interval]
+                resumed = blocked + 2 * INTERVAL_MS[interval]
+                slots = set(range(blocked, resumed, entry_step))
+                self.assertTrue((slots | {blocked - entry_step, resumed}) <= decisions)
+                revised = generate_plans({**self.candles, interval: changed})
+                self.assertFalse(any(p.signal_time_ms + entry_step in slots for p in revised))
+                expected = tuple(p for p in baseline if p.signal_time_ms + entry_step not in slots)
+                self.assertEqual(revised, expected)
+
     def test_stale_context_cannot_create_a_trade_with_or_without_funding(self) -> None:
         from test_simulation_funding_v0_1 import funding_report
 

@@ -19,12 +19,9 @@ from crypto_autopilot.features.structure import (
 )
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
 from crypto_autopilot.opportunity_engine import rank_daily_opportunities
+from crypto_autopilot.paper.volume_window_v0_1 import build_volume_checked_series
 from crypto_autopilot.strategy_router import route_strategy_families
-from crypto_autopilot.technical import (
-    TechnicalSnapshot,
-    build_technical_series,
-    latest_closed_snapshot,
-)
+from crypto_autopilot.technical import TechnicalSnapshot, latest_closed_snapshot
 from crypto_autopilot.universe import rank_perpetual_universe
 
 HOUR_MS = 3_600_000
@@ -162,7 +159,7 @@ def analyze_capture(
     evidence: dict[str, object] = {}
     for symbol, candles in capture.candles.items():
         source = validated_candles(candles, as_of_ms=capture.as_of_ms)
-        series = build_technical_series(source, "60M")
+        series = build_volume_checked_series(source, "60M")
         # Check readiness on the latest close so an older trend cannot fill a gap.
         snapshot = latest_closed_snapshot(series, capture.as_of_ms)
         if snapshot is None or not snapshot.ready_v0_2:

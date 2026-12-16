@@ -8,8 +8,9 @@ from collections.abc import Mapping, Sequence
 from crypto_autopilot.backtest import BacktestConfig, LongTradePlan, run_long_backtest
 from crypto_autopilot.historical import INTERVAL_MS, audit_candles
 from crypto_autopilot.models import Candle
+from crypto_autopilot.paper.volume_window_v0_1 import build_volume_checked_series
 from crypto_autopilot.risk import RiskConfig
-from crypto_autopilot.technical import build_technical_series, latest_closed_snapshot
+from crypto_autopilot.technical import latest_closed_snapshot
 
 SYMBOL = "BTC_USDT_PERP"
 INTERVALS = ("15M", "60M", "4H")
@@ -194,7 +195,7 @@ def generate_plans(
     """Generate simulation-only LONG plans without invented SState probabilities."""
     candles = _validate_candles(candles_by_interval)
     series = {
-        interval: build_technical_series(candles[interval], interval)
+        interval: build_volume_checked_series(candles[interval], interval)
         for interval in INTERVALS
     }
     entry_candles = {candle.time_ms: candle for candle in candles["15M"]}

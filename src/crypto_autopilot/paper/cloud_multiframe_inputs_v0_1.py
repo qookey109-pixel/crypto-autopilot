@@ -13,7 +13,8 @@ from dataclasses import dataclass, field
 from crypto_autopilot.features.regime import AltBreadthSnapshot, build_alt_breadth_series
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.cloud_market_v0_1 import EARLIEST_CANDLE_MS
-from crypto_autopilot.technical import TechnicalSnapshot, build_technical_series, latest_closed_snapshot
+from crypto_autopilot.paper.volume_window_v0_1 import build_volume_checked_series
+from crypto_autopilot.technical import TechnicalSnapshot, latest_closed_snapshot
 
 _BREADTH = frozenset((
     "AAVE_USDT_PERP", "ADA_USDT_PERP", "APT_USDT_PERP", "ARB_USDT_PERP",
@@ -95,8 +96,8 @@ def validate_multiframe_inputs(
     technical = {}
     for symbol, rows in candidates.items():
         bars = _closed_bars(rows, interval_ms=900_000, count=200, as_of_ms=as_of_ms)
-        snapshots = build_technical_series(bars, "15M")
-        latest = latest_closed_snapshot(snapshots, as_of_ms, require_ready=True)
+        snapshots = build_volume_checked_series(bars, "15M")
+        latest = latest_closed_snapshot(snapshots, as_of_ms)
         if latest is None or not latest.ready_v0_2:
             raise ValueError("CANDIDATE_NOT_READY")
         technical[symbol] = latest

@@ -128,6 +128,37 @@ class CloudMarketTests(unittest.TestCase):
                     self.assertEqual(report["routes"], [])
         self.assertEqual(client.calls, ["symbols", "tickers", "books", symbol])
 
+    def test_fractional_volume_cannot_keep_a_quiet_hour_ready(self) -> None:
+        from test_opportunity_engine import regime
+
+        allowed = frozenset({"BTC"})
+        capture = capture_market(
+            Client(), as_of_ms=NOW, allowed_base_assets=allowed, before_request=lambda: None,
+        )
+        (symbol,) = capture.symbols
+        # Repeated subtraction of 0.3 can leave a positive residual after 20 zero bars.
+        for quiet, volume in ((19, 2.0**-60), (20, 0.3), (21, 0.3)):
+            with self.subTest(quiet=quiet):
+                rows = capture.candles[symbol]
+                changed = tuple(
+                    replace(c, volume=volume if i < len(rows) - quiet else 0.0)
+                    for i, c in enumerate(rows)
+                )
+                report = analyze_capture(
+                    replace(capture, candles={symbol: changed}),
+                    allowed_base_assets=allowed, regime=regime(available_at_ms=NOW),
+                )
+                (trace,) = report["decision_trace"]
+                if quiet == 19:
+                    self.assertEqual(trace["input_status"], "ANALYZED")
+                    evidence = report["market_evidence"][symbol]["technical"]
+                    self.assertEqual(evidence["volume_ratio"], 0.0)
+                else:
+                    self.assertEqual(trace["input_status"], "TECHNICAL_NOT_READY")
+                    self.assertNotIn(symbol, report["market_evidence"])
+                    self.assertEqual(report["opportunity_status"], "NO_CANDIDATE")
+                    self.assertEqual(report["candidate_specs"], [])
+
     def test_budget_rejection_precedes_provider(self):
         client = Client()
         def deny():
