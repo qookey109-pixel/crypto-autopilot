@@ -189,3 +189,141 @@ projection lacks prices. Evaluating any of them would first require approved
 price and funding evidence for the same symbol and period, a reviewed
 chronological split and separate admission. No return calculation, strategy
 registration, provider read or backfill occurs here.
+
+## Chronological split capacity V0.1
+
+In installed GitHub-hosted CI run
+`python scripts/shadow_window_preflight.py --split-capacity --before-ms 1797052711001 --summary`.
+Omit `--summary` for every boundary and the complete target counts by symbol.
+Use `python -m pytest tests/test_shadow_split_capacity_v0_1.py -q -s` to
+compare UPDATE against prefixes with later publications removed.
+
+This diagnostic asks how many already selected, non-overlapping targets could
+appear on each side of a time split. It uses the minimum row counts from the
+[frozen edge policy](../config/strategy_edge_validation_v0_1.json) pinned by
+its [receipt](../research/receipts/2026-08-28-strategy-edge-validation-v0-1-prepared.json).
+For each horizon, keep the selection clock running across the boundary.
+Consider every distinct scheduled publication S before the outer cutoff.
+Publications tied at S stay together.
+
+- UPDATE requires every target hour to have a published witness strictly before S.
+- VALIDATION requires an origin published at or after S and complete coverage
+  published strictly before the outer cutoff.
+- Exclude earlier origins whose outcomes only become known at S or later.
+  Do not replace them, restart selection or count missing labels as zero.
+
+For a nonempty validation side, moving an intermediate boundary forward to
+the next publication keeps its validation origins and can only increase the
+UPDATE count. The sweep therefore covers the most generous counts for every
+such grouping. A null validation maximum means no tested publication had
+enough UPDATE rows. Zero means the UPDATE minimum was possible but no
+complete validation row remained.
+
+The pooled count is an optimistic upper bound of one row per complete
+symbol target. Markets can share a publication and common risk. Neither
+independence nor a return matrix follows from that count. Inspect distinct
+origin times and single-symbol totals separately. Never pool horizons.
+No split is chosen, no price or funding input is read, and all existing
+gates including disjointness and costs still apply.
+
+### How many closed targets were still unavailable?
+
+A closed candle can appear in an archive published later. For each split S,
+`closed_unavailable_rows` counts only targets complete by the outer cutoff
+with `end_ms <= S <= known_ms`. The subset `witness_at_split_rows` first
+became complete exactly at S. Both counts are retrospective. Neither enters
+UPDATE. Targets still incomplete at the outer cutoff contribute to neither.
+
+For provenance, run the same `--before-ms` command without `--split-capacity`
+or `--summary`. Filter the complete targets for the horizon by that inequality.
+Their `run_id` and `symbol` identify the origin. The last publication time
+among the first witnesses in `source_spans` determines `known_ms`.
+
+The `publication_delay` summary counts affected boundaries and the largest
+overstatement at any one boundary. Two comparisons keep VALIDATION fixed
+and require both row minima. `false_passes_by_close` counts extra boundaries
+that would appear to qualify if closing by S sufficed for UPDATE.
+`false_passes_by_inclusive_cutoff` counts the subset caused by allowing
+publication exactly at S. Do not add these numbers or treat qualifying
+row counts as a statistical pass. A target can recur across boundaries.
+
+The hosted regression compares each split with a physically truncated
+publication history. The next strict prefix reveals exactly how many rows
+the tied publications supplied. See `SHADOW_PUBLICATION_DELAY` in CI.
+
+### Equal UPDATE partitions
+
+The [edge validator](../src/crypto_autopilot/strategy_edge_validation.py)
+requires the UPDATE matrix to divide evenly into eight contiguous blocks for
+combinatorially symmetric cross-validation (CSCV). Inspect this shape only
+when both row minima are met. Leave VALIDATION untouched. Keep every complete
+UPDATE row in publication order, including its original run and symbol.
+Do not drop rows, pad blocks or move a cut to resolve a remainder.
+
+In the full report, a null `cscv` means a row minimum was missed. For an
+uneven UPDATE count, `remainder_rows` reports the excess and the block size
+and overlap list are null. For equal blocks, each overlapping cut identifies
+the adjacent run IDs and symbols, the shared half-open UTC interval and
+whether both origins were published together. Equal-length targets are
+ordered by start time, so the last target on the left and the first on the
+right bound all shared hours. An end exactly at the next start is safe
+for this interval check. The CLI regression independently intersects the
+complete sets of hours on either side of every cut.
+
+`pooled_equal_blocks` counts boundaries meeting both minima and exact
+divisibility. `pooled_equal_blocks_without_shared_hours` further excludes
+cuts sharing target hours across markets. This last count is a timing
+diagnostic only. Independence, feature lookback, publication delays within
+blocks, strategy evidence and formal partition integrity remain separate.
+No overfitting probability is calculated from the projection.
+
+### How much time coverage is available across markets?
+
+The same `--split-capacity` report includes a separate `disjoint_clock`
+diagnostic. It assumes at most one observation for a given target interval
+across markets and no shared target hours anywhere. This is a sensitivity
+check, not an additional policy gate. The pooled results stay unchanged.
+
+For each horizon, start from the original per-market selection. Count the
+maximum number of mutually disjoint, closed intervals. Taking the earliest
+end leaves at least as much room for later intervals as any other first
+choice. Intervals that just touch may both count. CI checks the result with
+a separate dynamic program that keeps simultaneous markets in its input.
+
+- `closed_upper_bound` ignores gaps for an optimistic ceiling. It never
+  credits an unfinished window or creates evidence.
+- `complete_upper_bound` additionally requires at least one market with all
+  hours witnessed before the cutoff. It does not require all markets to be
+  complete. Neither number is a usable sample or an independence claim.
+- `shortfall_even_ignoring_gaps` compares the closed ceiling with the sum
+  of the frozen UPDATE and VALIDATION minima. It shows how far timing alone
+  falls short under this assumption. It is not a count of required runs.
+
+The calculation returns counts only. No rows are replaced, no split is
+selected, and no coverage, schedule or execution authority changes.
+
+## Frozen research inputs
+
+The default report, `--funding-context`, `--split-capacity` and both
+[synthetic batch modes](SYNTHETIC_COST_CONTRACT_V0_1.md) check the same
+[research configuration](../config/strategy_research_loop_v0_1.json).
+Verify its exact bytes against the [preparation receipt](../research/receipts/2026-08-28-strategy-research-loop-v0-1-prepared.json).
+This also covers the paper audit seed, which does not affect candidate IDs.
+
+Before selecting the eight intraday trend cases, recompute the digest of
+all 120 ordered candidate payloads. Use compact JSON with sorted object keys
+and preserve list order. Require agreement with the registry's own digest
+and the original [SHADOW_PREFLIGHT output](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49256132761/job/151538146551).
+IDs contain an ordinal, so counting distinct IDs alone misses duplicate
+hypotheses. Never refresh the reference from the input under review.
+
+Reports include `research_config_sha256`. Compare `screen.registry_sha256`
+in the default report, `research_registry_sha256` in funding and split reports,
+and `registry_sha256` in the synthetic batch. The shared identifiers cover
+the trial definitions only. They do not map the Shadow time horizons to
+holding periods, supply prices or make synthetic results historical.
+
+In hosted CI run `python -m pytest tests/test_frozen_trials_v0_1.py -q -s`.
+A one-byte change in a temporary copy, a reordered candidate list or an
+incorrect claimed digest must stop the affected reports before signal
+generation. The timing-only gap inventory does not require a trial grid.

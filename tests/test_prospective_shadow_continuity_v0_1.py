@@ -139,10 +139,12 @@ class ShadowContinuityTests(unittest.TestCase):
     def test_overlapping_candle_revision_requires_review_even_when_hashes_updated(self) -> None:
         earlier, later = report_fixture(0), report_fixture(1)
         candle = later["collection"]["market_evidence"][0]["candles_60m"][0]
-        candle["close"] += 8.0
+        # Revise a price inside the original range so the report is valid on its own.
+        candle["close"] = candle["high"]
         market = later["collection"]["market_evidence"][0]
         market["candles_sha256"] = digest(market["candles_60m"])
         resign(later)
+        self.assertEqual(inspect_shadow_batch_continuity([later])["report_count"], 1)
         with self.assertRaisesRegex(ContinuityReviewRequired, "REVISED_OVERLAPPING_CANDLE"):
             inspect_shadow_batch_continuity([earlier, later])
 
