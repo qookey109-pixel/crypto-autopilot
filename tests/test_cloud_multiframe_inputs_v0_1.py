@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -54,6 +55,20 @@ def test_aligned_closed_bars_produce_only_offline_breadth_and_technical_evidence
     assert result.candidate_technical["SOL_USDT_PERP"].ready_v0_2
     assert result.source_verified is False
     assert result.strategy_authorized is False
+
+
+def test_fractional_volume_cannot_revive_an_empty_entry_window():
+    module = _module()
+    breadth, references, candidates = _fixture()
+    rows = candidates["SOL_USDT_PERP"]
+    candidates["SOL_USDT_PERP"] = tuple(
+        replace(c, volume=0.3 if i < len(rows) - 20 else 0.0)
+        for i, c in enumerate(rows)
+    )
+    with pytest.raises(ValueError, match="CANDIDATE_NOT_READY"):
+        module.validate_multiframe_inputs(
+            as_of_ms=AS_OF, breadth=breadth, references=references, candidates=candidates,
+        )
 
 
 def test_missing_member_stale_reference_and_gapped_entry_fail_closed():

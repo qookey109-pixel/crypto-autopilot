@@ -19,8 +19,9 @@ NOW = 1_800_000_000_000
 
 
 class FakeClient:
-    def __init__(self, *, quiet: int = 0) -> None:
+    def __init__(self, *, quiet: int = 0, active_volume: float | None = None) -> None:
         self.quiet = quiet
+        self.active_volume = active_volume
         bases = ["BTC", "ETH"] + [f"X{index:03d}" for index in range(158)]
         self.symbols = [f"{base}_USDT_PERP" for base in bases]
         self.tickers = [
@@ -73,7 +74,9 @@ class FakeClient:
                 high=101.0 + index * 0.1,
                 low=99.0 + index * 0.1,
                 close=100.5 + index * 0.1,
-                volume=0.0 if index >= 240 - self.quiet else 1_000.0 + index,
+                volume=0.0 if index >= 240 - self.quiet else (
+                    self.active_volume if self.active_volume is not None else 1_000.0 + index
+                ),
             )
             for index in range(240)
         ]
@@ -146,6 +149,14 @@ class ProspectiveShadowCollectorV01Tests(unittest.TestCase):
                     self._collect(client, fetch)
                 self.assertEqual(len(client.kline_symbols), 1)
                 fetch.assert_not_called()
+
+    def test_fractional_volume_stops_shadow_at_twenty_quiet_hours(self) -> None:
+        client = FakeClient(quiet=20, active_volume=0.3)
+        fetch = Mock(wraps=fetch_context)
+        with self.assertRaisesRegex(ValueError, "technical evidence not ready"):
+            self._collect(client, fetch)
+        self.assertEqual(len(client.kline_symbols), 1)
+        fetch.assert_not_called()
 
     def test_zero_ratio_on_last_closed_hour_remains_valid(self) -> None:
         record = self._collect(FakeClient(quiet=19))
