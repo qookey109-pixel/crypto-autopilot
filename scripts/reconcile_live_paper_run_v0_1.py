@@ -5,6 +5,7 @@ import json
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from typing import NamedTuple
 
 from crypto_autopilot.paper.run_recovery_v0_1 import (
     live_paper_run_recovery_policy_from_config,
@@ -20,16 +21,57 @@ from crypto_autopilot.paper.run_store_v0_1 import (
 from crypto_autopilot.storage.r2 import R2Store
 
 
-class _RecoveryWrites:
-    """Keep acknowledged seal receipts and the identity of an uncertain write."""
+class _RequestEvidence(NamedTuple):
+    tick_time_ms: object
+    candidate_specs_sha256: object
 
-    def __init__(self, store: LocalPaperRunStore | R2PaperRunStore) -> None:
+
+class _ClaimReview(Exception):
+    def __init__(self, reason: str, request_id: str) -> None:
+        super().__init__(reason)
+        self.request_id = request_id
+
+
+class _RecoveryStore:
+    """Check the scanned run before a repair and track uncertain seal writes."""
+
+    def __init__(self, store: LocalPaperRunStore | R2PaperRunStore, run_id: str) -> None:
         self.store = store
+        self.run_id = run_id
+        self._steps: dict[str, tuple[object, _RequestEvidence]] = {}
+        self._claims: dict[str, _RequestEvidence] = {}
         self.receipts: list[PaperRunStoreReceipt] = []
         self.unconfirmed: str | None = None
 
     def get_json(self, kind: str, object_id: str) -> dict[str, object] | None:
-        return self.store.get_json(kind, object_id)
+        item = self.store.get_json(kind, object_id)
+        if item is None or item.get("run_id") != self.run_id:
+            return item
+
+        # Reuse the frozen reconciler's reads. It verifies the slot and request
+        # IDs, but the slot deliberately excludes time and candidate inputs.
+        request_id = item.get("request_id")
+        if isinstance(request_id, str) and kind in ("live-run-step", "live-run-claim"):
+            evidence = _RequestEvidence(
+                item.get("tick_time_ms"), item.get("candidate_specs_sha256"),
+            )
+            authority = item.get("authority")
+            if kind == "live-run-claim":
+                self._claims[request_id] = evidence
+            elif isinstance(authority, Mapping):
+                required = authority.get("paper_run_slot_claim_authorized", False)
+                self._steps[request_id] = (required, evidence)
+        return item
+
+    def verify_claims(self) -> None:
+        for request_id, (required, expected) in self._steps.items():
+            if not isinstance(required, bool):
+                raise _ClaimReview("invalid_slot_claim_flag", request_id)
+            observed = self._claims.get(request_id)
+            if observed is None and required:
+                raise _ClaimReview("required_slot_claim_missing", request_id)
+            if observed is not None and observed != expected:
+                raise _ClaimReview("slot_claim_evidence_mismatch", request_id)
 
     def list_json_ids(self, kind: str) -> tuple[str, ...]:
         return self.store.list_json_ids(kind)
@@ -39,6 +81,9 @@ class _RecoveryWrites:
     ) -> PaperRunStoreReceipt:
         if kind != "live-run-result":
             raise ValueError("recovery may write only a missing result seal")
+        # A conflict in any slot must block even the first seal in a batch.
+        if not self.receipts:
+            self.verify_claims()
         self.unconfirmed = object_id
         receipt = self.store.put_json(kind, object_id, payload)
         if (
@@ -125,7 +170,7 @@ def main() -> int:
         default=Path("config/paper_run_store_v0_1.json"),
     )
     args = parser.parse_args()
-    writes: _RecoveryWrites | None = None
+    writes: _RecoveryStore | None = None
 
     try:
         recovery_policy = live_paper_run_recovery_policy_from_config(
@@ -136,13 +181,15 @@ def main() -> int:
             local_root=args.local_root,
             store_config=_load_json(args.store_config),
         )
-        writes = _RecoveryWrites(store)
+        writes = _RecoveryStore(store, args.run_id)
         report = reconcile_live_paper_run(
             run_id=args.run_id,
             store=writes,
             repair_missing_result_seals=args.repair_missing_result_seals,
             policy=recovery_policy,
         )
+        if not writes.receipts and report["state"] != "REVIEW_REQUIRED":
+            writes.verify_claims()
         code = 0 if report["state"] != "REVIEW_REQUIRED" else 3
     except Exception as error:
         # The SDK can lose a response after committing a PUT. Keep enough
@@ -180,6 +227,15 @@ def main() -> int:
                 "known_result_seal_writes": known_created,
                 "unconfirmed_result_seal_request_id": writes.unconfirmed,
                 "storage_receipts": [run_store_receipt_evidence(item) for item in writes.receipts],
+            })
+            code = 3
+        elif isinstance(error, _ClaimReview):
+            report.update({
+                "state": "REVIEW_REQUIRED",
+                "reason": str(error),
+                "run_id": args.run_id,
+                "blocked_request_id": error.request_id,
+                "storage_receipts": [],
             })
             code = 3
         elif not isinstance(error, (OSError, ValueError, RuntimeError)):

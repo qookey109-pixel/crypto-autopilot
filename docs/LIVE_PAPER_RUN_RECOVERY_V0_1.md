@@ -159,8 +159,24 @@ When Run Slot Claim V0.1 evidence is present, Recovery also scans
   missing-result-seal repair;
 - the repair still writes only `live-run-result/<request_id>`.
 
-Historical runs without claim objects remain valid under the original V0.1
-recovery rules.
+### CLI claim checks
+
+The recovery CLI compares each target step with its stored claim using the
+existing inventory reads. The slot identifies the prior state. Its ID alone
+cannot confirm the requested tick time or candidate digest.
+
+Before returning a clean audit or writing the first result seal, the CLI
+checks the entire target run. A missing required claim, a non-boolean claim
+flag or a mismatch in `tick_time_ms` or `candidate_specs_sha256` stops the
+run with exit 3 and `REVIEW_REQUIRED`. Inspect `reason` and
+`blocked_request_id`. No seal is written, even for an earlier complete step.
+Preserve the evidence for review. Do not recreate claims or replay a provider.
+
+Historical steps with the claim flag absent or false do not require a claim.
+Any present claim still has to match. An ambiguous tick following the terminal
+state still requires review, even when runs share a state. These additional
+checks apply at the CLI boundary only. Direct callers of the frozen recovery
+functions do not inherit them.
 
 ## Authority
 
