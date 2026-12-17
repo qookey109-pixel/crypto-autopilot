@@ -26,7 +26,7 @@ class _RequestEvidence(NamedTuple):
     candidate_specs_sha256: object
 
 
-class _ClaimReview(Exception):
+class _EvidenceReview(Exception):
     def __init__(self, reason: str, request_id: str) -> None:
         super().__init__(reason)
         self.request_id = request_id
@@ -40,12 +40,20 @@ class _RecoveryStore:
         self.run_id = run_id
         self._steps: dict[str, tuple[object, _RequestEvidence]] = {}
         self._claims: dict[str, _RequestEvidence] = {}
+        self._result_issues: dict[str, str] = {}
         self.receipts: list[PaperRunStoreReceipt] = []
         self.unconfirmed: str | None = None
 
     def get_json(self, kind: str, object_id: str) -> dict[str, object] | None:
         item = self.store.get_json(kind, object_id)
         if item is None or item.get("run_id") != self.run_id:
+            # The frozen scan reads target steps before listed results. A key
+            # reserved by one of those steps cannot be treated as an absent
+            # seal just because its payload would fail the run filter.
+            if kind == "live-run-result" and object_id in self._steps and not self.receipts:
+                self._result_issues[object_id] = (
+                    "listed_result_unavailable" if item is None else "result_run_mismatch"
+                )
             return item
 
         # Reuse the frozen reconciler's reads. It verifies the slot and request
@@ -63,15 +71,17 @@ class _RecoveryStore:
                 self._steps[request_id] = (required, evidence)
         return item
 
-    def verify_claims(self) -> None:
+    def verify_inventory(self) -> None:
         for request_id, (required, expected) in self._steps.items():
+            if request_id in self._result_issues:
+                raise _EvidenceReview(self._result_issues[request_id], request_id)
             if not isinstance(required, bool):
-                raise _ClaimReview("invalid_slot_claim_flag", request_id)
+                raise _EvidenceReview("invalid_slot_claim_flag", request_id)
             observed = self._claims.get(request_id)
             if observed is None and required:
-                raise _ClaimReview("required_slot_claim_missing", request_id)
+                raise _EvidenceReview("required_slot_claim_missing", request_id)
             if observed is not None and observed != expected:
-                raise _ClaimReview("slot_claim_evidence_mismatch", request_id)
+                raise _EvidenceReview("slot_claim_evidence_mismatch", request_id)
 
     def list_json_ids(self, kind: str) -> tuple[str, ...]:
         return self.store.list_json_ids(kind)
@@ -81,9 +91,9 @@ class _RecoveryStore:
     ) -> PaperRunStoreReceipt:
         if kind != "live-run-result":
             raise ValueError("recovery may write only a missing result seal")
-        # A conflict in any slot must block even the first seal in a batch.
+        # Check every slot and result before even the first seal in a batch.
         if not self.receipts:
-            self.verify_claims()
+            self.verify_inventory()
         self.unconfirmed = object_id
         receipt = self.store.put_json(kind, object_id, payload)
         if (
@@ -189,7 +199,7 @@ def main() -> int:
             policy=recovery_policy,
         )
         if not writes.receipts and report["state"] != "REVIEW_REQUIRED":
-            writes.verify_claims()
+            writes.verify_inventory()
         code = 0 if report["state"] != "REVIEW_REQUIRED" else 3
     except Exception as error:
         # The SDK can lose a response after committing a PUT. Keep enough
@@ -229,7 +239,7 @@ def main() -> int:
                 "storage_receipts": [run_store_receipt_evidence(item) for item in writes.receipts],
             })
             code = 3
-        elif isinstance(error, _ClaimReview):
+        elif isinstance(error, _EvidenceReview):
             report.update({
                 "state": "REVIEW_REQUIRED",
                 "reason": str(error),

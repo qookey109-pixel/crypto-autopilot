@@ -1,12 +1,14 @@
-"""Offline claim integrity at the normal Paper recovery CLI boundary."""
+"""Offline claim and result integrity at the normal Paper recovery CLI boundary."""
 
+import io
 import json
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
@@ -15,6 +17,7 @@ from crypto_autopilot.paper.run_coordinator_v0_1 import (
     coordinate_live_paper_run_step,
 )
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from scripts import reconcile_live_paper_run_v0_1 as recovery_cli
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -87,6 +90,72 @@ class RecoveryClaimBinding(unittest.TestCase):
                     self.assertEqual(report["result_seal_writes_performed"], 0)
                     self.assertEqual(report["storage_receipts"], [])
                     self.assertEqual(snapshot(self.root), before)
+
+    def test_foreign_or_unidentified_result_blocks_the_entire_repair(self) -> None:
+        first = self.commit("seal-check")
+        second = self.commit("seal-check", first["run_step"])
+        other = self.commit("different-account")
+        # The reconciler repairs in request ID order. Place the conflict last.
+        earlier, blocked = sorted([first["request_id"], second["request_id"]])
+        folder = self.root / "live-run-result"
+        missing = folder / (earlier + ".json")
+        conflict = folder / (blocked + ".json")
+        foreign = (folder / (other["request_id"] + ".json")).read_bytes()
+        unidentified = json.loads(conflict.read_bytes())
+        del unidentified["run_id"]
+        cases = (("foreign", foreign), ("unidentified", json.dumps(unidentified).encode()))
+        for case, payload in cases:
+            for repair in (False, True):
+                with self.subTest(case=case, repair=repair):
+                    missing.unlink(missing_ok=True)
+                    conflict.write_bytes(payload)
+                    before = snapshot(self.root)
+                    code, report = self.recover(first["run_id"], repair=repair)
+                    print(f"PAPER_RESULT_SYNTHETIC_ONLY {case=} {repair=} state={report['state']} "
+                          f"earlier_created={missing.exists()}")
+                    self.assertFalse(missing.exists())
+                    self.assertEqual(snapshot(self.root), before)
+                    self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+                    self.assertEqual(report["reason"], "result_run_mismatch")
+                    self.assertEqual(report["blocked_request_id"], blocked)
+                    self.assertEqual(report["provider_requests_performed"], 0)
+                    self.assertEqual(report["result_seal_writes_performed"], 0)
+                    self.assertEqual(report["storage_receipts"], [])
+                    self.assertNotIn(other["run_id"], json.dumps(report))
+
+    def test_listed_result_disappearing_during_scan_never_triggers_a_put(self) -> None:
+        step = self.commit("seal-read")
+        request_id = step["request_id"]
+        before = snapshot(self.root)
+        read = self.store.get_json
+
+        def inconsistent_read(kind, object_id):
+            if kind == "live-run-result" and object_id == request_id:
+                return None
+            return read(kind, object_id)
+
+        for repair in (False, True):
+            argv = ["reconcile", "--run-id", step["run_id"], "--store-backend", "local",
+                    "--local-root", str(self.root)]
+            if repair:
+                argv.append("--repair-missing-result-seals")
+            output = io.StringIO()
+            with (
+                self.subTest(repair=repair), patch("sys.argv", argv),
+                patch.object(recovery_cli, "_build_store", return_value=self.store),
+                patch.object(self.store, "get_json", side_effect=inconsistent_read),
+                patch.object(self.store, "put_json", wraps=self.store.put_json) as write,
+                redirect_stdout(output),
+            ):
+                code = recovery_cli.main()
+                report = json.loads(output.getvalue())
+                self.assertEqual(write.call_count, 0)
+                self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+                self.assertEqual(report["reason"], "listed_result_unavailable")
+                self.assertEqual(report["blocked_request_id"], request_id)
+                self.assertEqual(report["provider_requests_performed"], 0)
+                self.assertEqual(report["result_seal_writes_performed"], 0)
+                self.assertEqual(snapshot(self.root), before)
 
     def test_valid_claims_allow_only_the_missing_seal_and_ignore_other_runs(self) -> None:
         first = self.commit("claim-check")
