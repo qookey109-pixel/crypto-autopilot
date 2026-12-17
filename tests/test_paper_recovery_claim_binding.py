@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -156,6 +157,68 @@ class RecoveryClaimBinding(unittest.TestCase):
                 self.assertEqual(report["provider_requests_performed"], 0)
                 self.assertEqual(report["result_seal_writes_performed"], 0)
                 self.assertEqual(snapshot(self.root), before)
+
+    def test_result_published_after_scan_wins_over_pending_repair(self) -> None:
+        step = self.commit("repair-race")
+        other = self.commit("other-run")
+        folder = self.root / "live-run-result"
+        seal = folder / (step["request_id"] + ".json")
+        foreign = (folder / (other["request_id"] + ".json")).read_bytes()
+        original = snapshot(self.root)
+        argv = ["reconcile", "--run-id", step["run_id"], "--store-backend", "local",
+                "--local-root", str(self.root), "--repair-missing-result-seals"]
+        sync = os.fsync
+
+        for identical in (True, False):
+            with self.subTest(identical=identical):
+                seal.unlink()
+                expected = original.copy()
+                if not identical:
+                    expected[seal.relative_to(self.root)] = foreign
+
+                def publish_first(fd):
+                    # The outer CLI has scanned the run and flushed its private file.
+                    sync(fd)
+                    if identical:
+                        code, winner = self.recover(step["run_id"], repair=True)
+                        self.assertEqual((code, winner["result_seal_writes_performed"]), (0, 1))
+                        self.assertEqual(winner["provider_requests_performed"], 0)
+                    else:
+                        with seal.open("xb") as handle:
+                            handle.write(foreign)
+                    self.assertEqual(snapshot(self.root), expected)
+
+                output = io.StringIO()
+                with (
+                    patch("sys.argv", argv), patch("os.fsync", publish_first),
+                    redirect_stdout(output),
+                ):
+                    code = recovery_cli.main()
+                report = json.loads(output.getvalue())
+                print(f"PAPER_SEAL_RACE_SYNTHETIC_ONLY {identical=} state={report['state']} "
+                      f"writes={report['result_seal_writes_performed']} "
+                      f"winner_preserved={snapshot(self.root) == expected}")
+                self.assertEqual(snapshot(self.root), expected)
+                self.assertEqual(report["provider_requests_performed"], 0)
+                self.assertEqual(report["account_state_mutations_performed"], 0)
+                if identical:
+                    self.assertEqual((code, report["result_seal_writes_performed"]), (0, 0))
+                    self.assertTrue(report["storage_receipts"][0]["receipt"]["replayed"])
+                else:
+                    self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+                    self.assertEqual(report["reason"], "result_seal_repair_incomplete:ValueError")
+                    self.assertEqual(report["known_result_seal_writes"], 0)
+                    self.assertEqual(
+                        report["unconfirmed_result_seal_request_id"], step["request_id"]
+                    )
+                    self.assertIsNone(report["result_seal_writes_performed"])
+                code, audit = self.recover(step["run_id"])
+                expected_audit = (0, "RUN_CONSISTENT") if identical else (3, "REVIEW_REQUIRED")
+                self.assertEqual((code, audit["state"]), expected_audit)
+                self.assertEqual(audit["result_seal_writes_performed"], 0)
+                self.assertEqual(audit["provider_requests_performed"], 0)
+                self.assertEqual(snapshot(self.root), expected)
+                self.assertFalse(list(folder.glob("*.tmp")))
 
     def test_valid_claims_allow_only_the_missing_seal_and_ignore_other_runs(self) -> None:
         first = self.commit("claim-check")
