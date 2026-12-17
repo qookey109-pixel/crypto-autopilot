@@ -45,7 +45,65 @@ def supplied(*symbols: str, elapsed: int = 0) -> dict:
                 setup=group("60M", HOUR), entry=group("15M", QUARTER))
 
 
+def _rollover(symbol: str, elapsed_bars: int) -> dict:
+    # The same synthetic path observed in a previous slot, after its 4H close.
+    data = supplied(SOL, elapsed=HOUR + QUARTER)
+    current = data["cached"][symbol]
+    shift = elapsed_bars * 4 * HOUR
+    older = tuple(replace(b, time_ms=b.time_ms - shift) for b in current.bars)
+    data["cached"][symbol] = _aligned(
+        replace(current, bars=older, observed_ms=AS_OF - shift + QUARTER)
+    )
+    data["refreshed"][symbol] = current
+    return data
+
+
 class CandidateClockTests(unittest.TestCase):
+    def test_refresh_preserves_history_and_charges_one_call_after_missed_slots(self) -> None:
+        # One rollover, three closes and an entirely disjoint reference window.
+        for symbol, elapsed in ((SOL, 1), (ETH, 3), (ETH, 21)):
+            data = _rollover(symbol, elapsed)
+            data["required_position_calls"] = 10
+            before = dict(data["cached"])
+            result = prepare_candidate_windows(**data)
+            self.assertEqual(result.plan.refresh_symbols, (symbol,))
+            self.assertEqual(result.plan.maximum_calls, 18)
+            self.assertFalse(result.context.source_verified or result.context.strategy_authorized)
+            self.assertEqual(data["cached"], before)
+            self.assertEqual(prepare_candidate_windows(**data), result)
+            with self.assertRaisesRegex(ValueError, "CANDIDATE_BUDGET_INSUFFICIENT"):
+                prepare_candidate_windows(**{**data, "remaining_calls": 17})
+
+    def test_refresh_rejects_revised_shared_bars_across_the_context(self) -> None:
+        # These markets have no candidate grids to expose a conflicting 4H refresh.
+        for symbol, elapsed in (("AAVE_USDT_PERP", 1), (ETH, 3)):
+            data = _rollover(symbol, elapsed)
+            current = data["refreshed"][symbol]
+            for field, delta, index in (("open", -0.5, 0), ("high", 1, 1), ("low", -1, 2),
+                                        ("close", 0.5, -elapsed - 1),
+                                        ("volume", 1e-15, -elapsed - 1)):
+                bars = list(current.bars)
+                bar = bars[index]
+                bars[index] = replace(bar, **{field: getattr(bar, field) + delta})
+                data["refreshed"][symbol] = replace(current, bars=tuple(bars))
+                reason = f"FOUR_HOUR_HISTORY_REVISED:{symbol}:{bar.time_ms}$"
+                with self.subTest(symbol=symbol, field=field), self.assertRaisesRegex(
+                    ValueError, reason
+                ):
+                    prepare_candidate_windows(**data)
+        print("PAPER_SYNTHETIC_4H_REFRESH conflicts_rejected=10 breadth=1 reference=1")
+
+    def test_refresh_cannot_hide_a_bad_prior_grid_or_missing_units(self) -> None:
+        data = _rollover(ETH, 1)
+        prior = data["cached"][ETH]
+        for change, reason in ((dict(bars=prior.bars[1:]), "BAR_COUNT_INVALID"),
+                               (dict(bars=prior.bars[1:] + prior.bars[-1:]), "BAR_GRID_INVALID"),
+                               (dict(bars=list(prior.bars)), "WINDOW_BARS_NOT_IMMUTABLE"),
+                               (dict(volume_unit=None), "WINDOW_UNITS_INVALID")):
+            data["cached"][ETH] = replace(prior, **change)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                prepare_candidate_windows(**data)
+
     def test_one_cutoff_across_independently_closing_grids(self) -> None:
         pool = Path(__file__).resolve().parents[1] / "config/crypto_universe_v0_1.json"
         bases = json.loads(pool.read_text())["base_assets"]
