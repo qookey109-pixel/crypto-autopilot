@@ -44,6 +44,16 @@ class VolumeWindowTests(unittest.TestCase):
         self.assertEqual(snapshot.volume_sma20, 1e308)
         self.assertEqual(snapshot.volume_ratio, 1.0)
 
+    def test_unrepresentable_mean_does_not_fabricate_a_zero_or_a_ratio(self) -> None:
+        rows = [replace(c, volume=0.0) for c in bars()[:22]]
+        rows[20] = replace(rows[20], volume=math.ulp(0.0))
+        rows[21] = replace(rows[21], volume=1.0)
+        zero, tiny, active = build_volume_checked_series(rows, "60M")[-3:]
+        self.assertEqual((zero.volume_sma20, zero.volume_ratio), (0.0, None))
+        self.assertEqual(tiny.volume, math.ulp(0.0))
+        self.assertEqual((tiny.volume_sma20, tiny.volume_ratio), (None, None))
+        self.assertEqual((active.volume_sma20, active.volume_ratio), (0.05, 20.0))
+
     def test_paper_evidence_is_independent_of_expired_volume(self) -> None:
         allowed = frozenset({"BTC"})
         capture = capture_market(
@@ -92,7 +102,9 @@ class VolumeWindowTests(unittest.TestCase):
                 changed = [replace(c, volume=v)
                            for c, v in zip(entries[:index + 1], volumes, strict=True)]
                 report = run_readiness(*encode({**data, "15M": changed + entries[index + 1:]}))
+                print(f"VOLUME_GATE_SYNTHETIC_ONLY case={case} "
+                      f"plans={report['generated_plan_count']} "
+                      f"fills={report['executed_trade_count']}")
                 self.assertEqual(report["generated_plan_count"], expected)
                 self.assertEqual(report["executed_trade_count"], expected)
                 self.assertFalse(report["full_simulation_ready"])
-        print("VOLUME_GATE_SYNTHETIC_ONLY equal=1 below=0 expired_spike=0")

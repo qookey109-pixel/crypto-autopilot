@@ -1,6 +1,8 @@
 """Closed-bar readiness for Paper, simulation and prospective evidence."""
 
+from collections import deque
 from dataclasses import replace
+from fractions import Fraction
 
 from crypto_autopilot.models import Candle
 from crypto_autopilot.technical import TechnicalSnapshot, build_technical_series
@@ -11,16 +13,30 @@ _VOLUME_PERIOD = 20  # technical_analysis_v0_2.json, volume_sma20
 def build_volume_checked_series(
     candles: list[Candle] | tuple[Candle, ...], interval: str,
 ) -> tuple[TechnicalSnapshot, ...]:
-    """Reject a ratio over twenty observed zeros, regardless of earlier rounding.
+    """Keep volume evidence independent of bars outside the audited window.
 
-    The shared rolling sum can retain a positive residue after fractional
-    volumes leave the window. Count exact zeros on the audited prefix only.
-    Never use a tolerance that would discard small positive observations.
+    Add and remove the supplied numbers exactly. A rolling float difference
+    can lose smaller values as an old spike leaves, or turn equal volumes
+    into a below-average reading. Round only the two published fields.
     """
     series = list(build_technical_series(candles, interval))
-    quiet = 0
+    window: deque[Fraction] = deque()
+    total = Fraction(0)
     for index, snapshot in enumerate(series):
-        quiet = quiet + 1 if snapshot.volume == 0 else 0
-        if quiet >= _VOLUME_PERIOD and snapshot.volume_sma20 != 0:
-            series[index] = replace(snapshot, volume_sma20=0.0, volume_ratio=None)
+        current = Fraction(snapshot.volume)
+        window.append(current)
+        total += current
+        if len(window) < _VOLUME_PERIOD:
+            continue
+        if len(window) > _VOLUME_PERIOD:
+            total -= window.popleft()
+
+        average = total / _VOLUME_PERIOD
+        # Keep a positive mean below float range distinct from observed zero.
+        sma: float | None = float(average)
+        if average and not sma:
+            sma = None
+        ratio = float(current / average) if sma else None
+        if sma != snapshot.volume_sma20 or ratio != snapshot.volume_ratio:
+            series[index] = replace(snapshot, volume_sma20=sma, volume_ratio=ratio)
     return tuple(series)
