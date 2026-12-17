@@ -62,19 +62,18 @@ class PaperRunStoreV01Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             store = LocalPaperRunStore(root)
+
+            def interrupted_sync(fd: int) -> None:
+                reader = LocalPaperRunStore(root)
+                self.assertEqual(reader.list_json_ids("live-run-claim"), ())
+                raise OSError("interrupted sync")
+
             for put in (store.put_json, store.put_json_if_absent):
                 with self.subTest(operation=put.__name__):
-                    visible: list[str] = []
-
-                    def interrupted_sync(fd):
-                        visible.extend(LocalPaperRunStore(root).list_json_ids("live-run-claim"))
-                        raise OSError("interrupted sync")
-
                     with patch("os.fsync", interrupted_sync), self.assertRaisesRegex(
                         OSError, "interrupted sync"
                     ):
                         put("live-run-claim", "slot", {"sequence": 1})
-                    self.assertEqual(visible, [])
                     self.assertEqual(list((root / "live-run-claim").iterdir()), [])
 
     def test_conditional_publication_preserves_a_late_winner_even_for_equal_bytes(self) -> None:
@@ -84,7 +83,7 @@ class PaperRunStoreV01Tests(unittest.TestCase):
             payload = {"sequence": 1}
             sync = os.fsync
 
-            def publish_first(fd):
+            def publish_first(fd: int) -> None:
                 sync(fd)
                 with (root / "live-run-claim" / "slot.json").open("xb") as handle:
                     handle.write(b'{"sequence":1}')
@@ -102,13 +101,13 @@ class PaperRunStoreV01Tests(unittest.TestCase):
             root = Path(tmp).resolve()
             store = LocalPaperRunStore(root)
             for put in (store.put_json, store.put_json_if_absent):
-                with (
-                    self.subTest(operation=put.__name__),
-                    patch("os.link", side_effect=OSError("link unavailable")),
-                    self.assertRaisesRegex(OSError, "link unavailable"),
-                ):
-                    put("live-run-result", "seal", {"sequence": 1})
-                self.assertEqual(list((root / "live-run-result").iterdir()), [])
+                with self.subTest(operation=put.__name__):
+                    with (
+                        patch("os.link", side_effect=OSError("link unavailable")),
+                        self.assertRaisesRegex(OSError, "link unavailable"),
+                    ):
+                        put("live-run-result", "seal", {"sequence": 1})
+                    self.assertEqual(list((root / "live-run-result").iterdir()), [])
 
     def test_local_store_requires_explicit_absolute_root(self) -> None:
         with self.assertRaises(ValueError):
