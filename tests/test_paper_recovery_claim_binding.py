@@ -54,6 +54,97 @@ class RecoveryClaimBinding(unittest.TestCase):
         )
         return result.returncode, json.loads(result.stdout)
 
+    def interrupt_after_claim(self, previous: dict | None = None) -> Path:
+        slots = self.root / "live-run-claim"
+        before = set(slots.glob("*.json"))
+        with (
+            patch("crypto_autopilot.paper.run_coordinator_v0_1.run_live_paper_tick",
+                  side_effect=InterruptedError("stop after claim")),
+            self.assertRaisesRegex(InterruptedError, "stop after claim"),
+        ):
+            self.commit("interrupted", previous)
+        (claim,) = set(slots.glob("*.json")) - before
+        return claim
+
+    def check_blocked_slot(self, code: int, report: dict, claim: Path, reason: str) -> None:
+        print(f"PAPER_PENDING_CLAIM_SYNTHETIC_ONLY expected={reason} state={report['state']} "
+              f"writes={report['result_seal_writes_performed']}")
+        self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+        self.assertEqual(report["reason"], reason)
+        self.assertEqual(report["blocked_slot_id"], claim.stem)
+        self.assertNotIn("blocked_request_id", report)
+        self.assertEqual(report["storage_receipts"], [])
+        for key in ("provider_requests_performed", "live_market_data_requests_performed",
+                    "result_seal_writes_performed", "account_state_mutations_performed",
+                    "step_state_tick_rewrites_performed"):
+            self.assertEqual(report[key], 0)
+
+    def test_first_claim_without_owner_cannot_certify_an_empty_run(self) -> None:
+        claim = self.interrupt_after_claim()
+        payload = json.loads(claim.read_bytes())
+        run_id = payload.pop("run_id")
+        claim.write_text(json.dumps(payload))
+        before = snapshot(self.root)
+        code, report = self.recover(run_id)
+        self.check_blocked_slot(code, report, claim, "claim_run_mismatch")
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_foreign_next_claim_blocks_clean_audit_and_earlier_seal_repair(self) -> None:
+        first = self.commit("interrupted")
+        claim = self.interrupt_after_claim(first["run_step"])
+        other = self.commit("other-owner")
+        foreign = claim.parent / (other["claim_slot_id"] + ".json")
+        claim.write_bytes(foreign.read_bytes())
+        seal = self.root / "live-run-result" / (first["request_id"] + ".json")
+        for repair in (False, True):
+            with self.subTest(repair=repair):
+                if repair:
+                    seal.unlink()
+                before = snapshot(self.root)
+                code, report = self.recover(first["run_id"], repair=repair)
+                self.check_blocked_slot(code, report, claim, "claim_run_mismatch")
+                self.assertEqual(snapshot(self.root), before)
+                self.assertNotIn(other["run_id"], json.dumps(report))
+                self.assertNotIn(other["request_id"], json.dumps(report))
+
+    def test_next_claim_disappearing_after_listing_stops_before_first_put(self) -> None:
+        first = self.commit("interrupted")
+        claim = self.interrupt_after_claim(first["run_step"])
+        (self.root / "live-run-result" / (first["request_id"] + ".json")).unlink()
+        before = snapshot(self.root)
+        read = self.store.get_json
+
+        def unavailable(kind: str, object_id: str) -> dict | None:
+            if kind == "live-run-claim" and object_id == claim.stem:
+                return None
+            return read(kind, object_id)
+
+        argv = ["reconcile", "--run-id", first["run_id"], "--store-backend", "local",
+                "--local-root", str(self.root), "--repair-missing-result-seals"]
+        output = io.StringIO()
+        with (
+            patch("sys.argv", argv), redirect_stdout(output),
+            patch.object(recovery_cli, "_build_store", return_value=self.store),
+            patch.object(self.store, "get_json", side_effect=unavailable) as reads,
+            patch.object(self.store, "put_json", wraps=self.store.put_json) as write,
+        ):
+            code = recovery_cli.main()
+        report = json.loads(output.getvalue())
+        self.check_blocked_slot(code, report, claim, "listed_claim_unavailable")
+        write.assert_not_called()
+        self.assertEqual(sum(c.args == ("live-run-claim", claim.stem)
+                             for c in reads.call_args_list), 1)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_unrelated_damaged_claim_does_not_block_a_different_run(self) -> None:
+        claim = self.interrupt_after_claim()
+        claim.write_bytes(b"{}")
+        healthy = self.commit("other-owner")
+        before = snapshot(self.root)
+        code, report = self.recover(healthy["run_id"])
+        self.assertEqual((code, report["state"]), (0, "RUN_CONSISTENT"))
+        self.assertEqual(snapshot(self.root), before)
+
     def test_inconsistent_claim_blocks_audit_and_all_repairs(self) -> None:
         first = self.commit("claim-check")
         second = self.commit("claim-check", first["run_step"])
