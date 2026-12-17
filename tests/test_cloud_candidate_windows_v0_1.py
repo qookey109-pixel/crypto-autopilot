@@ -7,6 +7,8 @@ from pathlib import Path
 from test_cloud_four_hour_slot_v0_1 import windows
 from test_cloud_multiframe_inputs_v0_1 import AS_OF, _bars
 
+from crypto_autopilot.historical import INTERVAL_MS
+from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.cloud_candidate_windows_v0_1 import prepare_candidate_windows
 from crypto_autopilot.paper.cloud_four_hour_slot_v0_1 import SYMBOLS, ClosedWindow
 
@@ -16,15 +18,30 @@ QUARTER = 900_000
 HOUR = 4 * QUARTER
 
 
+def _aligned(window: ClosedWindow) -> ClosedWindow:
+    # Same linear path at every resolution, priced in USDT per base asset.
+    base = window.symbol.split("_")[0]
+    width = INTERVAL_MS[window.interval] // QUARTER
+
+    def bar(time_ms: int) -> Candle:
+        start = 1000 + (time_ms - AS_OF) // QUARTER
+        end = start + width
+        return Candle(time_ms, start, end + 1, start - 1, end, width / 10)
+
+    return replace(window, bars=tuple(bar(c.time_ms) for c in window.bars),
+                   price_unit=f"USDT/{base}", volume_unit=base)
+
+
 def supplied(*symbols: str, elapsed: int = 0) -> dict:
     def group(interval: str, step: int) -> dict:
         offset = elapsed // step * step
         bars = tuple(replace(c, time_ms=c.time_ms + offset) for c in _bars(step, 200))
-        return {s: ClosedWindow(s, "PIONEX_PUBLIC", interval, AS_OF + elapsed, bars)
+        return {s: _aligned(ClosedWindow(s, "PIONEX_PUBLIC", interval, AS_OF + elapsed, bars))
                 for s in symbols}
 
     return dict(as_of_ms=AS_OF + elapsed, remaining_calls=18, required_position_calls=0,
-                cached=windows(), refreshed={}, selected=symbols,
+                cached={s: _aligned(w) for s, w in windows().items()},
+                refreshed={}, selected=symbols,
                 setup=group("60M", HOUR), entry=group("15M", QUARTER))
 
 
@@ -106,3 +123,82 @@ class CandidateClockTests(unittest.TestCase):
             prepare_candidate_windows(**{**data, "required_position_calls": None})
         with self.assertRaisesRegex(ValueError, "POSITION_BUDGET_INSUFFICIENT"):
             prepare_candidate_windows(**{**data, "required_position_calls": 19})
+
+    def test_former_independent_grids_disagree_despite_matching_clocks(self) -> None:
+        data = supplied(SOL)
+        for group, step, count in (("cached", 4 * HOUR, 40), ("setup", HOUR, 200),
+                                   ("entry", QUARTER, 200)):
+            data[group][SOL] = replace(data[group][SOL], bars=_bars(step, count))
+        self.assertEqual(sum(c.volume for c in data["entry"][SOL].bars[-4:]), 40)
+        self.assertEqual(data["setup"][SOL].bars[-1].volume, 10)
+        with self.assertRaisesRegex(ValueError, "CROSS_FRAME"):
+            prepare_candidate_windows(**data)
+
+    def test_units_required_on_context_refresh_and_both_candidate_frames(self) -> None:
+        for group, symbol in (("cached", ETH), ("refreshed", SOL), ("setup", SOL), ("entry", SOL)):
+            data = supplied(SOL)
+            if group == "refreshed":
+                data[group][symbol] = data["cached"].pop(symbol)
+            window = data[group][symbol]
+            for change in (dict(price_unit=None), dict(price_unit="USD/SOL"),
+                           dict(volume_unit=None), dict(volume_unit="USDT")):
+                data[group][symbol] = replace(window, **change)
+                with self.subTest(group=group, change=change), self.assertRaisesRegex(
+                    ValueError, "WINDOW_UNITS_INVALID"
+                ):
+                    prepare_candidate_windows(**data)
+
+    def test_full_overlap_checks_all_prices_and_exact_additive_volume(self) -> None:
+        data = supplied(SOL, ETH)
+        self.assertEqual(prepare_candidate_windows(**data), prepare_candidate_windows(**data))
+        # Alter only the second market, including the oldest 4H reference bar
+        # and a 60M bar outside 15M coverage. Individual bars remain valid.
+        for group, first, last in (("cached", 0, 0), ("setup", -80, -77), ("entry", -200, -1)):
+            window = data[group][ETH]
+            for field, delta in (("open", -0.5), ("high", 1), ("low", -1),
+                                 ("close", 0.5), ("volume", 0.000000000000001)):
+                target = last if field in ("high", "close") else first
+                bars = list(window.bars)
+                value = getattr(bars[target], field) + delta
+                bars[target] = replace(bars[target], **{field: value})
+                data[group][ETH] = replace(window, bars=tuple(bars))
+                reason = "VOLUME" if field == "volume" else "PRICE"
+                parent = "60M" if group == "entry" else "4H"
+                with self.subTest(group=group, field=field), self.assertRaisesRegex(
+                    ValueError, f"CROSS_FRAME_{reason}_MISMATCH:{ETH}:{parent}:"
+                ):
+                    prepare_candidate_windows(**data)
+            data[group][ETH] = window
+        print("PAPER_SYNTHETIC_OVERLAP frames=4H,60M,15M candidates=2 conflicts_rejected=15")
+
+    def test_reject_mutable_bars_and_volume_hidden_by_float_rounding(self) -> None:
+        data = supplied(SOL)
+        window = data["entry"][SOL]
+        bars = list(window.bars)
+        data["entry"][SOL] = replace(window, bars=bars)
+        with self.assertRaisesRegex(ValueError, "WINDOW_BARS_NOT_IMMUTABLE"):
+            prepare_candidate_windows(**data)
+        for index, quantity in enumerate((0.3, 0.1, 0.0, 1e-30)):
+            bars[index] = replace(bars[index], volume=quantity)
+        self.assertEqual(sum(b.volume for b in bars[:4]), 0.4)
+        data["entry"][SOL] = replace(window, bars=tuple(bars))
+        with self.assertRaisesRegex(ValueError, "CROSS_FRAME_VOLUME_MISMATCH"):
+            prepare_candidate_windows(**data)
+
+    def test_partial_hour_checks_only_observable_bounds_and_endpoints(self) -> None:
+        data = supplied(SOL, elapsed=QUARTER)
+        window = data["entry"][SOL]
+        # The oldest hour lacks its first quarter. The newest quarter belongs
+        # to a still-open hour and must not be compared with the previous one.
+        bars = list(window.bars)
+        bars[-1] = replace(bars[-1], high=2000, volume=5)
+        data["entry"][SOL] = replace(window, bars=tuple(bars))
+        result = prepare_candidate_windows(**data)
+        self.assertEqual(result.context.candidate_technical[SOL].volume, 5)
+        for index, change in ((0, dict(volume=0.3)), (1, dict(high=2000)),
+                              (0, dict(low=1)), (2, dict(close=bars[2].close - 0.5))):
+            changed = list(bars)
+            changed[index] = replace(bars[index], **change)
+            data["entry"][SOL] = replace(window, bars=tuple(changed))
+            with self.assertRaisesRegex(ValueError, "CROSS_FRAME"):
+                prepare_candidate_windows(**data)
