@@ -6,7 +6,14 @@ from unittest.mock import patch
 
 from crypto_autopilot.historical import INTERVAL_MS
 from crypto_autopilot.models import Candle
-from crypto_autopilot.research.ai_lab_v0_1 import Sample, benchmark, compare_windows
+from crypto_autopilot.research.ai_lab_v0_1 import (
+    Sample,
+    SubmittedPoint,
+    benchmark,
+    compare_submissions,
+    compare_windows,
+    prepare_request,
+)
 from crypto_autopilot.technical import build_technical_series, latest_closed_snapshot
 
 
@@ -133,3 +140,94 @@ class HistoryLengthTests(unittest.TestCase):
         self.assertAlmostEqual(a.ema20, 101 - 2 / 21)
         self.assertEqual(b.ema20, 100)
         print("AI_LAB_EMA_SYNTHETIC_ONLY histories=20,21 same_cutoff=true recursive_delta=true")
+
+
+class SubmissionTests(unittest.TestCase):
+    """The stand-in sees only past prices. This does not exercise a third-party model."""
+
+    experiment = "ab" * 32
+
+    def setUp(self) -> None:
+        self.data = series(10, 11, 12, 12, 10, 13)
+        self.requests = tuple(self.request(self.data[i - 3:i]) for i in range(3, len(self.data)))
+        self.points = tuple(SubmittedPoint(r.request_sha256, r.origin_ms, r.target_ms, r.values[-1])
+                            for r in self.requests)
+
+    def request(self, history):
+        return prepare_request(history, interval_ms=60, experiment_sha256=self.experiment)
+
+    def compare(self, points):
+        return compare_submissions(self.data, interval_ms=60, window=3,
+                                   experiment_sha256=self.experiment, points=points)
+
+    def test_synthetic_submission_round_trip_on_identical_targets(self) -> None:
+        saved = json.dumps([vars(p) for p in self.points], allow_nan=False)
+        report = self.compare(tuple(SubmittedPoint(**row) for row in json.loads(saved)))
+        self.assertEqual(report, json.loads(json.dumps(self.compare(self.points), allow_nan=False)))
+        self.assertEqual(report["scope"], "SYNTHETIC_RESEARCH_ONLY")
+        self.assertFalse(report["execution_verified"])
+        self.assertEqual(report["baseline"], benchmark(self.data, interval_ms=60, window=3))
+        score = report["submitted"]
+        expected = report["baseline"]["models"]["last-close-v1"]
+        for field in ("count", "mae", "rmse", "direction_accuracy"):
+            self.assertEqual(score[field], expected[field])
+        self.assertEqual(score["count"], 3)
+        self.assertAlmostEqual(score["mae"], 5 / 3)
+        self.assertAlmostEqual(score["rmse"], (13 / 3) ** 0.5)
+        self.assertAlmostEqual(score["direction_accuracy"], 1 / 3)
+        self.assertEqual([p["actual"] for p in score["forecasts"]], [12, 10, 13])
+        self.assertEqual(report["request_sha256s"], [p.request_sha256 for p in self.points])
+        # A different submitted price changes only the supplied model's metrics.
+        altered = self.points[:2] + (replace(self.points[-1], predicted=11.0),)
+        other = self.compare(altered)
+        self.assertEqual(report["baseline"], other["baseline"])
+        self.assertAlmostEqual(other["submitted"]["mae"], 4 / 3)
+        self.assertAlmostEqual(other["submitted"]["direction_accuracy"], 2 / 3)
+        print("AI_LAB_SUBMISSION_SYNTHETIC_ONLY targets=3 matches_last_close=true external_runs=0")
+
+    def test_request_binding_excludes_labels_and_includes_publication_times(self) -> None:
+        first = self.requests[0]
+        self.assertEqual(set(vars(first)), {"request_sha256", "origin_ms", "target_ms",
+                                            "interval_ms", "values"})
+        self.assertEqual((first.values, first.origin_ms, first.target_ms), ((10, 11, 12), 125, 180))
+        baseline = self.compare(self.points)
+        self.data = self.data[:-1] + (replace(self.data[-1], close=18),)
+        changed = self.compare(self.points)
+        self.assertEqual(changed["request_sha256s"], baseline["request_sha256s"])
+        self.assertNotEqual(changed["submitted"]["mae"], baseline["submitted"]["mae"])
+        # The same price history at a different publication time is a different input.
+        self.data = (replace(self.data[0], available_ms=6),) + self.data[1:]
+        with self.assertRaisesRegex(ValueError, "unmatched submission"):
+            self.compare(self.points)
+
+    def test_incomplete_duplicate_shifted_and_mixed_experiments_fail_closed(self) -> None:
+        a, b, c = self.points
+        other = prepare_request(self.data[:3], interval_ms=60, experiment_sha256="cd" * 32)
+        for invalid in ((), (a, b), (a, b, c, c), (a, a, c), (b, a, c), (a, b, None)):
+            with self.assertRaises(ValueError):
+                self.compare(invalid)
+        for change in (dict(origin_ms=125.0), dict(target_ms=181), dict(request_sha256=None),
+                       dict(request_sha256=other.request_sha256), dict(predicted=True),
+                       dict(predicted=0), dict(predicted=float("inf")),
+                       dict(predicted=float("nan"))):
+            with self.assertRaises(ValueError):
+                self.compare((replace(a, **change), b, c))
+
+    def test_corrupted_history_or_late_reply_stops_before_any_scoring(self) -> None:
+        with patch("crypto_autopilot.research.ai_lab_v0_1._score", side_effect=self.fail):
+            late = replace(self.points[-1], origin_ms=self.points[-1].origin_ms + 1)
+            with self.assertRaisesRegex(ValueError, "unmatched submission"):
+                self.compare(self.points[:-1] + (late,))
+            self.data = (replace(self.data[0], close=8),) + self.data[1:]
+            with self.assertRaisesRegex(ValueError, "unmatched submission"):
+                self.compare(self.points)
+
+    def test_request_limits_and_contiguous_history(self) -> None:
+        for history in (self.data[:1], self.data[::2], series(*([10] * 513)),
+                        self.data[:2] + (replace(self.data[2], available_ms=180),)):
+            with self.assertRaises(ValueError):
+                self.request(history)
+        for invalid in ("main", "g" * 64, True, "ab" * 31):
+            with self.assertRaises(ValueError):
+                prepare_request(self.data[:3], interval_ms=60, experiment_sha256=invalid)
+        self.assertEqual(len(self.request(series(*([10] * 512))).values), 512)

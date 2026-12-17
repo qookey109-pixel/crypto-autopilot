@@ -49,16 +49,11 @@ MODELS: tuple[tuple[str, Callable[[tuple[float, ...]], float]], ...] = (
 )
 
 
-def benchmark(samples: tuple[Sample, ...], *, interval_ms: int, window: int) -> dict:
-    """Compare fixed models at identical origins, scoring only the next close.
-
-    Synthetic inputs only. Forecast time is the latest sample's publication.
-    Reject late, conflicting or gapped rows before running any model.
-    """
-    if (type(interval_ms) is not int or interval_ms <= 0 or type(window) is not int
-            or type(samples) is not tuple or not 2 <= window <= 512
-            or not window < len(samples) <= 2048):
-        raise ValueError("invalid benchmark bounds")
+def _validated_rows(
+    samples: tuple[Sample, ...], interval_ms: int
+) -> list[tuple[int, int, float]]:
+    if type(interval_ms) is not int or interval_ms <= 0 or type(samples) is not tuple:
+        raise ValueError("invalid benchmark input")
     rows = []
     for i, row in enumerate(samples):
         if (type(row) is not Sample or type(row.close_ms) is not int
@@ -67,6 +62,42 @@ def benchmark(samples: tuple[Sample, ...], *, interval_ms: int, window: int) -> 
                 or (i and row.close_ms != samples[i - 1].close_ms + interval_ms)):
             raise ValueError("invalid time or publication order")
         rows.append((row.close_ms, row.available_ms, _price(row.close)))
+    return rows
+
+
+def _score(predictions: list[Forecast]) -> dict:
+    errors = [abs(p.predicted - p.actual) for p in predictions]
+    hits = sum(_direction(p.predicted, p.origin_close)
+               == _direction(p.actual, p.origin_close) for p in predictions)
+    return {
+        "count": len(errors),
+        "mae": fmean(errors),
+        "rmse": math.sqrt(fmean(d * d for d in errors)),
+        "direction_accuracy": hits / len(errors),
+        "forecasts": [vars(p) for p in predictions],
+    }
+
+
+def benchmark(samples: tuple[Sample, ...], *, interval_ms: int, window: int) -> dict:
+    """Compare fixed models at identical origins, scoring only the next close.
+
+    Synthetic inputs only. Forecast time is the latest sample's publication.
+    Reject late, conflicting or gapped rows before running any model.
+    """
+    rows = _benchmark_rows(samples, interval_ms, window)
+    return _baselines(rows, interval_ms, window)
+
+
+def _benchmark_rows(
+    samples: tuple[Sample, ...], interval_ms: int, window: int
+) -> list[tuple[int, int, float]]:
+    if (type(window) is not int or not 2 <= window <= 512
+            or type(samples) is not tuple or not window < len(samples) <= 2048):
+        raise ValueError("invalid benchmark bounds")
+    return _validated_rows(samples, interval_ms)
+
+
+def _baselines(rows: list[tuple[int, int, float]], interval_ms: int, window: int) -> dict:
     digest = hashlib.sha256(json.dumps([interval_ms, window, rows],
                                        separators=(",", ":")).encode()).hexdigest()
     scores = {}
@@ -77,16 +108,7 @@ def benchmark(samples: tuple[Sample, ...], *, interval_ms: int, window: int) -> 
             point = _price(predict(history))
             predictions.append(Forecast(name, rows[i - 1][1], rows[i][0],
                                         point, rows[i][2], history[-1]))
-        errors = [abs(p.predicted - p.actual) for p in predictions]
-        hits = sum(_direction(p.predicted, p.origin_close)
-                   == _direction(p.actual, p.origin_close) for p in predictions)
-        scores[name] = {
-            "count": len(errors),
-            "mae": fmean(errors),
-            "rmse": math.sqrt(fmean(d * d for d in errors)),
-            "direction_accuracy": hits / len(errors),
-            "forecasts": [vars(p) for p in predictions],
-        }
+        scores[name] = _score(predictions)
     return {"schema": "synthetic-forecast-comparison-v0.1", "input_sha256": digest,
             "window": window, "interval_ms": interval_ms, "horizon_bars": 1,
             "scope": "SYNTHETIC_RESEARCH_ONLY", "models": scores}
@@ -140,4 +162,80 @@ def compare_windows(
         "short": shorter,
         "long": longer,
         "changes": changes,
+    }
+
+
+@dataclass(frozen=True)
+class ForecastRequest:
+    request_sha256: str
+    origin_ms: int
+    target_ms: int
+    interval_ms: int
+    values: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class SubmittedPoint:
+    request_sha256: str
+    origin_ms: int
+    target_ms: int
+    predicted: float
+
+
+def prepare_request(
+    history: tuple[Sample, ...], *, interval_ms: int, experiment_sha256: str
+) -> ForecastRequest:
+    """Construct one synthetic close-only input without a future row or full-series hash.
+
+    The caller fingerprints its experiment separately from the series. This
+    binds replies to a declared version, not to an authenticated execution.
+    """
+    if type(history) is not tuple or not 2 <= len(history) <= 512:
+        raise ValueError("invalid history length")
+    return _request(_validated_rows(history, interval_ms), interval_ms, experiment_sha256)
+
+
+def _request(
+    rows: list[tuple[int, int, float]], interval_ms: int, experiment_sha256: str
+) -> ForecastRequest:
+    if (type(experiment_sha256) is not str or len(experiment_sha256) != 64
+            or any(ch not in "0123456789abcdef" for ch in experiment_sha256)):
+        raise ValueError("invalid experiment fingerprint")
+    payload = ["synthetic-close-request-v0.1", experiment_sha256, interval_ms, rows]
+    digest = hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
+    return ForecastRequest(digest, rows[-1][1], rows[-1][0] + interval_ms,
+                           interval_ms, tuple(row[2] for row in rows))
+
+
+def compare_submissions(
+    samples: tuple[Sample, ...], *, interval_ms: int, window: int,
+    experiment_sha256: str, points: tuple[SubmittedPoint, ...],
+) -> dict:
+    """Score one complete, ordered set of supplied synthetic predictions.
+
+    Only the evaluator sees the target closes. Never trim to the intersection
+    of successful forecasts or trust submitted labels, metrics or model names.
+    """
+    rows = _benchmark_rows(samples, interval_ms, window)
+    if type(points) is not tuple or len(points) != len(rows) - window:
+        raise ValueError("incomplete submission coverage")
+    predictions = []
+    for i, point in enumerate(points, start=window):
+        request = _request(rows[i - window:i], interval_ms, experiment_sha256)
+        if (type(point) is not SubmittedPoint or type(point.request_sha256) is not str
+                or type(point.origin_ms) is not int or type(point.target_ms) is not int
+                or point.request_sha256 != request.request_sha256
+                or point.origin_ms != request.origin_ms or point.target_ms != request.target_ms):
+            raise ValueError(f"unmatched submission at target {request.target_ms}")
+        predictions.append(Forecast("submitted-synthetic-v1", request.origin_ms, request.target_ms,
+                                    _price(point.predicted), rows[i][2],
+                                    request.values[-1]))
+    return {
+        "schema": "synthetic-submission-comparison-v0.1",
+        "scope": "SYNTHETIC_RESEARCH_ONLY",
+        "execution_verified": False,
+        "experiment_sha256": experiment_sha256,
+        "request_sha256s": [p.request_sha256 for p in points],
+        "baseline": _baselines(rows, interval_ms, window),
+        "submitted": _score(predictions),
     }
