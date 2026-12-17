@@ -64,6 +64,27 @@ Use [SyntheticClosePlan](../src/crypto_autopilot/research/ai_lab_v0_1.py) on syn
 
 1. Save `plan.preflight(samples)` on the evaluator side before collecting replies. Its evaluation fingerprint binds the experiment and the complete baseline input, including publication times. Check the planned output count across every origin and all computed steps against the declared cap.
 2. Send only `plan.request(history)` for each past window. Keep the evaluation fingerprint and future closes private to the evaluator.
-3. Pass one first-step point per origin to `plan.compare` with the original `expected_evaluation_sha256`. Reject changed inputs, mixed replies or incomplete coverage. Compare the baseline input digests across plans before comparing errors.
+3. Pass one first-step point per origin to `plan.compare` with the original `expected_evaluation_sha256`. Reject changed inputs, mixed replies or incomplete coverage. For multiple plans, use the batch check below.
 
 The [hosted tests](../tests/test_ai_close_plan_v0_1.py) model two origins with 96 declared outputs each and two scored points. The experiment declares one offline attempt with zero downloads. No external predictions are computed. Digests cannot verify installed artifacts, license rights or actual resource use. Separate approval, runtime limits and verified free headroom are still required. All candidate statuses remain unchanged.
+
+### Same-window synthetic comparison
+
+Use `SyntheticCloseBatch` for two or three distinct plans on one synthetic series. Set
+`max_cpu_ms`, `max_memory_bytes` and `max_temp_bytes` to cover the sum of the declared
+allowances. Set `max_output_points` to cover all origins and all computed steps.
+Keep the saved batch digest with the evaluator. Send only each plan's past-window
+request to its synthetic fixture.
+
+```python
+saved = batch.preflight(samples)
+# Collect one tuple of first-step replies per plan, in the declared order.
+result = batch.compare(samples, submissions=replies, expected_batch_sha256=saved["batch_sha256"])
+```
+
+The evaluator validates every reply before scoring. Read `result["baseline"]` once
+and look up each score in `result["submitted"]` by experiment digest. Changing a
+plan, its order, the limits or any evaluation row invalidates the saved digest.
+The [round-trip test](../tests/test_ai_close_plan_v0_1.py) declares 1 and 96 steps
+at each of two origins. The batch accounts for 194 outputs and scores four first
+steps. These are synthetic checks only. No candidate ran or earned a status change.
