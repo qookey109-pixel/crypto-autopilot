@@ -213,16 +213,10 @@ def _request(
                            interval_ms, tuple(row[2] for row in rows))
 
 
-def compare_submissions(
-    samples: tuple[Sample, ...], *, interval_ms: int, window: int,
+def _validated_forecasts(
+    rows: list[tuple[int, int, float]], interval_ms: int, window: int,
     experiment_sha256: str, points: tuple[SubmittedPoint, ...],
-) -> dict:
-    """Score one complete, ordered set of supplied synthetic predictions.
-
-    Only the evaluator sees the target closes. Never trim to the intersection
-    of successful forecasts or trust submitted labels, metrics or model names.
-    """
-    rows = _benchmark_rows(samples, interval_ms, window)
+) -> list[Forecast]:
     if type(points) is not tuple or len(points) != len(rows) - window:
         raise ValueError("incomplete submission coverage")
     predictions = []
@@ -236,6 +230,20 @@ def compare_submissions(
         predictions.append(Forecast("submitted-synthetic-v1", request.origin_ms, request.target_ms,
                                     _price(point.predicted), rows[i][2],
                                     request.values[-1]))
+    return predictions
+
+
+def compare_submissions(
+    samples: tuple[Sample, ...], *, interval_ms: int, window: int,
+    experiment_sha256: str, points: tuple[SubmittedPoint, ...],
+) -> dict:
+    """Score one complete, ordered set of supplied synthetic predictions.
+
+    Only the evaluator sees the target closes. Never trim to the intersection
+    of successful forecasts or trust submitted labels, metrics or model names.
+    """
+    rows = _benchmark_rows(samples, interval_ms, window)
+    predictions = _validated_forecasts(rows, interval_ms, window, experiment_sha256, points)
     return {
         "schema": "synthetic-submission-comparison-v0.1",
         "scope": "SYNTHETIC_RESEARCH_ONLY",
@@ -333,3 +341,69 @@ class SyntheticClosePlan:
             experiment_sha256=saved["experiment_sha256"], points=points,
         )
         return {"preflight": saved, "comparison": comparison}
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SyntheticCloseBatch:
+    """Compare two or three declared plans on the same synthetic first-step targets.
+
+    Reserve each plan's full CPU, memory and temporary space allowance. These
+    declarations neither measure resource usage nor authorize any execution.
+    """
+
+    plans: tuple[SyntheticClosePlan, ...]
+    max_output_points: int
+    max_cpu_ms: int
+    max_memory_bytes: int
+    max_temp_bytes: int
+
+    def __post_init__(self) -> None:
+        if (type(self.plans) is not tuple or not 2 <= len(self.plans) <= 3
+                or any(type(plan) is not SyntheticClosePlan for plan in self.plans)):
+            raise ValueError("expected two or three synthetic close plans")
+        first = self.plans[0]
+        if any(p.window != first.window or p.interval_ms != first.interval_ms for p in self.plans):
+            raise ValueError("unmatched batch windows")
+        if type(self.max_output_points) is not int or self.max_output_points <= 0:
+            raise ValueError("invalid batch output limit")
+        for field in ("max_cpu_ms", "max_memory_bytes", "max_temp_bytes"):
+            cap = getattr(self, field)
+            if type(cap) is not int or cap < sum(getattr(p, field) for p in self.plans):
+                raise ValueError(f"invalid or insufficient batch limit for {field}")
+
+    def preflight(self, samples: tuple[Sample, ...]) -> dict:
+        """Bind ordered plans, aggregate caps and the complete evaluator input."""
+        members = [p.preflight(samples) for p in self.plans]
+        if len({m["experiment_sha256"] for m in members}) != len(members):
+            raise ValueError("duplicate batch experiment")
+        planned = sum(m["planned_output_points"] for m in members)
+        if planned > self.max_output_points:
+            raise ValueError("batch exceeds output budget")
+        limits = {"max_output_points": self.max_output_points, "max_cpu_ms": self.max_cpu_ms,
+                  "max_memory_bytes": self.max_memory_bytes, "max_temp_bytes": self.max_temp_bytes}
+        record = {"schema": "synthetic-close-batch-v0.1", "scope": "SYNTHETIC_RESEARCH_ONLY",
+                  "execution_authorized": False, "execution_verified": False,
+                  "members": members, "limits": limits, "planned_output_points": planned}
+        return {**record, "batch_sha256": sha256_json(record)}
+
+    def compare(
+        self, samples: tuple[Sample, ...], *, submissions: tuple[tuple[SubmittedPoint, ...], ...],
+        expected_batch_sha256: str,
+    ) -> dict:
+        """Validate all replies in plan order before computing even the baseline scores."""
+        saved = self.preflight(samples)
+        if (type(expected_batch_sha256) is not str
+                or expected_batch_sha256 != saved["batch_sha256"]):
+            raise ValueError("unmatched batch fingerprint")
+        if type(submissions) is not tuple or len(submissions) != len(self.plans):
+            raise ValueError("expected one submission per plan")
+        first = self.plans[0]
+        rows = _benchmark_rows(samples, first.interval_ms, first.window)
+        forecasts = {}
+        for member, points in zip(saved["members"], submissions, strict=True):
+            digest = member["experiment_sha256"]
+            forecasts[digest] = _validated_forecasts(
+                rows, first.interval_ms, first.window, digest, points,
+            )
+        return {"preflight": saved, "baseline": _baselines(rows, first.interval_ms, first.window),
+                "submitted": {key: _score(group) for key, group in forecasts.items()}}
