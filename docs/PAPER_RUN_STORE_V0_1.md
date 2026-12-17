@@ -42,7 +42,22 @@ V0.1 never silently overwrites different evidence under the same id.
 
 There is no repository-directory default.
 
-Writes use a temporary file followed by atomic `os.replace`.
+On a GitHub-hosted runner, both JSON write methods flush and sync a
+temporary file in the destination directory. They publish it with a hard
+link that can create the final name only once. The temporary name is
+removed on normal return or exception. The store propagates link errors
+other than a name conflict. It never falls back to overwriting the winner.
+
+When another writer wins during recovery, `put_json` compares the
+winner's bytes with the pending canonical JSON. Equal bytes yield a
+replay receipt and zero additional creates. Different bytes raise a
+collision. The recovery CLI stops for review and a fresh read-only audit
+can inspect the preserved object. `put_json_if_absent` rejects either
+conflict without replaying a claim.
+
+This guarantee applies to one name on a shared filesystem. It does not
+make a batch atomic, guarantee survival of power loss, or coordinate
+separate GitHub runners. Test with disposable hosted fixtures only.
 
 This backend intentionally relaxes the old "ephemeral output only" rule only
 for this explicit, versioned paper-state store. It does not change historical

@@ -100,6 +100,30 @@ class LocalPaperRunStore:
         clean_id = _clean_component(object_id, "object_id")
         return self.root / clean_kind / f"{clean_id}.json"
 
+    @staticmethod
+    def _publish_new(destination: Path, body: bytes) -> bool:
+        """Publish a complete object without replacing a concurrent writer."""
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            return False
+
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=destination.parent,
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
+        ) as handle:
+            handle.write(body)
+            handle.flush()
+            os.fsync(handle.fileno())
+            # Only the link decides who won. Closing the handle removes just
+            # the staging name, even on a conflict or a failed sync.
+            try:
+                os.link(handle.name, destination)
+            except FileExistsError:
+                return False
+        return True
+
     def put_json(
         self,
         kind: str,
@@ -108,40 +132,9 @@ class LocalPaperRunStore:
     ) -> PaperRunStoreReceipt:
         destination = self._path(kind, object_id)
         body = _canonical_bytes(payload)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-
-        if destination.exists():
-            existing = destination.read_bytes()
-            if existing != body:
-                raise ValueError(
-                    "paper run store id collision: existing local payload differs"
-                )
-            return PaperRunStoreReceipt(
-                backend="LOCAL_JSON",
-                kind=kind,
-                object_id=object_id,
-                location=str(destination),
-                bytes=len(body),
-                replayed=True,
-            )
-
-        with tempfile.NamedTemporaryFile(
-            mode="wb",
-            dir=destination.parent,
-            prefix=f".{destination.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as handle:
-            temporary = Path(handle.name)
-            handle.write(body)
-            handle.flush()
-            os.fsync(handle.fileno())
-
-        try:
-            os.replace(temporary, destination)
-        finally:
-            if temporary.exists():
-                temporary.unlink()
+        created = self._publish_new(destination, body)
+        if not created and destination.read_bytes() != body:
+            raise ValueError("paper run store id collision: existing local payload differs")
 
         return PaperRunStoreReceipt(
             backend="LOCAL_JSON",
@@ -149,7 +142,7 @@ class LocalPaperRunStore:
             object_id=object_id,
             location=str(destination),
             bytes=len(body),
-            replayed=False,
+            replayed=not created,
         )
 
     def put_json_if_absent(
@@ -162,27 +155,10 @@ class LocalPaperRunStore:
 
         destination = self._path(kind, object_id)
         body = _canonical_bytes(payload)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            descriptor = os.open(
-                destination,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-                0o600,
-            )
-        except FileExistsError as exc:
+        if not self._publish_new(destination, body):
             raise PaperRunObjectAlreadyExistsError(
                 f"paper run conditional create conflict: {kind}/{object_id}"
-            ) from exc
-
-        try:
-            with os.fdopen(descriptor, "wb") as handle:
-                handle.write(body)
-                handle.flush()
-                os.fsync(handle.fileno())
-        except Exception:
-            if destination.exists():
-                destination.unlink()
-            raise
+            )
 
         return PaperRunStoreReceipt(
             backend="LOCAL_JSON",
