@@ -22,7 +22,9 @@ replay by this layer.
 
 ## Local semantics
 
-`LocalPaperRunStore.put_json_if_absent()` uses exclusive file creation.
+`LocalPaperRunStore.put_json_if_absent()` creates the destination name
+exclusively by linking a fully written, synced [staging file](PAPER_RUN_STORE_V0_1.md#local-json-backend).
+A reader scanning JSON objects cannot see a partially written claim.
 
 That gives one-writer create semantics on the local filesystem for the exact
 destination path. A pre-existing path raises

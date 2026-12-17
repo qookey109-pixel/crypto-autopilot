@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from crypto_autopilot.paper.run_store_v0_1 import (
     LocalPaperRunStore,
@@ -55,6 +57,57 @@ class PaperRunStoreV01Tests(unittest.TestCase):
                     "state-1",
                     {"schema": "fixture-v0.1", "value": 2},
                 )
+
+    def test_failed_sync_never_exposes_a_claim_or_leaves_a_staged_object(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            store = LocalPaperRunStore(root)
+
+            def interrupted_sync(fd: int) -> None:
+                reader = LocalPaperRunStore(root)
+                self.assertEqual(reader.list_json_ids("live-run-claim"), ())
+                raise OSError("interrupted sync")
+
+            for put in (store.put_json, store.put_json_if_absent):
+                with self.subTest(operation=put.__name__):
+                    with patch("os.fsync", interrupted_sync), self.assertRaisesRegex(
+                        OSError, "interrupted sync"
+                    ):
+                        put("live-run-claim", "slot", {"sequence": 1})
+                    self.assertEqual(list((root / "live-run-claim").iterdir()), [])
+
+    def test_conditional_publication_preserves_a_late_winner_even_for_equal_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            store = LocalPaperRunStore(root)
+            payload = {"sequence": 1}
+            sync = os.fsync
+
+            def publish_first(fd: int) -> None:
+                sync(fd)
+                with (root / "live-run-claim" / "slot.json").open("xb") as handle:
+                    handle.write(b'{"sequence":1}')
+
+            with (
+                patch("os.fsync", publish_first),
+                self.assertRaises(PaperRunObjectAlreadyExistsError),
+            ):
+                store.put_json_if_absent("live-run-claim", "slot", payload)
+            self.assertEqual(LocalPaperRunStore(root).get_json("live-run-claim", "slot"), payload)
+            self.assertFalse(list(root.rglob("*.tmp")))
+
+    def test_unavailable_link_never_falls_back_to_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            store = LocalPaperRunStore(root)
+            for put in (store.put_json, store.put_json_if_absent):
+                with self.subTest(operation=put.__name__):
+                    with (
+                        patch("os.link", side_effect=OSError("link unavailable")),
+                        self.assertRaisesRegex(OSError, "link unavailable"),
+                    ):
+                        put("live-run-result", "seal", {"sequence": 1})
+                    self.assertEqual(list((root / "live-run-result").iterdir()), [])
 
     def test_local_store_requires_explicit_absolute_root(self) -> None:
         with self.assertRaises(ValueError):
