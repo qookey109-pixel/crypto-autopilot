@@ -24,6 +24,9 @@ class ClosedWindow:
     interval: str
     observed_ms: int
     bars: tuple[Candle, ...]
+    # Standalone slot planning does not infer units from the provider label.
+    price_unit: str | None = None
+    volume_unit: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
