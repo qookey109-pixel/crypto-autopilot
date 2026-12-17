@@ -5,7 +5,7 @@ import json
 import os
 from collections.abc import Mapping
 from pathlib import Path
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from crypto_autopilot.paper.run_claim_v0_1 import live_paper_run_slot_id
 from crypto_autopilot.paper.run_recovery_v0_1 import (
@@ -28,9 +28,12 @@ class _RequestEvidence(NamedTuple):
 
 
 class _EvidenceReview(Exception):
-    def __init__(self, reason: str, object_id: str, *, slot: bool = False) -> None:
+    def __init__(
+        self, reason: str, object_id: str, *,
+        subject: Literal["request", "slot", "state"] = "request",
+    ) -> None:
         super().__init__(reason)
-        self.blocked_key = "blocked_slot_id" if slot else "blocked_request_id"
+        self.blocked_key = f"blocked_{subject}_id"
         self.object_id = object_id
 
 
@@ -43,6 +46,9 @@ class _RecoveryStore:
         self._steps: dict[str, tuple[object, _RequestEvidence]] = {}
         self._claims: dict[str, _RequestEvidence] = {}
         self._slots: set[str] = set()
+        self._next_sequence = 0
+        self._terminal_state_id: str | None = None
+        self._successor_seen = False
         self._result_issues: dict[str, str] = {}
         self.receipts: list[PaperRunStoreReceipt] = []
         self.unconfirmed: str | None = None
@@ -64,6 +70,10 @@ class _RecoveryStore:
         else:
             return
         if isinstance(state_id, str) and state_id:
+            # Steps are listed by object ID, not by sequence.
+            if sequence > self._next_sequence:
+                self._next_sequence = sequence
+                self._terminal_state_id = state_id
             self._slots.add(live_paper_run_slot_id(
                 run_id=self.run_id, sequence=sequence,
                 previous_step_id=previous_step, previous_state_id=state_id,
@@ -74,7 +84,7 @@ class _RecoveryStore:
         # A listed key belonging to this run cannot disappear in the run filter.
         if kind == "live-run-claim" and object_id in self._slots:
             reason = "listed_claim_unavailable" if missing else "claim_run_mismatch"
-            raise _EvidenceReview(reason, object_id, slot=True)
+            raise _EvidenceReview(reason, object_id, subject="slot")
         if kind == "live-run-result" and object_id in self._steps and not self.receipts:
             self._result_issues[object_id] = (
                 "listed_result_unavailable" if missing else "result_run_mismatch"
@@ -82,6 +92,11 @@ class _RecoveryStore:
 
     def get_json(self, kind: str, object_id: str) -> dict[str, object] | None:
         item = self.store.get_json(kind, object_id)
+        # The step scan precedes tick reads. Ticks link to a state and can
+        # be shared across runs, so check the parent before filtering by run.
+        if (kind == "live-tick" and item is not None and self._terminal_state_id is not None
+                and item.get("previous_state_id") == self._terminal_state_id):
+            self._successor_seen = True
         if item is None or item.get("run_id") != self.run_id:
             self._check_unmatched(kind, object_id, missing=item is None)
             return item
@@ -103,6 +118,13 @@ class _RecoveryStore:
         return item
 
     def verify_inventory(self) -> None:
+        # The reconciler already reports valid orphan ticks. This gate runs
+        # only before a clean return or the first repair, when a successor
+        # linked to the verified tip would otherwise have been ignored.
+        if self._successor_seen and self._terminal_state_id is not None:
+            raise _EvidenceReview(
+                "unverified_tick_after_terminal_state", self._terminal_state_id, subject="state",
+            )
         for request_id, (required, expected) in self._steps.items():
             if request_id in self._result_issues:
                 raise _EvidenceReview(self._result_issues[request_id], request_id)
