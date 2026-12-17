@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import NamedTuple
 
+from crypto_autopilot.paper.run_claim_v0_1 import live_paper_run_slot_id
 from crypto_autopilot.paper.run_recovery_v0_1 import (
     live_paper_run_recovery_policy_from_config,
     reconcile_live_paper_run,
@@ -27,9 +28,10 @@ class _RequestEvidence(NamedTuple):
 
 
 class _EvidenceReview(Exception):
-    def __init__(self, reason: str, request_id: str) -> None:
+    def __init__(self, reason: str, object_id: str, *, slot: bool = False) -> None:
         super().__init__(reason)
-        self.request_id = request_id
+        self.blocked_key = "blocked_slot_id" if slot else "blocked_request_id"
+        self.object_id = object_id
 
 
 class _RecoveryStore:
@@ -40,22 +42,51 @@ class _RecoveryStore:
         self.run_id = run_id
         self._steps: dict[str, tuple[object, _RequestEvidence]] = {}
         self._claims: dict[str, _RequestEvidence] = {}
+        self._slots: set[str] = set()
         self._result_issues: dict[str, str] = {}
         self.receipts: list[PaperRunStoreReceipt] = []
         self.unconfirmed: str | None = None
 
+    def _remember_slot(self, kind: str, object_id: str, item: Mapping[str, object]) -> None:
+        # A worker can stop after claiming a slot but before saving its step.
+        # Derive the key from its parent, independently of the claim payload.
+        if kind == "live-run":
+            sequence = 1
+            previous_step = None
+            state_id = item.get("initial_state_id")
+        elif kind == "live-run-step":
+            prior = item.get("sequence")
+            if type(prior) is not int or prior < 1:
+                return
+            sequence = prior + 1
+            previous_step = object_id
+            state_id = item.get("next_state_id")
+        else:
+            return
+        if isinstance(state_id, str) and state_id:
+            self._slots.add(live_paper_run_slot_id(
+                run_id=self.run_id, sequence=sequence,
+                previous_step_id=previous_step, previous_state_id=state_id,
+            ))
+
+    def _check_unmatched(self, kind: str, object_id: str, *, missing: bool) -> None:
+        # The frozen scan reads the header and steps before results and claims.
+        # A listed key belonging to this run cannot disappear in the run filter.
+        if kind == "live-run-claim" and object_id in self._slots:
+            reason = "listed_claim_unavailable" if missing else "claim_run_mismatch"
+            raise _EvidenceReview(reason, object_id, slot=True)
+        if kind == "live-run-result" and object_id in self._steps and not self.receipts:
+            self._result_issues[object_id] = (
+                "listed_result_unavailable" if missing else "result_run_mismatch"
+            )
+
     def get_json(self, kind: str, object_id: str) -> dict[str, object] | None:
         item = self.store.get_json(kind, object_id)
         if item is None or item.get("run_id") != self.run_id:
-            # The frozen scan reads target steps before listed results. A key
-            # reserved by one of those steps cannot be treated as an absent
-            # seal just because its payload would fail the run filter.
-            if kind == "live-run-result" and object_id in self._steps and not self.receipts:
-                self._result_issues[object_id] = (
-                    "listed_result_unavailable" if item is None else "result_run_mismatch"
-                )
+            self._check_unmatched(kind, object_id, missing=item is None)
             return item
 
+        self._remember_slot(kind, object_id, item)
         # Reuse the frozen reconciler's reads. It verifies the slot and request
         # IDs, but the slot deliberately excludes time and candidate inputs.
         request_id = item.get("request_id")
@@ -244,7 +275,7 @@ def main() -> int:
                 "state": "REVIEW_REQUIRED",
                 "reason": str(error),
                 "run_id": args.run_id,
-                "blocked_request_id": error.request_id,
+                error.blocked_key: error.object_id,
                 "storage_receipts": [],
             })
             code = 3

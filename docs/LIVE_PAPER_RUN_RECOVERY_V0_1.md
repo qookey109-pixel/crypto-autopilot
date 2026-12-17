@@ -178,6 +178,22 @@ state still requires review, even when runs share a state. These additional
 checks apply at the CLI boundary only. Direct callers of the frozen recovery
 functions do not inherit them.
 
+### CLI pending claims
+
+A worker can stop after reserving a slot and before saving the step. The CLI
+derives the first slot key from the run header and each successor key from
+the preceding step. It checks those keys during the existing claim scan.
+
+If a listed key for this run disappears on read (`listed_claim_unavailable`)
+or the payload has a missing or different run ID (`claim_run_mismatch`),
+audit and repair both return exit 3 and `REVIEW_REQUIRED` before any seal
+write. Inspect `blocked_slot_id`. The CLI cannot trust a request ID from
+that payload. Preserve the evidence and stop without retrying.
+
+An unlisted slot alone does not indicate an interruption. Completed steps
+still require their configured claims. Unrelated runs keep their own keys.
+The check adds no storage reads and cannot detect changes after the scan.
+
 ### CLI result inventory checks
 
 For each verified step, its request ID also identifies the result object.
