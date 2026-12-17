@@ -4,10 +4,11 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from crypto_autopilot.paper.cloud_candidate_windows_v0_1 import prepare_candidate_windows
-from crypto_autopilot.paper.cloud_four_hour_slot_v0_1 import SYMBOLS, ClosedWindow
 from test_cloud_four_hour_slot_v0_1 import windows
 from test_cloud_multiframe_inputs_v0_1 import AS_OF, _bars
+
+from crypto_autopilot.paper.cloud_candidate_windows_v0_1 import prepare_candidate_windows
+from crypto_autopilot.paper.cloud_four_hour_slot_v0_1 import SYMBOLS, ClosedWindow
 
 SOL = "SOL_USDT_PERP"
 ETH = "ETH_USDT_PERP"
