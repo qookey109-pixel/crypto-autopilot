@@ -44,6 +44,16 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 | P2 | ConformalForecast | Pending | Check rolling calibration coverage without looking beyond the forecast origin. |
 | P2 | Dune | Pending | Review query costs, terms, provenance and data latency before considering access. |
 
+## One-step CPU comparison preflight (2026-12-17)
+
+The [synthetic interface](../src/crypto_autopilot/research/ai_lab_v0_1.py) accepts a single past close window through `prepare_request`. Pass only that request to a forecaster. Keep future labels, the full input digest and the [scoring step](../tests/test_ai_lab_v0_1.py) separate. Use an experiment fingerprint independent of target data. `compare_submissions` checks the complete ordered sequence before scoring. Matching a fingerprint cannot prove which code ran. The following are source inspections only. All three candidates remain pending.
+
+- **StatsForecast v2.1.1** — Compare [Naive.forecast](https://github.com/Nixtla/statsforecast/blob/264166ec0ddbfd481ee8e0b71e5ca42d2c0676fc/python/statsforecast/models.py#L3600-L3628) at one step against the last close on every origin. A missing or different point needs investigation even if average scores agree. The synthetic last-close fixture does not run StatsForecast.
+- **Granite TSFM v0.3.12** — The [512-96-r2 entry](https://github.com/ibm-granite/granite-tsfm/blob/5991892635904a1ef01d19dd63375fa577524c05/tsfm_public/resources/model_paths_config/ttm.yaml#L15-L20) uses a moving model revision. Pin the weights separately. A 512-close history fits the interface. Score only the first future step against the same target and report the cost of all computed steps.
+- **Kronos Mini** — The [model table](https://github.com/shiyu-coder/Kronos/blob/67b630e67f6a18c9e9be918d9b4337c960db1e9a/README.md#L79) pairs Mini with Tokenizer-2k. Both [single](https://github.com/shiyu-coder/Kronos/blob/67b630e67f6a18c9e9be918d9b4337c960db1e9a/model/kronos.py#L524-L535) and [batch](https://github.com/shiyu-coder/Kronos/blob/67b630e67f6a18c9e9be918d9b4337c960db1e9a/model/kronos.py#L601-L612) paths can insert zero volume or estimate missing amount. Reject missing fields before invocation. Require independent, unit-checked open, high, low, close, volume and amount evidence. Keep this richer input separate from close-only comparisons.
+
+The reviewed [Kronos requirements](https://github.com/shiyu-coder/Kronos/blob/67b630e67f6a18c9e9be918d9b4337c960db1e9a/requirements.txt#L8) pin pandas 2.2.2. [Granite](https://github.com/ibm-granite/granite-tsfm/blob/5991892635904a1ef01d19dd63375fa577524c05/pyproject.toml#L18-L28) requires pandas at least 2.3.3 and below 4. Plan isolated, pinned environments. Do not relax dependency constraints or change the shared CI environment.
+
 ## Before any CPU experiment
 
 Bind the input digest, ordered publication cutoffs, interval, warmup, horizon and scoring rows. Pin package, code, weights and tokenizer versions as applicable. Set bounds for CPU time, peak memory, storage, downloads and attempt count before execution. Halt if headroom is unknown. Never drop failed origins to improve scores. Keep forecast errors separate from portfolio outcomes.
