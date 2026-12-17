@@ -178,6 +178,22 @@ state still requires review, even when runs share a state. These additional
 checks apply at the CLI boundary only. Direct callers of the frozen recovery
 functions do not inherit them.
 
+### CLI result inventory checks
+
+For each verified step, its request ID also identifies the result object.
+When the inventory lists that key, the CLI requires a readable result for
+the same run. A missing read (`listed_result_unavailable`) or a missing or
+different run ID (`result_run_mismatch`) blocks the entire batch before the
+first seal write. Both audit and repair return exit 3 and `REVIEW_REQUIRED`.
+Preserve the objects and inspect `blocked_request_id`. Never remove a
+conflicting result to make it appear missing.
+
+A result key absent from the listing remains subject to the existing
+missing-seal rules. Other runs' unrelated keys stay out of scope. This
+CLI check reuses the scan and provides no snapshot isolation against a
+subsequent concurrent change. Post-write readback failures still follow
+the interrupted repair rules below.
+
 ## Authority
 
 Authorized:
