@@ -6,8 +6,10 @@ import hashlib
 import json
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from statistics import fmean
+
+from crypto_autopilot.lineage import assert_sha256, sha256_json
 
 
 @dataclass(frozen=True)
@@ -97,9 +99,13 @@ def _benchmark_rows(
     return _validated_rows(samples, interval_ms)
 
 
+def _input_sha256(rows: list[tuple[int, int, float]], interval_ms: int, window: int) -> str:
+    return hashlib.sha256(json.dumps([interval_ms, window, rows],
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 def _baselines(rows: list[tuple[int, int, float]], interval_ms: int, window: int) -> dict:
-    digest = hashlib.sha256(json.dumps([interval_ms, window, rows],
-                                       separators=(",", ":")).encode()).hexdigest()
+    digest = _input_sha256(rows, interval_ms, window)
     scores = {}
     for name, predict in MODELS:
         predictions = []
@@ -239,3 +245,91 @@ def compare_submissions(
         "baseline": _baselines(rows, interval_ms, window),
         "submitted": _score(predictions),
     }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SyntheticClosePlan:
+    """Bind declared CPU experiment settings separately from evaluator-only labels.
+
+    No model runs here. Resource limits describe a single proposed attempt.
+    They do not establish available capacity or measured consumption.
+    """
+
+    code_revision: str
+    environment_sha256: str
+    model_config_sha256: str
+    license_sha256: str
+    seed: int
+    interval_ms: int
+    window: int
+    computed_horizon_bars: int
+    max_output_points: int
+    max_cpu_ms: int
+    max_memory_bytes: int
+    max_temp_bytes: int
+    weights_sha256: str | None = None
+    tokenizer_sha256: str | None = None
+
+    def __post_init__(self) -> None:
+        if (type(self.code_revision) is not str or len(self.code_revision) != 40
+                or any(c not in "0123456789abcdef" for c in self.code_revision)):
+            raise ValueError("expected a pinned code revision")
+        pins = [self.environment_sha256, self.model_config_sha256, self.license_sha256]
+        if self.weights_sha256 is not None:
+            pins.append(self.weights_sha256)
+        if self.tokenizer_sha256 is not None:
+            if self.weights_sha256 is None:
+                raise ValueError("tokenizer requires pinned weights")
+            pins.append(self.tokenizer_sha256)
+        if any(type(pin) is not str or assert_sha256(pin) != pin for pin in pins):
+            raise ValueError("invalid experiment pin")
+        positive = (self.interval_ms, self.computed_horizon_bars, self.max_output_points,
+                    self.max_cpu_ms, self.max_memory_bytes)
+        if (any(type(n) is not int or n <= 0 for n in positive)
+                or type(self.seed) is not int or self.seed < 0
+                or type(self.window) is not int or not 2 <= self.window <= 512
+                or type(self.max_temp_bytes) is not int or self.max_temp_bytes < 0):
+            raise ValueError("invalid experiment bounds")
+        if self.computed_horizon_bars > self.max_output_points:
+            raise ValueError("one origin exceeds output budget")
+
+    def _experiment(self) -> dict:
+        return {"schema": "synthetic-close-plan-v0.1", "settings": asdict(self),
+                "scored_horizon_bars": 1, "max_download_bytes": 0, "max_attempts": 1}
+
+    def preflight(self, samples: tuple[Sample, ...]) -> dict:
+        """Keep this complete evaluation record on the scoring side."""
+        rows = _benchmark_rows(samples, self.interval_ms, self.window)
+        origins = len(rows) - self.window
+        planned = origins * self.computed_horizon_bars
+        if planned > self.max_output_points:
+            raise ValueError("evaluation exceeds output budget")
+        experiment = self._experiment()
+        identity = {"experiment_sha256": sha256_json(experiment),
+                    "input_sha256": _input_sha256(rows, self.interval_ms, self.window)}
+        return {"schema": "synthetic-close-preflight-v0.1", "scope": "SYNTHETIC_RESEARCH_ONLY",
+                "execution_authorized": False, "execution_verified": False,
+                "experiment": experiment, **identity, "evaluation_sha256": sha256_json(identity),
+                "origins": origins, "planned_output_points": planned}
+
+    def request(self, history: tuple[Sample, ...]) -> ForecastRequest:
+        """Give the forecaster only this past-window request."""
+        if type(history) is not tuple or len(history) != self.window:
+            raise ValueError("history does not match planned window")
+        return prepare_request(history, interval_ms=self.interval_ms,
+                               experiment_sha256=sha256_json(self._experiment()))
+
+    def compare(
+        self, samples: tuple[Sample, ...], *, points: tuple[SubmittedPoint, ...],
+        expected_evaluation_sha256: str,
+    ) -> dict:
+        """Reject changed settings or scoring rows before scoring any supplied first steps."""
+        saved = self.preflight(samples)
+        if (type(expected_evaluation_sha256) is not str
+                or expected_evaluation_sha256 != saved["evaluation_sha256"]):
+            raise ValueError("unmatched evaluation fingerprint")
+        comparison = compare_submissions(
+            samples, interval_ms=self.interval_ms, window=self.window,
+            experiment_sha256=saved["experiment_sha256"], points=points,
+        )
+        return {"preflight": saved, "comparison": comparison}

@@ -57,3 +57,13 @@ The reviewed [Kronos requirements](https://github.com/shiyu-coder/Kronos/blob/67
 ## Before any CPU experiment
 
 Bind the input digest, ordered publication cutoffs, interval, warmup, horizon and scoring rows. Pin package, code, weights and tokenizer versions as applicable. Set bounds for CPU time, peak memory, storage, downloads and attempt count before execution. Halt if headroom is unknown. Never drop failed origins to improve scores. Keep forecast errors separate from portfolio outcomes.
+
+### Synthetic close-only preflight
+
+Use [SyntheticClosePlan](../src/crypto_autopilot/research/ai_lab_v0_1.py) on synthetic fixtures only. Pin the code commit, environment lock, model configuration, license record, seed and applicable weight and tokenizer digests. The configuration identifies the method and its parameters. Keep all settings independent of labels. Use the same interval, window and ordered samples for comparisons.
+
+1. Save `plan.preflight(samples)` on the evaluator side before collecting replies. Its evaluation fingerprint binds the experiment and the complete baseline input, including publication times. Check the planned output count across every origin and all computed steps against the declared cap.
+2. Send only `plan.request(history)` for each past window. Keep the evaluation fingerprint and future closes private to the evaluator.
+3. Pass one first-step point per origin to `plan.compare` with the original `expected_evaluation_sha256`. Reject changed inputs, mixed replies or incomplete coverage. Compare the baseline input digests across plans before comparing errors.
+
+The [hosted tests](../tests/test_ai_close_plan_v0_1.py) model two origins with 96 declared outputs each and two scored points. The experiment declares one offline attempt with zero downloads. No external predictions are computed. Digests cannot verify installed artifacts, license rights or actual resource use. Separate approval, runtime limits and verified free headroom are still required. All candidate statuses remain unchanged.
