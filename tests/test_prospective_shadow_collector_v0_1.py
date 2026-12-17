@@ -4,9 +4,10 @@ import json
 import unittest
 from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
 from crypto_autopilot.research.prospective_shadow_collector_v0_1 import (
@@ -157,6 +158,25 @@ class ProspectiveShadowCollectorV01Tests(unittest.TestCase):
             self._collect(client, fetch)
         self.assertEqual(len(client.kline_symbols), 1)
         fetch.assert_not_called()
+
+    def test_shadow_uses_only_the_latest_twenty_volumes(self) -> None:
+        client = FakeClient(active_volume=1.0)
+        original = client.get_klines
+
+        def klines(*args, **kwargs):
+            rows = original(*args, **kwargs)
+            rows[0] = replace(rows[0], volume=2.0**60)
+            rows[-20:-1] = [replace(c, volume=2.0) for c in rows[-20:-1]]
+            return rows
+
+        with patch.object(client, "get_klines", side_effect=klines):
+            record = self._collect(client)
+        self.assertEqual(len(record["market_evidence"]), 5)
+        for market in record["market_evidence"]:
+            technical = market["technical"]
+            self.assertEqual(technical["volume_sma20"], 39 / 20)
+            self.assertAlmostEqual(technical["volume_ratio"], 20 / 39)
+        self.assertFalse(record["authority"]["paper_submission_performed"])
 
     def test_zero_ratio_on_last_closed_hour_remains_valid(self) -> None:
         record = self._collect(FakeClient(quiet=19))
