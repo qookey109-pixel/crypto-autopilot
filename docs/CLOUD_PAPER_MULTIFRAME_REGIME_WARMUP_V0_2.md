@@ -52,3 +52,19 @@ have the expected provider, interval, observation time and complete closed
 bar grid. The evaluator revalidates the full set and enforces the supplied plan’s decision time and candidate limit before use. CI uses synthetic
 inputs. Durable authenticated cache storage, its read/write budget, the real
 position continuity cost and the runtime binding still require evidence.
+
+### Refresh consistency in the offline candidate scan
+
+Before [candidate preparation](../src/crypto_autopilot/paper/cloud_candidate_windows_v0_1.py)
+replaces a supplied 4H window, it validates the old grid at its original
+observation time and the new grid at the decision time. Both require explicit
+units and immutable bars. For each shared opening timestamp, all five OHLCV
+values must agree, including on breadth and reference markets outside the
+candidate selection. A revision stops the entire scan with
+`FOUR_HOUR_HISTORY_REVISED`, the market and the first conflicting timestamp
+in milliseconds. Preserve both inputs for review.
+
+A stale bar cannot supply a missing current bar. A first window or a fully
+disjoint refresh must stand on its own and proves no continuity across the
+gap. These [synthetic checks](../tests/test_cloud_candidate_windows_v0_1.py)
+do not fetch history, authenticate a cache or change the position reserve.
