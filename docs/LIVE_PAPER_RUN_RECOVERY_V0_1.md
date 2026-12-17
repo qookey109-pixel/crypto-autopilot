@@ -194,6 +194,26 @@ An unlisted slot alone does not indicate an interruption. Completed steps
 still require their configured claims. Unrelated runs keep their own keys.
 The check adds no storage reads and cannot detect changes after the scan.
 
+### CLI checks for interrupted tick writes
+
+A worker can persist a tick and stop before committing the corresponding
+step. Older runs may have no slot claim. During the existing scan, the CLI
+compares each tick's `previous_state_id` with the last committed state, or
+the header's initial state if there are no steps. Different runs can share
+a state. A matching parent alone cannot prove which run wrote the tick.
+
+Valid orphan ticks retain their existing review issues. A matching successor
+with a damaged payload, mismatched embedded ID or wrong storage key also
+blocks an otherwise clean audit or repair. The CLI returns exit 3 and
+`REVIEW_REQUIRED` with `unverified_tick_after_terminal_state` and the verified
+`blocked_state_id`. It writes no seals, including for earlier steps. Preserve
+the evidence for review. Do not adopt, rename, delete or replay the tick.
+
+This check adds no storage calls. It covers visible parent links only.
+An absent object, unreadable parent link or a concurrent write after the scan
+cannot be attributed by this check. The frozen reconciliation library is
+unchanged.
+
 ### CLI result inventory checks
 
 For each verified step, its request ID also identifies the result object.

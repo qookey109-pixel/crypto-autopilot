@@ -370,3 +370,75 @@ class RecoveryClaimBinding(unittest.TestCase):
         self.assertEqual(report["reason"], "invalid_slot_claim_flag")
         self.assertEqual(report["blocked_request_id"], first["request_id"])
         self.assertEqual(snapshot(self.root), before)
+
+    def interrupt_after_tick(self, previous: dict | None = None) -> Path:
+        # Reproduce a legacy interruption without a pending claim masking the tick.
+        before = set(self.store.list_json_ids("live-tick"))
+        put = self.store.put_json
+
+        def stop_after_save(kind, object_id, payload):
+            receipt = put(kind, object_id, payload)
+            if kind == "live-tick":
+                raise InterruptedError("tick saved before step")
+            return receipt
+
+        with (
+            patch.object(self.store, "put_json", side_effect=stop_after_save),
+            self.assertRaisesRegex(InterruptedError, "tick saved before step"),
+        ):
+            self.commit("lost-tick", previous, required=False)
+        (tick_id,) = set(self.store.list_json_ids("live-tick")) - before
+        return self.root / "live-tick" / (tick_id + ".json")
+
+    def check_blocked_tick(self, run_id: str, state_id: str, *, repair: bool) -> None:
+        before = snapshot(self.root)
+        code, report = self.recover(run_id, repair=repair)
+        print(f"PAPER_ORPHAN_TICK_SYNTHETIC_ONLY {repair=} state={report['state']} "
+              f"writes={report['result_seal_writes_performed']} "
+              f"unchanged={snapshot(self.root) == before}")
+        self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+        self.assertEqual(report["reason"], "unverified_tick_after_terminal_state")
+        self.assertEqual(report["blocked_state_id"], state_id)
+        self.assertNotIn("untrusted", json.dumps(report))
+        self.assertEqual(report["storage_receipts"], [])
+        for key in ("provider_requests_performed", "live_market_data_requests_performed",
+                    "result_seal_writes_performed", "account_state_mutations_performed",
+                    "step_state_tick_rewrites_performed"):
+            self.assertEqual(report[key], 0)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_damaged_orphan_tick_prevents_empty_retry(self) -> None:
+        tick = self.interrupt_after_tick()
+        (run_id,) = self.store.list_json_ids("live-run")
+        self.assertEqual(self.store.list_json_ids("live-run-step"), ())
+        self.assertEqual(self.store.list_json_ids("live-run-claim"), ())
+        payload = json.loads(tick.read_bytes())
+        code, report = self.recover(run_id)
+        self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+        self.assertIn("ambiguous_orphan_tick_after_initial_state:" + tick.stem, report["issues"])
+        for change in ({"next_state": None}, {"tick_id": "untrusted-id"}):
+            with self.subTest(field=next(iter(change))):
+                tick.write_text(json.dumps({**payload, **change}))
+                self.check_blocked_tick(run_id, payload["previous_state_id"], repair=False)
+
+    def test_misfiled_orphan_tick_blocks_audit_and_earlier_seal_repair(self) -> None:
+        first = self.commit("lost-tick", required=False)
+        step = first["run_step"]
+        tick = self.interrupt_after_tick(step)
+        self.assertEqual(self.store.list_json_ids("live-run-step"), (first["step_id"],))
+        tick.rename(tick.with_name("untrusted-key.json"))
+        for repair in (False, True):
+            with self.subTest(repair=repair):
+                if repair:
+                    (self.root / "live-run-result" / (first["request_id"] + ".json")).unlink()
+                self.check_blocked_tick(first["run_id"], step["next_state_id"], repair=repair)
+
+    def test_damaged_tick_for_another_state_does_not_prevent_repair(self) -> None:
+        first = self.commit("unrelated")
+        self.store.put_json("live-tick", "other", {"previous_state_id": "other-state"})
+        before = snapshot(self.root)
+        (self.root / "live-run-result" / (first["request_id"] + ".json")).unlink()
+        code, report = self.recover(first["run_id"], repair=True)
+        self.assertEqual((code, report["state"]), (0, "MISSING_RESULT_SEALS_REPAIRED"))
+        self.assertEqual(report["result_seal_writes_performed"], 1)
+        self.assertEqual(snapshot(self.root), before)
