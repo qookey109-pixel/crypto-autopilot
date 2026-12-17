@@ -17,6 +17,7 @@ from crypto_autopilot.paper.cloud_four_hour_slot_v0_1 import (
     SYMBOLS,
     ClosedWindow,
     SlotPlan,
+    current_windows,
     plan_slot,
     validate_slot_inputs,
 )
@@ -53,6 +54,27 @@ def _check_window(window: ClosedWindow) -> None:
     if (type(window.price_unit) is not str or window.price_unit != f"USDT/{base}"
             or type(window.volume_unit) is not str or window.volume_unit != base):
         raise ValueError(f"WINDOW_UNITS_INVALID:{window.symbol}:{window.interval}")
+
+
+def _check_refresh_history(
+    cached: Mapping[str, ClosedWindow], refreshed: Mapping[str, ClosedWindow], as_of_ms: int,
+) -> None:
+    """Validate each replaced grid at its own close before comparing shared candles."""
+    incoming = current_windows(refreshed, as_of_ms)
+    if len(incoming) != len(refreshed):
+        raise ValueError("FOUR_HOUR_WARMUP_INCOMPLETE")
+    for symbol in sorted(incoming):
+        previous = cached.get(symbol)
+        if previous is None:
+            continue
+        _check_window(previous)
+        _check_window(refreshed[symbol])
+        # Stale for this decision, but still evidence about earlier closes.
+        older = current_windows({symbol: previous}, previous.observed_ms)[symbol]
+        by_time = {bar.time_ms: bar for bar in older}
+        for bar in incoming[symbol]:
+            if bar.time_ms in by_time and bar != by_time[bar.time_ms]:
+                raise ValueError(f"FOUR_HOUR_HISTORY_REVISED:{symbol}:{bar.time_ms}")
 
 
 def _reconcile(parent: ClosedWindow, child: ClosedWindow) -> None:
@@ -120,6 +142,7 @@ def prepare_candidate_windows(
     if any(not isinstance(group, Mapping) or set(group) != set(selected) for group in (setup, entry)):
         raise ValueError("CANDIDATE_WINDOW_MISMATCH")
 
+    _check_refresh_history(cached, refreshed, as_of_ms)
     four_hour = {**cached, **refreshed}
     pairs = {symbol: (setup[symbol], entry[symbol]) for symbol in selected}
     hourly = {}
