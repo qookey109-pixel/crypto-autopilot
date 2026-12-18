@@ -153,11 +153,17 @@ def _publication_index(rows, cutoff_ms):
             for hour in range(boundary - 240, boundary):
                 witnesses[symbol].setdefault(hour, (published, run_id))
 
-    return len(visible), witnesses, events
+    return visible, witnesses, events
 
 
 def coverage_before(rows, cutoff_ms):
-    count, witnesses, events = _publication_index(rows, cutoff_ms)
+    report, _ = _coverage_with_sources(rows, cutoff_ms)
+    return report
+
+
+def _coverage_with_sources(rows, cutoff_ms):
+    """Keep the validated cutoff selection for callers that also need source windows."""
+    visible, witnesses, events = _publication_index(rows, cutoff_ms)
     last_hour = {symbol: max(index) for symbol, index in witnesses.items()}
     horizons = {}
     for horizon in HORIZONS:
@@ -196,18 +202,26 @@ def coverage_before(rows, cutoff_ms):
             targets.append({**target, "status": status})
         horizons[str(horizon)] = {**counts, "targets": targets}
     return {"schema": "shadow-publication-cutoff-v0.1", "before_ms": cutoff_ms,
-            "scheduled_runs": count, "observations": len(events), "horizons": horizons,
-            "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}
+            "scheduled_runs": len(visible), "observations": len(events), "horizons": horizons,
+            "status": "REVIEW_REQUIRED", "backtest_executed": False, "automatic_promotion": False}, visible
 
 
 def gap_inventory(rows, cutoff_ms):
     """Union missing input hours without combining horizon outcomes."""
-    audit = coverage_before(rows, cutoff_ms)
-    last_end = {}
-    for number, _, capture, published, markets in rows:
-        if number != 190 and published < cutoff_ms:
-            for symbol in markets:
-                last_end[symbol] = max(last_end.get(symbol, 0), capture // HOUR * HOUR)
+    inventory, _, _ = _gap_evidence(rows, cutoff_ms)
+    return inventory
+
+
+def _gap_evidence(rows, cutoff_ms):
+    audit, visible = _coverage_with_sources(rows, cutoff_ms)
+    windows = sorted((capture // HOUR, published, number, rid, markets)
+                     for number, rid, capture, published, markets in visible)
+    # Classify gaps and trace the last prefix using the same capture, even on ties.
+    latest = {}
+    for window in windows:
+        for symbol in window[4]:
+            if symbol not in latest or window[0] > latest[symbol][0]:
+                latest[symbol] = window
 
     missing = defaultdict(dict)
     for horizon, report in audit["horizons"].items():
@@ -220,7 +234,7 @@ def gap_inventory(rows, cutoff_ms):
     spans = []
     internal = 0
     for (symbol, stamp), origins in sorted(missing.items()):
-        kind = "internal" if stamp < last_end[symbol] else "trailing"
+        kind = "internal" if stamp < latest[symbol][0] * HOUR else "trailing"
         internal += int(kind == "internal")
         if (spans and spans[-1]["symbol"] == symbol and spans[-1]["end_ms"] == stamp
                 and spans[-1]["kind"] == kind and spans[-1]["target_run_ids"] == origins):
@@ -234,19 +248,12 @@ def gap_inventory(rows, cutoff_ms):
             "missing_symbol_hours": len(missing), "internal_hours": internal,
             "trailing_hours": len(missing) - internal, "affected_symbols": len({s for s, _ in missing}),
             "range_count": len(spans), "ranges": spans, "status": "REVIEW_REQUIRED",
-            "backtest_executed": False, "automatic_promotion": False}
-
-
-def _visible_windows(rows, cutoff_ms):
-    return sorted((capture // HOUR, published, number, rid, markets)
-                  for number, rid, capture, published, markets in rows
-                  if number != 190 and published < cutoff_ms)
+            "backtest_executed": False, "automatic_promotion": False}, windows, latest
 
 
 def internal_context(rows, cutoff_ms):
     """Bound missing hours by the closest visible same-market capture windows."""
-    inventory = gap_inventory(rows, cutoff_ms)
-    windows = _visible_windows(rows, cutoff_ms)
+    inventory, windows, _ = _gap_evidence(rows, cutoff_ms)
     groups = {}
     for span in inventory["ranges"]:
         if span["kind"] != "internal":
@@ -277,13 +284,7 @@ def internal_context(rows, cutoff_ms):
 
 def trailing_context(rows, cutoff_ms):
     """Trace closed, missing hours beyond a market's last visible prefix."""
-    inventory = gap_inventory(rows, cutoff_ms)
-    windows = _visible_windows(rows, cutoff_ms)
-    latest = {}
-    for window in windows:
-        for symbol in window[4]:
-            if symbol not in latest or window[0] > latest[symbol][0]:
-                latest[symbol] = window
+    inventory, windows, latest = _gap_evidence(rows, cutoff_ms)
 
     hours = []
     for span in inventory["ranges"]:
@@ -341,7 +342,7 @@ def screen(config):
 
 def funding_context(rows, cutoff_ms):
     """Compare symbol-hour coverage with the frozen funding scope, without reading rates."""
-    count, witnesses, events = _publication_index(rows, cutoff_ms)
+    visible, witnesses, events = _publication_index(rows, cutoff_ms)
     raw = FUNDING_POLICY.read_bytes()
     if hashlib.sha256(raw).hexdigest() != FUNDING_SHA:
         raise ValueError("Funding scope digest mismatch")
@@ -363,7 +364,7 @@ def funding_context(rows, cutoff_ms):
         "hours_outside_funding_window": len(hours - common),
         "outside_ranges_ms": _ranges(hours - common), "inside_ranges_ms": _ranges(common),
         "source_spans": _source_spans(sorted(hours), sources),
-        "scheduled_runs": count, "observations": len(events),
+        "scheduled_runs": len(visible), "observations": len(events),
         "screened_parameters": research["reviewed"], "by_family": research["by_family"],
         "research_config_sha256": RESEARCH_CONFIG_SHA256,
         "research_registry_sha256": research["registry_sha256"],
@@ -448,10 +449,8 @@ def split_capacity(rows, cutoff_ms):
     research = screen(read_frozen_policy(POLICY))
     update_min = policy.minimum_update_observations
     validation_min = policy.minimum_validation_observations
-    # Coverage and origin clocks must see the same publications, even for an iterator.
-    rows = tuple(rows)
-    coverage = coverage_before(rows, cutoff_ms)
-    origins = {rid: published for _, published, _, rid, _ in _visible_windows(rows, cutoff_ms)}
+    coverage, visible = _coverage_with_sources(rows, cutoff_ms)
+    origins = {rid: published for _, rid, _, published, _ in visible}
     boundaries = sorted(set(origins.values()))
     horizons = {}
     for horizon, report in coverage["horizons"].items():
