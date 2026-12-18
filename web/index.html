@@ -10,7 +10,7 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=vnext-dark-20261023" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=backtest-evidence-nav-v01" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -224,10 +224,35 @@
     <section class="view" id="view-positions"><article class="panel evidence-panel"><div class="panel-header"><div><p class="card-kicker">PAPER POSITION CONTRACT</p><h3>模擬持倉與生命週期</h3><p class="panel-intro">只接受 Repository 產生、明確標示 PAPER-ONLY 的持倉投影；不讀交易所私有帳戶。</p></div><span class="badge pending" id="positions-state">尚未就緒 · NOT_READY</span></div><p class="evidence-time" id="evidence-generated-at">研究投影：尚未提供</p><div class="table-wrap"><table><thead><tr><th>標的</th><th>方向</th><th>開倉時間</th><th>進場</th><th>參考價</th><th>未實現損益</th><th>停損</th><th>生命週期</th></tr></thead><tbody id="paper-position-table"><tr><td colspan="8">目前尚無正式模擬持倉資料；未提供資料時不推算持倉。</td></tr></tbody></table></div></article></section>
     <section class="view" id="view-trades"><article class="panel"><div class="panel-header"><div><p class="card-kicker">REPOSITORY PAPER BROKER</p><h3>最新模擬成交</h3></div><span class="badge neutral">非 Pionex 真實訂單</span></div><div class="table-wrap"><table><thead><tr><th>標的</th><th>進場時間</th><th>出場時間</th><th>進場</th><th>出場</th><th>原因</th><th>淨損益</th><th>R</th></tr></thead><tbody id="paper-trade-table"><tr><td colspan="8">目前沒有模擬成交</td></tr></tbody></table></div></article></section>
     <section class="view" id="view-performance"><div class="metrics-row"><article class="metric-card"><p class="card-kicker">報酬率</p><strong id="paper-return">—</strong><span>成本後 Paper 報酬</span></article><article class="metric-card"><p class="card-kicker">勝率</p><strong id="paper-win-rate">—</strong><span>已結束模擬交易</span></article><article class="metric-card"><p class="card-kicker">獲利因子</p><strong id="paper-profit-factor">—</strong><span>無虧損時不定義</span></article><article class="metric-card"><p class="card-kicker">最大回撤</p><strong id="paper-drawdown">—</strong><span>Trade-close equity</span></article></div><article class="empty-state panel"><div class="empty-icon">∿</div><h3>公開資料 Paper Training</h3><p id="paper-performance-note">結果僅用於研究與前向訓練，不構成獲利或真實交易證明。</p></article></section>
-    <section class="view" id="view-backtests"><article class="panel evidence-panel"><div class="panel-header"><div><p class="card-kicker">BACKTEST EVIDENCE CONTRACT</p><h3>回測 Authority 瀏覽器</h3><p class="panel-intro">顯示資料集 lineage、provider、run SHA、期間與 admission；研究結果不等於正式准入。</p></div><span class="badge danger" id="backtests-state">未授權 · NOT_AUTHORIZED</span></div><div class="table-wrap"><table><thead><tr><th>研究名稱</th><th>Provider</th><th>資料集 Authority</th><th>期間</th><th>策略版本</th><th>Run SHA</th><th>Admission</th><th>結果</th></tr></thead><tbody id="backtest-table"><tr><td colspan="8">目前沒有取得正式 backtest admission 的證據；不從其他研究結果自行推定。</td></tr></tbody></table></div></article></section>
+    <section class="view" id="view-backtests">
+      <article class="panel evidence-panel">
+        <div class="panel-header">
+          <div><p class="card-kicker">BACKTEST EVIDENCE CONTRACT</p><h3>回測 Authority 瀏覽器</h3><p class="panel-intro">查閱已保存的證據，不會啟動新的回測。研究結果不等於正式准入。</p></div>
+          <span class="badge danger" id="backtests-state">未授權 · NOT_AUTHORIZED</span>
+        </div>
+        <nav class="backtest-shortcuts" aria-label="回測快速導覽">
+          <a class="backtest-primary" href="#backtests-evidence">查看本次回測證據</a>
+          <a href="#data-health">資料缺口</a>
+          <a href="#system">運行狀態</a>
+        </nav>
+        <section class="backtest-evidence" id="backtests-evidence" tabindex="-1" aria-labelledby="backtest-evidence-title">
+          <h4 id="backtest-evidence-title">已保存的回測證據</h4>
+          <p id="backtests-evidence-summary" aria-live="polite">讀取證據中</p>
+          <div class="table-wrap"><table><thead><tr><th>研究名稱</th><th>Provider</th><th>資料集 Authority</th><th>期間</th><th>策略版本</th><th>Run SHA</th><th>Admission</th><th>結果</th></tr></thead><tbody id="backtest-table"><tr><td colspan="8">目前沒有取得正式 backtest admission 的證據；不從其他研究結果自行推定。</td></tr></tbody></table></div>
+          <footer class="backtest-provenance">
+            <dl>
+              <div><dt>來源</dt><dd>站內唯讀研究證據；各筆資料來源見表格</dd></div>
+              <div><dt>證據產生時間</dt><dd id="backtests-projected-at">尚未提供</dd></div>
+              <div><dt>行情資料截止</dt><dd id="backtests-data-through">尚未提供</dd></div>
+              <div><dt>證據格式版本</dt><dd>v0.1；策略版本及 Run SHA 見表格</dd></div>
+            </dl>
+          </footer>
+        </section>
+      </article>
+    </section>
     <section class="view" id="view-gates"><article class="panel"><div class="panel-header"><div><p class="card-kicker">FAIL-CLOSED</p><h3>全部專案安全閘門</h3></div><span class="badge danger">無真實交易路徑</span></div><div class="gate-grid" id="all-gates"></div></article></section>
     <footer class="site-footer"><p>這個網站是 Repository authority 的唯讀投影，不是 authority 本身。</p><span>QOOKEY / PAPER + LIVE-PAPER / REAL TRADING OFF</span></footer>
   </main>
-  <script src="./assets/js/app.js?v=cloud-paper-billing-evidence-v01" defer></script>
+  <script src="./assets/js/app.js?v=backtest-evidence-nav-v01" defer></script>
 </body>
 </html>

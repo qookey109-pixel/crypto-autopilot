@@ -491,6 +491,14 @@ function renderResearchEvidence(evidence) {
       </tr>`).join("") : '<tr><td colspan="8">目前尚無正式模擬持倉資料；未提供資料時不推算持倉。</td></tr>';
   }
 
+  const summary = document.querySelector("#backtests-evidence-summary");
+  if (summary) {
+    summary.textContent = !safe ? "證據無法驗證"
+      : backtests.length ? "已有研究證據，未授權執行回測" : "未產生回測證據";
+  }
+  const projectedAt = document.querySelector("#backtests-projected-at");
+  if (projectedAt) projectedAt.textContent = formatTrustedTime(safe ? evidence.projectedAtUtc : null);
+
   const backtestsRoot = document.querySelector("#backtest-table");
   if (backtestsRoot) {
     backtestsRoot.innerHTML = backtests.length ? backtests.map(item => `
@@ -1450,6 +1458,7 @@ const titles = {
 
 function viewFromLocation() {
   const requested = window.location.hash.replace(/^#/, "");
+  if (requested === "backtests-evidence") return "backtests";
   return Object.hasOwn(titles, requested) ? requested : "overview";
 }
 
@@ -1476,6 +1485,11 @@ function activateView(view, { updateHistory = false } = {}) {
     window.history.pushState({ view }, "", targetUrl);
   }
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  if (view === "backtests" && window.location.hash === "#backtests-evidence") {
+    const evidence = document.querySelector("#backtests-evidence");
+    evidence?.scrollIntoView({ block: "start", behavior: "auto" });
+    evidence?.focus({ preventScroll: true });
+  }
   if (isOverview && window.location.hash === "#system") {
     const system = document.querySelector("#system");
     system?.scrollIntoView({ block: "start", behavior: "auto" });
