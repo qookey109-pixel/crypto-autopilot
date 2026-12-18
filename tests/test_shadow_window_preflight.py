@@ -211,6 +211,25 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual({span["symbol"] for span in after["ranges"]}, {"Y"})
         self.assertEqual(pre.gap_inventory([first], 3*h)["ranges"], [])
 
+    def test_gap_reports_share_one_publication_stream(self):
+        h = pre.HOUR
+        rows = [
+            [119, 10, 3*h, 3*h, {"X": 0}],
+            [120, 20, 5*h, 5*h, {"Y": 0}],
+            [121, 30, 248*h, 249*h, {"X": 0}],
+            [190, 40, 8*h, 9*h, {"X": 0}],
+        ]
+        # Run 30 first bounds an internal hole one millisecond after publication.
+        # Run 40 would cover that hole but is a manual supplement.
+        for cutoff, internal, trailing in ((249*h, 0, 48), (249*h + 1, 4, 24)):
+            visible = [row for row in rows if row[0] < 190 and row[3] < cutoff]
+            expected = pre.gap_inventory(visible, cutoff)
+            self.assertEqual((expected["internal_hours"], expected["trailing_hours"]),
+                             (internal, trailing))
+            for report in (pre.gap_inventory, pre.internal_context, pre.trailing_context):
+                with self.subTest(cutoff=cutoff, report=report.__name__):
+                    self.assertEqual(report(reversed(rows), cutoff), report(visible, cutoff))
+
     def test_gap_inventory_cli_matches_independent_symbol_hour_index(self):
         cutoff = 1797052711001
         command = [sys.executable, "scripts/shadow_window_preflight.py", "--gap-inventory"]
