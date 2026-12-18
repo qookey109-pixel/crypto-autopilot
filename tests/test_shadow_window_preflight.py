@@ -248,6 +248,9 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(data["snapshot_sha256"], pre.SHA)
         self.assertFalse(data["backtest_executed"] or data["automatic_promotion"])
         self.assertEqual(data["status"], "REVIEW_REQUIRED")
+        snapshot = pre.load_rows(pre.SNAPSHOT)
+        streamed = pre.gap_inventory(reversed(snapshot), cutoff)
+        self.assertEqual(data, {**streamed, "snapshot_sha256": pre.SHA})
         ranges = data.pop("ranges")
         self.assertEqual(data["range_count"], len(ranges))
         actual = {}
@@ -262,7 +265,7 @@ class ShadowWindowPreflightTests(unittest.TestCase):
 
         # Select targets independently from the published schedule. Do not use
         # availability masks, the cutoff report, or the manual supplement.
-        rows = [r for r in pre.load_rows(pre.SNAPSHOT) if r[0] < 190 and r[3] < cutoff]
+        rows = [r for r in snapshot if r[0] < 190 and r[3] < cutoff]
         expected = {}
         for symbol in sorted({s for row in rows for s in row[4]}):
             market = sorted((pub, n, rid, cap) for n, rid, cap, pub, symbols in rows if symbol in symbols)
@@ -323,6 +326,8 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(data["snapshot_sha256"], pre.SHA)
         self.assertFalse(data["automatic_promotion"] or data["backtest_executed"])
         rows = pre.load_rows(pre.SNAPSHOT)
+        streamed = pre.internal_context(reversed(rows), cutoff)
+        self.assertEqual(data, {**streamed, "snapshot_sha256": pre.SHA})
         expected = {(r["symbol"], t): r["target_run_ids"]
                     for r in pre.gap_inventory(rows, cutoff)["ranges"] if r["kind"] == "internal"
                     for t in range(r["start_ms"], r["end_ms"], pre.HOUR)}
@@ -399,6 +404,8 @@ class ShadowWindowPreflightTests(unittest.TestCase):
         self.assertEqual(data["status"], "REVIEW_REQUIRED")
         self.assertFalse(data["automatic_promotion"] or data["backtest_executed"])
         rows = pre.load_rows(pre.SNAPSHOT)
+        streamed = pre.trailing_context(reversed(rows), cutoff)
+        self.assertEqual(data, {**streamed, "snapshot_sha256": pre.SHA})
         expected = {(r["symbol"], t): r["target_run_ids"]
                     for r in pre.gap_inventory(rows, cutoff)["ranges"] if r["kind"] == "trailing"
                     for t in range(r["start_ms"], r["end_ms"], pre.HOUR)}

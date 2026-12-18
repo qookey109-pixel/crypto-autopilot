@@ -89,6 +89,13 @@ Omit `--summary` for half-open UTC millisecond ranges. The cutoff is mandatory.
 This mode uses the same pinned projection, excludes run 190 and never requests
 or fills missing values. The other report modes are unchanged.
 
+The Python functions `gap_inventory`, `internal_context` and `trailing_context`
+each accept a single-pass iterable. Each call reads the input once and uses
+the same visible scheduled rows for target selection, gap classification
+and source IDs. Pass a fresh iterator to each call. The hosted tests compare
+all three reports from reverse-order iterators with the full CLI output
+and check a delayed publication at its timestamp and one millisecond later.
+
 Each symbol-hour appears once even if multiple horizons need it. Ranges split
 at a change in symbol, gap type or target ownership. The keys of
 `target_run_ids` are horizons in hours and the values identify the original
