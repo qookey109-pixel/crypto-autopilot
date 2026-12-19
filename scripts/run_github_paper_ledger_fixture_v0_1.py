@@ -53,7 +53,7 @@ def audit(store, head):
     return step
 
 
-def advance(checkout, slot_ms):
+def _read_checkout(checkout: Path, slot_ms: int) -> tuple[Path, LocalPaperRunStore, dict | None]:
     root = checkout.resolve()
     if (git(root, "rev-parse", "--show-toplevel") != str(root)
             or git(root, "branch", "--show-current") != BRANCH
@@ -80,13 +80,38 @@ def advance(checkout, slot_ms):
                 or type(head["slot_ms"]) is not int or head["slot_ms"] % SLOT_MS):
             raise ValueError("Invalid ledger head")
         previous = audit(store, head)
-        if slot_ms == head["slot_ms"]:
-            return {"status": "FIXTURE_REPLAY_NO_CHANGE", "sequence": head["sequence"],
-                    "commit": git(root, "rev-parse", "HEAD"), "provider_calls": 0}
-        if slot_ms < head["slot_ms"] or head["sequence"] >= MAX_STEPS:
-            raise ValueError("Stale slot or fixture limit")
     elif ledger.exists():
         raise ValueError("Missing head on existing ledger; no automatic reset")
+    return root, store, previous
+
+
+def _replay_result(root: Path, step: dict) -> dict:
+    return {"status": "FIXTURE_REPLAY_NO_CHANGE", "sequence": step["sequence"],
+            "commit": git(root, "rev-parse", "HEAD"), "provider_calls": 0}
+
+
+def verify_replay(checkout: Path, slot_ms: int) -> dict:
+    """Read the requested slot without any path to genesis or the coordinator."""
+    root, _, step = _read_checkout(checkout, slot_ms)
+    if step is None or step["tick_time_ms"] != slot_ms:
+        raise ValueError("Expected an existing fixture slot for readback")
+    return _replay_result(root, step)
+
+
+def advance(
+    checkout: Path, slot_ms: int, *, expected_previous: tuple[int, int] | None = None,
+) -> dict:
+    """Optionally pin the required (sequence, slot_ms) before any write."""
+    root, store, previous = _read_checkout(checkout, slot_ms)
+    if expected_previous is not None and (
+        previous is None or (previous["sequence"], previous["tick_time_ms"]) != expected_previous
+    ):
+        raise ValueError("Unexpected fixture predecessor")
+    if previous is not None:
+        if slot_ms == previous["tick_time_ms"]:
+            return _replay_result(root, previous)
+        if slot_ms < previous["tick_time_ms"] or previous["sequence"] >= MAX_STEPS:
+            raise ValueError("Stale slot or fixture limit")
 
     report = coordinate_live_paper_run_step(
         run_name=RUN_NAME, tick_time_ms=slot_ms, candidate_specs=(),
@@ -102,7 +127,7 @@ def advance(checkout, slot_ms):
     head = {"run_id": report["run_id"], "step_id": report["step_id"],
             "sequence": report["sequence"], "slot_ms": slot_ms}
     audit(store, head)
-    head_path.write_text(json.dumps(head, sort_keys=True) + "\n")
+    (root / "ledger/head.json").write_text(json.dumps(head, sort_keys=True) + "\n")
     git(root, "add", "--", "ledger")
     git(root, "commit", "-m", "Record isolated Paper fixture slot " + str(slot_ms))
     return {"status": "FIXTURE_COMMITTED_LOCALLY", "sequence": head["sequence"],

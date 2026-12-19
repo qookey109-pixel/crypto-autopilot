@@ -8,7 +8,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from run_github_paper_ledger_fixture_v0_1 import BRANCH, advance
+from run_github_paper_ledger_fixture_v0_1 import BRANCH, SLOT_MS, advance, verify_replay
 
 REPO = "qookey109-pixel/crypto-autopilot"
 REMOTE = "https://github.com/" + REPO + ".git"
@@ -64,22 +64,27 @@ def run_stage(remote, work, stage, expected=None):
         git(parent, "clone", "--single-branch", "--branch", BRANCH, remote, str(work))
         if git(work, "rev-parse", "HEAD").stdout.strip() != expected:
             raise ValueError("Clone did not recover expected commit")
-    git(work, "config", "user.name", "GitHub Paper fixture")
-    git(work, "config", "user.email", "github-paper-fixture@users.noreply.github.com")
-    if stage == "seed":
-        (work / "README.md").write_text("Synthetic virtual Paper fixture only; no market trades.\n")
-        git(work, "add", "README.md")
-        git(work, "commit", "-m", "Initialize isolated Paper pilot branch")
+        assert_bounded(work)
 
-    result = advance(work, 900_000 if stage == "seed" else 1_800_000)
-    assert_bounded(work)
     if stage == "verify":
+        result = verify_replay(work, 2 * SLOT_MS)
         if (result["status"] != "FIXTURE_REPLAY_NO_CHANGE"
                 or result["sequence"] != 2 or result["commit"] != expected
                 or remote_head(parent, remote) != expected
                 or git(work, "status", "--porcelain").stdout):
             raise ValueError("Independent replay mismatch")
         return {**result, "stage": stage, "remote_writes": 0}
+
+    git(work, "config", "user.name", "GitHub Paper fixture")
+    git(work, "config", "user.email", "github-paper-fixture@users.noreply.github.com")
+    if stage == "seed":
+        (work / "README.md").write_text("Synthetic virtual Paper fixture only; no market trades.\n")
+        git(work, "add", "README.md")
+        git(work, "commit", "-m", "Initialize isolated Paper pilot branch")
+        result = advance(work, SLOT_MS)
+    else:
+        result = advance(work, 2 * SLOT_MS, expected_previous=(1, SLOT_MS))
+    assert_bounded(work)
     sequence = 1 if stage == "seed" else 2
     if (result["sequence"] != sequence
             or result["status"] != "FIXTURE_COMMITTED_LOCALLY"
