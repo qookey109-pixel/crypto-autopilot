@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from collections.abc import Mapping
@@ -20,6 +21,12 @@ from crypto_autopilot.paper.run_store_v0_1 import (
     run_store_receipt_evidence,
 )
 from crypto_autopilot.storage.r2 import R2Store
+
+
+def _state_digest(state: object) -> bytes:
+    # JSON preserves distinctions such as false vs 0 that dict equality loses.
+    encoded = json.dumps(state, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).digest()
 
 
 class _RequestEvidence(NamedTuple):
@@ -49,6 +56,8 @@ class _RecoveryStore:
         self._next_sequence = 0
         self._terminal_state_id: str | None = None
         self._successor_seen = False
+        self._step_states: dict[tuple[str, str], tuple[str, bytes]] = {}
+        self._state_mismatch: str | None = None
         self._result_issues: dict[str, str] = {}
         self.receipts: list[PaperRunStoreReceipt] = []
         self.unconfirmed: str | None = None
@@ -79,6 +88,18 @@ class _RecoveryStore:
                 previous_step_id=previous_step, previous_state_id=state_id,
             ))
 
+    def _remember_step_state(self, step: Mapping[str, object]) -> None:
+        state_id = step.get("next_state_id")
+        tick_id = step.get("tick_id")
+        tick = step.get("tick_report")
+        if (not isinstance(state_id, str) or not isinstance(tick_id, str)
+                or not isinstance(tick, Mapping)):
+            return  # The reconciler reports malformed steps.
+        expected = (state_id, _state_digest(tick.get("next_state")))
+        for key in (("live-state", state_id), ("live-tick", tick_id)):
+            if self._step_states.setdefault(key, expected) != expected:
+                self._state_mismatch = state_id
+
     def _check_unmatched(self, kind: str, object_id: str, *, missing: bool) -> None:
         # The frozen scan reads the header and steps before results and claims.
         # A listed key belonging to this run cannot disappear in the run filter.
@@ -92,6 +113,14 @@ class _RecoveryStore:
 
     def get_json(self, kind: str, object_id: str) -> dict[str, object] | None:
         item = self.store.get_json(kind, object_id)
+        # States and ticks lack a run ID. Bind only the keys referenced by
+        # this run's steps, including a state read again by the next step.
+        expected = self._step_states.get((kind, object_id))
+        if item is not None and expected is not None:
+            state_id, digest = expected
+            state = item if kind == "live-state" else item.get("next_state")
+            if _state_digest(state) != digest:
+                self._state_mismatch = state_id
         # The step scan precedes tick reads. Ticks link to a state and can
         # be shared across runs, so check the parent before filtering by run.
         if (kind == "live-tick" and item is not None and self._terminal_state_id is not None
@@ -102,6 +131,8 @@ class _RecoveryStore:
             return item
 
         self._remember_slot(kind, object_id, item)
+        if kind == "live-run-step":
+            self._remember_step_state(item)
         # Reuse the frozen reconciler's reads. It verifies the slot and request
         # IDs, but the slot deliberately excludes time and candidate inputs.
         request_id = item.get("request_id")
@@ -118,6 +149,10 @@ class _RecoveryStore:
         return item
 
     def verify_inventory(self) -> None:
+        if self._state_mismatch is not None:
+            raise _EvidenceReview(
+                "persisted_step_state_mismatch", self._state_mismatch, subject="state",
+            )
         # The reconciler already reports valid orphan ticks. This gate runs
         # only before a clean return or the first repair, when a successor
         # linked to the verified tip would otherwise have been ignored.
