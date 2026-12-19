@@ -178,6 +178,20 @@ state still requires review, even when runs share a state. These additional
 checks apply at the CLI boundary only. Direct callers of the frozen recovery
 functions do not inherit them.
 
+### CLI agreement between committed and stored states
+
+The CLI checks the full `tick_report.next_state` of each committed step
+against both its `live-state` object and the next state inside its saved
+`live-tick`. Matching state IDs alone can miss changes to genesis metadata.
+JSON key order and whitespace do not matter. A boolean cannot stand in for
+a position count.
+
+A mismatch that would otherwise pass reconciliation returns exit 3,
+`REVIEW_REQUIRED`, `persisted_step_state_mismatch` and `blocked_state_id`.
+No result seal is written, even for an earlier step. Preserve all three
+objects for inspection. This check reuses existing reads and cannot detect
+a change after the last read. The frozen library remains unchanged.
+
 ### CLI pending claims
 
 A worker can stop after reserving a slot and before saving the step. The CLI

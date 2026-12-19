@@ -483,6 +483,18 @@ class RecoveryClaimBinding(unittest.TestCase):
             first["run_id"], path.stem, "persisted_step_state_mismatch", repair=True,
         )
 
+    def test_typed_state_drift_in_first_saved_tick_blocks_multi_step_audit(self) -> None:
+        first = self.commit("tick-state")
+        step = first["run_step"]
+        self.commit("tick-state", step)
+        path = self.root / "live-tick" / (step["tick_id"] + ".json")
+        tick = json.loads(path.read_bytes())
+        tick["next_state"]["checkpoint_report"]["origin"]["trade_count"] = False
+        path.write_text(json.dumps(tick))
+        self.check_blocked_state(
+            first["run_id"], step["next_state_id"], "persisted_step_state_mismatch", repair=False,
+        )
+
     def test_reordered_state_still_permits_one_seal_and_clean_restart(self) -> None:
         first = self.commit("reorder")
         path = self.root / "live-state" / (first["run_step"]["next_state_id"] + ".json")
