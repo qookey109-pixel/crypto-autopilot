@@ -1,12 +1,15 @@
 """Remote-stage acceptance uses a disposable Git server in the hosted runner."""
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from run_github_paper_ledger_fixture_v0_1 import advance  # noqa: E402
 from run_github_paper_remote_pilot_v0_1 import BRANCH, git, remote_head, run_stage  # noqa: E402
 
 
@@ -27,7 +30,61 @@ class GitHubRemotePilotTests(unittest.TestCase):
             second = run_stage(remote, root / "two", "continue", first["commit"])
             self.assertEqual(second["sequence"], 2)
             self.assertEqual(second["remote_writes"], 1)
-            result = run_stage(remote, root / "three", "verify", second["commit"])
+            reader = root / "three"
+            with patch("run_github_paper_remote_pilot_v0_1.advance") as writer:
+                result = run_stage(remote, reader, "verify", second["commit"])
+                writer.assert_not_called()
+            self.assertEqual(result["status"], "FIXTURE_REPLAY_NO_CHANGE")
+            self.assert_unchanged(remote, reader, second["commit"])
             self.assertEqual(result["remote_writes"], 0)
             self.assertEqual(result["provider_calls"], 0)
-            self.assertEqual(remote_head(root, remote), second["commit"])
+
+    def assert_unchanged(self, remote, work, expected):
+        self.assertEqual(remote_head(work.parent, remote), expected, "remote moved")
+        tip = git(work, "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(tip, expected, "unexpected commit in checkout")
+        self.assertEqual(git(work, "status", "--porcelain", "--untracked-files=all").stdout, "")
+
+    def test_verify_cannot_complete_first_slot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            first = run_stage(remote, root / "one", "seed")
+            reader = root / "reader"
+            with self.assertRaisesRegex(ValueError, "existing fixture slot"):
+                run_stage(remote, reader, "verify", first["commit"])
+            self.assert_unchanged(remote, reader, first["commit"])
+            self.assertEqual(json.loads((reader / "ledger/head.json").read_text())["sequence"], 1)
+
+    def test_missing_ledger_and_off_schedule_predecessor_fail_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            writer = root / "writer"
+            git(root, "init", "--initial-branch=" + BRANCH, str(writer))
+            git(writer, "config", "user.name", "Paper fixture")
+            git(writer, "config", "user.email", "fixture@example.invalid")
+            git(writer, "commit", "--allow-empty", "-m", "Interrupted before first slot")
+            git(writer, "push", remote, "HEAD:refs/heads/" + BRANCH)
+            empty = remote_head(root, remote)
+            for stage in ("continue", "verify"):
+                with self.subTest(stage=stage):
+                    work = root / stage
+                    with self.assertRaises(ValueError):
+                        run_stage(remote, work, stage, empty)
+                    self.assert_unchanged(remote, work, empty)
+                    self.assertFalse((work / "ledger").exists())
+
+            # A first step at the second slot has the wrong predecessor time.
+            wrong = advance(writer, 1_800_000)
+            git(writer, "push", remote, "HEAD:refs/heads/" + BRANCH)
+            resume = root / "resume"
+            with self.assertRaisesRegex(ValueError, "predecessor"):
+                run_stage(remote, resume, "continue", wrong["commit"])
+            self.assert_unchanged(remote, resume, wrong["commit"])
+            wrong_reader = root / "wrong-reader"
+            with self.assertRaisesRegex(ValueError, "Independent replay mismatch"):
+                run_stage(remote, wrong_reader, "verify", wrong["commit"])
+            self.assert_unchanged(remote, wrong_reader, wrong["commit"])
