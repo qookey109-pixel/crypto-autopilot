@@ -391,13 +391,22 @@ class RecoveryClaimBinding(unittest.TestCase):
         return self.root / "live-tick" / (tick_id + ".json")
 
     def check_blocked_tick(self, run_id: str, state_id: str, *, repair: bool) -> None:
+        self.check_blocked_state(
+            run_id, state_id, "unverified_tick_after_terminal_state", repair=repair,
+        )
+
+    def check_blocked_state(
+        self, run_id: str, state_id: str, reason: str, *, repair: bool,
+    ) -> None:
         before = snapshot(self.root)
         code, report = self.recover(run_id, repair=repair)
-        print(f"PAPER_ORPHAN_TICK_SYNTHETIC_ONLY {repair=} state={report['state']} "
+        tag = ("PAPER_ORPHAN_TICK_SYNTHETIC_ONLY" if reason == "unverified_tick_after_terminal_state"
+               else "PAPER_STATE_SYNTHETIC_ONLY")
+        print(f"{tag} {repair=} state={report['state']} "
               f"writes={report['result_seal_writes_performed']} "
               f"unchanged={snapshot(self.root) == before}")
         self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
-        self.assertEqual(report["reason"], "unverified_tick_after_terminal_state")
+        self.assertEqual(report["reason"], reason)
         self.assertEqual(report["blocked_state_id"], state_id)
         self.assertNotIn("untrusted", json.dumps(report))
         self.assertEqual(report["storage_receipts"], [])
@@ -442,3 +451,49 @@ class RecoveryClaimBinding(unittest.TestCase):
         self.assertEqual((code, report["state"]), (0, "MISSING_RESULT_SEALS_REPAIRED"))
         self.assertEqual(report["result_seal_writes_performed"], 1)
         self.assertEqual(snapshot(self.root), before)
+
+    def test_audit_rejects_genesis_drift_that_already_blocks_continuation(self) -> None:
+        first = self.commit("genesis-drift")
+        step = first["run_step"]
+        path = self.root / "live-state" / (step["next_state_id"] + ".json")
+        payload = json.loads(path.read_bytes())
+        self.assertEqual(payload, step["tick_report"]["next_state"])
+        origin = payload["checkpoint_report"]["origin"]
+        self.assertEqual(origin["trade_count"], 0)
+        origin["trade_count"] = 1
+        path.write_text(json.dumps(payload))
+        with self.assertRaisesRegex(ValueError, "persisted previous live paper state differs"):
+            self.commit("genesis-drift", step)
+        self.check_blocked_state(
+            first["run_id"], path.stem, "persisted_step_state_mismatch", repair=False,
+        )
+
+    def test_later_state_type_drift_blocks_earlier_seal_repair(self) -> None:
+        first = self.commit("state-type")
+        second = self.commit("state-type", first["run_step"])
+        path = self.root / "live-state" / (second["run_step"]["next_state_id"] + ".json")
+        payload = json.loads(path.read_bytes())
+        account = payload["checkpoint_report"]["account_snapshot"]
+        self.assertEqual(account["open_position_count"], 0)
+        # False compares equal to zero in Python, but changes the stored JSON.
+        account["open_position_count"] = False
+        path.write_text(json.dumps(payload))
+        (self.root / "live-run-result" / (first["request_id"] + ".json")).unlink()
+        self.check_blocked_state(
+            first["run_id"], path.stem, "persisted_step_state_mismatch", repair=True,
+        )
+
+    def test_reordered_state_still_permits_one_seal_and_clean_restart(self) -> None:
+        first = self.commit("reorder")
+        path = self.root / "live-state" / (first["run_step"]["next_state_id"] + ".json")
+        payload = json.loads(path.read_bytes())
+        path.write_text(json.dumps(dict(reversed(payload.items())), indent=2))
+        expected = snapshot(self.root)
+        (self.root / "live-run-result" / (first["request_id"] + ".json")).unlink()
+        code, report = self.recover(first["run_id"], repair=True)
+        self.assertEqual((code, report["state"]), (0, "MISSING_RESULT_SEALS_REPAIRED"))
+        self.assertEqual(report["result_seal_writes_performed"], 1)
+        self.assertEqual(snapshot(self.root), expected)
+        code, audit = self.recover(first["run_id"])
+        self.assertEqual((code, audit["state"]), (0, "RUN_CONSISTENT"))
+        self.assertEqual(snapshot(self.root), expected)
