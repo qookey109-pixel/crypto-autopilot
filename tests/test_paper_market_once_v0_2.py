@@ -207,6 +207,90 @@ class OneTimeMarket(unittest.TestCase):
         self.now += 30_000
         return first
 
+    def test_second_writer_must_advance_past_the_verified_tick(self) -> None:
+        self._check_second_clock("entry", 0, 0)
+
+    def test_clock_regression_while_preparing_claim_stops_before_push(self) -> None:
+        self._check_second_clock("reservation", 0, 0)
+
+    def test_clock_regression_after_claim_stops_before_depth(self) -> None:
+        self._check_second_clock("depth", 1, 0)
+
+    def test_clock_regression_during_ownership_check_stops_before_trades(self) -> None:
+        self._check_second_clock("trades", 1, 1)
+
+    def test_clock_regression_at_capture_stops_before_ledger_append(self) -> None:
+        self._check_second_clock("capture", 1, 2)
+
+    def _check_second_clock(self, phase, expected_pushes, expected_requests) -> None:
+        first = self._verified_first()
+        prior = once.load(self.temp / "paper-once-verify1/observations/1.json")["captured_at_ms"]
+        # Keep both market timestamps in range even when the writer clock regresses.
+        self.now = prior if phase == "entry" else prior + 1
+        git = once.git
+        pushes = []
+
+        def transport(root, command, *args, **kwargs):
+            result = git(root, command, *args, **kwargs)
+            if command == "commit" and phase == "reservation":
+                self.now = prior - 1
+            if command == "push":
+                pushes.append(once.oid(root))
+                if phase == "depth":
+                    self.now = prior - 1
+            if command == "ls-remote" and phase == "trades" and self.send.call_count == 3:
+                self.now = prior
+            return result
+
+        def timed_reply(request, timeout):
+            response = self.reply(request, timeout)
+            if phase == "capture" and self.send.call_count == 4:
+                self.now = prior
+            return response
+
+        self.send.side_effect = timed_reply
+        with (patch.object(once, "git", transport),
+              patch.object(once, "coordinate_live_paper_run_step",
+                           wraps=once.coordinate_live_paper_run_step) as coordinate):
+            try:
+                reason = self.entry("observe2", FIRST_VERIFIED=first)["status"]
+            except ValueError as error:
+                reason = str(error)
+        requests = self.send.call_count - 2
+        tip = once.ref_at(self.temp, once.REF)
+        print(f"PAPER_CLOCK_SYNTHETIC_ONLY {phase=} {reason=} pushes={len(pushes)} "
+              f"mock_requests={requests} coordinator_calls={coordinate.call_count}")
+        self.assertEqual((len(pushes), requests, coordinate.call_count),
+                         (expected_pushes, expected_requests, 0))
+        self.assertEqual(reason, "Paper clock must advance past the verified tick")
+        self.assertFalse((self.temp / "output-observe2").exists())
+        if not expected_pushes:
+            self.assertEqual(tip, first)
+            return
+
+        # Never compensate for the already published claim or certify it as round two.
+        self.assertEqual(pushes, [tip])
+        parent = git(self.temp, "--git-dir", self.remote, "rev-parse", tip + "^")
+        self.assertEqual(parent.stdout.strip(), first)
+        changed = git(self.temp, "--git-dir", self.remote, "diff", "--name-only", first, tip)
+        self.assertEqual(changed.stdout.splitlines(), ["claims/2.json"])
+        with self.assertRaisesRegex(ValueError, "Unexpected account history"):
+            self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=tip)
+        self.assertFalse((self.temp / "output-verify2").exists())
+        self.assertEqual(once.ref_at(self.temp, once.REF), tip)
+        self.assertEqual(self.send.call_count, 2 + expected_requests)
+
+    def test_first_later_millisecond_allows_capture_and_late_readback(self) -> None:
+        first = self._verified_first()
+        prior = once.load(self.temp / "paper-once-verify1/observations/1.json")["captured_at_ms"]
+        self.now = prior + 1
+        second = self.entry("observe2", FIRST_VERIFIED=first)["commit"]
+        self.now = once.EXPIRES_MS
+        result = self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=second)
+        self.assertEqual((result["status"], result["sequence"]), ("REMOTE_ACCOUNT_VERIFIED", 2))
+        self.assertEqual((result["provider_calls"], result["remote_writes"]), (0, 0))
+        self._audit_clone(second, 2)
+
     def _lose_second_ack(self, push_number: int) -> tuple[str, str]:
         first = self._verified_first()
         git = once.git
