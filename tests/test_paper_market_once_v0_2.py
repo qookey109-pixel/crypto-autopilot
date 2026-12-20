@@ -353,6 +353,9 @@ class OneTimeMarket(unittest.TestCase):
             # Keep the public reservation intact. Lose only the inner slot claim.
             claim, = (objects / "live-run-claim").glob("*.json")
             claim.unlink()
+        elif damage == "extra_state":
+            path = next((objects / "live-state").glob("*.json"))
+            (path.parent / "unreferenced.json").write_bytes(path.read_bytes())
         elif damage == "claim_flag":
             path, = (objects / "live-run-step").glob("*.json")
             record = once.load(path)
@@ -369,19 +372,21 @@ class OneTimeMarket(unittest.TestCase):
 
         # A fresh file-only remote has the same reservation and history length.
         # The clone and expected SHA agree, so neither check can detect this damage.
-        once.git(writer, "add", "-u", "--", "ledger/objects")
+        once.git(writer, "add", "--", "ledger/objects")
         tree = once.git(writer, "write-tree").stdout.strip()
         parent = once.oid(writer, first + "^")
         damaged = once.git(writer, "commit-tree", tree, "-p", parent,
                            "-m", "Incomplete synthetic handoff").stdout.strip()
-        self.remote = str(self.temp / "damaged.git")
-        once.git(self.temp, "init", "--bare", "--initial-branch=main", self.remote)
-        once.git(self.repo, "push", self.remote, "HEAD:" + once.MAIN)
-        once.git(writer, "push", self.remote, damaged + ":" + once.REF)
-        self.enterContext(patch.object(once, "REMOTE", self.remote))
+        self._serve_damaged(writer, damaged)
         self.now += 30_000
-        self.enterContext(patch.object(once.LocalPaperRunStore, "put_json",
-                                       side_effect=AssertionError("Unexpected ledger write")))
+
+        def reject_write(*args, **kwargs):
+            requests = self.send.call_count - 2
+            unchanged = once.ref_at(self.temp, once.REF) == damaged
+            raise AssertionError(f"Unexpected ledger write: {damage=} {requests=} {unchanged=}")
+
+        for method in ("put_json", "put_json_if_absent"):
+            self.enterContext(patch.object(once.LocalPaperRunStore, method, side_effect=reject_write))
         for stage, inputs in (("verify1", {"EXPECTED": damaged}),
                               ("observe2", {"FIRST_VERIFIED": damaged})):
             with self.subTest(stage=stage):
@@ -401,3 +406,265 @@ class OneTimeMarket(unittest.TestCase):
                 clone = self.temp / ("paper-once-" + stage)
                 self.assertEqual(once.oid(clone), damaged)
                 self.assertEqual(once.git(clone, "status", "--porcelain").stdout, "")
+
+    def _serve_damaged(self, writer: Path, damaged: str) -> None:
+        self.remote = str(self.temp / "damaged.git")
+        once.git(self.temp, "init", "--bare", "--initial-branch=main", self.remote)
+        once.git(self.repo, "push", self.remote, "HEAD:" + once.MAIN)
+        once.git(writer, "push", self.remote, damaged + ":" + once.REF)
+        self.enterContext(patch.object(once, "REMOTE", self.remote))
+
+    def test_unreferenced_state_blocks_readback_and_the_next_quote(self) -> None:
+        self._check_damaged_handoff("extra_state", "Unexpected observation changes")
+
+    def test_second_commit_cannot_rewrite_a_verified_object(self) -> None:
+        first = self._verified_first()
+        writer = self.temp / "paper-once-observe2"
+        publish = once.publish
+
+        def rewrite_header(run, root, previous, message, *, observation=None):
+            if observation is not None:
+                # Same JSON value, different bytes in the already verified run header.
+                header, = (root / "ledger/objects/live-run").glob("*.json")
+                header.write_bytes(header.read_bytes() + b" ")
+            return publish(run, root, previous, message, observation=observation)
+
+        with patch.object(once, "publish", rewrite_header):
+            try:
+                status = self.entry("observe2", FIRST_VERIFIED=first)["status"]
+            except ValueError as error:
+                self.assertIn("Unexpected observation changes", str(error))
+                status = "REJECTED"
+        candidate = once.oid(writer)
+        reservation = once.oid(writer, "HEAD^")
+        self.assertEqual(once.oid(writer, "HEAD~2"), first)
+        self.assertNotEqual(once.oid(writer, "HEAD:ledger/objects/live-run"),
+                            once.oid(writer, "HEAD~2:ledger/objects/live-run"))
+        pending = once.ref_at(self.temp, once.REF) == reservation
+        print(f"PAPER_APPEND_SYNTHETIC_ONLY stage=observe2 {status=} {pending=}")
+        with self.subTest(stage="observe2"):
+            self.assertEqual((status, pending), ("REJECTED", True))
+            self.assertFalse((self.temp / "output-observe2").exists())
+
+        # Independently present that exact four-commit history to a fresh reader.
+        self._serve_damaged(writer, candidate)
+        with self.subTest(stage="verify2"), patch.object(once, "git", wraps=once.git) as transport:
+            try:
+                status = self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=candidate)["status"]
+            except ValueError as error:
+                self.assertIn("Unexpected observation changes", str(error))
+                status = "REJECTED"
+            self.assertEqual(status, "REJECTED")
+            self.assertFalse(any(call.args[1] == "push" for call in transport.call_args_list))
+            self.assertFalse((self.temp / "output-verify2").exists())
+            self.assertEqual(self.send.call_count, 4)
+            self._audit_clone(candidate, 2)
+            print("PAPER_APPEND_SYNTHETIC_ONLY stage=verify2 rejected=true unchanged=true")
+
+    def test_exact_two_round_account_history(self):
+        first = self._verified_first()
+
+        second = self.entry(
+            "observe2",
+            FIRST_VERIFIED=first,
+        )
+
+        verified = self.entry(
+            "verify2",
+            FIRST_VERIFIED=first,
+            EXPECTED=second["commit"],
+        )
+
+        self.assertEqual(
+            verified["status"],
+            "REMOTE_ACCOUNT_VERIFIED",
+        )
+
+        root = self.temp / "paper-once-verify2"
+        commits, trees = once.account_history(root, 4)
+
+        self.assertEqual(commits[1], first)
+        self.assertEqual(commits[3], second["commit"])
+
+        self.assertEqual(
+            [len(tree) for tree in trees],
+            [1, 10, 11, 17],
+        )
+
+        steps = sorted(
+            (
+                once.load(path)
+                for path in (
+                    root / "ledger/objects/live-run-step"
+                ).glob("*.json")
+            ),
+            key=lambda step: step["sequence"],
+        )
+
+        self.assertEqual(len(steps), 2)
+
+        first_step, second_step = steps
+
+        self.assertEqual(
+            second_step["previous_state_id"],
+            first_step["next_state_id"],
+        )
+
+        self.assertEqual(
+            second_step["previous_step_id"],
+            first_step["step_id"],
+        )
+
+        self.assertEqual(
+            first_step["run_id"],
+            second_step["run_id"],
+        )
+
+        state_ids = {
+            first_step["previous_state_id"],
+            first_step["next_state_id"],
+            second_step["next_state_id"],
+        }
+
+        self.assertEqual(len(state_ids), 3)
+
+        self.assertEqual(
+            {
+                path.stem
+                for path in (
+                    root / "ledger/objects/live-state"
+                ).glob("*.json")
+            },
+            state_ids,
+        )
+
+        for path, entry in trees[1].items():
+            if path != "ledger/head.json":
+                self.assertEqual(trees[3][path], entry)
+
+        self.assertNotEqual(
+            trees[1]["ledger/head.json"],
+            trees[3]["ledger/head.json"],
+        )
+
+        self.assertEqual(self.send.call_count, 4)
+
+        self._audit_clone(second["commit"], 2)
+
+    def test_reservation_extra_file_blocks_push_and_quote(self):
+        publish = once.publish
+
+        def damage(
+            run, root, previous, message, *, observation=None,
+        ):
+            if observation is None:
+                (root / "claims/unexpected.json").write_text(
+                    "{}",
+                    encoding="utf-8",
+                )
+
+            return publish(
+                run,
+                root,
+                previous,
+                message,
+                observation=observation,
+            )
+
+        with (
+            patch.object(
+                once,
+                "publish",
+                side_effect=damage,
+            ),
+            patch.object(
+                once,
+                "git",
+                wraps=once.git,
+            ) as transport,
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                "Unexpected reservation changes",
+            ):
+                self.entry("observe1")
+
+        self.assertFalse(
+            any(
+                call.args[1] == "push"
+                for call in transport.call_args_list
+            )
+        )
+
+        self.assertEqual(self.send.call_count, 0)
+
+        self.assertIsNone(
+            once.ref_at(self.temp, once.REF)
+        )
+
+        self.assertFalse(
+            (self.temp / "output-observe1").exists()
+        )
+
+    def test_second_reservation_preserves_verified_header(self):
+        first = self._verified_first()
+        publish = once.publish
+
+        def damage(
+            run, root, previous, message, *, observation=None,
+        ):
+            if observation is None:
+                header, = (
+                    root / "ledger/objects/live-run"
+                ).glob("*.json")
+
+                header.write_bytes(
+                    header.read_bytes() + b" "
+                )
+
+            return publish(
+                run,
+                root,
+                previous,
+                message,
+                observation=observation,
+            )
+
+        with (
+            patch.object(
+                once,
+                "publish",
+                side_effect=damage,
+            ),
+            patch.object(
+                once,
+                "git",
+                wraps=once.git,
+            ) as transport,
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                "Unexpected reservation changes",
+            ):
+                self.entry(
+                    "observe2",
+                    FIRST_VERIFIED=first,
+                )
+
+        self.assertFalse(
+            any(
+                call.args[1] == "push"
+                for call in transport.call_args_list
+            )
+        )
+
+        self.assertEqual(self.send.call_count, 2)
+
+        self.assertEqual(
+            once.ref_at(self.temp, once.REF),
+            first,
+        )
+
+        self.assertFalse(
+            (self.temp / "output-observe2").exists()
+        )

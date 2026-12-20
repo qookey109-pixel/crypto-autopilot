@@ -17,7 +17,10 @@ from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, git
 
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.cloud_pionex_client_v0_1 import CloudPaperPionexPublicClient
-from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
+from crypto_autopilot.paper.run_claim_v0_1 import (
+    LivePaperRunClaimPolicy,
+    live_paper_run_slot_id,
+)
 from crypto_autopilot.paper.run_coordinator_v0_1 import (
     LivePaperRunCoordinatorPolicy, coordinate_live_paper_run_step,
 )
@@ -163,57 +166,325 @@ def capture(run, root, reservation):
     return quote
 
 
+def account_tree(root, commit):
+    raw = git(root, "ls-tree", "-r", "-z", "--full-tree", commit).stdout
+    require(not raw or raw.endswith("\0"), "Invalid evidence tree")
+    entries = {}
+
+    for record in raw.split("\0")[:-1]:
+        metadata, separator, path = record.partition("\t")
+        fields = metadata.split(" ")
+
+        require(
+            separator == "\t" and len(fields) == 3,
+            "Invalid evidence tree",
+        )
+
+        mode, kind, blob = fields
+
+        require(
+            mode == "100644" and kind == "blob",
+            "Invalid evidence tree mode",
+        )
+        require(
+            SHA.fullmatch(blob) is not None,
+            "Invalid evidence blob",
+        )
+        require(
+            path not in entries
+            and path.endswith(".json")
+            and path.startswith(("claims/", "observations/", "ledger/"))
+            and "\\" not in path
+            and all(32 <= ord(char) < 127 for char in path)
+            and all(
+                part not in {"", ".", "..", ".git"}
+                for part in path.split("/")
+            ),
+            "Invalid evidence tree path",
+        )
+
+        entries[path] = (mode, kind, blob)
+
+    return entries
+
+
+def account_history(root, count):
+    require(
+        git(
+            root, "rev-parse", "--is-shallow-repository",
+        ).stdout.strip() == "false",
+        "Unexpected account history",
+    )
+    require(
+        not git(
+            root, "for-each-ref", "--format=%(refname)", "refs/replace/",
+        ).stdout,
+        "Unexpected replacement objects",
+    )
+
+    commits = git(
+        root, "rev-list", "--reverse", "HEAD",
+    ).stdout.splitlines()
+
+    require(
+        len(commits) == count,
+        "Unexpected account history",
+    )
+
+    trees = []
+
+    for index, commit in enumerate(commits):
+        require(
+            SHA.fullmatch(commit) is not None,
+            "Unexpected account history",
+        )
+
+        parents = git(
+            root, "rev-list", "--parents", "-n", "1", commit,
+        ).stdout.split()
+
+        expected = (
+            [commit]
+            if index == 0
+            else [commit, commits[index - 1]]
+        )
+
+        require(
+            parents == expected,
+            "Unexpected account history",
+        )
+
+        trees.append(account_tree(root, commit))
+
+    require(
+        commits[-1] == oid(root),
+        "Unexpected account history",
+    )
+
+    return commits, trees
+
+
+def require_delta(before, after, added, modified, reason):
+    require(
+        not added.intersection(before)
+        and modified.issubset(before)
+        and set(after) == set(before) | added,
+        reason,
+    )
+
+    changed = {
+        path for path in before
+        if before[path] != after[path]
+    }
+
+    require(changed == modified, reason)
+
+
+def audit_reservation(run, root, previous):
+    number = 1 if previous is None else 2
+    commits, trees = account_history(root, 2 * number - 1)
+
+    if number == 2:
+        require(
+            commits[-2] == previous,
+            "Wrong verified first commit",
+        )
+
+    before = {} if number == 1 else trees[-2]
+    path = f"claims/{number}.json"
+
+    require_delta(
+        before,
+        trees[-1],
+        {path},
+        set(),
+        "Unexpected reservation changes",
+    )
+
+    require(
+        load(root / path) == {
+            **run.identity(number),
+            "previous_verified": previous,
+        },
+        "Wrong run or round",
+    )
+
+
+def audit_observation_delta(trees, number, step):
+    prefix = "ledger/objects/"
+
+    slot_id = live_paper_run_slot_id(
+        run_id=step["run_id"],
+        sequence=number,
+        previous_step_id=step["previous_step_id"],
+        previous_state_id=step["previous_state_id"],
+    )
+
+    added = {
+        f"observations/{number}.json",
+        f"{prefix}live-state/{step['next_state_id']}.json",
+        f"{prefix}live-tick/{step['tick_id']}.json",
+        f"{prefix}live-run-step/{step['step_id']}.json",
+        f"{prefix}live-run-result/{step['request_id']}.json",
+        f"{prefix}live-run-claim/{slot_id}.json",
+    }
+
+    modified = {"ledger/head.json"}
+
+    if number == 1:
+        added.update({
+            "ledger/head.json",
+            f"{prefix}live-run/{step['run_id']}.json",
+            f"{prefix}live-state/{step['previous_state_id']}.json",
+        })
+        modified = set()
+
+    index = 2 * (number - 1)
+
+    require_delta(
+        trees[index],
+        trees[index + 1],
+        added,
+        modified,
+        "Unexpected observation changes",
+    )
+
+
 def audit(run, root, number, first):
     bounded(root)
-    require(not git(root, "status", "--porcelain").stdout, "Dirty evidence")
-    require(git(root, "rev-list", "--count", "HEAD").stdout.strip() == str(2 * number),
-            "Unexpected account history")
-    for n in range(1, number + 1):
-        reservation = f"HEAD~{2 * (number - n) + 1}"
-        paths = git(root, "diff-tree", "--root", "-r", "--name-only", "--no-commit-id",
-                    reservation).stdout.splitlines()
-        require(paths == [f"claims/{n}.json"] and
-                oid(root, f"{reservation}:claims/{n}.json") == oid(root, f"HEAD:claims/{n}.json"),
-                "Claim changed after reservation")
-    if number == 2:
-        require(oid(root, "HEAD~2") == first, "Wrong verified first commit")
-        unchanged = git(root, "diff", "--name-only", first, "HEAD", "--",
-                        "claims/1.json", "observations/1.json")
-        require(not unchanged.stdout, "First observation changed")
-    expected = {f"{n}.json" for n in range(1, number + 1)}
-    for folder in ("claims", "observations"):
-        require({p.name for p in (root / folder).iterdir()} == expected, "Incomplete record")
-    head = load(root / "ledger/head.json")
-    require(type(head["sequence"]) is int and head["sequence"] == number, "Sequence drift")
-    store = LocalPaperRunStore((root / "ledger/objects").resolve())
-    verify_github_paper_ledger(
-        store=store, run_id=head["run_id"], sequence=number, step_id=head["step_id"],
+    require(
+        not git(root, "status", "--porcelain").stdout,
+        "Dirty evidence",
     )
+
+    commits, trees = account_history(root, 2 * number)
+
+    for n in range(1, number + 1):
+        index = 2 * (n - 1)
+        before = {} if n == 1 else trees[index - 1]
+        reservation = trees[index]
+        path = f"claims/{n}.json"
+
+        require_delta(
+            before,
+            reservation,
+            {path},
+            set(),
+            "Claim changed after reservation",
+        )
+
+        require(
+            reservation[path] == trees[-1].get(path),
+            "Claim changed after reservation",
+        )
+
+    if number == 2:
+        require(
+            commits[1] == first,
+            "Wrong verified first commit",
+        )
+
+        unchanged = git(
+            root, "diff", "--name-only", first, "HEAD", "--",
+            "claims/1.json", "observations/1.json",
+        )
+
+        require(
+            not unchanged.stdout,
+            "First observation changed",
+        )
+
+    expected = {
+        f"{n}.json"
+        for n in range(1, number + 1)
+    }
+
+    for folder in ("claims", "observations"):
+        require(
+            {p.name for p in (root / folder).iterdir()} == expected,
+            "Incomplete record",
+        )
+
+    head = load(root / "ledger/head.json")
+
+    require(
+        type(head["sequence"]) is int
+        and head["sequence"] == number,
+        "Sequence drift",
+    )
+
+    store = LocalPaperRunStore(
+        (root / "ledger/objects").resolve()
+    )
+
+    verify_github_paper_ledger(
+        store=store,
+        run_id=head["run_id"],
+        sequence=number,
+        step_id=head["step_id"],
+    )
+
     step_id = head["step_id"]
     limit = EXPIRES_MS
     latest = None
+
     for n in range(number, 0, -1):
         claim = load(root / f"claims/{n}.json")
         row = load(root / f"observations/{n}.json")
         identity = run.identity(n)
-        require(claim == {**identity, "previous_verified": first if n == 2 else None}
-                and all(row[k] == v for k, v in identity.items()), "Wrong run or round")
+
+        require(
+            claim == {
+                **identity,
+                "previous_verified": first if n == 2 else None,
+            }
+            and all(row[k] == v for k, v in identity.items()),
+            "Wrong run or round",
+        )
+
         validate_quote(row)
+
         step = store.get_json("live-run-step", step_id)
-        require(step and step["run_name"] == BRANCH and step["sequence"] == n
-                and not step["candidate_specs"] and row["step_id"] == step_id
-                and row["run_id"] == head["run_id"]
-                and step["tick_time_ms"] == row["captured_at_ms"] < limit, "Unbound tick")
+
+        require(
+            step
+            and step["run_name"] == BRANCH
+            and step["sequence"] == n
+            and not step["candidate_specs"]
+            and row["step_id"] == step_id
+            and row["run_id"] == head["run_id"]
+            and step["tick_time_ms"]
+            == row["captured_at_ms"] < limit,
+            "Unbound tick",
+        )
+
         tick = step["tick_report"]
         state = tick["next_state"]
         cash = state["checkpoint_report"]["account_snapshot"]
-        require(state["active_session"] is None and tick["provider_requests_performed"] == 0
-                and cash["cash_usd"] == cash["equity_usd"] == 10000
-                and cash["open_position_count"] == cash["closed_position_count"] == 0,
-                "Cash-only invariant failed")
+
+        require(
+            state["active_session"] is None
+            and tick["provider_requests_performed"] == 0
+            and cash["cash_usd"] == cash["equity_usd"] == 10000
+            and cash["open_position_count"]
+            == cash["closed_position_count"] == 0,
+            "Cash-only invariant failed",
+        )
+
+        audit_observation_delta(trees, n, step)
+
         latest = latest or step
-        step_id, limit = step["previous_step_id"], row["captured_at_ms"]
-    require(step_id is None, "Unexpected predecessor")
+
+        step_id, limit = (
+            step["previous_step_id"],
+            row["captured_at_ms"],
+        )
+
+    require(
+        step_id is None,
+        "Unexpected predecessor",
+    )
+
     return latest
 
 
@@ -222,14 +493,31 @@ def publish(run, root, previous, message, *, observation=None):
     git(root, "commit", "-m", message)
     commit = oid(root)
     bounded(root)
+
     if observation is None:
+        audit_reservation(run, root, previous)
         run.guard(root, previous)
     else:
         audit(run, root, *observation)
+
         # Preserve an in-window observation even when persistence takes longer.
-        require(ref_at(root, REF) == previous, "Reservation changed")
+        require(
+            ref_at(root, REF) == previous,
+            "Reservation changed",
+        )
+
+    require(
+        oid(root) == commit,
+        "Evidence commit changed before publication",
+    )
+
     git(root, "push", REMOTE, "HEAD:" + REF)
-    require(ref_at(root, REF) == commit, "Unconfirmed write. No retry")
+
+    require(
+        ref_at(root, REF) == commit,
+        "Unconfirmed write. No retry",
+    )
+
     return commit
 
 
