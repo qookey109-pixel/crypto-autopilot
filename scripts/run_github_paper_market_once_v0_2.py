@@ -8,6 +8,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from reconcile_live_paper_run_v0_1 import verify_github_paper_ledger
 from run_github_paper_market_pilot_v0_1 import (
     DeniedFeed, _check_market_time, _check_spread, _slot_owner, bounded, clock_ms,
     load, registry_gate, write_new,
@@ -20,7 +21,6 @@ from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
 from crypto_autopilot.paper.run_coordinator_v0_1 import (
     LivePaperRunCoordinatorPolicy, coordinate_live_paper_run_step,
 )
-from crypto_autopilot.paper.run_recovery_v0_1 import reconcile_live_paper_run
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,10 +186,9 @@ def audit(run, root, number, first):
     head = load(root / "ledger/head.json")
     require(type(head["sequence"]) is int and head["sequence"] == number, "Sequence drift")
     store = LocalPaperRunStore((root / "ledger/objects").resolve())
-    report = reconcile_live_paper_run(run_id=head["run_id"], store=store,
-                                      repair_missing_result_seals=False)
-    require(report["state"] == "RUN_CONSISTENT" and report["step_count"] == number
-            and report["terminal_step_id"] == head["step_id"], "Account inconsistent")
+    verify_github_paper_ledger(
+        store=store, run_id=head["run_id"], sequence=number, step_id=head["step_id"],
+    )
     step_id = head["step_id"]
     limit = EXPIRES_MS
     latest = None

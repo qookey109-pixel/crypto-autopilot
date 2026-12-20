@@ -337,12 +337,15 @@ class OneTimeMarket(unittest.TestCase):
         print("ONCE_SYNTHETIC_CONFLICT losing_writer_requests=0 winner_preserved=true")
 
     def test_missing_ledger_claim_blocks_readback_and_the_next_quote(self) -> None:
-        self._check_damaged_handoff("missing_claim")
+        self._check_damaged_handoff("missing_claim", "required_slot_claim_missing")
 
     def test_saved_state_drift_blocks_readback_and_the_next_quote(self) -> None:
-        self._check_damaged_handoff("state_drift")
+        self._check_damaged_handoff("state_drift", "persisted_step_state_mismatch")
 
-    def _check_damaged_handoff(self, damage: str) -> None:
+    def test_disabled_claim_flag_cannot_opt_out_of_github_checks(self) -> None:
+        self._check_damaged_handoff("claim_flag", "slot_claim_flag_required")
+
+    def _check_damaged_handoff(self, damage: str, reason: str) -> None:
         first = self.entry("observe1")["commit"]
         writer = self.temp / "paper-once-observe1"
         objects = writer / "ledger/objects"
@@ -350,6 +353,11 @@ class OneTimeMarket(unittest.TestCase):
             # Keep the public reservation intact. Lose only the inner slot claim.
             claim, = (objects / "live-run-claim").glob("*.json")
             claim.unlink()
+        elif damage == "claim_flag":
+            path, = (objects / "live-run-step").glob("*.json")
+            record = once.load(path)
+            record["authority"]["paper_run_slot_claim_authorized"] = False
+            path.write_text(json.dumps(record))
         else:
             step, = (objects / "live-run-step").glob("*.json")
             path = objects / "live-state" / (once.load(step)["next_state_id"] + ".json")
@@ -372,13 +380,16 @@ class OneTimeMarket(unittest.TestCase):
         once.git(writer, "push", self.remote, damaged + ":" + once.REF)
         self.enterContext(patch.object(once, "REMOTE", self.remote))
         self.now += 30_000
+        self.enterContext(patch.object(once.LocalPaperRunStore, "put_json",
+                                       side_effect=AssertionError("Unexpected ledger write")))
         for stage, inputs in (("verify1", {"EXPECTED": damaged}),
                               ("observe2", {"FIRST_VERIFIED": damaged})):
             with self.subTest(stage=stage):
                 with patch.object(once, "git", wraps=once.git) as transport:
                     try:
                         status = self.entry(stage, **inputs)["status"]
-                    except ValueError:
+                    except ValueError as error:
+                        self.assertIn(reason, str(error))
                         status = "REJECTED"
                 pushes = sum(call.args[1] == "push" for call in transport.call_args_list)
                 requests = self.send.call_count - 2

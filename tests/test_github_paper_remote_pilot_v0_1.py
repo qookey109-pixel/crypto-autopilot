@@ -106,6 +106,6 @@ class GitHubRemotePilotTests(unittest.TestCase):
             git(writer, "push", remote, "HEAD:refs/heads/" + BRANCH)
             expected = remote_head(root, remote)
             reader = root / "reader"
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "slot_claim_evidence_mismatch"):
                 run_stage(remote, reader, "verify", expected)
             self.assert_unchanged(remote, reader, expected)
