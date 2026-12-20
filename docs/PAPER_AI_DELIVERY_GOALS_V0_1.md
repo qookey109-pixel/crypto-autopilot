@@ -38,6 +38,37 @@
 
 補充參考包括 orderflow、MMT、Hindsight、TradingAgents、FinceptTerminal、Scrapling、Playwright、AI Resource Hub、EasyRead、Yaozi、Cloudflare Clef、Y.Algo Volume Pulse 與 VWAP Sigma Bands、韭王教材、MCP.so 及既有研究助理。只能依法取得公開資料，分開標記供應商。多 Agent 構想先拆成行情、技術、資金流、情緒、預測、資格風控、決策解釋七項職責。執行資格仍由既有規則決定。SHORT 只可作研究標籤。
 
+## Architecture convergence (2026-12-20, planning only)
+
+Reuse existing A/B paths rather than creating an additional service, schedule,
+registry, broker or authority layer. [#1024](https://github.com/qookey109-pixel/crypto-autopilot/issues/1024)
+extends B3. [#304](https://github.com/qookey109-pixel/crypto-autopilot/pull/304)
+already merged the [TradingAgents Research Challenger V0.1](TRADINGAGENTS_RESEARCH_CHALLENGER_V0_1.md)
+for the older upstream release 0.4.0. Reuse that adapter and Research Context;
+do not infer compatibility with later upstream versions from the old schema.
+Keep the supplied newer upstream source as a candidate until its exact revision,
+schema, license, dependency lock, data rights and cost are independently verified.
+
+| Priority / existing track | Convergence target | Observable acceptance |
+| --- | --- | --- |
+| P0 / A2 | Shared market data interface | Reuse governed snapshots with source, symbol, units, coverage and as-of timestamps. No implicit provider substitution or future data. |
+| P0 / A1, A3, A4 | Account and recovery | Reuse the existing GitHub Paper candidate store; exact replay, lost acknowledgement, competition and damaged-state cases preserve committed evidence. D1/R2 is separately gated, not an automatic fallback. |
+| P0 / A3, B1 | Shared cost admission | Reserve worst-case requests and compute, including retries, before an authorized operation; unknown headroom blocks execution. |
+| P0 / A0, A5 | State convergence | Current Status and machine-readable Operations must distinguish dated evidence, live checks, and formally activated state. Dashboard is projection only. |
+| P1 / B3 | Research orchestration | Reuse descriptive Research Context and the existing TradingAgents adapter. Seven responsibilities: market, technical, flows, sentiment, forecast, independent evidence/risk review, and explanation. Bull/bear disagreements remain research evidence, not a vote to trade. |
+| P0 / B0, B1 | Model comparison interface | Reuse AI Lab and pinned CPU plans; compare identical origins and horizons, isolate richer OHLCV inputs, preserve every failed origin. |
+| P1 / B3 | Research memory | Preserve experiment identity, provenance, failure records, reproducibility and review disposition; no automatic model or strategy promotion. |
+| P1 / B3 | External resource inventory | Extend the existing candidate register with version, license, cost, terms, integration status and evidence; do not count references as implemented modules. |
+
+The first bounded slice enforces the existing Challenger caller-side universe
+and provider contract and strict integer timestamps; future/stale evidence,
+independent publication verification and multi-role reporting are separate
+review items. A payload's claim of point-in-time verification is not independent
+proof. No AI result bypasses the Strategy Router, qualified strategy registry,
+canonical risk engine, portfolio admission or Paper authorization. No access or
+new activation authority is granted by this plan. PAPER / LIVE-PAPER only;
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER; USD 0 additional cost.
+
 ## 網站與交付
 
 擴充現有 Dashboard。先顯示最近一次正式循環、資料時間、下次名義排程、候選、拒絕原因、虛擬帳戶、持倉、已實現與未實現損益。未啟用、正常無交易、缺資料、超額、需檢視及故障分開呈現。未知值顯示 UNKNOWN，驗收與合成紀錄不可充當正式餘額。

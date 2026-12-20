@@ -44,6 +44,20 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 | P2 | ConformalForecast | Pending | Check rolling calibration coverage without looking beyond the forecast origin. |
 | P2 | Dune | Pending | Review query costs, terms, provenance and data latency before considering access. |
 
+## Supplemental research reference — TradingAgents (2026-12-20)
+
+- **Existing scope: Integrated / prepared research-only adapter** for upstream
+  v0.4.0, merged in [#304](https://github.com/qookey109-pixel/crypto-autopilot/pull/304).
+  See [the exact existing contract](TRADINGAGENTS_RESEARCH_CHALLENGER_V0_1.md).
+- **Newer upstream compatibility and seven-role orchestration: Pending** under
+  [#1024](https://github.com/qookey109-pixel/crypto-autopilot/issues/1024).
+  The existing adapter and Research Context are the intended extension points.
+  No upstream install, LLM/provider calls, sync, automatic research decisions,
+  external-data execution, or trading authorization is implied.
+- This is supplemental to the 29-candidate table, not a status upgrade for
+  any other candidate. Compare future changes against the existing AI Lab
+  only on separately authorized inputs and maintain the existing free-only gates.
+
 ## One-step CPU comparison preflight (2026-12-17)
 
 The [synthetic interface](../src/crypto_autopilot/research/ai_lab_v0_1.py) accepts a single past close window through `prepare_request`. Pass only that request to a forecaster. Keep future labels, the full input digest and the [scoring step](../tests/test_ai_lab_v0_1.py) separate. Use an experiment fingerprint independent of target data. `compare_submissions` checks the complete ordered sequence before scoring. Matching a fingerprint cannot prove which code ran. The following are source inspections only. All three candidates remain pending.
