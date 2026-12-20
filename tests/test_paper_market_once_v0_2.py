@@ -312,6 +312,22 @@ class OneTimeMarket(unittest.TestCase):
         self._audit_clone(durable, 2)
         print("ONCE_SYNTHETIC_DURABLE sequence=2 commits=4 replay_requests=0 replay_writes=0")
 
+    def test_push_requires_one_matching_ref_update(self) -> None:
+        fast_forward = f" \tHEAD:{once.REF}\t0123456..abcdef0\n"
+        created = f"*\tHEAD:{once.REF}\t[new branch]\n"
+        for output, creating in (
+            ("", True),
+            ("Done\n", False),
+            (fast_forward + fast_forward, False),
+            (fast_forward.replace(once.REF, once.MAIN), False),
+            (fast_forward.replace("HEAD:", "other:"), False),
+            ("+" + fast_forward[1:], False),
+            (fast_forward, True),
+            (created, False),
+        ):
+            with self.subTest(output=output, creating=creating), self.assertRaises(ValueError):
+                once.require_push_update(output, creating=creating)
+
     def test_identical_first_reservation_does_not_grant_market_access(self) -> None:
         self._same_commit_race(1, 1)
 
@@ -378,7 +394,8 @@ class OneTimeMarket(unittest.TestCase):
         with (patch.object(once, "git", race),
               self.assertRaises(subprocess.CalledProcessError) as failure):
             self.entry("observe2", FIRST_VERIFIED=first)
-        self.assertEqual(failure.exception.cmd[-3:], ["push", self.remote, "HEAD:" + once.REF])
+        self.assertEqual(failure.exception.cmd[-4:],
+                         ["push", "--porcelain", self.remote, "HEAD:" + once.REF])
         self.assertEqual(winners, [once.ref_at(self.temp, once.REF)])
         self.assertFalse((self.temp / "output-observe2").exists())
         self.assertEqual(self.send.call_count, 2)
