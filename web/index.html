@@ -53,6 +53,54 @@
         </ul>
         <p class="muted">本區僅提供連結，不使用付費 API、擷取／重發布第三方資料、連接交易帳戶或送出訂單。</p>
       </section>
+      <section class="panel" aria-labelledby="once-paper-heading">
+        <div class="panel-header">
+          <div><p class="card-kicker">PAPER　歷史驗證</p><h3 id="once-paper-heading">兩輪模擬現金維持 US$10,000</h3></div>
+          <span class="badge neutral">一次性驗證已結束</span>
+        </div>
+        <p>2026 年 12 月 15 日（台灣時間）　Pionex BTC／USDT 永續合約</p>
+        <p>兩輪都按驗證規則不交易（NO_TRADE）。連續模擬尚待驗收，這兩筆觀測不計入策略績效。</p>
+        <div class="delivery-metrics">
+          <article>
+            <p>第 1 輪　<time datetime="2026-12-15T01:33:44.170Z">09:33:44</time></p>
+            <strong>US$10,000</strong>
+            <p>持倉 0　不交易</p>
+            <p>委託簿資料距觀測 569 ms</p>
+            <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
+              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
+              <rect width="113.8" height="8" rx="4" fill="#259b91"/>
+            </svg>
+            <p>成交資料距觀測 417 ms</p>
+            <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
+              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
+              <rect width="83.4" height="8" rx="4" fill="#558ad8"/>
+            </svg>
+            <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626/job/152184372163" target="_blank" rel="noopener noreferrer">第 1 輪遠端回讀已核對 ↗</a></p>
+          </article>
+          <article>
+            <p>第 2 輪　<time datetime="2026-12-15T01:34:39.124Z">09:34:39</time></p>
+            <strong>US$10,000</strong>
+            <p>持倉 0　不交易</p>
+            <p>委託簿資料距觀測 880 ms</p>
+            <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
+              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
+              <rect width="176" height="8" rx="4" fill="#259b91"/>
+            </svg>
+            <p>成交資料距觀測 190 ms</p>
+            <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
+              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
+              <rect width="38" height="8" rx="4" fill="#558ad8"/>
+            </svg>
+            <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626/job/152184838971" target="_blank" rel="noopener noreferrer">第 2 輪遠端回讀已核對 ↗</a></p>
+          </article>
+        </div>
+        <p class="muted">兩組長條都從 0 到 1,000 毫秒。長條越短，觀測時取得的行情越新。</p>
+        <details>
+          <summary>查看回讀與資料來源</summary>
+          <p>兩輪分別讀回同一個模擬帳戶。共用 4 次公開行情請求，獨立回讀時沒有額外請求或寫入。這次未測試重複提交。</p>
+          <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/109e2d23ed4a49bab7fc575352a7be549fb2521b/research/receipts/2026-12-15-github-paper-once-v0-2-completion.json" target="_blank" rel="noopener noreferrer">查閱原始紀錄 ↗</a></p>
+        </details>
+      </section>
       <!-- VNEXT_MARKET_START -->
       <section class="panel vnext-market-panel" aria-labelledby="vnext-market-heading">
         <h3 id="vnext-market-heading">市場觀測與決策</h3>

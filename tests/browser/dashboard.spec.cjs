@@ -810,3 +810,33 @@ test("deployed Paper windows match the published GitHub snapshot after reload", 
     }
   }
 });
+
+test("historical Paper readbacks match the receipt and remain separate on phones", async ({ page, baseURL }) => {
+  const receipt = require("../../research/receipts/2026-12-15-github-paper-once-v0-2-completion.json");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  const panel = page.locator('section[aria-labelledby="once-paper-heading"]');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("一次性驗證已結束");
+  await expect(panel.locator("#paper-equity-chart")).toHaveCount(0);
+  const cards = panel.locator("article");
+  await expect(cards).toHaveCount(receipt.rounds.length);
+  for (const [index, round] of receipt.rounds.entries()) {
+    const card = cards.nth(index);
+    expect(round.decision).toBe("NO_TRADE");
+    await expect(card).toContainText("不交易");
+    await expect(card).toContainText("持倉 " + round.positions);
+    await expect(card.locator("strong")).toHaveText("US$" + round.cash_usd.toLocaleString("en-US"));
+    await expect(card.locator("time")).toHaveAttribute("datetime", new Date(round.captured_at_ms).toISOString());
+    await expect(card.locator("a")).toHaveAttribute("href", receipt.run_url + "/job/" + round.verification_job);
+    for (const [j, age] of [round.book_age_ms, round.trade_age_ms].entries()) {
+      await expect(card).toContainText(age + " ms");
+      await expect(card.locator("svg").nth(j).locator("rect").last()).toHaveAttribute("width", String(age / 5));
+    }
+  }
+  const summary = panel.locator("summary");
+  await summary.focus();
+  await summary.press("Enter");
+  await expect(panel.getByText("查閱原始紀錄", { exact: false })).toBeVisible();
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
+});
