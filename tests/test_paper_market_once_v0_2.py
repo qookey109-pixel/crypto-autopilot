@@ -312,6 +312,70 @@ class OneTimeMarket(unittest.TestCase):
         self._audit_clone(durable, 2)
         print("ONCE_SYNTHETIC_DURABLE sequence=2 commits=4 replay_requests=0 replay_writes=0")
 
+    def test_push_requires_one_matching_ref_update(self) -> None:
+        fast_forward = f" \tHEAD:{once.REF}\t0123456..abcdef0\n"
+        created = f"*\tHEAD:{once.REF}\t[new branch]\n"
+        for output, creating in (
+            ("", True),
+            ("Done\n", False),
+            (fast_forward + fast_forward, False),
+            (fast_forward.replace(once.REF, once.MAIN), False),
+            (fast_forward.replace("HEAD:", "other:"), False),
+            ("+" + fast_forward[1:], False),
+            (fast_forward, True),
+            (created, False),
+        ):
+            with self.subTest(output=output, creating=creating), self.assertRaises(ValueError):
+                once.require_push_update(output, creating=creating)
+
+    def test_identical_first_reservation_does_not_grant_market_access(self) -> None:
+        self._same_commit_race(1, 1)
+
+    def test_identical_second_reservation_does_not_grant_market_access(self) -> None:
+        self._same_commit_race(2, 1)
+
+    def test_identical_second_observation_requires_independent_readback(self) -> None:
+        self._same_commit_race(2, 2)
+
+    def _same_commit_race(self, number: int, contested_push: int) -> None:
+        previous = {"FIRST_VERIFIED": self._verified_first()} if number == 2 else {}
+        stage = f"observe{number}"
+        git = once.git
+        proposed = []
+
+        def race(root, command, *args, **kwargs):
+            if command == "push":
+                proposed.append(once.oid(root))
+                if len(proposed) == contested_push:
+                    # The other writer delivers the exact same commit after the guard.
+                    # Git exits successfully for the loser's up-to-date push too.
+                    git(root, "push", self.remote, "HEAD:" + once.REF)
+                    self.assertEqual(once.ref_at(self.temp, once.REF), proposed[-1])
+            return git(root, command, *args, **kwargs)
+
+        before = self.send.call_count
+        with patch.object(once, "git", race):
+            try:
+                status = self.entry(stage, **previous)["status"]
+            except ValueError as error:
+                self.assertIn("Push did not update", str(error))
+                status = "REJECTED"
+
+        winner = proposed[contested_push - 1]
+        unchanged = once.ref_at(self.temp, once.REF) == winner
+        requests = self.send.call_count - before
+        print(f"ONCE_SYNTHETIC_IDENTICAL {stage=} {contested_push=} {status=} "
+              f"mock_requests={requests} {unchanged=}")
+        self.assertEqual((status, requests, unchanged),
+                         ("REJECTED", 2 * (contested_push - 1), True))
+        self.assertEqual(len(proposed), contested_push)
+        self.assertFalse((self.temp / f"output-{stage}").exists())
+        if contested_push == 2:
+            verified = self.entry("verify2", EXPECTED=winner, **previous)
+            self.assertEqual(verified["status"], "REMOTE_ACCOUNT_VERIFIED")
+            self.assertEqual((verified["provider_calls"], verified["remote_writes"]), (0, 0))
+            self._audit_clone(winner, 2)
+
     def test_competing_second_claim_commit_stops_before_quote(self) -> None:
         first = self._verified_first()
         git = once.git
@@ -330,7 +394,8 @@ class OneTimeMarket(unittest.TestCase):
         with (patch.object(once, "git", race),
               self.assertRaises(subprocess.CalledProcessError) as failure):
             self.entry("observe2", FIRST_VERIFIED=first)
-        self.assertEqual(failure.exception.cmd[-3:], ["push", self.remote, "HEAD:" + once.REF])
+        self.assertEqual(failure.exception.cmd[-4:],
+                         ["push", "--porcelain", self.remote, "HEAD:" + once.REF])
         self.assertEqual(winners, [once.ref_at(self.temp, once.REF)])
         self.assertFalse((self.temp / "output-observe2").exists())
         self.assertEqual(self.send.call_count, 2)
