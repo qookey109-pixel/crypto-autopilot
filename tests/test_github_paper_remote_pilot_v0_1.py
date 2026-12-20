@@ -88,3 +88,24 @@ class GitHubRemotePilotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Independent replay mismatch"):
                 run_stage(remote, wrong_reader, "verify", wrong["commit"])
             self.assert_unchanged(remote, wrong_reader, wrong["commit"])
+
+    def test_matching_tip_cannot_hide_changed_claim_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            first = run_stage(remote, root / "one", "seed")
+            writer = root / "two"
+            run_stage(remote, writer, "continue", first["commit"])
+            claims = (writer / "ledger/objects/live-run-claim").glob("*.json")
+            prior = next(p for p in claims if json.loads(p.read_bytes())["sequence"] == 1)
+            data = json.loads(prior.read_bytes())
+            data["tick_time_ms"] += 1
+            prior.write_text(json.dumps(data))
+            git(writer, "commit", "-am", "Synthetic earlier claim drift")
+            git(writer, "push", remote, "HEAD:refs/heads/" + BRANCH)
+            expected = remote_head(root, remote)
+            reader = root / "reader"
+            with self.assertRaises(ValueError):
+                run_stage(remote, reader, "verify", expected)
+            self.assert_unchanged(remote, reader, expected)
