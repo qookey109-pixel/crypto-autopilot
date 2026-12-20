@@ -419,19 +419,38 @@ class OneTimeMarket(unittest.TestCase):
                 raw = path.read_text(encoding="utf-8")
                 path.write_text('{"github_run_id":"999",' + raw[1:], encoding="utf-8")
 
-        with (patch.object(once, "write_new", duplicate_owner),
+        self._check_rejected_first_claim(
+            duplicate_owner, "Duplicate Paper evidence field", "DUPLICATE_CLAIM",
+        )
+
+    def test_boolean_claim_sequence_blocks_publication_before_capture(self) -> None:
+        write_new = once.write_new
+
+        def boolean_sequence(path, row):
+            if path.parent.name == "claims":
+                self.assertEqual(row["sequence"], 1)
+                row = {**row, "sequence": True}
+            write_new(path, row)
+
+        self._check_rejected_first_claim(boolean_sequence, "Sequence drift", "BOOLEAN_CLAIM")
+
+    def _check_rejected_first_claim(self, writer, reason: str, label: str) -> None:
+        with (patch.object(once, "write_new", writer),
               patch.object(once, "git", wraps=once.git) as transport):
             try:
                 status = self.entry("observe1")["status"]
             except ValueError as error:
-                self.assertIn("Duplicate Paper evidence field", str(error))
+                self.assertIn(reason, str(error))
                 status = "REJECTED"
         pushes = sum(call.args[1] == "push" for call in transport.call_args_list)
-        print(f"ONCE_DUPLICATE_CLAIM_SYNTHETIC_ONLY {status=} "
+        print(f"ONCE_{label}_SYNTHETIC_ONLY {status=} "
               f"mock_requests={self.send.call_count} {pushes=}")
         self.assertEqual((status, self.send.call_count, pushes), ("REJECTED", 0, 0))
         self.assertIsNone(once.ref_at(self.temp, once.REF))
         self.assertFalse((self.temp / "output-observe1").exists())
+
+    def test_float_observation_sequence_blocks_readback_and_next_quote(self) -> None:
+        self._check_damaged_handoff("float_sequence", "Sequence drift")
 
     def test_duplicate_observation_field_blocks_readback_and_next_quote(self) -> None:
         self._check_damaged_handoff("duplicate_observation", "Duplicate Paper evidence field")
@@ -450,6 +469,12 @@ class OneTimeMarket(unittest.TestCase):
         elif damage == "extra_state":
             path = next((objects / "live-state").glob("*.json"))
             (path.parent / "unreferenced.json").write_bytes(path.read_bytes())
+        elif damage == "float_sequence":
+            path = writer / "observations/1.json"
+            record = once.load(path)
+            self.assertEqual(record["sequence"], 1)
+            # Equal in Python, but a floating-point value is not a round number.
+            path.write_text(json.dumps({**record, "sequence": 1.0}), encoding="utf-8")
         elif damage == "duplicate_observation":
             path = writer / "observations/1.json"
             raw = path.read_text(encoding="utf-8")
