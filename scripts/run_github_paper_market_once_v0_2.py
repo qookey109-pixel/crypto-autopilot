@@ -208,6 +208,12 @@ def account_tree(root, commit):
     return entries
 
 
+def _unique_evidence_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    record = dict(pairs)
+    require(len(record) == len(pairs), "Duplicate Paper evidence field")
+    return record
+
+
 def account_history(root, count):
     require(
         git(
@@ -260,6 +266,14 @@ def account_history(root, count):
         commits[-1] == oid(root),
         "Unexpected account history",
     )
+
+    # Check the bounded checkout before readers discard repeated names.
+    # The hook receives decoded keys at every level, including nested ledger objects.
+    for path in trees[-1]:
+        json.loads(
+            (root / path).read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_evidence_fields,
+        )
 
     return commits, trees
 
