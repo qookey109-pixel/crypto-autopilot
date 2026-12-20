@@ -333,12 +333,15 @@ class RecoveryClaimBinding(unittest.TestCase):
     def test_legacy_steps_without_claims_remain_readable(self) -> None:
         first = self.commit("legacy-run", required=False)
         step = self.root / "live-run-step" / (first["step_id"] + ".json")
-        for flag_present in (True, False):
-            with self.subTest(flag_present=flag_present):
-                if not flag_present:
-                    payload = json.loads(step.read_bytes())
+        original = step.read_bytes()
+        for claim, retry in ((True, True), (False, True), (False, False)):
+            with self.subTest(claim=claim, retry=retry):
+                payload = json.loads(original)
+                if not claim:
                     del payload["authority"]["paper_run_slot_claim_authorized"]
-                    step.write_text(json.dumps(payload))
+                if not retry:
+                    del payload["authority"]["claim_conflict_auto_retry_authorized"]
+                step.write_text(json.dumps(payload))
                 before = snapshot(self.root)
                 code, report = self.recover(first["run_id"])
                 self.assertEqual((code, report["state"]), (0, "RUN_CONSISTENT"))
@@ -357,6 +360,42 @@ class RecoveryClaimBinding(unittest.TestCase):
             report["issues"],
         )
         self.assertEqual(snapshot(self.root), before)
+
+    def test_claim_retry_flag_blocks_audit_and_earlier_seal_repair(self) -> None:
+        first = self.commit("claim-check")
+        second = self.commit("claim-check", first["run_step"])
+        step = self.root / "live-run-step" / (second["step_id"] + ".json")
+        seal = self.root / "live-run-result" / (first["request_id"] + ".json")
+        key = "claim_conflict_auto_retry_authorized"
+        original = step.read_bytes()
+        self.assertIs(json.loads(original)["authority"][key], False)
+        for repair in (False, True):
+            for case in ("enabled", "numeric", "null", "missing", "hidden_claim"):
+                with self.subTest(case=case, repair=repair):
+                    if repair:
+                        seal.unlink(missing_ok=True)
+                    payload = json.loads(original)
+                    authority = payload["authority"]
+                    if case in ("missing", "hidden_claim"):
+                        del authority[key]
+                        if case == "hidden_claim":
+                            del authority["paper_run_slot_claim_authorized"]
+                    else:
+                        authority[key] = {"enabled": True, "numeric": 0, "null": None}[case]
+                    step.write_text(json.dumps(payload))
+                    before = snapshot(self.root)
+                    code, report = self.recover(first["run_id"], repair=repair)
+                    unchanged = snapshot(self.root) == before
+                    print(f"PAPER_RETRY_FLAG_SYNTHETIC_ONLY {case=} {repair=} "
+                          f"state={report['state']} writes={report['result_seal_writes_performed']} "
+                          f"{unchanged=}")
+                    self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+                    self.assertEqual(report["reason"], "invalid_claim_conflict_retry_flag")
+                    self.assertEqual(report["blocked_request_id"], second["request_id"])
+                    self.assertEqual(report["storage_receipts"], [])
+                    self.assertEqual(report["provider_requests_performed"], 0)
+                    self.assertEqual(report["result_seal_writes_performed"], 0)
+                    self.assertTrue(unchanged)
 
     def test_numeric_claim_flag_cannot_opt_out_of_verification(self) -> None:
         first = self.commit("claim-check")
