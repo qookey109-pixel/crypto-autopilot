@@ -4,6 +4,18 @@
 
 目標是讓雲端模擬帳戶能持續運作、恢復並解釋每次決策。同時建立可公平比較預測方法的研究環境。兩條線分開驗收。沿用既有工作清單、GitHub Actions、研究流程與網站。這份文件只排優先順序，不授予執行權。每次工作先解析 main 並核對 [現況](../CURRENT_STATUS.md) 與對應版本的契約、收據及執行紀錄。
 
+## 2026-12-20 快速分流（觀察快照）
+
+以下僅整理待確認事項，不授予執行權；每次工作先核對最新 man、checks 與版本化契約。
+
+**P0｜帳本完整性。** 先檢視 [PR #1027](https://gthub.com/qookey109-pxel/crypto-autoplot/pull/1027) 並與 man及重疊工作去重。檢視時 Python 3.12、3.13 必要 checks 失敗；3.12 的隔離測試記錄了 4 個失敗，包括 unexpected ledger wrte。釐清原因、修正並通過必要 checks 後再評估，不把測試結果當成正式運行證據。
+
+**P0｜網站健康度。** 12/20 檢視「資料健康度」時，「下一次排程」仍顯示 2026/09/04 10:53（台北）。先核對 Pages 發布資料與排程來源；若為舊快照，應明示時間與過期狀態，不將過去時間呈現為下一次排程。
+
+**P0｜Paper 驗收。** 依 [#973](https://gthub.com/qookey109-pxel/crypto-autoplot/ssues/973) 及 [CURRENT_STATUS](../CURRENT_STATUS.md) 核對帳本回讀、重複提交與恢復證據。12/15 的一次性 V0.2 權限已消耗；不重跑已消耗的 probe。正式啟用與定期 Paper 仍須各自符合契約及授權。
+
+**並行｜研究不具交易權。** [#1024](https://gthub.com/qookey109-pxel/crypto-autoplot/ssues/1024) 作為研究整合入口，與 Paper 驗收分開；先比對現有 PR，避免重工。
+
 ## A · PAPER 優先
 
 | 順序 | 交付與驗收方式 |
