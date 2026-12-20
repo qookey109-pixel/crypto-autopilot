@@ -29,6 +29,9 @@ def _state_digest(state: object) -> bytes:
     return hashlib.sha256(encoded.encode("utf-8")).digest()
 
 
+_MISSING_RETRY_FLAG = object()
+
+
 class _RequestEvidence(NamedTuple):
     tick_time_ms: object
     candidate_specs_sha256: object
@@ -50,7 +53,7 @@ class _RecoveryStore:
     def __init__(self, store: LocalPaperRunStore | R2PaperRunStore, run_id: str) -> None:
         self.store = store
         self.run_id = run_id
-        self._steps: dict[str, tuple[object, _RequestEvidence]] = {}
+        self._steps: dict[str, tuple[object, object, _RequestEvidence]] = {}
         self._claims: dict[str, _RequestEvidence] = {}
         self._slots: set[str] = set()
         self._next_sequence = 0
@@ -145,7 +148,8 @@ class _RecoveryStore:
                 self._claims[request_id] = evidence
             elif isinstance(authority, Mapping):
                 required = authority.get("paper_run_slot_claim_authorized", False)
-                self._steps[request_id] = (required, evidence)
+                retry = authority.get("claim_conflict_auto_retry_authorized", _MISSING_RETRY_FLAG)
+                self._steps[request_id] = (required, retry, evidence)
         return item
 
     def verify_inventory(self, *, require_claims: bool = False) -> None:
@@ -160,7 +164,7 @@ class _RecoveryStore:
             raise _EvidenceReview(
                 "unverified_tick_after_terminal_state", self._terminal_state_id, subject="state",
             )
-        for request_id, (required, expected) in self._steps.items():
+        for request_id, (required, retry, expected) in self._steps.items():
             if request_id in self._result_issues:
                 raise _EvidenceReview(self._result_issues[request_id], request_id)
             if not isinstance(required, bool):
@@ -168,6 +172,10 @@ class _RecoveryStore:
             if require_claims and not required:
                 raise _EvidenceReview("slot_claim_flag_required", request_id)
             observed = self._claims.get(request_id)
+            # Only legacy steps without a declared or persisted claim may omit the flag.
+            legacy = not required and observed is None and retry is _MISSING_RETRY_FLAG
+            if not legacy and retry is not False:
+                raise _EvidenceReview("invalid_claim_conflict_retry_flag", request_id)
             if observed is None and required:
                 raise _EvidenceReview("required_slot_claim_missing", request_id)
             if observed is not None and observed != expected:
