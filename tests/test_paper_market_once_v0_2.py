@@ -460,3 +460,211 @@ class OneTimeMarket(unittest.TestCase):
             self.assertEqual(self.send.call_count, 4)
             self._audit_clone(candidate, 2)
             print("PAPER_APPEND_SYNTHETIC_ONLY stage=verify2 rejected=true unchanged=true")
+
+    def test_exact_two_round_account_history(self):
+        first = self._verified_first()
+
+        second = self.entry(
+            "observe2",
+            FIRST_VERIFIED=first,
+        )
+
+        verified = self.entry(
+            "verify2",
+            FIRST_VERIFIED=first,
+            EXPECTED=second["commit"],
+        )
+
+        self.assertEqual(
+            verified["status"],
+            "REMOTE_ACCOUNT_VERIFIED",
+        )
+
+        root = self.temp / "paper-once-verify2"
+        commits, trees = once.account_history(root, 4)
+
+        self.assertEqual(commits[1], first)
+        self.assertEqual(commits[3], second["commit"])
+
+        self.assertEqual(
+            [len(tree) for tree in trees],
+            [1, 10, 11, 17],
+        )
+
+        steps = sorted(
+            (
+                once.load(path)
+                for path in (
+                    root / "ledger/objects/live-run-step"
+                ).glob("*.json")
+            ),
+            key=lambda step: step["sequence"],
+        )
+
+        self.assertEqual(len(steps), 2)
+
+        first_step, second_step = steps
+
+        self.assertEqual(
+            second_step["previous_state_id"],
+            first_step["next_state_id"],
+        )
+
+        self.assertEqual(
+            second_step["previous_step_id"],
+            first_step["step_id"],
+        )
+
+        self.assertEqual(
+            first_step["run_id"],
+            second_step["run_id"],
+        )
+
+        state_ids = {
+            first_step["previous_state_id"],
+            first_step["next_state_id"],
+            second_step["next_state_id"],
+        }
+
+        self.assertEqual(len(state_ids), 3)
+
+        self.assertEqual(
+            {
+                path.stem
+                for path in (
+                    root / "ledger/objects/live-state"
+                ).glob("*.json")
+            },
+            state_ids,
+        )
+
+        for path, entry in trees[1].items():
+            if path != "ledger/head.json":
+                self.assertEqual(trees[3][path], entry)
+
+        self.assertNotEqual(
+            trees[1]["ledger/head.json"],
+            trees[3]["ledger/head.json"],
+        )
+
+        self.assertEqual(self.send.call_count, 4)
+
+        self._audit_clone(second["commit"], 2)
+
+    def test_reservation_extra_file_blocks_push_and_quote(self):
+        publish = once.publish
+
+        def damage(
+            run, root, previous, message, *, observation=None,
+        ):
+            if observation is None:
+                (root / "claims/unexpected.json").write_text(
+                    "{}",
+                    encoding="utf-8",
+                )
+
+            return publish(
+                run,
+                root,
+                previous,
+                message,
+                observation=observation,
+            )
+
+        with (
+            patch.object(
+                once,
+                "publish",
+                side_effect=damage,
+            ),
+            patch.object(
+                once,
+                "git",
+                wraps=once.git,
+            ) as transport,
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                "Unexpected reservation changes",
+            ):
+                self.entry("observe1")
+
+        self.assertFalse(
+            any(
+                call.args[1] == "push"
+                for call in transport.call_args_list
+            )
+        )
+
+        self.assertEqual(self.send.call_count, 0)
+
+        self.assertIsNone(
+            once.ref_at(self.temp, once.REF)
+        )
+
+        self.assertFalse(
+            (self.temp / "output-observe1").exists()
+        )
+
+    def test_second_reservation_preserves_verified_header(self):
+        first = self._verified_first()
+        publish = once.publish
+
+        def damage(
+            run, root, previous, message, *, observation=None,
+        ):
+            if observation is None:
+                header, = (
+                    root / "ledger/objects/live-run"
+                ).glob("*.json")
+
+                header.write_bytes(
+                    header.read_bytes() + b" "
+                )
+
+            return publish(
+                run,
+                root,
+                previous,
+                message,
+                observation=observation,
+            )
+
+        with (
+            patch.object(
+                once,
+                "publish",
+                side_effect=damage,
+            ),
+            patch.object(
+                once,
+                "git",
+                wraps=once.git,
+            ) as transport,
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                "Unexpected reservation changes",
+            ):
+                self.entry(
+                    "observe2",
+                    FIRST_VERIFIED=first,
+                )
+
+        self.assertFalse(
+            any(
+                call.args[1] == "push"
+                for call in transport.call_args_list
+            )
+        )
+
+        self.assertEqual(self.send.call_count, 2)
+
+        self.assertEqual(
+            once.ref_at(self.temp, once.REF),
+            first,
+        )
+
+        self.assertFalse(
+            (self.temp / "output-observe2").exists()
+        )
