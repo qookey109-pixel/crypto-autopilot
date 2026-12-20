@@ -5,7 +5,7 @@ import argparse
 import json
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from reconcile_live_paper_run_v0_1 import verify_github_paper_ledger
@@ -69,17 +69,23 @@ class Run:
     run_id: str
     sha: str
     revision: str
+    previous_tick_ms: int = 0
 
     def identity(self, number):
         return {"github_run_id": self.run_id, "main_sha": self.sha,
                 "reviewed_revision": self.revision, "sequence": number}
 
+    def checked_time(self) -> int:
+        now = clock_ms()
+        require(type(now) is int and now > self.previous_tick_ms,
+                "Paper clock must advance past the verified tick")
+        require(now < EXPIRES_MS, "Execution window expired")
+        return now
+
     def guard(self, root, expected):
         require(ref_at(ROOT, MAIN) == self.sha, "Main changed")
         require(ref_at(root, REF) == expected, "Reservation or account changed")
-        now = clock_ms()
-        require(now < EXPIRES_MS, "Execution window expired")
-        return now
+        return self.checked_time()
 
 
 def authorize(stage):
@@ -154,12 +160,12 @@ def capture(run, root, reservation):
     bid = max(p for p, _ in book.bids)
     ask = min(p for p, _ in book.asks)
     _check_spread(bid, ask)
-    _check_market_time(book.update_time_ms, clock_ms())
+    _check_market_time(book.update_time_ms, run.checked_time())
     trades = client.get_recent_trades(SYMBOL, limit=100)
     require(trades and all(t.symbol == SYMBOL for t in trades), "Invalid trades")
     latest = max(trades, key=lambda t: t.time_ms)
     quote = {"symbol": SYMBOL, "provider": "PIONEX_PUBLIC", "provider_calls": calls,
-             "captured_at_ms": clock_ms(), "book_time_ms": book.update_time_ms,
+             "captured_at_ms": run.checked_time(), "book_time_ms": book.update_time_ms,
              "trade_time_ms": latest.time_ms, "bid": bid, "ask": ask,
              "trade_price": latest.price, "decision": "NO_TRADE"}
     validate_quote(quote)
@@ -554,6 +560,10 @@ def publish(run, root, previous, message, *, observation=None):
 
 def observe(run, root, number, first):
     previous = audit(run, root, 1, None) if number == 2 else None
+    if previous is not None:
+        # Use only the audited predecessor. Recheck after ref lookups and at capture.
+        run = replace(run, previous_tick_ms=previous["tick_time_ms"])
+        run.checked_time()
     git(root, "config", "user.name", "GitHub Paper acceptance")
     git(root, "config", "user.email", "github-paper-pilot@users.noreply.github.com")
     identity = run.identity(number)
