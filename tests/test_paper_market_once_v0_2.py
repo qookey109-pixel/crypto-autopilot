@@ -410,6 +410,35 @@ class OneTimeMarket(unittest.TestCase):
     def test_disabled_claim_flag_cannot_opt_out_of_github_checks(self) -> None:
         self._check_damaged_handoff("claim_flag", "slot_claim_flag_required")
 
+    def test_duplicate_claim_field_blocks_publication_before_capture(self) -> None:
+        write_new = once.write_new
+
+        def duplicate_owner(path, row):
+            write_new(path, row)
+            if path.parent.name == "claims":
+                raw = path.read_text(encoding="utf-8")
+                path.write_text('{"github_run_id":"999",' + raw[1:], encoding="utf-8")
+
+        with (patch.object(once, "write_new", duplicate_owner),
+              patch.object(once, "git", wraps=once.git) as transport):
+            try:
+                status = self.entry("observe1")["status"]
+            except ValueError as error:
+                self.assertIn("Duplicate Paper evidence field", str(error))
+                status = "REJECTED"
+        pushes = sum(call.args[1] == "push" for call in transport.call_args_list)
+        print(f"ONCE_DUPLICATE_CLAIM_SYNTHETIC_ONLY {status=} "
+              f"mock_requests={self.send.call_count} {pushes=}")
+        self.assertEqual((status, self.send.call_count, pushes), ("REJECTED", 0, 0))
+        self.assertIsNone(once.ref_at(self.temp, once.REF))
+        self.assertFalse((self.temp / "output-observe1").exists())
+
+    def test_duplicate_observation_field_blocks_readback_and_next_quote(self) -> None:
+        self._check_damaged_handoff("duplicate_observation", "Duplicate Paper evidence field")
+
+    def test_duplicate_account_field_blocks_readback_and_next_quote(self) -> None:
+        self._check_damaged_handoff("duplicate_account", "Duplicate Paper evidence field")
+
     def _check_damaged_handoff(self, damage: str, reason: str) -> None:
         first = self.entry("observe1")["commit"]
         writer = self.temp / "paper-once-observe1"
@@ -421,6 +450,22 @@ class OneTimeMarket(unittest.TestCase):
         elif damage == "extra_state":
             path = next((objects / "live-state").glob("*.json"))
             (path.parent / "unreferenced.json").write_bytes(path.read_bytes())
+        elif damage == "duplicate_observation":
+            path = writer / "observations/1.json"
+            raw = path.read_text(encoding="utf-8")
+            # Escaped and literal spellings decode to the same member name.
+            damaged = r'{"decisi\u006fn":"INVALID",' + raw[1:]
+            self.assertEqual(json.loads(damaged)["decision"], "NO_TRADE")
+            path.write_text(damaged, encoding="utf-8")
+        elif damage == "duplicate_account":
+            step, = (objects / "live-run-step").glob("*.json")
+            path = objects / "live-state" / (once.load(step)["next_state_id"] + ".json")
+            raw = path.read_text(encoding="utf-8")
+            field = '"open_position_count":'
+            self.assertIn(field, raw)
+            damaged = raw.replace(field, field + "1," + field, 1)
+            self.assertEqual(json.loads(damaged), json.loads(raw))
+            path.write_text(damaged, encoding="utf-8")
         elif damage == "claim_flag":
             path, = (objects / "live-run-step").glob("*.json")
             record = once.load(path)
@@ -437,7 +482,7 @@ class OneTimeMarket(unittest.TestCase):
 
         # A fresh file-only remote has the same reservation and history length.
         # The clone and expected SHA agree, so neither check can detect this damage.
-        once.git(writer, "add", "--", "ledger/objects")
+        once.git(writer, "add", "--", "ledger/objects", "observations/1.json")
         tree = once.git(writer, "write-tree").stdout.strip()
         parent = once.oid(writer, first + "^")
         damaged = once.git(writer, "commit-tree", tree, "-p", parent,
