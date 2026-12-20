@@ -294,6 +294,14 @@ def require_delta(before, after, added, modified, reason):
     require(changed == modified, reason)
 
 
+def _load_round_record(path: Path, number: int) -> dict:
+    record = load(path)
+    # JSON true and 1.0 both compare equal to 1 in Python.
+    sequence = record.get("sequence")
+    require(type(sequence) is int and sequence == number, "Sequence drift")
+    return record
+
+
 def audit_reservation(run, root, previous):
     number = 1 if previous is None else 2
     commits, trees = account_history(root, 2 * number - 1)
@@ -316,7 +324,7 @@ def audit_reservation(run, root, previous):
     )
 
     require(
-        load(root / path) == {
+        _load_round_record(root / path, number) == {
             **run.identity(number),
             "previous_verified": previous,
         },
@@ -419,13 +427,7 @@ def audit(run, root, number, first):
             "Incomplete record",
         )
 
-    head = load(root / "ledger/head.json")
-
-    require(
-        type(head["sequence"]) is int
-        and head["sequence"] == number,
-        "Sequence drift",
-    )
+    head = _load_round_record(root / "ledger/head.json", number)
 
     store = LocalPaperRunStore(
         (root / "ledger/objects").resolve()
@@ -443,8 +445,8 @@ def audit(run, root, number, first):
     latest = None
 
     for n in range(number, 0, -1):
-        claim = load(root / f"claims/{n}.json")
-        row = load(root / f"observations/{n}.json")
+        claim = _load_round_record(root / f"claims/{n}.json", n)
+        row = _load_round_record(root / f"observations/{n}.json", n)
         identity = run.identity(n)
 
         require(
@@ -605,7 +607,7 @@ def main():
         commit = expected
         audit(run, root, number, first)
     require(ref_at(root, REF) == commit, "Final remote mismatch")
-    row = load(root / f"observations/{number}.json")
+    row = _load_round_record(root / f"observations/{number}.json", number)
     result = {**run.identity(number), "commit": commit, "account": row["run_id"],
               "status": "OBSERVED" if writer else "REMOTE_ACCOUNT_VERIFIED",
               "cash_usd": 10000, "positions": 0, "decision": "NO_TRADE",
