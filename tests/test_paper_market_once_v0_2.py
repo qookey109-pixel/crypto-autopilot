@@ -353,6 +353,9 @@ class OneTimeMarket(unittest.TestCase):
             # Keep the public reservation intact. Lose only the inner slot claim.
             claim, = (objects / "live-run-claim").glob("*.json")
             claim.unlink()
+        elif damage == "extra_state":
+            path = next((objects / "live-state").glob("*.json"))
+            (path.parent / "unreferenced.json").write_bytes(path.read_bytes())
         elif damage == "claim_flag":
             path, = (objects / "live-run-step").glob("*.json")
             record = once.load(path)
@@ -369,19 +372,21 @@ class OneTimeMarket(unittest.TestCase):
 
         # A fresh file-only remote has the same reservation and history length.
         # The clone and expected SHA agree, so neither check can detect this damage.
-        once.git(writer, "add", "-u", "--", "ledger/objects")
+        once.git(writer, "add", "--", "ledger/objects")
         tree = once.git(writer, "write-tree").stdout.strip()
         parent = once.oid(writer, first + "^")
         damaged = once.git(writer, "commit-tree", tree, "-p", parent,
                            "-m", "Incomplete synthetic handoff").stdout.strip()
-        self.remote = str(self.temp / "damaged.git")
-        once.git(self.temp, "init", "--bare", "--initial-branch=main", self.remote)
-        once.git(self.repo, "push", self.remote, "HEAD:" + once.MAIN)
-        once.git(writer, "push", self.remote, damaged + ":" + once.REF)
-        self.enterContext(patch.object(once, "REMOTE", self.remote))
+        self._serve_damaged(writer, damaged)
         self.now += 30_000
-        self.enterContext(patch.object(once.LocalPaperRunStore, "put_json",
-                                       side_effect=AssertionError("Unexpected ledger write")))
+
+        def reject_write(*args, **kwargs):
+            requests = self.send.call_count - 2
+            unchanged = once.ref_at(self.temp, once.REF) == damaged
+            raise AssertionError(f"Unexpected ledger write: {damage=} {requests=} {unchanged=}")
+
+        for method in ("put_json", "put_json_if_absent"):
+            self.enterContext(patch.object(once.LocalPaperRunStore, method, side_effect=reject_write))
         for stage, inputs in (("verify1", {"EXPECTED": damaged}),
                               ("observe2", {"FIRST_VERIFIED": damaged})):
             with self.subTest(stage=stage):
@@ -401,3 +406,57 @@ class OneTimeMarket(unittest.TestCase):
                 clone = self.temp / ("paper-once-" + stage)
                 self.assertEqual(once.oid(clone), damaged)
                 self.assertEqual(once.git(clone, "status", "--porcelain").stdout, "")
+
+    def _serve_damaged(self, writer: Path, damaged: str) -> None:
+        self.remote = str(self.temp / "damaged.git")
+        once.git(self.temp, "init", "--bare", "--initial-branch=main", self.remote)
+        once.git(self.repo, "push", self.remote, "HEAD:" + once.MAIN)
+        once.git(writer, "push", self.remote, damaged + ":" + once.REF)
+        self.enterContext(patch.object(once, "REMOTE", self.remote))
+
+    def test_unreferenced_state_blocks_readback_and_the_next_quote(self) -> None:
+        self._check_damaged_handoff("extra_state", "Unexpected observation changes")
+
+    def test_second_commit_cannot_rewrite_a_verified_object(self) -> None:
+        first = self._verified_first()
+        writer = self.temp / "paper-once-observe2"
+        publish = once.publish
+
+        def rewrite_header(run, root, previous, message, *, observation=None):
+            if observation is not None:
+                # Same JSON value, different bytes in the already verified run header.
+                header, = (root / "ledger/objects/live-run").glob("*.json")
+                header.write_bytes(header.read_bytes() + b" ")
+            return publish(run, root, previous, message, observation=observation)
+
+        with patch.object(once, "publish", rewrite_header):
+            try:
+                status = self.entry("observe2", FIRST_VERIFIED=first)["status"]
+            except ValueError as error:
+                self.assertIn("Unexpected observation changes", str(error))
+                status = "REJECTED"
+        candidate = once.oid(writer)
+        reservation = once.oid(writer, "HEAD^")
+        self.assertEqual(once.oid(writer, "HEAD~2"), first)
+        self.assertNotEqual(once.oid(writer, "HEAD:ledger/objects/live-run"),
+                            once.oid(writer, "HEAD~2:ledger/objects/live-run"))
+        pending = once.ref_at(self.temp, once.REF) == reservation
+        print(f"PAPER_APPEND_SYNTHETIC_ONLY stage=observe2 {status=} {pending=}")
+        with self.subTest(stage="observe2"):
+            self.assertEqual((status, pending), ("REJECTED", True))
+            self.assertFalse((self.temp / "output-observe2").exists())
+
+        # Independently present that exact four-commit history to a fresh reader.
+        self._serve_damaged(writer, candidate)
+        with self.subTest(stage="verify2"), patch.object(once, "git", wraps=once.git) as transport:
+            try:
+                status = self.entry("verify2", FIRST_VERIFIED=first, EXPECTED=candidate)["status"]
+            except ValueError as error:
+                self.assertIn("Unexpected observation changes", str(error))
+                status = "REJECTED"
+            self.assertEqual(status, "REJECTED")
+            self.assertFalse(any(call.args[1] == "push" for call in transport.call_args_list))
+            self.assertFalse((self.temp / "output-verify2").exists())
+            self.assertEqual(self.send.call_count, 4)
+            self._audit_clone(candidate, 2)
+            print("PAPER_APPEND_SYNTHETIC_ONLY stage=verify2 rejected=true unchanged=true")
