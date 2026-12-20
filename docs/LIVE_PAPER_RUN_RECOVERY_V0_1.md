@@ -174,9 +174,21 @@ Preserve the evidence for review. Do not recreate claims or replay a provider.
 
 Historical steps with the claim flag absent or false do not require a claim.
 Any present claim still has to match. An ambiguous tick following the terminal
-state still requires review, even when runs share a state. These additional
-checks apply at the CLI boundary only. Direct callers of the frozen recovery
-functions do not inherit them.
+state still requires review, even when runs share a state. Direct callers of
+the frozen recovery functions do not inherit these extra checks.
+
+### GitHub Paper checkout verification
+
+The GitHub ledger fixture and the V0.2 market runner share the recovery
+inventory checks during checkout verification. Both writers require one
+slot claim per step. A saved step cannot opt out by clearing its claim flag.
+Even with a matching Git commit, inconsistent evidence must stop readback
+and continuation before any new reservation, market request or push.
+The checkout verifier never repairs seals or replays a provider.
+
+Exercise the entry points with disposable Git repositories and a mocked feed
+using `python -m pytest -q -s tests/test_github_paper_remote_pilot_v0_1.py tests/test_paper_market_once_v0_2.py`.
+This test grants no execution authority.
 
 ### CLI agreement between committed and stored states
 

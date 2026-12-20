@@ -6,6 +6,8 @@ import json
 import subprocess
 from pathlib import Path
 
+from reconcile_live_paper_run_v0_1 import verify_github_paper_ledger
+
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import validate_strategy_registry
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.run_claim_v0_1 import LivePaperRunClaimPolicy
@@ -13,7 +15,6 @@ from crypto_autopilot.paper.run_coordinator_v0_1 import (
     LivePaperRunCoordinatorPolicy,
     coordinate_live_paper_run_step,
 )
-from crypto_autopilot.paper.run_recovery_v0_1 import reconcile_live_paper_run
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,11 +37,9 @@ def git(root, *args):
 
 
 def audit(store, head):
-    report = reconcile_live_paper_run(run_id=head["run_id"], store=store)
-    if (report["state"] != "RUN_CONSISTENT"
-            or report["terminal_step_id"] != head["step_id"]
-            or report["step_count"] != head["sequence"]):
-        raise ValueError("Ledger lineage requires review")
+    verify_github_paper_ledger(
+        store=store, run_id=head["run_id"], sequence=head["sequence"], step_id=head["step_id"],
+    )
     step = store.get_json("live-run-step", head["step_id"])
     if (step is None or step["tick_time_ms"] != head["slot_ms"]
             or step["run_name"] != RUN_NAME or step["sequence"] != head["sequence"]):

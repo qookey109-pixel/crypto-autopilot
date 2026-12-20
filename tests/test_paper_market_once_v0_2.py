@@ -335,3 +335,69 @@ class OneTimeMarket(unittest.TestCase):
         self.assertFalse((self.temp / "output-observe2").exists())
         self.assertEqual(self.send.call_count, 2)
         print("ONCE_SYNTHETIC_CONFLICT losing_writer_requests=0 winner_preserved=true")
+
+    def test_missing_ledger_claim_blocks_readback_and_the_next_quote(self) -> None:
+        self._check_damaged_handoff("missing_claim", "required_slot_claim_missing")
+
+    def test_saved_state_drift_blocks_readback_and_the_next_quote(self) -> None:
+        self._check_damaged_handoff("state_drift", "persisted_step_state_mismatch")
+
+    def test_disabled_claim_flag_cannot_opt_out_of_github_checks(self) -> None:
+        self._check_damaged_handoff("claim_flag", "slot_claim_flag_required")
+
+    def _check_damaged_handoff(self, damage: str, reason: str) -> None:
+        first = self.entry("observe1")["commit"]
+        writer = self.temp / "paper-once-observe1"
+        objects = writer / "ledger/objects"
+        if damage == "missing_claim":
+            # Keep the public reservation intact. Lose only the inner slot claim.
+            claim, = (objects / "live-run-claim").glob("*.json")
+            claim.unlink()
+        elif damage == "claim_flag":
+            path, = (objects / "live-run-step").glob("*.json")
+            record = once.load(path)
+            record["authority"]["paper_run_slot_claim_authorized"] = False
+            path.write_text(json.dumps(record))
+        else:
+            step, = (objects / "live-run-step").glob("*.json")
+            path = objects / "live-state" / (once.load(step)["next_state_id"] + ".json")
+            saved = once.load(path)
+            account = saved["checkpoint_report"]["account_snapshot"]
+            self.assertEqual(account["open_position_count"], 0)
+            account["open_position_count"] = False  # Equal in Python, distinct JSON.
+            path.write_text(json.dumps(saved))
+
+        # A fresh file-only remote has the same reservation and history length.
+        # The clone and expected SHA agree, so neither check can detect this damage.
+        once.git(writer, "add", "-u", "--", "ledger/objects")
+        tree = once.git(writer, "write-tree").stdout.strip()
+        parent = once.oid(writer, first + "^")
+        damaged = once.git(writer, "commit-tree", tree, "-p", parent,
+                           "-m", "Incomplete synthetic handoff").stdout.strip()
+        self.remote = str(self.temp / "damaged.git")
+        once.git(self.temp, "init", "--bare", "--initial-branch=main", self.remote)
+        once.git(self.repo, "push", self.remote, "HEAD:" + once.MAIN)
+        once.git(writer, "push", self.remote, damaged + ":" + once.REF)
+        self.enterContext(patch.object(once, "REMOTE", self.remote))
+        self.now += 30_000
+        self.enterContext(patch.object(once.LocalPaperRunStore, "put_json",
+                                       side_effect=AssertionError("Unexpected ledger write")))
+        for stage, inputs in (("verify1", {"EXPECTED": damaged}),
+                              ("observe2", {"FIRST_VERIFIED": damaged})):
+            with self.subTest(stage=stage):
+                with patch.object(once, "git", wraps=once.git) as transport:
+                    try:
+                        status = self.entry(stage, **inputs)["status"]
+                    except ValueError as error:
+                        self.assertIn(reason, str(error))
+                        status = "REJECTED"
+                pushes = sum(call.args[1] == "push" for call in transport.call_args_list)
+                requests = self.send.call_count - 2
+                unchanged = once.ref_at(self.temp, once.REF) == damaged
+                print(f"PAPER_HANDOFF_SYNTHETIC_ONLY {damage=} {stage=} {status=} "
+                      f"mock_requests={requests} {pushes=} {unchanged=}")
+                self.assertEqual((status, requests, pushes, unchanged), ("REJECTED", 0, 0, True))
+                self.assertFalse((self.temp / f"output-{stage}").exists())
+                clone = self.temp / ("paper-once-" + stage)
+                self.assertEqual(once.oid(clone), damaged)
+                self.assertEqual(once.git(clone, "status", "--porcelain").stdout, "")

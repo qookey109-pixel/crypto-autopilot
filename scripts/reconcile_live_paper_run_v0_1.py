@@ -148,7 +148,7 @@ class _RecoveryStore:
                 self._steps[request_id] = (required, evidence)
         return item
 
-    def verify_inventory(self) -> None:
+    def verify_inventory(self, *, require_claims: bool = False) -> None:
         if self._state_mismatch is not None:
             raise _EvidenceReview(
                 "persisted_step_state_mismatch", self._state_mismatch, subject="state",
@@ -165,6 +165,8 @@ class _RecoveryStore:
                 raise _EvidenceReview(self._result_issues[request_id], request_id)
             if not isinstance(required, bool):
                 raise _EvidenceReview("invalid_slot_claim_flag", request_id)
+            if require_claims and not required:
+                raise _EvidenceReview("slot_claim_flag_required", request_id)
             observed = self._claims.get(request_id)
             if observed is None and required:
                 raise _EvidenceReview("required_slot_claim_missing", request_id)
@@ -192,6 +194,27 @@ class _RecoveryStore:
         self.receipts.append(receipt)
         self.unconfirmed = None
         return receipt
+
+
+def verify_github_paper_ledger(
+    *, store: LocalPaperRunStore, run_id: str, sequence: int, step_id: str,
+) -> None:
+    """Check the cloned run and its mandatory claims without repairing any evidence."""
+    if not isinstance(store, LocalPaperRunStore):
+        raise ValueError("Expected a GitHub Paper checkout")
+    audit = _RecoveryStore(store, run_id)
+    try:
+        report = reconcile_live_paper_run(
+            run_id=run_id, store=audit, repair_missing_result_seals=False,
+        )
+        if (report["state"] != "RUN_CONSISTENT" or report["terminal_step_id"] != step_id
+                or report["step_count"] != sequence):
+            raise ValueError("GitHub Paper ledger requires review")
+        audit.verify_inventory(require_claims=True)
+        if report["claim_count"] != sequence:
+            raise ValueError("Expected one GitHub Paper claim per step")
+    except _EvidenceReview as error:
+        raise ValueError(f"GitHub Paper ledger requires review: {error}") from error
 
 
 def _load_json(path: Path) -> dict[str, object]:
