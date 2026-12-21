@@ -46,3 +46,27 @@ test('hidden tab stops and resumes without requests while hidden',async({page,co
  await page.evaluate(()=>window.setTestHidden(false));
  await expect.poll(()=>calls).toBe(2);
 });
+test('two visible tabs share a single ten-second budget and snapshot',async({page,context})=>{
+ let calls=0;
+ await context.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false}));
+ await context.route(url,route=>{calls++;return route.fulfill({json:create(Date.now()),headers:{'access-control-allow-origin':'*'}});});
+ const other=await context.newPage();
+ await Promise.all([page.goto('./pionex-markets.html'),other.goto('./pionex-markets.html')]);
+ await expect(page.getByRole('cell',{name:'BTC_USDT'})).toBeVisible();
+ await expect(other.getByRole('cell',{name:'BTC_USDT'})).toBeVisible();
+ expect(calls).toBe(1);
+ await other.getByRole('button',{name:'檢查更新'}).click();
+ expect(calls).toBe(1);
+ await other.close();
+});
+test('provider denial shows a stop, does not use fallback or issue a second call',async({page,context})=>{
+ const hosts=[];
+ await context.route('https://**/*',route=>{if(new URL(route.request().url()).hostname==='qookey109-pixel.github.io')return route.continue();
+  hosts.push(route.request().url());return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},body:''});
+ });
+ await page.clock.install();
+ await page.goto('./pionex-markets.html');
+ await expect(page.getByRole('status')).toContainText('已停止更新');
+ await page.clock.fastForward(300000);
+ expect(hosts).toEqual([url]);
+});

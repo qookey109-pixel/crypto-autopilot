@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.pionex.com; base-uri 'none'; form-action 'none'">
+<title>Pionex 全市場行情｜Crypto Autopilot</title>
+<link rel="stylesheet" href="./assets/css/pionex-markets.css">
+<script src="./assets/js/pionex-markets.js" defer></script>
+</head>
+<body><main>
+<a href="./">返回 Crypto Autopilot</a>
+<h1>Pionex 全市場行情</h1>
+<p>現貨交易對。公開資料、僅供研究，不連接帳戶、模擬交易或下單。</p>
+<p>前景每 10 秒批量查詢；切到背景、離線或關頁即不再輪詢。不代表 24 小時背景收集。</p>
+<p role="status" id="status">等待第一次更新</p>
+<dl class="stats">
+<div><dt>最近成功</dt><dd id="updated">尚未取得</dd></div>
+<div><dt>本瀏覽器批量請求</dt><dd id="attempts" data-testid="attempts">0</dd></div>
+<div><dt>已讀取的回應內容</dt><dd id="bytes">0 B</dd></div>
+</dl>
+<p class="note">計量為讀到的解壓後資料，不含 HTTP 標頭；不是網路實際傳輸量。統計隨瀏覽器網站資料保留。</p>
+<div class="controls"><label>搜尋交易對 <input id="search" type="search" placeholder="BTC 或 USDC"></label>
+<label>排序 <select id="sort"><option value="symbol">交易對</option><option value="change">漲跌幅</option><option value="volume">成交量</option></select></label>
+<button id="retry" type="button">檢查更新</button></div>
+<p id="summary">尚未取得交易對。</p>
+<div class="table" tabindex="0" aria-label="可水平捲動的市場表"><table>
+<caption>交易對及 24 小時市場資料</caption>
+<thead><tr><th scope="col">交易對</th><th scope="col">最新價</th><th scope="col">24H 漲跌</th><th scope="col">24H 最高</th><th scope="col">24H 最低</th><th scope="col">24H 成交量（基礎幣）</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p><a href="https://www.pionex.com/docs/api-docs/trade-api/market" rel="noreferrer">Pionex 公開 API 文件</a></p>
+<noscript>開啟 JavaScript 才能讀取公開行情。</noscript></main></body></html>
