@@ -70,3 +70,26 @@ test('provider denial shows a stop, does not use fallback or issue a second call
  await page.clock.fastForward(300000);
  expect(hosts).toEqual([url]);
 });
+
+// Single user-requested public source check, not an ongoing CI dependency.
+// This can only execute on Dashboard PR run #2281 attempt 1 and desktop Chromium.
+test('one-shot Pionex Pages-origin transport receipt',async ({},info)=>{
+ const e=process.env;
+ test.skip(e.GITHUB_WORKFLOW!=='Dashboard GitHub Pages' || e.GITHUB_EVENT_NAME!=='pull_request' ||
+   e.GITHUB_HEAD_REF!=='feature/pionex-public-markets-view-v1' || e.GITHUB_RUN_NUMBER!=='2281' ||
+   e.GITHUB_RUN_ATTEMPT!=='1' || info.project.name!=='desktop-chromium','Outside the single authorized source check');
+ const origin='https://qookey109-pixel.github.io';
+ const r=await fetch(url,{headers:{origin},redirect:'manual',signal:AbortSignal.timeout(8000)});
+ const allow=r.headers.get('access-control-allow-origin');
+ const cors=allow==='*'||allow===origin;
+ console.log(JSON.stringify({source:'Pionex public SPOT ticker',requests:1,status:r.status,cors}));
+ expect(r.status).toBe(200);
+ expect(cors).toBe(true);
+ const reader=r.body.getReader(),parts=[];let bytes=0;
+ try {for(;;){const c=await reader.read();if(c.done)break;bytes+=c.value.byteLength;if(bytes>2000000){await reader.cancel();throw Error('Body over viewer cap');}parts.push(Buffer.from(c.value));}}
+ finally {reader.releaseLock();}
+ const payload=JSON.parse(Buffer.concat(parts).toString('utf8'));
+ expect(payload.result).toBe(true);
+ expect(payload.data.tickers.length).toBeGreaterThan(0);
+ console.log(JSON.stringify({pairs:payload.data.tickers.length,decodedPayloadBytes:bytes}));
+});
