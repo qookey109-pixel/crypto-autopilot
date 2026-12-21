@@ -491,6 +491,9 @@ class OneTimeMarket(unittest.TestCase):
     def test_saved_state_drift_blocks_readback_and_the_next_quote(self) -> None:
         self._check_damaged_handoff("state_drift", "persisted_step_state_mismatch")
 
+    def test_non_append_only_step_blocks_readback_and_the_next_quote(self) -> None:
+        self._check_damaged_handoff("mutable_step", "step_append_only_required")
+
     def test_claim_retry_permission_blocks_readback_and_the_next_quote(self) -> None:
         self._check_damaged_handoff("claim_retry", "invalid_claim_conflict_retry_flag")
 
@@ -578,10 +581,13 @@ class OneTimeMarket(unittest.TestCase):
             damaged = raw.replace(field, field + "1," + field, 1)
             self.assertEqual(json.loads(damaged), json.loads(raw))
             path.write_text(damaged, encoding="utf-8")
-        elif damage in ("claim_flag", "claim_retry"):
+        elif damage in ("claim_flag", "claim_retry", "mutable_step"):
             path, = (objects / "live-run-step").glob("*.json")
             record = once.load(path)
-            if damage == "claim_retry":
+            if damage == "mutable_step":
+                self.assertIs(record["authority"]["append_only_run_ledger"], True)
+                record["authority"]["append_only_run_ledger"] = False
+            elif damage == "claim_retry":
                 record["authority"]["claim_conflict_auto_retry_authorized"] = True
             else:
                 record["authority"]["paper_run_slot_claim_authorized"] = False

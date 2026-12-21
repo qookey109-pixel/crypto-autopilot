@@ -361,6 +361,39 @@ class RecoveryClaimBinding(unittest.TestCase):
         )
         self.assertEqual(snapshot(self.root), before)
 
+    def test_step_must_confirm_append_only_before_audit_or_earlier_repair(self) -> None:
+        first = self.commit("append-only")
+        second = self.commit("append-only", first["run_step"])
+        step = self.root / "live-run-step" / (second["step_id"] + ".json")
+        seal = self.root / "live-run-result" / (first["request_id"] + ".json")
+        original = step.read_bytes()
+        key = "append_only_run_ledger"
+        self.assertIs(json.loads(original)["authority"][key], True)
+        for repair in (False, True):
+            for case in ("disabled", "missing", "numeric", "null"):
+                with self.subTest(case=case, repair=repair):
+                    if repair:
+                        seal.unlink(missing_ok=True)
+                    payload = json.loads(original)
+                    if case == "missing":
+                        del payload["authority"][key]
+                    else:
+                        payload["authority"][key] = {"disabled": False, "numeric": 1, "null": None}[case]
+                    step.write_text(json.dumps(payload))
+                    before = snapshot(self.root)
+                    code, report = self.recover(first["run_id"], repair=repair)
+                    unchanged = snapshot(self.root) == before
+                    print(f"PAPER_APPEND_ONLY_SYNTHETIC_ONLY {case=} {repair=} "
+                          f"state={report['state']} writes={report['result_seal_writes_performed']} "
+                          f"{unchanged=}")
+                    self.assertEqual((code, report["state"]), (3, "REVIEW_REQUIRED"))
+                    self.assertEqual(report["reason"], "step_append_only_required")
+                    self.assertEqual(report["blocked_request_id"], second["request_id"])
+                    self.assertEqual(report["storage_receipts"], [])
+                    self.assertEqual(report["provider_requests_performed"], 0)
+                    self.assertEqual(report["result_seal_writes_performed"], 0)
+                    self.assertTrue(unchanged)
+
     def test_claim_retry_flag_blocks_audit_and_earlier_seal_repair(self) -> None:
         first = self.commit("claim-check")
         second = self.commit("claim-check", first["run_step"])
