@@ -13,7 +13,7 @@ from run_github_paper_market_pilot_v0_1 import (
     DeniedFeed, _check_market_time, _check_spread, _slot_owner, bounded, clock_ms,
     load, registry_gate, write_new,
 )
-from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, git
+from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
 
 from crypto_autopilot.paper.cloud_genesis_v0_1 import initialize_cloud_paper_state
 from crypto_autopilot.paper.cloud_pionex_client_v0_1 import CloudPaperPionexPublicClient
@@ -511,17 +511,7 @@ def audit(run, root, number, first):
 
 
 def require_push_update(output: str, *, creating: bool) -> None:
-    # A second sender of the same commit gets exit code 0 and the same remote SHA.
-    # Porcelain marks that no-op with '='. Preserve the space that means fast-forward.
-    rows = [line.split("\t") for line in output.splitlines() if "\t" in line]
-    require(len(rows) == 1 and len(rows[0]) == 3, "Missing or ambiguous push status")
-    flag, mapping, summary = rows[0]
-    require(
-        flag == ("*" if creating else " ")
-        and mapping in {"HEAD:" + REF, REF + ":" + REF}
-        and summary.strip(),
-        "Push did not update the expected Paper ref. No retry",
-    )
+    check_paper_push(output, ref=REF, creating=creating)
 
 
 def publish(run, root, previous, message, *, observation=None):

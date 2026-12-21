@@ -47,6 +47,19 @@ def assert_bounded(root):
         raise ValueError("Pilot size limit")
 
 
+def check_paper_push(output: str, *, ref: str, creating: bool) -> None:
+    # A second sender of the same commit gets exit code 0 and the same remote SHA.
+    # Porcelain marks that no-op with '='. Preserve the space that means fast-forward.
+    rows = [line.split("\t") for line in output.splitlines() if "\t" in line]
+    if len(rows) != 1 or len(rows[0]) != 3:
+        raise ValueError("Missing or ambiguous push status")
+    flag, mapping, summary = rows[0]
+    if (flag != ("*" if creating else " ")
+            or mapping not in {"HEAD:" + ref, ref + ":" + ref}
+            or not summary.strip()):
+        raise ValueError("Push did not update the expected Paper ref. No retry")
+
+
 def run_stage(remote, work, stage, expected=None):
     if stage not in ("seed", "continue", "verify"):
         raise ValueError("Unknown pilot stage")
@@ -91,7 +104,8 @@ def run_stage(remote, work, stage, expected=None):
             or remote_head(parent, remote) != before):
         raise ValueError("Concurrent change or unexpected fixture result")
     # Only the fixed branch, no force, one attempt. An ambiguous push is not retried.
-    git(work, "push", remote, "HEAD:" + REF)
+    pushed = git(work, "push", "--porcelain", remote, "HEAD:" + REF)
+    check_paper_push(pushed.stdout, ref=REF, creating=stage == "seed")
     if remote_head(parent, remote) != result["commit"]:
         raise ValueError("Remote write readback mismatch")
     return {**result, "stage": stage, "remote_writes": 1}
