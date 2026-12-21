@@ -45,6 +45,71 @@ class GitHubRemotePilotTests(unittest.TestCase):
         self.assertEqual(tip, expected, "unexpected commit in checkout")
         self.assertEqual(git(work, "status", "--porcelain", "--untracked-files=all").stdout, "")
 
+    def test_identical_seed_push_cannot_claim_the_winners_write(self):
+        self._check_push_outcome("seed")
+
+    def test_identical_continuation_requires_independent_readback(self):
+        self._check_push_outcome("continue")
+
+    def test_lost_continuation_ack_does_not_retry_a_durable_write(self):
+        self._check_push_outcome("continue", lose_ack=True)
+
+    def _check_push_outcome(self, stage, *, lose_ack=False):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            first = None
+            if stage == "continue":
+                first = run_stage(remote, root / "one", "seed")["commit"]
+            writer = root / "writer"
+            attempts = []
+
+            def race(work, command, *args, **kwargs):
+                if command != "push":
+                    return git(work, command, *args, **kwargs)
+                attempts.append(git(work, "rev-parse", "HEAD").stdout.strip())
+                self.assertEqual(len(attempts), 1, "unexpected retry")
+                self.assertEqual(remote_head(root, remote), first)
+                if not lose_ack:
+                    # The competing sender wins after the final ref check with identical bytes.
+                    git(work, "push", remote, "HEAD:refs/heads/" + BRANCH)
+                    self.assertEqual(remote_head(root, remote), attempts[0])
+                result = git(work, command, *args, **kwargs)
+                self.assertEqual(result.returncode, 0)
+                if lose_ack:
+                    raise TimeoutError("lost fixture acknowledgement")
+                return result
+
+            with patch("run_github_paper_remote_pilot_v0_1.git", race):
+                try:
+                    result = run_stage(remote, writer, stage, first)
+                    outcome = f"claimed_{result['remote_writes']}"
+                except TimeoutError as error:
+                    self.assertEqual(str(error), "lost fixture acknowledgement")
+                    outcome = "unknown"
+                except ValueError as error:
+                    self.assertIn("Push did not update", str(error))
+                    outcome = "rejected"
+
+            tip, = attempts
+            self.assert_unchanged(remote, writer, tip)
+            reader = root / "reader"
+            with patch("run_github_paper_remote_pilot_v0_1.advance") as advance_spy:
+                if stage == "seed":
+                    with self.assertRaisesRegex(ValueError, "existing fixture slot"):
+                        run_stage(remote, reader, "verify", tip)
+                else:
+                    proof = run_stage(remote, reader, "verify", tip)
+                    self.assertEqual(proof["status"], "FIXTURE_REPLAY_NO_CHANGE")
+                    self.assertEqual((proof["sequence"], proof["commit"]), (2, tip))
+                    self.assertEqual((proof["remote_writes"], proof["provider_calls"]), (0, 0))
+                advance_spy.assert_not_called()
+            self.assert_unchanged(remote, reader, tip)
+            print(f"PAPER_PUSH_SYNTHETIC_ONLY {stage=} {lose_ack=} {outcome=} "
+                  f"attempts={len(attempts)} tip_preserved=True")
+            self.assertEqual(outcome, "unknown" if lose_ack else "rejected")
+
     def test_verify_cannot_complete_first_slot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
