@@ -37,6 +37,13 @@ class _RequestEvidence(NamedTuple):
     candidate_specs_sha256: object
 
 
+class _StepEvidence(NamedTuple):
+    append_only: object
+    claim_required: object
+    retry: object
+    request: _RequestEvidence
+
+
 class _EvidenceReview(Exception):
     def __init__(
         self, reason: str, object_id: str, *,
@@ -53,7 +60,7 @@ class _RecoveryStore:
     def __init__(self, store: LocalPaperRunStore | R2PaperRunStore, run_id: str) -> None:
         self.store = store
         self.run_id = run_id
-        self._steps: dict[str, tuple[object, object, _RequestEvidence]] = {}
+        self._steps: dict[str, _StepEvidence] = {}
         self._claims: dict[str, _RequestEvidence] = {}
         self._slots: set[str] = set()
         self._next_sequence = 0
@@ -147,9 +154,12 @@ class _RecoveryStore:
             if kind == "live-run-claim":
                 self._claims[request_id] = evidence
             elif isinstance(authority, Mapping):
-                required = authority.get("paper_run_slot_claim_authorized", False)
-                retry = authority.get("claim_conflict_auto_retry_authorized", _MISSING_RETRY_FLAG)
-                self._steps[request_id] = (required, retry, evidence)
+                self._steps[request_id] = _StepEvidence(
+                    append_only=authority.get("append_only_run_ledger"),
+                    claim_required=authority.get("paper_run_slot_claim_authorized", False),
+                    retry=authority.get("claim_conflict_auto_retry_authorized", _MISSING_RETRY_FLAG),
+                    request=evidence,
+                )
         return item
 
     def verify_inventory(self, *, require_claims: bool = False) -> None:
@@ -164,21 +174,25 @@ class _RecoveryStore:
             raise _EvidenceReview(
                 "unverified_tick_after_terminal_state", self._terminal_state_id, subject="state",
             )
-        for request_id, (required, retry, expected) in self._steps.items():
+        for request_id, step in self._steps.items():
             if request_id in self._result_issues:
                 raise _EvidenceReview(self._result_issues[request_id], request_id)
+            # The verified header is append-only, but the step ID excludes authority.
+            if step.append_only is not True:
+                raise _EvidenceReview("step_append_only_required", request_id)
+            required = step.claim_required
             if not isinstance(required, bool):
                 raise _EvidenceReview("invalid_slot_claim_flag", request_id)
             if require_claims and not required:
                 raise _EvidenceReview("slot_claim_flag_required", request_id)
             observed = self._claims.get(request_id)
             # Only legacy steps without a declared or persisted claim may omit the flag.
-            legacy = not required and observed is None and retry is _MISSING_RETRY_FLAG
-            if not legacy and retry is not False:
+            legacy = not required and observed is None and step.retry is _MISSING_RETRY_FLAG
+            if not legacy and step.retry is not False:
                 raise _EvidenceReview("invalid_claim_conflict_retry_flag", request_id)
             if observed is None and required:
                 raise _EvidenceReview("required_slot_claim_missing", request_id)
-            if observed is not None and observed != expected:
+            if observed is not None and observed != step.request:
                 raise _EvidenceReview("slot_claim_evidence_mismatch", request_id)
 
     def list_json_ids(self, kind: str) -> tuple[str, ...]:
