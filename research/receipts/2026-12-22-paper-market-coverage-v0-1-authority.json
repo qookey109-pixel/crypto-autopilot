@@ -1,0 +1,42 @@
+{
+  "schema": "qookey-paper-market-coverage-authority-v0.1",
+  "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
+  "date": "2026-12-22",
+  "request": "The owner asked in the project chat to adjust the covered pairs, to keep Pionex as the main venue and to include all of them.",
+  "config": "config/github_paper_continuous_v0_1.json",
+  "runner": "scripts/run_github_paper_continuous_v0_1.py",
+  "replaces": {
+    "eligible_coins": {
+      "from": "32_LISTED_COINS",
+      "to": "EVERY_PIONEX_USDT_CRYPTO_PERPETUAL"
+    },
+    "markets_read_per_cycle": {
+      "from": 5,
+      "to": 20
+    },
+    "max_provider_requests_per_cycle": {
+      "from": 8,
+      "to": 23
+    },
+    "max_tracked_bytes": {
+      "from": 52428800,
+      "to": 209715200
+    }
+  },
+  "unchanged": {
+    "breadth_markets": 23,
+    "tradable_symbols": "ONLY_THOSE_NAMED_BY_A_REGISTERED_STRATEGY",
+    "maximum_spread_bps": 30
+  },
+  "registered_strategies": 0,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_registration",
+    "automatic_promotion",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

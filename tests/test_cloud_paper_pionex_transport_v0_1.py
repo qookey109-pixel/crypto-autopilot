@@ -52,7 +52,7 @@ class CloudPaperPionexTransportTests(unittest.TestCase):
         )
         with patch.object(client, "_pace", side_effect=lambda: events.append("pace")):
             with patch(f"{MODULE}.build_opener", return_value=opener) as factory:
-                value = (method or client.list_perpetual_symbols)()
+                value = (method or CloudPaperPionexPublicClient.list_perpetual_symbols)(client)
         factory.assert_called_once_with(_NoRedirect)
         self.assertEqual(events, ["pace", "evidence", "send"])
         self.assertEqual(opener.open.call_count, 1)
@@ -72,6 +72,15 @@ class CloudPaperPionexTransportTests(unittest.TestCase):
         self.assertEqual(value, ["BTC_USDT_PERP"])
         self.assertTrue(request.full_url.startswith("https://api.pionex.com/"))
         self.assertEqual(response.read_limits, [MAX_RESPONSE_BYTES + 1])
+
+    def test_base_currency_comes_from_the_same_single_request(self):
+        response = Response(json.dumps({
+            "result": True,
+            "data": {"symbols": [{"symbol": "ANT_USDT_PERP", "baseCurrency": "ANTX"},
+                                 {"symbol": "BTC_USDT_PERP"}]},
+        }).encode())
+        value, _ = self.request(response, method=CloudPaperPionexPublicClient.list_perpetual_bases)
+        self.assertEqual(value, {"ANT_USDT_PERP": "ANTX", "BTC_USDT_PERP": ""})
 
     def test_legacy_kline_parser_retains_sorting(self):
         client = CloudPaperPionexPublicClient(before_send=lambda: None)

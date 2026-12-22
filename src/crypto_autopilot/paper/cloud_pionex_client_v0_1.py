@@ -77,6 +77,16 @@ class CloudPaperPionexPublicClient(PionexPublicClient):
         )
         self._before_send = before_send
 
+    def list_perpetual_bases(self) -> dict[str, str]:
+        """Map every trading perpetual to its base currency in the catalog."""
+        payload = self._get_json(
+            "/api/v1/common/symbols", {"type": "PERP", "status": "TRADING"},
+        )
+        return {
+            str(row["symbol"]): str(row.get("baseCurrency") or "")
+            for row in payload["data"].get("symbols", []) if row.get("symbol")
+        }
+
     def _get_json(self, path: str, params: dict[str, object]) -> dict:
         if path not in CLOUD_PAPER_PATHS:
             raise CloudPaperTransportBlocked("PIONEX_ENDPOINT_NOT_ALLOWED")

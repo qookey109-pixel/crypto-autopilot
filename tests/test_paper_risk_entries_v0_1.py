@@ -54,8 +54,8 @@ class Market(runner.Market):
         self.symbols = [asset + "_USDT_PERP" for asset in assets]
         self.bid, self.bars = bid, bars or {}
 
-    def list_perpetual_symbols(self):
-        return self.symbols
+    def list_perpetual_bases(self):
+        return {symbol: symbol.split("_")[0] for symbol in self.symbols}
 
     def list_perpetual_tickers(self):
         return [replace(super(Market, self).list_perpetual_tickers()[0], symbol=symbol)
@@ -142,12 +142,13 @@ class PaperPathTests(unittest.TestCase):
         self.strategies = entries.load_qualified_strategies(
             self.registry, self.root, {STRATEGY: rule})
 
-    def cycle(self, hours: float, market=Market, *, policy=POLICY, registered=True, **prices):
+    def cycle(self, hours: float, market=Market, *, policy=POLICY, registered=True,
+              pairs=runner.PAIRS, **prices):
         now = START + round(hours * HOUR_MS)
         registry = self.registry if registered else runner.REGISTRY
         result = paper.run_cycle(
             self.remote, self.work(), client=market(now, **prices), registry=registry,
-            allowed=frozenset({"BTC", "ETH", "SOL"}), provenance=runner.PROVENANCE,
+            pairs=pairs, provenance=runner.PROVENANCE,
             clock=lambda: now, daily_context=lambda previous: ({"status": "READY"}, regime(now)),
             strategies=self.strategies if registered else (), risk_policy=policy,
         )
@@ -276,6 +277,13 @@ class PaperPathTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "RESULT_STEP_PERSISTENCE_INVALID"):
             paper.committed_report(store, store.list_json_ids("cloud-result")[-1])
 
+    def test_only_coins_are_read(self) -> None:
+        # A stock, a new name that looks like a stock token, an excluded coin and BTC.
+        opened = self.cycle(0, assets=("OPENAI", "NEWX", "DOGE", "BTC"),
+                            pairs=replace(runner.PAIRS, exclude=frozenset({"DOGE"})))
+        self.assertEqual(list(opened["report"]["market"]["market_evidence"]), ["BTC_USDT_PERP"])
+        self.assertEqual((opened["provider_requests"], opened["open_positions"]), (5, 1))
+
     def test_no_entry_without_context_or_signal(self) -> None:
         silent = replace(self.strategies[0], rule=lambda candles, ask: None)
         late = replace(self.strategies[0], rule=lambda candles, ask: entries.EntryLevels(1, 2, None))
@@ -288,7 +296,7 @@ class PaperPathTests(unittest.TestCase):
         now = START + 4 * HOUR_MS
         result = paper.run_cycle(
             self.remote, self.work(), client=Market(now), registry=self.registry,
-            allowed=frozenset({"BTC"}), provenance=runner.PROVENANCE, clock=lambda: now,
+            pairs=runner.PAIRS, provenance=runner.PROVENANCE, clock=lambda: now,
             strategies=self.strategies)
         self.assertEqual(result["decision"], "NO_TRADE")
         self.assertIn("REGIME_UNAVAILABLE", result["reasons"])

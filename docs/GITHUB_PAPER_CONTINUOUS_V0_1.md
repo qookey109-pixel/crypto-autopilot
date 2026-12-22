@@ -16,8 +16,8 @@ receipts stay unchanged.
 1. Checks protected `main`, the first run attempt, the switch and the strategy
    registry.
 2. Reads the account from the `paper-continuous-v0-1` branch and verifies it.
-3. Reads at most eight Pionex public endpoints: three market-wide snapshots and
-   up to five 60M candle windows.
+3. Makes at most 23 Pionex public requests: three market-wide snapshots and up to
+   twenty 60M candle windows. [Market coverage](#market-coverage) says for which coins.
 4. Records one decision and adds one commit. A second job with read-only
    permission verifies that commit from a fresh clone.
 
@@ -25,6 +25,22 @@ GitHub delivered both December 13 events more than 14 hours late. A cron event
 therefore only wakes the runner and never names the slot. A late event records
 the slot that is current when it runs. Slots without a run stay missing. Their
 number is stored with the next decision. Nothing is backfilled.
+
+## Market coverage
+
+Every coin that Pionex lists as a USDT perpetual is eligible. The snapshots cover
+all of them in each cycle. The [pair list](../config/pionex_usdt_pairs_v0_1.json)
+takes out stocks, funds, commodities and the coins that the owner excluded. A new
+name that looks like a stock token stays out until it is listed there as a coin.
+
+Candles are read for twenty of them: first the coins that a registered strategy
+names, then the most traded ones with a spread of at most 30 basis points. All
+coins would take several hundred requests per cycle, and no result would change,
+because only a coin that a registered strategy names can be traded. A coin with
+fewer than 200 hourly bars is reported as `LISTED_RECENTLY` and skipped. Any other
+fault in one coin sets the cycle to `REVIEW_REQUIRED`, and nothing is opened.
+
+The 23 markets behind the daily market regime stay fixed.
 
 ## Evidence for each decision
 
@@ -53,11 +69,11 @@ view after each run.
 
 ## Limits
 
-- Twelve cycles per UTC day, so at most 96 regular public requests per day. The
+- Twelve cycles per UTC day, so at most 276 regular public requests per day. The
   daily market context below adds its own. Positions add at most six per cycle.
-- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes. A
-  cycle adds about 25 to 40 KB, so the cap is about four months away. The run
-  shows a warning from 80%.
+- 200 MiB of tracked evidence. The runner stops at the cap. It never deletes. A
+  cycle adds about 45 to 90 KB, so the cap is about one year away. The run shows a
+  warning from 80%. GitHub advises to keep a repository below 1 GB.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
 ## Daily market context
