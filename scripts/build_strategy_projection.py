@@ -305,6 +305,9 @@ QUALIFICATION_SOURCES = {
     "channel_2140_evaluation": (
         "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json"
     ),
+    "generated_pionex_evaluation_2": (
+        "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json"
+    ),
     "volume_thrust_years": (
         "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json"
     ),
@@ -322,12 +325,14 @@ FAMILY_EVALUATIONS = (
     "trendline_evaluation",
     "generated_pionex_evaluation",
     "channel_2140_evaluation",
+    "generated_pionex_evaluation_2",
 )
 # Tested ideas that are not part of the strategy library.
 TESTED_FAMILIES = (
     "FIBONACCI_PULLBACK",
     "GENERATED_BATCH_1",
     "GENERATED_PIONEX_BATCH_1",
+    "GENERATED_PIONEX_BATCH_2",
     "PIONEX_ALL_COIN",
     "TRENDLINE_REVERSAL",
     "CHANNEL_2140_METHODS",
@@ -354,6 +359,7 @@ FAMILY_NAMES = {
     "FIBONACCI_PULLBACK": "斐波那契拉回",
     "GENERATED_BATCH_1": "自動產生的策略（第一批）",
     "GENERATED_PIONEX_BATCH_1": "自動產生的策略（全部 Pionex 幣種第一批）",
+    "GENERATED_PIONEX_BATCH_2": "自動產生的策略（全部 Pionex 幣種第二批）",
     "PIONEX_ALL_COIN": "全部 Pionex 幣種：趨勢、突破、均值回歸",
     "TRENDLINE_REVERSAL": "趨勢線反轉（2140 影片）",
     "CHANNEL_2140_METHODS": "假突破後做空與區間網格（2140 影片）",
@@ -368,6 +374,7 @@ TRIGGER_NAMES = {
     "volume_thrust": "放量大漲",
     "rsi_recovery": "RSI 回升",
     "range_bounce": "區間反彈",
+    "trend_pullback": "趨勢中拉回",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
