@@ -6,6 +6,7 @@ current when it runs. Slots without a run stay missing and are only counted.
 
 Entries need a strategy in the reviewed registry. With an empty registry every
 cycle stays in cash. Positions that are already open are managed in every cycle.
+Each registered strategy also trades alone in its own ledger under books/.
 """
 from __future__ import annotations
 
@@ -28,11 +29,11 @@ from crypto_autopilot.exchanges.pionex_usdt_pairs import (
     CONFIG as PAIRS, PairRules, load_pair_rules,
 )
 from crypto_autopilot.features.regime import MarketRegimeSnapshot
+from crypto_autopilot.models import Candle
 from crypto_autopilot.paper import account_risk_v0_1 as account_risk
+from crypto_autopilot.paper import strategy_ledgers_v0_1 as strategy_ledgers
 from crypto_autopilot.paper.candle_gap_feed_v0_1 import CandleGapFeed
-from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
-    select_qualified_candidates, validate_strategy_registry,
-)
+from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import validate_strategy_registry
 from crypto_autopilot.paper.cloud_loop_v0_1 import (
     MAXIMUM_START_DELAY_MS, SLOT_MS, SLOT_OFFSET_MS, slot_id,
 )
@@ -48,7 +49,7 @@ from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
 )
 from crypto_autopilot.paper.daily_market_context_v0_1 import update_daily_context
 from crypto_autopilot.paper.qualified_entries_v0_1 import (
-    QualifiedStrategy, load_qualified_strategies, propose_entries,
+    QualifiedStrategy, choose_entries, load_qualified_strategies,
 )
 from crypto_autopilot.paper.shared_record_store_v0_1 import RECORD_KIND, SharedRecordStore
 from crypto_autopilot.universe import base_asset_from_symbol
@@ -73,6 +74,7 @@ MAX_CONTEXT_REQUESTS = 23
 MAX_POSITIONS = 3
 # One order book and one candle window for each position.
 MAX_POSITION_REQUESTS = 2 * MAX_POSITIONS
+MAX_LEDGER_REQUESTS = MAX_POSITION_REQUESTS * strategy_ledgers.MAX_LEDGERS
 # The UTC day has this many equal windows. Each records at most one cycle.
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 209_715_200
@@ -96,6 +98,9 @@ SCOPE = {
     "initial_virtual_equity_usd": EQUITY_USD,
     "account_risk": account_risk.CONFIG,
     "non_empty_strategy_registry": "SIMULATE_REVIEWED_STRATEGIES_WITHIN_ACCOUNT_RISK",
+    "strategy_ledgers": "ONE_PER_REGISTERED_STRATEGY_FOR_COMPARISON",
+    "max_strategy_ledger_requests_per_cycle": MAX_LEDGER_REQUESTS,
+    "max_strategy_ledger_bytes": strategy_ledgers.MAX_BYTES,
     "monthly_budget_usd": 0,
     "deny": [
         "retry", "backfill", "force_push", "history_rewrite", "private_api", "cloudflare",
@@ -111,7 +116,9 @@ SLOT_OBJECTS = Counter({
     "live-state": 1, "live-tick": 1, "live-run-step": 1, "live-run-result": 1,
 })
 GENESIS_OBJECTS = SLOT_OBJECTS + Counter({"live-run": 1, "live-state": 1, "README.md": 1})
-LEDGER_PATH = re.compile(r"ledger/([a-z-]+)/[A-Za-z0-9._-]+\.json")
+LEDGER_PATH = re.compile(
+    rf"(ledger|{strategy_ledgers.FOLDER}/{strategy_ledgers.LEDGER_NAME.pattern})"
+    r"/([a-z-]+)/[A-Za-z0-9._-]+\.json")
 MARKET_ERRORS = (PionexAPIError, ValueError, TypeError, KeyError, OverflowError)
 DailyContext = Callable[
     [Mapping[str, object]], tuple[dict[str, object], MarketRegimeSnapshot | None]]
@@ -184,38 +191,54 @@ def remote_head(root: Path, remote: str) -> str | None:
     return fields[0]
 
 
-def ledger_kind(name: str) -> str:
+def ledger_object(name: str) -> tuple[str, str]:
+    """Return the ledger that a file belongs to and the kind of object it holds."""
     if name == "README.md":
-        return name
+        return "ledger", name
     match = LEDGER_PATH.fullmatch(name)
-    require(match and match[1] in {*GENESIS_OBJECTS, RECORD_KIND}, "Unexpected Paper file")
-    return match[1]
+    require(match and match[2] in {*GENESIS_OBJECTS, RECORD_KIND}, "Unexpected Paper file")
+    return match[1], match[2]
 
 
 def check_tree(root: Path) -> int:
-    """Return the size of the ledger. A full or unexpected ledger is rejected."""
+    """Return the size of the account ledger. A full or unexpected one is rejected.
+
+    The strategy ledgers have their own cap, which only stops those ledgers.
+    """
     require(not git(root, "status", "--porcelain").stdout, "Dirty Paper checkout")
     total = 0
     for row in filter(None, git(root, "ls-files", "-s", "-z").stdout.split("\0")):
         meta, _, name = row.partition("\t")
         require(meta.startswith("100644 "), "Unexpected Paper file mode")
-        ledger_kind(name)
-        total += (root / name).stat().st_size
+        if ledger_object(name)[0] == "ledger":
+            total += (root / name).stat().st_size
     require(total <= MAX_BYTES, "Paper ledger size cap reached")
     return total
 
 
-def check_additions(root: Path, sequence: int) -> None:
-    """The head commit may add one slot. It may not edit or remove evidence."""
+def check_additions(root: Path, sequence: int) -> list[str]:
+    """The head commit may add one slot. It may not edit or remove evidence.
+
+    Return the names of the strategy ledgers that it also added one slot to.
+    """
     rows = git(root, "diff-tree", "--root", "-r", "--no-commit-id", "--name-status",
                "--no-renames", "HEAD").stdout.splitlines()
     changes = [row.split("\t") for row in rows]
     require(all(len(row) == 2 and row[0] == "A" for row in changes),
             "Paper evidence is append-only")
-    expected = GENESIS_OBJECTS if sequence == 1 else SLOT_OBJECTS
-    added = Counter(ledger_kind(name) for _, name in changes)
-    require(added.pop(RECORD_KIND, 0) <= MAX_POSITIONS and added == expected,
-            "Unexpected Paper slot objects")
+    added: dict[str, Counter[str]] = {"ledger": Counter()}
+    for _, name in changes:
+        owner, kind = ledger_object(name)
+        added.setdefault(owner, Counter())[kind] += 1
+    for owner, objects in added.items():
+        expected = SLOT_OBJECTS
+        if owner == "ledger" and sequence == 1:
+            expected = GENESIS_OBJECTS
+        elif owner != "ledger" and len(list((root / owner / "cloud-result").iterdir())) == 1:
+            expected = GENESIS_OBJECTS - Counter({"README.md": 1})
+        require(objects.pop(RECORD_KIND, 0) <= MAX_POSITIONS and objects == expected,
+                "Unexpected Paper slot objects")
+    return sorted(owner.partition("/")[2] for owner in added if owner != "ledger")
 
 
 def clone(remote: str, work: Path, expected: str) -> None:
@@ -280,6 +303,13 @@ class MarketSnapshot:
         bases = ((base_asset_from_symbol(symbol), asset) for symbol, asset in listed.items())
         return frozenset(base for base, asset in bases if base and base not in pairs.exclude
                          and pairs.classify(base, asset) == "crypto")
+
+    def candles(self) -> Mapping[str, Sequence[Candle]]:
+        return self.capture.candles if self.capture else {}
+
+    def asks(self) -> dict[str, float]:
+        books = self.capture.books if self.capture else ()
+        return {book.symbol: book.ask_price for book in books}
 
     def list_perpetual_symbols(self):
         return sorted(self.loaded[0])
@@ -406,26 +436,9 @@ def run_cycle(
         risk = account_risk.assess_account_risk(
             state, recorded_equity, tick_ms=tick, policy=policy)
         market.update({"account_risk": risk, "position_price_evidence": feed.evidence})
-        if risk["new_entries_stopped"]:
-            market["execution_selection_status"] = "REVIEW_REQUIRED"
-            market["execution_selection_reasons"] = ["ACCOUNT_DRAWDOWN_LIMIT"]
-            return ()
-        capture = snapshot.capture
-        entries = propose_entries(
-            market=market, state=state, strategies=strategies, risk=risk, policy=policy,
-            candles=capture.candles if capture else {},
-            asks={book.symbol: book.ask_price for book in capture.books} if capture else {},
-        )
-        market["candidate_specs"] = list(entries.specs)
-        if entries.specs or not strategies:
-            selection = select_qualified_candidates(
-                market, state, registry, allowed_base_assets=allowed)
-            market["execution_selection_status"] = selection.status
-            market["execution_selection_reasons"] = [*selection.reasons, *entries.reasons]
-            return selection.candidates
-        market["execution_selection_status"] = "NO_CANDIDATES"
-        market["execution_selection_reasons"] = list(entries.reasons)
-        return ()
+        return choose_entries(
+            market, state, registry=registry, strategies=strategies, risk=risk, policy=policy,
+            candles=snapshot.candles(), asks=snapshot.asks(), allowed_base_assets=allowed)
 
     report = run_cloud_step(
         tick_ms=tick, scheduled_at_ms=scheduled_at(tick), previous_slot=previous,
@@ -436,10 +449,15 @@ def run_cycle(
         before_external=lambda: None, run_name=BRANCH, maximum_market_requests=MAX_REQUESTS,
     )
     check_account(report, registered=bool(registered))
+    ledgers = strategy_ledgers.step_ledgers(work, strategies, strategy_ledgers.Cycle(
+        report=report, report_id=store.get_json("cloud-result", slot)["report_id"],
+        candles=snapshot.candles(), asks=snapshot.asks(), allowed_base_assets=allowed,
+        registry=registry, policy=policy, client=client), check=check_account)
     sequence = report["coordinator"]["sequence"]
     commit = publish(work, remote, parent, sequence, f"Record Paper slot {slot}: {report['state']}")
     return {"status": "RECORDED", "commit": commit, "ledger_bytes": check_tree(work),
-            **describe(report)}
+            "strategy_ledgers": ledgers,
+            "strategy_ledger_bytes": strategy_ledgers.ledger_bytes(work), **describe(report)}
 
 
 def describe(report: Mapping[str, object]) -> dict[str, object]:
@@ -474,9 +492,17 @@ def verify_cycle(
     require(slot is not None, "Empty Paper ledger")
     report = committed_report(store, slot)
     check_account(report, registered=bool(validate_strategy_registry(registry)))
-    check_additions(work, report["coordinator"]["sequence"])
+    ledgers = []
+    for name in check_additions(work, report["coordinator"]["sequence"]):
+        own = strategy_ledgers.open_ledger(work, name)
+        require(latest_committed_slot(own, current_slot=limit, before_external=lambda: None)
+                == slot, "Strategy ledger is not at the account's slot")
+        entry = committed_report(own, slot)
+        check_account(entry, registered=True)
+        ledgers.append(strategy_ledgers.describe(entry))
     require(remote_head(work, remote) == expected, "Paper ref moved")
-    return {"status": "REMOTE_ACCOUNT_VERIFIED", "commit": expected, **describe(report)}
+    return {"status": "REMOTE_ACCOUNT_VERIFIED", "commit": expected,
+            "strategy_ledgers": ledgers, **describe(report)}
 
 
 def context_reader(client: object, clock: Callable[[], int] = clock_ms) -> partial:
@@ -504,7 +530,7 @@ def main() -> None:
 
         def before_send() -> None:
             nonlocal sent
-            cap = (MAX_REQUESTS + MAX_POSITION_REQUESTS
+            cap = (MAX_REQUESTS + MAX_POSITION_REQUESTS + MAX_LEDGER_REQUESTS
                    + (MAX_CONTEXT_REQUESTS if context_enabled else 0))
             require(sent < cap, "Request cap")
             sent += 1
@@ -519,6 +545,11 @@ def main() -> None:
     print(json.dumps(result, sort_keys=True))
     if result.get("decision") == "REVIEW_REQUIRED":
         print("::warning::Paper slot needs review: " + ", ".join(result["reasons"]))
+    for row in result.get("strategy_ledgers", ()):
+        if row.get("reason"):
+            print(f"::warning::Strategy ledger {row['ledger']} {row['status']}: {row['reason']}")
+    if result.get("strategy_ledger_bytes", 0) > strategy_ledgers.MAX_BYTES * 0.8:
+        print("::warning::Strategy ledgers are over 80% full. They stop at 100%")
     if result.get("ledger_bytes", 0) > MAX_BYTES * 0.8:
         print("::warning::Paper ledger is over 80% full. Positions stop being managed at 100%")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

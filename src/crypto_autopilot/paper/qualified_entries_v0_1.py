@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
@@ -21,6 +22,7 @@ from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.account_risk_v0_1 import AccountRiskPolicy
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
     _canonical_sha256,
+    select_qualified_candidates,
     validate_strategy_registry,
 )
 from crypto_autopilot.portfolio.admission_v0_1 import OVERLAP_GROUPS
@@ -28,6 +30,8 @@ from crypto_autopilot.risk import PositionSizingPolicy, plan_position_size
 
 # A basket that uses a whole limit must not exceed it through rounding.
 ROUNDING_MARGIN = 0.999999
+# The id also names the ledger folder of the strategy.
+STRATEGY_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +128,12 @@ def load_qualified_strategies(
     output = []
     registrations: Mapping[str, Mapping[str, Any]] = validate_strategy_registry(registry)
     for strategy_id, registration in registrations.items():
+        if STRATEGY_ID.fullmatch(strategy_id) is None:
+            raise StrategyNotExecutable("STRATEGY_ID_INVALID")
+        # The tested limit decides the horizon. None is a strategy without one.
+        limit = registration.get("maximum_holding_ms", 0)
+        if limit is not None and (type(limit) is not int or limit <= 0):
+            raise StrategyNotExecutable("STRATEGY_HOLDING_TIME_MISSING")
         rule = rules.get(strategy_id)
         if rule is None:
             raise StrategyNotExecutable("STRATEGY_RULE_MISSING")
@@ -171,6 +181,9 @@ def _signals(
             ask = asks[symbol]
             levels = strategy.rule(candles[symbol], ask)
             if levels is None:
+                continue
+            if levels.maximum_holding_ms != strategy.registration["maximum_holding_ms"]:
+                reasons.append("HOLDING_TIME_DIFFERS_FROM_REGISTRY")
                 continue
             if not levels.stop_price < ask < levels.target_price:
                 reasons.append("PRICE_ALREADY_PAST_STOP_OR_TARGET")
@@ -264,3 +277,29 @@ def propose_entries(
     if not specs and not reasons:
         reasons.append("NO_ENTRY_SIGNAL")
     return EntryProposal(tuple(specs), tuple(dict.fromkeys(reasons)))
+
+
+def choose_entries(
+    market: dict[str, Any], state: Mapping[str, Any], *, registry: Mapping[str, Any],
+    strategies: Sequence[QualifiedStrategy], risk: Mapping[str, Any],
+    policy: AccountRiskPolicy, candles: Mapping[str, Sequence[Candle]],
+    asks: Mapping[str, float], allowed_base_assets: frozenset[str],
+) -> tuple[Mapping[str, Any], ...]:
+    """Return the entries of one account and write the reasons into its market report."""
+    if risk["new_entries_stopped"]:
+        market["execution_selection_status"] = "REVIEW_REQUIRED"
+        market["execution_selection_reasons"] = ["ACCOUNT_DRAWDOWN_LIMIT"]
+        return ()
+    entries = propose_entries(
+        market=market, state=state, strategies=strategies, risk=risk, policy=policy,
+        candles=candles, asks=asks)
+    market["candidate_specs"] = list(entries.specs)
+    if entries.specs or not strategies:
+        selection = select_qualified_candidates(
+            market, state, registry, allowed_base_assets=allowed_base_assets)
+        market["execution_selection_status"] = selection.status
+        market["execution_selection_reasons"] = [*selection.reasons, *entries.reasons]
+        return selection.candidates
+    market["execution_selection_status"] = "NO_CANDIDATES"
+    market["execution_selection_reasons"] = list(entries.reasons)
+    return ()

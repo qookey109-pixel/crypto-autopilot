@@ -142,6 +142,36 @@ day. Open positions are managed in every cycle, also without market data for new
 entries, after a drawdown stop, or after the strategy has left the registry. While
 one position is open, no new one is added.
 
+## A ledger for each strategy
+
+The account holds one basket at a time, so it cannot show how each strategy would
+have done. Each registered strategy therefore also trades alone, in
+`books/<strategy_id>-<code hash>/` on the same branch, with its own virtual
+USD 10,000. [strategy_ledgers_v0_1.py](../src/crypto_autopilot/paper/strategy_ledgers_v0_1.py)
+uses the same engine, prices, sizing and limits.
+
+- **Overall risk.** The account is the only place where strategies are combined.
+  Its total, group and coin limits, daily limits and drawdown stop apply to all of
+  them together. The ledgers are a comparison and never change the account. Each
+  ledger has the same limits for itself, including the drawdown stop.
+- **Horizon.** The registry entry needs `maximum_holding_ms`, the limit the strategy
+  was tested with, or `null` without one. Up to 24 hours is `SHORT`, up to 7 days
+  `SWING`, longer or `null` `LONG`. A signal with another limit is not taken.
+- **When.** A ledger with an open position is stepped in every cycle, also after its
+  strategy left the registry. The others only when the daily market context allows
+  an entry. At most ten ledgers are stepped in a cycle.
+- **Requests.** Two for each open position, at most 60 in a cycle. The market
+  evidence is not repeated. `account_report_id` names the account report that holds it.
+- **Faults.** A ledger that fails keeps its last complete slot, and the run shows a
+  warning. The account and the other ledgers continue.
+- **Size.** All ledgers together have their own cap of 300 MiB, and at the cap only
+  the ledgers stop. A step with an open position adds about 36 KB, so three ledgers
+  that always hold one reach the cap after about eight months.
+- **Changed code** starts a new ledger, so two versions are never mixed.
+
+The account checks its positions about every two hours. A strategy that has to act
+within minutes cannot be judged fairly here.
+
 ## Account limits
 
 Each report stores the measured values under `account_risk`.

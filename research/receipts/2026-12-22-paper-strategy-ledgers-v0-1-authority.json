@@ -1,0 +1,34 @@
+{
+  "schema": "qookey-paper-strategy-ledgers-authority-v0.1",
+  "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
+  "date": "2026-12-22",
+  "request": "The owner asked in the project chat whether different trading strategies will trade separately, and about short and long horizons. The coordinator of the project ordered the work.",
+  "config": "config/github_paper_continuous_v0_1.json",
+  "runner": "scripts/run_github_paper_continuous_v0_1.py",
+  "module": "src/crypto_autopilot/paper/strategy_ledgers_v0_1.py",
+  "adds": {
+    "strategy_ledgers": "ONE_PER_REGISTERED_STRATEGY_FOR_COMPARISON",
+    "max_strategy_ledger_requests_per_cycle": 60,
+    "max_strategy_ledger_bytes": 314572800,
+    "registry_field": "maximum_holding_ms"
+  },
+  "unchanged": [
+    "config/paper_account_risk_v0_1.json",
+    "config/risk_position_sizing_v0_1.json",
+    "config/portfolio_admission_v0_1.json",
+    "config/cloud_paper_strategy_registry_v0_1.json"
+  ],
+  "registered_strategies": 0,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "unqualified_strategies",
+    "strategy_registration",
+    "automatic_promotion",
+    "holdout_access",
+    "source_switch",
+    "short_positions",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

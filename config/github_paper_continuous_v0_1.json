@@ -23,6 +23,9 @@
   "initial_virtual_equity_usd": 10000,
   "account_risk": "config/paper_account_risk_v0_1.json",
   "non_empty_strategy_registry": "SIMULATE_REVIEWED_STRATEGIES_WITHIN_ACCOUNT_RISK",
+  "strategy_ledgers": "ONE_PER_REGISTERED_STRATEGY_FOR_COMPARISON",
+  "max_strategy_ledger_requests_per_cycle": 60,
+  "max_strategy_ledger_bytes": 314572800,
   "monthly_budget_usd": 0,
   "deny": [
     "retry",
