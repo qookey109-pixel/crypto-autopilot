@@ -1,0 +1,14 @@
+{
+ "schema": "qookey-forecast-trial-projection-v0.1",
+ "authority": false,
+ "mode": "RESEARCH_DISPLAY_ONLY",
+ "synthetic": false,
+ "safetyBoundary": {
+  "paperAccountChanged": false,
+  "strategyRegistered": false,
+  "modelPromoted": false,
+  "tradePlanAuthorized": false,
+  "liveTradingAuthorized": false
+ },
+ "status": "WAITING_RESULT"
+}

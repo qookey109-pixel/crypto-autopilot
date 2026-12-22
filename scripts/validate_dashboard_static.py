@@ -12,6 +12,8 @@ PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 HOME_JS = ROOT / "assets" / "js" / "home.js"
 CHARTS_JS = ROOT / "assets" / "js" / "charts.js"
 LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
+FORECASTS_JS = ROOT / "assets" / "js" / "forecasts.js"
+FORECASTS = ROOT / "data" / "forecasts.json"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
@@ -36,6 +38,8 @@ REQUIRED = (
     HOME_JS,
     CHARTS_JS,
     LIVE_MARKET_JS,
+    FORECASTS_JS,
+    FORECASTS,
     COIN_PLANS_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,

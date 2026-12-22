@@ -1655,6 +1655,7 @@ const titles = {
   trades: "模擬交易",
   performance: "績效中心",
   backtests: "回測",
+  forecasts: "預測",
   system: "系統",
   gates: "風險與閘門"
 };
@@ -1697,6 +1698,7 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.focus({ preventScroll: true });
   }
   if (view === "plans") loadCoinPlans();
+  if (view === "forecasts") loadForecasts();
   if (view === "system" && !updateHistory) {
     document.querySelector("#system")?.focus({ preventScroll: true });
   }
@@ -1721,6 +1723,7 @@ window.addEventListener("hashchange", () => activateView(viewFromLocation()));
 document.querySelector("#refresh-button").addEventListener("click", () => {
   loadData();
   if (viewFromLocation() === "plans") loadCoinPlans({ again: true });
+  if (viewFromLocation() === "forecasts") loadForecasts();
 });
 activateView(viewFromLocation());
 loadData();

@@ -259,3 +259,9 @@ The layout follows the chart and dark-mode guidance of
 [Hallmark](https://github.com/Nutlope/hallmark) and Emil Kowalski's
 [UI cheatsheet](https://github.com/emilkowalski/skills), both MIT. No code, font
 or library from them is included.
+
+## Forecast page
+
+`web/data/forecasts.json` is built by `scripts/build_forecast_projection.py` from the saved
+real-price comparison. Until that report exists, the page says that there is no result. The
+builder refuses synthetic or unfinished forecasts. The page is research display only.
