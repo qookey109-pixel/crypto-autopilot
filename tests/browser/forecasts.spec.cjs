@@ -62,7 +62,8 @@ test("shows no numbers before a result exists or when the data is not read-only"
   const view = await open(page, { ...SAMPLE, status: "WAITING_RESULT", charts: undefined, models: undefined });
   await expect(view.locator("#forecast-status")).toHaveText("真實價格的比較還沒有結果，完成後會顯示在這裡。");
   await expect(view.locator("#forecast-result")).toBeHidden();
-  await page.unroute("**/data/forecasts.json");
+  // The newest route wins. Removing the first one would stop the interception while the page
+  // still loads its other files, and one of those requests could then hang.
   await page.route("**/data/forecasts.json", route => route.fulfill({
     json: { ...SAMPLE, safetyBoundary: { modelPromoted: true } } }));
   await page.locator("#refresh-button").click();
