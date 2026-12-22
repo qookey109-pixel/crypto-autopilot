@@ -12,6 +12,7 @@ They are not interchangeable and are not added together into an invented score.
 | Research loop | `config/strategy_research_loop_v0_1.json` | PREPARED_RESEARCH_ONLY | 120 preregistered candidates over four families and three horizons |
 | Edge validation | `config/strategy_edge_validation_v0_1.json` | PREPARED_RESEARCH_ONLY | six anti-overfitting and disjoint-validation methods |
 | Parameter sweep | `config/strategy_parameter_sweep_v0_1.json` | FRAMEWORK_ONLY | protocol only; candidate values and split are still undefined |
+| Trendline reversal | `config/trendline_reversal_research_plan_v0_1.json` | RULES_FIXED_WAITING_FOR_A_DATA_PLAN | fixed rules for the livestream method of the 2140 channel; no evaluation is authorized |
 | TradingAgents challenger | `config/tradingagents_research_challenger_v0_1.json` | PREPARED_RESEARCH_ONLY | normalize point-in-time multi-agent research as descriptive context; no upstream execution or trading authority |
 | Daily Opportunity Engine | `config/daily_opportunity_engine_v0_1.json` | PREPARED_RESEARCH_ONLY | multi-asset attention selector; DIRECTIONAL and RANGE_EXTREMITY profiles; may return NO_CANDIDATE |
 | Strategy Router | `config/strategy_router_v0_1.json` | PREPARED_RESEARCH_ONLY | map one selected asset to zero or more compatible strategy families or NO_TRADE |
