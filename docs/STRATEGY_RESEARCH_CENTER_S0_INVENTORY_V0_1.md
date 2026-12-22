@@ -64,7 +64,7 @@ Cloudflare 路線仍未啟用。
 
 ## 研究資源
 
-[資源清單](../config/strategy_research_resources_v0_1.json) 收錄規格第 10 節的八項資源。TradingAgents、Kronos mini 與 TimesFM 2.5 尚未確認零額外費用，因此標為「暫停接入」。其餘五項僅供參考。授權與版本於 2026-12-22 由 GitHub 儲存庫資訊取得，不代表已審查程式內容、權重或資料條款。
+[資源清單](../config/strategy_research_resources_v0_1.json) 收錄規格第 10 節的八項資源。TradingAgents、Kronos mini 與 TimesFM 2.5 標為「暫停接入」。TradingAgents 的模型服務費用未知，並需要金鑰。兩個預測模型可用[公開專案免費的標準執行機器](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，但下載權重與安裝套件尚未批准。其餘五項僅供參考。授權與版本於 2026-12-22 由 GitHub 儲存庫資訊取得，不代表已審查程式內容、權重或資料條款。
 
 ## 模型優先級差異
 

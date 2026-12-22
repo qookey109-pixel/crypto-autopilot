@@ -485,7 +485,7 @@
         "license": "MIT",
         "observedCommit": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
         "state": "ON_HOLD",
-        "reason": "尚未確認零額外費用"
+        "reason": "需要額外權限：下載 32 MB 權重與 torch 套件"
       },
       {
         "id": "timesfm-2-5",
@@ -495,7 +495,7 @@
         "license": "Apache-2.0",
         "observedCommit": "ea457bd17a31c7df4d392ceef30bcb170ae1272a",
         "state": "ON_HOLD",
-        "reason": "尚未確認零額外費用"
+        "reason": "需要額外權限：下載 925 MB 權重與 torch 套件"
       },
       {
         "id": "day-trader-skill",

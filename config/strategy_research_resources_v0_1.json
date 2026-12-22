@@ -69,8 +69,10 @@
       "observed_commit": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
       "use": "K 線路徑預測",
       "intended_use": "CANDIDATE",
-      "cost": "UNKNOWN",
-      "added_permissions": []
+      "cost": "ZERO_CONFIRMED",
+      "added_permissions": [
+        "下載 32 MB 權重與 torch 套件"
+      ]
     },
     {
       "id": "timesfm-2-5",
@@ -80,8 +82,10 @@
       "observed_commit": "ea457bd17a31c7df4d392ceef30bcb170ae1272a",
       "use": "收盤價預測與區間校準",
       "intended_use": "CANDIDATE",
-      "cost": "UNKNOWN",
-      "added_permissions": []
+      "cost": "ZERO_CONFIRMED",
+      "added_permissions": [
+        "下載 925 MB 權重與 torch 套件"
+      ]
     },
     {
       "id": "day-trader-skill",

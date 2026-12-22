@@ -27,7 +27,7 @@ test("research resources stay separate from admission and link to the shared hub
   const items = page.locator("#strategy-research-resources li");
   await expect(items).toHaveCount(8);
   await expect(items.filter({ hasText: "TradingAgents" })).toContainText("暫停接入");
-  await expect(items.filter({ hasText: "Kronos mini" })).toContainText("尚未確認零額外費用");
+  await expect(items.filter({ hasText: "Kronos mini" })).toContainText("需要額外權限");
   await expect(items.filter({ hasText: "AxisFlow" })).toContainText("僅供參考");
   await expect(center.getByRole("link", { name: "開啟共用資源庫" })).toHaveAttribute("href", "https://qookey109-pixel.github.io/ai-resource-hub/");
   await expect(center.getByRole("link", { name: "查看每次決策" })).toHaveAttribute("href", /commits\/paper-continuous-v0-1$/);
