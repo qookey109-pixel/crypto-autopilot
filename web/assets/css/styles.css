@@ -1,4 +1,4 @@
-@import url("./variables.css");
+@import url("./variables.css?v=pages-v03");
 
 * { box-sizing: border-box; }
 html { color-scheme: dark; scroll-behavior: smooth; background: var(--hero-teal); }
