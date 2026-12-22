@@ -1,7 +1,16 @@
 name: Trend Family Historical Evaluation V0.1
+run-name: Family evaluation ${{ inputs.plan }}
 
 on:
   workflow_dispatch:
+    inputs:
+      plan:
+        description: "Approved plan to evaluate"
+        required: true
+        type: choice
+        options:
+          - trend-v0-1
+          - breakout-reversion-v0-2
 
 permissions:
   contents: read
@@ -29,20 +38,23 @@ jobs:
       - name: Stop if a result already exists
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: Family evaluation ${{ inputs.plan }}
         run: |
-          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trend-family-evaluation-v0-1.yml/runs?status=success&per_page=1" --jq .total_count)
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trend-family-evaluation-v0-1.yml/runs?status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title == env.TITLE)] | length')
           test "$prior" = "0"
 
       - name: Install constrained runtime
         run: python -m pip install -c requirements/ci-constraints.txt .
 
       - name: Evaluate the frozen candidates
-        run: python scripts/run_trend_family_evaluation_v0_1.py --output evaluation-output/report.json
+        env:
+          PLAN: ${{ inputs.plan }}
+        run: python scripts/run_trend_family_evaluation_v0_1.py --plan "$PLAN" --output evaluation-output/report.json
 
       - name: Upload the report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: trend-family-evaluation-${{ github.run_id }}
+          name: family-evaluation-${{ github.run_id }}
           path: evaluation-output/report.json
           retention-days: 90
           if-no-files-found: error
