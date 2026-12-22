@@ -250,7 +250,8 @@
       "validate-v0-11-metadata-stability-evaluator.yml",
       "zec-v0-3-development-execution-v0-1.yml",
       "zec-v0-4-development-execution-v0-1.yml",
-      "forecast-model-trial-v0-1.yml"
+      "forecast-model-trial-v0-1.yml",
+      "trend-family-evaluation-v0-1.yml"
     ],
     "post_cutoff_manual_fail_closed": [
       "binance-spot-r2-monthly-governance-v0-5.yml",

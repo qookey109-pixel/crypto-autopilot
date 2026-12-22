@@ -1,0 +1,103 @@
+{
+  "schema": "qookey-trend-family-historical-evaluation-proposal-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-authority.json",
+  "purpose": "Fix the data, rules, costs, trial limit and rejection criteria for the first real-history evaluation of one registered strategy family before any result is seen.",
+  "family": {
+    "library_family": "TREND_FOLLOWING",
+    "registry_family": "trend_following",
+    "registry_config": "config/strategy_research_loop_v0_1.json",
+    "registry_sha256": "a72fd246aad74b8715d1128064be35362cdc2176a738fb9256c2c66e9c76b654",
+    "candidate_count": 24,
+    "candidate_changes_after_approval": false
+  },
+  "data": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+    "source_interval": "15m",
+    "derived_intervals": ["1h", "4h"],
+    "derived_bar_rule": "ONLY_COMPLETE_GROUPS_OF_CLOSED_15M_BARS",
+    "funding": "PUBLISHED_MONTHLY_FUNDING_ARCHIVES",
+    "start_utc": "2022-08-01T00:00:00Z",
+    "end_exclusive_utc": "2026-08-01T00:00:00Z",
+    "maximum_requests": 576,
+    "missing_or_unverified_month": "STOP_WITHOUT_RESULT",
+    "r2_access": false,
+    "raw_data_persisted": false
+  },
+  "partitions": {
+    "update_start_utc": "2022-08-01T00:00:00Z",
+    "update_end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "update_fold_boundaries_utc": [
+      "2022-08-01T00:00:00Z",
+      "2023-08-01T00:00:00Z",
+      "2024-08-01T00:00:00Z",
+      "2025-08-01T00:00:00Z"
+    ],
+    "validation_start_utc": "2025-08-01T00:00:00Z",
+    "validation_end_exclusive_utc": "2026-08-01T00:00:00Z",
+    "validation_opened": "ONCE_AFTER_ONE_CANDIDATE_IS_FROZEN",
+    "replacement_holdout_start_utc": "2026-08-28T00:00:00Z",
+    "replacement_holdout_accessed": false
+  },
+  "rules": {
+    "direction": "LONG_ONLY",
+    "horizon_intervals": {"INTRADAY": "15m", "MULTIDAY": "1h", "SWING": "4h"},
+    "signal": "EMA(fast_window) moves above EMA(slow_window) and stays above for confirmation_bars closed bars",
+    "entry": "NEXT_BAR_OPEN",
+    "stop_atr14_multiple": 2.5,
+    "target_r_multiple": 2.0,
+    "stop_and_target_reference": "SIGNAL_BAR_CLOSE",
+    "exit_price_path": "15M_CANDLES",
+    "window_capital": "EACH_YEAR_STARTS_FROM_10000_USD_AND_CLOSES_OPEN_POSITIONS_AT_ITS_END",
+    "maximum_holding_hours": {"INTRADAY": 12, "MULTIDAY": 120, "SWING": 480},
+    "same_bar_stop_and_target": "STOP",
+    "risk_config": "config/strategy_v0_1.json",
+    "engine": "crypto_autopilot.backtest.run_long_backtest"
+  },
+  "costs_bps_per_side": {
+    "base": {"fee": 5.0, "slippage": 2.0},
+    "stress": {"fee": 10.0, "slippage": 5.0}
+  },
+  "selection": {
+    "partition": "UPDATE_ONLY",
+    "policy": "config/zec_strategy_v0_3_selection_policy_v0_1.json",
+    "pooling": "EQUAL_WEIGHT_ACROSS_THE_THREE_SYMBOLS",
+    "one_candidate_for_all_symbols": true,
+    "neighbor_axes": ["confirmation_bars", "fast_window", "slow_window"],
+    "no_eligible_candidate": "REJECT_AND_LEAVE_VALIDATION_UNOPENED"
+  },
+  "decision": {
+    "edge_policy": "config/strategy_edge_validation_v0_1.json",
+    "return_series": "DAILY_NET_OF_COSTS_AND_FUNDING",
+    "periods_per_year": 365,
+    "benchmark": "CASH_ZERO_RETURN",
+    "reported_for_comparison": "BUY_AND_HOLD",
+    "every_symbol_must_pass": true,
+    "validation_return_after_stress_costs_must_be_positive": true,
+    "best_possible_outcome": "STAGE_TWO_REVIEW",
+    "threshold_changes_after_results": false,
+    "rerun_with_new_parameters": false
+  },
+  "stage_two_before_paper": [
+    "Repeat the evidence by market regime to meet config/strategy_family_validation_v0_1.json",
+    "Check the frozen candidate on Pionex data",
+    "Owner review and a separate strategy registration"
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
