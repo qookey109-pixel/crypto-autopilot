@@ -5,6 +5,7 @@
   "authority_receipt": "research/receipts/2026-12-22-strategy-feedback-v0-1-authority.json",
   "purpose": "Turn finished strategy evaluations and simulated-account results into traceable research input. A record explains a result. It never changes one.",
   "rules_written": "After the trend-family result was read and before any breakout or mean-reversion result was read.",
+  "rules_added": "cost_share and the readers for the market-state and Fibonacci reports were written before either evaluation had run and before any report held a cost breakdown.",
   "branch": "strategy-feedback-v0-1",
   "sources": {
     "evaluation_workflows": ["trend-family-evaluation-v0-1.yml"],
@@ -12,6 +13,7 @@
   },
   "diagnosis": {
     "one_weak_year_share": 0.66,
+    "cost_share": 0.66,
     "paper_policy": "config/strategy_research_loop_v0_1.json"
   },
   "change_requests": {

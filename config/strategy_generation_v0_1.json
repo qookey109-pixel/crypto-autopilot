@@ -1,0 +1,137 @@
+{
+  "schema": "qookey-strategy-generation-v0.1",
+  "status_date": "2026-12-22",
+  "status": "RESEARCH_ONLY",
+  "purpose": "Produce new strategy candidates from a fixed list of parts and screen them on synthetic candles before any real history is used.",
+  "known_when_written": "The trend-family result was known: every intraday candidate lost money and the best 4h candidate had unstable neighbours. The breakout and mean-reversion result was not known. The parts, screens and draw size were settled on synthetic dry runs.",
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "trial_budget": "config/strategy_trial_budget_v0_1.json",
+  "ledger": "research/generated_strategies/ledger-v0-1.json",
+  "seed": "strategy-generation-v0.1",
+  "limits": {
+    "maximum_batches": 3,
+    "ideas_drawn_per_batch": 48,
+    "ideas_submitted_per_batch": 6,
+    "candidates_per_idea": 4
+  },
+  "parts": {
+    "triggers": {
+      "momentum": {
+        "library_family": "MOMENTUM",
+        "pattern": "TRENDING",
+        "signal": "Close first rises more than strength_atr times ATR14 above the close lookback bars ago",
+        "parameter_grid": {"lookback": [24, 48], "strength_atr": [2.0, 3.0]}
+      },
+      "macd_turn": {
+        "library_family": "MOMENTUM",
+        "pattern": "TRENDING",
+        "signal": "MACD first moves above its 9-bar signal line",
+        "parameter_grid": {"fast": [8, 12], "slow": [26, 34]}
+      },
+      "trend_pullback": {
+        "library_family": "TREND_FOLLOWING",
+        "pattern": "TRENDING",
+        "signal": "Close moves back above EMA(fast) while EMA(fast) is above EMA(slow)",
+        "parameter_grid": {"fast": [10, 20], "slow": [50, 100]}
+      },
+      "squeeze_release": {
+        "library_family": "BREAKOUT",
+        "pattern": "TRENDING",
+        "signal": "Close first moves above the upper Bollinger band within 5 bars of a band width in the lowest squeeze_fraction of the last 100 bars",
+        "parameter_grid": {"band_window": [20, 30], "squeeze_fraction": [0.1, 0.2]}
+      },
+      "volume_thrust": {
+        "library_family": "MOMENTUM",
+        "pattern": "TRENDING",
+        "signal": "An up bar with a body of at least body_atr times ATR14 and volume at least volume_z deviations above the previous 20 bars",
+        "parameter_grid": {"body_atr": [0.5, 1.0], "volume_z": [1.0, 2.0]}
+      },
+      "volatility_expansion": {
+        "library_family": "HIGH_VOLATILITY_TREND",
+        "pattern": "TRENDING",
+        "signal": "ATR7 first rises above expansion times ATR(base_window) while close is above EMA50",
+        "parameter_grid": {"base_window": [28, 56], "expansion": [1.1, 1.25]}
+      },
+      "rsi_recovery": {
+        "library_family": "MEAN_REVERSION",
+        "pattern": "RANGING",
+        "signal": "RSI moves back above the oversold level",
+        "parameter_grid": {"oversold": [30, 35], "rsi_window": [7, 14]}
+      },
+      "range_bounce": {
+        "library_family": "LOW_VOLATILITY_RANGE",
+        "pattern": "RANGING",
+        "signal": "Close moves back above the lowest zone of the previous range_window high-low range",
+        "parameter_grid": {"range_window": [20, 40], "zone": [0.1, 0.2]}
+      }
+    },
+    "filters": {
+      "none": "No condition",
+      "long_trend": "Close is above EMA200",
+      "calm": "ATR14 as a fraction of close is below its average over the last 200 bars",
+      "active": "ATR14 as a fraction of close is at or above its average over the last 200 bars"
+    },
+    "horizons": ["INTRADAY", "MULTIDAY", "SWING"],
+    "exits": {
+      "quick": {"stop_atr14_multiple": 2.5, "target_r_multiple": 1.0},
+      "balanced": {"stop_atr14_multiple": 2.5, "target_r_multiple": 2.0},
+      "wide": {"stop_atr14_multiple": 3.0, "target_r_multiple": 3.0}
+    }
+  },
+  "synthetic_markets": {
+    "paths_per_market": 3,
+    "warmup_days": 60,
+    "days": 365,
+    "steps_per_bar": 4,
+    "annual_volatility": 0.6,
+    "volatility_persistence_days": 5,
+    "volatility_of_log_volatility": 0.4,
+    "trend_mean_days": 10,
+    "trend_daily_sharpe": 0.5,
+    "range_half_life_days": 2,
+    "funding_rate_per_8h": 0.0001,
+    "patterns": {
+      "NONE": "Prices without any pattern",
+      "TRENDING": "Up and down trends that last trend_mean_days on average",
+      "RANGING": "Prices that return to a level with range_half_life_days"
+    }
+  },
+  "screens": {
+    "order": ["REPEATED", "COSTS_TOO_HIGH", "LOOKAHEAD", "TOO_FEW_TRADES", "PROFIT_FROM_NOISE", "MISSES_ITS_OWN_PATTERN", "TOO_SIMILAR"],
+    "every_parameter_set_must_pass": true,
+    "maximum_cost_per_trade_r": 0.12,
+    "minimum_trades_per_year_all_paths": 45,
+    "maximum_noise_t_statistic": 3.0,
+    "minimum_pattern_return_pct_exclusive": 0.0,
+    "maximum_daily_return_correlation": 0.8,
+    "rationale": {
+      "maximum_cost_per_trade_r": "Fees and slippage of 0.12R raise the break-even win rate by 4 points with a 2R target and by 6 points with a 1R target",
+      "minimum_trades_per_year_all_paths": "1.5 times the 30 trades per year that the frozen selection policy requires",
+      "maximum_noise_t_statistic": "A profit on patternless prices before costs points to a calculation error",
+      "maximum_daily_return_correlation": "Above 0.8 two strategies share about two thirds of their variation, so a second trial adds little"
+    }
+  },
+  "submission": {
+    "order": "One idea per trigger first, then second ideas, each in draw order. Synthetic profit is never used to rank.",
+    "suggested_validation_rule": "Select within each idea with the frozen policy, then open the validation year for at most one winner per batch"
+  },
+  "proposals": {
+    "schema": "qookey-strategy-generation-proposal-v0.1",
+    "effect": "Moves an idea to the front of the next batch",
+    "evidence_partition": "UPDATE_ONLY",
+    "may_add_trials": false,
+    "may_change_screens": false
+  },
+  "authority": {
+    "real_history_evaluation_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

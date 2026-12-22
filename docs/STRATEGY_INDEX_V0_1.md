@@ -10,6 +10,7 @@ They are not interchangeable and are not added together into an invented score.
 | Technical analysis | `config/technical_analysis_v0_2.json` | RESEARCH_ONLY | causal 4H/60M/15M indicators and market structure |
 | Shadow ablation | `config/binance_spot_shadow_v0_6.json` | PREPARED_NOT_ACTIVE | compare eight feature groups without automatic promotion |
 | Research loop | `config/strategy_research_loop_v0_1.json` | PREPARED_RESEARCH_ONLY | 120 preregistered candidates over four families and three horizons |
+| Strategy generation | `config/strategy_generation_v0_1.json` | RESEARCH_ONLY | draw new ideas from a fixed list, screen them on synthetic candles and record every one; submits at most 24 candidates per batch under the shared trial cap |
 | Edge validation | `config/strategy_edge_validation_v0_1.json` | PREPARED_RESEARCH_ONLY | six anti-overfitting and disjoint-validation methods |
 | Parameter sweep | `config/strategy_parameter_sweep_v0_1.json` | FRAMEWORK_ONLY | protocol only; candidate values and split are still undefined |
 | Trendline reversal | `config/trendline_reversal_research_plan_v0_1.json` | RULES_FIXED_WAITING_FOR_A_DATA_PLAN | fixed rules for the livestream method of the 2140 channel; no evaluation is authorized |
