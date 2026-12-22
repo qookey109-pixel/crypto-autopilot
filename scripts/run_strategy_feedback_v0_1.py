@@ -26,6 +26,7 @@ from run_trend_family_evaluation_v0_1 import load_plan
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import validate_strategy_registry
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from crypto_autopilot.paper.strategy_ledgers_v0_1 import ledger_names, open_ledger
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,15 +152,25 @@ def closed_trades(store: LocalPaperRunStore, reports: Sequence[Mapping]) -> list
 
 
 def record_paper(root: Path, paper: Path, commit: str, registry: Mapping[str, Any],
-                 settings: Mapping[str, Any]) -> list[str]:
-    """Add a record only when the conclusion about the account has changed."""
+                 settings: Mapping[str, Any], problems: list[str]) -> list[str]:
+    """Add a record only when a conclusion about the account or a strategy has changed."""
 
     store = ledger(paper)  # The account's own reader, so a new storage form is followed.
     reports = read_chain(store)
+    ledgers = {}
+    for name in ledger_names(paper):
+        try:
+            own = open_ledger(paper, name)
+            chain = read_chain(own)
+            ledgers[name] = chain[-1], closed_trades(own, chain)
+        except ERRORS as error:  # One broken ledger must not hide the others.
+            problems.append(f"strategy ledger {name}: {type(error).__name__}: {error}")
     policy = load(settings["diagnosis"]["paper_policy"])["paper_performance_audit"]
     record = feedback.paper_record(
-        reports, closed_trades(store, reports), commit=commit,
-        registered=sorted(validate_strategy_registry(registry)), policy=policy)
+        reports, closed_trades(store, reports), commit=commit, ledgers=ledgers,
+        registered={name: entry["implementation_sha256"]
+                    for name, entry in validate_strategy_registry(registry).items()},
+        policy=policy)
     known = [r for r in read_records(root) if r["source"]["kind"] == "PAPER_ACCOUNT"]
     if known and feedback.same_findings(known[-1], record):
         return []
@@ -226,7 +237,7 @@ def run(
         head = remote_head(remote, "refs/heads/" + paper_branch)
         if head is not None:
             clone(remote, paper_branch, work / "paper", head)
-            added += record_paper(root, work / "paper", head, registry, settings)
+            added += record_paper(root, work / "paper", head, registry, settings, problems)
     except ERRORS as error:
         problems.append(f"simulated account: {type(error).__name__}: {error}")
 
