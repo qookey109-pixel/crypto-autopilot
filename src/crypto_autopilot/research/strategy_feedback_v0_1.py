@@ -183,18 +183,19 @@ def _horizon_findings(
 
 
 def _requests(
-    family: str, findings: Sequence[Mapping[str, Any]], closed: set[str],
+    family: str, findings: Sequence[Mapping[str, Any]],
     candidates: Sequence[StrategyCandidate], report_sha256: str, rules: Mapping[str, Any],
 ) -> list[dict[str, Any]]:
     """Ask for at most a few versions. Each changes one rule and keeps the parent grid."""
 
     output = []
+    # A combination that failed validation or always lost is closed, not changed.
     failed = {f["horizon"] for f in findings
               if f["code"] in {"ISOLATED_PEAK", "NO_ELIGIBLE_CANDIDATE"}}
     for finding in findings:
         rule = rules.get(finding["code"])
         horizon = finding["horizon"]
-        if not isinstance(rule, Mapping) or horizon in closed or horizon not in failed:
+        if not isinstance(rule, Mapping) or horizon not in failed:
             continue
         setting = rule.get("setting") or rule["setting_by_family"].get(family)
         if setting is None:
@@ -318,8 +319,7 @@ def evaluation_records(
                  "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON"}
                 for horizon, reason in closed.items()],
             "change_requests": [] if passed else _requests(
-                family, findings, set(closed), candidates, report_sha256,
-                settings["change_requests"]),
+                family, findings, candidates, report_sha256, settings["change_requests"]),
             "tested_requests": _comparisons(
                 plan.get("answers_change_requests", ()), horizons, data_used, costs, earlier),
             "data_used": data_used,
