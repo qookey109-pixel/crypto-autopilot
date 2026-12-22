@@ -1,0 +1,21 @@
+{
+  "schema": "qookey-strategy-feedback-authority-v0.1",
+  "status": "ACTIVE_RESEARCH_INPUT_ONLY",
+  "approved_at_utc": "2026-12-22T08:56:05Z",
+  "approval": "The owner asked in the project chat for Shadow validation, a model ensemble and automatic performance feedback to be built alongside the current work. The owner had already agreed that tested pull requests may be merged without waiting. Real orders, costs and strategy promotion stay excluded.",
+  "config": "config/strategy_feedback_v0_1.json",
+  "workflow": ".github/workflows/strategy-feedback-v0-1.yml",
+  "writes": "ADDITIONS_TO_THE_STRATEGY_FEEDBACK_BRANCH_ONLY",
+  "new_timer": false,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "threshold_change",
+    "holdout_access",
+    "market_data_request",
+    "strategy_registration",
+    "promotion",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

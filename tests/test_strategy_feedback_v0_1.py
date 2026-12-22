@@ -1,0 +1,337 @@
+"""Feedback from synthetic results against disposable Git remotes. No network access."""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import run_strategy_feedback_v0_1 as runner  # noqa: E402
+import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
+
+from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
+from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
+from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
+from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
+
+TREND_PLAN = "config/trend_family_historical_evaluation_proposal_v0_1.json"
+FAMILIES_PLAN = "config/price_family_historical_evaluation_v0_2.json"
+SETTINGS = runner.load(runner.CONFIG)
+POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
+PAPER_POLICY = runner.load("config/strategy_research_loop_v0_1.json")["paper_performance_audit"]
+REGISTRY = build_candidate_registry(runner.load("config/strategy_research_loop_v0_1.json"))
+SHA = "a" * 40
+LOSING, FLAT = [-30.0, -20.0, -25.0], [-5.0, 2.0, -1.0]
+
+
+def members(family: str) -> list:
+    return [c for c in REGISTRY.candidates if c.family == family]
+
+
+def family_result(family: str, returns, *, trades=(40, 40, 40), validation=None) -> dict:
+    """A consistent result for one family. `returns` gives three yearly returns."""
+
+    rows = {}
+    for candidate in members(family):
+        years = list(returns(candidate))
+        rows[candidate.candidate_id] = {
+            "horizon": candidate.horizon, "parameters": dict(candidate.parameters),
+            "fold_return_pct": years, "worst_fold_return_pct": min(years),
+            "median_fold_return_pct": sorted(years)[1], "worst_fold_drawdown_pct": 5.0,
+            "fold_trades": list(trades), "total_trades": sum(trades), "rejected_plans": {},
+        }
+    selection = trend.select_candidate(members(family), rows, POLICY)
+    opened = selection["selected_candidate_id"] is not None
+    passed = opened and all(c["passed"] for c in validation.values())
+    return {"candidates": rows, "selection": selection, "validation_opened": opened,
+            "validation": validation if opened else None,
+            "outcome": "STAGE_TWO_REVIEW" if passed else "REJECT"}
+
+
+def report(result: dict, *, run_id: str = "1", plan: str = TREND_PLAN) -> dict:
+    head = ({"schema": feedback.TREND_REPORT, **result} if plan == TREND_PLAN
+            else {"schema": feedback.FAMILIES_REPORT, "families": result})
+    return {**head, "run": {"run_id": run_id, "main_sha": SHA, "plan": plan}}
+
+
+def like_the_first_run(candidate) -> list[float]:
+    """Intraday always loses. One 4h candidate stands out and its neighbours do not."""
+
+    if candidate.horizon == "INTRADAY":
+        return LOSING
+    if candidate.horizon == "MULTIDAY":
+        return FLAT
+    peak = {"confirmation_bars": 2, "fast_window": 10, "slow_window": 50}
+    return [4.0, 3.3, 3.7] if dict(candidate.parameters) == peak else [0.2, 3.0, 2.5]
+
+
+def check(verdict: str, stress: float) -> dict:
+    passed = verdict == "PASS" and stress > 0
+    return {"edge": {"verdict": verdict, "reasons": ["pbo_above_maximum"]},
+            "base_return_pct": stress + 1, "stress_return_pct": stress, "passed": passed}
+
+
+def explain(value: dict, *, earlier=(), read=runner.load) -> list[dict]:
+    return feedback.evaluation_records(
+        value, report_sha256="b" * 64, read=read, settings=SETTINGS, earlier=earlier)
+
+
+class EvaluationFeedbackTests(unittest.TestCase):
+    def test_an_isolated_peak_is_explained_and_leads_to_one_rule_change(self) -> None:
+        [record] = explain(report(family_result("trend_following", like_the_first_run)))
+        self.assertEqual(record["failed_gates"], ["NEIGHBOURING_PARAMETERS_HOLD_UP"])
+        self.assertEqual(record["gates"][1]["measured"]["neighbours_holding_up"], 0)
+        self.assertEqual(
+            [(c["horizon"], c["reason"]) for c in record["closed_combinations"]],
+            [("INTRADAY", "EVERY_CANDIDATE_LOSES_EVERY_YEAR")])
+        [request] = record["change_requests"]
+        self.assertEqual((request["change"]["rule"], request["change"]["setting"]),
+                         ("MARKET_STATE_GATE", "UP"))
+        # The whole grid stays, so the neighbour check is as hard as before.
+        swing = [c.candidate_id for c in members("trend_following") if c.horizon == "SWING"]
+        self.assertEqual(request["parent"]["candidate_ids"], swing)
+        self.assertEqual(request["trials_if_tested"], len(swing))
+        self.assertEqual([row["role"] for row in record["data_used"]],
+                         ["DEVELOPMENT", "NOT_OPENED_BY_A_RECORDED_RUN"])
+        self.assertFalse(any(record["authority"].values()))
+
+    def test_the_same_result_always_gives_the_same_record(self) -> None:
+        value = report(family_result("trend_following", like_the_first_run))
+        self.assertEqual(explain(value), explain(json.loads(json.dumps(value))))
+
+    def test_numbers_that_do_not_support_the_verdict_are_rejected(self) -> None:
+        value = report(family_result("trend_following", like_the_first_run))
+        leader = value["selection"]["diagnostic_leader_id"]
+        edits = (
+            lambda v: v["candidates"][leader].update(worst_fold_return_pct=-1.0),
+            lambda v: v["candidates"].pop(leader),
+            lambda v: v.update(outcome="STAGE_TWO_REVIEW"),
+            lambda v: v.update(validation_opened=True),
+            lambda v: v.update(schema="another-report"),
+        )
+        for edit in edits:
+            changed = copy.deepcopy(value)
+            edit(changed)
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                explain(changed)
+
+    def test_a_failed_validation_closes_the_direction_without_a_request(self) -> None:
+        def returns(candidate):
+            return [3.0, 3.0, 3.0] if candidate.horizon == "SWING" else FLAT
+
+        checks = {"BTCUSDT": check("PASS", 1.0), "ETHUSDT": check("REJECT", -2.0)}
+        [record] = explain(report(family_result("trend_following", returns, validation=checks)))
+        self.assertEqual(record["failed_gates"],
+                         ["OVERFITTING_CHECKS", "PROFIT_AFTER_STRESS_COSTS"])
+        self.assertEqual([c["horizon"] for c in record["closed_combinations"]], ["SWING"])
+        self.assertEqual(record["change_requests"], [])
+        self.assertEqual([row["role"] for row in record["data_used"]], ["DEVELOPMENT"] * 2)
+
+        # The opened year is spent for later families as well.
+        families = {name: family_result(name, lambda c: LOSING)
+                    for name in ("breakout", "mean_reversion")}
+        later = explain(report(families, run_id="2", plan=FAMILIES_PLAN), earlier=[record])
+        self.assertEqual({r["data_used"][1]["role"] for r in later}, {"DEVELOPMENT"})
+        summary = feedback.summarize([record, *later])
+        self.assertEqual(summary["repeated_findings"], {"EVERY_CANDIDATE_LOSES_EVERY_YEAR": 2})
+        self.assertEqual(len(summary["development_data"]), 2)
+        self.assertEqual(summary["trials_spent"], 96)
+
+    def test_a_passing_family_gets_no_request_and_no_promotion(self) -> None:
+        checks = {"BTCUSDT": check("PASS", 1.0)}
+        [record] = explain(report(family_result(
+            "trend_following", lambda c: [3.0, 3.0, 3.0], validation=checks)))
+        self.assertEqual((record["outcome"], record["failed_gates"]), ("STAGE_TWO_REVIEW", []))
+        self.assertEqual((record["change_requests"], record["closed_combinations"]), ([], []))
+        self.assertFalse(record["authority"]["promotion"])
+
+    def test_too_few_trades_ask_for_markets_and_not_for_parameters(self) -> None:
+        def returns(candidate):
+            return [3.0, 3.0, 3.0] if candidate.horizon == "SWING" else LOSING
+
+        [record] = explain(report(family_result(
+            "trend_following", returns, trades=(29, 40, 40))))
+        rules = {r["change"]["rule"] for r in record["change_requests"]}
+        self.assertIn("MORE_MARKETS", rules)
+        self.assertLessEqual(len(record["change_requests"]),
+                             SETTINGS["change_requests"]["maximum_per_family"])
+
+    def test_a_tested_request_is_compared_with_its_parent_and_leaves_the_list(self) -> None:
+        [first] = explain(report(family_result("trend_following", like_the_first_run)))
+        name = first["change_requests"][0]["request_id"]
+
+        def answering(ids, **costs):
+            def read(path):
+                value = runner.load(path)
+                if path == TREND_PLAN:
+                    value["answers_change_requests"] = ids
+                    value["costs_bps_per_side"]["base"].update(costs)
+                return value
+            return read
+
+        value = report(family_result("trend_following", lambda c: LOSING), run_id="2")
+        [second] = explain(value, earlier=[first], read=answering([name]))
+        [tested] = second["tested_requests"]
+        self.assertTrue(tested["comparable"])
+        self.assertGreater(tested["before"]["median_worst_year_return_pct"],
+                           tested["after"]["median_worst_year_return_pct"])
+        self.assertEqual(feedback.summarize([first])["open_requests"], first["change_requests"])
+        self.assertEqual(feedback.summarize([first, second])["open_requests"], [])
+        [cheaper] = explain(value, earlier=[first], read=answering([name], fee=1.0))
+        self.assertFalse(cheaper["tested_requests"][0]["comparable"])
+        with self.assertRaisesRegex(ValueError, "unknown change request"):
+            explain(value, earlier=[first], read=answering(["fr-v0-1-unknown"]))
+
+
+class PaperFeedbackTests(unittest.TestCase):
+    def record(self, results=(), registered=()) -> dict:
+        latest = {
+            "slot_id": "9", "state": "NO_TRADE", "reason_codes": ["NO_ELIGIBLE_STRATEGY"],
+            "market": {}, "account": {"equity_usd": 10_000.0, "closed_position_count": 0,
+                                      "open_position_count": 0}}
+        trades = [{"strategy_id": "s", "net_pnl_usd": r * 100, "fees_usd": 1.0,
+                   "r_multiple": r, "exit_reason": "STOP" if r < 0 else "TARGET"} for r in results]
+        return feedback.paper_record([latest], trades, commit=SHA, registered=registered,
+                                     policy=PAPER_POLICY)
+
+    def test_an_account_without_a_strategy_gives_no_performance(self) -> None:
+        record = self.record()
+        self.assertEqual([f["code"] for f in record["findings"]], ["NO_QUALIFIED_STRATEGY"])
+        self.assertEqual((record["strategies"], record["owner_review"]), ({}, []))
+
+    def test_conclusions_need_the_existing_minimum_number_of_trades(self) -> None:
+        minimum = PAPER_POLICY["minimum_trades"]
+        for results, code, review in (
+            ([], "PAPER_SAMPLE_TOO_SMALL", []),
+            ([-1.0] * (minimum - 1), "PAPER_SAMPLE_TOO_SMALL", []),
+            ([-1.0, 0.5] * minimum, "PAPER_LOSES_AFTER_COSTS", ["s"]),
+            ([-1.0, 2.0] * minimum, "PAPER_PROFITABLE_SO_FAR", []),
+            ([1.0] * minimum, "PAPER_PROFITABLE_SO_FAR", []),
+        ):
+            with self.subTest(code=code, trades=len(results)):
+                record = self.record(results, ["s"])
+                self.assertEqual([f["code"] for f in record["findings"]], [code])
+                self.assertEqual(record["owner_review"], review)
+                self.assertEqual(record["strategies"]["s"]["closed_trades"], len(results))
+
+
+class RunnerTests(unittest.TestCase):
+    """Whole runs with the real Paper ledger code and a real Git remote."""
+
+    cycle = paper_path.PaperPathTests.cycle
+    lose = paper_path.PaperPathTests.lose
+    work = paper_path.PaperPathTests.work
+    report = paper_path.PaperPathTests.report
+
+    def setUp(self) -> None:
+        paper_path.PaperPathTests.setUp(self)
+        self.bodies: dict[str, bytes | None] = {}
+
+    def finish(self, run_id: str, value: dict | None = None) -> None:
+        value = value or report(
+            family_result("trend_following", like_the_first_run), run_id=run_id)
+        self.bodies[run_id] = json.dumps(value).encode()
+
+    def feedback_run(self, registry=paper_path.runner.REGISTRY) -> dict:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name).resolve()
+        return runner.run(
+            self.remote, self.folder,
+            evaluations=[runner.Evaluation(name, SHA) for name in self.bodies],
+            download=lambda item: self.bodies[item.run_id], read_at=lambda sha: runner.load,
+            registry=registry, settings=SETTINGS)
+
+    def files(self) -> set[str]:
+        root = self.folder / "feedback"
+        return {str(p.relative_to(root)) for p in root.rglob("*.json")}
+
+    def test_results_are_recorded_once_and_the_original_is_kept(self) -> None:
+        self.cycle(0, registered=False)
+        self.finish("7")
+        first = self.feedback_run()
+        self.assertEqual(first["problems"], [])
+        names = self.files()
+        self.assertTrue({"evidence/evaluation-7.json",
+                         "feedback/evaluation-7-trend_following.json",
+                         "closed/7-trend_following-intraday.json"} < names)
+        kept = (self.folder / "feedback/evidence/evaluation-7.json").read_bytes()
+        self.assertEqual(kept, self.bodies["7"])
+        closed = json.loads(
+            (self.folder / "feedback/closed/7-trend_following-intraday.json").read_text())
+        self.assertEqual(closed["report_sha256"], sha256_bytes(kept))
+        self.assertEqual(first["summary"]["paper"]["findings"][0]["code"], "NO_QUALIFIED_STRATEGY")
+
+        # Another cash decision and the same evaluation teach nothing new.
+        self.cycle(2, registered=False)
+        again = self.feedback_run()
+        self.assertEqual((again["added"], again["commit"]), ([], first["commit"]))
+        self.assertEqual(self.files(), names)
+
+    def test_a_bad_report_does_not_block_the_others_and_is_named(self) -> None:
+        self.finish("1", report(family_result("trend_following", like_the_first_run), run_id="9"))
+        self.finish("2")
+        self.bodies["3"] = None
+        result = self.feedback_run()
+        self.assertEqual(result["added"], ["evaluation-2-trend_following"])
+        self.assertEqual([p.split(":")[0] for p in result["problems"]],
+                         ["evaluation 1", "evaluation 3"])
+        self.assertNotIn("evidence/evaluation-1.json", self.files())
+
+    def test_nothing_new_writes_nothing(self) -> None:
+        result = self.feedback_run()
+        self.assertEqual((result["commit"], result["added"], result["problems"]), (None, [], []))
+
+    def test_recorded_evidence_cannot_be_edited(self) -> None:
+        self.finish("7")
+        parent = self.feedback_run()["commit"]
+        root = self.folder / "feedback"
+        ref = "refs/heads/" + SETTINGS["branch"]
+        path = root / "feedback/evaluation-7-trend_following.json"
+        path.write_text(path.read_text().replace("REJECT", "PASS"))
+        with self.assertRaisesRegex(ValueError, "append-only"):
+            runner.publish(root, self.remote, ref, parent, 10**9, "edit")
+        self.assertEqual(runner.remote_head(self.remote, ref), parent)
+
+    def test_a_simulated_trade_is_traced_to_its_strategy(self) -> None:
+        self.cycle(0)
+        self.lose(2)
+        result = self.feedback_run(self.registry)
+        self.assertEqual(result["problems"], [])
+        paper = result["summary"]["paper"]
+        self.assertEqual([f["code"] for f in paper["findings"]], ["PAPER_SAMPLE_TOO_SMALL"])
+        row = paper["strategies"][paper_path.STRATEGY]
+        self.assertEqual((row["closed_trades"], row["exits"]), (1, {"STOP": 1}))
+        self.assertAlmostEqual(row["expectancy_r"], -1.08, 1)
+
+
+class ScopeTests(unittest.TestCase):
+    def test_workflow_follows_existing_results_and_adds_no_timer(self) -> None:
+        workflows = ROOT / ".github/workflows"
+        text = (workflows / "strategy-feedback-v0-1.yml").read_text(encoding="utf-8")
+        self.assertNotIn("schedule:", text)
+        self.assertNotIn("secrets.", text)
+        for name in (*SETTINGS["sources"]["evaluation_workflows"],
+                     "github-paper-continuous-v0-1.yml"):
+            title = (workflows / name).read_text(encoding="utf-8").splitlines()[0]
+            self.assertIn(f'- "{title.removeprefix("name: ")}"', text)
+        self.assertIn(runner.PAPER_WORKFLOW, text)
+
+    def test_requests_come_from_existing_definitions(self) -> None:
+        rules = [v for v in SETTINGS["change_requests"].values() if isinstance(v, dict)]
+        self.assertTrue(rules)
+        for rule in rules:
+            self.assertTrue((ROOT / rule["source"]).is_file())
+        self.assertIn("trend_slope_atr_floor",
+                      runner.load("config/strategy_router_v0_1.json")["policy"])
+        self.assertIn("finer_parameter_steps_around_a_rejected_peak", SETTINGS["denied"])
+        self.assertTrue((ROOT / SETTINGS["authority_receipt"]).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

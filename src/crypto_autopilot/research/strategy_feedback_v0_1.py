@@ -1,0 +1,428 @@
+"""Turn finished evaluations and simulated-account results into research input.
+
+Every function is pure: it reads no provider, storage or account. A record
+explains why a result failed, which data it has used up and which single rule may
+be tried next. It cannot change a result, a threshold or a strategy registration.
+"""
+
+from __future__ import annotations
+
+import statistics
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+from crypto_autopilot.lineage import sha256_json
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
+    _neighbors,
+    select_candidate,
+)
+from crypto_autopilot.strategy_research_loop import StrategyCandidate, build_candidate_registry
+
+RECORD = "qookey-strategy-feedback-record-v0.1"
+CLOSED = "qookey-strategy-feedback-closed-combination-v0.1"
+TREND_REPORT = "qookey-trend-family-historical-evaluation-report-v0.1"
+FAMILIES_REPORT = "qookey-price-family-historical-evaluation-report-v0.2"
+Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
+
+# What a later report could add so that a cause is measured instead of guessed.
+WANTED_EVIDENCE = {
+    "cost_breakdown": "Gross result, fees, slippage and funding for each candidate",
+    "by_symbol": "Yearly result for each symbol",
+    "exit_reasons": "Number of exits at stop, target and holding limit",
+    "by_market_state": "Result in rising, falling and sideways markets",
+}
+
+
+class FeedbackError(ValueError):
+    pass
+
+
+def _families(report: Mapping[str, Any], plan: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    if report.get("schema") == TREND_REPORT:
+        return {plan["family"]["registry_family"]: report}
+    if report.get("schema") == FAMILIES_REPORT:
+        return dict(report["families"])
+    raise FeedbackError("no feedback rules for this report format")
+
+
+def _horizons(
+    rows: Mapping[str, Mapping[str, Any]], eligible: Iterable[str]
+) -> dict[str, dict[str, Any]]:
+    """Describe each holding period with the numbers of the selection period only."""
+
+    chosen, output = set(eligible), {}
+    for horizon in dict.fromkeys(row["horizon"] for row in rows.values()):
+        members = {i: row for i, row in rows.items() if row["horizon"] == horizon}
+        years = list(zip(*(row["fold_return_pct"] for row in members.values())))
+        worst = [row["fold_return_pct"].index(min(row["fold_return_pct"]))
+                 for row in members.values()]
+        weakest, count = Counter(worst).most_common(1)[0]
+        output[horizon] = {
+            "candidates": len(members),
+            "eligible": sum(i in chosen for i in members),
+            "losing_every_year": sum(max(r["fold_return_pct"]) < 0 for r in members.values()),
+            "median_return_pct_by_year": [round(statistics.median(year), 4) for year in years],
+            "median_worst_year_return_pct": round(
+                statistics.median(r["worst_fold_return_pct"] for r in members.values()), 4),
+            "best_worst_year_return_pct": round(
+                max(r["worst_fold_return_pct"] for r in members.values()), 4),
+            "median_trades_per_year": statistics.median(
+                n for r in members.values() for n in r["fold_trades"]),
+            "weakest_year": weakest + 1,
+            "candidates_weakest_in_that_year": count,
+        }
+    return output
+
+
+def _selection_gates(
+    candidates: Sequence[StrategyCandidate], rows: Mapping[str, Mapping[str, Any]],
+    selection: Mapping[str, Any], policy: Mapping[str, Any], source: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Restate both selection gates with measured values, and explain the leader."""
+
+    gate, stable = policy["eligibility"], policy["stable_neighbor"]
+    eligible = selection["eligible_candidate_ids"]
+    leader = next(c for c in candidates if c.candidate_id == selection["diagnostic_leader_id"])
+    best = rows[leader.candidate_id]
+    gates = [{
+        "gate": "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR",
+        "threshold": {
+            "minimum_trades_per_year": gate["minimum_realized_trades_per_fold"],
+            "worst_year_return_pct_above": gate["minimum_worst_fold_return_pct_exclusive"]},
+        "measured": {"candidates_passing": len(eligible), "candidates_tested": len(rows)},
+        "threshold_source": source,
+        "passed": bool(eligible),
+    }]
+    if not eligible:
+        return gates, []
+    floor = best["worst_fold_return_pct"] * stable["minimum_worst_return_retention_fraction"]
+    neighbors = []
+    for name in _neighbors(candidates, leader):
+        row = rows[name]
+        neighbors.append({
+            "candidate_id": name,
+            "changed": {k: v for k, v in row["parameters"].items() if v != best["parameters"][k]},
+            "return_pct_by_year": [round(v, 4) for v in row["fold_return_pct"]],
+            "eligible": name in eligible,
+            "holds_up": name in selection["stable_neighbor_ids"],
+        })
+    holding = sum(n["holds_up"] for n in neighbors)
+    gates.append({
+        "gate": "NEIGHBOURING_PARAMETERS_HOLD_UP",
+        "threshold": {
+            "minimum_neighbours": stable["minimum_count"],
+            "neighbour_worst_year_return_pct_at_least": round(floor, 4)},
+        "measured": {"neighbours_holding_up": holding, "neighbours_tested": len(neighbors)},
+        "threshold_source": source,
+        "passed": holding >= stable["minimum_count"],
+    })
+    if gates[-1]["passed"]:
+        return gates, []
+    return gates, [{
+        "code": "ISOLATED_PEAK",
+        "horizon": leader.horizon,
+        "measured": {
+            "leader": leader.candidate_id, "parameters": dict(best["parameters"]),
+            "return_pct_by_year": [round(v, 4) for v in best["fold_return_pct"]],
+            "neighbours": neighbors},
+    }]
+
+
+def _validation_gates(
+    validation: Mapping[str, Any], horizon: str, source: str
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    gates, findings = [], []
+    for symbol, check in validation.items():
+        edge, stress = check["edge"], check["stress_return_pct"]
+        passed = edge["verdict"] == "PASS"
+        gates += [
+            {"gate": "OVERFITTING_CHECKS", "symbol": symbol, "threshold": "ALL_CHECKS_PASS",
+             "measured": {"verdict": edge["verdict"], "reasons": list(edge["reasons"])},
+             "threshold_source": source, "passed": passed},
+            {"gate": "PROFIT_AFTER_STRESS_COSTS", "symbol": symbol,
+             "threshold": {"return_pct_above": 0}, "measured": {"return_pct": round(stress, 4)},
+             "threshold_source": "THE_EVALUATION_PLAN", "passed": stress > 0},
+        ]
+        if not passed or stress <= 0:
+            findings.append({
+                "code": "VALIDATION_FAILED", "horizon": horizon,
+                "measured": {"symbol": symbol, "reasons": list(edge["reasons"]),
+                             "base_return_pct": round(check["base_return_pct"], 4),
+                             "stress_return_pct": round(stress, 4)}})
+    return gates, findings
+
+
+def _horizon_findings(
+    horizons: Mapping[str, Mapping[str, Any]], rows: Mapping[str, Mapping[str, Any]],
+    policy: Mapping[str, Any], share: float,
+) -> list[dict[str, Any]]:
+    findings = []
+    minimum = policy["eligibility"]["minimum_realized_trades_per_fold"]
+    for horizon, view in horizons.items():
+        if view["losing_every_year"] == view["candidates"]:
+            findings.append({"code": "EVERY_CANDIDATE_LOSES_EVERY_YEAR", "horizon": horizon,
+                             "measured": dict(view)})
+            continue
+        if not view["eligible"]:
+            findings.append({"code": "NO_ELIGIBLE_CANDIDATE", "horizon": horizon,
+                             "measured": dict(view)})
+            thin = [i for i, r in rows.items() if r["horizon"] == horizon
+                    and r["worst_fold_return_pct"] > 0 and min(r["fold_trades"]) < minimum]
+            if thin:
+                findings.append({"code": "TOO_FEW_TRADES", "horizon": horizon,
+                                 "measured": {"profitable_every_year_but_thin": thin,
+                                              "minimum_trades_per_year": minimum}})
+        others = [value for year, value in enumerate(view["median_return_pct_by_year"], 1)
+                  if year != view["weakest_year"]]
+        if (view["candidates_weakest_in_that_year"] >= share * view["candidates"]
+                and min(others) > 0):
+            findings.append({"code": "WEAKNESS_CONFINED_TO_ONE_YEAR", "horizon": horizon,
+                             "measured": dict(view)})
+    return findings
+
+
+def _requests(
+    family: str, findings: Sequence[Mapping[str, Any]], closed: set[str],
+    candidates: Sequence[StrategyCandidate], report_sha256: str, rules: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """Ask for at most a few versions. Each changes one rule and keeps the parent grid."""
+
+    output = []
+    failed = {f["horizon"] for f in findings
+              if f["code"] in {"ISOLATED_PEAK", "NO_ELIGIBLE_CANDIDATE"}}
+    for finding in findings:
+        rule = rules.get(finding["code"])
+        horizon = finding["horizon"]
+        if not isinstance(rule, Mapping) or horizon in closed or horizon not in failed:
+            continue
+        setting = rule.get("setting") or rule["setting_by_family"].get(family)
+        if setting is None:
+            continue
+        parents = [c.candidate_id for c in candidates if c.horizon == horizon]
+        body = {
+            "parent": {"family": family, "horizon": horizon, "candidate_ids": parents,
+                       "report_sha256": report_sha256},
+            "change": {"rule": rule["rule"], "setting": setting,
+                       "definition": rule["definition"], "source": rule["source"]},
+            "grid": rules["grid"],
+            "because": sorted({f["code"] for f in findings if f["horizon"] == horizon}),
+            "partition": "UPDATE_ONLY",
+            "trials_if_tested": len(parents),
+        }
+        output.append({"request_id": f"fr-v0-1-{sha256_json(body)[:12]}",
+                       "status": "PROPOSED_NOT_EXECUTED", **body})
+    return output[:rules["maximum_per_family"]]
+
+
+def _data_used(
+    shared: Mapping[str, Any], validation_opened: bool, earlier: Sequence[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    data, parts = shared["data"], shared["partitions"]
+    base = {"provider": data["provider"], "symbols": list(data["symbols"])}
+    validation = {**base, "start_utc": parts["validation_start_utc"],
+                  "end_exclusive_utc": parts["validation_end_exclusive_utc"]}
+    # A year opened for one family is known to the project, so it is spent for all.
+    spent = validation_opened or any(
+        {k: row[k] for k in validation} == validation and row["role"] == "DEVELOPMENT"
+        for record in earlier for row in record.get("data_used", ()))
+    return [
+        {**base, "start_utc": parts["update_start_utc"],
+         "end_exclusive_utc": parts["update_end_exclusive_utc"], "role": "DEVELOPMENT"},
+        {**validation, "role": "DEVELOPMENT" if spent else "NOT_OPENED_BY_A_RECORDED_RUN"},
+    ]
+
+
+def _comparisons(
+    requested: Sequence[str], horizons: Mapping[str, Mapping[str, Any]],
+    data_used: Sequence[Mapping[str, Any]], costs: Mapping[str, Any],
+    earlier: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """Show a tested request next to its parent. Unlike conditions are not compared."""
+
+    known = {r["request_id"]: (record, r) for record in earlier
+             for r in record.get("change_requests", ())}
+    output = []
+    for name in requested:
+        if name not in known:
+            raise FeedbackError("the plan answers an unknown change request")
+        record, request = known[name]
+        horizon = request["parent"]["horizon"]
+        same = record["data_used"][0] == data_used[0] and record["costs_bps_per_side"] == costs
+        output.append({
+            "request_id": name, "horizon": horizon,
+            "comparable": same and horizon in horizons,
+            "before": record["horizons"][horizon],
+            "after": horizons.get(horizon),
+        })
+    return output
+
+
+def evaluation_records(
+    report: Mapping[str, Any], *, report_sha256: str, read: Read,
+    settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]] = (),
+) -> list[dict[str, Any]]:
+    """Explain one finished evaluation, with one record for each strategy family."""
+
+    run = report["run"]
+    plan = read(run["plan"])
+    shared = read(plan["shared_plan"]) if "shared_plan" in plan else plan
+    registry_plan = plan.get("family") or plan["trial_registry"]
+    registry = build_candidate_registry(read(registry_plan["registry_config"]))
+    if registry.registry_sha256 != registry_plan["registry_sha256"]:
+        raise FeedbackError("candidate registry differs from the evaluated plan")
+    policy_path, edge_path = shared["selection"]["policy"], shared["decision"]["edge_policy"]
+    policy = read(policy_path)
+    records = []
+    for family, result in _families(report, plan).items():
+        rows, selection = result["candidates"], result["selection"]
+        candidates = [c for c in registry.candidates if c.family == family]
+        # The verdict must follow from the recorded numbers before it is explained.
+        if select_candidate(candidates, rows, policy) != selection:
+            raise FeedbackError("the recorded selection does not follow from its numbers")
+        opened = result["validation_opened"]
+        if opened != (selection["selected_candidate_id"] is not None):
+            raise FeedbackError("validation was opened without one frozen candidate")
+        horizons = _horizons(rows, selection["eligible_candidate_ids"])
+        gates, findings = _selection_gates(candidates, rows, selection, policy, policy_path)
+        findings += _horizon_findings(
+            horizons, rows, policy, settings["diagnosis"]["one_weak_year_share"])
+        if opened:
+            chosen = rows[selection["selected_candidate_id"]]["horizon"]
+            more, failed = _validation_gates(result["validation"], chosen, edge_path)
+            gates, findings = gates + more, findings + failed
+        passed = all(gate["passed"] for gate in gates)
+        if passed == (result["outcome"] == "REJECT"):
+            raise FeedbackError("the recorded outcome does not follow from its gates")
+        data_used = _data_used(shared, opened, [*earlier, *records])
+        window = {k: data_used[0][k] for k in
+                  ("provider", "symbols", "start_utc", "end_exclusive_utc")}
+        closed = {
+            f["horizon"]: f["code"] for f in findings
+            if f["code"] in {"EVERY_CANDIDATE_LOSES_EVERY_YEAR", "VALIDATION_FAILED"}}
+        costs = shared["costs_bps_per_side"]
+        records.append({
+            "schema": RECORD,
+            "source": {
+                "kind": "EVALUATION", "run_id": run["run_id"], "main_sha": run["main_sha"],
+                "plan": run["plan"], "report_sha256": report_sha256},
+            "family": family,
+            "outcome": result["outcome"],
+            "failed_gates": [g["gate"] for g in gates if not g["passed"]],
+            "gates": gates,
+            "horizons": horizons,
+            "findings": findings,
+            "closed_combinations": [
+                {"schema": CLOSED, "family": family, "horizon": horizon, "data_window": window,
+                 "report_sha256": report_sha256, "reason": reason,
+                 "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON"}
+                for horizon, reason in closed.items()],
+            "change_requests": [] if passed else _requests(
+                family, findings, set(closed), candidates, report_sha256,
+                settings["change_requests"]),
+            "tested_requests": _comparisons(
+                plan.get("answers_change_requests", ()), horizons, data_used, costs, earlier),
+            "data_used": data_used,
+            "costs_bps_per_side": costs,
+            "trials": sorted(rows),
+            "evidence_not_recorded": [
+                name for name in WANTED_EVIDENCE if not all(name in r for r in rows.values())],
+            "limits": [
+                "Candidates of one holding period share most rules, so their agreement is "
+                "weak evidence.",
+                "A finding describes a pattern. It does not prove the cause.",
+                "A version shaped by this record needs other data to qualify.",
+            ],
+            "authority": _no_authority(),
+        })
+    return records
+
+
+def paper_record(
+    reports: Sequence[Mapping[str, Any]], trades: Sequence[Mapping[str, Any]], *,
+    commit: str, registered: Sequence[str], policy: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Explain the simulated account. Few trades give no conclusion."""
+
+    latest = reports[-1]
+    strategies = {}
+    findings = [] if registered else [{"code": "NO_QUALIFIED_STRATEGY", "strategy_id": None}]
+    for name in sorted({*registered, *(t["strategy_id"] for t in trades)}):
+        rows = [t for t in trades if t["strategy_id"] == name]
+        net = [t["net_pnl_usd"] for t in rows]
+        wins, losses = sum(v for v in net if v > 0), -sum(v for v in net if v < 0)
+        expectancy = statistics.fmean(t["r_multiple"] for t in rows) if rows else None
+        factor = wins / losses if losses else None
+        strategies[name] = {
+            "closed_trades": len(rows),
+            "win_rate": round(sum(v > 0 for v in net) / len(rows), 4) if rows else None,
+            "net_pnl_usd": round(sum(net), 4),
+            "fees_usd": round(sum(t["fees_usd"] for t in rows), 4),
+            "expectancy_r": None if expectancy is None else round(expectancy, 4),
+            "profit_factor": None if factor is None else round(factor, 4),
+            "exits": dict(sorted(Counter(t["exit_reason"] for t in rows).items())),
+        }
+        if len(rows) < policy["minimum_trades"]:
+            code = "PAPER_SAMPLE_TOO_SMALL"
+        elif (expectancy <= policy["minimum_expectancy_r"]
+              or (factor is not None and factor < policy["minimum_profit_factor"])):
+            code = "PAPER_LOSES_AFTER_COSTS"
+        else:
+            code = "PAPER_PROFITABLE_SO_FAR"
+        findings.append({"code": code, "strategy_id": name})
+    if latest["market"].get("account_risk", {}).get("new_entries_stopped"):
+        findings.append({"code": "ACCOUNT_DRAWDOWN_STOP", "strategy_id": None})
+    return {
+        "schema": RECORD,
+        "source": {"kind": "PAPER_ACCOUNT", "commit": commit, "slot": latest["slot_id"]},
+        "account": {k: latest["account"][k] for k in
+                    ("equity_usd", "closed_position_count", "open_position_count")},
+        "decisions": dict(sorted(Counter(r["state"] for r in reports).items())),
+        "decision_reasons": dict(sorted(
+            Counter(code for r in reports for code in r["reason_codes"]).items())),
+        "strategies": strategies,
+        "findings": findings,
+        # A losing strategy needs a person to review its registration.
+        "owner_review": [f["strategy_id"] for f in findings
+                         if f["code"] == "PAPER_LOSES_AFTER_COSTS"],
+        "thresholds": {k: policy[k] for k in
+                       ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")},
+        "authority": _no_authority(),
+    }
+
+
+def same_findings(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    return left["findings"] == right["findings"]
+
+
+def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """What the next piece of research has to know, from every record so far."""
+
+    evaluations = [r for r in records if r["source"]["kind"] == "EVALUATION"]
+    paper = [r for r in records if r["source"]["kind"] == "PAPER_ACCOUNT"]
+    tested = {t["request_id"] for r in evaluations for t in r["tested_requests"]}
+    seen: dict[str, set[str]] = {}
+    for record in evaluations:
+        for finding in record["findings"]:
+            seen.setdefault(finding["code"], set()).add(
+                f"{record['source']['run_id']}:{record['family']}")
+    used = {sha256_json({k: v for k, v in row.items() if k != "role"}): row
+            for r in evaluations for row in r["data_used"] if row["role"] == "DEVELOPMENT"}
+    return {
+        "outcomes": {f"{r['source']['run_id']}:{r['family']}": r["outcome"] for r in evaluations},
+        "closed_combinations": [c for r in evaluations for c in r["closed_combinations"]],
+        "open_requests": [q for r in evaluations for q in r["change_requests"]
+                          if q["request_id"] not in tested],
+        "tested_requests": [t for r in evaluations for t in r["tested_requests"]],
+        "development_data": list(used.values()),
+        "trials_spent": len({t for r in evaluations for t in r["trials"]}),
+        "repeated_findings": {code: len(where) for code, where in sorted(seen.items())
+                              if len(where) > 1},
+        "paper": paper[-1] if paper else None,
+    }
+
+
+def _no_authority() -> dict[str, bool]:
+    return dict.fromkeys((
+        "strategy_registration", "promotion", "threshold_change", "holdout_access",
+        "paper_submission", "real_money_order", "live_trading"), False)

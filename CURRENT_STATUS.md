@@ -10,6 +10,10 @@ The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOU
 
 The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
 
+## Strategy feedback — 2026-12-22 Asia/Taipei
+
+[Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
+
 ## GitHub Paper V0.2 checkpoint — 2026-12-15 Asia/Taipei
 
 [Run 49439264626](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626) completed the [one-time cash-only acceptance](research/receipts/2026-12-15-github-paper-once-v0-2-completion.json) on 0857c230aff24f8408a04263f118dbcc6be0e70e. Two independent readers confirmed the same USD 10,000 simulated account at sequences 1 and 2. Four public Pionex requests total. Both observations required NO_TRADE. Readers made zero provider calls and zero writes. The permit is consumed. Preserve the evidence branch. No retry.
