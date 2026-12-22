@@ -36,7 +36,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(projection["summary"]["versionCount"], 10)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 6, "IN_RESEARCH": 0, "REJECTED": 3, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 5, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -61,6 +61,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(
             trend["metrics"]["netReturnPct"], family["diagnostic_leader"]["worst_fold_return_pct"]
         )
+        breakout = records[("BREAKOUT", "library-v0.1")]["research"]
+        self.assertEqual(breakout["state"], "REJECTED")
+        self.assertIn("3 個幣種中 3 個不合格", breakout["reason"])
 
     def test_eight_directions_expose_library_gaps(self) -> None:
         directions = {d["id"]: d["libraryFamilies"] for d in builder.build_qualification()["directions"]}

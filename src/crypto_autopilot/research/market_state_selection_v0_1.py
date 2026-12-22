@@ -12,7 +12,7 @@ import random
 import statistics
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
@@ -41,6 +41,7 @@ class TradeTable:
     """Trades of every candidate: (symbol, year, 4H bar of the signal, return)."""
 
     trades: dict[str, tuple[tuple[int, int, int, float], ...]]
+    details: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 def market_states(series: shared.SymbolSeries, rule: Mapping[str, Any]) -> tuple[str | None, ...]:
@@ -87,9 +88,9 @@ def build_table(
 ) -> tuple[TradeTable, shared.DailyReturns]:
     """Run every candidate once on the UPDATE years."""
 
-    trades, daily = {}, {}
+    trades, daily, details = {}, {}, {}
     for candidate in trials:
-        rows = []
+        rows, windows = [], {item.symbol: [] for item in series}
         for number, item in enumerate(series):
             plans = price.build_plans(item, candidate, rules)
             values: list[float] = []
@@ -103,6 +104,7 @@ def build_table(
                     maximum_holding_minutes=price.holding_minutes(candidate, rules),
                     risk=risk,
                 )
+                windows[item.symbol].append(window)
                 values.extend(window.daily_returns)
                 equity = 10_000.0
                 for trade in window.trades:
@@ -111,7 +113,8 @@ def build_table(
                     equity += trade.net_pnl_usd
             daily[candidate.candidate_id, item.symbol] = tuple(values)
         trades[candidate.candidate_id] = tuple(rows)
-    return TradeTable(trades), daily
+        details[candidate.candidate_id] = shared.trade_details(windows)
+    return TradeTable(trades, details), daily
 
 
 def _sums(
@@ -374,6 +377,23 @@ def evaluate(
                 str(state): count / len(states) for state, count in Counter(states).items()
             }
             for item, states in zip(update, labels)
+        },
+        "candidates": {
+            c.candidate_id: {
+                "family": c.family,
+                "horizon": c.horizon,
+                "parameters": dict(c.parameters),
+                "by_market_state": {
+                    state: {
+                        "return_pct": [cell[0] / len(update) * 100 for cell in cells],
+                        "trades": [cell[1] for cell in cells],
+                    }
+                    for state, cells in sums[c.candidate_id].items()
+                    if state is not None
+                },
+                **table.details[c.candidate_id],
+            }
+            for c in trials
         },
         "walk_forward": steps,
         "shift_percentile": percentile,

@@ -17,7 +17,8 @@ import test_paper_account_state_v0_1 as accounts
 import build_paper_account_projection as projection  # scripts/ is on the path through cycles
 from crypto_autopilot.paper.account_v0_1 import PaperMark, materialize_paper_account
 
-NUMBERS = ("account", "performance", "positions", "trades", "equity", "decisions", "latestMarkets")
+NUMBERS = ("account", "performance", "positions", "trades", "equity", "decisions", "latestMarkets",
+           "marketHistory", "marketContext")
 
 
 class LedgerProjectionTests(unittest.TestCase):
@@ -63,6 +64,24 @@ class LedgerProjectionTests(unittest.TestCase):
         self.assertEqual([row["symbol"] for row in view["latestMarkets"]], [cycles.SYMBOL])
         self.assertEqual(view["latestMarkets"][0]["opportunityStatus"],
                          "NOT_EVALUATED_REGIME_UNAVAILABLE")
+        history, = view["marketHistory"]
+        self.assertEqual((history["symbol"], len(history["points"])), (cycles.SYMBOL, 2))
+        self.assertEqual(history["points"][-1]["close"], view["latestMarkets"][0]["close"])
+        self.assertIsNone(view["marketContext"])
+
+    def test_daily_market_days_join_across_decisions(self) -> None:
+        def report(*days: tuple[str, float]) -> dict:
+            return {"market": {"daily_context": {"attribution": "source", "days": [
+                {"day": day, "btc_close": btc, "eth_close": 1.0, "total3_value": 2.0,
+                 "btc_dominance_pct": 50.0} for day, btc in days]}}}
+
+        context = projection.project_market_context([
+            report(("2026-12-01", 10.0), ("2026-12-02", 11.0)), {"market": {}},
+            report(("2026-12-02", 12.0), ("2026-12-03", 13.0))])
+        self.assertEqual([(row["day"], row["btcClose"]) for row in context["days"]],
+                         [("2026-12-01", 10.0), ("2026-12-02", 12.0), ("2026-12-03", 13.0)])
+        self.assertEqual(context["attribution"], "source")
+        self.assertIsNone(projection.project_market_context([{"market": {}}]))
 
     def test_market_outage_stays_visible(self) -> None:
         class Down(cycles.Market):

@@ -134,15 +134,16 @@
       "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
       "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
       "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
-      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
+      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
     ],
     "summary": {
       "strategyCount": 9,
       "versionCount": 10,
       "latestResearchCounts": {
-        "PENDING_VERIFICATION": 6,
+        "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 3,
+        "REJECTED": 5,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -250,16 +251,27 @@
         "version": "library-v0.1",
         "latest": true,
         "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
-          "sourceStatus": "ROUTING_RULE_PREPARED",
-          "evaluatedOn": null,
-          "evidence": "config/strategy_library_v0_1.json",
-          "runId": null
+          "state": "REJECTED",
+          "reason": "選出的候選在驗證年度未過關，3 個幣種中 3 個不合格",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+          "runId": 51015490101
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 5.04156637,
+          "winRatePct": null,
+          "maxDrawdownPct": 4.7673701757596,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 289
+        }
       },
       {
         "strategyId": "MOMENTUM",
@@ -284,16 +296,27 @@
         "version": "library-v0.1",
         "latest": true,
         "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
-          "sourceStatus": "ROUTING_RULE_PREPARED",
-          "evaluatedOn": null,
-          "evidence": "config/strategy_library_v0_1.json",
-          "runId": null
+          "state": "REJECTED",
+          "reason": "36 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+          "runId": 51015490101
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -4.423381383333333,
+          "winRatePct": null,
+          "maxDrawdownPct": 5.23572520102017,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 293
+        }
       },
       {
         "strategyId": "HIGH_VOLATILITY_TREND",

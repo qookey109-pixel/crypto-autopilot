@@ -4,10 +4,14 @@
 // The account decides every two hours. Later than this means a run was missed.
 const PAPER_ACCOUNT_LATE_MS = 5 * 60 * 60 * 1000;
 
+// Two days of decisions.
+const PAPER_STRIP_LENGTH = 24;
+
+// Label, badge class and tone in the decision strip.
 const PAPER_DECISIONS = {
-  NO_TRADE: ["不交易", "neutral"],
-  REVIEW_REQUIRED: ["需要檢查", "pending"],
-  COMMITTED: ["模擬交易中", "pass"]
+  NO_TRADE: ["不交易", "neutral", "idle"],
+  REVIEW_REQUIRED: ["需要檢查", "pending", "bad"],
+  COMMITTED: ["模擬交易中", "pass", "ok"]
 };
 const PAPER_REASONS = {
   NO_ELIGIBLE_STRATEGY: "還沒有通過驗證的策略",
@@ -41,6 +45,7 @@ const PAPER_EXITS = {
   TARGET: "停利",
   TARGET_GAP: "停利（跳空）",
   TARGET_SAME_BAR_COLLISION: "停利（同一根 K 線也觸及停損）",
+  MAXIMUM_HOLDING_TIME: "到達持有時間上限",
   END_OF_DATA: "資料結束"
 };
 const PAPER_SIDES = { LONG: "做多", SHORT: "做空" };
@@ -144,9 +149,19 @@ function renderPaperAccountUnavailable(projection) {
   setPaperFields({ latest: reason });
   document.getElementById("home-paper-observed").textContent = "最近模擬決策：時間未提供";
   document.getElementById("account-decision-summary").textContent = reason;
-  document.getElementById("account-curve-empty").textContent = reason;
-  document.getElementById("account-curve-empty").hidden = false;
-  document.getElementById("account-chart").hidden = true;
+  document.getElementById("home-decision-strip").replaceChildren();
+  document.getElementById("home-decision-legend").replaceChildren();
+  document.getElementById("home-market-regime").textContent = "大盤狀態：未取得";
+  document.getElementById("home-market-source").textContent = reason;
+  document.getElementById("account-market-note").textContent = reason;
+  for (const id of ["home-market-charts", "account-market-charts"]) {
+    document.getElementById(id).replaceChildren();
+  }
+  document.querySelectorAll(".account-curve-note").forEach(element => {
+    element.textContent = reason;
+    element.hidden = false;
+  });
+  document.querySelectorAll(".account-chart").forEach(element => { element.hidden = true; });
   for (const id of ["account-position-table", "account-trade-table",
     "account-decision-table", "account-market-table"]) {
     setPaperRows(id, [], reason);
@@ -179,7 +194,7 @@ function renderPaperAccount(projection) {
     unrealized: paperUsd(account.unrealizedPnlUsd, { signed: true }),
     fees: paperUsd(performance.feesUsd),
     "open-count": `${positions.length} 筆`,
-    "decision-count": `${number(decisions.total, 0)} 次`,
+    "trade-count": `${closed} 筆`,
     "win-rate": closed ? paperPercent(performance.winRatePct) : noTrades,
     "closed-count": closed ? `${closed} 筆已結束，${performance.winCount} 筆獲利` : "還沒有已結束的交易",
     drawdown: performance.hasTraded ? paperPercent(performance.maxDrawdownPct) : noTrades,
@@ -235,113 +250,106 @@ function renderPaperAccount(projection) {
     escapeHtml(paperMarketResult(row))
   ]), "這次決策沒有取得可用的市場資料。");
 
-  renderPaperAccountCurve(projection);
+  const strip = decisions.recent.slice(0, PAPER_STRIP_LENGTH).reverse().map(row => {
+    const [label, , tone] = PAPER_DECISIONS[row.state] || [row.state, "", "idle"];
+    return { tone, label: `${formatTrustedTime(row.decidedAtMs)}　${label}`, name: label };
+  });
+  renderRunStrip(document.getElementById("home-decision-strip"), strip,
+    `最近 ${strip.length} 次決策，每次內容列在模擬交易頁`);
+  renderRunLegend(document.getElementById("home-decision-legend"), strip.map(cell => [cell.name, cell.tone]));
+
+  document.querySelectorAll(".account-chart").forEach(root => renderPaperAccountCurve(projection, root));
+  renderPaperMarketCharts(projection);
 }
 
-function paperTicks(low, high) {
-  const rough = (high - low) / 6;
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 5, 10].map(factor => factor * power).find(value => value >= rough);
-  const ticks = [];
-  for (let value = Math.ceil(low / step) * step; value <= high; value += step) ticks.push(value);
-  return { ticks, digits: step >= 1 ? 0 : 2 };
-}
-
-function renderPaperAccountCurve({ account, performance, equity }) {
-  const empty = document.getElementById("account-curve-empty");
-  const root = document.getElementById("account-chart");
-  // A flat line without a single trade would look like a result.
-  const drawable = performance.hasTraded && equity.length > 1;
-  empty.hidden = drawable;
+function renderPaperAccountCurve({ account, performance, equity }, root) {
+  const note = root.parentElement.querySelector(".account-curve-note");
+  const drawable = equity.length > 1;
   root.hidden = !drawable;
-  root.replaceChildren();
-  if (!drawable) {
-    empty.textContent = performance.hasTraded
-      ? "只有一次決策紀錄，還畫不出曲線。"
-      : `還沒有任何模擬交易，淨值維持在起始的 ${paperUsd(account.initialEquityUsd)}。有第一筆交易後，這裡會畫出曲線。`;
-    return;
-  }
-
+  note.hidden = drawable && performance.hasTraded;
+  // Say why the line is flat, so that it does not read as a result.
+  note.textContent = performance.hasTraded
+    ? "只有一次決策紀錄，還畫不出曲線。"
+    : `還沒有任何模擬交易，淨值維持在起始的 ${paperUsd(account.initialEquityUsd)}。`;
+  if (!drawable) return;
   const initial = account.initialEquityUsd;
-  const values = equity.map(point => point.equityUsd);
-  const span = Math.max(...values, initial) - Math.min(...values, initial) || initial * 0.001;
-  const low = Math.min(...values, initial) - span * 0.08;
-  const high = Math.max(...values, initial) + span * 0.08;
-  const start = equity[0].atMs;
-  const duration = equity.at(-1).atMs - start || 1;
-  const x = point => ((point.atMs - start) / duration) * 100;
-  const y = value => ((high - value) / (high - low)) * 100;
+  renderLineChart(root, {
+    points: equity.map(point => ({ atMs: point.atMs, value: point.equityUsd })),
+    label: `帳戶淨值曲線，${equity.length} 次決策，從 ${paperUsd(equity[0].equityUsd)} 到 ${paperUsd(equity.at(-1).equityUsd)}。每次決策的淨值列在模擬交易頁。`,
+    describe: point => [paperUsd(point.value),
+      `${formatTrustedTime(point.atMs)}　與起始資金相差 ${paperUsd(point.value - initial, { signed: true })}`],
+    axisTime: formatTradeTime,
+    reference: initial,
+    note: `虛線是起始資金 ${paperUsd(initial)}。`
+  });
+}
 
-  const node = (name, className, text = "") => {
-    const element = document.createElement(name);
-    element.className = className;
-    element.textContent = text;
-    return element;
-  };
-  const shape = (name, attributes) => {
-    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
-    return element;
-  };
+// Prices keep about five significant digits, so BTC and DOGE both stay readable.
+const paperPrice = value => value.toLocaleString("en-US", {
+  maximumFractionDigits: Math.max(0, 5 - Math.ceil(Math.log10(value)))
+});
+const paperDay = value => formatTradeTime(value).slice(5, 10);
 
-  const plot = node("div", "account-chart-plot");
-  plot.tabIndex = 0;
-  plot.setAttribute("role", "img");
-  plot.setAttribute("aria-label",
-    `帳戶淨值曲線，${equity.length} 次決策，從 ${paperUsd(values[0])} 到 ${paperUsd(values.at(-1))}。每次決策的淨值列在模擬交易頁。`);
-  const svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-  const { ticks, digits } = paperTicks(low, high);
-  for (const tick of ticks) {
-    svg.append(shape("path", { class: "grid", d: `M0 ${y(tick)} H100` }));
-    const label = node("span", "account-chart-tick", tick.toLocaleString("en-US", {
-      minimumFractionDigits: digits, maximumFractionDigits: digits
-    }));
-    label.style.top = `${y(tick)}%`;
-    plot.append(label);
+function appendPaperChart(root, title, options) {
+  const chart = document.createElement("section");
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+  const body = document.createElement("div");
+  body.className = "line-chart compact";
+  chart.append(heading, body);
+  root.append(chart);
+  renderLineChart(body, { divisions: 4, ...options });
+}
+
+function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
+  const daily = document.getElementById("home-market-charts");
+  const source = document.getElementById("home-market-source");
+  const regime = document.getElementById("home-market-regime");
+  daily.replaceChildren();
+  const judged = decisions.recent.find(row => row.regime !== null);
+  regime.textContent = judged ? `大盤狀態：${paperLabel(PAPER_REGIMES, judged.regime)}` : "大盤狀態：未取得";
+  const days = marketContext?.days || [];
+  if (days.length > 1) {
+    const change = (first, value) => paperPercent((value / first - 1) * 100, { signed: true });
+    for (const [title, key, scale, format] of [
+      ["BTC 收盤價", "btcClose", 1, value => `US$${paperPrice(value)}`],
+      ["ETH 收盤價", "ethClose", 1, value => `US$${paperPrice(value)}`],
+      ["山寨幣總市值", "altMarketCapUsd", 1e8, value => `${number(value, 0)} 億美元`],
+      ["BTC 市占率", "btcDominancePct", 1, value => `${value.toFixed(1)}%`]
+    ]) {
+      const points = days.map(row => ({ atMs: Date.parse(`${row.day}T00:00:00Z`), value: row[key] / scale }));
+      const first = points[0].value;
+      appendPaperChart(daily, title, {
+        points,
+        label: `${title}，${days[0].day} 到 ${days.at(-1).day}，從 ${format(first)} 到 ${format(points.at(-1).value)}`,
+        describe: point => [format(point.value), `${paperDay(point.atMs)}　比 ${paperDay(points[0].atMs)} ${
+          key === "btcDominancePct"
+            ? `${point.value < first ? "−" : "+"}${Math.abs(point.value - first).toFixed(1)} 個百分點`
+            : change(first, point.value)}`],
+        axisTime: paperDay
+      });
+    }
+    source.textContent = `每日收盤（UTC）。資料來源：${marketContext.attribution}`;
+  } else {
+    source.textContent = "帳本裡還沒有每日大盤資料。";
   }
-  const line = equity.map((point, index) => `${index ? "L" : "M"}${x(point).toFixed(3)} ${y(point.equityUsd).toFixed(3)}`).join(" ");
-  svg.append(
-    shape("path", { class: "initial", d: `M0 ${y(initial)} H100` }),
-    shape("path", { class: "line", d: line })
-  );
-  const cursor = node("div", "account-chart-cursor");
-  const dot = node("div", "account-chart-dot");
-  plot.append(svg, cursor, dot);
 
-  const readout = node("p", "account-chart-readout");
-  readout.setAttribute("aria-live", "polite");
-  const axis = node("div", "account-chart-axis");
-  axis.append(node("span", "", formatTradeTime(start)), node("span", "", formatTradeTime(equity.at(-1).atMs)));
-
-  let selected = equity.length - 1;
-  const select = index => {
-    selected = Math.min(Math.max(index, 0), equity.length - 1);
-    const point = equity[selected];
-    cursor.style.left = dot.style.left = `${x(point)}%`;
-    dot.style.top = `${y(point.equityUsd)}%`;
-    readout.replaceChildren(
-      node("strong", "", paperUsd(point.equityUsd)),
-      ` ${formatTrustedTime(point.atMs)}　與起始資金相差 ${paperUsd(point.equityUsd - initial, { signed: true })}`);
-  };
-  plot.addEventListener("pointermove", event => {
-    const box = plot.getBoundingClientRect();
-    const target = start + ((event.clientX - box.left) / box.width) * duration;
-    let nearest = 0;
-    equity.forEach((point, index) => {
-      if (Math.abs(point.atMs - target) < Math.abs(equity[nearest].atMs - target)) nearest = index;
+  const decided = document.getElementById("account-market-charts");
+  decided.replaceChildren();
+  for (const { symbol, points } of marketHistory || []) {
+    if (points.length < 2) continue;
+    const name = symbol.replace(/_USDT_PERP$/, "");
+    appendPaperChart(decided, name, {
+      points: points.map(point => ({ atMs: point.atMs, value: point.close, reference: point.ema20 })),
+      label: `${name} 在最近 ${points.length} 次決策時的價格，從 ${paperPrice(points[0].close)} 到 ${paperPrice(points.at(-1).close)}`,
+      describe: point => [`US$${paperPrice(point.value)}`,
+        `${formatTradeTime(point.atMs).slice(5)}　20 期均線 ${paperPrice(point.reference)}`],
+      axisTime: value => formatTradeTime(value).slice(5)
     });
-    select(nearest);
-  });
-  plot.addEventListener("pointerleave", () => select(equity.length - 1));
-  plot.addEventListener("keydown", event => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    select(selected + step);
-  });
-  select(selected);
-  root.append(readout, plot, axis,
-    node("p", "account-chart-note", `虛線是起始資金 ${paperUsd(initial)}。`));
+  }
+  document.getElementById("account-market-note").textContent = decided.childElementCount
+    ? "每一點是一次決策時的收盤價，虛線是 20 期均線。"
+    : "累積兩個不同時段的決策後，這裡會畫出價格線圖。";
 }
 
 async function loadPaperAccount() {

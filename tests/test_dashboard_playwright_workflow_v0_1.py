@@ -50,6 +50,7 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         spec = SPEC.read_text(encoding="utf-8")
         for view in (
             "overview",
+            "system",
             "data-health",
             "signals",
             "strategy",
