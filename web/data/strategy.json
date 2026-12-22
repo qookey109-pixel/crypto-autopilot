@@ -144,15 +144,17 @@
       "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
       "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 18,
-      "versionCount": 19,
+      "strategyCount": 20,
+      "versionCount": 21,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 14,
+        "REJECTED": 16,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1210,6 +1212,117 @@
         }
       },
       {
+        "strategyId": "CHANNEL_2140_METHODS",
+        "name": "假突破後做空與區間網格（2140 影片）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "16 個候選中 2 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json",
+          "runId": 51177995963
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 0.0037394235626653227,
+          "winRatePct": null,
+          "maxDrawdownPct": 0.912602803667617,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 738
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "假突破後做空：長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -1.4435983643184325,
+                  "medianPct": -1.0660306315868617,
+                  "highestPct": -0.6871690177500556,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -1.7874579637950028,
+                  "medianPct": -1.328401091919168,
+                  "highestPct": -0.5361689798575764,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "區間網格：長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.5157940276587669,
+                  "medianPct": -0.0815186655674427,
+                  "highestPct": 0.05455472864559496,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -1.9355977102127109,
+                  "medianPct": -0.4270917868528179,
+                  "highestPct": 0.009468808137502727,
+                  "profitableCount": 1
+                }
+              ]
+            },
+            {
+              "name": "假突破後做空：長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 0.008438639259655822,
+                  "medianPct": 0.028950262768434598,
+                  "highestPct": 0.13659389483580142,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -0.3598965102406204,
+                  "medianPct": -0.210638712621386,
+                  "highestPct": -0.03541249051633999,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "區間網格：長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.032441887792489243,
+                  "medianPct": 0.0024217530138703758,
+                  "highestPct": 0.06734350636878883,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": -0.1018183734145861,
+                  "medianPct": 0.21575598766618298,
+                  "highestPct": 0.5027027450388966,
+                  "profitableCount": 2
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
         "strategyId": "DAILY_BREAKOUT_EARLIER_YEARS",
         "name": "日線突破（2020 到 2023 年）",
         "version": "v0.1",
@@ -1406,6 +1519,68 @@
                   "medianPct": 0.8586574492010612,
                   "highestPct": 1.358594887967901,
                   "profitableCount": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "VOLUME_THRUST_EARLIER_YEARS",
+        "name": "放量大漲（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年中只有 1 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
+          "runId": 51181153212
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -0.5281444098558019,
+          "winRatePct": null,
+          "maxDrawdownPct": 7.092026571626631,
+          "sharpe": 0.3575587380832851,
+          "profitFactor": null,
+          "tradeCount": 3123
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（4 小時 K 線）：每個訊號都做",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 4.278994076441078,
+                  "medianPct": 5.719094594112805,
+                  "highestPct": 6.455591836078334,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -1.1562470775486,
+                  "medianPct": -0.4347288510498537,
+                  "highestPct": -0.09871032023165416,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -0.885322061863969,
+                  "medianPct": -0.2336723985901401,
+                  "highestPct": 0.6361272506573812,
+                  "profitableCount": 2
                 }
               ]
             }
