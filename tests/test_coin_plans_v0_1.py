@@ -297,7 +297,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
 
     runner.publish(tmp_path, config=CONFIG, coins=coins[:1], regime=None, stored=stored,
                    run=again, prices_at_ms=NOW, now_ms=NOW)
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["BTC.json", "index.json"]
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "BTC.json", "index.json", "market.json"]
 
 
 def test_request_limit_leaves_the_rest_for_the_next_run(tmp_path: Path) -> None:
