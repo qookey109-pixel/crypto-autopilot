@@ -1,4 +1,4 @@
-"""Run one pinned forecaster on synthetic candles inside a disposable GitHub runner."""
+"""Run pinned forecasters on synthetic candles inside a disposable GitHub runner."""
 
 from __future__ import annotations
 
@@ -13,11 +13,13 @@ import time
 import urllib.request
 from pathlib import Path
 
-from crypto_autopilot.research.forecast_bands_v0_1 import Candle
+from crypto_autopilot.research.forecast_bands_v0_1 import Candle, candle_history
+from crypto_autopilot.research.forecast_ensemble_v0_1 import evaluate_ensemble
 from crypto_autopilot.research.forecast_model_trial_v0_1 import (
     last_close,
-    point_row,
+    path_rows,
     run_trial,
+    synthetic_candles,
     window_mean,
 )
 
@@ -83,23 +85,31 @@ def kronos(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path
             [start + i * synthetic["interval_ms"] for i in range(count)], unit="ms"))
 
     def predict(contexts, horizons):
-        steps, replies = max(horizons), []
+        steps, copies, replies = max(horizons), settings["sample_count"], []
         for at in range(0, len(contexts), settings["batch"]):
             batch = contexts[at:at + settings["batch"]]
-            frames = [pd.DataFrame([{
-                "open": c.open, "high": c.high, "low": c.low, "close": c.close,
-                "volume": c.volume,
-                "amount": c.volume * (c.open + c.high + c.low + c.close) / 4,
-            } for c in candles]) for _, candles in batch]
+            frames, past, future = [], [], []
+            for origin, candles in batch:
+                # Upstream fills a missing volume with zero, so stop before it can.
+                if not candle_history(candles)["volume_complete"]:
+                    raise SystemExit("missing volume")
+                frame = pd.DataFrame([{
+                    "open": c.open, "high": c.high, "low": c.low, "close": c.close,
+                    "volume": c.volume,
+                    "amount": c.volume * (c.open + c.high + c.low + c.close) / 4,
+                } for c in candles])
+                # Upstream averages its samples. Repeat the input to keep each path separate.
+                frames += [frame] * copies
+                past += [times(origin - len(candles) + 1, len(candles))] * copies
+                future += [times(origin + 1, steps)] * copies
             outputs = predictor.predict_batch(
-                frames, [times(o - len(c) + 1, len(c)) for o, c in batch],
-                [times(o + 1, steps) for o, _ in batch], pred_len=steps,
-                T=settings["temperature"], top_p=settings["top_p"],
-                sample_count=settings["sample_count"], verbose=False)
-            for frame in outputs:
-                path = tuple(Candle(float(r.open), float(r.high), float(r.low), float(r.close))
-                             for r in frame.itertuples())
-                replies.append((tuple(point_row(path[h - 1].close) for h in horizons), path))
+                frames, past, future, pred_len=steps, T=settings["temperature"],
+                top_p=settings["top_p"], sample_count=1, verbose=False)
+            paths = [tuple(Candle(float(r.open), float(r.high), float(r.low), float(r.close))
+                           for r in frame.itertuples()) for frame in outputs]
+            for i in range(len(batch)):
+                made = tuple(paths[i * copies:(i + 1) * copies])
+                replies.append((path_rows(made, horizons), made))
             print(f"kronos {len(replies)}/{len(contexts)}", flush=True)
         return replies
 
@@ -131,47 +141,65 @@ def timesfm(folders: dict[str, Path], settings: dict, synthetic: dict, code: Pat
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True, choices=("kronos-mini", "timesfm-2.5"))
+    parser.add_argument("--model", required=True,
+                        choices=("kronos-mini", "timesfm-2.5", "ensemble"))
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--code-dir", type=Path)
     args = parser.parse_args()
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     if config["status"] != "OWNER_APPROVED" or config["scope"] != "SYNTHETIC_RESEARCH_ONLY":
         raise SystemExit("trial is not approved")
-    spec, synthetic = config["models"][args.model], config["synthetic"]
+    synthetic = config["synthetic"]
+    names = list(config["models"]) if args.model == "ensemble" else [args.model]
+    settings = {
+        "processes": tuple(synthetic["processes"]), "seeds": synthetic["seeds"],
+        "rows": synthetic["rows"], "window": synthetic["window"],
+        "horizons": tuple(synthetic["horizons"]), "interval_ms": synthetic["interval_ms"]}
 
-    metadata = check_metadata(spec, config["max_download_bytes"])
-    folders = download(spec, args.work_dir)
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    started = time.monotonic()
-    build = kronos if args.model == "kronos-mini" else timesfm
-    predict, has_bands = build(folders, spec["settings"], synthetic, args.code_dir)
-    loaded = time.monotonic()
-    spent = []
+    predictors: dict = {}
+    replies: dict[str, list] = {}
+    weights, seconds = [], {}
 
-    def timed(contexts, horizons):
-        begin = time.monotonic()
-        replies = predict(contexts, horizons)
-        spent.append(time.monotonic() - begin)
-        return replies
+    def recorded(name, predict):
+        def run(contexts, horizons):
+            begin = time.monotonic()
+            replies[name] = predict(contexts, horizons)
+            seconds[name] = time.monotonic() - begin
+            return replies[name]
+        return run
 
+    for name in names:
+        spec = config["models"][name]
+        weights += check_metadata(spec, config["max_download_bytes"])
+        folders = download(spec, args.work_dir / name)
+        build = kronos if name == "kronos-mini" else timesfm
+        predict, has_bands = build(folders, spec["settings"], synthetic, args.code_dir)
+        predictors[name] = (recorded(name, predict), has_bands)
+    if "kronos-mini" in names:
+        # Diagnostic only: how the scores change when impossible paths are kept.
+        predictors["kronos-mini-all-paths"] = (lambda contexts, horizons: [
+            (path_rows(made, horizons, valid_only=False), None)
+            for _, made in replies["kronos-mini"]], False)
     result = run_trial(
-        {args.model: (timed, has_bands), "last-close": (last_close, True),
-         "window-mean": (window_mean, False)},
-        processes=tuple(synthetic["processes"]), seeds=synthetic["seeds"],
-        rows=synthetic["rows"], window=synthetic["window"],
-        horizons=tuple(synthetic["horizons"]), interval_ms=synthetic["interval_ms"])
+        {**predictors, "last-close": (last_close, True), "window-mean": (window_mean, False)},
+        **settings)
     result |= {
         "config_sha256": hashlib.sha256(CONFIG.read_bytes()).hexdigest(),
-        "weights": metadata,
+        "weights": weights,
+        "inputs": {name: config["models"][name]["inputs"] for name in names},
+        "settings": {name: config["models"][name]["settings"] for name in names},
         "resources": {
             "cpu_count": os.cpu_count(),
-            "load_seconds": loaded - started,
-            "forecast_seconds": spent[0],
-            "seconds_per_forecast": spent[0] / result["forecasts_per_model"],
+            "forecast_seconds": seconds,
             "peak_memory_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         },
     }
+    if len(names) > 1:
+        series = [(process, seed, synthetic_candles(process, seed, settings["rows"]))
+                  for process in settings["processes"] for seed in range(settings["seeds"])]
+        result["ensemble"] = evaluate_ensemble(
+            replies, series, window=settings["window"], horizons=settings["horizons"],
+            interval_ms=settings["interval_ms"])
 
     def rounded(value):
         if isinstance(value, dict):

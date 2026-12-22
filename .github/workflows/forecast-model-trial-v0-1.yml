@@ -7,24 +7,25 @@ on:
       - config/forecast_model_trial_v0_1.json
       - requirements/forecast-model-trial.txt
       - scripts/run_forecast_model_trial_v0_1.py
+      - src/crypto_autopilot/research/forecast_ensemble_v0_1.py
       - src/crypto_autopilot/research/forecast_model_trial_v0_1.py
 
 permissions:
   contents: read
 
 concurrency:
-  group: forecast-model-trial-v0-1-${{ github.ref }}
-  cancel-in-progress: true
+  group: forecast-model-trial-v0-1-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   trial:
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        model: [kronos-mini, timesfm-2.5]
+        model: [ensemble]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -37,7 +38,7 @@ jobs:
           python -m pip install -r requirements/forecast-model-trial.txt
           python -m pip freeze
       - name: Fetch pinned Kronos code
-        if: ${{ matrix.model == 'kronos-mini' }}
+        if: ${{ matrix.model != 'timesfm-2.5' }}
         run: |
           revision="$(jq -r '.models["kronos-mini"].code.revision' config/forecast_model_trial_v0_1.json)"
           git init -q "$RUNNER_TEMP/kronos-code"

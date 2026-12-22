@@ -17,6 +17,7 @@ from crypto_autopilot.research.forecast_bands_v0_1 import (
     SCOPE,
     BandRow,
     Candle,
+    candle_problem,
     evaluate_bands,
     evaluate_paths,
     last_close_band,
@@ -27,9 +28,11 @@ _PHI = 0.9
 _NOISE = {"random_walk": 0.005, "mean_reverting": 0.005, "daily_cycle": 0.002}
 _CYCLE = 0.02
 
+Series = tuple[str, int, tuple[Candle, ...]]
 Context = tuple[int, tuple[Candle, ...]]
-# One entry per context: a band row (or None) for each horizon, and an optional candle path.
-Reply = tuple[tuple[BandRow | None, ...], tuple[Candle, ...] | None]
+Path = tuple[Candle, ...]
+# One entry per context: a band row (or None) for each horizon, and any generated candle paths.
+Reply = tuple[tuple[BandRow | None, ...], tuple[Path, ...] | None]
 Predictor = Callable[[tuple[Context, ...], tuple[int, ...]], list[Reply]]
 
 
@@ -68,6 +71,16 @@ def point_row(price: float) -> BandRow:
     return (price,) * 10
 
 
+def path_rows(
+    paths: tuple[Path, ...], horizons: tuple[int, ...], *, valid_only: bool = True
+) -> tuple[BandRow | None, ...]:
+    """Average the closes of possible paths. With none left, the forecast has failed."""
+    used = [p for p in paths if not valid_only or not any(map(candle_problem, p))]
+    if not used:
+        return (None,) * len(horizons)
+    return tuple(point_row(fmean(p[h - 1].close for p in used)) for h in horizons)
+
+
 def last_close(contexts: tuple[Context, ...], horizons: tuple[int, ...]) -> list[Reply]:
     return [(last_close_band(tuple(c.close for c in candles), horizons), None)
             for _, candles in contexts]
@@ -76,6 +89,26 @@ def last_close(contexts: tuple[Context, ...], horizons: tuple[int, ...]) -> list
 def window_mean(contexts: tuple[Context, ...], horizons: tuple[int, ...]) -> list[Reply]:
     return [((point_row(fmean(c.close for c in candles)),) * len(horizons), None)
             for _, candles in contexts]
+
+
+def score_series(
+    replies: list[Reply], series: list[Series], *, window: int, horizons: tuple[int, ...],
+    interval_ms: int,
+) -> dict[str, list[dict]]:
+    """Score one forecaster on each independent series, grouped by process."""
+    scores: dict[str, list[dict]] = {}
+    at = 0
+    for process, _, candles in series:
+        rows = len(candles)
+        queue = iter(replies[at:at + rows - window + 1])
+        at += rows - window + 1
+        samples = tuple(Sample(i * interval_ms, i * interval_ms, c.close)
+                        for i, c in enumerate(candles))
+        scores.setdefault(process, []).append(evaluate_bands(
+            samples, lambda history, wanted: next(queue)[0], interval_ms=interval_ms,
+            window=window, horizons=horizons, as_of_ms=rows * interval_ms,
+            regimes=(process,) * rows))
+    return scores
 
 
 def run_trial(
@@ -105,27 +138,21 @@ def run_trial(
 
     results: dict = {}
     for name, (replies, has_bands) in entries.items():
-        scores: dict[str, list[dict]] = {process: [] for process in processes}
+        scores = score_series(replies, series, window=window, horizons=horizons,
+                              interval_ms=interval_ms)
         paths, reasons = Counter(), Counter()
-        for number, (process, _, candles) in enumerate(series):
-            own = replies[number * per_series:(number + 1) * per_series]
-            queue = iter(own)
-            samples = tuple(Sample(i * interval_ms, i * interval_ms, c.close)
-                            for i, c in enumerate(candles))
-            scores[process].append(evaluate_bands(
-                samples, lambda history, wanted: next(queue)[0], interval_ms=interval_ms,
-                window=window, horizons=horizons, as_of_ms=rows * interval_ms,
-                regimes=(process,) * rows))
-            for offset, (_, path) in enumerate(own):
-                if path is None:
+        for number, (_, _, candles) in enumerate(series):
+            for offset, (_, made) in enumerate(replies[number * per_series:
+                                                       (number + 1) * per_series]):
+                if made is None:
                     continue
-                paths["generated"] += 1
+                paths["generated"] += len(made)
                 origin = window - 1 + offset
-                actual = candles[origin + 1:origin + 1 + len(path)]
-                if len(actual) < len(path):
-                    paths["not_due"] += 1
+                actual = candles[origin + 1:origin + 1 + len(made[0])]
+                if len(actual) < len(made[0]):
+                    paths["not_due"] += len(made)
                     continue
-                checked = evaluate_paths((path,), actual, origin_close=candles[origin].close)
+                checked = evaluate_paths(made, actual, origin_close=candles[origin].close)
                 paths["valid"] += checked["valid_paths"]
                 reasons.update(checked["failure_reasons"])
         results[name] = {
@@ -157,6 +184,7 @@ def _summary(runs: list[dict], has_bands: bool) -> dict:
     }
     if has_bands:
         result |= {
+            "inside": sum(r["inside"] for r in used),
             "coverage": mean(lambda r: r["coverage"]),
             "mean_width": mean(lambda r: r["mean_width"]),
             "quantile_loss": fmean(mean(lambda r, k=k: r["quantile_loss"][k])

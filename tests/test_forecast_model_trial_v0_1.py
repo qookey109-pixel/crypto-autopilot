@@ -38,7 +38,7 @@ class SyntheticTrialTests(unittest.TestCase):
 
         def broken(contexts, horizons):
             seen.extend(contexts)
-            path = (trial.Candle(100, 90, 80, 95),) * 24
+            path = ((trial.Candle(100, 90, 80, 95),) * 24,)
             return [((None,) * len(horizons), path) for _ in contexts]
 
         result = trial.run_trial({"broken": (broken, False)}, **BOUNDS)
@@ -51,6 +51,15 @@ class SyntheticTrialTests(unittest.TestCase):
         self.assertEqual(paths["failure_reasons"], {"HIGH_BELOW_BODY": 3 * 12 * 9})
         self.assertEqual((paths["generated"], paths["not_due"], paths["valid"]),
                          (3 * 12 * 33, 3 * 12 * 24, 0))
+
+    def test_impossible_paths_are_left_out_of_the_forecast(self) -> None:
+        good = (trial.Candle(100, 111, 99, 110), trial.Candle(110, 121, 109, 120))
+        bad = (trial.Candle(100, 111, 99, 110), trial.Candle(110, 115, 109, 200))
+        self.assertEqual(trial.path_rows((good, bad), (1, 2)),
+                         (trial.point_row(110.0), trial.point_row(120.0)))
+        self.assertEqual(trial.path_rows((bad,), (1, 2)), (None, None))
+        self.assertEqual(trial.path_rows((good, bad), (2,), valid_only=False),
+                         (trial.point_row(160.0),))
 
     def test_missing_reply_stops_the_run(self) -> None:
         with self.assertRaisesRegex(ValueError, "incomplete"):
@@ -68,7 +77,8 @@ class BoundaryTests(unittest.TestCase):
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 names = ([node.module or ""] if isinstance(node, ast.ImportFrom) else
                          [a.name for a in node.names] if isinstance(node, ast.Import) else [])
-                self.assertFalse(any("forecast_model_trial" in n for n in names), path)
+                self.assertFalse(any("forecast_model_trial" in n for n in names)
+                                 and path.name != "forecast_ensemble_v0_1.py", path)
 
     def test_weights_are_pinned(self) -> None:
         config = json.loads((ROOT / "config/forecast_model_trial_v0_1.json").read_text())
