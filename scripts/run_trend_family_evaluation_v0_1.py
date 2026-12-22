@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from collections.abc import Callable
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from crypto_autopilot.backtest import FundingPoint
@@ -63,6 +65,7 @@ PLANS = {
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
+RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
 class NotAuthorizedError(RuntimeError):
@@ -119,27 +122,30 @@ def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> 
 
 
 def fetch(url: str) -> bytes:
+    """Read one public file. A lost connection or a busy server is tried again."""
+
     request = Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"})
-    try:
-        with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
-            return response.read()
-    except (URLError, TimeoutError) as error:
-        raise RuntimeError("a required public archive could not be read") from error
+    for wait in (5, 30, None):
+        try:
+            with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
+                return response.read()
+        except (OSError, HTTPException) as error:
+            refused = isinstance(error, HTTPError) and error.code not in RETRY_STATUS
+            if refused or wait is None:
+                raise RuntimeError("a required public archive could not be read") from error
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def fetch_published(url: str) -> bytes | None:
     """Read one archive. A file that was never published gives None."""
 
-    for last in (False, False, True):
-        try:
-            return fetch(url)
-        except RuntimeError as error:
-            cause = error.__cause__
-            if isinstance(cause, HTTPError) and cause.code == 404:
-                return None
-            if last:
-                raise
-    raise AssertionError("unreachable")
+    try:
+        return fetch(url)
+    except RuntimeError as error:
+        if isinstance(error.__cause__, HTTPError) and error.__cause__.code == 404:
+            return None
+        raise
 
 
 def months(start: str, end_exclusive: str) -> list[str]:

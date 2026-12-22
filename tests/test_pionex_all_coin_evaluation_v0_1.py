@@ -6,6 +6,7 @@ import math
 import random
 import unittest
 from dataclasses import replace
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest import mock
 from urllib.error import HTTPError
@@ -122,7 +123,8 @@ class PanelEvaluationTests(unittest.TestCase):
             "strategy_config": _load(cls.plan["rules"]["risk_config"]),
         }
         cls.risk = shared.risk_from_config(cls.policies["strategy_config"])
-        cls.candidates = panel.panel_candidates(cls.plan, cls.policies["registry_config"])
+        cls.strategies = panel.registered_strategies(cls.plan, cls.policies["registry_config"])
+        cls.candidates = cls.strategies.trials
 
     def _candidate(self, family: str, horizon: str):
         return next(c for c in self.candidates if (c.family, c.horizon) == (family, horizon))
@@ -149,7 +151,7 @@ class PanelEvaluationTests(unittest.TestCase):
         series = _coin("X", 400, 5)
         month = shared.utc_ms("2023-08-01T00:00:00Z")
         runner = panel._Runner(
-            [panel.Coin(series, frozenset({month}))], self.plan, self.risk
+            [panel.Coin(series, frozenset({month}))], self.plan, self.risk, self.strategies
         )
         candidate = self._candidate("breakout", "SWING")
         plans = runner.plans(candidate)
@@ -223,6 +225,36 @@ class PanelEvaluationTests(unittest.TestCase):
         self.assertFalse(any(g["validation_opened"] for g in report["groups"].values()))
         self.assertFalse(any(report["authority"].values()))
 
+    def test_a_later_plan_brings_its_own_rules_and_keeps_earlier_trials(self) -> None:
+        idea = [
+            replace(c, candidate_id=f"idea-{c.candidate_id}", family="idea")
+            for c in self.candidates
+            if (c.family, c.horizon) == ("breakout", "SWING")
+        ]
+        build = mock.Mock(return_value=())
+        strategies = panel.Strategies(
+            (*self.candidates[:1], *idea),
+            frozenset({"idea"}),
+            lambda series, c, rules: build() if c.family == "idea" else (),
+            lambda c, rules: 60,
+        )
+        report = panel.evaluate(
+            series=[_coin(self.plan["data"]["symbols"][0], 300, 9)],
+            load_delisted=mock.Mock(),
+            proposal=self.plan,
+            strategies=strategies,
+            **self.policies,
+        )
+        self.assertEqual((report["trial_count"], build.call_count), (13, 12))
+        statuses = {n: g["selection"]["status"] for n, g in report["groups"].items()}
+        self.assertEqual(
+            statuses,
+            {
+                "trend_following:SWING": "COMPARISON_ONLY",
+                "idea:SWING": "NO_ELIGIBLE_CANDIDATE",
+            },
+        )
+
     def test_coins_that_disappeared_can_reject_a_leader(self) -> None:
         candidate = self._candidate("breakout", "SWING")
         month = shared.utc_ms("2023-08-01T00:00:00Z")
@@ -293,6 +325,9 @@ class SourceTests(unittest.TestCase):
         busy = HTTPError("https://example.test", 429, "busy", None, None)
         self.assertEqual(reader(mock.Mock(side_effect=[busy, 7])), 7)
         self.assertEqual((waits, reader.requests), ([5], 2))
+        cut = mock.Mock(side_effect=[ConnectionResetError(), IncompleteRead(b""), 7])
+        self.assertEqual(reader(cut), 7)
+        self.assertEqual(waits, [5, 5, 70])
         refused = HTTPError("https://example.test", 403, "no", None, None)
         with self.assertRaises(HTTPError):
             reader(mock.Mock(side_effect=refused))

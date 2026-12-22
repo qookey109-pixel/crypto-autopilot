@@ -280,9 +280,17 @@ QUALIFICATION_SOURCES = {
     "price_evaluation": (
         "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
     ),
+    "pullback_evaluation": (
+        "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json"
+    ),
+    "selection_evaluation": (
+        "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
+    ),
 }
 # Completed historical evaluations. A family uses the last receipt that names it.
-FAMILY_EVALUATIONS = ("trend_evaluation", "price_evaluation")
+FAMILY_EVALUATIONS = ("trend_evaluation", "price_evaluation", "pullback_evaluation")
+# Tested ideas that are not part of the strategy library.
+TESTED_FAMILIES = ("FIBONACCI_PULLBACK",)
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -290,6 +298,7 @@ FAMILY_NAMES = {
     "MEAN_REVERSION": "均值回歸",
     "HIGH_VOLATILITY_TREND": "高波動趨勢",
     "LOW_VOLATILITY_RANGE": "低波動區間",
+    "FIBONACCI_PULLBACK": "斐波那契拉回",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
@@ -378,6 +387,25 @@ def classify_family_evaluation(result: dict[str, Any]) -> tuple[str, str]:
         )
     if outcome == "STAGE_TWO_REVIEW" and status == "CANDIDATE_FROZEN":
         return "IN_RESEARCH", "通過第一階段歷史驗證，尚待分市場環境驗證與人工審查"
+    return "PENDING_VERIFICATION", "評估狀態無法辨識"
+
+
+def classify_selection_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
+    """Read the market-state evaluation. A pass still needs new forward data."""
+    result = receipt.get("result") or {}
+    gates = result.get("gates") or {}
+    names = ("beats_cash", "beats_best_single_candidate", "beats_shifted_labels")
+    if any(not isinstance(gates.get(name), bool) for name in names):
+        return "PENDING_VERIFICATION", "評估結果缺失或不完整"
+    if result.get("outcome") == "REJECT":
+        missed = [
+            text
+            for name, text in zip(names, ("沒有獲利", "沒有贏過固定用同一個策略", "沒有贏過隨機錯開的市場狀態"))
+            if not gates[name]
+        ]
+        return "REJECTED", "、".join(missed) or "驗證年度未過關"
+    if result.get("outcome") == "FORWARD_SHADOW_REVIEW" and all(gates[name] for name in names):
+        return "IN_RESEARCH", "通過歷史驗證，尚待新資料的前瞻驗證與人工審查"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
@@ -588,6 +616,23 @@ def _family_metrics(receipt: dict[str, Any], result: dict[str, Any]) -> dict[str
     }
 
 
+def _selection_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
+    worst = min(receipt["result"]["test_years"], key=lambda year: year["return_pct"])
+    start, end = worst["period"]
+    return {
+        "basis": "較差的一個測試年度",
+        "period": f"{start} 至 {end}（不含）",
+        "provider": receipt["source"]["provider"],
+        "costs": "含手續費、滑價與資金費率",
+        "netReturnPct": worst["return_pct"],
+        "winRatePct": None,
+        "maxDrawdownPct": None,
+        "sharpe": None,
+        "profitFactor": None,
+        "tradeCount": worst["trades"],
+    }
+
+
 def _family_record(
     family: dict[str, Any], loaded: dict[str, dict[str, Any]], policy: dict[str, Any]
 ) -> dict[str, Any]:
@@ -600,7 +645,7 @@ def _family_record(
             return _qualification_record(
                 family_id,
                 name,
-                "library-v0.1",
+                family.get("version", "library-v0.1"),
                 classify_family_evaluation(result),
                 receipt["status"],
                 QUALIFICATION_SOURCES[key],
@@ -670,7 +715,25 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
         raise RuntimeError("Paper registry changed; review the qualification projection first")
     policy = loaded["family_validation"]["policy"]
     families = [family["family"] for family in loaded["library"]["families"]]
-    records = [_family_record(family, loaded, policy) for family in loaded["library"]["families"]]
+    tested = [{"family": name, "version": "v0.1"} for name in TESTED_FAMILIES]
+    records = [
+        _family_record(family, loaded, policy)
+        for family in (*loaded["library"]["families"], *tested)
+    ]
+    selection = loaded["selection_evaluation"]
+    records.append(
+        _qualification_record(
+            "MARKET_STATE_SELECTION",
+            "依市場狀態選策略",
+            "v0.1",
+            classify_selection_receipt(selection),
+            selection["status"],
+            QUALIFICATION_SOURCES["selection_evaluation"],
+            evaluated_on=selection["date"],
+            run_id=selection["workflow"]["run_id"],
+            metrics=_selection_metrics(selection),
+        )
+    )
     records.append(
         _qualification_record(
             "SSTATE_INTRADAY_BASELINE",

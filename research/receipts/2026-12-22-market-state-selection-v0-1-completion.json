@@ -1,0 +1,82 @@
+{
+  "schema": "qookey-market-state-selection-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-22",
+  "repository_main_at_execution": "c8e191015b3402e9b72ab7bb0484c43c56665f0a",
+  "plan": "config/market_state_strategy_selection_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-22-market-state-selection-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51020026279,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-22-market-state-selection-v0-1-report.json",
+    "sha256": "eb6ebebf0dd273cb5cf55c691ada2b3ead3996277d5272617d68aa32bae469d3",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT"
+    ],
+    "provider_requests": 576,
+    "candle_rows": 420768,
+    "funding_rows": 13224
+  },
+  "update_period": [
+    "2022-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "trial_count": 96,
+    "gates": {
+      "beats_best_single_candidate": false,
+      "beats_cash": true,
+      "beats_shifted_labels": false
+    },
+    "test_years": [
+      {
+        "period": [
+          "2023-08-01",
+          "2024-08-01"
+        ],
+        "return_pct": 9.986403215185106,
+        "best_single_candidate_return_pct": 15.53686406,
+        "trades": 291
+      },
+      {
+        "period": [
+          "2024-08-01",
+          "2025-08-01"
+        ],
+        "return_pct": 2.125409674106149,
+        "best_single_candidate_return_pct": -0.0012200633333332433,
+        "trades": 171
+      }
+    ],
+    "shift_percentile": 23.4,
+    "required_shift_percentile": 95,
+    "validation_opened": false,
+    "share_of_time_in_range": {
+      "BTCUSDT": 0.858,
+      "ETHUSDT": 0.8621,
+      "SOLUSDT": 0.8569
+    }
+  },
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
