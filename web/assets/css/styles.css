@@ -714,3 +714,21 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .plan-chart-plot, .plan-chart-axis { margin-left: 56px; }
   .plan-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Live prices. Anything but a live connection dims them, so an old price is not read as current. */
+.panel.live-market { margin-bottom: 20px; }
+.live-market table { min-width: 0; font-variant-numeric: tabular-nums; }
+.live-market th:not(:first-child), .live-market td { text-align: right; }
+.live-market tbody th { font-weight: 700; }
+.live-market tbody small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.live-market .cell-fall { color: var(--danger); }
+.live-market.is-old tbody, .live-market .is-hourly td { opacity: .6; }
+.live-market.is-old .is-hourly td { opacity: 1; }
+.live-market-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; }
+.live-market-search input { min-height: 44px; width: min(100%, 220px); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--mist); font: inherit; }
+.live-market-count, .live-market-time { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.live-market-basis { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .live-market th, .live-market td { padding-inline: 6px; }
+  .live-market tr > :nth-child(4) { display: none; }
+}

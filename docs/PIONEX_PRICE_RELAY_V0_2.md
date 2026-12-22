@@ -25,9 +25,24 @@ removed.
 
 ## What it passes on
 
-`/v2/pionex/stream` is Pionex's own public stream. The page subscribes to the
-`TRADE` topic of each pair it shows and answers Pionex's `PING` with `PONG`. If
-Pionex refuses the connection, the relay answers HTTP 503 with a fixed error code.
+`/v2/pionex/stream` is Pionex's own public stream. The overview page subscribes to
+the `TRADE` topic of the pairs on the screen, at most 40, and answers Pionex's `PING`
+with `PONG`. The [hourly coin list](../config/coin_plan_view_v0_1.json) supplies the
+other pairs, the price 24 hours ago and the turnover. If Pionex refuses the
+connection, the relay answers HTTP 503 with a fixed error code and the page keeps the
+hourly prices, marked as old.
+
+Pionex closes a connection that sends too many requests at once: 120 failed, five or
+ten a second worked. The page sends five a second. Pionex also documents at most
+[10 connections per address](https://pionex-doc.gitbook.io/apidocs/websocket/general-info).
+Cloudflare customers may share that address, so a refusal is possible at busy times.
+
+## Check of the deployed stream
+
+On 2026-12-22 at 11:02 UTC the deployed relay delivered BTC and ETH trades from
+Pionex. Once the deployment had reached all of Cloudflare's servers, every further
+connection was accepted. The page itself then showed live prices for its ten pairs in
+a desktop and a phone browser, with the real relay and the site's origin.
 
 ## Free limits
 
