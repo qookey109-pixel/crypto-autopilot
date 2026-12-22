@@ -10,7 +10,7 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=backtest-evidence-nav-v01" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=strategy-research-center-v01" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -242,6 +242,18 @@
         <div><p class="card-kicker">ACTIVE RESEARCH STRATEGY</p><h2 id="strategy-name">讀取策略投影</h2><p>可證偽的日內永續策略基線；所有參數都是待驗證假設，不是獲利承諾。</p></div>
         <div class="strategy-meta"><span class="badge neutral" id="strategy-mode">—</span><small id="strategy-version">Repository projection</small></div>
       </article>
+      <section class="panel strategy-research-center" id="strategy-research-center" aria-labelledby="strategy-research-center-title">
+        <div class="panel-header"><div><p class="card-kicker">STRATEGY QUALIFICATION</p><h3 id="strategy-research-center-title">策略研究中心</h3><p class="panel-intro">顯示每個策略目前的驗證結果與依據。研究、Shadow 與 Paper 分開判定；研究合格不代表可以進入模擬交易。</p></div><span class="badge neutral" id="strategy-paper-admission">未取得決策</span></div>
+        <p id="strategy-qualification-status" role="status">尚未取得策略資格資料。</p>
+        <dl class="strategy-qualification-summary" id="strategy-qualification-summary"></dl>
+        <h4>策略清單與判定原因</h4>
+        <div class="table-wrap"><table><thead><tr><th>策略／版本</th><th>研究</th><th>判定原因</th><th>Shadow</th><th>Paper</th><th>最後評估</th></tr></thead><tbody id="strategy-qualification-records"><tr><td colspan="6">未取得策略資格資料。</td></tr></tbody></table></div>
+        <h4>已保存的績效</h4>
+        <p class="panel-intro">各列的期間、口徑與成本不同，不能直接當作排名。這些是歷史研究結果，不是模擬帳戶績效。</p>
+        <div class="table-wrap"><table><thead><tr><th>策略／版本</th><th>口徑與期間</th><th>報酬率</th><th>勝率</th><th>最大回撤</th><th>Sharpe</th><th>交易數</th><th>來源與成本</th></tr></thead><tbody id="strategy-qualification-metrics"><tr><td colspan="8">未取得績效資料。</td></tr></tbody></table></div>
+        <h4>八大研究方向</h4>
+        <ul class="strategy-qualification-directions" id="strategy-qualification-directions"></ul>
+      </section>
       <article class="research-loop-summary panel" aria-labelledby="research-loop-title">
         <div class="panel-header"><div><p class="card-kicker">CURRENT RESEARCH LAYER</p><h3 id="research-loop-title">策略探索、Edge 驗證與 Paper 稽核共用一份版本化投影。</h3><p class="panel-intro">資料由 Repository 的版本化策略設定重建；raw template 不保存來源數、策略家族數或 lifecycle 判定。</p></div><span class="badge neutral" id="strategy-research-status">讀取 Repository projection</span></div>
         <div class="sstate-meaning-grid">
@@ -301,6 +313,6 @@
     <section class="view" id="view-gates"><article class="panel"><div class="panel-header"><div><p class="card-kicker">FAIL-CLOSED</p><h3>全部專案安全閘門</h3></div><span class="badge danger">無真實交易路徑</span></div><div class="gate-grid" id="all-gates"></div></article></section>
     <footer class="site-footer"><p>這個網站是 Repository authority 的唯讀投影，不是 authority 本身。</p><span>QOOKEY / PAPER + LIVE-PAPER / REAL TRADING OFF</span></footer>
   </main>
-  <script src="./assets/js/app.js?v=backtest-evidence-nav-v01" defer></script>
+  <script src="./assets/js/app.js?v=strategy-research-center-v01" defer></script>
 </body>
 </html>

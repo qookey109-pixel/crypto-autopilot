@@ -241,6 +241,7 @@ def build_projection(
                 "detail": "候選值與驗證切分尚未凍結，不執行正式搜尋。",
             },
         ],
+        "qualification": build_qualification(),
         "safetyBoundary": {
             "providerAccessAuthorized": False,
             "r2AccessAuthorized": False,
@@ -252,6 +253,284 @@ def build_projection(
             "realMoneyOrderAuthorized": False,
             "liveTradingAuthorized": False,
         },
+    }
+
+
+QUALIFICATION_SCHEMA = "qookey-strategy-qualification-projection-v0.1"
+QUALIFICATION_SOURCES = {
+    "baseline": "config/strategy_v0_1.json",
+    "library": "config/strategy_library_v0_1.json",
+    "family_validation": "config/strategy_family_validation_v0_1.json",
+    "paper_registry": "config/cloud_paper_strategy_registry_v0_1.json",
+    "zec_v0_3_matrix": "config/zec_strategy_v0_3_development_matrix_v0_1.json",
+    "zec_v0_4_matrix": "config/zec_strategy_v0_4_development_matrix_v0_1.json",
+    "zec_v0_3": "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
+    "zec_v0_4": "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
+    "macd_zec_v0_2": (
+        "research/receipts/"
+        "2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json"
+    ),
+}
+FAMILY_NAMES = {
+    "TREND_FOLLOWING": "趨勢追蹤",
+    "BREAKOUT": "突破交易",
+    "MOMENTUM": "動能交易",
+    "MEAN_REVERSION": "均值回歸",
+    "HIGH_VOLATILITY_TREND": "高波動趨勢",
+    "LOW_VOLATILITY_RANGE": "低波動區間",
+}
+# Research directions from the integration specification mapped to the existing library.
+RESEARCH_DIRECTIONS = (
+    ("TREND_FOLLOWING", "趨勢追蹤", "P1", ("TREND_FOLLOWING",)),
+    ("MEAN_REVERSION", "均值回歸", "P1", ("MEAN_REVERSION",)),
+    ("BREAKOUT", "突破交易", "P1", ("BREAKOUT",)),
+    ("MOMENTUM", "動能交易", "P1", ("MOMENTUM",)),
+    ("VOLATILITY", "波動率策略", "P1", ("HIGH_VOLATILITY_TREND", "LOW_VOLATILITY_RANGE")),
+    ("AI_HYBRID", "AI 混合預測", "P1", ()),
+    ("REGIME_ADAPTIVE", "市場環境自適應", "P1", ()),
+    ("ENSEMBLE", "多模型集成", "P2", ()),
+)
+RESEARCH_STATES = ("PENDING_VERIFICATION", "IN_RESEARCH", "REJECTED", "RESEARCH_QUALIFIED")
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def classify_family_report(
+    report: dict[str, Any] | None, policy: dict[str, Any]
+) -> tuple[str, str]:
+    """Map an existing family-validation state; readiness for review is not a pass."""
+    if report is None:
+        return (
+            "PENDING_VERIFICATION",
+            f"尚無驗證報告；至少需 {policy['minimum_receipts']} 份證據、"
+            f"{policy['minimum_distinct_assets']} 種資產、"
+            f"{policy['minimum_distinct_regimes']} 種市場環境",
+        )
+    state = report.get("state")
+    if state == "REJECT":
+        return "REJECTED", "策略族驗證未通過"
+    if state == "INSUFFICIENT_GENERALIZATION_COVERAGE":
+        return "IN_RESEARCH", "資產或市場環境的涵蓋範圍不足"
+    if state == "FAMILY_EVIDENCE_READY_FOR_HUMAN_REVIEW":
+        return "IN_RESEARCH", "證據已齊，等待人工審查"
+    return "PENDING_VERIFICATION", "驗證報告狀態無法辨識"
+
+
+def classify_development_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
+    """Read a completed development matrix; success of a workflow is not a pass."""
+    development = receipt.get("development")
+    if not isinstance(development, dict) or development.get("complete_matrix") is not True:
+        return "PENDING_VERIFICATION", "評估結果缺失或不完整"
+    total = development.get("candidate_count")
+    positive = development.get("candidates_with_positive_worst_fold_return")
+    gate = development.get("minimum_worst_fold_return_pct_exclusive_gate")
+    if not _is_count(total) or not _is_count(positive) or not isinstance(gate, (int, float)):
+        return "PENDING_VERIFICATION", "評估門檻或實測數值缺失"
+    status = development.get("selection_status")
+    if status == "NO_ELIGIBLE_DEVELOPMENT_CANDIDATE":
+        return (
+            "REJECTED",
+            f"最差年度報酬須大於 {gate}%；{total} 個候選中 {positive} 個達標",
+        )
+    if development.get("champion_frozen") is True and development.get("selected_candidate_id"):
+        return "IN_RESEARCH", "開發段已選出候選，尚待獨立確認"
+    return "PENDING_VERIFICATION", "評估狀態無法辨識"
+
+
+def classify_confirmation_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
+    passed = (receipt.get("interpretation") or {}).get("strategy_evidence_passed")
+    counts = (receipt.get("selected_candidate_confirmation") or {}).get(
+        "positive_return_counts"
+    ) or {}
+    selected = (receipt.get("preregistration") or {}).get("top_k")
+    positive = counts.get("2_bps")
+    if not _is_count(selected) or not _is_count(positive):
+        return "PENDING_VERIFICATION", "確認段數值缺失"
+    if passed is False:
+        return (
+            "REJECTED",
+            f"確認段以每邊 2 基點滑價計算，{selected} 個入選候選中 {positive} 個為正報酬",
+        )
+    if passed is True:
+        return "IN_RESEARCH", "確認段證據通過，等待人工審查"
+    return "PENDING_VERIFICATION", "確認結果無法辨識"
+
+
+def _qualification_record(
+    strategy_id: str,
+    name: str,
+    version: str,
+    research: tuple[str, str],
+    source_status: str,
+    evidence: str,
+    *,
+    latest: bool = True,
+    evaluated_on: str | None = None,
+    run_id: int | None = None,
+    metrics: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "strategyId": strategy_id,
+        "name": name,
+        "version": version,
+        "latest": latest,
+        "research": {
+            "state": research[0],
+            "reason": research[1],
+            "sourceStatus": source_status,
+            "evaluatedOn": evaluated_on,
+            "evidence": evidence,
+            "runId": run_id,
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": metrics,
+    }
+
+
+def _development_metrics(receipt: dict[str, Any], matrix: dict[str, Any]) -> dict[str, Any]:
+    leader = receipt["development"]["diagnostic_leader"]
+    window = matrix["development_window"]
+    return {
+        "basis": "診斷用最佳候選的最差年度（開發段）",
+        "period": f"{window['start_utc'][:10]} 至 {window['end_exclusive_utc'][:10]}（不含）",
+        "provider": receipt["source"]["provider"],
+        "costs": "資金費率未取得；其他成本見收據",
+        "netReturnPct": leader["worst_fold_return_pct"],
+        "winRatePct": None,
+        "maxDrawdownPct": leader["worst_fold_drawdown_pct"],
+        "sharpe": None,
+        "profitFactor": None,
+        "tradeCount": leader["total_realized_trades"],
+    }
+
+
+def _confirmation_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
+    best = receipt["selected_candidate_confirmation"]["best_observed_confirmation"]
+    source = receipt["source"]
+    return {
+        "basis": "確認段觀察到的最佳候選",
+        "period": f"{source['source_month_start']} 至 {source['source_month_end']} 的後段",
+        "provider": source["provider"],
+        "costs": (
+            f"每邊手續費 {best['config']['taker_fee_bps_per_side']:g} 基點、滑價 2 基點"
+        ),
+        "netReturnPct": best["2_bps"]["return_pct"],
+        "winRatePct": None,
+        "maxDrawdownPct": best["2_bps"]["max_drawdown_pct"],
+        "sharpe": None,
+        "profitFactor": best["2_bps"]["profit_factor"],
+        "tradeCount": best["2_bps"]["trade_count"],
+    }
+
+
+def summarize_qualification(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count each strategy once by its latest version; stages are never added together."""
+    ids = {record["strategyId"] for record in records}
+    latest = [record for record in records if record["latest"]]
+    if len(latest) != len(ids) or {record["strategyId"] for record in latest} != ids:
+        raise RuntimeError("each strategy must have exactly one latest version")
+    counts = {state: 0 for state in RESEARCH_STATES}
+    for record in latest:
+        counts[record["research"]["state"]] += 1
+    return {
+        "strategyCount": len(ids),
+        "versionCount": len(records),
+        "latestResearchCounts": counts,
+        "shadowPassedCount": len(
+            {r["strategyId"] for r in records if r["shadow"] == "SHADOW_PASSED"}
+        ),
+        "paperAdmittedCount": len(
+            {r["strategyId"] for r in records if r["paper"] == "PAPER_ADMITTED"}
+        ),
+    }
+
+
+def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Project recorded evidence only. This grants no selection or Paper authority."""
+    loaded = sources or {
+        name: _load(ROOT / path) for name, path in QUALIFICATION_SOURCES.items()
+    }
+    registry = loaded["paper_registry"]
+    if registry.get("status") != "EMPTY_NO_ELIGIBLE_STRATEGIES" or registry.get("strategies") != []:
+        raise RuntimeError("Paper registry changed; review the qualification projection first")
+    policy = loaded["family_validation"]["policy"]
+    library_path = QUALIFICATION_SOURCES["library"]
+    families = [family["family"] for family in loaded["library"]["families"]]
+    records = [
+        _qualification_record(
+            family["family"],
+            FAMILY_NAMES.get(family["family"], family["family"]),
+            "library-v0.1",
+            classify_family_report(None, policy),
+            family["validation_state"],
+            library_path,
+        )
+        for family in loaded["library"]["families"]
+    ]
+    records.append(
+        _qualification_record(
+            "SSTATE_INTRADAY_BASELINE",
+            "SState 日內基線",
+            loaded["baseline"]["version"],
+            ("PENDING_VERIFICATION", "部分進場與停損規則尚未定義，無法完整回測"),
+            "UNDEFINED_RULES",
+            "docs/STRATEGY_REPLAY_READINESS_V0_1.md",
+        )
+    )
+    for key, version, latest in (("zec_v0_3", "v0.3", False), ("zec_v0_4", "v0.4", True)):
+        receipt = loaded[key]
+        records.append(
+            _qualification_record(
+                "ZEC_STRATEGY",
+                "ZEC 趨勢 MACD",
+                version,
+                classify_development_receipt(receipt),
+                receipt["status"],
+                QUALIFICATION_SOURCES[key],
+                latest=latest,
+                evaluated_on=receipt["date"],
+                run_id=receipt["authority"]["run_id"],
+                metrics=_development_metrics(receipt, loaded[f"{key}_matrix"]),
+            )
+        )
+    macd = loaded["macd_zec_v0_2"]
+    records.append(
+        _qualification_record(
+            "BITGET_MACD_ZEC",
+            "ZEC MACD 範本",
+            "v0.2",
+            classify_confirmation_receipt(macd),
+            macd["status"],
+            QUALIFICATION_SOURCES["macd_zec_v0_2"],
+            evaluated_on=macd["date"],
+            run_id=macd["workflow"]["run_id"],
+            metrics=_confirmation_metrics(macd),
+        )
+    )
+    return {
+        "schema": QUALIFICATION_SCHEMA,
+        "authority": False,
+        "sources": list(QUALIFICATION_SOURCES.values()),
+        "summary": summarize_qualification(records),
+        "paperRegistry": {
+            "status": registry["status"],
+            "admittedCount": 0,
+            "modelQuality": registry["model_quality"],
+            "source": QUALIFICATION_SOURCES["paper_registry"],
+        },
+        "directions": [
+            {
+                "id": direction_id,
+                "name": name,
+                "priority": priority,
+                "libraryFamilies": [family for family in mapped if family in families],
+            }
+            for direction_id, name, priority, mapped in RESEARCH_DIRECTIONS
+        ],
+        "records": records,
     }
 
 

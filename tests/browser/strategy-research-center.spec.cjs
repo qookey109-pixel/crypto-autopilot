@@ -1,0 +1,62 @@
+const { test, expect } = require("@playwright/test");
+
+const sample = require("../../web/data/strategy.json");
+const route = (page, body) => page.route("**/data/strategy.json", request => request.fulfill(body));
+const clone = () => JSON.parse(JSON.stringify(sample));
+
+test("strategy research center shows recorded decisions and keeps gaps visible", async ({ page }) => {
+  await page.goto("./#strategy");
+  const center = page.locator("#strategy-research-center");
+  await expect(center.getByRole("heading", { name: "策略研究中心" })).toBeVisible();
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("無已准入策略");
+  const rows = page.locator("#strategy-qualification-records tr");
+  await expect(rows).toHaveCount(sample.qualification.records.length);
+  const rejected = rows.filter({ hasText: "v0.4" });
+  await expect(rejected).toContainText("不合格");
+  await expect(rejected).toContainText("6 個候選中 0 個達標");
+  await expect(rejected.getByRole("link")).toHaveAttribute("href", /zec-v0-4-development-completion/);
+  await expect(page.locator("#strategy-qualification-metrics tr").filter({ hasText: "v0.4" })).toContainText("未取得");
+  await expect(page.locator("#strategy-qualification-directions li")).toHaveCount(8);
+  await expect(page.locator("#strategy-qualification-directions")).toContainText("策略庫尚未登記");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("strategy research center is readable and keyboard reachable on a 390px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#strategy");
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("無已准入策略");
+  const wrap = page.locator("#strategy-research-center .table-wrap").first();
+  await wrap.focus();
+  await expect(wrap).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("missing qualification data is not shown as zero", async ({ page }) => {
+  await route(page, { status: 404, body: "" });
+  await page.goto("./#strategy");
+  await expect(page.locator("#strategy-qualification-status")).toContainText("無法取得或核對");
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("未取得決策");
+  await expect(page.locator("#strategy-qualification-summary")).toBeEmpty();
+});
+
+for (const [name, mutate] of [
+  ["authority claim", data => { data.qualification.authority = true; }],
+  ["unknown state", data => { data.qualification.records[0].research.state = "PASS"; }],
+  ["mismatched admission count", data => { data.qualification.summary.paperAdmittedCount = 1; }],
+  ["unsafe evidence path", data => { data.qualification.records[0].research.evidence = "javascript:alert(1)"; }],
+]) {
+  test(`strategy research center rejects ${name}`, async ({ page }) => {
+    const data = clone();
+    mutate(data);
+    await route(page, { json: data });
+    await page.goto("./#strategy");
+    await expect(page.locator("#strategy-qualification-status")).toContainText("無法取得或核對");
+    await expect(page.locator("#strategy-qualification-records tr")).toHaveCount(1);
+  });
+}
+
+test("an old projection asks the reader to check the evidence", async ({ page }) => {
+  await route(page, { json: { ...clone(), generatedAtUtc: "2026-01-01T00:00:00Z" } });
+  await page.goto("./#strategy");
+  await expect(page.locator("#strategy-qualification-status")).toContainText("超過 72 小時未重新發布");
+});
