@@ -9,7 +9,6 @@ from typing import TypedDict
 ROOT = Path("web")
 APP_JS = ROOT / "assets" / "js" / "app.js"
 PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
-LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
 OPERATIONAL_STATUS = ROOT / "data" / "operational-status.json"
@@ -29,7 +28,6 @@ REQUIRED = (
     ROOT / "assets" / "css" / "variables.css",
     APP_JS,
     PAPER_ACCOUNT_JS,
-    LIVE_MARKET_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
     ROOT / "data" / "paper-training.json",
