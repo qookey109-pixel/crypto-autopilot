@@ -8,7 +8,8 @@ const FRESH_MS = 10_000;
 const TIMEOUT_MS = 8_000;
 const FAILURE_PAUSE_MS = 30_000;
 const LIMITED_PAUSE_MS = 120_000;
-const SYMBOL = /^[A-Z0-9]{1,30}_USDT_PERP$/;
+// Some Pionex pairs have Chinese names.
+const SYMBOL = /^[\p{L}\p{N}]{1,30}_USDT_PERP$/u;
 
 // Kept per isolate, so visitors at the same time share one Pionex request.
 let snapshot = null;

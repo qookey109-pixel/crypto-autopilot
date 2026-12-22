@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 test("returns every USDT perpetual pair from one reviewed public request", async () => {
-  const symbols = Array.from({ length: 600 }, (_, index) => `C${index}_USDT_PERP`);
+  const symbols = Array.from({ length: 600 }, (_, index) => `C${index}_USDT_PERP`).concat("币安人生_USDT_PERP");
   answer = () => Response.json(payload(...symbols.map(symbol => ticker(symbol))));
   const response = await ask();
   const body = await response.json();
@@ -50,7 +50,7 @@ test("returns every USDT perpetual pair from one reviewed public request", async
 test("leaves out other quotes and rows without a usable price", async () => {
   answer = () => Response.json(payload(
     ticker("BTC_USDT_PERP", { open: "0" }), ticker("BTC_USD_PERP"), ticker("BTC_USDT"),
-    ticker("ETH_USDT_PERP", { close: "" }), ticker("SOL_USDT_PERP", { time: "now" }), null,
+    ticker("ETH_USDT_PERP", { close: "" }), ticker("SOL_USDT_PERP", { time: "now" }), ticker("<b>_USDT_PERP"), null,
   ));
   const { markets } = await (await ask()).json();
   assert.deepEqual(markets, [["BTC_USDT_PERP", 110, null, 120, 90, 330, NOW - 5]]);
