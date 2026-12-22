@@ -1,8 +1,8 @@
 """Offline evaluation of one submitted batch of generated strategies.
 
-Each idea is judged on its own neighbouring parameter sets. At most one winner of
-the whole batch opens the validation year, and every earlier trial counts in the
-overfitting checks.
+Each idea is judged on its own neighbouring parameter sets, and every earlier trial
+counts in the overfitting checks. On BTC, ETH and SOL at most one winner of the whole
+batch opens the validation year. On all Pionex coins the all-coin evaluation decides.
 """
 
 from __future__ import annotations
@@ -12,9 +12,11 @@ from typing import Any
 
 from crypto_autopilot.backtest import LongTradePlan
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback
+from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import price_family_evaluation_v0_2 as price
 from crypto_autopilot.research import strategy_generator_v0_1 as generator
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
+from crypto_autopilot.research import trendline_reversal_v0_1 as trendline
 from crypto_autopilot.strategy_research_loop import StrategyCandidate
 
 
@@ -107,3 +109,57 @@ def evaluate(
     if all(check["passed"] for check in report["validation"].values()):
         report["outcome"] = proposal["acceptance"]["best_possible_outcome"]
     return report
+
+
+def build_all_coin_plans(
+    series: shared.SymbolSeries, candidate: StrategyCandidate, rules: Mapping[str, Any]
+) -> tuple[LongTradePlan, ...]:
+    if candidate.candidate_id.startswith("sg-"):
+        return generator.build_plans(series, candidate, rules)
+    return trendline.build_plans(series, candidate, rules)
+
+
+def all_coin_strategies(
+    proposal: Mapping[str, Any], registry_config: Mapping[str, Any]
+) -> panel.Strategies:
+    """The batch and every trial that an earlier plan fixed on this history."""
+
+    count = proposal["candidate_count"]
+    generated = tuple(c for members in load_batch(proposal).values() for c in members)
+    trials = (
+        *panel.panel_candidates(
+            {**proposal, "candidate_count": count["registered"]}, registry_config
+        ),
+        *trendline.reversal_candidates(proposal["earlier_trendline_plan"]),
+        *generated,
+    )
+    if len(trials) != count["trials_including_earlier_plans"]:
+        raise panel.AllCoinEvaluationError("trial count differs from the plan")
+    return panel.Strategies(
+        trials, frozenset(c.family for c in generated), build_all_coin_plans
+    )
+
+
+def evaluate_all_coins(
+    *,
+    proposal: Mapping[str, Any],
+    registry_config: Mapping[str, Any],
+    edge_policy: Mapping[str, Any],
+    **inputs: Any,
+) -> dict[str, Any]:
+    batch = proposal["generated_batch"]
+    # Every generated batch may open the same validation year, so they share one allowance.
+    batches = batch["config"]["limits"]["maximum_batches"]
+    alpha = float(edge_policy["policy"]["alpha"]) / batches
+    report = panel.evaluate(
+        proposal=proposal,
+        registry_config=registry_config,
+        edge_policy={**edge_policy, "policy": {**edge_policy["policy"], "alpha": alpha}},
+        strategies=all_coin_strategies(proposal, registry_config),
+        **inputs,
+    )
+    return {
+        **report,
+        "schema": "qookey-generated-pionex-batch-evaluation-report-v0.1",
+        "batch_sha256": batch["batch_sha256"],
+    }

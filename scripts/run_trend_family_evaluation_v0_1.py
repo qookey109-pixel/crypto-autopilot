@@ -63,6 +63,10 @@ PLANS = {
         "config/generated_batch_1_historical_evaluation_v0_1.json",
         generated_batch_evaluation_v0_1.evaluate,
     ),
+    "generated-pionex-batch-1-v0-1": (
+        "config/generated_pionex_batch_1_evaluation_v0_1.json",
+        generated_batch_evaluation_v0_1.evaluate_all_coins,
+    ),
     "trendline-reversal-v0-1": (
         "config/trendline_reversal_evaluation_plan_v0_1.json",
         trendline_reversal_v0_1.evaluate,
@@ -96,10 +100,14 @@ def load_plan(path: str) -> dict[str, Any]:
     keep += [name for name in ("eligibility", "breadth_gate", "delisted_check") if name in shared]
     rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
     if "generated_batch" in plan:
-        batch, pullback = dict(plan["generated_batch"]), _load(plan["earlier_pullback_plan"])
+        batch = dict(plan["generated_batch"])
         batch.update({name: _load(batch[name]) for name in ("config", "budget", "ledger")})
-        plan = {**plan, "generated_batch": batch, "earlier_pullback_plan": pullback}
-        rules = {**rules, **pullback["rules"], "exits": batch["config"]["parts"]["exits"]}
+        plan = {**plan, "generated_batch": batch}
+        rules = {**rules, "exits": batch["config"]["parts"]["exits"]}
+    for name in ("earlier_pullback_plan", "earlier_trendline_plan"):
+        if name in plan:
+            plan = {**plan, name: _load(plan[name])}
+            rules = {**rules, **plan[name]["rules"]}
     return {
         **plan,
         **{name: shared[name] for name in keep},

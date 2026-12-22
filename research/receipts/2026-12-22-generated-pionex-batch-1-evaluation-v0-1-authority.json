@@ -1,0 +1,20 @@
+{
+  "schema": "qookey-generated-pionex-batch-evaluation-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2026-12-22",
+  "approval": "The owner asked for Pionex as the main market and for all coins instead of three, after asking to move on to each next step without waiting. They did not speak about this batch in particular. Real orders, costs and strategy promotion stay excluded.",
+  "plan": "config/generated_pionex_batch_1_evaluation_v0_1.json",
+  "workflow": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

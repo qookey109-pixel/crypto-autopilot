@@ -16,6 +16,7 @@ on:
           - pionex-all-coin-v0-1
           - generated-batch-1-v0-1
           - trendline-reversal-v0-1
+          - generated-pionex-batch-1-v0-1
 
 permissions:
   contents: read
