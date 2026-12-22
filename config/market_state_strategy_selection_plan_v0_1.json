@@ -1,0 +1,63 @@
+{
+  "schema": "qookey-market-state-strategy-selection-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "RULES_FROZEN_NOT_IMPLEMENTED",
+  "purpose": "Pick the strategy type that suits the current market state, or stay in cash, and validate that choice as one strategy.",
+  "frozen_before": "The rules were written while the first trend-family result was still unread.",
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "candidate_plan": "config/price_family_historical_evaluation_v0_2.json",
+  "market_state": {
+    "interval": "4h",
+    "scope": "PER_SYMBOL",
+    "states": {
+      "UP": "EMA20 > EMA50 > EMA200 and EMA20 slope of at least 0.15 ATR14",
+      "DOWN": "EMA20 < EMA50 < EMA200 and EMA20 slope of at most -0.15 ATR14",
+      "RANGE": "Every other bar once EMA200 exists"
+    },
+    "ema20_slope_atr_floor": 0.15,
+    "threshold_source": "config/strategy_router_v0_1.json",
+    "confirmation_bars": 6,
+    "before_ema200_exists": "CASH"
+  },
+  "selection": {
+    "candidate_count": 96,
+    "minimum_trades_per_state_and_learning_year": 30,
+    "positive_in_every_learning_year": true,
+    "rank_by": "Highest mean daily return on the learning days of that state",
+    "no_qualifying_candidate": "CASH",
+    "open_position_after_a_state_change": "Keeps its own stop, target and holding limit. Only new entries follow the new state.",
+    "every_trade_pays_costs": true
+  },
+  "walk_forward": [
+    {"learn": ["2022-08-01", "2023-08-01"], "test": ["2023-08-01", "2024-08-01"]},
+    {"learn": ["2022-08-01", "2024-08-01"], "test": ["2024-08-01", "2025-08-01"]},
+    {"learn": ["2022-08-01", "2025-08-01"], "test": ["2025-08-01", "2026-08-01"]}
+  ],
+  "acceptance": {
+    "existing_edge_validation_per_symbol": "config/strategy_edge_validation_v0_1.json",
+    "stress_cost_return_must_be_positive": true,
+    "must_beat_cash": true,
+    "must_beat_best_single_candidate_from_the_same_learning_data": true,
+    "state_label_shift_test": {
+      "method": "Shift the state labels in time, relearn the choice and compare the test return",
+      "shifts": 1000,
+      "minimum_percentile": 95
+    },
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW"
+  },
+  "known_limit": "The 2025-08 to 2026-07 year is also used by the single-family runs, so a pass needs new forward data before Paper use.",
+  "authority": {
+    "execution_authorized": false,
+    "workflow_created": false,
+    "schedule_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

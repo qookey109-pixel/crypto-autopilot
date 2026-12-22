@@ -1,0 +1,48 @@
+{
+  "schema": "qookey-fibonacci-pullback-research-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "RULES_FROZEN_NOT_IMPLEMENTED",
+  "purpose": "Test whether Fibonacci retracement levels add anything to an ordinary pullback strategy.",
+  "frozen_before": "The rules were written while the first trend-family result was still unread.",
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "rules": {
+    "swing_point": "A high or low that is strictly beyond every bar within swing_bars on both sides. It counts only after the right-hand bars have closed.",
+    "up_leg": "A confirmed swing low followed by a higher confirmed swing high, at least 3 ATR14 apart",
+    "minimum_leg_atr14_multiple": 3.0,
+    "level": "Swing high minus retracement times the leg",
+    "signal": "First bar after the swing high is confirmed whose low reaches the level and whose close is above it",
+    "one_signal_per_leg": true,
+    "leg_ends_when": ["A bar closes below the swing low", "A newer swing high is confirmed"],
+    "stop_target_and_holding": "SAME_AS_SHARED_PLAN"
+  },
+  "parameters": {
+    "horizons": ["INTRADAY", "MULTIDAY", "SWING"],
+    "swing_bars": [3, 5],
+    "fibonacci_retracements": [0.382, 0.5, 0.618],
+    "control_retracements": [0.3, 0.44, 0.56, 0.7]
+  },
+  "candidate_count": {
+    "fibonacci": 18,
+    "control": 24,
+    "trials_including_earlier_families": 138
+  },
+  "acceptance": {
+    "same_gates_as_shared_plan": true,
+    "fibonacci_adds_value_only_if": "The mean return of the Fibonacci candidates is above the mean return of the control candidates in every UPDATE year",
+    "best_possible_outcome": "STAGE_TWO_REVIEW"
+  },
+  "authority": {
+    "execution_authorized": false,
+    "workflow_created": false,
+    "schedule_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
