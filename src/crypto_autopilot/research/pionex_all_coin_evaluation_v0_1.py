@@ -16,11 +16,11 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
-from crypto_autopilot import strategy_edge_validation_v0_2 as edge_v0_2
 from crypto_autopilot.backtest import FundingPoint, LongTradePlan
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import price_family_evaluation_v0_2 as price
+from crypto_autopilot.research import strategy_edge_validation_v0_2 as edge_v0_2
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
 from crypto_autopilot.risk import RiskConfig
 from crypto_autopilot.strategy_edge_validation import (

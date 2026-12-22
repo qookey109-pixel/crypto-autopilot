@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from crypto_autopilot.strategy_edge_validation_v0_2 import NormalDist, luck_hurdle
+from crypto_autopilot.research.strategy_edge_validation_v0_2 import NormalDist, luck_hurdle
 
 UPDATE_DAYS, VALIDATION_DAYS, SAMPLES, BLOCKS, GROUP = 728, 365, 999, 8, 8
 YEAR = math.sqrt(365)

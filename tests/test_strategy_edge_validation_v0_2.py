@@ -8,7 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from crypto_autopilot import strategy_edge_validation as v0_1
-from crypto_autopilot import strategy_edge_validation_v0_2 as v0_2
+from crypto_autopilot.research import strategy_edge_validation_v0_2 as v0_2
 
 ROOT = Path(__file__).parents[1]
 DAYS = 728
