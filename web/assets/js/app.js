@@ -516,7 +516,10 @@ function renderResearchEvidence(evidence) {
 }
 
 function renderStrategy(projection) {
-  if (!projection || projection.schema !== "qookey-dashboard-strategy-projection-v0.1") return;
+  if (!projection || projection.schema !== "qookey-dashboard-strategy-projection-v0.1") {
+    renderStrategyResearch(null);
+    return;
+  }
   if (projection.authority !== false) throw new Error("Strategy projection must remain non-authoritative");
   const boundary = projection.safetyBoundary || {};
   if (Object.values(boundary).some(value => value !== false)) {
@@ -569,6 +572,8 @@ function renderStrategy(projection) {
       </div>
     `).join("");
   }
+  renderStrategyResearch(projection.qualification, projection.generatedAtUtc);
+  renderResearchResources(projection.researchResources);
   const summary = projection.summary || {};
   const researchLayer = (projection.analysisLayers || []).find(layer => layer.id === "research_loop") || {};
   const status = String(researchLayer.status || "NOT_READY");
@@ -592,6 +597,146 @@ function renderStrategy(projection) {
       </div>
     `).join("");
   }
+}
+
+const QUALIFICATION_STATES = {
+  PENDING_VERIFICATION: ["待驗證", "pending"],
+  IN_RESEARCH: ["研究中", "pending"],
+  REJECTED: ["不合格", "danger"],
+  RESEARCH_QUALIFIED: ["研究合格", "pass"],
+  NO_EVIDENCE: ["未取得", "neutral"],
+  SHADOW_PASSED: ["Shadow 通過", "pass"],
+  NOT_ADMITTED: ["未准入", "neutral"],
+  PAPER_ADMITTED: ["Paper 已准入", "pass"]
+};
+const QUALIFICATION_REFRESH_NOTICE_MS = 72 * 60 * 60 * 1000;
+
+function qualificationIsSafe(projection) {
+  const known = (value, allowed) => allowed.includes(value);
+  return projection?.schema === "qookey-strategy-qualification-projection-v0.1"
+    && projection.authority === false
+    && Number.isInteger(projection.summary?.strategyCount)
+    && Number.isInteger(projection.summary?.paperAdmittedCount)
+    && projection.paperRegistry?.admittedCount === projection.summary.paperAdmittedCount
+    && Array.isArray(projection.directions)
+    && Array.isArray(projection.records)
+    && projection.records.length > 0
+    && projection.records.every(record =>
+      known(record?.research?.state, ["PENDING_VERIFICATION", "IN_RESEARCH", "REJECTED", "RESEARCH_QUALIFIED"])
+      && known(record.shadow, ["NO_EVIDENCE", "SHADOW_PASSED"])
+      && known(record.paper, ["NOT_ADMITTED", "PAPER_ADMITTED"])
+      && /^[A-Za-z0-9_-][A-Za-z0-9_./-]*$/.test(String(record.research.evidence || "")));
+}
+
+function qualificationBadge(state) {
+  const [label, className] = QUALIFICATION_STATES[state];
+  return `<span class="badge ${className}">${escapeHtml(label)}</span>`;
+}
+
+function renderStrategyResearch(projection, generatedAtUtc = null) {
+  const status = document.querySelector("#strategy-qualification-status");
+  const summaryRoot = document.querySelector("#strategy-qualification-summary");
+  const recordsRoot = document.querySelector("#strategy-qualification-records");
+  const metricsRoot = document.querySelector("#strategy-qualification-metrics");
+  const directionsRoot = document.querySelector("#strategy-qualification-directions");
+  const admission = document.querySelector("#strategy-paper-admission");
+  if (!status || !summaryRoot || !recordsRoot || !metricsRoot || !directionsRoot || !admission) return;
+  if (!qualificationIsSafe(projection)) {
+    status.textContent = "無法取得或核對策略資格資料；不以 0 代替缺少的資料。";
+    admission.textContent = "未取得決策";
+    summaryRoot.replaceChildren();
+    directionsRoot.replaceChildren();
+    recordsRoot.innerHTML = '<tr><td colspan="6">未取得策略資格資料。</td></tr>';
+    metricsRoot.innerHTML = '<tr><td colspan="8">未取得績效資料。</td></tr>';
+    return;
+  }
+
+  const generatedAt = Date.parse(generatedAtUtc || "");
+  const aged = Number.isFinite(generatedAt) && Date.now() - generatedAt > QUALIFICATION_REFRESH_NOTICE_MS;
+  status.textContent = `投影建立：${formatTrustedTime(generatedAtUtc)}${aged ? "｜超過 72 小時未重新發布，請以證據連結核對最新狀態" : ""}`;
+
+  const { summary, records } = projection;
+  const counts = summary.latestResearchCounts || {};
+  admission.textContent = summary.paperAdmittedCount === 0
+    ? "無已准入策略"
+    : `Paper 已准入 ${number(summary.paperAdmittedCount, 0)} 個`;
+  summaryRoot.innerHTML = [
+    ["策略總數", summary.strategyCount],
+    ["待驗證", counts.PENDING_VERIFICATION],
+    ["研究中", counts.IN_RESEARCH],
+    ["不合格", counts.REJECTED],
+    ["研究合格", counts.RESEARCH_QUALIFIED],
+    ["Shadow 通過", summary.shadowPassedCount],
+    ["Paper 已准入", summary.paperAdmittedCount]
+  ].map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${number(value, 0)}</dd></div>`).join("");
+
+  directionsRoot.innerHTML = projection.directions.map(direction => {
+    const families = Array.isArray(direction.libraryFamilies) ? direction.libraryFamilies : [];
+    return `<li><strong>${escapeHtml(direction.name)}</strong><small>${escapeHtml(direction.priority)} · ${
+      families.length ? `策略庫已登記 ${families.length} 個策略族` : "策略庫尚未登記"}</small></li>`;
+  }).join("");
+
+  const title = record => `<strong>${escapeHtml(record.name)}</strong><br><small>${escapeHtml(record.version)}${record.latest ? "" : " · 舊版"}</small>`;
+  recordsRoot.innerHTML = records.map(record => `
+    <tr>
+      <td>${title(record)}</td>
+      <td>${qualificationBadge(record.research.state)}</td>
+      <td>${escapeHtml(record.research.reason)}</td>
+      <td>${qualificationBadge(record.shadow)}</td>
+      <td>${qualificationBadge(record.paper)}</td>
+      <td>${escapeHtml(record.research.evaluatedOn || "尚未評估")}<br><a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${escapeHtml(record.research.evidence)}" target="_blank" rel="noopener noreferrer">查看依據 ↗</a></td>
+    </tr>`).join("");
+
+  const metric = (value, suffix = "") => Number.isFinite(value) ? `${number(value, 2)}${suffix}` : "未取得";
+  const measured = records.filter(record => record.metrics);
+  metricsRoot.innerHTML = measured.length ? measured.map(({ metrics, ...record }) => `
+    <tr>
+      <td>${title(record)}</td>
+      <td>${escapeHtml(metrics.basis)}<br><small>${escapeHtml(metrics.period)}</small></td>
+      <td>${metric(metrics.netReturnPct, "%")}</td>
+      <td>${metric(metrics.winRatePct, "%")}</td>
+      <td>${metric(metrics.maxDrawdownPct, "%")}</td>
+      <td>${metric(metrics.sharpe)}</td>
+      <td>${metric(metrics.tradeCount)}</td>
+      <td>${escapeHtml(metrics.provider)}<br><small>${escapeHtml(metrics.costs)}</small></td>
+    </tr>`).join("") : '<tr><td colspan="8">未取得績效資料。</td></tr>';
+}
+
+const RESEARCH_RESOURCE_STATES = {
+  REFERENCE: ["僅供參考", "neutral"],
+  ON_HOLD: ["暫停接入", "pending"],
+  READY_FOR_SYNTHETIC_TEST: ["可做合成測試", "pass"]
+};
+
+function researchResourcesAreSafe(projection) {
+  return projection?.schema === "qookey-strategy-research-resources-projection-v0.1"
+    && projection.authority === false
+    && Array.isArray(projection.items)
+    && projection.items.length > 0
+    && projection.items.every(item =>
+      Object.hasOwn(RESEARCH_RESOURCE_STATES, item?.state)
+      && /^https:\/\/(github\.com|qookey109-pixel\.github\.io)\/[A-Za-z0-9_./-]*$/.test(String(item.url || ""))
+      && /^[0-9a-f]{40}$/.test(String(item.observedCommit || "")));
+}
+
+function renderResearchResources(projection) {
+  const status = document.querySelector("#strategy-research-resources-status");
+  const root = document.querySelector("#strategy-research-resources");
+  if (!status || !root) return;
+  if (!researchResourcesAreSafe(projection)) {
+    status.textContent = "無法取得或核對研究資源紀錄。";
+    root.replaceChildren();
+    return;
+  }
+  status.textContent = `版本與授權查核日期：${projection.observedOn}`;
+  root.innerHTML = projection.items.map(item => {
+    const [label, className] = RESEARCH_RESOURCE_STATES[item.state];
+    return `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(item.name)} ↗</strong></a>
+      <span class="badge ${className}">${escapeHtml(label)}</span>
+      <small>${escapeHtml(item.use)}</small>
+      <small>${escapeHtml(item.reason)}</small>
+      <small>授權 ${escapeHtml(item.license || "未標示")} · 版本 ${escapeHtml(item.observedCommit.slice(0, 7))}</small></li>`;
+  }).join("");
 }
 
 function upsertByName(items, additions) {
@@ -1385,6 +1530,7 @@ async function loadData() {
       renderStrategy(strategy);
     } catch (error) {
       console.warn("Strategy projection unavailable", error);
+      renderStrategyResearch(null);
     }
     try {
       const calendar = await fetchJson("./data/research-calendar.json");
@@ -1436,6 +1582,7 @@ async function loadData() {
     renderOperationsSchedule(null);
     renderPaperTraining(null);
     renderResearchEvidence(null);
+    renderStrategyResearch(null);
     renderAlternativeAssets(null);
     document.querySelector("#snapshot-label").textContent = "狀態快照暫時無法讀取";
   } finally {

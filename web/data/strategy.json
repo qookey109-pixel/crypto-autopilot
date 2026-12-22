@@ -121,6 +121,394 @@
       "detail": "候選值與驗證切分尚未凍結，不執行正式搜尋。"
     }
   ],
+  "qualification": {
+    "schema": "qookey-strategy-qualification-projection-v0.1",
+    "authority": false,
+    "sources": [
+      "config/strategy_v0_1.json",
+      "config/strategy_library_v0_1.json",
+      "config/strategy_family_validation_v0_1.json",
+      "config/cloud_paper_strategy_registry_v0_1.json",
+      "config/zec_strategy_v0_3_development_matrix_v0_1.json",
+      "config/zec_strategy_v0_4_development_matrix_v0_1.json",
+      "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
+      "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
+      "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json"
+    ],
+    "summary": {
+      "strategyCount": 9,
+      "versionCount": 10,
+      "latestResearchCounts": {
+        "PENDING_VERIFICATION": 7,
+        "IN_RESEARCH": 0,
+        "REJECTED": 2,
+        "RESEARCH_QUALIFIED": 0
+      },
+      "shadowPassedCount": 0,
+      "paperAdmittedCount": 0
+    },
+    "paperRegistry": {
+      "status": "EMPTY_NO_ELIGIBLE_STRATEGIES",
+      "admittedCount": 0,
+      "modelQuality": "REJECT",
+      "source": "config/cloud_paper_strategy_registry_v0_1.json"
+    },
+    "directions": [
+      {
+        "id": "TREND_FOLLOWING",
+        "name": "趨勢追蹤",
+        "priority": "P1",
+        "libraryFamilies": [
+          "TREND_FOLLOWING"
+        ]
+      },
+      {
+        "id": "MEAN_REVERSION",
+        "name": "均值回歸",
+        "priority": "P1",
+        "libraryFamilies": [
+          "MEAN_REVERSION"
+        ]
+      },
+      {
+        "id": "BREAKOUT",
+        "name": "突破交易",
+        "priority": "P1",
+        "libraryFamilies": [
+          "BREAKOUT"
+        ]
+      },
+      {
+        "id": "MOMENTUM",
+        "name": "動能交易",
+        "priority": "P1",
+        "libraryFamilies": [
+          "MOMENTUM"
+        ]
+      },
+      {
+        "id": "VOLATILITY",
+        "name": "波動率策略",
+        "priority": "P1",
+        "libraryFamilies": [
+          "HIGH_VOLATILITY_TREND",
+          "LOW_VOLATILITY_RANGE"
+        ]
+      },
+      {
+        "id": "AI_HYBRID",
+        "name": "AI 混合預測",
+        "priority": "P1",
+        "libraryFamilies": []
+      },
+      {
+        "id": "REGIME_ADAPTIVE",
+        "name": "市場環境自適應",
+        "priority": "P1",
+        "libraryFamilies": []
+      },
+      {
+        "id": "ENSEMBLE",
+        "name": "多模型集成",
+        "priority": "P2",
+        "libraryFamilies": []
+      }
+    ],
+    "records": [
+      {
+        "strategyId": "TREND_FOLLOWING",
+        "name": "趨勢追蹤",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "BREAKOUT",
+        "name": "突破交易",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "MOMENTUM",
+        "name": "動能交易",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "MEAN_REVERSION",
+        "name": "均值回歸",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "HIGH_VOLATILITY_TREND",
+        "name": "高波動趨勢",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "LOW_VOLATILITY_RANGE",
+        "name": "低波動區間",
+        "version": "library-v0.1",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "sourceStatus": "ROUTING_RULE_PREPARED",
+          "evaluatedOn": null,
+          "evidence": "config/strategy_library_v0_1.json",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "SSTATE_INTRADAY_BASELINE",
+        "name": "SState 日內基線",
+        "version": "0.1.0",
+        "latest": true,
+        "research": {
+          "state": "PENDING_VERIFICATION",
+          "reason": "部分進場與停損規則尚未定義，無法完整回測",
+          "sourceStatus": "UNDEFINED_RULES",
+          "evaluatedOn": null,
+          "evidence": "docs/STRATEGY_REPLAY_READINESS_V0_1.md",
+          "runId": null
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": null
+      },
+      {
+        "strategyId": "ZEC_STRATEGY",
+        "name": "ZEC 趨勢 MACD",
+        "version": "v0.3",
+        "latest": false,
+        "research": {
+          "state": "REJECTED",
+          "reason": "最差年度報酬須大於 0%；64 個候選中 0 個達標",
+          "sourceStatus": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
+          "evaluatedOn": "2026-09-21",
+          "evidence": "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
+          "runId": 35573236145
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（開發段）",
+          "period": "2022-08-01 至 2026-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "資金費率未取得；其他成本見收據",
+          "netReturnPct": -8.12511401,
+          "winRatePct": null,
+          "maxDrawdownPct": 9.64917501,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 627
+        }
+      },
+      {
+        "strategyId": "ZEC_STRATEGY",
+        "name": "ZEC 趨勢 MACD",
+        "version": "v0.4",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "最差年度報酬須大於 0%；6 個候選中 0 個達標",
+          "sourceStatus": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
+          "evaluatedOn": "2026-09-21",
+          "evidence": "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
+          "runId": 35618367238
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（開發段）",
+          "period": "2022-08-01 至 2026-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "資金費率未取得；其他成本見收據",
+          "netReturnPct": -8.12511401,
+          "winRatePct": null,
+          "maxDrawdownPct": 9.64917501,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 627
+        }
+      },
+      {
+        "strategyId": "BITGET_MACD_ZEC",
+        "name": "ZEC MACD 範本",
+        "version": "v0.2",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "確認段以每邊 2 基點滑價計算，24 個入選候選中 0 個為正報酬",
+          "sourceStatus": "COMPLETE_EXECUTION_PASS_RESEARCH_REJECT_NO_SELECTED_CONFIRMATION_POSITIVE",
+          "evaluatedOn": "2026-09-18",
+          "evidence": "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
+          "runId": 35298599786
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "確認段觀察到的最佳候選",
+          "period": "2022-08 至 2026-07 的後段",
+          "provider": "binance_usdm",
+          "costs": "每邊手續費 6 基點、滑價 2 基點",
+          "netReturnPct": -1.1527418,
+          "winRatePct": null,
+          "maxDrawdownPct": 17.81970908,
+          "sharpe": null,
+          "profitFactor": 0.99368032,
+          "tradeCount": 841
+        }
+      }
+    ]
+  },
+  "researchResources": {
+    "schema": "qookey-strategy-research-resources-projection-v0.1",
+    "authority": false,
+    "source": "config/strategy_research_resources_v0_1.json",
+    "observedOn": "2026-12-22",
+    "hubUrl": "https://qookey109-pixel.github.io/ai-resource-hub/",
+    "items": [
+      {
+        "id": "axisflow",
+        "name": "AxisFlow",
+        "url": "https://github.com/levinlive1984-design/AxisFlow",
+        "use": "行情時間戳、快取與圖表呈現",
+        "license": "MIT",
+        "observedCommit": "1b709e9a600f9a521fbba54404f0ca81626044d7",
+        "state": "REFERENCE",
+        "reason": "只參考方法，沒有安裝或連線"
+      },
+      {
+        "id": "find-skills",
+        "name": "Vercel Find Skills",
+        "url": "https://github.com/vercel-labs/skills",
+        "use": "技能搜尋與安全審查流程",
+        "license": "MIT",
+        "observedCommit": "dbf465561a72fb70cb8e7d6ee3013e322eda05c4",
+        "state": "REFERENCE",
+        "reason": "只參考方法，沒有安裝或連線"
+      },
+      {
+        "id": "tradingagents",
+        "name": "TradingAgents",
+        "url": "https://github.com/TauricResearch/TradingAgents",
+        "use": "多角色研究與相反觀點",
+        "license": "Apache-2.0",
+        "observedCommit": "1d94c9c3a81567987d56b14b093f98fa995b71cd",
+        "state": "ON_HOLD",
+        "reason": "尚未確認零額外費用；需要額外權限：模型與資料服務金鑰"
+      },
+      {
+        "id": "openai-cookbook",
+        "name": "OpenAI Cookbook",
+        "url": "https://github.com/openai/openai-cookbook",
+        "use": "結構化輸出與評估方法",
+        "license": "MIT",
+        "observedCommit": "4daef606756d479637819cfabd4fe913684fcadd",
+        "state": "REFERENCE",
+        "reason": "只參考方法，沒有安裝或連線"
+      },
+      {
+        "id": "ai-resource-hub",
+        "name": "Qookey AI Resource Hub",
+        "url": "https://qookey109-pixel.github.io/ai-resource-hub/",
+        "use": "跨專案共用資源入口",
+        "license": null,
+        "observedCommit": "dca760bb5046216de1033e7fb9ff297004642a02",
+        "state": "REFERENCE",
+        "reason": "只參考方法，沒有安裝或連線"
+      },
+      {
+        "id": "kronos-mini",
+        "name": "Kronos mini",
+        "url": "https://github.com/shiyu-coder/Kronos",
+        "use": "K 線路徑預測",
+        "license": "MIT",
+        "observedCommit": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+        "state": "ON_HOLD",
+        "reason": "需要額外權限：下載 32 MB 權重與 torch 套件"
+      },
+      {
+        "id": "timesfm-2-5",
+        "name": "Google TimesFM 2.5",
+        "url": "https://github.com/google-research/timesfm",
+        "use": "收盤價預測與區間校準",
+        "license": "Apache-2.0",
+        "observedCommit": "ea457bd17a31c7df4d392ceef30bcb170ae1272a",
+        "state": "ON_HOLD",
+        "reason": "需要額外權限：下載 925 MB 權重與 torch 套件"
+      },
+      {
+        "id": "day-trader-skill",
+        "name": "Day Trader Skill",
+        "url": "https://github.com/jakeschincariol/day-trader-skill",
+        "use": "歷史重播、預算與風險推演方法",
+        "license": "MIT",
+        "observedCommit": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+        "state": "REFERENCE",
+        "reason": "只參考方法，沒有安裝或連線"
+      }
+    ]
+  },
   "safetyBoundary": {
     "providerAccessAuthorized": false,
     "r2AccessAuthorized": false,

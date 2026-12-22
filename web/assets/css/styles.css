@@ -489,3 +489,15 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .backtest-shortcuts .backtest-primary { flex-basis: 100%; }
   .backtest-provenance dl { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Read-only strategy qualification: stages stay separate and gaps stay visible. */
+.strategy-research-center { min-width: 0; margin: 20px 0; }
+.strategy-research-center h4 { margin: 24px 0 8px; font-size: 18px; }
+.strategy-research-center td small { color: var(--muted); }
+.strategy-qualification-summary { margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.strategy-qualification-summary > div { min-width: 0; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); background: var(--mist); }
+.strategy-qualification-summary dt { color: var(--muted); font-size: 13px; }
+.strategy-qualification-summary dd { margin: 4px 0 0; color: var(--ink); font-size: 22px; font-weight: 700; }
+.strategy-qualification-directions { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.strategy-qualification-directions li { min-width: 0; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); background: var(--mist); }
+.strategy-qualification-directions small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }

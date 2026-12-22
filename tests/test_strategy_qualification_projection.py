@@ -1,0 +1,163 @@
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from scripts import build_strategy_projection as builder
+
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = {"minimum_receipts": 6, "minimum_distinct_assets": 3, "minimum_distinct_regimes": 2}
+
+
+def _sources() -> dict:
+    return {
+        name: json.loads((ROOT / path).read_text(encoding="utf-8"))
+        for name, path in builder.QUALIFICATION_SOURCES.items()
+    }
+
+
+def _record(strategy_id: str, version: str, state: str, *, latest: bool, paper: str) -> dict:
+    record = builder._qualification_record(
+        strategy_id, strategy_id, version, (state, "synthetic"), "SYNTHETIC", "synthetic", latest=latest
+    )
+    record["paper"] = paper
+    return record
+
+
+class StrategyQualificationProjectionTests(unittest.TestCase):
+    def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
+        projection = builder.build_qualification()
+        self.assertIs(projection["authority"], False)
+        self.assertEqual(projection["summary"]["strategyCount"], 9)
+        self.assertEqual(projection["summary"]["versionCount"], 10)
+        self.assertEqual(
+            projection["summary"]["latestResearchCounts"],
+            {"PENDING_VERIFICATION": 7, "IN_RESEARCH": 0, "REJECTED": 2, "RESEARCH_QUALIFIED": 0},
+        )
+        self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
+        self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
+        self.assertEqual(projection["paperRegistry"]["modelQuality"], "REJECT")
+        for record in projection["records"]:
+            self.assertEqual(record["paper"], "NOT_ADMITTED")
+            self.assertTrue((ROOT / record["research"]["evidence"]).is_file())
+
+    def test_metrics_match_receipts_and_missing_values_stay_missing(self) -> None:
+        sources = _sources()
+        records = {(r["strategyId"], r["version"]): r for r in builder.build_qualification()["records"]}
+        leader = sources["zec_v0_4"]["development"]["diagnostic_leader"]
+        zec = records[("ZEC_STRATEGY", "v0.4")]["metrics"]
+        self.assertEqual(zec["netReturnPct"], leader["worst_fold_return_pct"])
+        self.assertEqual(zec["tradeCount"], leader["total_realized_trades"])
+        self.assertIsNone(zec["winRatePct"])
+        self.assertIsNone(zec["sharpe"])
+        self.assertIsNone(records[("MOMENTUM", "library-v0.1")]["metrics"])
+
+    def test_eight_directions_expose_library_gaps(self) -> None:
+        directions = {d["id"]: d["libraryFamilies"] for d in builder.build_qualification()["directions"]}
+        self.assertEqual(len(directions), 8)
+        self.assertEqual(directions["VOLATILITY"], ["HIGH_VOLATILITY_TREND", "LOW_VOLATILITY_RANGE"])
+        for gap in ("AI_HYBRID", "REGIME_ADAPTIVE", "ENSEMBLE"):
+            self.assertEqual(directions[gap], [])
+
+    def test_changed_paper_registry_fails_closed(self) -> None:
+        sources = _sources()
+        sources["paper_registry"]["strategies"] = [{"strategy_id": "SYNTHETIC"}]
+        with self.assertRaisesRegex(RuntimeError, "Paper registry changed"):
+            builder.build_qualification(sources)
+
+    def test_family_review_readiness_is_not_a_qualification(self) -> None:
+        expected = {
+            "REJECT": "REJECTED",
+            "INSUFFICIENT_GENERALIZATION_COVERAGE": "IN_RESEARCH",
+            "FAMILY_EVIDENCE_READY_FOR_HUMAN_REVIEW": "IN_RESEARCH",
+            "PASS": "PENDING_VERIFICATION",
+        }
+        for source, state in expected.items():
+            with self.subTest(source=source):
+                self.assertEqual(builder.classify_family_report({"state": source}, POLICY)[0], state)
+        state, reason = builder.classify_family_report(None, POLICY)
+        self.assertEqual(state, "PENDING_VERIFICATION")
+        self.assertIn("6 份證據", reason)
+
+    def test_incomplete_or_unknown_development_evidence_is_pending(self) -> None:
+        receipt = _sources()["zec_v0_4"]
+        self.assertEqual(builder.classify_development_receipt(receipt)[0], "REJECTED")
+        for change in (
+            {"complete_matrix": False},
+            {"candidate_count": None},
+            {"minimum_worst_fold_return_pct_exclusive_gate": None},
+            {"selection_status": "PASS"},
+        ):
+            with self.subTest(change=change):
+                changed = copy.deepcopy(receipt)
+                changed["development"].update(change)
+                self.assertEqual(
+                    builder.classify_development_receipt(changed)[0], "PENDING_VERIFICATION"
+                )
+        self.assertEqual(builder.classify_development_receipt({})[0], "PENDING_VERIFICATION")
+
+    def test_claimed_confirmation_pass_never_becomes_qualified(self) -> None:
+        receipt = _sources()["macd_zec_v0_2"]
+        self.assertEqual(builder.classify_confirmation_receipt(receipt)[0], "REJECTED")
+        claimed = copy.deepcopy(receipt)
+        claimed["interpretation"]["strategy_evidence_passed"] = True
+        self.assertEqual(builder.classify_confirmation_receipt(claimed)[0], "IN_RESEARCH")
+        self.assertEqual(
+            builder.classify_confirmation_receipt({"interpretation": {"strategy_evidence_passed": True}})[0],
+            "PENDING_VERIFICATION",
+        )
+
+    def test_versions_share_one_strategy_and_stages_stay_separate(self) -> None:
+        records = [
+            _record("SYNTHETIC", "v1", "RESEARCH_QUALIFIED", latest=False, paper="PAPER_ADMITTED"),
+            _record("SYNTHETIC", "v2", "RESEARCH_QUALIFIED", latest=True, paper="NOT_ADMITTED"),
+        ]
+        summary = builder.summarize_qualification(records)
+        self.assertEqual(summary["strategyCount"], 1)
+        self.assertEqual(summary["versionCount"], 2)
+        self.assertEqual(summary["latestResearchCounts"]["RESEARCH_QUALIFIED"], 1)
+        self.assertEqual(summary["paperAdmittedCount"], 1)
+        self.assertEqual(records[1]["paper"], "NOT_ADMITTED")
+        records[0]["latest"] = True
+        with self.assertRaisesRegex(RuntimeError, "exactly one latest"):
+            builder.summarize_qualification(records)
+
+    def test_candidate_resource_is_held_until_every_check_is_settled(self) -> None:
+        settled = {
+            "intended_use": "CANDIDATE", "license": "MIT", "observed_commit": "a" * 40,
+            "cost": "ZERO_CONFIRMED", "added_permissions": [],
+        }
+        self.assertEqual(builder.classify_resource(settled)[0], "READY_FOR_SYNTHETIC_TEST")
+        for change, reason in (
+            ({"added_permissions": ["network"]}, "需要額外權限：network"),
+            ({"added_permissions": None}, "所需權限未查核"),
+            ({"cost": "UNKNOWN"}, "尚未確認零額外費用"),
+            ({"license": None}, "授權未確認"),
+            ({"observed_commit": "main"}, "版本未固定"),
+            ({"intended_use": "ADMITTED"}, "用途無法辨識"),
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(
+                    builder.classify_resource({**settled, **change}), ("ON_HOLD", reason)
+                )
+
+    def test_resources_never_change_qualification_or_the_paper_runner(self) -> None:
+        projection = builder.build_research_resources()
+        self.assertIs(projection["authority"], False)
+        states = {item["id"]: item["state"] for item in projection["items"]}
+        self.assertEqual(len(states), 8)
+        for candidate in ("tradingagents", "kronos-mini", "timesfm-2-5"):
+            self.assertEqual(states[candidate], "ON_HOLD")
+        self.assertNotIn(builder.RESOURCE_CONFIG, builder.QUALIFICATION_SOURCES.values())
+        runner = (ROOT / "scripts/run_github_paper_continuous_v0_1.py").read_text(encoding="utf-8")
+        self.assertNotIn("strategy_research_resources", runner)
+        source = json.loads((ROOT / builder.RESOURCE_CONFIG).read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(RuntimeError, "must not carry authority"):
+            builder.build_research_resources({**source, "authority": True})
+
+
+if __name__ == "__main__":
+    unittest.main()
