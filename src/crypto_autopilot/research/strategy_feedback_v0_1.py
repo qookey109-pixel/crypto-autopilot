@@ -716,39 +716,70 @@ def evaluation_records(
     return records
 
 
+def _performance(
+    rows: Sequence[Mapping[str, Any]], policy: Mapping[str, Any]
+) -> tuple[dict[str, Any], str]:
+    """Measure closed trades and name the conclusion. Few trades give none."""
+
+    net = [t["net_pnl_usd"] for t in rows]
+    wins, losses = sum(v for v in net if v > 0), -sum(v for v in net if v < 0)
+    expectancy = statistics.fmean(t["r_multiple"] for t in rows) if rows else None
+    factor = wins / losses if losses else None
+    if len(rows) < policy["minimum_trades"]:
+        code = "PAPER_SAMPLE_TOO_SMALL"
+    elif (expectancy <= policy["minimum_expectancy_r"]
+          or (factor is not None and factor < policy["minimum_profit_factor"])):
+        code = "PAPER_LOSES_AFTER_COSTS"
+    else:
+        code = "PAPER_PROFITABLE_SO_FAR"
+    return {
+        "closed_trades": len(rows),
+        "win_rate": round(sum(v > 0 for v in net) / len(rows), 4) if rows else None,
+        "net_pnl_usd": round(sum(net), 4),
+        "fees_usd": round(sum(t["fees_usd"] for t in rows), 4),
+        "expectancy_r": None if expectancy is None else round(expectancy, 4),
+        "profit_factor": None if factor is None else round(factor, 4),
+        "exits": dict(sorted(Counter(t["exit_reason"] for t in rows).items())),
+    }, code
+
+
+def _stopped(report: Mapping[str, Any]) -> bool:
+    return bool(report["market"].get("account_risk", {}).get("new_entries_stopped"))
+
+
 def paper_record(
     reports: Sequence[Mapping[str, Any]], trades: Sequence[Mapping[str, Any]], *,
-    commit: str, registered: Sequence[str], policy: Mapping[str, Any],
+    commit: str, registered: Mapping[str, str], policy: Mapping[str, Any],
+    ledgers: Mapping[str, tuple[Mapping[str, Any], Sequence[Mapping[str, Any]]]],
 ) -> dict[str, Any]:
-    """Explain the simulated account. Few trades give no conclusion."""
+    """Explain the simulated account and each strategy.
+
+    `registered` maps a strategy to the hash of its code. `ledgers` holds the latest
+    report and the trades of every strategy ledger. The account misses entries while
+    it holds a position, so a strategy is judged by the ledger of its current code and
+    by the account only when it has no such ledger.
+    """
 
     latest = reports[-1]
-    strategies = {}
+    strategies, own, current = {}, {}, {}
     findings = [] if registered else [{"code": "NO_QUALIFIED_STRATEGY", "strategy_id": None}]
+    for ledger, (report, rows) in sorted(ledgers.items()):
+        identity, (measured, code) = report["market"]["strategy"], _performance(rows, policy)
+        name = identity["strategy_id"]
+        active = registered.get(name) == identity["implementation_sha256"]
+        own[ledger] = {"strategy_id": name, "registered": active,
+                       "equity_usd": report["account"]["equity_usd"], **measured}
+        if active:
+            current[name] = [{"code": code, "strategy_id": name, "ledger": ledger}]
+            if _stopped(report):
+                # It takes no more entries, so it may never reach the minimum of trades.
+                current[name].append(
+                    {"code": "LEDGER_DRAWDOWN_STOP", "strategy_id": name, "ledger": ledger})
     for name in sorted({*registered, *(t["strategy_id"] for t in trades)}):
-        rows = [t for t in trades if t["strategy_id"] == name]
-        net = [t["net_pnl_usd"] for t in rows]
-        wins, losses = sum(v for v in net if v > 0), -sum(v for v in net if v < 0)
-        expectancy = statistics.fmean(t["r_multiple"] for t in rows) if rows else None
-        factor = wins / losses if losses else None
-        strategies[name] = {
-            "closed_trades": len(rows),
-            "win_rate": round(sum(v > 0 for v in net) / len(rows), 4) if rows else None,
-            "net_pnl_usd": round(sum(net), 4),
-            "fees_usd": round(sum(t["fees_usd"] for t in rows), 4),
-            "expectancy_r": None if expectancy is None else round(expectancy, 4),
-            "profit_factor": None if factor is None else round(factor, 4),
-            "exits": dict(sorted(Counter(t["exit_reason"] for t in rows).items())),
-        }
-        if len(rows) < policy["minimum_trades"]:
-            code = "PAPER_SAMPLE_TOO_SMALL"
-        elif (expectancy <= policy["minimum_expectancy_r"]
-              or (factor is not None and factor < policy["minimum_profit_factor"])):
-            code = "PAPER_LOSES_AFTER_COSTS"
-        else:
-            code = "PAPER_PROFITABLE_SO_FAR"
-        findings.append({"code": code, "strategy_id": name})
-    if latest["market"].get("account_risk", {}).get("new_entries_stopped"):
+        strategies[name], code = _performance(
+            [t for t in trades if t["strategy_id"] == name], policy)
+        findings += current.get(name) or [{"code": code, "strategy_id": name}]
+    if _stopped(latest):
         findings.append({"code": "ACCOUNT_DRAWDOWN_STOP", "strategy_id": None})
     return {
         "schema": RECORD,
@@ -759,10 +790,11 @@ def paper_record(
         "decision_reasons": dict(sorted(
             Counter(code for r in reports for code in r["reason_codes"]).items())),
         "strategies": strategies,
+        "strategy_ledgers": own,
         "findings": findings,
         # A losing strategy needs a person to review its registration.
-        "owner_review": [f["strategy_id"] for f in findings
-                         if f["code"] == "PAPER_LOSES_AFTER_COSTS"],
+        "owner_review": sorted({f["strategy_id"] for f in findings if f["code"] in
+                                {"PAPER_LOSES_AFTER_COSTS", "LEDGER_DRAWDOWN_STOP"}}),
         "thresholds": {k: policy[k] for k in
                        ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")},
         "authority": _no_authority(),

@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -707,15 +708,45 @@ class ChannelMethodsFeedbackTests(unittest.TestCase):
 
 
 class PaperFeedbackTests(unittest.TestCase):
-    def record(self, results=(), registered=()) -> dict:
+    def record(self, results=(), registered=(), ledgers=None) -> dict:
         latest = {
             "slot_id": "9", "state": "NO_TRADE", "reason_codes": ["NO_ELIGIBLE_STRATEGY"],
             "market": {}, "account": {"equity_usd": 10_000.0, "closed_position_count": 0,
                                       "open_position_count": 0}}
-        trades = [{"strategy_id": "s", "net_pnl_usd": r * 100, "fees_usd": 1.0,
-                   "r_multiple": r, "exit_reason": "STOP" if r < 0 else "TARGET"} for r in results]
-        return feedback.paper_record([latest], trades, commit=SHA, registered=registered,
-                                     policy=PAPER_POLICY)
+        return feedback.paper_record(
+            [latest], self.trades(results), commit=SHA, registered=dict.fromkeys(registered, "new"),
+            policy=PAPER_POLICY, ledgers=ledgers or {})
+
+    def trades(self, results) -> list[dict]:
+        return [{"strategy_id": "s", "net_pnl_usd": r * 100, "fees_usd": 1.0, "r_multiple": r,
+                 "exit_reason": "STOP" if r < 0 else "TARGET"} for r in results]
+
+    def book(self, results, code="new", stopped=False) -> tuple:
+        return {"market": {"strategy": {"strategy_id": "s", "implementation_sha256": code},
+                           "account_risk": {"new_entries_stopped": stopped}},
+                "account": {"equity_usd": 10_000.0}}, self.trades(results)
+
+    def test_a_strategy_is_judged_by_the_ledger_of_its_current_code(self) -> None:
+        many = PAPER_POLICY["minimum_trades"]
+        losing, winning = [-1.0, 0.5] * many, [-1.0, 2.0] * many
+        # The account saw few trades, and the older code lost.
+        record = self.record([1.0], ("s",), {"s-1": self.book(losing, "old"),
+                                             "s-2": self.book(winning)})
+        self.assertEqual(record["findings"], [
+            {"code": "PAPER_PROFITABLE_SO_FAR", "strategy_id": "s", "ledger": "s-2"}])
+        self.assertEqual(record["owner_review"], [])
+        self.assertEqual([row["registered"] for row in record["strategy_ledgers"].values()],
+                         [False, True])
+        self.assertEqual(record["strategies"]["s"]["closed_trades"], 1)
+        # Without a ledger of the current code, only the account can say something.
+        [finding] = self.record([1.0], ("s",), {"s-1": self.book(losing, "old")})["findings"]
+        self.assertEqual(finding, {"code": "PAPER_SAMPLE_TOO_SMALL", "strategy_id": "s"})
+
+    def test_a_stopped_ledger_goes_to_the_owner_before_thirty_trades(self) -> None:
+        record = self.record((), ("s",), {"s-2": self.book([-1.0] * 9, stopped=True)})
+        self.assertEqual([f["code"] for f in record["findings"]],
+                         ["PAPER_SAMPLE_TOO_SMALL", "LEDGER_DRAWDOWN_STOP"])
+        self.assertEqual(record["owner_review"], ["s"])
 
     def test_an_account_without_a_strategy_gives_no_performance(self) -> None:
         record = self.record()
@@ -831,6 +862,19 @@ class RunnerTests(unittest.TestCase):
         row = paper["strategies"][paper_path.STRATEGY]
         self.assertEqual((row["closed_trades"], row["exits"]), (1, {"STOP": 1}))
         self.assertAlmostEqual(row["expectancy_r"], -1.08, 1)
+        [(name, own)] = paper["strategy_ledgers"].items()
+        self.assertEqual((paper["findings"][0]["ledger"], own["registered"]), (name, True))
+        self.assertEqual((own["closed_trades"], own["exits"]), (1, {"STOP": 1}))
+
+    def test_a_broken_ledger_is_named_and_does_not_hide_the_account(self) -> None:
+        self.cycle(0)
+        self.lose(2)
+        with mock.patch.object(runner, "open_ledger", side_effect=ValueError("BROKEN")):
+            result = self.feedback_run(self.registry)
+        [problem] = result["problems"]
+        self.assertRegex(problem, "strategy ledger synthetic-breakout-[0-9a-f]{12}: .*BROKEN")
+        self.assertEqual(result["summary"]["paper"]["findings"],
+                         [{"code": "PAPER_SAMPLE_TOO_SMALL", "strategy_id": paper_path.STRATEGY}])
 
 
 class ScopeTests(unittest.TestCase):
