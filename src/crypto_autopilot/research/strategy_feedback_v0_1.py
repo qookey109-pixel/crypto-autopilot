@@ -14,6 +14,7 @@ from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
+from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
     compare_levels,
@@ -48,13 +49,18 @@ ALL_COIN_REPORT = "qookey-pionex-all-coin-evaluation-report-v0.1"
 REVERSAL_REPORT = "qookey-trendline-reversal-evaluation-report-v0.1"
 COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
+EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
 CLOSING = {
     "EVERY_CANDIDATE_LOSES_EVERY_YEAR", "VALIDATION_FAILED", "SELECTION_STAYED_IN_CASH",
     "SELECTION_LOSES_AFTER_COSTS", "SELECTION_NOT_BETTER_THAN_ONE_CANDIDATE",
-    "MARKET_STATE_ADDS_NOTHING",
+    "MARKET_STATE_ADDS_NOTHING", "EVERY_FIXED_VERSION_FAILED",
+}
+CHANCE = {
+    "MEAN_RETURN_IS_SIGNIFICANT": "PROFIT_COULD_BE_CHANCE",
+    "TIMING_IS_SIGNIFICANT": "TIMING_COULD_BE_CHANCE",
 }
 Rows = Mapping[str, Mapping[str, Any]]
 Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
@@ -432,8 +438,10 @@ def _explain(
     report: Mapping[str, Any], plan: Mapping[str, Any], shared: Mapping[str, Any], read: Read,
     settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]], load_plan: LoadPlan,
 ) -> list[dict[str, Any]]:
-    policy = read(shared["selection"]["policy"])
     schema = report.get("schema")
+    if schema == EARLIER_YEARS_REPORT:
+        return _explain_fixed_versions(report, plan, read)
+    policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
     if schema == PULLBACK_REPORT:
@@ -541,9 +549,118 @@ def _explain_batch(
     return output
 
 
-def _gate(name: str, passed: bool, threshold: Any, measured: Any) -> dict[str, Any]:
+def _gate(
+    name: str, passed: bool, threshold: Any, measured: Any, source: str = "THE_EVALUATION_PLAN",
+) -> dict[str, Any]:
     return {"gate": name, "threshold": threshold, "measured": measured,
-            "threshold_source": "THE_EVALUATION_PLAN", "passed": passed}
+            "threshold_source": source, "passed": passed}
+
+
+def _version_gates(
+    version: Mapping[str, Any], plan: Mapping[str, Any], edge_policy: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Restate every check of one fixed version with its measured value."""
+
+    rule, edge = plan["gates"], plan["decision"]["edge_policy"]
+    alpha = edge_policy["policy"]["alpha"] / len(plan["strategy"]["versions"])
+    worst, trades = min(version["year_return_pct"]), min(version["year_trades_per_setting"])
+    coins, share = version["breadth"]["coins_judged"], version["breadth"]["share"]
+    trimmed = version["total_return_without_best_coins_pct"]
+    stressed = version["total_return_with_stress_costs_pct"]
+    chance, timing = version["bootstrap"]["p_value"], version["timing"]["p_value"]
+    rows = {
+        "profit_in_every_year": _gate(
+            "PROFIT_IN_EVERY_YEAR", worst > 0,
+            {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(worst, 4)}),
+        "enough_trades_in_every_year": _gate(
+            "ENOUGH_TRADES_IN_EVERY_YEAR", trades >= rule["minimum_trades_per_year"],
+            {"minimum_trades": rule["minimum_trades_per_year"]}, {"trades": round(trades, 4)}),
+        "enough_coins": _gate(
+            "ENOUGH_COINS", coins >= rule["minimum_judged_coins"],
+            {"minimum_coins": rule["minimum_judged_coins"]}, {"coins": coins}),
+        "most_coins_profit": _gate(
+            "MOST_COINS_PROFIT", share >= rule["minimum_share_of_coins_with_profit"],
+            {"minimum_share": rule["minimum_share_of_coins_with_profit"]},
+            {"share": round(share, 4)}),
+        "profit_without_best_coins": _gate(
+            "PROFIT_WITHOUT_THE_BEST_COINS", trimmed > 0,
+            {"return_pct_above": 0, "best_coins_removed": rule["best_coins_removed"]},
+            {"return_pct": round(trimmed, 4)}),
+        "profit_after_stress_costs": _gate(
+            "PROFIT_AFTER_STRESS_COSTS", stressed > 0,
+            {"return_pct_above": 0}, {"return_pct": round(stressed, 4)}),
+        "mean_return_is_significant": _gate(
+            "MEAN_RETURN_IS_SIGNIFICANT", chance <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": chance}, edge),
+        "timing_is_significant": _gate(
+            "TIMING_IS_SIGNIFICANT", timing <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": timing}, edge),
+    }
+    if {name: gate["passed"] for name, gate in rows.items()} != version["checks"]:
+        raise FeedbackError("the recorded checks do not follow from their numbers")
+    return list(rows.values())
+
+
+def _explain_fixed_versions(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain versions that were fixed before the run. Nothing was selected.
+
+    The settings of a version share one account, so a version counts as one trial.
+    """
+
+    strategy, versions = plan["strategy"], report["versions"]
+    family, horizon = strategy["family"], strategy["horizon"]
+    settings = {c.candidate_id: dict(c.parameters) for c in earlier_years.members(
+        plan, read(plan["trial_registry"]["registry_config"]))}
+    returns = report["setting_year_return_pct"]
+    if (report["settings"] != settings or set(versions) != set(strategy["versions"])
+            or any(set(returns.get(name, ())) != set(settings) for name in versions)):
+        raise FeedbackError("the evaluated versions differ from the plan")
+    rejected = all(version["outcome"] == "REJECT" for version in versions.values())
+    if rejected != (report["outcome"] == "REJECT"):
+        raise FeedbackError("the recorded outcome does not follow from its versions")
+    data, edges = plan["data"], plan["partitions"]["year_boundaries_utc"]
+    edge_policy = read(plan["decision"]["edge_policy"])
+    output = []
+    for name in strategy["versions"]:
+        version, years = versions[name], list(returns[name].values())
+        gates = _version_gates(version, plan, edge_policy)
+        view = {
+            "settings": len(settings),
+            "settings_with_profit_every_year": sum(min(row) > 0 for row in years),
+            "settings_losing_every_year": sum(max(row) < 0 for row in years),
+            **{key: version[key] for key in (
+                "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
+                "total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
+                "average_exposure")},
+        }
+        findings = []
+        if version["total_return_pct"] > 0:
+            # Chance is a cause to name only when there was a profit.
+            findings = [
+                {"code": code, "horizon": horizon, "measured": gate["measured"]}
+                for gate in gates if not gate["passed"]
+                and (code := CHANCE.get(gate["gate"])) is not None]
+        if rejected:
+            # The plan closes the idea only when no version passed.
+            findings.append({
+                "code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
+                "measured": {"failed": [g["gate"] for g in gates if not g["passed"]]}})
+        output.append({
+            "family": family, "gates": gates, "horizons": {horizon: view}, "candidates": (),
+            "result": {"outcome": version["outcome"], "validation_opened": False,
+                       "candidates": {name: {"by_symbol": version["by_coin"]}}},
+            "findings": findings,
+            "data_used": [{
+                "provider": data["provider"], "symbols": [c["symbol"] for c in data["coins"]],
+                "start_utc": edges[0], "end_exclusive_utc": edges[-1], "role": "DEVELOPMENT"}],
+            "trials": [f"{family}:{horizon}:{item}" for item in strategy["versions"]],
+            "extra": {"group": f"{family}:{horizon}:{name}",
+                      "plan_says_next": plan["after_the_result"][
+                          "reject" if rejected else "pass"]},
+        })
+    return output
 
 
 def _coin_gates(
@@ -672,7 +789,7 @@ def evaluation_records(
         if passed == (result["outcome"] == "REJECT"):
             raise FeedbackError("the recorded outcome does not follow from its gates")
         opened = item.get("year_opened", result["validation_opened"])
-        data_used = _data_used(shared, opened, [*earlier, *records])
+        data_used = item.get("data_used") or _data_used(shared, opened, [*earlier, *records])
         data_used += item.get("more_data", ())
         window = {k: data_used[0][k] for k in
                   ("provider", "symbols", "start_utc", "end_exclusive_utc")}

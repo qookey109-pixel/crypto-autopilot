@@ -19,6 +19,7 @@ import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
+from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
@@ -34,6 +35,7 @@ PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
+EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -202,6 +204,44 @@ def channel_report(returns: dict[str, list[float]], **values) -> dict:
             "comparison": {f"{m}:{h}": channel.compare_with_control(value["groups"], m, h)
                            for m in channel.CONTROLS for h in plan["horizons"]},
             "run": {"run_id": "11", "main_sha": SHA, "plan": CHANNEL_PLAN}}
+
+
+def earlier_years_report(**changes) -> dict:
+    """Two fixed versions. `changes` gives new figures for the version of that name."""
+
+    plan = runner.load(EARLIER_PLAN)
+    settings = {c.candidate_id: dict(c.parameters) for c in earlier.members(
+        plan, runner.load(plan["trial_registry"]["registry_config"]))}
+    versions = {}
+    for name in plan["strategy"]["versions"]:
+        row = {"worst": 1.0, "trades": 40.0, "coins": 90, "share": 0.6, "trimmed": 1.0,
+               "stress": 1.0, "chance": 0.01, "timing": 0.01, **changes.get(name, {})}
+        checks = dict(zip(
+            ("profit_in_every_year", "enough_trades_in_every_year", "enough_coins",
+             "most_coins_profit", "profit_without_best_coins", "profit_after_stress_costs",
+             "mean_return_is_significant", "timing_is_significant"),
+            (row["worst"] > 0, row["trades"] >= 30, row["coins"] >= 30, row["share"] >= 0.55,
+             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= 0.025,
+             row["timing"] <= 0.025)))
+        versions[name] = {
+            "outcome": "FORWARD_SHADOW_REVIEW" if all(checks.values()) else "REJECT",
+            "checks": checks, "year_return_pct": [3.0, row["worst"], 2.0],
+            "year_trades_per_setting": [50.0, row["trades"], 60.0],
+            "year_buy_and_hold_return_pct": [90.0, -60.0, 10.0],
+            "total_return_pct": row["worst"] + 5, "annualized_sharpe": 0.8,
+            "daily_drawdown_pct": 4.0, "average_exposure": 0.1,
+            "breadth": {"coins_judged": row["coins"], "share": row["share"]},
+            "total_return_without_best_coins_pct": row["trimmed"],
+            "total_return_with_stress_costs_pct": row["stress"],
+            "bootstrap": {"p_value": row["chance"]}, "timing": {"p_value": row["timing"]},
+            "by_coin": {"BTCUSDT": {"trades": 5.0, "net_result_usd": 9.0}},
+        }
+    outcomes = {v["outcome"] for v in versions.values()}
+    return {"schema": feedback.EARLIER_YEARS_REPORT, "settings": settings, "versions": versions,
+            "setting_year_return_pct": {
+                name: {key: [1.0, 2.0, 3.0] for key in settings} for name in versions},
+            "outcome": "REJECT" if outcomes == {"REJECT"} else "FORWARD_SHADOW_REVIEW",
+            "run": {"run_id": "11", "main_sha": SHA, "plan": EARLIER_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -705,6 +745,70 @@ class ChannelMethodsFeedbackTests(unittest.TestCase):
         value["comparison"][self.SHORT]["better_than_control"] = True
         with self.assertRaisesRegex(ValueError, "comparison does not follow"):
             explain(value)
+
+
+class EarlierYearsFeedbackTests(unittest.TestCase):
+    def test_the_idea_closes_only_when_no_version_passed(self) -> None:
+        value = earlier_years_report(
+            EVERY_SIGNAL={"chance": 0.03, "timing": 0.2},
+            ONLY_WHILE_BITCOIN_RISES={"worst": -6.0, "chance": 0.9})
+        every, rising = explain(value)
+        self.assertEqual([f["code"] for f in every["findings"]], [
+            "PROFIT_COULD_BE_CHANCE", "TIMING_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"])
+        # A loss needs no test against chance.
+        self.assertEqual([f["code"] for f in rising["findings"]], ["EVERY_FIXED_VERSION_FAILED"])
+        self.assertEqual(rising["failed_gates"],
+                         ["PROFIT_IN_EVERY_YEAR", "MEAN_RETURN_IS_SIGNIFICANT"])
+        for record in (every, rising):
+            self.assertEqual(
+                [(c["family"], c["horizon"]) for c in record["closed_combinations"]],
+                [("breakout", "POSITION")])
+            self.assertIn("Close daily breakouts", record["plan_says_next"])
+            self.assertEqual(record["change_requests"], [])
+
+        every, rising = explain(earlier_years_report(EVERY_SIGNAL={"timing": 0.2}))
+        self.assertEqual((every["outcome"], rising["outcome"]),
+                         ("REJECT", "FORWARD_SHADOW_REVIEW"))
+        self.assertEqual(every["closed_combinations"] + rising["closed_combinations"], [])
+        self.assertIn("Ask the owner", rising["plan_says_next"])
+        self.assertFalse(any(rising["authority"].values()))
+
+    def test_the_years_count_as_used_and_each_version_as_one_trial(self) -> None:
+        records = explain(earlier_years_report())
+        summary = feedback.summarize(records)
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": 2})
+        (used,) = summary["development_data"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"], len(used["symbols"])),
+                         ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z", 192))
+        self.assertEqual(records[0]["horizons"]["POSITION"]["settings_with_profit_every_year"], 12)
+        self.assertNotIn("by_symbol", records[0]["evidence_not_recorded"])
+
+    def test_a_verdict_that_does_not_follow_from_the_report_is_rejected(self) -> None:
+        def checks(value):
+            value["versions"][earlier.EVERY_SIGNAL]["bootstrap"]["p_value"] = 0.5
+
+        def outcome(value):
+            value["outcome"] = "REJECT"
+
+        def settings(value):
+            value["settings"].popitem()
+
+        for change, message in ((checks, "recorded checks"), (outcome, "its versions"),
+                                (settings, "differ from the plan")):
+            value = earlier_years_report()
+            change(value)
+            with self.assertRaisesRegex(feedback.FeedbackError, message):
+                explain(value)
+
+    def test_each_version_gets_its_own_files(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            body = json.dumps(earlier_years_report(
+                EVERY_SIGNAL={"stress": -1.0}, ONLY_WHILE_BITCOIN_RISES={"coins": 9})).encode()
+            runner.record_evaluation(
+                Path(folder), runner.Evaluation("11", SHA), body, lambda _: runner.load, SETTINGS)
+            self.assertEqual(sorted(p.name for p in Path(folder).glob("closed/*")), [
+                "11-breakout-position-every_signal-position.json",
+                "11-breakout-position-only_while_bitcoin_rises-position.json"])
 
 
 class PaperFeedbackTests(unittest.TestCase):
