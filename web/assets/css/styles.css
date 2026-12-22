@@ -1,4 +1,4 @@
-@import url("./variables.css?v=pages-v04");
+@import url("./variables.css?v=pages-v05");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -54,6 +54,64 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .page-time { min-height: 44px; padding: 0; display: inline-flex; align-items: center; gap: 7px; border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; }
 .page-time:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .page-time:disabled { cursor: wait; }
+.patterns { position: absolute; width: 0; height: 0; }
+.patterns circle { fill: var(--ink); fill-opacity: .24; }
+
+/* The coins with the most turnover, one line under the menu of every page. */
+.ticker { overflow-x: auto; border-bottom: 1px solid var(--hero-line); background: var(--hero-card); scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.ticker ul { width: max-content; min-width: 100%; min-height: 40px; margin: 0; padding: 0 3%; display: flex; align-items: center; list-style: none; font-size: 14px; }
+.ticker li { padding: 0 22px; display: flex; align-items: baseline; gap: 8px; border-right: 1px solid var(--hero-line); white-space: nowrap; }
+.ticker strong { font-weight: 600; }
+.ticker .change.rise, .ticker .change.fall { background: none; }
+.ticker .change.rise::before { content: "▲ "; content: "▲ " / ""; }
+.ticker .change.fall::before { content: "▼ "; content: "▼ " / ""; }
+
+/* The first look at a page, on the coloured part. */
+.opening { padding-top: 26px; }
+.opening[hidden] { display: none; }
+.opening-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.opening-facts { margin: 0; flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.opening-facts > div { min-width: 0; padding: 4px 20px; border-left: 1px solid var(--hero-line); }
+.opening-facts > :first-child { padding-left: 0; border-left: 0; }
+.opening-facts dt { margin-bottom: 8px; color: var(--hero-muted); font-size: 14px; }
+.opening-facts dd { margin: 0; font-family: var(--font-mono); font-size: 18px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.opening-facts .warn { color: var(--hero-warn); }
+.main-button { min-height: 48px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; color: var(--on-accent); background: var(--accent); cursor: pointer; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.market-cells { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--hero-line-strong); background: var(--hero-card); }
+.market-cells:empty { display: none; }
+.market-cell { min-width: 0; padding: 18px 22px; display: grid; gap: 8px; border-left: 1px solid var(--hero-line); --mark: var(--long); }
+.market-cell:first-child { border-left: 0; }
+.market-cell.eth { --mark: var(--short); }
+.market-cell.alts { --mark: var(--warn); }
+.market-cell.share { --mark: var(--ink); }
+.market-cell > span { display: flex; align-items: center; gap: 8px; color: var(--hero-muted); font-size: 14px; }
+.market-cell > span::before { content: ""; width: 8px; height: 8px; background: var(--mark); }
+.market-cell strong { font-family: var(--font-mono); font-size: clamp(20px, 2.2vw, 30px); font-weight: 400; line-height: 1.2; letter-spacing: -.03em; white-space: nowrap; }
+.market-cell small { font-family: var(--font-mono); font-size: 14px; }
+.market-cell .rise { color: var(--rise-deep); }
+.market-cell .fall { color: var(--fall-deep); }
+.cell-bar { height: 4px; display: block; background: var(--hero-line); }
+.cell-bar i { height: 100%; display: block; background: var(--mark); }
+.market-note { margin: 10px 0 0; color: var(--hero-muted); font-size: 14px; }
+.market-note a { color: inherit; }
+@media (max-width: 1100px) {
+  .opening-top { align-items: stretch; flex-direction: column; gap: 18px; }
+  .main-button { align-self: flex-start; }
+}
+@media (max-width: 760px) {
+  .opening { padding-top: 16px; }
+  .opening-facts, .market-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opening-facts { row-gap: 16px; }
+  .opening-facts > div { padding: 0 14px; }
+  .opening-facts > :nth-child(odd) { padding-left: 0; border-left: 0; }
+  .opening-facts dt { margin-bottom: 4px; }
+  .opening-facts dd { font-size: 16px; }
+  .main-button { align-self: stretch; justify-content: center; }
+  .market-cells { margin-top: 20px; }
+  .market-cell { padding: 14px; gap: 6px; }
+  .market-cell:nth-child(odd) { border-left: 0; }
+  .market-cell:nth-child(n+3) { border-top: 1px solid var(--hero-line); }
+}
 
 /* Always at the bottom of the screen: the state of the system, how far the page is read, the theme. */
 .status-bar { position: sticky; z-index: 20; bottom: 0; color: var(--bar-text); background: var(--bar); font-size: 13px; }
@@ -505,7 +563,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .picker-row strong { font-weight: 600; }
 .plan-picker h3 + .plan-list { margin-top: 12px; }
 .plan-detail .run-strip { margin: 10px 0 0; }
-.plan-columns + .panel, .panel + .plan-columns { margin-top: 20px; }
+.plan-columns + .panel, .panel + .plan-columns, #system > .panel + .panel { margin-top: 20px; }
 .plan-picker > .panel-intro { margin: 6px 0 12px; }
 .plan-detail > .line-chart { margin-top: 14px; }
 #system .plan-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
@@ -554,34 +612,58 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 #system { scroll-margin-top: 400px; }
 #system:focus { outline: none; }
 
-/* Overview: what needs attention, three figures, then sections that a phone opens by tapping. */
-.home-alert { margin-bottom: 20px; padding: 10px 18px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; border: 1px solid var(--fall); border-left-width: 4px; background: var(--card); }
-.home-alert[hidden] { display: none; }
-.home-alert h3 { margin: 0; color: var(--fall); font-size: 17px; }
-.home-alert h3::before { content: "!"; content: "!" / "警示："; width: 20px; height: 20px; margin-right: 8px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--card); background: var(--fall); font-size: 14px; font-weight: 700; }
-.home-alert ul { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; font-size: 15px; }
-.home-alert li { padding: 2px 0; }
-.home-alert .text-action, .summary-card .text-action { min-height: 44px; padding: 0; color: var(--ink); }
-.home-alert .text-action:hover, .summary-card .text-action:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
-.summary-cards { margin-bottom: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.summary-card { padding: 18px 22px 8px; display: flex; flex-direction: column; }
-.summary-card h3 { margin: 0; color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; }
-.summary-card small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; letter-spacing: 0; }
-.summary-value { margin: 6px 0; color: var(--ink); font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.summary-card p { margin: 0 0 4px; font-size: 15px; }
-.summary-card .text-action { margin-top: auto; align-self: flex-start; }
-.panel.home-curve { margin-bottom: 20px; }
-.home-curve[hidden] { display: none; }
-.home-curve h3 { margin: 0 0 12px; font-size: 20px; }
-.home-section { margin-bottom: 20px; }
-.home-section > summary { min-height: 28px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; cursor: pointer; list-style: none; }
-.home-section > summary::-webkit-details-marker { display: none; }
-.home-section > summary::after { content: ""; width: 9px; height: 9px; margin-left: auto; align-self: center; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
-.home-section[open] > summary::after { transform: rotate(-135deg); }
-.home-section > summary h3 { margin: 0; font-size: 22px; }
-.home-section > summary span { color: var(--muted); font-size: 15px; }
-.home-section > .panel-intro { margin: 6px 0 16px; }
-.home-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+/* A block has a bar on top with its name. */
+.block { padding: 0; }
+.block-bar { min-height: 38px; padding: 7px 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--ink); background: var(--page); font-size: 14px; }
+.block-bar h2 { flex: 0 0 auto; margin: 0; font-size: 14px; letter-spacing: 0; }
+.block-bar > span:not(.badge) { color: var(--muted); }
+.block-bar .badge { white-space: nowrap; }
+.block-marks { flex: 0 20 96px; height: 8px; margin-left: auto; background: linear-gradient(90deg, var(--long) 0 32%, transparent 32% 34%, var(--short) 34% 76%, transparent 76% 78%, var(--warn) 78%); }
+.block-body { padding: 24px; }
+.overview-content.active { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+
+/* Overview: the account, the decisions of a day and the coins that moved most. */
+.today-columns { display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+.today-columns > section { min-width: 0; padding: 20px 16px 14px; border-left: 1px solid var(--line); }
+.today-columns > .today-account { padding: 20px 24px 24px; border: 0; }
+.today-columns h3 { margin: 0; font-size: 16px; letter-spacing: 0; }
+.today-columns h3 small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.summary-value { margin: 14px 0; display: block; font-family: var(--font-mono); font-size: clamp(30px, 3vw, 38px); font-weight: 400; line-height: 1; letter-spacing: -.03em; }
+.today-account p { margin: 0; color: var(--muted); font-size: 15px; }
+.day-line { position: relative; height: 82px; margin: 16px 20px 0; }
+.day-line::before { content: ""; position: absolute; inset: 0 -20px auto; border-top: 1px solid var(--ink); }
+.day-line > * { position: absolute; transform: translateX(-50%); }
+.day-line span { top: 26px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.day-line small { inset: 52px -20px auto; transform: none; color: var(--muted); font-size: 14px; }
+.day-dot { top: 8px; width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
+.day-dot.traded { background: var(--ink); }
+.day-dot.review { border-color: var(--warn-text); background: var(--warn); }
+.today-strategies { margin-top: 10px; }
+.today-strategies p { margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+.movers { margin: 8px 0 0; padding: 0; list-style: none; }
+.movers li { min-height: 52px; padding: 0 6px; display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.movers li + li { border-top: 1px solid var(--line); }
+.movers strong { margin-right: auto; color: var(--ink); font-weight: 600; }
+.movers li:hover { background: var(--hover); }
+/* A change in percent. A larger one has a deeper colour behind it. */
+.change { --depth: .1; display: inline-block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.movers .change, .live-market .change { padding: 3px 8px; border-radius: 4px; font-size: 14px; line-height: 1.4; }
+.change.rise { color: var(--rise-deep); background: rgba(var(--rise-tint), var(--depth)); }
+.change.fall { color: var(--fall-deep); background: rgba(var(--fall-tint), var(--depth)); }
+@media (max-width: 1000px) {
+  .today-columns { grid-template-columns: 1fr 1fr; }
+  .today-columns > .today-account { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+  .today-columns > :nth-child(2) { border-left: 0; }
+}
+@media (max-width: 560px) {
+  .today-columns { grid-template-columns: minmax(0, 1fr); }
+  .today-columns > .today-account { padding: 18px 16px 20px; }
+  .today-columns > section + section { padding: 16px 10px 10px; border-left: 0; }
+  .today-columns > :nth-child(3) { border-top: 1px solid var(--line); }
+  .today-columns h3 { margin-left: 6px; }
+  .today-account h3 { margin-left: 0; }
+  .block-body { padding: 18px 16px; }
+}
 .panel-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .panel-links a { margin-right: 10px; }
 .panel-links .text-action { min-height: 44px; border: 1px solid var(--line-strong); }
@@ -593,10 +675,6 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .run-cell.bad { background: var(--run-bad); }
 .run-cell.bad::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-colour); font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
 .run-cell.active { border: 2px solid var(--ink); background: transparent; }
-.run-legend { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 14px; }
-.run-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.run-legend .run-cell, .state-counts .run-cell { width: 12px; height: 12px; }
-.run-legend .run-cell.bad::after, .state-counts .run-cell.bad::after { font-size: 11px; }
 
 .job-list { margin: 0; padding: 0; list-style: none; }
 .job-list li { padding: 11px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; border-top: 1px solid var(--line); }
@@ -604,35 +682,21 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .job-list .job-name strong, .job-list .job-name small { display: block; }
 .job-list .job-name strong { font-size: 15px; font-weight: 600; }
 .job-list .job-name small { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.job-list .run-strip { grid-column: 1; }
 .job-list .badge { grid-column: 2; grid-row: 1; }
-@media (min-width: 1100px) {
-  #home-jobs li { grid-template-columns: minmax(0, 1fr) 156px 124px; }
-  #home-jobs .run-strip { grid-column: 2; }
-  #home-jobs .badge { grid-column: 3; justify-self: end; }
-}
-#home-strategy-note + .job-list { margin-top: 16px; border-top: 1px solid var(--line); }
 
 .state-bar { display: flex; gap: 2px; }
 .state-bar[hidden] { display: none; }
 .state-bar .run-cell { width: 0; height: 22px; flex: 1 1 0; }
-.state-counts { margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px 14px; }
-.state-counts > div { display: flex; justify-content: space-between; gap: 8px; }
-.state-counts dt { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
-.state-counts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-#home-strategy-note { margin: 0; color: var(--muted); font-size: 14px; }
-@media (max-width: 900px) { .home-columns { grid-template-columns: minmax(0, 1fr); } }
+/* A share has its own colours, because a state here is no result of a run. */
+.state-bar .bad { background: var(--short); }
+.state-bar .idle { background: var(--long); }
+.state-bar .active { border: 0; background: var(--warn); }
+.state-bar .ok { background: var(--run-ok); }
+#home-strategy-bar .run-cell { height: 10px; border-radius: 0; }
+#home-strategy-bar .run-cell::after { content: none; }
 @media (max-width: 760px) { .sub-nav-item { padding: 8px 13px; } }
 
-@media (max-width: 760px) {
-  .summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .summary-card { padding: 14px 16px 4px; }
-  .summary-card.home-account { grid-column: 1 / -1; }
-  .home-section { margin-bottom: 12px; padding: 16px 20px; }
-  .home-section > summary h3 { font-size: 19px; }
-  .home-section > summary span { order: 1; flex-basis: 100%; }
-  #home-market-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
-}
+@media (max-width: 760px) { #home-market-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; } }
 
 /* Small charts side by side. */
 .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px 28px; }
@@ -767,53 +831,65 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .plan-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Tabs that change what a block lists. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); background: transparent; cursor: pointer; font-size: 15px; white-space: nowrap; }
+.tabs button:hover { background: var(--hover); }
+.tabs button[aria-pressed="true"] { border-color: var(--inverse); color: var(--inverse-text); background: var(--inverse); font-weight: 600; }
+.search-line { width: 260px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--ink); color: var(--muted); font-size: 14px; white-space: nowrap; }
+.search-line input { min-width: 0; min-height: 44px; flex: 1; padding: 0 4px; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; }
+
 /* Coin table. A bold price is live. A light one is hourly, or the connection has ended. */
-.panel.live-market { margin-bottom: 20px; }
-.live-market .panel-header { margin-bottom: 14px; }
-.live-market-controls { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
-.live-market-controls label { flex: 0 1 220px; min-width: 0; }
-.live-market-controls input, .live-market-controls select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); color: var(--ink); background: var(--page); font: inherit; font-size: 16px; }
-.live-market table { min-width: 0; font-variant-numeric: tabular-nums; }
-.live-market th, .live-market td { padding: 0 10px; height: 52px; text-align: right; white-space: nowrap; }
-.live-market thead th { height: 44px; font-size: 14px; letter-spacing: 0; }
+.live-market-controls { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.coin-scroll { max-height: 600px; padding-bottom: 36px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+.live-market table { min-width: 0; border-collapse: separate; border-spacing: 0; }
+.live-market th, .live-market td { height: 56px; padding: 0 10px; text-align: right; white-space: nowrap; }
+.live-market thead th { position: sticky; z-index: 1; top: 0; height: 44px; border-bottom-color: var(--ink); background: var(--card); font-size: 14px; letter-spacing: 0; text-transform: none; }
 .live-market thead button { min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; font: inherit; }
 .live-market thead button:hover, .live-market th[aria-sort] { color: var(--ink); }
 .live-market thead button::after { content: "↕"; margin-left: 4px; font-size: .85em; opacity: .4; }
 .live-market th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
 .live-market th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 .live-market tbody tr:hover > * { background: var(--hover); }
-.live-market tr > :nth-child(1) { width: 44px; padding-left: 0; text-align: left; }
+.live-market tbody tr:last-child > * { border-bottom: 0; }
+.live-market tr > :nth-child(1) { width: 56px; padding-left: 16px; text-align: left; }
 .live-market tr > :nth-child(2) { text-align: left; }
-.live-market tr > :nth-child(3) { width: 136px; }
-.live-market tr > :nth-child(n+4) { width: 104px; }
-.live-market tr > :nth-child(8) { width: 176px; padding-right: 0; }
-.live-market td { font-size: 15px; }
-.live-market tr > td:nth-child(3) { color: var(--ink); font-weight: 600; }
-.live-market.is-old tr > td:nth-child(3), .live-market .is-hourly > td:nth-child(3) { color: var(--muted); font-weight: 400; }
-.live-market .rise { color: var(--rise); }
-.live-market .fall { color: var(--fall); }
-.live-market td.rise::before { content: "▲"; content: "▲" / "上漲"; }
-.live-market td.fall::before { content: "▼"; content: "▼" / "下跌"; }
-.live-market td.rise::before, .live-market td.fall::before { margin-right: 5px; font-size: .6em; vertical-align: .2em; }
-.coin-name { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.coin-name small { color: var(--muted); font-size: 14px; font-weight: 400; }
-.coin-mark { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: var(--line); font-size: 12px; font-weight: 600; }
-.week-line { width: 128px; height: 32px; }
-.week-line path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-.live-market-count, .live-market-time { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
-.live-market-time { margin-top: 2px; }
-@media (max-width: 760px) {
-  .live-market th, .live-market td { padding-inline: 8px; }
-  .live-market tr > :nth-child(1) { display: none; }
-  .live-market tr > :nth-child(2) { position: sticky; left: 0; padding-left: 0; background: var(--card); }
-  .live-market tr > :nth-child(3), .live-market tr > :nth-child(n+4) { width: auto; }
-  .live-market .panel-header { flex-direction: row; }
-  .live-market .badge { flex: 0 0 auto; }
-  .live-market .table-wrap { box-shadow: none; }
-  .live-market .unit { display: none; }
-  .live-market thead button::after { content: none; }
-  .live-market th[aria-sort] button::after { content: "↑"; }
-  .live-market th[aria-sort="descending"] button::after { content: "↓"; }
-  .live-market-controls label { flex: 1 1 130px; }
-  .week-line { width: 100px; }
+.live-market tr > :nth-child(3) { width: 150px; }
+.live-market tr > :nth-child(n+4) { width: 118px; }
+.live-market tr > :nth-child(8) { width: 176px; padding-right: 16px; }
+.live-market td, .coin-price { font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.live-market tr > :nth-child(1) { font-size: 14px; }
+.live-market tbody .coin-price { color: var(--ink); font-weight: 600; }
+.live-market.is-old tbody .coin-price, .live-market .is-hourly .coin-price { font-weight: 400; }
+.coin-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.coin-name span > small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.coin-name > .coin-price { display: none; }
+.coin-mark { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: var(--line); font-size: 13px; font-weight: 600; }
+.week-line { width: 128px; height: 32px; margin-left: auto; display: block; color: var(--muted); }
+.week-line.rise { color: var(--rise); }
+.week-line.fall { color: var(--fall); }
+.week-line .line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.block-foot { padding: 12px 16px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.block-foot p { margin: 4px 0 0; }
+.block-foot .text-action { min-height: 44px; margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--ink); }
+.block-foot [hidden] { display: none; }
+@media (max-width: 900px) {
+  .live-market tr > :nth-child(4) { display: none; }
+  .live-market tr > :nth-child(n+5) { width: 104px; }
+  .live-market tr > :nth-child(3) { width: 124px; }
 }
+@media (max-width: 760px) {
+  .live-market-controls { padding: 12px 14px; }
+  .search-line { width: 100%; }
+  .coin-scroll { max-height: 520px; }
+  .live-market tr > :is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(5), :nth-child(7)) { display: none; }
+  .live-market th, .live-market td { height: 64px; padding-inline: 8px; }
+  .live-market tr > :nth-child(2) { padding-left: 14px; }
+  .live-market tr > :nth-child(6) { width: 96px; }
+  .live-market tr > :nth-child(8) { width: 88px; padding-right: 14px; }
+  .coin-name > .coin-mark { grid-row: 1 / span 2; }
+  .coin-name > .coin-price { display: block; font-size: 14px; }
+  .coin-mark { width: 34px; height: 34px; }
+  .week-line { width: 64px; height: 26px; }
+}
+@media (max-width: 480px) { .tabs { flex-wrap: nowrap; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; } }

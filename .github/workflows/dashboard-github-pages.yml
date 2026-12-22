@@ -468,6 +468,8 @@ jobs:
           assert Path('_site/assets/js/coin-plans.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
+          for font in ('geist', 'geist-mono', 'noto-sans-tc'):
+              assert Path(f'_site/assets/fonts/{font}.woff2').is_file()
 
           security = data['securityBoundary']
           assert security['containsSecrets'] is False
