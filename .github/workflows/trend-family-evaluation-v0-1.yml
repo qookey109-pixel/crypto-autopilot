@@ -13,6 +13,7 @@ on:
           - breakout-reversion-v0-2
           - market-state-v0-1
           - fibonacci-pullback-v0-1
+          - pionex-all-coin-v0-1
 
 permissions:
   contents: read

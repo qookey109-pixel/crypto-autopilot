@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one approved strategy-family evaluation on public Binance Vision files."""
+"""Run one approved strategy-family evaluation on public market history."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from crypto_autopilot.backtest import FundingPoint
@@ -23,10 +23,13 @@ from crypto_autopilot.binance_funding import (
     BinanceVisionFundingArchiveKey,
     ingest_funding_archive,
 )
+from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import (
     fibonacci_pullback_evaluation_v0_1,
     market_state_selection_v0_1,
+    pionex_all_coin_evaluation_v0_1,
+    pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
 )
@@ -47,6 +50,10 @@ PLANS = {
     "fibonacci-pullback-v0-1": (
         "config/fibonacci_pullback_research_plan_v0_1.json",
         fibonacci_pullback_evaluation_v0_1.evaluate,
+    ),
+    "pionex-all-coin-v0-1": (
+        "config/pionex_all_coin_evaluation_plan_v0_1.json",
+        pionex_all_coin_evaluation_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
@@ -107,6 +114,21 @@ def fetch(url: str) -> bytes:
             return response.read()
     except (URLError, TimeoutError) as error:
         raise RuntimeError("a required public archive could not be read") from error
+
+
+def fetch_published(url: str) -> bytes | None:
+    """Read one archive. A file that was never published gives None."""
+
+    for last in (False, False, True):
+        try:
+            return fetch(url)
+        except RuntimeError as error:
+            cause = error.__cause__
+            if isinstance(cause, HTTPError) and cause.code == 404:
+                return None
+            if last:
+                raise
+    raise AssertionError("unreachable")
 
 
 def months(start: str, end_exclusive: str) -> list[str]:
@@ -185,6 +207,28 @@ def load_series(
     return series, sources, requests
 
 
+def run_pionex(
+    proposal: dict[str, Any], evaluate: Callable[..., dict[str, Any]], policies: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
+    """Evaluate all listed coins on Pionex data. Delisted coins are read on demand."""
+
+    data, check = proposal["data"], proposal["delisted_check"]
+    client = PionexPublicClient(
+        timeout_seconds=30, requests_per_second=float(data["requests_per_second"])
+    )
+    series, sources, requests = pionex_all_coin_sources_v0_1.load_pionex(client, data)
+    delisted_source: dict[str, Any] = {}
+
+    def load_delisted() -> list[SymbolSeries]:
+        gone, receipt = pionex_all_coin_sources_v0_1.load_delisted(fetch_published, check, data)
+        delisted_source.update(receipt)
+        return gone
+
+    report = evaluate(series=series, load_delisted=load_delisted, proposal=proposal, **policies)
+    report["delisted_source"] = delisted_source
+    return report, sources, requests
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", choices=sorted(PLANS), required=True)
@@ -194,15 +238,17 @@ def main() -> int:
     path, evaluate = PLANS[arguments.plan]
     proposal = load_plan(path)
     require_authority(proposal, dict(os.environ))
-    series, sources, requests = load_series(proposal["data"], fetch)
-    report = evaluate(
-        series=series,
-        proposal=proposal,
-        registry_config=_load(_load(TREND_PLAN)["family"]["registry_config"]),
-        selection_policy=_load(proposal["selection"]["policy"]),
-        edge_policy=_load(proposal["decision"]["edge_policy"]),
-        strategy_config=_load(proposal["rules"]["risk_config"]),
-    )
+    policies = {
+        "registry_config": _load(_load(TREND_PLAN)["family"]["registry_config"]),
+        "selection_policy": _load(proposal["selection"]["policy"]),
+        "edge_policy": _load(proposal["decision"]["edge_policy"]),
+        "strategy_config": _load(proposal["rules"]["risk_config"]),
+    }
+    if proposal["data"]["provider"] == "pionex_public_futures":
+        report, sources, requests = run_pionex(proposal, evaluate, policies)
+    else:
+        series, sources, requests = load_series(proposal["data"], fetch)
+        report = evaluate(series=series, proposal=proposal, **policies)
     report["run"] = {
         "plan": path,
         "main_sha": os.environ["GITHUB_SHA"],
