@@ -8,6 +8,7 @@ from typing import TypedDict
 
 
 ROOT = Path("web")
+THEME_JS = ROOT / "assets" / "js" / "theme.js"
 APP_JS = ROOT / "assets" / "js" / "app.js"
 PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 HOME_JS = ROOT / "assets" / "js" / "home.js"
@@ -37,6 +38,7 @@ REQUIRED = (
     ROOT / "index.html",
     STYLES,
     ROOT / "assets" / "css" / "variables.css",
+    THEME_JS,
     APP_JS,
     PAPER_ACCOUNT_JS,
     HOME_JS,
@@ -917,8 +919,8 @@ def main() -> int:
             raise RuntimeError(f"dashboard CSP directive missing: {directive}")
     if '<meta name="referrer" content="no-referrer"' not in html:
         raise RuntimeError("dashboard must enforce no-referrer through HTML")
-    if 'aria-describedby="nav-scroll-hint"' not in html or 'id="nav-scroll-hint"' not in html:
-        raise RuntimeError("dashboard mobile navigation must expose its horizontal-scroll hint")
+    if 'aria-controls="main-menu"' not in html or 'id="main-menu"' not in html:
+        raise RuntimeError("dashboard phone menu button must name the menu it opens")
     for stale in (
         "8/10 分片",
         "訓練尚未完成",
@@ -997,9 +999,9 @@ def main() -> int:
     if "style=" in html or "style=" in app_js:
         raise RuntimeError("dashboard CSP forbids inline style attributes")
     for token in (
-        ".site-header { position: sticky",
+        ".status-bar { position: sticky",
         ".skip-link",
-        "scroll-snap-type: x proximity",
+        ".menu-open .nav-list { display: flex",
         ".home-details[open] > summary::after",
         ".table-wrap:focus-visible",
         ".strategy-score-progress",

@@ -196,8 +196,10 @@ publishes only the fail-closed empty fixture.
 
 ## Views
 
-The main menu has four sections. The pages of a section are tabs inside it, and
-each page keeps its own address, such as `#positions`.
+The main menu has five sections. The pages of a section are tabs inside it, and
+each page keeps its own address, such as `#positions`. A phone opens the menu with one
+button. The time beside the page name is the time of that section's own records, and
+pressing it reads them again.
 
 - Overview: the simulated account, the scheduled jobs, and strategy and model
   research
@@ -219,6 +221,18 @@ each page keeps its own address, such as `#positions`.
 
 A tag has a coloured dot only when its state means something for the reader: red
 for a failure, yellow for waiting, green for good. All other states are grey words.
+
+## Themes
+
+The reader picks one of three themes in the bar at the bottom of the screen: 晴黃, 青檸 and
+暗色. `theme.js` keeps the choice in the browser and changes the other open tabs with it. A
+first visit follows the system: 暗色 in dark mode, otherwise 晴黃. The script loads before
+the styles, so no other theme shows first.
+
+`variables.css` holds every colour. Some colours keep one meaning in all themes: electric
+blue for the main button and the selected item, cyan for long, magenta for short, yellow for
+a warning. `tests/test_dashboard_themes.py` and `tests/browser/theme.spec.cjs` check that
+each text has a contrast of at least 4.5 to 1 in every theme on every page.
 
 ## Deployment shape
 
@@ -273,7 +287,7 @@ Refresh reloads these same-origin projections. It does not query GitHub or R2.
 The page shows the time of the last check, because a run that started after it is
 not visible until the next Pages build.
 
-The layout follows the chart and dark-mode guidance of
+The charts follow the guidance of
 [Hallmark](https://github.com/Nutlope/hallmark) and Emil Kowalski's
 [UI cheatsheet](https://github.com/emilkowalski/skills), both MIT. No code, font
 or library from them is included.

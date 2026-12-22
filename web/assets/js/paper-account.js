@@ -155,6 +155,7 @@ function renderPaperAccountUnavailable(projection) {
     ? "這個版本沒有帶入模擬帳戶的帳本。"
     : "模擬帳戶的帳本沒有通過核對，暫不顯示數字。";
   setPaperBadge("無法核對", "danger");
+  showPageTime("無法核對", "account");
   setPaperFields(Object.fromEntries(
     [...document.querySelectorAll("[data-account]")]
       .map(element => [element.dataset.account, "—"])
@@ -186,6 +187,7 @@ function renderPaperAccount(projection) {
   const { account, performance, decisions, positions, trades } = projection;
   const latest = decisions.recent[0];
   const late = Date.now() - latest.decidedAtMs > PAPER_ACCOUNT_LATE_MS;
+  const judged = decisions.recent.find(row => row.regime !== null);
   const closed = performance.closedTradeCount;
   const noTrades = "尚無交易";
 
@@ -198,7 +200,10 @@ function renderPaperAccount(projection) {
   const waiting = latest.reasonCodes.includes("NO_ELIGIBLE_STRATEGY")
     ? paperLabel(PAPER_REASONS, "NO_ELIGIBLE_STRATEGY") : paperDecisionReason(latest, decisions);
   document.getElementById("home-curve").hidden = !performance.hasTraded;
+  showPageTime(`${homeTime(latest.decidedAtMs)} 最後決策`, "account");
   setPaperFields({
+    "last-time": homeTime(latest.decidedAtMs),
+    regime: judged ? paperLabel(PAPER_REGIMES, judged.regime) : "未取得",
     headline: performance.hasTraded
       ? `${paperUsd(performance.totalPnlUsd, { signed: true })}，報酬率 ${paperPercent(performance.returnPct, { signed: true })}。持倉 ${positions.length} 筆。`
       : `還沒有交易，維持起始的 ${paperUsd(account.initialEquityUsd)}。`,
