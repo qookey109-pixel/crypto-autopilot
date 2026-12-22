@@ -80,7 +80,7 @@ def read_records(root: Path) -> list[dict[str, Any]]:
 
 
 def file_name(item: Evaluation, record: Mapping[str, Any]) -> str:
-    return f"{item.run_id}-{feedback.label(record).lower().replace('/', '-')}"
+    return f"{item.run_id}-{re.sub('[/:]', '-', feedback.label(record).lower())}"
 
 
 def record_evaluation(root: Path, item: Evaluation, body: bytes, read_at: ReadAt,
@@ -274,7 +274,9 @@ def describe(result: Mapping[str, Any]) -> str:
     lines = ["### 績效回饋", "", f"- 新增紀錄：{len(result['added'])}",
              f"- 已結束的組合：{len(summary['closed_combinations'])}",
              f"- 待測試的修改建議：{len(summary['open_requests'])}",
-             f"- 已用掉的試驗次數：{summary['trials_spent']}"]
+             f"- 已撤回的建議：{len(summary['withdrawn_requests'])}"]
+    lines += [f"- 已用掉的試驗次數（{provider}）：{count}"
+              for provider, count in summary["trials_spent"].items()]
     lines += [f"- 未處理：{problem}" for problem in result["problems"]]
     return "\n".join(lines) + f"\n\n```json\n{dump(summary)}```\n"
 
