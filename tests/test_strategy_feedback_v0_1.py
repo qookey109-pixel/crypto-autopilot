@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import statistics
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,7 @@ import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
+from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
@@ -25,6 +27,7 @@ from crypto_autopilot.strategy_research_loop import build_candidate_registry  # 
 TREND_PLAN = "config/trend_family_historical_evaluation_proposal_v0_1.json"
 FAMILIES_PLAN = "config/price_family_historical_evaluation_v0_2.json"
 PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
+COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
 POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
@@ -48,8 +51,9 @@ def family_result(family: str, returns, *, trades=(40, 40, 40), validation=None,
         rows[candidate.candidate_id] = {
             "horizon": candidate.horizon, "parameters": dict(candidate.parameters),
             "fold_return_pct": years, "worst_fold_return_pct": min(years),
-            "median_fold_return_pct": sorted(years)[1], "worst_fold_drawdown_pct": 5.0,
-            "fold_trades": list(trades), "total_trades": sum(trades), "rejected_plans": {},
+            "median_fold_return_pct": statistics.median(years), "worst_fold_drawdown_pct": 5.0,
+            "fold_trades": list(trades)[:len(years)], "total_trades": sum(trades),
+            "rejected_plans": {},
         }
     selection = trend.select_candidate(candidates, rows, POLICY)
     opened = selection["selected_candidate_id"] is not None
@@ -119,6 +123,39 @@ def state_report(returns=(-3.0, 1.0), *, single=0.5, percentile=40.0, choice="so
             "validation_opened": all(gates.values()), "validation": validation,
             "outcome": "FORWARD_SHADOW_REVIEW" if passed else "REJECT",
             "run": {"run_id": "4", "main_sha": SHA, "plan": STATE_PLAN}}
+
+
+def coin_report(returns: dict[str, list[float]], *, share=0.6, gone=1.0, edge="PASS",
+                validation_share=0.6) -> dict:
+    """Six groups on all coins. Groups without returns lose in both years."""
+
+    plan = runner.load(COIN_PLAN)
+    tested = all_coins.panel_candidates(plan, runner.load(plan["trial_registry"]["registry_config"]))
+    groups = {}
+    for name in dict.fromkeys(f"{c.family}:{c.horizon}" for c in tested):
+        result = family_result(name, lambda c, name=name: returns.get(name, LOSING[:2]),
+                               candidates=[c for c in tested if f"{c.family}:{c.horizon}" == name],
+                               validation={})
+        screen = validation = None
+        if result["selection"]["selected_candidate_id"]:
+            checks = {"enough_coins": True, "most_coins_profit": share >= 0.55,
+                      "profit_without_best_coins": True, "profit_with_delisted_coins": gone > 0}
+            screen = {"passed": all(checks.values()), "checks": checks,
+                      "breadth": {"coins_judged": 200, "share": share},
+                      "return_without_best_coins_pct": 1.0,
+                      "fold_return_with_delisted_coins_pct": [3.0, gone]}
+        opened = bool(screen and screen["passed"])
+        if opened:
+            validation = {**check(edge, 1.0), "breadth": {"share": validation_share},
+                          "return_with_delisted_coins_pct": 1.0}
+        passed = opened and edge == "PASS" and validation_share >= 0.55
+        groups[name] = {**result, "screen": screen, "validation_opened": opened,
+                        "validation": validation,
+                        "outcome": "FORWARD_SHADOW_REVIEW" if passed else "REJECT"}
+    return {"schema": feedback.ALL_COIN_REPORT, "groups": groups,
+            "coverage": {"delisted_coins_read": 100 if any(
+                g["screen"] for g in groups.values()) else 0},
+            "run": {"run_id": "8", "main_sha": SHA, "plan": COIN_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -217,7 +254,7 @@ class EvaluationFeedbackTests(unittest.TestCase):
         summary = feedback.summarize([record, *later])
         self.assertEqual(summary["repeated_findings"], {"EVERY_CANDIDATE_LOSES_EVERY_YEAR": 2})
         self.assertEqual(len(summary["development_data"]), 2)
-        self.assertEqual(summary["trials_spent"], 96)
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": 96})
 
     def test_a_passing_family_gets_no_request_and_no_promotion(self) -> None:
         checks = {"BTCUSDT": check("PASS", 1.0)}
@@ -344,7 +381,22 @@ class MarketStateFeedbackTests(unittest.TestCase):
         summary = feedback.summarize([first, record])
         self.assertEqual(summary["open_requests"], first["change_requests"])
         self.assertEqual(summary["request_evidence"], [evidence])
-        self.assertEqual(summary["trials_spent"], len(record["trials"]))
+        self.assertEqual(summary["withdrawn_requests"], [])
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": len(record["trials"])})
+
+    def test_a_request_that_could_never_trade_is_withdrawn(self) -> None:
+        [first] = explain(report(family_result("trend_following", like_the_first_run)))
+        value = state_report(up=(0.0, 0.0, 0.0))
+        for row in value["candidates"].values():
+            row["by_market_state"]["UP"]["trades"] = [0, 0, 0]
+        [record] = explain(value, earlier=[first])
+        self.assertEqual(record["request_evidence"][0]["candidates_that_never_trade"], 8)
+        summary = feedback.summarize([first, record])
+        self.assertEqual(summary["open_requests"], [])
+        self.assertEqual([w["request_id"] for w in summary["withdrawn_requests"]],
+                         [first["change_requests"][0]["request_id"]])
+        self.assertEqual(
+            feedback.proposals([first, record], SETTINGS["proposals"], "https://example.test/"), [])
 
     def test_a_report_of_the_real_evaluation_can_be_read(self) -> None:
         case = market_state_path.MarketStateSelectionTests()
@@ -387,7 +439,8 @@ class GeneratedBatchFeedbackTests(unittest.TestCase):
         self.assertEqual({r["outcome"] for r in records.values()}, {"REJECT"})
         self.assertEqual({r["data_used"][1]["role"] for r in records.values()},
                          {"NOT_OPENED_BY_A_RECORDED_RUN"})
-        self.assertEqual(feedback.summarize(list(records.values()))["trials_spent"], 24)
+        self.assertEqual(feedback.summarize(list(records.values()))["trials_spent"],
+                         {"binance_usdm": 24})
         self.assertEqual(len(feedback.summarize(list(records.values()))["outcomes"]), 6)
 
     def test_another_winner_or_another_batch_is_rejected(self) -> None:
@@ -414,6 +467,83 @@ class GeneratedBatchFeedbackTests(unittest.TestCase):
         for shut, drawn in (((), True), (closed, False)):
             ideas = {idea.key for idea, _ in generator.draw_ideas(config, set(), (), shut)}
             self.assertEqual(self.FIRST in ideas, drawn)
+
+
+class AllCoinFeedbackTests(unittest.TestCase):
+    NAME, GOOD = "breakout:SWING", {"breakout:SWING": [3.0, 4.0]}
+
+    def explain(self, **values) -> dict[str, dict]:
+        return {r["group"]: r for r in explain(coin_report(self.GOOD, **values))}
+
+    def test_a_leader_must_also_pass_the_coin_checks(self) -> None:
+        for values, gate, code, closed in (
+            ({"share": 0.5}, "MOST_COINS_PROFIT", "LEADER_FAILS_THE_COIN_CHECKS", 0),
+            ({"gone": -1.0}, "PROFIT_WITH_DELISTED_COINS", "LEADER_FAILS_THE_COIN_CHECKS", 0),
+            ({"edge": "REJECT"}, "OVERFITTING_CHECKS", "VALIDATION_FAILED", 1),
+            ({"validation_share": 0.5}, "MOST_COINS_PROFIT_IN_VALIDATION", "VALIDATION_FAILED", 1),
+        ):
+            with self.subTest(gate=gate):
+                record = self.explain(**values)[self.NAME]
+                self.assertEqual(record["failed_gates"], [gate])
+                self.assertEqual([f["code"] for f in record["findings"]], [code])
+                self.assertEqual(len(record["closed_combinations"]), closed)
+        passed = self.explain()[self.NAME]
+        self.assertEqual((passed["outcome"], passed["failed_gates"], passed["findings"]),
+                         ("FORWARD_SHADOW_REVIEW", [], []))
+
+    def test_the_data_of_both_exchanges_is_listed_as_used(self) -> None:
+        def used(records):
+            return {tuple((row["provider"], row["end_exclusive_utc"][:4], row["role"])
+                          for row in r["data_used"]) for r in records.values()}
+
+        pionex, binance = "pionex_public_futures", "binance_usdm"
+        self.assertEqual(used(self.explain()), {(
+            (pionex, "2025", "DEVELOPMENT"), (pionex, "2026", "DEVELOPMENT"),
+            (binance, "2026", "DEVELOPMENT"))})
+        self.assertEqual(used(self.explain(share=0.5)), {(
+            (pionex, "2025", "DEVELOPMENT"), (pionex, "2026", "NOT_OPENED_BY_A_RECORDED_RUN"),
+            (binance, "2025", "DEVELOPMENT"))})
+        [old] = explain(report(family_result("trend_following", like_the_first_run)))
+        summary = feedback.summarize([old, *self.explain().values()])
+        self.assertEqual(summary["trials_spent"], {binance: 24, pionex: 64})
+        self.assertEqual(len(summary["outcomes"]), 7)
+
+    def test_two_years_or_all_coins_lead_to_no_request(self) -> None:
+        value = coin_report({"trend_following:SWING": [-1.0, 5.0]})
+        for row in value["groups"]["trend_following:POSITION"]["candidates"].values():
+            row.update(fold_return_pct=[3.0, 4.0], worst_fold_return_pct=3.0, fold_trades=[9, 40])
+        tested = [c for c in all_coins.panel_candidates(
+            runner.load(COIN_PLAN), runner.load("config/strategy_research_loop_v0_1.json"))
+            if (c.family, c.horizon) == ("trend_following", "POSITION")]
+        group = value["groups"]["trend_following:POSITION"]
+        group["selection"] = trend.select_candidate(tested, group["candidates"], POLICY)
+        records = {r["group"]: r for r in explain(value)}
+        self.assertIn("TOO_FEW_TRADES",
+                      [f["code"] for f in records["trend_following:POSITION"]["findings"]])
+        self.assertEqual([f["code"] for f in records["trend_following:SWING"]["findings"]],
+                         ["NO_ELIGIBLE_CANDIDATE"])
+        self.assertEqual([r["change_requests"] for r in records.values()], [[]] * 6)
+
+    def test_checks_that_do_not_follow_from_the_numbers_are_rejected(self) -> None:
+        for path, new in (("share", 0.1), ("coins_judged", 3)):
+            value = coin_report(self.GOOD)
+            value["groups"][self.NAME]["screen"]["breadth"][path] = new
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "coin checks"):
+                explain(value)
+        value = coin_report(self.GOOD)
+        del value["groups"]["breakout:POSITION"]
+        with self.assertRaisesRegex(ValueError, "groups"):
+            explain(value)
+
+    def test_each_group_gets_its_own_files(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            runner.record_evaluation(root, runner.Evaluation("8", SHA),
+                                     json.dumps(coin_report({})).encode(),
+                                     lambda sha: runner.load, SETTINGS)
+            names = [str(p.relative_to(root)) for p in root.rglob("*.json")]
+        self.assertEqual(len(names), 1 + 6 + 6)
+        self.assertTrue(all(runner.PATHS.fullmatch(name) for name in names), names)
 
 
 class PaperFeedbackTests(unittest.TestCase):

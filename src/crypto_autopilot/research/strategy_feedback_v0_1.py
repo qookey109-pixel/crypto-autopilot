@@ -19,6 +19,7 @@ from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     pullback_candidates,
 )
 from crypto_autopilot.research.market_state_selection_v0_1 import SELECTOR_ID
+from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import panel_candidates
 from crypto_autopilot.research.strategy_generator_v0_1 import Idea, submitted_candidates
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
     _neighbors,
@@ -33,6 +34,7 @@ FAMILIES_REPORT = "qookey-price-family-historical-evaluation-report-v0.2"
 PULLBACK_REPORT = "qookey-fibonacci-pullback-evaluation-report-v0.1"
 SELECTION_REPORT = "qookey-market-state-selection-report-v0.1"
 BATCH_REPORT = "qookey-generated-batch-evaluation-report-v0.1"
+ALL_COIN_REPORT = "qookey-pionex-all-coin-evaluation-report-v0.1"
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
 CLOSING = {
@@ -185,8 +187,9 @@ def _horizon_findings(
                                               "minimum_trades_per_year": minimum}})
         others = [value for year, value in enumerate(view["median_return_pct_by_year"], 1)
                   if year != view["weakest_year"]]
+        # One weak year out of two says nothing about a pattern.
         if (view["candidates_weakest_in_that_year"] >= share * view["candidates"]
-                and min(others) > 0):
+                and len(others) > 1 and min(others) > 0):
             findings.append({"code": "WEAKNESS_CONFINED_TO_ONE_YEAR", "horizon": horizon,
                              "measured": dict(view)})
     return findings
@@ -347,6 +350,7 @@ def _request_evidence(
         cells = [rows[i]["by_market_state"][state] for i in request["parent"]["candidate_ids"]]
         output.append({
             "request_id": request["request_id"], "state": state, "candidates": len(cells),
+            "candidates_that_never_trade": sum(not any(c["trades"]) for c in cells),
             "profitable_every_year_with_enough_trades": sum(
                 min(c["return_pct"]) > 0 and min(c["trades"]) >= minimum_trades for c in cells),
             "median_return_pct_by_year": [
@@ -419,6 +423,8 @@ def _explain(
         return [_explain_pullback(report, plan, shared, policy, settings)]
     if schema == BATCH_REPORT:
         return _explain_batch(report, plan, shared, policy, settings, read)
+    if schema == ALL_COIN_REPORT:
+        return _explain_all_coins(report, plan, policy, settings, read)
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
@@ -490,7 +496,93 @@ def _explain_batch(
                 "measured": {"worst_year_return_pct": round(winners[key], 4),
                              "opened_idea": best,
                              "opened_worst_year_return_pct": round(winners[best], 4)}})
-        output.append({**item, "extra": {"idea": key}})
+        # The batch opens the year once, and then it is spent for all of its ideas.
+        output.append({**item, "year_opened": bool(best), "extra": {"idea": key}})
+    return output
+
+
+def _gate(name: str, passed: bool, threshold: Any, measured: Any) -> dict[str, Any]:
+    return {"gate": name, "threshold": threshold, "measured": measured,
+            "threshold_source": "THE_EVALUATION_PLAN", "passed": passed}
+
+
+def _coin_gates(
+    screen: Mapping[str, Any], validation: Mapping[str, Any] | None, plan: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Restate whether a leader earns on most coins and survives the delisted ones."""
+
+    rule = plan["breadth_gate"]
+    share, judged = rule["minimum_share_of_coins_with_profit"], rule["minimum_judged_coins"]
+    breadth, trimmed = screen["breadth"], screen["return_without_best_coins_pct"]
+    mixed = min(screen["fold_return_with_delisted_coins_pct"])
+    screened = [
+        _gate("ENOUGH_COINS", breadth["coins_judged"] >= judged,
+              {"minimum_coins": judged}, {"coins": breadth["coins_judged"]}),
+        _gate("MOST_COINS_PROFIT", breadth["share"] >= share,
+              {"minimum_share": share}, {"share": round(breadth["share"], 4)}),
+        _gate("PROFIT_WITHOUT_THE_BEST_COINS", trimmed > 0,
+              {"return_pct_above": 0, "best_coins_removed": rule["best_coins_removed"]},
+              {"return_pct": round(trimmed, 4)}),
+        _gate("PROFIT_WITH_DELISTED_COINS", mixed > 0,
+              {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(mixed, 4)}),
+    ]
+    if [gate["passed"] for gate in screened] != [screen["checks"][name] for name in (
+            "enough_coins", "most_coins_profit", "profit_without_best_coins",
+            "profit_with_delisted_coins")]:
+        raise FeedbackError("the recorded coin checks do not follow from their numbers")
+    if validation is None:
+        return screened, []
+    share_open, gone = validation["breadth"]["share"], validation["return_with_delisted_coins_pct"]
+    return screened, [
+        _gate("MOST_COINS_PROFIT_IN_VALIDATION", share_open >= share,
+              {"minimum_share": share}, {"share": round(share_open, 4)}),
+        _gate("PROFIT_WITH_DELISTED_COINS_IN_VALIDATION", gone > 0,
+              {"return_pct_above": 0}, {"return_pct": round(gone, 4)}),
+    ]
+
+
+def _explain_all_coins(
+    report: Mapping[str, Any], plan: Mapping[str, Any], policy: Mapping[str, Any],
+    settings: Mapping[str, Any], read: Read,
+) -> list[dict[str, Any]]:
+    """Explain each family and holding period. Every coin trades in its own account."""
+
+    # Every listed coin is already in the test, so asking for more markets is pointless.
+    rules = {k: v for k, v in settings["change_requests"].items() if k != "TOO_FEW_TRADES"}
+    tested = panel_candidates(plan, read(plan["trial_registry"]["registry_config"]))
+    names = dict.fromkeys(f"{c.family}:{c.horizon}" for c in tested)
+    if set(report["groups"]) != set(names):
+        raise FeedbackError("the evaluated groups differ from the plan")
+    delisted, year_opened = [], any(g["validation_opened"] for g in report["groups"].values())
+    if report["coverage"]["delisted_coins_read"]:
+        parts, check = plan["partitions"], plan["delisted_check"]
+        delisted = [{
+            "provider": check["provider"], "symbols": [c["symbol"] for c in check["coins"]],
+            "start_utc": parts["update_start_utc"],
+            "end_exclusive_utc": parts[
+                "validation_end_exclusive_utc" if year_opened else "update_end_exclusive_utc"],
+            "role": "DEVELOPMENT"}]
+    output = []
+    for name in names:
+        group = report["groups"][name]
+        family, horizon = name.split(":")
+        screen, validation = group["screen"], group["validation"]
+        # The coins are checked as one portfolio, so the shared checks see one market.
+        item = _explain_family(
+            family, {**group, "validation": validation and {"ALL_COINS": validation}},
+            [c for c in tested if (c.family, c.horizon) == (family, horizon)],
+            plan, policy, settings, may_open=screen is not None and all(screen["checks"].values()))
+        if screen is not None:
+            screened, opened = _coin_gates(screen, validation, plan)
+            item["gates"] += screened + opened
+            for code, gates in (("LEADER_FAILS_THE_COIN_CHECKS", screened),
+                                ("VALIDATION_FAILED", opened)):
+                failed = [gate["gate"] for gate in gates if not gate["passed"]]
+                if failed:
+                    item["findings"].append(
+                        {"code": code, "horizon": horizon, "measured": {"gates": failed}})
+        output.append({**item, "year_opened": year_opened, "more_data": delisted, "rules": rules,
+                       "extra": {"group": name}})
     return output
 
 
@@ -511,9 +603,9 @@ def evaluation_records(
         passed = all(gate["passed"] for gate in gates)
         if passed == (result["outcome"] == "REJECT"):
             raise FeedbackError("the recorded outcome does not follow from its gates")
-        # A batch opens the year once, and then it is spent for all of its ideas.
-        opened = report.get("validation_opened", result["validation_opened"])
+        opened = item.get("year_opened", result["validation_opened"])
         data_used = _data_used(shared, opened, [*earlier, *records])
+        data_used += item.get("more_data", ())
         window = {k: data_used[0][k] for k in
                   ("provider", "symbols", "start_utc", "end_exclusive_utc")}
         closed = {f["horizon"]: f["code"] for f in findings if f["code"] in CLOSING}
@@ -534,7 +626,8 @@ def evaluation_records(
                  "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON"}
                 for horizon, reason in closed.items()],
             "change_requests": [] if passed else _requests(
-                family, findings, item["candidates"], report_sha256, settings["change_requests"]),
+                family, findings, item["candidates"], report_sha256,
+                item.get("rules", settings["change_requests"])),
             "tested_requests": _comparisons(
                 plan.get("answers_change_requests", ()), horizons, data_used, costs, earlier),
             "data_used": data_used,
@@ -609,9 +702,9 @@ def paper_record(
 
 
 def label(record: Mapping[str, Any]) -> str:
-    """Two generated ideas can share a family and differ in their holding period."""
+    """Two records of one run can share a family and differ in their holding period."""
 
-    return record.get("idea", record["family"])
+    return record.get("idea") or record.get("group") or record["family"]
 
 
 def same_findings(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
@@ -624,6 +717,12 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     evaluations = [r for r in records if r["source"]["kind"] == "EVALUATION"]
     paper = [r for r in records if r["source"]["kind"] == "PAPER_ACCOUNT"]
     tested = {t["request_id"] for r in evaluations for t in r["tested_requests"]}
+    evidence = [e for r in evaluations for e in r.get("request_evidence", ())]
+    # A median of exactly zero every year means that half of the versions never trade.
+    idle = {e["request_id"] for e in evidence if not any(e["median_return_pct_by_year"])}
+    trials: dict[str, set[str]] = {}
+    for record in evaluations:
+        trials.setdefault(record["data_used"][0]["provider"], set()).update(record["trials"])
     seen: dict[str, set[str]] = {}
     for record in evaluations:
         for finding in record["findings"]:
@@ -635,11 +734,15 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "outcomes": {f"{r['source']['run_id']}:{label(r)}": r["outcome"] for r in evaluations},
         "closed_combinations": [c for r in evaluations for c in r["closed_combinations"]],
         "open_requests": [q for r in evaluations for q in r["change_requests"]
-                          if q["request_id"] not in tested],
-        "request_evidence": [e for r in evaluations for e in r.get("request_evidence", ())],
+                          if q["request_id"] not in tested | idle],
+        "withdrawn_requests": [
+            {"request_id": name, "reason": "HALF_OF_THE_VERSIONS_NEVER_TRADE_IN_THAT_STATE"}
+            for name in sorted(idle - tested)],
+        "request_evidence": evidence,
         "tested_requests": [t for r in evaluations for t in r["tested_requests"]],
         "development_data": list(used.values()),
-        "trials_spent": len({t for r in evaluations for t in r["trials"]}),
+        # The same rule on another market is another trial.
+        "trials_spent": {provider: len(names) for provider, names in sorted(trials.items())},
         "repeated_findings": {code: len(where) for code, where in sorted(seen.items())
                               if len(where) > 1},
         "paper": paper[-1] if paper else None,
