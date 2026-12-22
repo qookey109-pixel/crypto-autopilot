@@ -662,7 +662,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .day-line { position: relative; height: 82px; margin: 16px 20px 0; }
 .day-line::before { content: ""; position: absolute; inset: 0 -20px auto; border-top: 1px solid var(--ink); }
 .day-line > * { position: absolute; transform: translateX(-50%); }
-.day-line span { top: 26px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.day-line span { top: 26px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
 .day-line small { inset: 52px -20px auto; transform: none; color: var(--muted); font-size: 14px; }
 .day-dot { top: 8px; width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
 .day-dot.traded { background: var(--ink); }

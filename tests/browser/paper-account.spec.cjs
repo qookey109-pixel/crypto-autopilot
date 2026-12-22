@@ -201,6 +201,8 @@ test("the overview shows each decision of the last day and the daily market stat
   await page.clock.setFixedTime(judgedAt + 5 * HOUR);
   await page.reload();
   await expect(day.locator(".day-dot").first()).toHaveAttribute("style", /^left: 100%;/);
+  // The time of a decision stays on one line at the end of the day too.
+  expect(await day.locator("span").first().evaluate(label => label.scrollHeight)).toBeLessThan(25);
   await page.clock.setFixedTime(judgedAt + 7 * HOUR);
   await expect(page.locator("#home-market-regime")).toHaveText("方向不一（12/22 判斷）");
   await page.goto("./#trades");
