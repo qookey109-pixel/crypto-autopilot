@@ -1,31 +1,26 @@
 name: Forecast model trial V0.1
 
 on:
-  pull_request:
-    paths:
-      - .github/workflows/forecast-model-trial-v0-1.yml
-      - config/forecast_model_trial_v0_1.json
-      - requirements/forecast-model-trial.txt
-      - scripts/run_forecast_model_trial_v0_1.py
-      - src/crypto_autopilot/research/forecast_ensemble_v0_1.py
-      - src/crypto_autopilot/research/forecast_model_trial_v0_1.py
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Forecaster to run on synthetic candles
+        type: choice
+        options: [timesfm-2.5, kronos-mini, kronos-input-check, ensemble]
+        default: timesfm-2.5
 
 permissions:
   contents: read
 
 concurrency:
-  group: forecast-model-trial-v0-1-${{ github.sha }}
+  group: forecast-model-trial-v0-1
   cancel-in-progress: false
 
 jobs:
   trial:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      matrix:
-        model: [kronos-input-check]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -38,7 +33,7 @@ jobs:
           python -m pip install -r requirements/forecast-model-trial.txt
           python -m pip freeze
       - name: Fetch pinned Kronos code
-        if: ${{ matrix.model != 'timesfm-2.5' }}
+        if: ${{ inputs.model != 'timesfm-2.5' }}
         run: |
           revision="$(jq -r '.models["kronos-mini"].code.revision' config/forecast_model_trial_v0_1.json)"
           git init -q "$RUNNER_TEMP/kronos-code"
@@ -48,7 +43,7 @@ jobs:
       - name: Run the synthetic trial
         env:
           PYTHONPATH: src
-          MODEL: ${{ matrix.model }}
+          MODEL: ${{ inputs.model }}
         run: |
           python scripts/run_forecast_model_trial_v0_1.py --model "$MODEL" \
             --work-dir "$RUNNER_TEMP/weights" --code-dir "$RUNNER_TEMP/kronos-code"
