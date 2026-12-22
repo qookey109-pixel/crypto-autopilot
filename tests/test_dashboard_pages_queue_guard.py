@@ -58,6 +58,36 @@ class DashboardPagesQueueGuardTests(unittest.TestCase):
             "STALE_MAIN",
         )
 
+    def test_main_commits_outside_the_site_do_not_block_the_deployment(self) -> None:
+        paths = guard.site_paths(WORKFLOW.read_text(encoding="utf-8"))
+        self.assertIn("web/**", paths)
+        self.assertIn("scripts/build_strategy_projection.py", paths)
+
+        def newer(status: str, *names: str) -> bool:
+            files = [{"filename": name} for name in names]
+            return guard.newer_run_expected({"status": status, "files": files}, paths)
+
+        self.assertFalse(newer("ahead", "scripts/unrelated.py", "docs/NOTE.md"))
+        self.assertTrue(newer("ahead", "docs/NOTE.md", "web/assets/js/app.js"))
+        self.assertTrue(newer("ahead", "research/receipts/new.json"))
+        # Moved out of the site, rewritten history, or too many files to be sure.
+        self.assertTrue(guard.newer_run_expected(
+            {"status": "ahead", "files": [
+                {"filename": "docs/old.html", "previous_filename": "web/old.html"}]}, paths))
+        self.assertTrue(newer("diverged", "docs/NOTE.md"))
+        self.assertTrue(newer("ahead", *(f"docs/{i}.md" for i in range(300))))
+        self.assertTrue(guard.newer_run_expected({}, paths))
+        self.assertEqual(
+            guard.deployment_decision(
+                expected_sha="a" * 40,
+                current_main_sha="b" * 40,
+                content_hash="c" * 64,
+                published_hash="d" * 64,
+                newer_site_change=False,
+            ),
+            "DEPLOY",
+        )
+
     def test_current_main_deploys_only_changed_content(self) -> None:
         for published_hash, expected in (("c" * 64, "UNCHANGED_CONTENT"), ("d" * 64, "DEPLOY")):
             with self.subTest(expected=expected):
