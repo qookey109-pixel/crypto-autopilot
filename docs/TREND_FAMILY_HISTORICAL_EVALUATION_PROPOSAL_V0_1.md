@@ -48,3 +48,9 @@
 ## 執行方式
 
 合併後在 GitHub Actions 手動啟動[一次性 workflow](../.github/workflows/trend-family-evaluation-v0-1.yml)，保存報告與收據。已有結果時會停止，不能重跑。若在產生結果前中斷，例如下載失敗，可以用同一份設定再啟動。不使用 R2，也不接觸模擬帳戶。
+
+2026-12-22 的[第一次啟動](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51013265588)在讀取第一個月的資金費率時停止，沒有計算任何策略。原因是該檔案的時間戳記誤差超過預設的 10 毫秒。執行程式改用專案對長期資料[既有的 50 毫秒標準](../config/binance_funding_coverage_v0_1.json)，策略規則與淘汰標準都沒有變動。
+
+## 下一批策略
+
+[突破與均值回歸](../config/price_family_historical_evaluation_v0_2.json)使用相同的資料、期間、成本與淘汰標準，規則在趨勢追蹤結果出來前就固定。防過度擬合檢查會把三族共 96 個候選都算進去，所以測得越多，門檻越難通過。`volume_flow` 需要主動買入量，目前的 K 線讀取程式沒有保留，這次不測。

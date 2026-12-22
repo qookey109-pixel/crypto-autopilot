@@ -1,0 +1,38 @@
+{
+  "schema": "qookey-core100-runtime-comparison-policy-v0.1",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "purpose": "Compare each weekly run with the one existing V0.2 baseline without treating GitHub's hosted-image rotation as a result change.",
+  "baseline": {
+    "training_run_id": "github-36110721415-1",
+    "contract_sha256": "13bdf7abe58342f45d9a0c0d04033ad41db828b9359972045bd0961f796eeede",
+    "implementation_receipt_git_blob_sha": "af150f8f51d8ceee84e66aebea956d05144bcd9b",
+    "dataset_fingerprint": "91d5ac26e94fe86d175f2ec6972b648d63851c8727849f92d57f94073e377876",
+    "experiment_fingerprint": "12ff384302785645144832115114a88f726bcc4ce51caa56497bec1209c76ed7",
+    "runtime_guard_fingerprint": "c6733aab1c4f598ce3f4be36fa1b9058757459d1de4ef7394a4d0568c3d41d79",
+    "workflow_blob_sha": "943cd028f0c9ab1765216efcdc1f969842db5820"
+  },
+  "workflow_blob_sha": "b14ffe22b2fe05d725bd80580727d4b819d18dd5",
+  "pinned_runtime": {
+    "runs_on": "ubuntu-24.04",
+    "python_version": "3.13.15"
+  },
+  "tolerated_runtime_fields": [
+    "release",
+    "runner_image.version"
+  ],
+  "tolerance_rationale": "The hosted image build number and the kernel release are provenance. Python build, libc, compiler string, OS family, architecture and every installed distribution can affect numeric output and stay exact.",
+  "on_any_other_difference": "REVIEW_REQUIRED; no training, no R2 write",
+  "authority": {
+    "training": false,
+    "r2_write": false,
+    "baseline_replacement": false,
+    "additional_r2_read_scope": false,
+    "provider_requests": false,
+    "holdout_access": false,
+    "source_switch": false,
+    "model_promotion": false,
+    "paper_submission": false,
+    "real_trading": false
+  }
+}

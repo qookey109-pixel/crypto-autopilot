@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import copy
+import io
 import json
+import os
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +18,8 @@ from crypto_autopilot.research.cloud_maintenance import (
     validate_branch_documents,
     validate_contract, validate_trigger,
 )
+
+from scripts import cloud_project_maintenance as entrypoint
 
 A, B = "a" * 40, "b" * 40
 NOW = datetime(2026, 9, 25, tzinfo=timezone.utc)
@@ -292,13 +298,38 @@ class PureMaintenanceTests(unittest.TestCase):
                 api.ref = original_ref
 
     def test_inspect_mode_never_marks_stale_draft_ready(self):
-        entrypoint = Path("scripts/cloud_project_maintenance.py").read_text()
-        self.assertIn("preflight_existing_delivery_draft(", entrypoint)
-        self.assertIn(
-            'return 1 if result["status"] == "STALE_DRAFT_REVIEW_REQUIRED" else 0',
-            entrypoint,
-        )
-        self.assertIn('if result["status"] == "READ_ONLY_COMPLETE":', entrypoint)
+        # A stale draft warns without publishing; every other stop still fails.
+        for stale, expected_code, expected_text in (
+            ({"status": "STALE_DRAFT_REVIEW_REQUIRED", "pr": 500}, 0, "::warning "),
+            (None, 0, "READ_ONLY_COMPLETE"),
+            (Stop("MANUAL_EDIT_DETECTED"), 1, "MANUAL_EDIT_DETECTED"),
+        ):
+            with self.subTest(stale=stale), tempfile.TemporaryDirectory() as folder:
+                event = Path(folder, "event.json")
+                event.write_text(json.dumps({"repository": {"private": False}}))
+                output = Path(folder, "output")
+                output.touch()
+                environ = {
+                    "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                    "GITHUB_REPOSITORY": entrypoint.REPOSITORY,
+                    "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_SHA": A,
+                    "GITHUB_EVENT_PATH": str(event), "GITHUB_OUTPUT": str(output),
+                }
+                stdout = io.StringIO()
+                preflight = (
+                    {"side_effect": stale} if isinstance(stale, Stop) else {"return_value": stale}
+                )
+                with patch.dict(os.environ, environ, clear=True), \
+                        patch("sys.argv", ["maintenance", "--mode", "inspect"]), \
+                        patch.object(entrypoint, "GitHub"), \
+                        patch.object(entrypoint, "collect", return_value=record()), \
+                        patch.object(entrypoint, "delivery_observation", lambda _, result: result), \
+                        patch.object(entrypoint, "summary", return_value=""), \
+                        patch.object(entrypoint, "preflight_existing_delivery_draft", **preflight), \
+                        redirect_stdout(stdout):
+                    self.assertEqual(entrypoint.main(), expected_code)
+                self.assertIn(expected_text, stdout.getvalue())
+                self.assertEqual("ready=true" in output.read_text(), stale is None)
 
     def test_no_change_revalidates_main_before_reporting(self):
         api = PublishAPI()

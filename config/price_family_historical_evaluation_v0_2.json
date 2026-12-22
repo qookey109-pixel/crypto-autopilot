@@ -1,0 +1,55 @@
+{
+  "schema": "qookey-price-family-historical-evaluation-v0.2",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-price-family-evaluation-v0-2-authority.json",
+  "purpose": "Fix the rules for the breakout and mean-reversion families before the trend-family result is known, and test them once on the same data and periods.",
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "families": {
+    "breakout": "BREAKOUT",
+    "mean_reversion": "MEAN_REVERSION"
+  },
+  "trial_registry": {
+    "registry_config": "config/strategy_research_loop_v0_1.json",
+    "registry_sha256": "a72fd246aad74b8715d1128064be35362cdc2176a738fb9256c2c66e9c76b654",
+    "candidate_count_by_family": {
+      "trend_following": 24,
+      "breakout": 36,
+      "mean_reversion": 36
+    },
+    "note": "The overfitting checks count all 96 candidates, including the trend candidates."
+  },
+  "rules": {
+    "breakout": {
+      "signal": "First close above the highest high of the previous donchian_window bars, with volume at least minimum_volume_z deviations from the previous 20 bars",
+      "stop": "atr_stop times ATR14 below the signal close",
+      "target": "2R above the signal close",
+      "maximum_holding": "SAME_AS_SHARED_PLAN"
+    },
+    "mean_reversion": {
+      "signal": "First close at least z_entry deviations below the average of the last lookback bars",
+      "stop": "2.5 times ATR14 below the signal close",
+      "target": "The average at the signal bar",
+      "maximum_holding": "exit_window bars"
+    },
+    "volume_z_bars": 20,
+    "breakout_target_r_multiple": 2.0
+  },
+  "excluded_family": {
+    "volume_flow": "Needs taker-buy volume, which the current candle reader does not keep."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

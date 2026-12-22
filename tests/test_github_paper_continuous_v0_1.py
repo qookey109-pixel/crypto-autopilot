@@ -97,7 +97,7 @@ class ContinuousPaperTests(unittest.TestCase):
         self.assertEqual(self.head(), second["commit"])
 
         verified = paper.verify_cycle(self.remote, self.work(), second["commit"],
-                                      clock=lambda: late + 60_000)
+                                      registry=REGISTRY, clock=lambda: late + 60_000)
         self.assertEqual(verified["status"], "REMOTE_ACCOUNT_VERIFIED")
         self.assertEqual((verified["sequence"], verified["cash_usd"]), (2, 10_000))
 
@@ -113,6 +113,9 @@ class ContinuousPaperTests(unittest.TestCase):
         self.assertEqual(market["provider_requests_performed"], 4)
         self.assertEqual(result["market_context"], "OFF")
         self.assertNotIn("daily_context", market)
+        self.assertEqual(market["position_price_evidence"], [])
+        self.assertEqual(market["account_risk"]["drawdown_fraction"], 0)
+        self.assertFalse(market["account_risk"]["new_entries_stopped"])
         evidence = market["run_evidence"]
         self.assertEqual(evidence["main_sha"], "a" * 40)
         self.assertEqual(evidence["strategy_registry_sha256"], paper.file_sha256(paper.REGISTRY))
@@ -180,7 +183,8 @@ class ContinuousPaperTests(unittest.TestCase):
                   "commit", "-am", "edit")
         paper.git(work, "push", self.remote, "HEAD:" + paper.REF)
         with self.assertRaises(ValueError):
-            paper.verify_cycle(self.remote, self.work(), self.head(), clock=lambda: START)
+            paper.verify_cycle(self.remote, self.work(), self.head(), registry=REGISTRY,
+                               clock=lambda: START)
         with self.assertRaises(ValueError):
             self.cycle(START + HOUR_MS)
 

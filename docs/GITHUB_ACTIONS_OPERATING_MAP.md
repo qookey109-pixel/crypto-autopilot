@@ -63,7 +63,7 @@ Nominal times below are Asia/Taipei (UTC+8), not an execution-time guarantee.
 | [Health V0.2](../.github/workflows/research-automation-health-v0-2.yml) | Even hours at :57 | Actions metadata health |
 | [Cloud Maintenance V0.1](../.github/workflows/cloud-project-maintenance-v0-1.yml) | After Health completion; no cron | Same-repository natural schedule only; after reviewed merge, fixed metadata checks and two documentation blocks / one draft PR |
 | [Pages](../.github/workflows/dashboard-github-pages.yml) | Daily 12:43 + relevant events | Build; deploy only changed/fresh content |
-| [Core100 Training](../.github/workflows/binance-usdm-detailed-training-v0-1.yml) | Sunday 12:37 | Fingerprint match returns NO_CHANGE without retraining/R2 write |
+| [Core100 Training](../.github/workflows/binance-usdm-detailed-training-v0-1.yml) | Sunday 12:37 | Read-only baseline comparison under [runtime policy V0.1](CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md); never retrains or writes R2 |
 | [Pionex alternative observability](../.github/workflows/pionex-alternative-assets-observability-v0-2.yml) | Sep 4 10:53; Sep 6/13/20/27 11:53 | Metadata-only; expires Oct 1 08:00 Taipei; no automatic extension |
 | [V0.12 successor metadata](../.github/workflows/provider-equivalence-v0-12-successor-metadata-capture.yml) | Historical bounded September window | EXPIRED; preserve frozen declaration and fail-closed window gates |
 

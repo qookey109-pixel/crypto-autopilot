@@ -1,8 +1,14 @@
 ## Current merged release checkpoint — 2026-10-27 Asia/Taipei
 
+## Core100 weekly check repair — 2026-12-22 Asia/Taipei
+
+The weekly failures since October 4 began as a GitHub runner-image rotation and later also included real Python and glibc moves. [Runtime policy V0.1](docs/CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md) pins the baseline's OS family and Python patch and tolerates only the image build number and kernel release. Any other difference still fails. No natural run under this policy had completed when this note was written. Model quality remains `REJECT`, and no retraining or baseline change is authorized.
+
 ## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
 
 The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. No cycle had run when this note was written. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
+
+The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
 
 ## GitHub Paper V0.2 checkpoint — 2026-12-15 Asia/Taipei
 

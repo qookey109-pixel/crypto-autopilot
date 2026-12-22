@@ -90,9 +90,9 @@ def test_v0_2_latest_pointer_reuses_exact_experiment() -> None:
 def test_training_workflow_uses_reviewed_successor_and_keeps_weekly_schedule() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert 'cron: "37 4 * * 0"' in text
-    assert "train_binance_detailed_history_models_v0_4.py" in text
-    assert "--fingerprint-contract config/core100_training_fingerprint_v0_2_successor_v0_1.json" in text
-    assert "bootstrap_v0_2" in text
+    assert "compare_core100_training_baseline_v0_5.py" in text
+    assert "--runtime-policy config/core100_runtime_comparison_policy_v0_1.json" in text
+    assert "bootstrap_v0_2" not in text
     assert "REVIEW_REQUIRED" in text
     assert 'report["r2_writes_performed"] is False' in text
 

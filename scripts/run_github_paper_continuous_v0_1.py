@@ -1,19 +1,23 @@
-"""Recurring cash-only GitHub Paper cycle. One wake-up records at most one slot.
+"""Recurring virtual GitHub Paper cycle. One wake-up records at most one slot.
 
 A cron event only wakes this runner. It never names the slot: GitHub delivered
 earlier events more than 14 hours late. A late wake-up records the slot that is
 current when it runs. Slots without a run stay missing and are only counted.
+
+Entries need a strategy in the reviewed registry. With an empty registry every
+cycle stays in cash. Positions that are already open are managed in every cycle.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import time
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 
@@ -21,6 +25,8 @@ from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_pu
 
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
 from crypto_autopilot.features.regime import MarketRegimeSnapshot
+from crypto_autopilot.paper import account_risk_v0_1 as account_risk
+from crypto_autopilot.paper.candle_gap_feed_v0_1 import CandleGapFeed
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
     select_qualified_candidates, validate_strategy_registry,
 )
@@ -29,7 +35,7 @@ from crypto_autopilot.paper.cloud_loop_v0_1 import (
 )
 from crypto_autopilot.paper.cloud_loop_v0_3 import run_cloud_step
 from crypto_autopilot.paper.cloud_market_v0_1 import (
-    MarketInputRejected, analyze_capture, capture_market,
+    MarketCapture, MarketInputRejected, analyze_capture, capture_market,
 )
 from crypto_autopilot.paper.cloud_pionex_client_v0_1 import (
     CloudPaperPionexPublicClient, CloudPaperTransportBlocked,
@@ -38,6 +44,9 @@ from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
     committed_report, latest_committed_slot,
 )
 from crypto_autopilot.paper.daily_market_context_v0_1 import update_daily_context
+from crypto_autopilot.paper.qualified_entries_v0_1 import (
+    QualifiedStrategy, load_qualified_strategies, propose_entries,
+)
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +62,8 @@ DAY_MS = 86_400_000
 MAX_REQUESTS = 8
 # One candle window for each of the 23 breadth markets.
 MAX_CONTEXT_REQUESTS = 23
+# One order book and one candle window for each of at most three positions.
+MAX_POSITION_REQUESTS = 6
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 52_428_800
 START_MARGIN_MS = 120_000
@@ -68,10 +79,12 @@ SCOPE = {
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
     "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
+    "max_position_requests_per_cycle": MAX_POSITION_REQUESTS,
     "max_cycles_per_utc_day": MAX_CYCLES_PER_DAY,
     "max_tracked_bytes": MAX_BYTES,
     "initial_virtual_equity_usd": EQUITY_USD,
-    "non_empty_strategy_registry": "STOP_FOR_REVIEW",
+    "account_risk": account_risk.CONFIG,
+    "non_empty_strategy_registry": "SIMULATE_REVIEWED_STRATEGIES_WITHIN_ACCOUNT_RISK",
     "monthly_budget_usd": 0,
     "deny": [
         "retry", "backfill", "force_push", "history_rewrite", "private_api", "cloudflare",
@@ -202,13 +215,20 @@ def ledger(root: Path) -> LocalPaperRunStore:
     return LocalPaperRunStore((root / "ledger").resolve())
 
 
-def check_cash_only(report: Mapping[str, object]) -> None:
+def check_account(report: Mapping[str, object], *, registered: bool) -> None:
+    """The books must balance, and an account without a trade still holds its cash."""
     account = report["account"]
-    require(account["cash_usd"] == account["equity_usd"] == EQUITY_USD
-            and account["open_position_count"] == account["closed_position_count"] == 0
-            and report["candidate_count"] == 0
-            and report["state"] in {"NO_TRADE", "REVIEW_REQUIRED"},
-            "Cash-only account invariant failed")
+    require(math.isclose(account["cash_usd"], EQUITY_USD + account["realized_closed_net_pnl_usd"]
+                         - account["open_entry_fees_usd"], rel_tol=0, abs_tol=1e-6)
+            and math.isclose(account["equity_usd"], account["cash_usd"]
+                             + account["unrealized_gross_pnl_usd"], rel_tol=0, abs_tol=1e-6),
+            "Paper account does not balance")
+    traded = account["open_position_count"] or account["closed_position_count"]
+    require(traded or account["cash_usd"] == account["equity_usd"] == EQUITY_USD,
+            "Untraded account changed")
+    require(registered or report["candidate_count"] == 0, "Entry without a registered strategy")
+    require(report["state"] in {"NO_TRADE", "REVIEW_REQUIRED", "COMMITTED"},
+            "Unknown Paper decision")
 
 
 class MarketSnapshot:
@@ -219,6 +239,7 @@ class MarketSnapshot:
         self.requests = 0
         self.failure: str | None = None
         self.loaded: tuple = ()
+        self.capture: MarketCapture | None = None
 
     def _read(self, method: str, *args: object, **kwargs: object):
         self.requests += 1
@@ -256,6 +277,7 @@ class MarketSnapshot:
                                  before_request=lambda: None)
         if not capture.symbols:
             raise MarketInputRejected("NO_USABLE_MARKETS")
+        self.capture = capture
         return analyze_capture(capture, allowed_base_assets=allowed, regime=regime)
 
     def report(self, tick: int, allowed: frozenset[str],
@@ -291,10 +313,15 @@ def run_cycle(
     allowed: frozenset[str], provenance: Mapping[str, object],
     clock: Callable[[], int] = clock_ms, sleep: Callable[[float], None] = time.sleep,
     daily_context: DailyContext | None = None,
+    strategies: Sequence[QualifiedStrategy] = (),
+    risk_policy: account_risk.AccountRiskPolicy | None = None,
 ) -> dict[str, object]:
-    # Exits need a continuous trade tape, which irregular wake-ups cannot give.
-    # A registered strategy therefore needs its own reviewed runner first.
-    require(not validate_strategy_registry(registry), "STRATEGY_EXECUTION_REVIEW_REQUIRED")
+    registered = set(validate_strategy_registry(registry))
+    require({strategy.strategy_id for strategy in strategies} == registered,
+            "STRATEGY_EXECUTION_REVIEW_REQUIRED")
+    policy = risk_policy or account_risk.load_account_risk_policy(ROOT)
+    require(2 * policy.sizing.max_new_positions_per_day <= MAX_POSITION_REQUESTS,
+            "Position request cap is below the daily position limit")
     require(not work.exists(), "Fresh workspace required")
     woke = clock()
     delay = wait_ms(woke)
@@ -335,35 +362,54 @@ def run_cycle(
     snapshot.load()
     tick = clock()
     slot = slot_id(scheduled_at(tick))
+    recorded_equity = account_risk.recorded_equity(
+        store, from_slot=policy.drawdown_counted_from_slot)
+    feed = CandleGapFeed(client)
     evidence = {
         **provenance, "woke_at_ms": woke,
         "strategy_registry_sha256": file_sha256(REGISTRY),
         "crypto_universe_sha256": file_sha256(UNIVERSE),
         "scope_sha256": file_sha256(CONFIG),
+        "account_risk_sha256": file_sha256(account_risk.CONFIG),
         "slots_without_a_run": 0 if previous is None else int(slot) - int(previous) - 1,
     }
 
-    def select(market: Mapping[str, object], state: Mapping[str, object]):
-        selection = select_qualified_candidates(
-            market, state, registry, allowed_base_assets=allowed)
+    def select(market: dict[str, object], state: Mapping[str, object]):
         # The loop stores this same mapping in the immutable report.
-        market["execution_selection_status"] = selection.status
-        market["execution_selection_reasons"] = list(selection.reasons)
-        return selection.candidates
-
-    class NoExecutionFeed:
-        def fetch_frame(self, *args: object, **kwargs: object):
-            raise ValueError("Empty registry; execution feed denied")
+        feed.bind(state)
+        risk = account_risk.assess_account_risk(
+            state, recorded_equity, tick_ms=tick, policy=policy)
+        market.update({"account_risk": risk, "position_price_evidence": feed.evidence})
+        if risk["new_entries_stopped"]:
+            market["execution_selection_status"] = "REVIEW_REQUIRED"
+            market["execution_selection_reasons"] = ["ACCOUNT_DRAWDOWN_LIMIT"]
+            return ()
+        capture = snapshot.capture
+        entries = propose_entries(
+            market=market, state=state, strategies=strategies, risk=risk, policy=policy,
+            candles=capture.candles if capture else {},
+            asks={book.symbol: book.ask_price for book in capture.books} if capture else {},
+        )
+        market["candidate_specs"] = list(entries.specs)
+        if entries.specs or not strategies:
+            selection = select_qualified_candidates(
+                market, state, registry, allowed_base_assets=allowed)
+            market["execution_selection_status"] = selection.status
+            market["execution_selection_reasons"] = [*selection.reasons, *entries.reasons]
+            return selection.candidates
+        market["execution_selection_status"] = "NO_CANDIDATES"
+        market["execution_selection_reasons"] = list(entries.reasons)
+        return ()
 
     report = run_cloud_step(
         tick_ms=tick, scheduled_at_ms=scheduled_at(tick), previous_slot=previous,
-        store=store, feed=NoExecutionFeed(),
+        store=store, feed=feed,
         market_supplier=lambda: {
             **snapshot.report(tick, allowed, regime), **context, "run_evidence": evidence},
         candidate_supplier=select, strategy_registry=registry,
         before_external=lambda: None, run_name=BRANCH,
     )
-    check_cash_only(report)
+    check_account(report, registered=bool(registered))
     sequence = report["coordinator"]["sequence"]
     commit = publish(work, remote, parent, sequence, f"Record Paper slot {slot}: {report['state']}")
     return {"status": "RECORDED", "commit": commit, **describe(report)}
@@ -379,12 +425,16 @@ def describe(report: Mapping[str, object]) -> dict[str, object]:
         "provider_requests": report["operation_counts"]["provider_requests"],
         "market_context": report["market"].get("daily_context", {}).get("status", "OFF"),
         "cash_usd": report["account"]["cash_usd"],
+        "equity_usd": report["account"]["equity_usd"],
         "open_positions": report["account"]["open_position_count"],
+        "closed_positions": report["account"]["closed_position_count"],
+        "account_risk": report["market"].get("account_risk"),
     }
 
 
 def verify_cycle(
-    remote: str, work: Path, expected: str, *, clock: Callable[[], int] = clock_ms,
+    remote: str, work: Path, expected: str, *, registry: Mapping[str, object],
+    clock: Callable[[], int] = clock_ms,
 ) -> dict[str, object]:
     """Re-read the pushed account from a fresh clone. No provider call or write."""
     require(SHA.fullmatch(expected) and not work.exists(), "Invalid readback target")
@@ -396,7 +446,7 @@ def verify_cycle(
     slot = latest_committed_slot(store, current_slot=limit, before_external=lambda: None)
     require(slot is not None, "Empty Paper ledger")
     report = committed_report(store, slot)
-    check_cash_only(report)
+    check_account(report, registered=bool(validate_strategy_registry(registry)))
     check_additions(work, report["coordinator"]["sequence"])
     require(remote_head(work, remote) == expected, "Paper ref moved")
     return {"status": "REMOTE_ACCOUNT_VERIFIED", "commit": expected, **describe(report)}
@@ -419,14 +469,16 @@ def main() -> None:
     checkout = git(ROOT, "rev-parse", "HEAD").stdout.strip()
     provenance = authorize(stage, os.environ, checkout)
     work = Path(os.environ["RUNNER_TEMP"]).resolve() / ("paper-continuous-" + stage)
+    registry = json.loads((ROOT / REGISTRY).read_text(encoding="utf-8"))
     if stage == "verify":
-        result = verify_cycle(REMOTE, work, os.environ.get("EXPECTED", ""))
+        result = verify_cycle(REMOTE, work, os.environ.get("EXPECTED", ""), registry=registry)
     else:
         sent = 0
 
         def before_send() -> None:
             nonlocal sent
-            cap = MAX_REQUESTS + (MAX_CONTEXT_REQUESTS if context_enabled else 0)
+            cap = (MAX_REQUESTS + MAX_POSITION_REQUESTS
+                   + (MAX_CONTEXT_REQUESTS if context_enabled else 0))
             require(sent < cap, "Request cap")
             sent += 1
 
@@ -434,13 +486,13 @@ def main() -> None:
         client = CloudPaperPionexPublicClient(before_send=before_send)
         result = run_cycle(
             REMOTE, work, client=client,
-            registry=json.loads((ROOT / REGISTRY).read_text(encoding="utf-8")),
+            registry=registry, strategies=load_qualified_strategies(registry, ROOT),
             allowed=frozenset(universe["base_assets"]), provenance=provenance,
             daily_context=context_reader(client) if context_enabled else None,
         )
     print(json.dumps(result, sort_keys=True))
     if result.get("decision") == "REVIEW_REQUIRED":
-        print("::warning::Paper slot recorded without usable market data")
+        print("::warning::Paper slot needs review: " + ", ".join(result["reasons"]))
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"commit={result.get('commit', '')}\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:

@@ -457,38 +457,12 @@ function researchEvidenceIsSafe(evidence) {
 
 function renderResearchEvidence(evidence) {
   const safe = researchEvidenceIsSafe(evidence);
-  const positions = safe ? evidence.positions : [];
   const backtests = safe ? evidence.backtests : [];
-  const positionsState = safe ? String(evidence.positionsState || "NOT_READY") : "NOT_READY";
   const backtestsState = safe ? String(evidence.backtestsState || "NOT_AUTHORIZED") : "NOT_AUTHORIZED";
-  const positionsBadge = document.querySelector("#positions-state");
   const backtestsBadge = document.querySelector("#backtests-state");
-  const evidenceTime = document.querySelector("#evidence-generated-at");
-  if (positionsBadge) {
-    positionsBadge.textContent = displayStatus(positionsState);
-    positionsBadge.className = `badge ${badgeClass(positionsState)}`;
-  }
   if (backtestsBadge) {
     backtestsBadge.textContent = displayStatus(backtestsState);
     backtestsBadge.className = `badge ${badgeClass(backtestsState)}`;
-  }
-  if (evidenceTime) {
-    evidenceTime.textContent = `研究投影：${safe ? formatTrustedTime(evidence.projectedAtUtc) : "資料契約未通過"}`;
-  }
-
-  const positionsRoot = document.querySelector("#paper-position-table");
-  if (positionsRoot) {
-    positionsRoot.innerHTML = positions.length ? positions.map(item => `
-      <tr>
-        <td><strong>${escapeHtml(item.symbol)}</strong></td>
-        <td>${escapeHtml(item.side)}</td>
-        <td><time>${formatTradeTime(item.openedAtUtc ?? item.opened_at_utc)}</time></td>
-        <td>${number(item.entryPrice ?? item.entry_price, 8)}</td>
-        <td>${number(item.referencePrice ?? item.reference_price, 8)}</td>
-        <td class="${Number(item.unrealizedPnlUsd ?? item.unrealized_pnl_usd) >= 0 ? "cell-pass" : "cell-pending"}">${number(item.unrealizedPnlUsd ?? item.unrealized_pnl_usd)} USD</td>
-        <td>${number(item.stopPrice ?? item.stop_price, 8)}</td>
-        <td>${escapeHtml(item.lifecycleState ?? item.lifecycle_state)}</td>
-      </tr>`).join("") : '<tr><td colspan="8">目前尚無正式模擬持倉資料；未提供資料時不推算持倉。</td></tr>';
   }
 
   const summary = document.querySelector("#backtests-evidence-summary");
@@ -820,9 +794,7 @@ function renderHomeSummary(data, strategy, paper, calendar, historyProgress) {
   };
   const project = data?.project || {};
   const snapshotTime = data?.generatedAtUtc ? formatTrustedTime(data.generatedAtUtc) : "快照時間未提供";
-  const paperTime = paper?.observedAtUtc ? formatTrustedTime(paper.observedAtUtc) : "時間未提供";
   setText("home-updated", snapshotTime);
-  setText("home-paper-observed", `模擬觀測時間：${paperTime}`);
 
   const history = calendar?.items?.find(item => item.id === "detailed-history-backfill" || item.title === "Crypto Core 100 歷史回補" || item.detail?.includes("10 個可續跑分片"));
   const historyAuthorized = Boolean(history && String(history.status || "").startsWith("AUTHORIZED"));
@@ -1500,6 +1472,8 @@ async function loadData() {
   const refreshButton = document.querySelector("#refresh-button");
   refreshButton?.setAttribute("aria-busy", "true");
   if (refreshButton) refreshButton.disabled = true;
+  // The account has its own source, so a failed research snapshot does not hide it.
+  const paperAccount = loadPaperAccount();
   try {
     const data = await fetchJson("./data/dashboard.json");
     let operational = null;
@@ -1586,6 +1560,7 @@ async function loadData() {
     renderAlternativeAssets(null);
     document.querySelector("#snapshot-label").textContent = "狀態快照暫時無法讀取";
   } finally {
+    await paperAccount;
     refreshButton?.removeAttribute("aria-busy");
     if (refreshButton) refreshButton.disabled = false;
   }
