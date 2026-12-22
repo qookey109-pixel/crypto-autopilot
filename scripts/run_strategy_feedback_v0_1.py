@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Record why finished results failed, on an append-only branch.
+
+Each run catches up on every finished evaluation that has no record yet and then
+looks at the simulated account. The original report is stored unchanged next to
+its explanation. Nothing here reads market data or changes a strategy.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import tempfile
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from build_paper_account_projection import read_chain
+from run_github_paper_continuous_v0_1 import ledger
+from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
+
+from crypto_autopilot.lineage import sha256_bytes
+from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import validate_strategy_registry
+from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from crypto_autopilot.research import strategy_feedback_v0_1 as feedback
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = "config/strategy_feedback_v0_1.json"
+REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
+PAPER_WORKFLOW = "GitHub Paper continuous account V0.1"
+README = "Research feedback records. Append-only. No strategy, order or account is changed here.\n"
+PATHS = re.compile(r"README\.md|(evidence|feedback|closed)/[a-z0-9_-]+\.json")
+ERRORS = (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError)
+
+
+@dataclass(frozen=True, slots=True)
+class Evaluation:
+    run_id: str
+    main_sha: str
+
+
+Download = Callable[[Evaluation], bytes | None]
+ReadAt = Callable[[str], Callable[[str], dict[str, Any]]]
+
+
+def require(ok: object, reason: str) -> None:
+    if not ok:
+        raise ValueError(reason)
+
+
+def load(path: str) -> dict[str, Any]:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def dump(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def remote_head(remote: str, ref: str) -> str | None:
+    result = git(ROOT, "ls-remote", "--exit-code", remote, ref, check=False)
+    if result.returncode == 2 and not result.stdout:
+        return None
+    fields = result.stdout.split()
+    require(result.returncode == 0 and len(fields) == 2 and SHA.fullmatch(fields[0]),
+            "Feedback ref not verified")
+    return fields[0]
+
+
+def read_records(root: Path) -> list[dict[str, Any]]:
+    """Every record, oldest first. Evaluations sort by run and Paper by slot."""
+
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in root.glob("feedback/*.json")]
+    require(all(r["schema"] == feedback.RECORD for r in records), "Unexpected feedback record")
+    return sorted(records, key=lambda r: (
+        r["source"]["kind"], int(r["source"].get("run_id") or r["source"]["slot"]),
+        r.get("family", "")))
+
+
+def record_evaluation(root: Path, item: Evaluation, body: bytes, read_at: ReadAt,
+                      settings: Mapping[str, Any]) -> list[str]:
+    report = json.loads(body)
+    require((report["run"]["run_id"], report["run"]["main_sha"]) == (item.run_id, item.main_sha),
+            "The report belongs to another run")
+    records = feedback.evaluation_records(
+        report, report_sha256=sha256_bytes(body), read=read_at(item.main_sha),
+        settings=settings, earlier=read_records(root))
+    # Write only after the whole report has been explained.
+    files = {f"evidence/evaluation-{item.run_id}.json": body}
+    for record in records:
+        name = f"{item.run_id}-{record['family']}"
+        files[f"feedback/evaluation-{name}.json"] = dump(record).encode()
+        for closed in record["closed_combinations"]:
+            files[f"closed/{name}-{closed['horizon'].lower()}.json"] = dump(closed).encode()
+    for path, content in files.items():
+        (root / path).parent.mkdir(exist_ok=True)
+        with (root / path).open("xb") as output:
+            output.write(content)
+    return [f"evaluation-{item.run_id}-{r['family']}" for r in records]
+
+
+def closed_trades(store: LocalPaperRunStore, reports: Sequence[Mapping]) -> list[dict[str, Any]]:
+    """Closed trades with the strategy that opened them, from the verified ledger."""
+
+    strategy = {}
+    for report in reports:
+        for spec in report["market"].get("candidate_specs", ()):
+            row = spec["candidate"]
+            strategy[row["symbol"], row["strategy_family"], row["as_of_ms"]] = row["strategy_id"]
+    step = store.get_json("live-run-step", reports[-1]["coordinator"]["step_id"])
+    checkpoint = store.get_json("live-state", step["next_state_id"])["checkpoint_report"]
+    require(checkpoint["account_snapshot"] == reports[-1]["account"], "Paper account mismatch")
+    output = []
+    for record in checkpoint["next_account_input"]["records"]:
+        intent = record["paper_execution_evidence"]["decision"]["intent"]
+        result = record["paper_lifecycle_report"]["result"]
+        if result["status"] != "CLOSED":
+            continue
+        key = intent["symbol"], intent["strategy_family"], intent["as_of_ms"]
+        output.append({
+            "strategy_id": strategy[key],
+            "net_pnl_usd": result["net_pnl_usd"],
+            "fees_usd": result["entry_fees_usd"] + result["exit_fee_usd"],
+            "r_multiple": result["net_pnl_usd"]
+            / (intent["realized_risk_usd"] * result["fill_fraction"]),
+            "exit_reason": result["reason"],
+        })
+    return output
+
+
+def record_paper(root: Path, paper: Path, commit: str, registry: Mapping[str, Any],
+                 settings: Mapping[str, Any]) -> list[str]:
+    """Add a record only when the conclusion about the account has changed."""
+
+    store = ledger(paper)  # The account's own reader, so a new storage form is followed.
+    reports = read_chain(store)
+    policy = load(settings["diagnosis"]["paper_policy"])["paper_performance_audit"]
+    record = feedback.paper_record(
+        reports, closed_trades(store, reports), commit=commit,
+        registered=sorted(validate_strategy_registry(registry)), policy=policy)
+    known = [r for r in read_records(root) if r["source"]["kind"] == "PAPER_ACCOUNT"]
+    if known and feedback.same_findings(known[-1], record):
+        return []
+    name = f"paper-{record['source']['slot']}"
+    (root / "feedback").mkdir(exist_ok=True)
+    with (root / f"feedback/{name}.json").open("x", encoding="utf-8") as output:
+        output.write(dump(record))
+    return [name]
+
+
+def publish(root: Path, remote: str, ref: str, parent: str | None, limit: int,
+            message: str) -> str:
+    git(root, "add", "--", ".")
+    git(root, "commit", "-m", message)
+    rows = git(root, "diff-tree", "--root", "-r", "--no-commit-id", "--name-status",
+               "--no-renames", "HEAD").stdout.splitlines()
+    changes = [row.split("\t") for row in rows]
+    require(changes and all(len(row) == 2 and row[0] == "A" and PATHS.fullmatch(row[1])
+                            for row in changes), "Feedback records are append-only")
+    tracked = git(root, "ls-files", "-z").stdout.split("\0")
+    require(sum((root / name).stat().st_size for name in tracked if name) <= limit,
+            "Feedback size cap reached")
+    commit = git(root, "rev-parse", "HEAD").stdout.strip()
+    require(remote_head(remote, ref) == parent, "Competing feedback writer")
+    pushed = git(root, "push", "--porcelain", remote, "HEAD:" + ref)
+    check_paper_push(pushed.stdout, ref=ref, creating=parent is None)
+    require(remote_head(remote, ref) == commit, "Unconfirmed feedback write")
+    return commit
+
+
+def clone(remote: str, branch: str, target: Path, commit: str) -> None:
+    git(ROOT, "clone", "--depth", "1", "--single-branch", "--branch", branch, remote, str(target))
+    require(git(target, "rev-parse", "HEAD").stdout.strip() == commit, "Branch moved")
+
+
+def run(
+    remote: str, work: Path, *, evaluations: Sequence[Evaluation], download: Download,
+    read_at: ReadAt, registry: Mapping[str, Any], settings: Mapping[str, Any],
+) -> dict[str, Any]:
+    branch, ref = settings["branch"], "refs/heads/" + settings["branch"]
+    paper_branch = settings["sources"]["paper_branch"]
+    root = work / "feedback"
+    parent = remote_head(remote, ref)
+    if parent is None:
+        git(ROOT, "init", "--initial-branch=" + branch, str(root))
+        (root / "README.md").write_text(README, encoding="utf-8")
+    else:
+        clone(remote, branch, root, parent)
+    git(root, "config", "user.name", "Strategy feedback")
+    git(root, "config", "user.email", "strategy-feedback@users.noreply.github.com")
+
+    added, problems = [], []
+    for item in sorted(evaluations, key=lambda e: int(e.run_id)):
+        if (root / f"evidence/evaluation-{item.run_id}.json").exists():
+            continue
+        try:
+            body = download(item)
+            require(body is not None, "The report is no longer available")
+            added += record_evaluation(root, item, body, read_at, settings)
+        except ERRORS as error:
+            problems.append(f"evaluation {item.run_id}: {type(error).__name__}: {error}")
+    try:
+        head = remote_head(remote, "refs/heads/" + paper_branch)
+        if head is not None:
+            clone(remote, paper_branch, work / "paper", head)
+            added += record_paper(root, work / "paper", head, registry, settings)
+    except ERRORS as error:
+        problems.append(f"simulated account: {type(error).__name__}: {error}")
+
+    commit = parent
+    if added:
+        commit = publish(root, remote, ref, parent, settings["max_tracked_bytes"],
+                         "Record strategy feedback: " + ", ".join(added))
+    return {"commit": commit, "added": added, "problems": problems,
+            "summary": feedback.summarize(read_records(root))}
+
+
+def hosted_evaluations(workflows: Sequence[str]) -> list[Evaluation]:
+    output = []
+    for name in workflows:
+        found = json.loads(gh("api", f"repos/{REPO}/actions/workflows/{name}/runs"
+                              "?status=success&branch=main&per_page=100"))
+        output += [Evaluation(str(r["id"]), r["head_sha"]) for r in found["workflow_runs"]]
+    return output
+
+
+def gh(*arguments: str) -> str:
+    return subprocess.run(["gh", *arguments], check=True, capture_output=True, text=True,
+                          timeout=120).stdout
+
+
+def hosted_download(item: Evaluation) -> bytes | None:
+    listed = json.loads(gh("api", f"repos/{REPO}/actions/runs/{item.run_id}/artifacts"))
+    name = f"family-evaluation-{item.run_id}"
+    if not any(a["name"] == name and not a["expired"] for a in listed["artifacts"]):
+        return None
+    with tempfile.TemporaryDirectory() as folder:
+        gh("run", "download", item.run_id, "--repo", REPO, "--name", name, "--dir", folder)
+        return (Path(folder) / "report.json").read_bytes()
+
+
+def hosted_read_at(sha: str) -> Callable[[str], dict[str, Any]]:
+    """Read configs as they were when the evaluation ran."""
+
+    require(SHA.fullmatch(sha), "Invalid evaluated commit")
+    git(ROOT, "fetch", "--depth", "1", REMOTE, sha)
+    return lambda path: json.loads(git(ROOT, "show", f"{sha}:{path}").stdout)
+
+
+def describe(result: Mapping[str, Any]) -> str:
+    summary = result["summary"]
+    lines = ["### 績效回饋", "", f"- 新增紀錄：{len(result['added'])}",
+             f"- 已結束的組合：{len(summary['closed_combinations'])}",
+             f"- 待測試的修改建議：{len(summary['open_requests'])}",
+             f"- 已用掉的試驗次數：{summary['trials_spent']}"]
+    lines += [f"- 未處理：{problem}" for problem in result["problems"]]
+    return "\n".join(lines) + f"\n\n```json\n{dump(summary)}```\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("record")
+    show = commands.add_parser("summary", help="summarize a checkout of the feedback branch")
+    show.add_argument("--records", type=Path, required=True)
+    arguments = parser.parse_args()
+    if arguments.command == "summary":
+        print(dump(feedback.summarize(read_records(arguments.records))), end="")
+        return 0
+    fixed = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main"}
+    require(all(os.environ.get(k) == v for k, v in fixed.items()), "Hosted main only")
+    settings = load(CONFIG)
+    with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
+        result = run(
+            REMOTE, Path(folder).resolve(),
+            evaluations=hosted_evaluations(settings["sources"]["evaluation_workflows"]),
+            download=hosted_download, read_at=hosted_read_at, registry=load(REGISTRY),
+            settings=settings)
+    print(dump({k: result[k] for k in ("commit", "added", "problems")}), end="")
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+        output.write(describe(result))
+    for problem in result["problems"]:
+        print("::warning::" + problem.replace("\n", " "))
+    # The account wakes this job every two hours. A problem that is already known
+    # from an evaluation must not fail every one of those runs again.
+    return int(bool(result["problems"]) and os.environ.get("TRIGGER") != PAPER_WORKFLOW)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
