@@ -292,6 +292,12 @@ QUALIFICATION_SOURCES = {
     "trendline_evaluation": (
         "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json"
     ),
+    "daily_breakout_years": (
+        "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json"
+    ),
+    "trendline_break_years": (
+        "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -312,6 +318,15 @@ TESTED_FAMILIES = (
     "PIONEX_ALL_COIN",
     "TRENDLINE_REVERSAL",
 )
+# Fixed versions that ran once on earlier years. Nothing was selected in these runs.
+FIXED_VERSION_EVALUATIONS = {
+    "daily_breakout_years": "日線突破（2020 到 2023 年）",
+    "trendline_break_years": "日線趨勢線突破（2020 到 2023 年）",
+}
+VERSION_NAMES = {
+    "EVERY_SIGNAL": "每個訊號都做",
+    "ONLY_WHILE_BITCOIN_RISES": "只在比特幣上漲時做",
+}
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -430,6 +445,26 @@ def classify_selection_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
         return "REJECTED", "、".join(missed) or "驗證年度未過關"
     if result.get("outcome") == "FORWARD_SHADOW_REVIEW" and all(gates[name] for name in names):
         return "IN_RESEARCH", "通過歷史驗證，尚待新資料的前瞻驗證與人工審查"
+    return "PENDING_VERIFICATION", "評估狀態無法辨識"
+
+
+def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
+    """Read a run that tested fixed versions once. A pass still needs the owner and Shadow."""
+    versions = list((result.get("versions") or {}).values())
+    returns = [version.get("year_return_pct") for version in versions]
+    if not returns or not all(returns):
+        return "PENDING_VERIFICATION", "評估結果缺失或不完整"
+    if result.get("outcome") == "REJECT":
+        best = max(returns, key=lambda years: sum(value > 0 for value in years))
+        if min(best) > 0:
+            return "REJECTED", f"{len(best)} 年都有獲利，但沒有通過其他檢查，無法排除只是運氣"
+        return (
+            "REJECTED",
+            f"{len(versions)} 個固定版本都不合格，最好的版本 {len(best)} 年中有 "
+            f"{sum(value > 0 for value in best)} 年獲利",
+        )
+    if result.get("outcome") == "FORWARD_SHADOW_REVIEW":
+        return "IN_RESEARCH", "通過歷史驗證，尚待人工審查與新資料的前瞻驗證"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
@@ -666,6 +701,46 @@ def _selection_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
+    result, source = receipt["result"], receipt["report"]
+    report = _load_report(source["path"], source["sha256"])
+    name, best = max(
+        result["versions"].items(), key=lambda item: min(item[1]["year_return_pct"])
+    )
+    worst = min(range(len(best["year_return_pct"])), key=best["year_return_pct"].__getitem__)
+    start, end = receipt["update_period"]
+    return _qualification_record(
+        receipt["strategy"],
+        FIXED_VERSION_EVALUATIONS[key],
+        "v0.1",
+        classify_fixed_versions(result),
+        receipt["status"],
+        QUALIFICATION_SOURCES[key],
+        evaluated_on=receipt["date"],
+        run_id=receipt["workflow"]["run_id"],
+        metrics={
+            "basis": f"最好的版本（{VERSION_NAMES[name]}）的最差年度，交易數為每組設定平均",
+            "period": f"{start} 至 {end}（不含）",
+            "provider": receipt["source"]["provider"],
+            "costs": "含手續費、滑價與資金費率",
+            "netReturnPct": best["year_return_pct"][worst],
+            "winRatePct": None,
+            "maxDrawdownPct": best["daily_drawdown_pct"],
+            "sharpe": best["annualized_sharpe"],
+            "profitFactor": None,
+            "tradeCount": round(best["year_trades_per_setting"][worst]),
+        },
+        yearly_results={
+            "source": source["path"],
+            "yearStarts": [f"{year}{start[4:]}" for year in range(int(start[:4]), int(end[:4]))],
+            "groups": [
+                _yearly_group(f"長線（日 K 線）：{VERSION_NAMES[version]}", list(rows.values()))
+                for version, rows in report["setting_year_return_pct"].items()
+            ],
+        },
+    )
+
+
 def _family_record(
     family: dict[str, Any], loaded: dict[str, dict[str, Any]], policy: dict[str, Any]
 ) -> dict[str, Any]:
@@ -753,6 +828,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
         _family_record(family, loaded, policy)
         for family in (*loaded["library"]["families"], *tested)
     ]
+    records += [_fixed_versions_record(key, loaded[key]) for key in FIXED_VERSION_EVALUATIONS]
     selection = loaded["selection_evaluation"]
     records.append(
         _qualification_record(
