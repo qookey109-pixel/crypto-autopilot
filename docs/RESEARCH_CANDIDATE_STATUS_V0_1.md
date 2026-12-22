@@ -203,3 +203,26 @@ It allows [one run](../.github/workflows/forecast-history-trial-v0-1.yml) from `
   way against the range of past moves.
 - **After a pass:** review in Shadow on new data. A lower forecast error does not show that a
   strategy would profit, and nothing here changes the Paper account.
+
+**Result: no model beat the last close.** [Run 51041316949](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51041316949)
+finished on 2026-12-22 and used the one allowed result. None of the nine tests passed. The
+[receipt](../research/receipts/2026-12-22-forecast-history-trial-v0-1-completion.json) links
+the full report.
+
+The table shows the average forecast error across the three coins compared with repeating the
+last close. Positive is worse.
+
+| Model | 1 hour | 6 hours | 24 hours | Failed forecasts |
+| --- | --- | --- | --- | --- |
+| TimesFM 2.5 | +4% | +6% | +10% | 0% |
+| Kronos mini, possible paths only | +48% | +24% | +16% | 14% |
+| Kronos mini, all paths | +40% | +12% | +7% | 0% |
+
+- Both models were worse than the last close for every coin at every distance.
+- **TimesFM 2.5:** its P10 to P90 range held 91%, 83% and 75% of the results at 1, 6 and 24
+  hours, against a nominal 80%. The range of past moves scored slightly better.
+- **Kronos mini:** 1,406 of its 2,940 paths (48%) contained an impossible candle.
+- **Ensemble:** not used, because no model qualified.
+- **Next:** neither model goes to Shadow. This covers these versions and settings, three coins
+  and seven months. It does not rule out other inputs or a trained model, which would need a
+  new plan.
