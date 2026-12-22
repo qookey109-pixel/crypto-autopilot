@@ -18,7 +18,10 @@ from crypto_autopilot.paper.lifecycle_batch_v0_1 import (
     simulate_paper_lifecycle_batch,
     paper_lifecycle_batch_report_id_from_mapping,
 )
-from crypto_autopilot.paper.lifecycle_v0_1 import PaperLifecyclePolicy
+from crypto_autopilot.paper.lifecycle_v0_1 import (
+    PaperLifecyclePolicy,
+    optional_holding_ms,
+)
 from crypto_autopilot.paper.resume_v0_1 import resume_paper_loop
 from crypto_autopilot.paper.run_store_v0_1 import run_store_receipt_evidence
 from crypto_autopilot.paper.session_v0_1 import (
@@ -546,10 +549,12 @@ def _parse_candidate_specs(
     payload: Sequence[object],
     *,
     maximum: int,
-) -> tuple[tuple[Mapping[str, object], float], ...]:
+) -> tuple[tuple[Mapping[str, object], dict[str, object]], ...]:
+    """Return each candidate with its exit rules, as stored in the lifecycle input."""
+
     if len(payload) > maximum:
         raise ValueError("live paper candidate count exceeds policy maximum")
-    parsed: list[tuple[Mapping[str, object], float]] = []
+    parsed: list[tuple[Mapping[str, object], dict[str, object]]] = []
     identities: set[tuple[str, str, int]] = set()
     for index, raw in enumerate(payload):
         if not isinstance(raw, Mapping):
@@ -576,15 +581,19 @@ def _parse_candidate_specs(
         if identity in identities:
             raise ValueError("live paper candidate identity must be unique")
         identities.add(identity)
-        parsed.append((candidate, target_price))
+        exits: dict[str, object] = {"target_price": target_price}
+        holding_ms = optional_holding_ms(raw.get("maximum_holding_ms"))
+        if holding_ms is not None:
+            exits["maximum_holding_ms"] = holding_ms
+        parsed.append((candidate, exits))
     return tuple(parsed)
 
 
-def _candidate_target_map(
-    parsed: Sequence[tuple[Mapping[str, object], float]],
-) -> dict[tuple[str, str, int], float]:
-    output: dict[tuple[str, str, int], float] = {}
-    for candidate, target in parsed:
+def _candidate_exit_map(
+    parsed: Sequence[tuple[Mapping[str, object], dict[str, object]]],
+) -> dict[tuple[str, str, int], dict[str, object]]:
+    output: dict[tuple[str, str, int], dict[str, object]] = {}
+    for candidate, exits in parsed:
         as_of_ms = candidate.get("as_of_ms")
         if not isinstance(as_of_ms, int) or isinstance(as_of_ms, bool):
             raise ValueError("parsed live paper candidate as_of_ms must be integer")
@@ -594,7 +603,7 @@ def _candidate_target_map(
                 str(candidate["strategy_family"]),
                 as_of_ms,
             )
-        ] = target
+        ] = exits
     return output
 
 
@@ -691,14 +700,14 @@ def _new_session_inputs(
     *,
     cycle_report: Mapping[str, object],
     session_report: Mapping[str, object],
-    parsed_specs: Sequence[tuple[Mapping[str, object], float]],
+    parsed_specs: Sequence[tuple[Mapping[str, object], dict[str, object]]],
     tick_time_ms: int,
     feed: LivePaperMarketFeed,
 ) -> tuple[list[dict[str, object]], dict[str, LivePaperMarketFrame], int]:
     prepared = cycle_report.get("prepared_intents")
     if not isinstance(prepared, list) or not prepared:
         raise ValueError("ready live paper cycle prepared_intents are required")
-    targets = _candidate_target_map(parsed_specs)
+    exits = _candidate_exit_map(parsed_specs)
     inputs: list[dict[str, object]] = []
     frames: dict[str, LivePaperMarketFrame] = {}
     request_count = 0
@@ -720,7 +729,7 @@ def _new_session_inputs(
         ):
             raise ValueError("prepared live paper intent identity is invalid")
         key = (symbol, family, as_of_ms)
-        if key not in targets:
+        if key not in exits:
             raise ValueError("prepared live paper intent has no target specification")
         if tick_time_ms <= as_of_ms:
             raise ValueError("live paper market tick must be later than candidate as_of")
@@ -738,7 +747,7 @@ def _new_session_inputs(
         inputs.append(
             {
                 "proposal_id": proposal_id,
-                "target_price": targets[key],
+                **exits[key],
                 "bars": [frame.lifecycle_bar()],
             }
         )

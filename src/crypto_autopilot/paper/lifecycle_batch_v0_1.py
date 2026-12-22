@@ -12,6 +12,7 @@ from crypto_autopilot.paper.lifecycle_v0_1 import (
     build_paper_lifecycle_plan,
     lifecycle_evidence,
     lifecycle_input_from_dict,
+    optional_holding_ms,
     simulate_paper_lifecycle,
 )
 from crypto_autopilot.paper.session_v0_1 import (
@@ -71,6 +72,7 @@ class _BatchItem:
     proposal_id: str
     paper_execution_evidence: Mapping[str, object]
     target_price: float
+    maximum_holding_ms: int | None
     bars: tuple[Mapping[str, object], ...]
 
 
@@ -275,6 +277,7 @@ def _preflight_batch(
             proposal_id=proposal_id,
             paper_execution_evidence=evidence,
             target_price=parsed_target,
+            maximum_holding_ms=optional_holding_ms(raw.get("maximum_holding_ms")),
             bars=tuple(bars),
         )
 
@@ -325,6 +328,7 @@ def simulate_paper_lifecycle_batch(
             decision=decision,
             receipt=receipt,
             target_price=target_price,
+            maximum_holding_ms=item.maximum_holding_ms,
         )
         result = simulate_paper_lifecycle(
             plan=plan,

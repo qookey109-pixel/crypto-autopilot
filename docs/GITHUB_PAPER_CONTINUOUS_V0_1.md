@@ -97,7 +97,8 @@ strategy that exists only in the test file. Once a strategy is registered:
 1. `load_qualified_strategies` binds the registry entry to its reviewed code and
    its qualification receipt. A changed file or a missing receipt stops the run.
 2. The existing router must match the strategy's family, market and regime. The
-   strategy then names a stop and a target, or gives no signal.
+   strategy then names a stop, a target and the maximum holding time it was tested
+   with, or gives no signal.
 3. `plan_position_size` sizes the position from the current ask, the stop and the
    account equity. Several signals share the portfolio limits equally.
 4. The existing candidate adapter, portfolio admission and Paper lifecycle decide
@@ -135,8 +136,6 @@ pull request sets `drawdown_counted_from_slot` to a later slot.
 
 ## Open points before the first registration
 
-- The lifecycle closes a position only at its stop or target. A strategy that was
-  tested with a maximum holding time would behave differently here.
 - Every slot stores the whole account, including all closed trades. In the
   synthetic test each closed trade added about 9 KB to every later slot. At one
   trade per day the 50 MiB cap is reached after roughly one month.
@@ -154,6 +153,9 @@ days).
 - One candle that reaches both levels counts as a stop.
 - The candle that spans the previous wake-up can trigger the stop only.
 - An unfilled entry remainder is not filled at past prices.
+- A position past its maximum holding time leaves at the bid of the first wake-up
+  after the limit, if no stop or target was reached before that. The backtest
+  leaves at the limit itself, so a late wake-up holds the position longer.
 - A missing candle or stale order book stops the run without a result.
 
 The recorded exit time is the wake-up that found it. The report keeps the time

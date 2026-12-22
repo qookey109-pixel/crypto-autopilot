@@ -1,9 +1,10 @@
 """Turn the signals of qualified strategies into sized Paper candidates.
 
 This is the step between a registered strategy and the existing Paper loop. A
-strategy only names its stop and target. Position size comes from the existing
-risk engine, and the existing candidate adapter and portfolio admission still
-decide whether the result may be used. No strategy is defined or selected here.
+strategy only names its stop, target and maximum holding time. Position size comes
+from the existing risk engine, and the existing candidate adapter and portfolio
+admission still decide whether the result may be used. No strategy is defined or
+selected here.
 """
 from __future__ import annotations
 
@@ -33,6 +34,8 @@ ROUNDING_MARGIN = 0.999999
 class EntryLevels:
     stop_price: float
     target_price: float
+    # The limit that the strategy was tested with, or None if it had none.
+    maximum_holding_ms: int | None
 
 
 # Closed 60M candles, oldest first, and the current ask. None means no signal.
@@ -91,7 +94,8 @@ def load_qualified_strategies(
     """Bind each registration to its reviewed code and its recorded evidence."""
     output = []
     receipts = (root / "research/receipts").resolve()
-    for strategy_id, registration in validate_strategy_registry(registry).items():
+    registrations: Mapping[str, Mapping[str, Any]] = validate_strategy_registry(registry)
+    for strategy_id, registration in registrations.items():
         rule = rules.get(strategy_id)
         if rule is None:
             raise StrategyNotExecutable("STRATEGY_RULE_MISSING")
@@ -212,6 +216,7 @@ def propose_entries(
             continue
         specs.append({
             "target_price": signal.levels.target_price,
+            "maximum_holding_ms": signal.levels.maximum_holding_ms,
             "candidate": {
                 "strategy_id": signal.strategy.strategy_id,
                 "strategy_family": family,
