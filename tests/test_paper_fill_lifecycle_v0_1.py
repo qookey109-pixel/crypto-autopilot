@@ -386,6 +386,47 @@ class PaperFillLifecycleV01Tests(unittest.TestCase):
                 target_price=105.0,
             )
 
+    def test_maximum_holding_time_closes_at_the_bar_close(self) -> None:
+        decision, receipt = accepted_chain()
+
+        def run(last: PaperLiquidityBar, limit: int | None = 2_000):
+            plan = build_paper_lifecycle_plan(
+                decision=decision, receipt=receipt, target_price=105.0,
+                maximum_holding_ms=limit,
+            )
+            return simulate_paper_lifecycle(plan=plan, bars=(bar(2_000), bar(3_999), last))
+
+        closed = run(bar(4_000, close=100.5))
+        self.assertEqual((closed.status, closed.reason), ("CLOSED", "MAXIMUM_HOLDING_TIME"))
+        self.assertEqual((closed.exit_time_ms, closed.raw_exit_price), (4_000, 100.5))
+        self.assertEqual(run(bar(4_000, low=94.0)).reason, "STOP")
+        self.assertEqual(run(bar(4_000, high=106.0)).reason, "TARGET")
+        self.assertEqual(run(bar(4_000), limit=2_001).status, "OPEN_POSITION")
+        self.assertEqual(run(bar(4_000), limit=None).status, "OPEN_POSITION")
+        for invalid in (0, -1, True, 1.5):
+            with self.subTest(limit=invalid), self.assertRaises(ValueError):
+                run(bar(4_000), limit=invalid)
+
+    def test_maximum_holding_time_also_ends_a_partial_entry(self) -> None:
+        decision, receipt = accepted_chain()
+        plan = build_paper_lifecycle_plan(
+            decision=decision, receipt=receipt, target_price=105.0, maximum_holding_ms=1_000,
+        )
+        result = simulate_paper_lifecycle(
+            plan=plan, bars=(bar(2_000, available=1_000.0), bar(3_000, available=0.0)),
+        )
+        self.assertEqual((result.status, result.reason), ("CLOSED", "MAXIMUM_HOLDING_TIME"))
+        self.assertEqual(result.filled_notional_usd, 50.0)
+
+    def test_plan_without_a_holding_limit_keeps_its_recorded_id_and_report(self) -> None:
+        decision, receipt = accepted_chain()
+        plan = build_paper_lifecycle_plan(decision=decision, receipt=receipt, target_price=105.0)
+        result = simulate_paper_lifecycle(plan=plan, bars=(bar(2_000),))
+        report = lifecycle_evidence(plan=plan, result=result, policy=PaperLifecyclePolicy())
+        self.assertEqual(plan.lifecycle_id, "paper-life-v0-1-"
+                         "748e56a490983921ccee41932d83153f34f1aebe47b18ee231726c4fe284684f")
+        self.assertNotIn("maximum_holding_ms", report["plan"])
+
     def test_bars_must_be_strictly_increasing(self) -> None:
         decision, receipt = accepted_chain()
         plan = build_paper_lifecycle_plan(

@@ -132,6 +132,7 @@ class PaperLifecyclePlan:
     requested_notional_usd: float
     stop_price: float
     target_price: float
+    maximum_holding_ms: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,11 +167,22 @@ def _sha256(payload: Mapping[str, object]) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def optional_holding_ms(value: object) -> int | None:
+    """Read a maximum holding time. None means that only stop and target close."""
+
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        raise ValueError("maximum_holding_ms must be a positive integer")
+    return value
+
+
 def build_paper_lifecycle_plan(
     *,
     decision: PaperExecutionDecision,
     receipt: PaperExecutionReceipt,
     target_price: float,
+    maximum_holding_ms: int | None = None,
 ) -> PaperLifecyclePlan:
     """Bind an accepted Repository Paper Broker receipt to lifecycle simulation."""
 
@@ -223,6 +235,9 @@ def build_paper_lifecycle_plan(
         "stop_price": intent.stop_price,
         "target_price": target_price,
     }
+    # A plan without a time limit keeps the id it always had.
+    if optional_holding_ms(maximum_holding_ms) is not None:
+        payload["maximum_holding_ms"] = maximum_holding_ms
     return PaperLifecyclePlan(
         lifecycle_id=f"paper-life-v0-1-{_sha256(payload)}",
         intent_id=intent.intent_id,
@@ -232,6 +247,7 @@ def build_paper_lifecycle_plan(
         requested_notional_usd=intent.notional_usd,
         stop_price=intent.stop_price,
         target_price=target_price,
+        maximum_holding_ms=maximum_holding_ms,
     )
 
 
@@ -274,9 +290,11 @@ def simulate_paper_lifecycle(
     bars: Sequence[PaperLiquidityBar],
     policy: PaperLifecyclePolicy = PaperLifecyclePolicy(),
 ) -> PaperLifecycleResult:
-    """Simulate causal paper fills and LONG stop/target lifecycle.
+    """Simulate causal paper fills and LONG stop/target/time lifecycle.
 
-    Only bars strictly later than plan.as_of_ms may participate.
+    Only bars strictly later than plan.as_of_ms may participate. A time limit
+    counts from the first fill and closes at the close of the first bar that
+    reaches it, unless the same bar reaches the stop or the target.
     """
 
     ordered = tuple(bars)
@@ -304,6 +322,21 @@ def simulate_paper_lifecycle(
                 ),
             )
         )
+
+    def exit_for(bar: PaperLiquidityBar) -> tuple[float, str] | None:
+        level = _exit_reason_for_long(
+            bar,
+            stop_price=plan.stop_price,
+            target_price=plan.target_price,
+            conservative_same_bar_exit=policy.conservative_same_bar_exit,
+        )
+        if (
+            level is None
+            and plan.maximum_holding_ms is not None
+            and bar.time_ms - fills[0].time_ms >= plan.maximum_holding_ms
+        ):
+            return bar.close, "MAXIMUM_HOLDING_TIME"
+        return level
 
     emit(plan.as_of_ms, "ORDER_ACCEPTED", notional_usd=plan.requested_notional_usd)
 
@@ -421,12 +454,7 @@ def simulate_paper_lifecycle(
                     )
                     fill_notional = 0.0
                 if fill_notional <= 0.0:
-                    exit_hit = _exit_reason_for_long(
-                        bar,
-                        stop_price=plan.stop_price,
-                        target_price=plan.target_price,
-                        conservative_same_bar_exit=policy.conservative_same_bar_exit,
-                    )
+                    exit_hit = exit_for(bar)
                     if exit_hit is not None:
                         raw_exit, reason = exit_hit
                         emit(
@@ -483,12 +511,7 @@ def simulate_paper_lifecycle(
                 emit(bar.time_ms, "ENTRY_FILLED")
 
             if total_quantity > 0.0:
-                exit_hit = _exit_reason_for_long(
-                    bar,
-                    stop_price=plan.stop_price,
-                    target_price=plan.target_price,
-                    conservative_same_bar_exit=policy.conservative_same_bar_exit,
-                )
+                exit_hit = exit_for(bar)
                 if exit_hit is not None:
                     raw_exit, reason = exit_hit
                     if remaining > 0.0:
@@ -535,12 +558,7 @@ def simulate_paper_lifecycle(
             continue
 
         if total_quantity > 0.0:
-            exit_hit = _exit_reason_for_long(
-                bar,
-                stop_price=plan.stop_price,
-                target_price=plan.target_price,
-                conservative_same_bar_exit=policy.conservative_same_bar_exit,
-            )
+            exit_hit = exit_for(bar)
             if exit_hit is not None:
                 raw_exit, reason = exit_hit
                 return _closed_result(
@@ -713,9 +731,13 @@ def lifecycle_evidence(
     result: PaperLifecycleResult,
     policy: PaperLifecyclePolicy,
 ) -> dict[str, object]:
+    plan_payload = asdict(plan)
+    if plan.maximum_holding_ms is None:
+        # Reports recorded before time limits existed must still replay exactly.
+        del plan_payload["maximum_holding_ms"]
     return {
         "schema": "qookey-paper-fill-lifecycle-report-v0.1",
-        "plan": asdict(plan),
+        "plan": plan_payload,
         "result": asdict(result),
         "policy": asdict(policy),
         "authority": {
