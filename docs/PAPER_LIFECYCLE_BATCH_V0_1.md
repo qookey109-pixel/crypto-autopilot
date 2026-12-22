@@ -57,6 +57,7 @@ Each lifecycle input provides:
 
 - proposal id;
 - explicit target price;
+- optional `maximum_holding_ms`;
 - chronological normalized OHLC bars;
 - explicit `available_notional_usd` per bar.
 

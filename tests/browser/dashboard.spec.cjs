@@ -671,15 +671,15 @@ test("cloud paper readiness clears stale success when dashboard fetch fails", as
 });
 
 
-test("VNext dark workspace exposes research links before evidence and keyboard System navigation", async ({ page, baseURL }) => {
+test("the running account comes first and System navigation works by keyboard", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
+  const figures = await page.locator("#view-overview .paper-account-figures").boundingBox();
+  expect(figures).not.toBeNull();
+  expect(figures.y + figures.height).toBeLessThanOrEqual(844);
   for (const label of ["EasyRead", "Yaozi", "Cloudflare Clef"]) {
-    const link = page.locator(".external-research-links a").filter({ hasText: label });
-    const box = await link.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    await expect(page.locator(".external-research-links a").filter({ hasText: label })).toBeVisible();
   }
   const shortcut = page.locator(".system-shortcut");
   await shortcut.focus();

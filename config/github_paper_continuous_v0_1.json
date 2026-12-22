@@ -13,10 +13,12 @@
     "pionex": 23,
     "coinmetrics": 1
   },
+  "max_position_requests_per_cycle": 6,
   "max_cycles_per_utc_day": 12,
   "max_tracked_bytes": 52428800,
   "initial_virtual_equity_usd": 10000,
-  "non_empty_strategy_registry": "STOP_FOR_REVIEW",
+  "account_risk": "config/paper_account_risk_v0_1.json",
+  "non_empty_strategy_registry": "SIMULATE_REVIEWED_STRATEGIES_WITHIN_ACCOUNT_RISK",
   "monthly_budget_usd": 0,
   "deny": [
     "retry",
