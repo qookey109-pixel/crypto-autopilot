@@ -1,0 +1,1043 @@
+{
+  "schema": "qookey-strategy-family-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-23",
+  "repository_main_at_execution": "7f77508e90472369c37b69fb178738a220ae3bc6",
+  "plan": "config/generated_pionex_batch_2_evaluation_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51187560308,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-report.json",
+    "sha256": "b8860f1f43c7d7305c42f8cd6e91c6e11ca0d3b902332dedd340083a2ca1b763",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "pionex_public_futures",
+    "delivery": "public_rest",
+    "coin_count": 320,
+    "provider_requests": 4758,
+    "candle_rows": 1239196,
+    "funding_rows": 976341,
+    "candles_range_repaired": 83,
+    "candles_removed_as_invalid": 0,
+    "candles_without_funding": 29
+  },
+  "update_period": [
+    "2023-08-01",
+    "2025-08-01"
+  ],
+  "families": {
+    "GENERATED_PIONEX_BATCH_2": {
+      "outcome": "REJECT",
+      "candidate_count": 24,
+      "complete_matrix": true,
+      "candidates_with_positive_worst_year": 4,
+      "eligible_candidate_count": 4,
+      "selection_status": "ISOLATED_PEAK_REJECTED",
+      "selected_candidate_id": null,
+      "validation_opened": false,
+      "best_group": "momentum/calm/quick:POSITION",
+      "diagnostic_leader": {
+        "candidate_id": "sg-v0-2-f1ef4af1db5d8c75",
+        "horizon": "POSITION",
+        "parameters": {
+          "lookback": 24,
+          "strength_atr": 2.0
+        },
+        "fold_return_pct": [
+          0.1980953947799513,
+          0.6939754438694878
+        ],
+        "worst_fold_return_pct": 0.1980953947799513,
+        "worst_fold_drawdown_pct": 0.6738627086384175,
+        "fold_trades": [
+          175,
+          508
+        ],
+        "total_trades": 683
+      },
+      "groups": {
+        "macd_turn/long_trend/wide:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 2,
+          "selection_status": "ISOLATED_PEAK_REJECTED",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 1,
+          "candidates_profitable_before_costs": 3,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-4df219f1776a3994",
+            "horizon": "SWING",
+            "parameters": {
+              "fast": 8,
+              "slow": 26
+            },
+            "fold_return_pct": [
+              1.330007123214294,
+              0.1590695537874165
+            ],
+            "worst_fold_return_pct": 0.1590695537874165,
+            "worst_fold_drawdown_pct": 3.4097116130099803,
+            "fold_trades": [
+              1137,
+              1414
+            ],
+            "total_trades": 2551
+          },
+          "validation_opened": false
+        },
+        "momentum/calm/quick:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 2,
+          "selection_status": "ISOLATED_PEAK_REJECTED",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-f1ef4af1db5d8c75",
+            "horizon": "POSITION",
+            "parameters": {
+              "lookback": 24,
+              "strength_atr": 2.0
+            },
+            "fold_return_pct": [
+              0.1980953947799513,
+              0.6939754438694878
+            ],
+            "worst_fold_return_pct": 0.1980953947799513,
+            "worst_fold_drawdown_pct": 0.6738627086384175,
+            "fold_trades": [
+              175,
+              508
+            ],
+            "total_trades": 683
+          },
+          "validation_opened": false
+        },
+        "range_bounce/active/quick:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "NO_ELIGIBLE_CANDIDATE",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-32d22688bf18884a",
+            "horizon": "POSITION",
+            "parameters": {
+              "range_window": 20,
+              "zone": 0.1
+            },
+            "fold_return_pct": [
+              -0.19212905060466134,
+              -0.3453103209524966
+            ],
+            "worst_fold_return_pct": -0.3453103209524966,
+            "worst_fold_drawdown_pct": 2.055512796472747,
+            "fold_trades": [
+              200,
+              484
+            ],
+            "total_trades": 684
+          },
+          "validation_opened": false
+        },
+        "rsi_recovery/none/quick:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "NO_ELIGIBLE_CANDIDATE",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 1,
+          "candidates_profitable_after_costs": 1,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-05a2b1ae745d505c",
+            "horizon": "POSITION",
+            "parameters": {
+              "oversold": 30,
+              "rsi_window": 14
+            },
+            "fold_return_pct": [
+              -0.34174466295641137,
+              0.5003542187719034
+            ],
+            "worst_fold_return_pct": -0.34174466295641137,
+            "worst_fold_drawdown_pct": 1.0922101452794153,
+            "fold_trades": [
+              196,
+              333
+            ],
+            "total_trades": 529
+          },
+          "validation_opened": false
+        },
+        "squeeze_release/active/wide:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "NO_ELIGIBLE_CANDIDATE",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 3,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-ef1d4398d6008fbb",
+            "horizon": "SWING",
+            "parameters": {
+              "band_window": 30,
+              "squeeze_fraction": 0.1
+            },
+            "fold_return_pct": [
+              -0.23041567594805912,
+              0.3241653013426937
+            ],
+            "worst_fold_return_pct": -0.23041567594805912,
+            "worst_fold_drawdown_pct": 0.8208615836437727,
+            "fold_trades": [
+              160,
+              212
+            ],
+            "total_trades": 372
+          },
+          "validation_opened": false
+        },
+        "trend_pullback/none/quick:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "NO_ELIGIBLE_CANDIDATE",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-5c6e0a9739ed0c77",
+            "horizon": "SWING",
+            "parameters": {
+              "fast": 20,
+              "slow": 50
+            },
+            "fold_return_pct": [
+              -0.853205998130957,
+              -0.49218418573984124
+            ],
+            "worst_fold_return_pct": -0.853205998130957,
+            "worst_fold_drawdown_pct": 3.3624764099285165,
+            "fold_trades": [
+              1833,
+              2326
+            ],
+            "total_trades": 4159
+          },
+          "validation_opened": false
+        }
+      },
+      "comparison_only_groups": {
+        "breakout:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 12,
+          "candidates_with_positive_worst_year": 11,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 12,
+          "candidates_profitable_after_costs": 12,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0090-78a250614bee-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "atr_stop": 2.0,
+              "donchian_window": 20,
+              "minimum_volume_z": 1.0
+            },
+            "fold_return_pct": [
+              1.2442750091680166,
+              0.896591782986178
+            ],
+            "worst_fold_return_pct": 0.896591782986178,
+            "worst_fold_drawdown_pct": 1.0250700548808722,
+            "fold_trades": [
+              381,
+              543
+            ],
+            "total_trades": 924
+          },
+          "validation_opened": false
+        },
+        "breakout:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 12,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 4,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0095-164f67612ad1",
+            "horizon": "SWING",
+            "parameters": {
+              "atr_stop": 2.5,
+              "donchian_window": 55,
+              "minimum_volume_z": 0.0
+            },
+            "fold_return_pct": [
+              -0.6037352763251569,
+              0.06879614521773103
+            ],
+            "worst_fold_return_pct": -0.6037352763251569,
+            "worst_fold_drawdown_pct": 3.347761191447085,
+            "fold_trades": [
+              1369,
+              2059
+            ],
+            "total_trades": 3428
+          },
+          "validation_opened": false
+        },
+        "failed_breakout_short:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 1,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0001-2cc723c70499-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 0.786
+            },
+            "fold_return_pct": [
+              0.13659389483580142,
+              -0.03541249051633999
+            ],
+            "worst_fold_return_pct": -0.03541249051633999,
+            "worst_fold_drawdown_pct": 0.16459704423833488,
+            "fold_trades": [
+              45,
+              40
+            ],
+            "total_trades": 85
+          },
+          "validation_opened": false
+        },
+        "failed_breakout_short:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0001-2cc723c70499",
+            "horizon": "SWING",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 0.786
+            },
+            "fold_return_pct": [
+              -0.9271695954752524,
+              -0.9587309821072587
+            ],
+            "worst_fold_return_pct": -0.9587309821072587,
+            "worst_fold_drawdown_pct": 1.2809702903901043,
+            "fold_trades": [
+              341,
+              433
+            ],
+            "total_trades": 774
+          },
+          "validation_opened": false
+        },
+        "failed_breakout_short_control:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0005-8f454df5f765-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 0.786
+            },
+            "fold_return_pct": [
+              0.05011078763177412,
+              -0.10852716557674391
+            ],
+            "worst_fold_return_pct": -0.10852716557674391,
+            "worst_fold_drawdown_pct": 0.3128893245640363,
+            "fold_trades": [
+              76,
+              76
+            ],
+            "total_trades": 152
+          },
+          "validation_opened": false
+        },
+        "failed_breakout_short_control:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0005-8f454df5f765",
+            "horizon": "SWING",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 0.786
+            },
+            "fold_return_pct": [
+              -2.607714282520157,
+              -2.1920930702473806
+            ],
+            "worst_fold_return_pct": -2.607714282520157,
+            "worst_fold_drawdown_pct": 2.611381075576802,
+            "fold_trades": [
+              463,
+              591
+            ],
+            "total_trades": 1054
+          },
+          "validation_opened": false
+        },
+        "macd_turn/none/balanced:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 4,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-fcef795094a16e48",
+            "horizon": "POSITION",
+            "parameters": {
+              "fast": 12,
+              "slow": 26
+            },
+            "fold_return_pct": [
+              0.3888473809676052,
+              0.4704118467387941
+            ],
+            "worst_fold_return_pct": 0.3888473809676052,
+            "worst_fold_drawdown_pct": 3.2305232189217437,
+            "fold_trades": [
+              544,
+              944
+            ],
+            "total_trades": 1488
+          },
+          "validation_opened": false
+        },
+        "mean_reversion:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 12,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0060-76c14352d1d0-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "exit_window": 10,
+              "lookback": 40,
+              "z_entry": 2.5
+            },
+            "fold_return_pct": [
+              -0.13530995772035315,
+              -0.14498400822023916
+            ],
+            "worst_fold_return_pct": -0.14498400822023916,
+            "worst_fold_drawdown_pct": 0.435250211896987,
+            "fold_trades": [
+              171,
+              171
+            ],
+            "total_trades": 342
+          },
+          "validation_opened": false
+        },
+        "mean_reversion:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 12,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0054-71b8a4a7c16e",
+            "horizon": "SWING",
+            "parameters": {
+              "exit_window": 5,
+              "lookback": 40,
+              "z_entry": 2.5
+            },
+            "fold_return_pct": [
+              -2.3410300734373224,
+              -2.7241560724302505
+            ],
+            "worst_fold_return_pct": -2.7241560724302505,
+            "worst_fold_drawdown_pct": 3.13842386670643,
+            "fold_trades": [
+              1367,
+              2141
+            ],
+            "total_trades": 3508
+          },
+          "validation_opened": false
+        },
+        "momentum/long_trend/quick:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-8e2ba811c37db69d",
+            "horizon": "POSITION",
+            "parameters": {
+              "lookback": 24,
+              "strength_atr": 2.0
+            },
+            "fold_return_pct": [
+              0.3167136722842745,
+              -0.04632846374039712
+            ],
+            "worst_fold_return_pct": -0.04632846374039712,
+            "worst_fold_drawdown_pct": 0.7870911312363282,
+            "fold_trades": [
+              228,
+              320
+            ],
+            "total_trades": 548
+          },
+          "validation_opened": false
+        },
+        "range_bounce/active/wide:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-4802a3c3b0bde485",
+            "horizon": "POSITION",
+            "parameters": {
+              "range_window": 20,
+              "zone": 0.1
+            },
+            "fold_return_pct": [
+              0.08400153534506849,
+              -0.16653587746933152
+            ],
+            "worst_fold_return_pct": -0.16653587746933152,
+            "worst_fold_drawdown_pct": 1.877143300253381,
+            "fold_trades": [
+              183,
+              406
+            ],
+            "total_trades": 589
+          },
+          "validation_opened": false
+        },
+        "range_grid:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 1,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0011-4d5b0448ea7c-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "cells": 6,
+              "range_bars": 60
+            },
+            "fold_return_pct": [
+              0.0037394235626653227,
+              0.5027027450388966
+            ],
+            "worst_fold_return_pct": 0.0037394235626653227,
+            "worst_fold_drawdown_pct": 0.912602803667617,
+            "fold_trades": [
+              270,
+              468
+            ],
+            "total_trades": 738
+          },
+          "validation_opened": false
+        },
+        "range_grid:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 1,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 1,
+          "candidates_profitable_after_costs": 1,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0011-4d5b0448ea7c",
+            "horizon": "SWING",
+            "parameters": {
+              "cells": 6,
+              "range_bars": 60
+            },
+            "fold_return_pct": [
+              0.05455472864559496,
+              0.009468808137502727
+            ],
+            "worst_fold_return_pct": 0.009468808137502727,
+            "worst_fold_drawdown_pct": 0.04064689600209448,
+            "fold_trades": [
+              28,
+              29
+            ],
+            "total_trades": 57
+          },
+          "validation_opened": false
+        },
+        "range_grid_control:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0015-3fdb13f00025-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "cells": 6,
+              "range_bars": 60
+            },
+            "fold_return_pct": [
+              0.5362991263949457,
+              0.910718918941944
+            ],
+            "worst_fold_return_pct": 0.5362991263949457,
+            "worst_fold_drawdown_pct": 0.9972105160726663,
+            "fold_trades": [
+              277,
+              493
+            ],
+            "total_trades": 770
+          },
+          "validation_opened": false
+        },
+        "range_grid_control:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 1,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 1,
+          "candidates_profitable_after_costs": 1,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0015-3fdb13f00025",
+            "horizon": "SWING",
+            "parameters": {
+              "cells": 6,
+              "range_bars": 60
+            },
+            "fold_return_pct": [
+              0.04296284874185652,
+              0.0038284729119153482
+            ],
+            "worst_fold_return_pct": 0.0038284729119153482,
+            "worst_fold_drawdown_pct": 0.07370860704082327,
+            "fold_trades": [
+              30,
+              31
+            ],
+            "total_trades": 61
+          },
+          "validation_opened": false
+        },
+        "rsi_recovery/calm/quick:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 0,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-00f383b737d6e331",
+            "horizon": "SWING",
+            "parameters": {
+              "oversold": 30,
+              "rsi_window": 14
+            },
+            "fold_return_pct": [
+              -1.0366305118483021,
+              -2.043209130875756
+            ],
+            "worst_fold_return_pct": -2.043209130875756,
+            "worst_fold_drawdown_pct": 2.241840005425988,
+            "fold_trades": [
+              618,
+              1019
+            ],
+            "total_trades": 1637
+          },
+          "validation_opened": false
+        },
+        "squeeze_release/none/balanced:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 1,
+          "candidates_profitable_after_costs": 0,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-bea341c1a3f86a6b",
+            "horizon": "SWING",
+            "parameters": {
+              "band_window": 30,
+              "squeeze_fraction": 0.1
+            },
+            "fold_return_pct": [
+              -1.6737862299876394,
+              1.7565188693369649
+            ],
+            "worst_fold_return_pct": -1.6737862299876394,
+            "worst_fold_drawdown_pct": 2.6326445244781116,
+            "fold_trades": [
+              869,
+              1256
+            ],
+            "total_trades": 2125
+          },
+          "validation_opened": false
+        },
+        "trend_following:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 8,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 8,
+          "candidates_profitable_after_costs": 8,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0017-86c691f587f4-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "confirmation_bars": 1,
+              "fast_window": 10,
+              "slow_window": 50
+            },
+            "fold_return_pct": [
+              1.7652071185306761,
+              0.0984156173973183
+            ],
+            "worst_fold_return_pct": 0.0984156173973183,
+            "worst_fold_drawdown_pct": 0.9678991077867738,
+            "fold_trades": [
+              195,
+              436
+            ],
+            "total_trades": 631
+          },
+          "validation_opened": false
+        },
+        "trend_following:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 8,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 7,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0020-42f1bc197121",
+            "horizon": "SWING",
+            "parameters": {
+              "confirmation_bars": 1,
+              "fast_window": 20,
+              "slow_window": 100
+            },
+            "fold_return_pct": [
+              0.17054287471520713,
+              1.8630834470996671
+            ],
+            "worst_fold_return_pct": 0.17054287471520713,
+            "worst_fold_drawdown_pct": 2.509408389583112,
+            "fold_trades": [
+              779,
+              1343
+            ],
+            "total_trades": 2122
+          },
+          "validation_opened": false
+        },
+        "trendline_reversal:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 2,
+          "candidates_profitable_after_costs": 1,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0002-04278d531834-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 1.0
+            },
+            "fold_return_pct": [
+              -0.0018413872933886744,
+              0.14120001129096504
+            ],
+            "worst_fold_return_pct": -0.0018413872933886744,
+            "worst_fold_drawdown_pct": 0.5326883684356964,
+            "fold_trades": [
+              52,
+              83
+            ],
+            "total_trades": 135
+          },
+          "validation_opened": false
+        },
+        "trendline_reversal:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 4,
+          "candidates_profitable_after_costs": 4,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0004-50ba92d470c8",
+            "horizon": "SWING",
+            "parameters": {
+              "swing_bars": 5,
+              "target_extension": 1.0
+            },
+            "fold_return_pct": [
+              -0.35869106719672583,
+              1.5832334324326514
+            ],
+            "worst_fold_return_pct": -0.35869106719672583,
+            "worst_fold_drawdown_pct": 1.7967009138377676,
+            "fold_trades": [
+              341,
+              579
+            ],
+            "total_trades": 920
+          },
+          "validation_opened": false
+        },
+        "trendline_reversal_control:POSITION": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 2,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 4,
+          "candidates_profitable_after_costs": 4,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0006-be66addde5be-1d",
+            "horizon": "POSITION",
+            "parameters": {
+              "swing_bars": 3,
+              "target_extension": 1.0
+            },
+            "fold_return_pct": [
+              1.398190907493424,
+              1.2412382481219897
+            ],
+            "worst_fold_return_pct": 1.2412382481219897,
+            "worst_fold_drawdown_pct": 1.3126130516545986,
+            "fold_trades": [
+              257,
+              440
+            ],
+            "total_trades": 697
+          },
+          "validation_opened": false
+        },
+        "trendline_reversal_control:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 0,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 4,
+          "candidates_profitable_after_costs": 2,
+          "diagnostic_leader": {
+            "candidate_id": "sr-v0-1-0008-7cf923637943",
+            "horizon": "SWING",
+            "parameters": {
+              "swing_bars": 5,
+              "target_extension": 1.0
+            },
+            "fold_return_pct": [
+              -0.20473858277917367,
+              4.292465615607233
+            ],
+            "worst_fold_return_pct": -0.20473858277917367,
+            "worst_fold_drawdown_pct": 3.285002361179723,
+            "fold_trades": [
+              979,
+              1432
+            ],
+            "total_trades": 2411
+          },
+          "validation_opened": false
+        },
+        "volume_thrust/none/wide:SWING": {
+          "outcome": "REJECT",
+          "candidate_count": 4,
+          "candidates_with_positive_worst_year": 4,
+          "eligible_candidate_count": 0,
+          "selection_status": "COMPARISON_ONLY",
+          "selected_candidate_id": null,
+          "stable_neighbor_count": 0,
+          "candidates_profitable_before_costs": 4,
+          "candidates_profitable_after_costs": 4,
+          "diagnostic_leader": {
+            "candidate_id": "sg-v0-2-18e81b6c696d21ed",
+            "horizon": "SWING",
+            "parameters": {
+              "body_atr": 1.0,
+              "volume_z": 1.0
+            },
+            "fold_return_pct": [
+              1.8212460660243845,
+              2.384555182220316
+            ],
+            "worst_fold_return_pct": 1.8212460660243845,
+            "worst_fold_drawdown_pct": 6.238989302216835,
+            "fold_trades": [
+              1655,
+              2512
+            ],
+            "total_trades": 4167
+          },
+          "validation_opened": false
+        }
+      }
+    }
+  },
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  },
+  "trials_in_overfitting_checks": 160,
+  "coverage": {
+    "coins_with_candles": 320,
+    "delisted_coins_read": 0,
+    "delisted_provider": "binance_usdm",
+    "eligible_by_update_year": [
+      {
+        "distinct_coins": 116,
+        "first_month": 17,
+        "last_month": 86,
+        "median_month": 68
+      },
+      {
+        "distinct_coins": 172,
+        "first_month": 76,
+        "last_month": 110,
+        "median_month": 99
+      }
+    ],
+    "eligible_in_validation_year": {
+      "distinct_coins": 240,
+      "first_month": 131,
+      "last_month": 94,
+      "median_month": 99
+    }
+  },
+  "batch_sha256": "8484191692baeb2b2c22ff87c6052c628160521ae4c81514a86ca21cd63a6858"
+}

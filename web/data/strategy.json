@@ -145,16 +145,17 @@
       "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
       "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 20,
-      "versionCount": 21,
+      "strategyCount": 21,
+      "versionCount": 22,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 16,
+        "REJECTED": 17,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -981,6 +982,153 @@
                   "medianPct": -0.5037077574340798,
                   "highestPct": -0.16653587746933152,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "GENERATED_PIONEX_BATCH_2",
+        "name": "自動產生的策略（全部 Pionex 幣種第二批）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "24 個候選中 4 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json",
+          "runId": 51187560308
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 0.1980953947799513,
+          "winRatePct": null,
+          "maxDrawdownPct": 0.6738627086384175,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 683
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "MACD 轉強：長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.07632951622142947,
+                  "medianPct": 0.9686163930634373,
+                  "highestPct": 1.330007123214294,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": -0.09449175485282124,
+                  "medianPct": 0.043220691904571895,
+                  "highestPct": 0.1590695537874165,
+                  "profitableCount": 2
+                }
+              ]
+            },
+            {
+              "name": "波動縮小後突破：長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.7250764218413974,
+                  "medianPct": -0.5309541580134192,
+                  "highestPct": -0.23041567594805912,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": 0.19003860349020574,
+                  "medianPct": 0.3891228555702453,
+                  "highestPct": 0.5156511347886861,
+                  "profitableCount": 4
+                }
+              ]
+            },
+            {
+              "name": "趨勢中拉回：長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.9227303279835675,
+                  "medianPct": -0.7234709857123378,
+                  "highestPct": 0.26813551782221,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -1.7631550773258398,
+                  "medianPct": -1.1287154074832662,
+                  "highestPct": -0.49218418573984124,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "動能：長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 0.1980953947799513,
+                  "medianPct": 0.382996735103458,
+                  "highestPct": 0.4540884100669329,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -0.4082630614611893,
+                  "medianPct": -0.14315445004238203,
+                  "highestPct": 0.6939754438694878,
+                  "profitableCount": 2
+                }
+              ]
+            },
+            {
+              "name": "區間反彈：長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.19212905060466134,
+                  "medianPct": -0.015236503436777404,
+                  "highestPct": 0.04596570804344946,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -0.6785037182523213,
+                  "medianPct": -0.5732601594443276,
+                  "highestPct": -0.3453103209524966,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "RSI 回升：長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -1.1665907482684923,
+                  "medianPct": -0.769253583692292,
+                  "highestPct": -0.34174466295641137,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -0.08906370244953221,
+                  "medianPct": 0.3575104123365924,
+                  "highestPct": 0.5003542187719034,
+                  "profitableCount": 3
                 }
               ]
             }
