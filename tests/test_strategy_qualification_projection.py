@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 17)
-        self.assertEqual(projection["summary"]["versionCount"], 18)
+        self.assertEqual(projection["summary"]["strategyCount"], 18)
+        self.assertEqual(projection["summary"]["versionCount"], 19)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 13, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 14, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -75,6 +75,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("BREAKOUT", "library-v0.1"): (36, 3),
             ("MEAN_REVERSION", "library-v0.1"): (36, 3),
             ("GENERATED_BATCH_1", "v0.1"): (24, 3),
+            ("GENERATED_PIONEX_BATCH_1", "v0.1"): (24, 2),
             ("PIONEX_ALL_COIN", "v0.1"): (64, 2),
             ("TRENDLINE_REVERSAL", "v0.1"): (8, 2),
             ("DAILY_BREAKOUT_EARLIER_YEARS", "v0.1"): (24, 3),
@@ -93,6 +94,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
                 for year in group["years"]:
                     self.assertLessEqual(year["lowestPct"], year["medianPct"])
                     self.assertLessEqual(year["medianPct"], year["highestPct"])
+        ideas = records[("GENERATED_PIONEX_BATCH_1", "v0.1")]["yearlyResults"]["groups"]
+        self.assertEqual(len(ideas), 6)
+        self.assertIn("放量大漲：長線（4 小時 K 線）", [group["name"] for group in ideas])
         swing = records[("TREND_FOLLOWING", "library-v0.1")]["yearlyResults"]["groups"][2]
         leader = _sources()["trend_evaluation"]["families"]["TREND_FOLLOWING"]["diagnostic_leader"]
         for value, year in zip(leader["fold_return_pct"], swing["years"], strict=True):

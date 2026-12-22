@@ -299,6 +299,9 @@ QUALIFICATION_SOURCES = {
         "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json"
     ),
     "hedged_funding": "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
+    "generated_pionex_evaluation": (
+        "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -311,11 +314,13 @@ FAMILY_EVALUATIONS = (
     "generated_evaluation",
     "all_coin_evaluation",
     "trendline_evaluation",
+    "generated_pionex_evaluation",
 )
 # Tested ideas that are not part of the strategy library.
 TESTED_FAMILIES = (
     "FIBONACCI_PULLBACK",
     "GENERATED_BATCH_1",
+    "GENERATED_PIONEX_BATCH_1",
     "PIONEX_ALL_COIN",
     "TRENDLINE_REVERSAL",
 )
@@ -339,8 +344,18 @@ FAMILY_NAMES = {
     "LOW_VOLATILITY_RANGE": "低波動區間",
     "FIBONACCI_PULLBACK": "斐波那契拉回",
     "GENERATED_BATCH_1": "自動產生的策略（第一批）",
+    "GENERATED_PIONEX_BATCH_1": "自動產生的策略（全部 Pionex 幣種第一批）",
     "PIONEX_ALL_COIN": "全部 Pionex 幣種：趨勢、突破、均值回歸",
     "TRENDLINE_REVERSAL": "趨勢線反轉（2140 影片）",
+}
+# A generated idea is named "trigger/filter/exit". The trigger says what the idea waits for.
+TRIGGER_NAMES = {
+    "momentum": "動能",
+    "macd_turn": "MACD 轉強",
+    "squeeze_release": "波動縮小後突破",
+    "volume_thrust": "放量大漲",
+    "rsi_recovery": "RSI 回升",
+    "range_bounce": "區間反彈",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
@@ -598,13 +613,15 @@ def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str,
         if part["selection"]["status"] != "COMPARISON_ONLY"
         for candidate_id, candidate in part["candidates"].items()
     }
-    # The first all-coin report compares several families, so each group also names its family.
+    # An all-coin report can hold several families or ideas, so each group also names its own.
     named = "groups" in report and len({c["family"] for c in candidates.values()}) > 1
     groups: dict[str, list[list[float]]] = {}
     for candidate in sorted(candidates.values(), key=lambda c: list(HORIZON_NAMES).index(c["horizon"])):
         name = HORIZON_NAMES[candidate["horizon"]]
         if named:
-            name = f"{FAMILY_NAMES[candidate['family'].upper()]}：{name}"
+            family, *parts = candidate["family"].split("/")
+            title = TRIGGER_NAMES[family] if parts else FAMILY_NAMES[family.upper()]
+            name = f"{title}：{name}"
         groups.setdefault(name, []).append(candidate["fold_return_pct"])
     first, last = (int(day[:4]) for day in receipt["update_period"])
     return {
