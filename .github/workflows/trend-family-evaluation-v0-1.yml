@@ -21,7 +21,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: trend-family-evaluation-v0-1
+  # Different plans may run side by side. The same plan never does.
+  group: trend-family-evaluation-v0-1-${{ inputs.plan }}
   cancel-in-progress: false
 
 jobs:
