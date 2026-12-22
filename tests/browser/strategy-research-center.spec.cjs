@@ -54,7 +54,8 @@ test("saved yearly results are drawn with their numbers and stay out of the acco
   await page.goto("./#backtests");
   const results = page.locator(".yearly-result");
   await expect(results).toHaveCount(sample.qualification.records.filter(record => record.yearlyResults).length);
-  const trend = results.filter({ hasText: "趨勢追蹤" });
+  const named = name => results.filter({ has: page.locator(".panel-header h4", { hasText: name }) });
+  const trend = named("趨勢追蹤");
   await expect(trend).toContainText("不合格");
   await expect(trend.locator(".line-chart-plot")).toHaveCount(3);
   await expect(trend.locator(".band")).toHaveCount(3);
@@ -67,7 +68,7 @@ test("saved yearly results are drawn with their numbers and stay out of the acco
   await trend.getByText("看數字").click();
   await expect(trend.locator("tbody tr")).toHaveCount(9);
   await expect(trend.getByRole("link", { name: "查看報告" })).toHaveAttribute("href", /trend-family-evaluation-v0-1-report\.json$/);
-  const breakout = results.filter({ hasText: "突破交易" });
+  const breakout = named("突破交易");
   await expect(breakout.locator(".line-chart-plot")).toHaveCount(4);
   await expect(breakout.locator(".line-chart-readout").first()).toContainText("−3.8%");
   await expect(breakout.locator(".line-chart-readout").first()).toContainText("驗證年度：BTC −10.1%，ETH +1.2%，SOL −2.6%");
