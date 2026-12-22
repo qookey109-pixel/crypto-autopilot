@@ -18,7 +18,7 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 | P0 | Freqtrade | Reference | Compare prior predictions after a future-price mutation. Vary warmup length separately. The internal prefix test does not run Freqtrade. |
 | P0 | StatsForecast | Pending | Compare a pinned statistical baseline with last close on identical origins. Report any missing forecast. |
 | P0 | IBM Granite TinyTimeMixer | Pending | Pin the checkpoint, context length and forecast horizon. Measure peak RAM and CPU time on the same origin set. |
-| P0 | Kronos Mini | Pending | Pin tokenizer and checkpoint together. Report OHLCV input advantages separately from close-only baselines. |
+| P0 | Kronos Mini | Pending | Ran in the [synthetic trial](#synthetic-model-trial-2026-12-22) and was worse than the last close. Real prices are untested. |
 | P0 | DuckDB | Pending | Query a synthetic partition with missing and duplicate hours. Require identical source IDs and gap counts before any historical use. |
 | P1 | Chronos | Pending | Score quantiles and interval coverage at the same target timestamps. |
 | P1 | Optuna | Pending | Cap trials and total time before search. Retain rejected and aborted trials. |
@@ -30,7 +30,7 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 | P1 | skforecast | Pending | Check that rolling origins match the internal evaluation clock and window. |
 | P1 | CCXT | Pending | The [prior MCP evaluation](CRYPTO_MARKET_DATA_MCP_EVALUATION_V0_1.md) covered design only. Check public-only requests, timestamps, units and provenance with fixtures. |
 | P1 | AxisFlow | Reference | Review cache expiry and batch limits only. Site behavior and reuse rights remain unverified. |
-| P2 | TimesFM | Pending | Assess the context requirement and CPU memory ceiling before any weights are loaded. |
+| P2 | TimesFM | Pending | TimesFM 2.5 found the built-in patterns in the [synthetic trial](#synthetic-model-trial-2026-12-22). Next, compare it on real prices under a separate approval. |
 | P2 | Kronos Small | Pending | Require a measured Mini baseline and a separate resource envelope. |
 | P2 | Kronos Base | Pending | Require a measured Small comparison and a separate resource envelope. |
 | P2 | RD-Agent | Reference | Keep hypothesis generation isolated from execution, registry changes and automatic promotion. |
@@ -128,9 +128,8 @@ inside, at and beyond its limits and with missing values. Nothing writes to the 
 
 ### What a model trial would need
 
-These facts come from the public model pages and repositories on December 22, 2026. No
-model was downloaded or run, so memory and run time are unknown. Both candidates remain
-pending.
+These facts come from the public model pages and repositories on December 22, 2026. The
+trial below downloaded both and confirmed the revisions, digests, licenses and sizes.
 
 | | Kronos mini | TimesFM 2.5 |
 | --- | --- | --- |
@@ -146,4 +145,45 @@ pending.
 - The current TimesFM package is 3.0.2. Its 3.0 output has nine quantiles without the mean.
   The 2.5 output has ten columns with the mean first. Pin a package version that supports
   2.5 and check the column count on a synthetic series.
-- Downloading weights and installing packages in a hosted run needs separate approval.
+- The owner approved these two downloads and their packages on December 22, 2026. Any other
+  model needs separate approval.
+
+## Synthetic model trial (2026-12-22)
+
+[Run 51016669077](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51016669077)
+compared both models with the last close on 48 synthetic hourly series: 16 for each of three
+price processes. Each model made 1,584 forecasts from the same starting points. The
+[receipt](../research/receipts/2026-12-22-forecast-model-trial-v0-1-completion.json) holds
+every score. [The configuration](../config/forecast_model_trial_v0_1.json) fixes versions,
+seeds and settings.
+
+The table shows the forecast error compared with repeating the last close. Negative is better.
+"Best possible" uses the known process, which no model is told.
+
+| Synthetic prices | Hours ahead | TimesFM 2.5 | Kronos mini, all paths | Best possible |
+| --- | --- | --- | --- | --- |
+| Random, nothing to predict | 1 / 6 / 24 | +4% / +1% / +9% | +35% / +15% / +22% | 0% / 0% / 0% |
+| Drifts back to an average | 1 / 6 / 24 | -1% / -13% / -23% | +8% / +3% / 0% | -2% / -12% / -28% |
+| Daily cycle | 1 / 6 / 24 | -51% / -75% / +7% | +26% / +7% / +53% | -54% / -77% / 0% |
+
+- **TimesFM 2.5** came close to the best possible error where a pattern existed. Its P10 to
+  P90 range held 72% to 88% of the results against a nominal 80%.
+- **Kronos mini** did not beat the last close reliably at any distance. Of its 2,160 paths
+  that could be checked in full, 1,281 (59%) contained an impossible candle. Leaving those
+  out, as the specification requires, leaves no valid forecast for most of the daily cycle.
+  The table keeps all paths so that both models are compared on the same starting points.
+- Its tokenizer alone changes a close by 25% to 45% of an average hourly move, measured in a
+  separate check. That limits short forecasts before the model runs.
+- **Ensemble:** not used. [The rule](../src/crypto_autopilot/research/forecast_ensemble_v0_1.py)
+  needs two complete models that beat the last close on half of the series, then judges the
+  average on the other half. Only TimesFM qualified.
+
+| Free GitHub runner, 4 CPUs | TimesFM 2.5 | Kronos mini, 5 paths per forecast |
+| --- | --- | --- |
+| Time for 1,584 forecasts | 53 seconds | 65 minutes |
+| Peak memory | 2.3 GB | 1.4 GB |
+
+Synthetic prices lack the structure of real candles, which Kronos was trained on, so this
+does not settle how either model does on real markets. Neighbouring forecasts overlap, so the
+receipt also counts how many independent series each model improved. Both candidates stay
+pending, and nothing here reaches the Paper account.
