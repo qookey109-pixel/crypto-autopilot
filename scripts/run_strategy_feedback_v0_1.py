@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from build_paper_account_projection import read_chain
+from run_github_paper_continuous_v0_1 import ledger
 from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
 
 from crypto_autopilot.lineage import sha256_bytes
@@ -133,7 +134,7 @@ def record_paper(root: Path, paper: Path, commit: str, registry: Mapping[str, An
                  settings: Mapping[str, Any]) -> list[str]:
     """Add a record only when the conclusion about the account has changed."""
 
-    store = LocalPaperRunStore((paper / "ledger").resolve())
+    store = ledger(paper)  # The account's own reader, so a new storage form is followed.
     reports = read_chain(store)
     policy = load(settings["diagnosis"]["paper_policy"])["paper_performance_audit"]
     record = feedback.paper_record(
