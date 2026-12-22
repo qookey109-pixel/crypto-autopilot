@@ -875,13 +875,7 @@ function renderCloudRuns(report) {
   const legacy = report?.schema === "qookey-cloud-run-status-v0.1"
     && report.authority === false
     && report.simulationReady === false;
-  const boundary = report?.safetyBoundary || {};
-  const modern = report?.schema === "qookey-cloud-run-status-v0.2"
-    && report.authority === false
-    && report.mode === "GITHUB_ACTIONS_METADATA_ONLY"
-    && Array.isArray(report.items)
-    && Object.keys(boundary).length > 0
-    && Object.values(boundary).every(value => value === false);
+  const modern = cloudRunReportIsSafe(report);
 
   if ((!legacy && !modern) || !Number.isFinite(observed) || future) {
     time.textContent = "雲端狀態暫不可核實，請查看 GitHub 執行紀錄。";
@@ -1468,6 +1462,18 @@ function renderCloudPaperReadiness(data) {
   link.hidden = false;
 }
 
+function cloudRunReportIsSafe(report) {
+  const boundary = report?.safetyBoundary || {};
+  const observed = Date.parse(report?.observedAtUtc);
+  return report?.schema === "qookey-cloud-run-status-v0.2"
+    && report.authority === false
+    && report.mode === "GITHUB_ACTIONS_METADATA_ONLY"
+    && Array.isArray(report.items)
+    && Number.isFinite(observed) && observed <= Date.now() + 300000
+    && Object.keys(boundary).length > 0
+    && Object.values(boundary).every(value => value === false);
+}
+
 async function loadData() {
   const refreshButton = document.querySelector("#refresh-button");
   refreshButton?.setAttribute("aria-busy", "true");
@@ -1541,15 +1547,21 @@ async function loadData() {
     renderHomeSummary(data, strategy, paperTraining, researchCalendar, historyProgress);
     renderPaperTraining(paperTraining);
     renderResearchEvidence(researchEvidence);
-    try { renderCloudRuns(await fetchJson("./data/cloud-runs.json")); }
-    catch { renderCloudRuns(null); }
+    renderHomeStrategy(strategy);
+    let cloudRuns = null;
+    try { cloudRuns = await fetchJson("./data/cloud-runs.json"); }
+    catch (error) { console.warn("Cloud run projection unavailable", error); }
+    renderCloudRuns(cloudRuns);
+    renderHomeJobs(cloudRuns);
     try { renderCloudPaperLoop(await fetchJson("./data/cloud-paper-loop.json")); }
     catch { renderCloudPaperLoop(null); }
   } catch (error) {
     console.error("Dashboard snapshot load failed", error);
     render(FALLBACK);
     renderHomeSummary(null, null, null, null, null);
+    renderHomeStrategy(null);
     renderCloudRuns(null);
+    renderHomeJobs(null);
     renderCloudPaperLoop(null);
     renderCloudPaperReadiness(null);
     renderCalendar(null);
@@ -1575,6 +1587,7 @@ const titles = {
   trades: "模擬交易",
   performance: "績效中心",
   backtests: "回測",
+  system: "系統",
   gates: "風險與閘門"
 };
 
@@ -1589,16 +1602,19 @@ function activateView(view, { updateHistory = false } = {}) {
   if (!target) return;
   const isOverview = view === "overview";
   document.body.classList.toggle("subview-active", !isOverview);
-  document.querySelectorAll(".nav-item").forEach(item => {
-    const active = item.dataset.view === view;
+  const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
+  const group = subNav?.dataset.group ?? view;
+  document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
+  document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
+    const isSection = item.classList.contains("nav-item");
+    const active = isSection ? item.dataset.group === group : item.dataset.view === view;
     item.classList.toggle("active", active);
-    if (active) item.setAttribute("aria-current", "page");
+    if (active) item.setAttribute("aria-current", isSection && subNav ? "true" : "page");
     else item.removeAttribute("aria-current");
-    if (active) item.scrollIntoView({ block: "nearest", inline: "center" });
+    if (active && isSection) document.querySelector("#page-title").textContent = item.textContent;
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
-  document.querySelector("#page-title").textContent = titles[view] || view;
   document.title = `${titles[view] || view}｜Qookey Crypto Autopilot`;
   if (updateHistory) {
     const targetUrl = view === "overview"
@@ -1612,14 +1628,12 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.scrollIntoView({ block: "start", behavior: "auto" });
     evidence?.focus({ preventScroll: true });
   }
-  if (isOverview && window.location.hash === "#system") {
-    const system = document.querySelector("#system");
-    system?.scrollIntoView({ block: "start", behavior: "auto" });
-    system?.focus({ preventScroll: true });
+  if (view === "system" && !updateHistory) {
+    document.querySelector("#system")?.focus({ preventScroll: true });
   }
 }
 
-document.querySelectorAll(".nav-item, .view-link").forEach(button => {
+document.querySelectorAll(".nav-item, .sub-nav-item, .view-link").forEach(button => {
   button.addEventListener("click", event => {
     event.preventDefault();
     activateView(button.dataset.view, { updateHistory: true });

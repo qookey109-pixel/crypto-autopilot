@@ -76,7 +76,7 @@ test("published account loads from the ledger or says that it could not be check
   const view = await (await request.get(new URL("data/paper-account.json", baseURL).href)).json();
   await page.goto("./");
   if (view.status === "READY") {
-    await expect(field(page, "overview", "decision-count")).toHaveText(`${view.decisions.total.toLocaleString("zh-TW")} 次`);
+    await expect(page.locator("#home-decision-strip .run-cell")).toHaveCount(Math.min(view.decisions.total, 24));
     await expect(field(page, "overview", "latest")).toContainText("最近一次決策");
   } else {
     await expect(field(page, "overview", "badge")).toHaveText("無法核對");
@@ -91,8 +91,8 @@ test("an account without trades shows its cash and no performance claims", async
   for (const name of ["win-rate", "drawdown", "profit-factor"]) {
     await expect(field(page, "performance", name)).toHaveText("尚無交易");
   }
-  await expect(page.locator("#account-chart")).toBeHidden();
-  await expect(page.locator("#account-curve-empty")).toContainText("還沒有任何模擬交易");
+  await expect(page.locator("#view-performance .account-curve-note")).toContainText("還沒有任何模擬交易");
+  await expect(page.locator("#view-performance .line-chart-readout")).toContainText("與起始資金相差 US$0.00");
 
   await page.goto("./#positions");
   await expect(page.locator("#account-position-table")).toContainText("目前沒有持倉");
@@ -111,9 +111,9 @@ test("trades, positions and the equity curve come from the ledger", async ({ pag
   await page.goto("./#performance");
   await expect(field(page, "performance", "pnl")).toHaveText("+US$64.20");
   await expect(field(page, "performance", "win-rate")).toHaveText("50.00%");
-  const plot = page.locator(".account-chart-plot");
+  const plot = page.locator("#view-performance .line-chart-plot");
   await expect(plot).toHaveAttribute("aria-label", /4 次決策/);
-  const readout = page.locator(".account-chart-readout");
+  const readout = page.locator("#view-performance .line-chart-readout");
   await expect(readout).toContainText("US$10,064.20");
   await plot.focus();
   await page.keyboard.press("ArrowLeft");
@@ -127,6 +127,38 @@ test("trades, positions and the equity curve come from the ledger", async ({ pag
   await page.goto("./#positions");
   await expect(page.locator("#account-position-table")).toContainText("ETH");
   await expect(page.locator("#account-position-table")).toContainText("+US$13.10");
+});
+
+test("daily and decision prices are drawn from the ledger with their source", async ({ page }) => {
+  const view = cashOnly();
+  const day = (name, btcClose, btcDominancePct) =>
+    ({ day: name, btcClose, ethClose: 1_500, altMarketCapUsd: 5.4e11, btcDominancePct });
+  view.marketContext = {
+    attribution: "Example source, CC BY-NC 4.0",
+    days: [day("2026-12-19", 50_000, 57), day("2026-12-20", 47_000, 56), day("2026-12-21", 45_000, 55.6)],
+  };
+  view.marketHistory = [
+    { symbol: "BTC_USDT_PERP", points: [
+      { atMs: view.equity[0].atMs, close: 45_100, ema20: 45_300 },
+      { atMs: view.equity[1].atMs, close: 44_832.7, ema20: 45_215.5 }] },
+    { symbol: "NEW_USDT_PERP", points: [{ atMs: view.equity[1].atMs, close: 1.2, ema20: 1.1 }] },
+  ];
+  await serve(page, { json: view });
+  await page.goto("./");
+  const charts = page.locator("#home-market-charts > section");
+  await expect(charts).toHaveCount(4);
+  await expect(charts.nth(0)).toContainText("US$45,000");
+  await expect(charts.nth(0)).toContainText("比 12/19 −10.00%");
+  await expect(charts.nth(3)).toContainText("−1.4 個百分點");
+  await expect(page.locator("#home-market-source")).toContainText("Example source, CC BY-NC 4.0");
+  await charts.nth(0).locator(".line-chart-plot").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(charts.nth(0)).toContainText("US$47,000");
+
+  await page.goto("./#trades");
+  const decided = page.locator("#account-market-charts > section");
+  await expect(decided).toHaveCount(1);
+  await expect(decided).toContainText("20 期均線 45,216");
 });
 
 test("a late account asks the reader to expect a delay", async ({ page }) => {

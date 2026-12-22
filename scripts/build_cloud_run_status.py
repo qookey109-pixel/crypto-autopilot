@@ -32,6 +32,19 @@ DIAGNOSTIC_WORKFLOWS = {
     "cloud-paper-billing-history-v0-1.yml": "Cloud Paper Billing History V0.1",
     "cloud-paper-billing-history-v0-2.yml": "Cloud Paper Billing History V0.2 Diagnostic",
 }
+# Research that is started by hand or by a pull request, so it has no schedule.
+RESEARCH_RUNS = (
+    {"id": "trend-evaluation", "title": "趨勢跟隨：歷史驗證",
+     "workflow": "trend-family-evaluation-v0-1.yml", "event": "workflow_dispatch",
+     "runTitle": "Family evaluation trend-v0-1"},
+    {"id": "breakout-reversion-evaluation", "title": "突破與均值回歸：歷史驗證",
+     "workflow": "trend-family-evaluation-v0-1.yml", "event": "workflow_dispatch",
+     "runTitle": "Family evaluation breakout-reversion-v0-2"},
+    {"id": "forecast-model-trial", "title": "AI 預測模型：合成資料試驗",
+     "workflow": "forecast-model-trial-v0-1.yml", "event": "pull_request",
+     "runTitle": None},
+)
+RECENT_RUN_LIMIT = 12
 
 
 def _load(path: Path) -> dict:
@@ -140,7 +153,24 @@ def load_monitor_definitions() -> list[dict]:
     return definitions
 
 
-def project_run(runs: list[dict], workflow: str) -> dict:
+def run_state(run: dict) -> str:
+    if run.get("status") == "completed":
+        return {
+            "success": "WORKFLOW_SUCCESS",
+            "failure": "WORKFLOW_FAILED",
+            "cancelled": "CANCELLED",
+            "timed_out": "TIMED_OUT",
+            "skipped": "SKIPPED",
+        }.get(run.get("conclusion"), "UNVERIFIED")
+    if run.get("status") in {
+        "queued", "in_progress", "waiting", "requested", "pending"
+    }:
+        return "RUNNING"
+    return "UNVERIFIED"
+
+
+def automatic_runs(runs: list[dict], workflow: str) -> list[dict]:
+    """Scheduled runs of this workflow on main, newest first."""
     candidates = [
         run for run in runs
         if run.get("head_branch") == "main"
@@ -150,6 +180,22 @@ def project_run(runs: list[dict], workflow: str) -> dict:
         and type(run.get("id")) is int
         and SHA_RE.fullmatch(str(run.get("head_sha", "")))
     ]
+    return sorted(candidates, key=lambda row: row["id"], reverse=True)
+
+
+def project_recent_runs(runs: list[dict], workflow: str) -> list[dict]:
+    return [
+        {
+            "runId": run["id"],
+            "state": run_state(run),
+            "startedAtUtc": run.get("run_started_at") or run.get("created_at"),
+        }
+        for run in automatic_runs(runs, workflow)[:RECENT_RUN_LIMIT]
+    ]
+
+
+def project_run(runs: list[dict], workflow: str) -> dict:
+    candidates = automatic_runs(runs, workflow)
     if not candidates:
         return {
             "state": "UNVERIFIED",
@@ -160,26 +206,12 @@ def project_run(runs: list[dict], workflow: str) -> dict:
             "sourceUrl": None,
         }
 
-    run = max(candidates, key=lambda row: row["id"])
-    state = "RUNNING"
-    if run.get("status") == "completed":
-        state = {
-            "success": "WORKFLOW_SUCCESS",
-            "failure": "WORKFLOW_FAILED",
-            "cancelled": "CANCELLED",
-            "timed_out": "TIMED_OUT",
-            "skipped": "SKIPPED",
-        }.get(run.get("conclusion"), "UNVERIFIED")
-    elif run.get("status") not in {
-        "queued", "in_progress", "waiting", "requested", "pending"
-    }:
-        state = "UNVERIFIED"
-
+    run = candidates[0]
     evidence_time = run.get("run_started_at") or run.get("created_at")
     if not isinstance(evidence_time, str):
         evidence_time = None
     return {
-        "state": state,
+        "state": run_state(run),
         "runId": run["id"],
         "headSha": run["head_sha"],
         "evidenceTimeUtc": evidence_time,
@@ -188,12 +220,18 @@ def project_run(runs: list[dict], workflow: str) -> dict:
     }
 
 
-
-def project_diagnostic_run(runs: list[dict], workflow: str) -> dict:
+def project_diagnostic_run(
+    runs: list[dict],
+    workflow: str,
+    *,
+    event: str = "workflow_dispatch",
+    run_title: str | None = None,
+) -> dict:
     candidates = [
         run for run in runs
-        if run.get("head_branch") == "main"
-        and run.get("event") == "workflow_dispatch"
+        if (event == "pull_request" or run.get("head_branch") == "main")
+        and run.get("event") == event
+        and (run_title is None or run.get("display_title") == run_title)
         and run.get("path") == f".github/workflows/{workflow}"
         and run.get("head_repository", {}).get("full_name") == REPOSITORY
         and type(run.get("id")) is int
@@ -213,25 +251,11 @@ def project_diagnostic_run(runs: list[dict], workflow: str) -> dict:
         }
 
     run = max(candidates, key=lambda row: row["id"])
-    state = "RUNNING"
-    if run.get("status") == "completed":
-        state = {
-            "success": "WORKFLOW_SUCCESS",
-            "failure": "WORKFLOW_FAILED",
-            "cancelled": "CANCELLED",
-            "timed_out": "TIMED_OUT",
-            "skipped": "SKIPPED",
-        }.get(run.get("conclusion"), "UNVERIFIED")
-    elif run.get("status") not in {
-        "queued", "in_progress", "waiting", "requested", "pending"
-    }:
-        state = "UNVERIFIED"
-
     created = run.get("created_at")
     if not isinstance(created, str):
         created = None
     return {
-        "state": state,
+        "state": run_state(run),
         "runId": run["id"],
         "runAttempt": run["run_attempt"],
         "event": run["event"],
@@ -310,6 +334,7 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
     for definition in definitions:
         workflow = definition["workflow"]
         history = None
+        recent: list[dict] = []
         try:
             payload = fetch_json(
                 f"{API}/actions/workflows/{workflow}/runs"
@@ -317,6 +342,7 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
             )
             history = payload["workflow_runs"]
             latest = project_run(history, workflow)
+            recent = project_recent_runs(history, workflow)
         except Exception:
             latest = {
                 "state": "QUERY_FAILED",
@@ -328,6 +354,7 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
             }
         item = dict(definition)
         item["latestAutomaticRun"] = latest
+        item["recentAutomaticRuns"] = recent
         item["freshnessState"] = freshness_state(item, latest, now=observed)
         item["businessResult"] = {
             "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
@@ -337,16 +364,19 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
             item["pilotSlots"] = pilot_slots(history, observed, fetch_json)
         items.append(item)
 
-    diagnostic_runs: list[dict] = []
-    for workflow, title in DIAGNOSTIC_WORKFLOWS.items():
+    def latest_run(
+        workflow: str, *, event: str = "workflow_dispatch", run_title: str | None = None
+    ) -> dict:
+        branch = "" if event == "pull_request" else "branch=main&"
         try:
             payload = fetch_json(
                 f"{API}/actions/workflows/{workflow}/runs"
-                "?branch=main&event=workflow_dispatch&per_page=20"
+                f"?{branch}event={event}&per_page=20"
             )
-            latest = project_diagnostic_run(payload.get("workflow_runs", []), workflow)
+            return project_diagnostic_run(
+                payload.get("workflow_runs", []), workflow, event=event, run_title=run_title)
         except Exception:
-            latest = {
+            return {
                 "state": "QUERY_FAILED",
                 "runId": None,
                 "runAttempt": None,
@@ -356,11 +386,21 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
                 "workflowConclusion": None,
                 "sourceUrl": None,
             }
-        diagnostic_runs.append({
-            "workflow": workflow,
-            "title": title,
-            "latestRun": latest,
-        })
+
+    diagnostic_runs = [
+        {"workflow": workflow, "title": title, "latestRun": latest_run(workflow)}
+        for workflow, title in DIAGNOSTIC_WORKFLOWS.items()
+    ]
+    research_runs = [
+        {
+            "id": row["id"],
+            "title": row["title"],
+            "workflow": row["workflow"],
+            "latestRun": latest_run(
+                row["workflow"], event=row["event"], run_title=row["runTitle"]),
+        }
+        for row in RESEARCH_RUNS
+    ]
 
     window_states = [schedule_window_state(row, now=observed) for row in items]
     current = sum(state == "EFFECTIVE" for state in window_states)
@@ -385,6 +425,7 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
         },
         "items": items,
         "diagnosticRuns": diagnostic_runs,
+        "researchRuns": research_runs,
         "safetyBoundary": {
             "providerReadsPerformed": False,
             "r2ReadsPerformed": False,
