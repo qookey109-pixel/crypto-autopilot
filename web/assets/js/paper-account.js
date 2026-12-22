@@ -143,12 +143,16 @@ function setPaperBadge(text, className) {
   });
 }
 
-function setPaperRows(id, rows, emptyText) {
+// A table without rows gives its place to one line in large type and one sentence.
+function setPaperRows(id, rows, title, text = "") {
   const body = document.getElementById(id);
-  const columns = body.closest("table").querySelectorAll("th").length;
-  body.innerHTML = rows.length
-    ? rows.map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")
-    : `<tr><td colspan="${columns}">${escapeHtml(emptyText)}</td></tr>`;
+  const wrap = body.closest(".table-wrap");
+  body.innerHTML = rows.map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("");
+  wrap.hidden = !rows.length;
+  if (wrap.nextElementSibling?.classList.contains("empty-block")) wrap.nextElementSibling.remove();
+  if (!rows.length) {
+    wrap.after(homeNode("div", "empty-block", homeNode("i"), homeNode("strong", "", title), ...(text ? [homeNode("p", "", text)] : [])));
+  }
 }
 
 function renderPaperAccountUnavailable(projection) {
@@ -161,7 +165,8 @@ function renderPaperAccountUnavailable(projection) {
     [...document.querySelectorAll("[data-account]")]
       .map(element => [element.dataset.account, "—"])
       .filter(([key]) => key !== "badge")));
-  setPaperFields({ latest: reason, headline: reason, "regime-day": "無法核對", "day-summary": "無法核對" });
+  setPaperFields({ latest: reason, headline: reason, "regime-day": "無法核對", "day-summary": "無法核對",
+    subtitle: "暫時無法核對。", story: reason });
   const day = document.getElementById("home-day");
   day.replaceChildren();
   day.removeAttribute("role");
@@ -181,7 +186,7 @@ function renderPaperAccountUnavailable(projection) {
   });
   document.querySelectorAll(".account-chart").forEach(element => { element.hidden = true; });
   for (const id of ["account-position-table", "account-trade-table", "account-decision-table"]) {
-    setPaperRows(id, [], reason);
+    setPaperRows(id, [], "暫時無法核對。", reason);
   }
 }
 
@@ -211,21 +216,24 @@ function renderPaperAccount(projection) {
       paperPercent(performance.returnPct, { signed: true })}，${
       positions.length ? `持倉 ${positions.length} 筆` : "沒有持倉"}。`,
     equity: paperUsd(account.equityUsd),
-    initial: `起始 ${paperUsd(account.initialEquityUsd)}`,
+    title: `${paperUsd(account.equityUsd)}，`,
+    subtitle: performance.hasTraded ? `${[positions.length ? `持倉 ${positions.length} 筆` : "",
+      closed ? `已結束 ${closed} 筆` : ""].filter(Boolean).join("，")}。` : "一筆都還沒下。",
+    story: performance.hasTraded
+      ? "帳戶每 2 小時判斷一次。損益已扣手續費與滑價，還沒有模擬資金費率和強制平倉。"
+      : "帳戶從起始資金開始，到現在沒有任何模擬交易。策略通過驗證之前，系統每 2 小時判斷一次，但都選擇不交易。",
+    initial: paperUsd(account.initialEquityUsd),
     cash: paperUsd(account.cashUsd),
-    pnl: paperUsd(performance.totalPnlUsd, { signed: true }),
-    return: `報酬率 ${paperPercent(performance.returnPct, { signed: true })}`,
+    pnl: `${paperUsd(performance.totalPnlUsd, { signed: true })} · ${paperPercent(performance.returnPct, { signed: true })}`,
     realized: paperUsd(account.realizedPnlUsd, { signed: true }),
     unrealized: paperUsd(account.unrealizedPnlUsd, { signed: true }),
     fees: paperUsd(performance.feesUsd),
-    "open-count": `${positions.length} 筆`,
-    "trade-count": `${closed} 筆`,
-    "win-rate": closed ? paperPercent(performance.winRatePct) : noTrades,
-    "closed-count": closed ? `${closed} 筆已結束，${performance.winCount} 筆獲利` : "還沒有已結束的交易",
+    "win-rate": closed ? `${paperPercent(performance.winRatePct)} · ${closed} 筆中 ${performance.winCount} 筆` : noTrades,
     drawdown: performance.hasTraded ? paperPercent(performance.maxDrawdownPct) : noTrades,
     "profit-factor": performance.profitFactor !== null ? number(performance.profitFactor, 2)
       : closed ? "沒有虧損交易" : noTrades,
-    latest: `最近一次決策：${formatTrustedTime(latest.decidedAtMs)}，${decision}。原因：${paperDecisionReason(latest, decisions)}。${
+    "latest-tag": `${homeTime(latest.decidedAtMs)} · ${decision}`,
+    latest: `${paperDecisionReason(latest, decisions)}。${
       late ? "之後超過 5 小時沒有新紀錄，排程可能延遲。" : ""}`
   });
   document.getElementById("home-paper-observed").textContent =
@@ -241,13 +249,13 @@ function renderPaperAccount(projection) {
     symbol(row.symbol), side(row.side), time(row.enteredAtMs), price(row.entryPrice),
     price(row.markPrice), paperUsd(row.notionalUsd), pnl(row.unrealizedPnlUsd),
     price(row.stopPrice), price(row.targetPrice)
-  ]), "目前沒有持倉，資金全部是現金。");
+  ]), "目前沒有持倉。", "策略通過驗證、系統下第一筆模擬單之後，這裡會列出來。");
 
   setPaperRows("account-trade-table", trades.map(row => [
     symbol(row.symbol), side(row.side), time(row.enteredAtMs), time(row.exitedAtMs),
     price(row.entryPrice), price(row.exitPrice), escapeHtml(paperLabel(PAPER_EXITS, row.exitReason)),
     paperUsd(row.feesUsd), pnl(row.netPnlUsd)
-  ]), "還沒有任何模擬交易。策略通過驗證並接上帳戶後，成交會列在這裡。");
+  ]), "還沒有任何模擬交易。", "策略通過驗證、系統下第一筆模擬單之後，這裡會列出來。");
 
   const counts = Object.entries(decisions.byState)
     .map(([state, count]) => `${(PAPER_DECISIONS[state] || [state])[0]} ${number(count, 0)} 次`);
@@ -308,7 +316,10 @@ function renderPaperDay(recent) {
   }), homeNode("small", "", rows.length ? "近 24 小時的決策。空心點是「不交易」。" : "近 24 小時沒有決策紀錄。"));
 }
 
-function renderPaperAccountCurve({ account, performance, equity }, root) {
+// More dots than this would touch each other.
+const PAPER_CURVE_MARKS = 60;
+
+function renderPaperAccountCurve({ account, performance, equity, decisions }, root) {
   const note = root.parentElement.querySelector(".account-curve-note");
   const drawable = equity.length > 1;
   root.hidden = !drawable;
@@ -319,6 +330,7 @@ function renderPaperAccountCurve({ account, performance, equity }, root) {
     : `還沒有任何模擬交易，淨值維持在起始的 ${paperUsd(account.initialEquityUsd)}。`;
   if (!drawable) return;
   const initial = account.initialEquityUsd;
+  const states = new Map(decisions.recent.map(row => [row.decidedAtMs, row.state]));
   renderLineChart(root, {
     points: equity.map(point => ({ atMs: point.atMs, value: point.equityUsd })),
     label: `帳戶淨值曲線，${equity.length} 次決策，從 ${paperUsd(equity[0].equityUsd)} 到 ${paperUsd(equity.at(-1).equityUsd)}。每次決策的淨值列在模擬交易頁。`,
@@ -326,7 +338,9 @@ function renderPaperAccountCurve({ account, performance, equity }, root) {
       `${formatTrustedTime(point.atMs)}　與起始資金相差 ${paperUsd(point.value - initial, { signed: true })}`],
     axisTime: formatTradeTime,
     reference: initial,
-    note: `虛線是起始資金 ${paperUsd(initial)}。`
+    marks: equity.length > PAPER_CURVE_MARKS ? null
+      : point => ({ NO_TRADE: "hollow", COMMITTED: "solid" }[states.get(point.atMs)] ?? null),
+    note: `淨值只在每次決策時記錄，兩次決策之間的漲跌不會出現在曲線上。空心點是「不交易」，虛線是起始資金 ${paperUsd(initial)}。`
   });
 }
 

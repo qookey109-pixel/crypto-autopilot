@@ -540,7 +540,7 @@
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");

@@ -50,7 +50,7 @@ test("compares unvalidated strategies by horizon without ranking them", async ({
   await view.locator("#trader-table button", { hasText: "突破 4 小時" }).click();
   await expect(view.locator("#trader-name")).toHaveText("突破 4 小時");
   await expect(view.locator("#trader-summary")).toContainText("長線，一筆最多持有 20 天");
-  await expect(view.locator("#trader-closed-table")).toContainText("還沒有平倉的交易。");
+  await expect(view.locator(".trader-detail .empty-block")).toContainText(["還沒有平倉的交易。"]);
   await view.locator("#trader-horizons button", { hasText: "中線" }).click();
   await expect(rows).toHaveCount(1);
   await expect(view.locator("#trader-name")).toHaveText("趨勢拉回 1 小時");

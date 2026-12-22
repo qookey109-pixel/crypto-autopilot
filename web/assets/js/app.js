@@ -1731,7 +1731,7 @@ function activateView(view, { updateHistory = false } = {}) {
   document.querySelectorAll(".nav-marks i").forEach(mark => {
     mark.classList.toggle("active", mark.dataset.group === group);
   });
-  document.querySelectorAll("[data-opening]").forEach(item => { item.hidden = item.dataset.opening !== view; });
+  document.querySelectorAll("[data-opening]").forEach(item => { item.hidden = item.dataset.opening !== group; });
   pageGroup = group;
   showPageTime();
   openMenu(false);

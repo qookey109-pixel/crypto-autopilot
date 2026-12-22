@@ -15,8 +15,9 @@ function chartTicks(low, high, divisions) {
 // band: [low, high] on points, drawn as a shaded area behind the line.
 // A dashed series or a band may cover only one unbroken part of the points.
 // scale: [low, high] values that the axis must include, for charts that are compared.
+// marks(point) returns "hollow", "solid" or null: a dot on the line, for example for each decision.
 // describe(point) returns the bold and the plain part of the text above the chart.
-function renderLineChart(root, { points, label, describe, axisTime, reference = null, scale = [], note = "", divisions = 6 }) {
+function renderLineChart(root, { points, label, describe, axisTime, reference = null, scale = [], note = "", divisions = 6, marks = null }) {
   const node = (name, className, text = "") => {
     const element = document.createElement(name);
     element.className = className;
@@ -73,7 +74,23 @@ function renderLineChart(root, { points, label, describe, axisTime, reference = 
   svg.append(shape("path", { class: "line", d: path("value") }));
   const cursor = node("div", "line-chart-cursor");
   const dot = node("div", "line-chart-dot");
-  plot.append(svg, cursor, dot);
+  if (!banded.length) {
+    // Dots below the line. A clipped box keeps them round, which a stretched drawing would not.
+    const area = node("div", "line-chart-area");
+    area.style.clipPath = `polygon(0% 100%, ${points.map(point =>
+      `${x(point).toFixed(2)}% ${y(point.value).toFixed(2)}%`).join(", ")}, 100% 100%)`;
+    plot.append(area);
+  }
+  plot.append(svg);
+  for (const point of marks ? points : []) {
+    const kind = marks(point);
+    if (!kind) continue;
+    const mark = node("i", `line-chart-mark ${kind}`);
+    mark.style.left = `${x(point)}%`;
+    mark.style.top = `${y(point.value)}%`;
+    plot.append(mark);
+  }
+  plot.append(cursor, dot);
 
   const readout = node("p", "line-chart-readout");
   readout.setAttribute("aria-live", "polite");

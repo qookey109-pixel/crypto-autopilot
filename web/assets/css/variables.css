@@ -14,6 +14,8 @@
   --glow-soft: rgba(255, 255, 255, .65);
   --hero-muted: #5a502c;
   --hero-warn: #6b3f00;
+  --hero-long: #0d4f70;
+  --hero-short: #8a2450;
   --hero-line: rgba(20, 21, 24, .16);
   --hero-line-strong: rgba(20, 21, 24, .38);
   --hero-card: rgba(255, 255, 255, .58);
@@ -78,6 +80,8 @@
   --glow-soft: rgba(79, 184, 224, .16);
   --hero-muted: #b4b6bd;
   --hero-warn: #e3c14b;
+  --hero-long: #7fd0ee;
+  --hero-short: #f2a6c6;
   --hero-line: rgba(242, 240, 234, .16);
   --hero-line-strong: rgba(242, 240, 234, .38);
   --hero-card: rgba(14, 15, 17, .5);
