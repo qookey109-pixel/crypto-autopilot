@@ -122,6 +122,10 @@ def load_plan(
         if name in plan:
             plan = {**plan, name: read(plan[name])}
             rules = {**rules, **plan[name]["rules"]}
+    if "earlier_plan" in plan:
+        earlier = load_plan(plan["earlier_plan"], read)
+        plan = {**plan, "earlier_plan": earlier}
+        rules = {**earlier["rules"], **rules}
     return {
         **plan,
         **{name: shared[name] for name in keep},
