@@ -1,0 +1,51 @@
+{
+  "schema": "qookey-strategy-feedback-v0.1",
+  "status_date": "2026-12-22",
+  "status": "ACTIVE_RESEARCH_INPUT_ONLY",
+  "authority_receipt": "research/receipts/2026-12-22-strategy-feedback-v0-1-authority.json",
+  "purpose": "Turn finished strategy evaluations and simulated-account results into traceable research input. A record explains a result. It never changes one.",
+  "rules_written": "After the trend-family result was read and before any breakout or mean-reversion result was read.",
+  "branch": "strategy-feedback-v0-1",
+  "sources": {
+    "evaluation_workflows": ["trend-family-evaluation-v0-1.yml"],
+    "paper_branch": "paper-continuous-v0-1"
+  },
+  "diagnosis": {
+    "one_weak_year_share": 0.66,
+    "paper_policy": "config/strategy_research_loop_v0_1.json"
+  },
+  "change_requests": {
+    "maximum_per_family": 2,
+    "grid": "KEEP_THE_FULL_REGISTERED_GRID_OF_THE_HOLDING_PERIOD",
+    "WEAKNESS_CONFINED_TO_ONE_YEAR": {
+      "rule": "MARKET_STATE_GATE",
+      "setting_by_family": {
+        "trend_following": "UP",
+        "breakout": "UP",
+        "mean_reversion": "RANGE"
+      },
+      "definition": "UP is EMA20 > EMA50 > EMA200 on closed 4h bars with an EMA20 slope of at least trend_slope_atr_floor ATR14. RANGE is neither that nor its mirror image. Block new entries in every other state. Exits stay unchanged.",
+      "source": "config/strategy_router_v0_1.json"
+    },
+    "TOO_FEW_TRADES": {
+      "rule": "MORE_MARKETS",
+      "setting": "ADD_LIQUID_MARKETS_LISTED_BEFORE_THE_NEXT_RUN",
+      "definition": "Keep every rule and parameter. Only the number of markets grows.",
+      "source": "config/crypto_universe_v0_1.json"
+    }
+  },
+  "denied": [
+    "finer_parameter_steps_around_a_rejected_peak",
+    "request_shaped_by_the_validation_period",
+    "threshold_change",
+    "holdout_access",
+    "strategy_registration",
+    "promotion",
+    "paper_submission",
+    "orders",
+    "real_money",
+    "edit_or_delete_recorded_evidence"
+  ],
+  "max_tracked_bytes": 20971520,
+  "monthly_budget_usd": 0
+}
