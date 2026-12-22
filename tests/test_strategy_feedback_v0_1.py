@@ -18,6 +18,7 @@ import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
+from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
@@ -30,6 +31,7 @@ FAMILIES_PLAN = "config/price_family_historical_evaluation_v0_2.json"
 PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
+COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
 POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
@@ -128,7 +130,7 @@ def state_report(returns=(-3.0, 1.0), *, single=0.5, percentile=40.0, choice="so
 
 
 def coin_report(returns: dict[str, list[float]], *, share=0.6, gone=1.0, edge="PASS",
-                validation_share=0.6, more=(), selectable=None) -> dict:
+                validation_share=0.6, more=(), selectable=()) -> dict:
     """Groups on all coins. Groups without returns lose in both years."""
 
     plan = runner.load(COIN_PLAN)
@@ -139,7 +141,7 @@ def coin_report(returns: dict[str, list[float]], *, share=0.6, gone=1.0, edge="P
         result = family_result(name, lambda c, name=name: returns.get(name, LOSING[:2]),
                                candidates=[c for c in tested if f"{c.family}:{c.horizon}" == name],
                                validation={})
-        if selectable and name.split(":")[0] != selectable:
+        if selectable and name.split(":")[0] not in selectable:
             result["selection"] = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
         screen = validation = None
         if result["selection"]["selected_candidate_id"]:
@@ -168,11 +170,23 @@ def reversal_report(returns: dict[str, list[float]], **values) -> dict:
 
     plan = runner.load(REVERSAL_PLAN)
     value = coin_report(returns, more=reversal.reversal_candidates(plan),
-                        selectable=reversal.REVERSAL, **values)
+                        selectable={reversal.REVERSAL}, **values)
     return {**value, "schema": feedback.REVERSAL_REPORT,
             "comparison": {h: reversal.compare_with_controls(value["groups"], h)
                            for h in plan["horizons"]},
             "run": {"run_id": "9", "main_sha": SHA, "plan": REVERSAL_PLAN}}
+
+
+def coin_batch_report(returns: dict[str, list[float]], **values) -> dict:
+    """The all-coin report with a generated batch and every earlier trial."""
+
+    plan = runner.load_plan(COIN_BATCH_PLAN)
+    tested = batches.all_coin_strategies(
+        plan, runner.load(plan["trial_registry"]["registry_config"]))
+    value = coin_report(returns, more=tested.trials[64:], selectable=tested.selectable, **values)
+    return {**value, "schema": feedback.COIN_BATCH_REPORT,
+            "batch_sha256": plan["generated_batch"]["batch_sha256"],
+            "run": {"run_id": "10", "main_sha": SHA, "plan": COIN_BATCH_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -208,7 +222,8 @@ def batch_report(returns: dict[str, list[float]], validation=None) -> dict:
 
 def explain(value: dict, *, earlier=(), read=runner.load) -> list[dict]:
     return feedback.evaluation_records(
-        value, report_sha256="b" * 64, read=read, settings=SETTINGS, earlier=earlier)
+        value, report_sha256="b" * 64, read=read, load_plan=runner.load_plan,
+        settings=SETTINGS, earlier=earlier)
 
 
 class EvaluationFeedbackTests(unittest.TestCase):
@@ -606,6 +621,44 @@ class ReversalFeedbackTests(unittest.TestCase):
         change("comparison does not follow", lambda v: v["comparison"]["SWING"].update(
             divergence_adds_value=False))
         change("groups", lambda v: v["groups"][self.CONTROL]["candidates"].popitem())
+
+
+class CoinBatchFeedbackTests(unittest.TestCase):
+    LEADER, IDEA = "macd_turn/none/balanced:POSITION", "macd_turn/none/POSITION/balanced"
+
+    def test_only_generated_ideas_get_records_but_every_trial_counts(self) -> None:
+        # The reversal and a registered family would win, but they are only compared.
+        others = {"trendline_reversal:SWING": [5.0, 6.0], "breakout:SWING": [5.0, 6.0]}
+        records = {r["group"]: r for r in explain(
+            coin_batch_report({**others, self.LEADER: [3.0, 4.0]}))}
+        self.assertEqual(len(records), 6)
+        self.assertEqual(records[self.LEADER]["outcome"], "FORWARD_SHADOW_REVIEW")
+        self.assertEqual({len(r["trials"]) for r in records.values()}, {104})
+        self.assertFalse(any(r["change_requests"] for r in records.values()))
+        summary = feedback.summarize([*explain(reversal_report({})), *records.values()])
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 104})
+
+    def test_each_idea_gets_its_own_files_and_the_generator_reads_them(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            runner.record_evaluation(root, runner.Evaluation("10", SHA),
+                                     json.dumps(coin_batch_report({})).encode(),
+                                     lambda sha: runner.load, SETTINGS)
+            names = [str(p.relative_to(root)) for p in root.rglob("*.json")]
+            closed = [json.loads(p.read_text()) for p in root.glob("closed/*.json")]
+        self.assertEqual(len(names), 1 + 6 + 6)
+        self.assertTrue(all(runner.PATHS.fullmatch(name) for name in names), names)
+        # The generator only skips what was closed on the history of its own budget.
+        config = runner.load("config/strategy_generation_v0_2.json")
+        self.assertEqual({c["data_window"]["provider"] for c in closed},
+                         {runner.load(config["trial_budget"])["data"]["provider"]})
+        for shut, drawn in (((), True), (closed, False)):
+            ideas = {idea.key for idea, _ in generator.draw_ideas(config, set(), (), shut)}
+            self.assertEqual(self.IDEA in ideas, drawn)
+
+    def test_another_batch_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "recorded batch"):
+            explain({**coin_batch_report({}), "batch_sha256": "0" * 64})
 
 
 class PaperFeedbackTests(unittest.TestCase):
