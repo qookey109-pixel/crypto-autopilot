@@ -20,6 +20,7 @@ on:
           - channel-2140-methods-v0-1
           - daily-breakout-earlier-years-v0-1
           - trendline-break-earlier-years-v0-1
+          - hedged-funding-v0-1
 
 permissions:
   contents: read
