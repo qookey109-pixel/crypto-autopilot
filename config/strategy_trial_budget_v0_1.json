@@ -1,0 +1,28 @@
+{
+  "schema": "qookey-strategy-trial-budget-v0.1",
+  "status_date": "2026-12-22",
+  "status": "ACTIVE_RESEARCH_LIMIT",
+  "purpose": "Fix how many strategies may ever be tried on one stretch of history, before the later ones are tried.",
+  "data": {
+    "provider": "binance_usdm",
+    "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+    "start_utc": "2022-08-01T00:00:00Z",
+    "end_exclusive_utc": "2026-08-01T00:00:00Z"
+  },
+  "maximum_trials": 240,
+  "allocations": [
+    {"name": "trend_following", "trials": 24, "source": "config/trend_family_historical_evaluation_proposal_v0_1.json"},
+    {"name": "breakout_and_mean_reversion", "trials": 72, "source": "config/price_family_historical_evaluation_v0_2.json"},
+    {"name": "market_state_selection", "trials": 1, "source": "Validation thread plan, 2026-12-22"},
+    {"name": "fibonacci_pullback", "trials": 42, "source": "Validation thread plan, 2026-12-22"},
+    {"name": "volume_flow", "trials": 24, "source": "config/strategy_research_loop_v0_1.json, waiting for taker-buy volume"},
+    {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_1.json"}
+  ],
+  "rules": {
+    "a_trial_is": "One parameter set whose return on this data has been calculated, whatever the result",
+    "failed_trials_count": true,
+    "unused_trials_may_move_between_allocations": true,
+    "maximum_may_be_raised_after_results": false,
+    "at_the_maximum": "STOP_AND_WAIT_FOR_NEW_FORWARD_DATA"
+  }
+}
