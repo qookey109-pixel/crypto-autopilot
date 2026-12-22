@@ -142,15 +142,16 @@
       "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json",
+      "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 16,
-      "versionCount": 17,
+      "strategyCount": 17,
+      "versionCount": 18,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 12,
+        "REJECTED": 13,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1153,7 +1154,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "3 年都有獲利，但沒有通過其他檢查，無法排除只是運氣",
+          "reason": "3 年都有獲利，但無法排除只是運氣",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json",
@@ -1202,6 +1203,61 @@
                   "medianPct": 0.2366320328012761,
                   "highestPct": 0.4144579293138495,
                   "profitableCount": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "HEDGED_FUNDING",
+        "name": "買現貨並放空合約，賺取資金費率",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "2 年都有獲利，但賺得比一直持有同樣的部位還少",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
+          "runId": 51111314237
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（資金費率夠高時才持有）的最差年度，交易數為每組設定平均",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 0.8685344210342061,
+          "winRatePct": null,
+          "maxDrawdownPct": 0.1370161071743814,
+          "sharpe": 7.430056385056743,
+          "profitFactor": null,
+          "tradeCount": 245
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-hedged-funding-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：資金費率夠高時才持有",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": 3.416073961471233,
+                  "medianPct": 4.133890768367177,
+                  "highestPct": 5.19632676948516,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": 0.2808291519424966,
+                  "medianPct": 0.8586574492010612,
+                  "highestPct": 1.358594887967901,
+                  "profitableCount": 8
                 }
               ]
             }
