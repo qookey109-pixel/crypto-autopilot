@@ -140,15 +140,17 @@
       "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json",
+      "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 14,
-      "versionCount": 15,
+      "strategyCount": 16,
+      "versionCount": 17,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 10,
+        "REJECTED": 12,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1056,6 +1058,154 @@
           ],
           "selected": null,
           "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "DAILY_BREAKOUT_EARLIER_YEARS",
+        "name": "日線突破（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "2 個固定版本都不合格，最好的版本 3 年中有 1 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json",
+          "runId": 51101277730
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -0.4301894755901148,
+          "winRatePct": null,
+          "maxDrawdownPct": 1.9731668125652302,
+          "sharpe": 0.11093486228728473,
+          "profitFactor": null,
+          "tradeCount": 597
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：每個訊號都做",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -0.30465495706707424,
+                  "medianPct": 0.8523215557679653,
+                  "highestPct": 2.6877169396549494,
+                  "profitableCount": 10
+                },
+                {
+                  "lowestPct": -0.4359559338697916,
+                  "medianPct": -0.20745661314760522,
+                  "highestPct": 0.3373702175323734,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -0.5707558644729605,
+                  "medianPct": -0.4391542054498321,
+                  "highestPct": -0.32212060094036765,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "長線（日 K 線）：只在比特幣上漲時做",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -0.3728813255214236,
+                  "medianPct": 0.7887670774036959,
+                  "highestPct": 2.6827544812821236,
+                  "profitableCount": 10
+                },
+                {
+                  "lowestPct": -0.5057465867034927,
+                  "medianPct": -0.37898894493960666,
+                  "highestPct": -0.18365039343887224,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -0.8470567403074503,
+                  "medianPct": -0.5071025398496409,
+                  "highestPct": -0.009307258219592995,
+                  "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "TRENDLINE_BREAK_EARLIER_YEARS",
+        "name": "日線趨勢線突破（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年都有獲利，但沒有通過其他檢查，無法排除只是運氣",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json",
+          "runId": 51104452169
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 0.055878208224968695,
+          "winRatePct": null,
+          "maxDrawdownPct": 1.5578933287478502,
+          "sharpe": 0.3931035388400109,
+          "profitFactor": null,
+          "tradeCount": 418
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：每個訊號都做",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 0.7525592901209466,
+                  "medianPct": 0.8986233655016496,
+                  "highestPct": 1.2238618845277438,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -0.11332649828457164,
+                  "medianPct": 0.04668614567656659,
+                  "highestPct": 0.24177472246351694,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": -0.05888281072312651,
+                  "medianPct": 0.2366320328012761,
+                  "highestPct": 0.4144579293138495,
+                  "profitableCount": 3
+                }
+              ]
+            }
+          ]
         }
       },
       {
