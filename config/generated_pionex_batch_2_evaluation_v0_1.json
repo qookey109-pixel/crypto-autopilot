@@ -1,0 +1,58 @@
+{
+  "schema": "qookey-generated-pionex-batch-evaluation-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-authority.json",
+  "purpose": "Test the second batch of strategies generated for Pionex once on every eligible coin.",
+  "known_when_written": [
+    "The first all-coin run, the trendline plan, hedged funding and the first generated batch were all rejected on this Pionex history. No plan has opened its validation year.",
+    "In the first generated batch only volume_thrust/none/SWING/wide and macd_turn/none/POSITION/balanced had four settings with a profit in both UPDATE years. The first was rejected as an isolated peak, the second because only 40 percent of the coins made a profit.",
+    "The mean-reversion ideas of that batch lost before costs. The fixed draw still gives rsi_recovery and range_bounce a place here, because only a family closed on this history is skipped.",
+    "The six ideas were drawn by the order fixed in the generation config. The run of channel-2140-methods-v0-1 was in progress and its result was not known."
+  ],
+  "shared_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "candidate_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "edge_policy": "config/strategy_edge_validation_v0_2.json",
+  "earlier_plan": "config/channel_2140_methods_evaluation_plan_v0_1.json",
+  "generated_batch": {
+    "batch": 2,
+    "batch_sha256": "8484191692baeb2b2c22ff87c6052c628160521ae4c81514a86ca21cd63a6858",
+    "config": "config/strategy_generation_v0_2.json",
+    "budget": "config/strategy_trial_budget_pionex_v0_1.json",
+    "ledger": "research/generated_strategies/ledger-v0-2.json"
+  },
+  "candidate_count": {
+    "earlier": 136,
+    "generated": 24,
+    "trials_including_earlier_plans": 160
+  },
+  "acceptance": {
+    "same_gates_as_shared_plan": true,
+    "selectable": "Ideas of this batch only. The 136 trials fixed earlier on this history, shorts and grids included, count in the overfitting checks.",
+    "one_leader_per": "IDEA",
+    "validation_opens_for": "Every leader that passes the coin checks",
+    "error_allowance": "One third of the policy alpha, because three generated batches may open this year. Leaders of this batch share that third.",
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW",
+    "rerun_with_new_parameters": false
+  },
+  "run_order": "After channel-2140-methods-v0-1 has its result, because this report repeats its UPDATE returns.",
+  "known_limits": [
+    "Earlier plans may already have opened 2025-08 to 2026-07 on these coins, so a pass needs new forward data before Paper use.",
+    "The coins move with BTC, ETH and SOL, whose trials are counted in another budget and not in these checks.",
+    "Hedged funding used Pionex spot and perpetual prices of the same years. Its fixed versions are not in the trial matrix, because they do not bet on the direction of the price."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

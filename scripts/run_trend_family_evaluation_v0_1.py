@@ -32,7 +32,9 @@ from crypto_autopilot.research import (
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     generated_batch_evaluation_v0_1,
+    generated_idea_earlier_years_v0_1,
     hedged_funding_v0_1,
+    later_generated_batch_evaluation_v0_1,
     market_state_selection_v0_1,
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
@@ -90,6 +92,14 @@ PLANS = {
     "hedged-funding-v0-1": (
         "config/hedged_funding_plan_v0_1.json",
         hedged_funding_v0_1.evaluate,
+    ),
+    "generated-pionex-batch-2-v0-1": (
+        "config/generated_pionex_batch_2_evaluation_v0_1.json",
+        later_generated_batch_evaluation_v0_1.evaluate,
+    ),
+    "volume-thrust-earlier-years-v0-1": (
+        "config/volume_thrust_earlier_years_plan_v0_1.json",
+        generated_idea_earlier_years_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"

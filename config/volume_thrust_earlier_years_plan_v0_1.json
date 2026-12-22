@@ -1,0 +1,74 @@
+{
+  "schema": "qookey-generated-idea-earlier-years-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-authority.json",
+  "purpose": "Test once whether buying a strong 4H bar on high volume also earned money in years that did not shape the idea.",
+  "shared_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data",
+    "partitions",
+    "eligibility",
+    "costs_bps_per_side",
+    "gates",
+    "decision"
+  ],
+  "known_when_written": [
+    "The idea comes from a result. In the first generated batch on Pionex (run 51166931670) its four settings returned +0.40/+2.44, +0.58/+2.28, +1.68/+2.53 and +1.82/+2.38 percent in 2023-08 to 2024-07 and 2024-08 to 2025-07. It was rejected because only one neighbour of the leader kept 75 percent of its worst year and two were needed. Those two years cannot confirm it here.",
+    "It was the best of six ideas in that batch, so part of its profit is probably luck.",
+    "Daily breakouts and the daily trendline break were rejected on these earlier years. Daily breakouts earned money only in 2020-08 to 2021-07. This idea also buys strength, so the same is likely here, and these years are not blind for it.",
+    "The large market moves of 2020 to 2023 are public knowledge. No rule was adapted to them."
+  ],
+  "generated_batch": {
+    "batch": 1,
+    "batch_sha256": "e9ef03b3308a1a11e372eb6cb69e790dc0c662df08b1430852dddc3dca3b4917",
+    "config": "config/strategy_generation_v0_2.json",
+    "budget": "config/strategy_trial_budget_pionex_v0_1.json",
+    "ledger": "research/generated_strategies/ledger-v0-2.json"
+  },
+  "candidate_count": {
+    "generated": 24
+  },
+  "strategy": {
+    "idea": "volume_thrust/none/SWING/wide",
+    "horizon": "SWING",
+    "settings": 4,
+    "combination": "Each of the four generated settings holds an equal share of the account. No setting is chosen, because choosing one is what failed on Pionex.",
+    "versions": [
+      "EVERY_SIGNAL"
+    ],
+    "versions_on_these_years": 4
+  },
+  "error_allowance": "This version uses one quarter of the policy alpha, because it is the fourth one on these years. The three earlier versions used one half, one half and one third. All four together allow a false pass in up to 7.9 percent of cases, not 5.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2023-07",
+    "used_by_this_plan": 1,
+    "used_before": 3,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all three plans as known and count all four versions."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex, which needs forward data.",
+    "Coins move together, so 192 coins are far fewer than 192 independent tests.",
+    "The limits of the shared data apply here as well, among them the missing month in which FTT collapsed."
+  ],
+  "after_the_result": {
+    "pass": "Ask the owner whether this rule may enter Shadow. The closed Pionex year stays closed until then.",
+    "reject": "Close volume_thrust/none/SWING/wide for all coins. No other version of it is tested on these years."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
