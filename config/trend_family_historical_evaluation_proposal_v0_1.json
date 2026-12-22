@@ -1,7 +1,8 @@
 {
   "schema": "qookey-trend-family-historical-evaluation-proposal-v0.1",
   "status_date": "2026-12-22",
-  "status": "PROPOSED_OWNER_APPROVAL_REQUIRED",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-authority.json",
   "purpose": "Fix the data, rules, costs, trial limit and rejection criteria for the first real-history evaluation of one registered strategy family before any result is seen.",
   "family": {
     "library_family": "TREND_FOLLOWING",
@@ -86,10 +87,10 @@
     "Owner review and a separate strategy registration"
   ],
   "authority": {
-    "execution_authorized": false,
-    "workflow_created": false,
+    "execution_authorized": true,
+    "workflow_created": true,
     "schedule_authorized": false,
-    "provider_access_authorized": false,
+    "provider_access_authorized": true,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
     "strategy_registration_authorized": false,

@@ -226,31 +226,29 @@ class TrendFamilyRunnerTests(unittest.TestCase):
             "GITHUB_RUN_ATTEMPT": "1",
         }
 
-    def _approved(self) -> dict:
-        approved = copy.deepcopy(self.proposal)
-        approved["status"] = self.script.APPROVED
-        for name in ("execution_authorized", "provider_access_authorized", "workflow_created"):
-            approved["authority"][name] = True
-        return approved
+    def _unapproved(self) -> dict:
+        proposal = copy.deepcopy(self.proposal)
+        proposal["status"] = "PROPOSED_OWNER_APPROVAL_REQUIRED"
+        return proposal
 
     def test_only_an_approved_first_attempt_on_main_may_run(self) -> None:
         require = self.script.require_authority
-        require(self._approved(), self.environment)
+        require(self.proposal, self.environment)
         with self.assertRaises(self.script.NotAuthorizedError):
-            require(self.proposal, self.environment)
+            require(self._unapproved(), self.environment)
         for change in ({"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_REF": "refs/heads/other"}):
             with self.assertRaises(self.script.NotAuthorizedError):
-                require(self._approved(), {**self.environment, **change})
-        wider = self._approved()
+                require(self.proposal, {**self.environment, **change})
+        wider = copy.deepcopy(self.proposal)
         wider["authority"]["holdout_access_authorized"] = True
         with self.assertRaises(self.script.NotAuthorizedError):
             require(wider, self.environment)
 
-    def test_the_merged_proposal_stops_before_any_request(self) -> None:
-        arguments = ["run", "--output", "unused.json"]
+    def test_an_unapproved_plan_stops_before_any_request(self) -> None:
         with (
             mock.patch.object(self.script, "urlopen") as urlopen,
-            mock.patch("sys.argv", arguments),
+            mock.patch.object(self.script, "_load", return_value=self._unapproved()),
+            mock.patch("sys.argv", ["run", "--output", "unused.json"]),
             mock.patch.dict("os.environ", self.environment),
             self.assertRaises(self.script.NotAuthorizedError),
         ):

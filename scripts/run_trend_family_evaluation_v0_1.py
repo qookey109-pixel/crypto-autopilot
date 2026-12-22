@@ -18,6 +18,7 @@ from crypto_autopilot.binance_funding import (
     BinanceVisionFundingArchiveKey,
     ingest_funding_archive,
 )
+from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
     SymbolSeries,
     evaluate,
@@ -152,8 +153,11 @@ def main() -> int:
         "sources": sources,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"outcome": report["outcome"], "selection": report["selection"]["status"]}))
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    output.write_text(text, encoding="utf-8")
+    # The log keeps a readable copy of this aggregate report.
+    print(text)
+    print("report_sha256", sha256_bytes(text.encode("utf-8")))
     return 0
 
 

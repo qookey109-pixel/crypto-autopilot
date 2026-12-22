@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import statistics
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -67,7 +68,7 @@ class SymbolSeries:
 class WindowResult:
     return_pct: float
     trade_count: int
-    rejected_plan_count: int
+    rejected_plans: tuple[tuple[str, int], ...]
     daily_returns: tuple[float, ...]
     daily_exposure: tuple[float, ...]
 
@@ -230,7 +231,7 @@ def run_window(
     return WindowResult(
         return_pct=result.metrics.return_pct,
         trade_count=result.metrics.trade_count,
-        rejected_plan_count=len(result.rejected_plans),
+        rejected_plans=tuple(sorted(Counter(r for _, r in result.rejected_plans).items())),
         daily_returns=returns,
         daily_exposure=exposure,
     )
@@ -391,7 +392,9 @@ def evaluate(
             ),
             "fold_trades": [sum(w.trade_count for w in fold) for fold in by_fold],
             "total_trades": sum(w.trade_count for row in rows for w in row),
-            "rejected_plans": sum(w.rejected_plan_count for row in rows for w in row),
+            "rejected_plans": dict(
+                sum((Counter(dict(w.rejected_plans)) for row in rows for w in row), Counter())
+            ),
         }
 
     selection = select_candidate(candidates, summaries, selection_policy)

@@ -2,7 +2,7 @@
 
 2026-12-22 台北時間 · CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER · 每月額外費用 USD 0
 
-狀態：**等待擁有者批准**。本文件與[設定檔](../config/trend_family_historical_evaluation_proposal_v0_1.json)不授予執行權，也沒有加入 workflow。[執行程式](../scripts/run_trend_family_evaluation_v0_1.py)已寫好，只用合成資料測過，未批准時會在讀取資料前停止。
+狀態：**擁有者已於 2026-12-22 批准執行一次**，見[批准紀錄](../research/receipts/2026-12-22-trend-family-evaluation-v0-1-authority.json)。[設定檔](../config/trend_family_historical_evaluation_proposal_v0_1.json)固定範圍，[執行程式](../scripts/run_trend_family_evaluation_v0_1.py)在讀取資料前會核對。
 
 ## 為什麼先做這一類
 
@@ -23,7 +23,7 @@
 | 資金 | 每個年度各從虛擬 10,000 美元開始，年度結束時平倉 |
 | 成本 | 每邊手續費 5、滑價 2 個基點。壓力情境為 10 和 5 |
 
-停損與停利以訊號 K 線的收盤價計算，出場用 15 分鐘 K 線判斷。停利倍數、持有時間上限、週期對應與比較基準是本計畫提出的選擇，登記表原本沒有定義。批准後不再調整。
+停損與停利以訊號 K 線的收盤價計算，出場用 15 分鐘 K 線判斷。停利倍數、持有時間上限、週期對應與比較基準是本計畫提出的選擇，登記表原本沒有定義。不再調整。
 
 ## 淘汰標準
 
@@ -45,6 +45,6 @@
 - Binance 的結果不能當作派網的成交證據。
 - ZEC 三輪都不合格，這次也可能全部不合格。
 
-## 批准後的步驟
+## 執行方式
 
-以獨立 PR 記錄批准，並加入一次性 workflow。測試通過並合併後，在 GitHub Actions 執行一次，保存報告與收據。不使用 R2 或金鑰，也不接觸模擬帳戶。
+合併後在 GitHub Actions 手動啟動[一次性 workflow](../.github/workflows/trend-family-evaluation-v0-1.yml)，保存報告與收據。已有結果時會停止，不能重跑。若在產生結果前中斷，例如下載失敗，可以用同一份設定再啟動。不使用 R2，也不接觸模擬帳戶。

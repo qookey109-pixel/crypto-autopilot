@@ -22,11 +22,18 @@ class TrendFamilyHistoricalEvaluationProposalTests(unittest.TestCase):
     def setUp(self) -> None:
         self.proposal = _load("config/trend_family_historical_evaluation_proposal_v0_1.json")
 
-    def test_proposal_grants_no_authority(self) -> None:
-        self.assertEqual(self.proposal["status"], "PROPOSED_OWNER_APPROVAL_REQUIRED")
-        self.assertTrue(self.proposal["authority"])
-        for name, value in self.proposal["authority"].items():
-            self.assertIs(value, False, name)
+    def test_approval_covers_one_public_data_run_only(self) -> None:
+        receipt = _load(self.proposal["authority_receipt"])
+        self.assertEqual(self.proposal["status"], receipt["status"])
+        self.assertEqual(receipt["maximum_results"], 1)
+        granted = {name for name, value in self.proposal["authority"].items() if value}
+        self.assertEqual(
+            granted, {"execution_authorized", "provider_access_authorized", "workflow_created"}
+        )
+        workflow = (ROOT / receipt["workflow"]).read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        for forbidden in ("schedule:", "push:", "secrets.", "contents: write"):
+            self.assertNotIn(forbidden, workflow)
 
     def test_candidates_match_the_existing_registry(self) -> None:
         family = self.proposal["family"]
