@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import statistics
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
+from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
     compare_levels,
@@ -46,6 +47,7 @@ BATCH_REPORT = "qookey-generated-batch-evaluation-report-v0.1"
 ALL_COIN_REPORT = "qookey-pionex-all-coin-evaluation-report-v0.1"
 REVERSAL_REPORT = "qookey-trendline-reversal-evaluation-report-v0.1"
 COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
+CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -215,6 +217,8 @@ def _cost_findings(rows: Rows, share: float) -> list[dict[str, Any]]:
     for horizon in dict.fromkeys(row["horizon"] for row in rows.values()):
         costs = [row["cost_breakdown"] for row in rows.values()
                  if row["horizon"] == horizon and "cost_breakdown" in row]
+        # A version that never traded paid nothing and says nothing about its signal.
+        costs = [c for c in costs if c["result_before_costs_usd"] != c["net_result_usd"]]
         before = [c["result_before_costs_usd"] for c in costs]
         after = [c["net_result_usd"] for c in costs]
         measured = {
@@ -441,13 +445,26 @@ def _explain(
         if schema == ALL_COIN_REPORT:
             return _explain_all_coins(report, shared, policy, settings, tested)
         tested = Strategies((*tested.trials, *reversal_candidates(plan)), frozenset({REVERSAL}))
-        return _explain_reversal(report, shared, policy, settings, tested)
-    if schema == COIN_BATCH_REPORT:
+        output = _explain_all_coins(report, shared, policy, settings, tested)
+        return _compare_with_control(
+            output, {f"{REVERSAL}:{h}": row for h, row in report["comparison"].items()},
+            lambda _, horizon: compare_with_controls(report["groups"], horizon),
+            "divergence_adds_value", "RSI_CONDITION_ADDS_NOTHING")
+    if schema in (COIN_BATCH_REPORT, CHANNEL_REPORT):
+        full = load_plan(report["run"]["plan"], read)
+        registry_config = read(shared["trial_registry"]["registry_config"])
+        if schema == CHANNEL_REPORT:
+            output = _explain_all_coins(
+                report, shared, policy, settings, channel.strategies(full, registry_config))
+            return _compare_with_control(
+                output, report["comparison"],
+                lambda family, horizon: channel.compare_with_control(
+                    report["groups"], family, horizon),
+                "better_than_control", "METHOD_NOT_BETTER_THAN_ITS_CONTROL")
         if report["batch_sha256"] != plan["generated_batch"]["batch_sha256"]:
             raise FeedbackError("the evaluated ideas differ from the recorded batch")
-        tested = all_coin_strategies(load_plan(report["run"]["plan"], read),
-                                     read(shared["trial_registry"]["registry_config"]))
-        return _explain_all_coins(report, shared, policy, settings, tested)
+        return _explain_all_coins(
+            report, shared, policy, settings, all_coin_strategies(full, registry_config))
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
@@ -621,23 +638,20 @@ def _explain_all_coins(
     return output
 
 
-def _explain_reversal(
-    report: Mapping[str, Any], plan: Mapping[str, Any], policy: Mapping[str, Any],
-    settings: Mapping[str, Any], strategies: Strategies,
+def _compare_with_control(
+    output: list[dict[str, Any]], recorded: Mapping[str, Mapping[str, Any]],
+    compare: Callable[[str, str], Mapping[str, Any]], helped: str, code: str,
 ) -> list[dict[str, Any]]:
-    """Add whether the RSI condition helped. Only the rules that use it can be selected."""
+    """Add a finding to each group whose idea did no better than its control."""
 
-    output = {item["extra"]["group"].split(":")[1]: item for item in
-              _explain_all_coins(report, plan, policy, settings, strategies)}
-    comparison = report["comparison"]
-    if {h: compare_with_controls(report["groups"], h) for h in output} != comparison:
+    names = [item["extra"]["group"] for item in output]
+    if {name: compare(*name.split(":")) for name in names} != recorded:
         raise FeedbackError("the recorded comparison does not follow from its numbers")
-    for horizon, item in output.items():
-        if not comparison[horizon]["divergence_adds_value"]:
-            item["findings"].append({
-                "code": "RSI_CONDITION_ADDS_NOTHING", "horizon": horizon,
-                "measured": comparison[horizon]["mean_return_pct"]})
-    return list(output.values())
+    for name, item in zip(names, output):
+        if not recorded[name][helped]:
+            item["findings"].append({"code": code, "horizon": name.split(":")[1],
+                                     "measured": recorded[name]["mean_return_pct"]})
+    return output
 
 
 def evaluation_records(
