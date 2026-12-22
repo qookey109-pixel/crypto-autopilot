@@ -53,10 +53,28 @@ account, only a failed GitHub run.
 
 The strategy registry is empty, so every decision is `NO_TRADE` or
 `REVIEW_REQUIRED`. The runner stops for review as soon as a strategy is
-registered. Two parts are missing for simulated positions: a reviewed builder
-that turns a qualified strategy into entry, stop and target values, and an exit
-method that works with irregular wake-ups. The existing feed needs an unbroken
-tape of at most 500 recent trades, which hours between runs cannot provide.
+registered. Simulated positions still need a reviewed builder that turns a
+qualified strategy into entry, stop and target values, and a reviewed change
+that connects it to this runner.
+
+## Prepared exit prices
+
+The existing feed needs an unbroken tape of at most 500 recent trades. Hours
+between runs cannot provide that. `candle_gap_feed_v0_1.py` is prepared for this
+case and is not connected yet. It replays closed candles between two wake-ups in
+time order and gives the existing lifecycle the first bar that reaches the stop
+or the target. It uses the finest candle size that covers the gap with 500
+candles, from one minute (8 hours) to 60 minutes (20 days).
+
+- A new position enters at the ask read after the decision.
+- One candle that reaches both levels counts as a stop.
+- The candle that spans the previous wake-up can trigger the stop only.
+- An unfilled entry remainder is not filled at past prices.
+- A missing candle or stale order book stops the run without a result.
+
+The recorded exit time is the wake-up that found it. The report keeps the time
+of the triggering candle, the candle hash and both levels. Funding and
+liquidation stay unmodeled, as in the existing lifecycle.
 
 ## Activation
 
