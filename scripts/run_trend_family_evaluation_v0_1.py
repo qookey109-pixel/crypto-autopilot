@@ -26,6 +26,7 @@ from crypto_autopilot.binance_funding import (
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import (
     fibonacci_pullback_evaluation_v0_1,
+    generated_batch_evaluation_v0_1,
     market_state_selection_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
@@ -47,6 +48,10 @@ PLANS = {
     "fibonacci-pullback-v0-1": (
         "config/fibonacci_pullback_research_plan_v0_1.json",
         fibonacci_pullback_evaluation_v0_1.evaluate,
+    ),
+    "generated-batch-1-v0-1": (
+        "config/generated_batch_1_historical_evaluation_v0_1.json",
+        generated_batch_evaluation_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
@@ -73,11 +78,17 @@ def load_plan(path: str) -> dict[str, Any]:
     shared = _load(plan["shared_plan"])
     candidates = _load(plan["candidate_plan"]) if "candidate_plan" in plan else plan
     keep = ("data", "partitions", "costs_bps_per_side", "selection", "decision")
+    rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
+    if "generated_batch" in plan:
+        batch, pullback = dict(plan["generated_batch"]), _load(plan["earlier_pullback_plan"])
+        batch.update({name: _load(batch[name]) for name in ("config", "budget", "ledger")})
+        plan = {**plan, "generated_batch": batch, "earlier_pullback_plan": pullback}
+        rules = {**rules, **pullback["rules"], "exits": batch["config"]["parts"]["exits"]}
     return {
         **plan,
         **{name: shared[name] for name in keep},
         "trial_registry": candidates["trial_registry"],
-        "rules": {**shared["rules"], **candidates["rules"], **plan.get("rules", {})},
+        "rules": rules,
     }
 
 
