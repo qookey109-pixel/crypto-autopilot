@@ -26,9 +26,10 @@ from crypto_autopilot.binance_funding import (
     ingest_funding_archive,
 )
 from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
-from crypto_autopilot.lineage import sha256_bytes
+from crypto_autopilot.lineage import sha256_bytes, sha256_json
 from crypto_autopilot.research import (
     channel_2140_methods_v0_1,
+    daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     generated_batch_evaluation_v0_1,
     market_state_selection_v0_1,
@@ -75,6 +76,10 @@ PLANS = {
     "channel-2140-methods-v0-1": (
         "config/channel_2140_methods_evaluation_plan_v0_1.json",
         channel_2140_methods_v0_1.evaluate,
+    ),
+    "daily-breakout-earlier-years-v0-1": (
+        "config/daily_breakout_earlier_years_plan_v0_1.json",
+        daily_breakout_earlier_years_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
@@ -269,6 +274,29 @@ def run_pionex(
     return report, sources, requests
 
 
+def run_every_binance_coin(
+    proposal: dict[str, Any], evaluate: Callable[..., dict[str, Any]], policies: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
+    """Evaluate every coin that Binance listed in the plan's years, later delisted ones too."""
+
+    data, requests = proposal["data"], []
+
+    def read(url: str) -> bytes | None:
+        requests.append(url)
+        return fetch_published(url)
+
+    series, receipt = pionex_all_coin_sources_v0_1.load_delisted(read, data, data)
+    report = evaluate(series=series, proposal=proposal, **policies)
+    rows = [
+        [s.symbol, [[c.time_ms, c.open, c.high, c.low, c.close, c.volume] for c in s.candles],
+         [[p.time_ms, p.rate] for p in s.funding]]
+        for s in series
+    ]
+    receipt["candles"] = sum(len(s.candles) for s in series)
+    receipt["rows_sha256"] = sha256_json(rows)
+    return report, [receipt], len(requests)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", choices=sorted(PLANS), required=True)
@@ -280,11 +308,14 @@ def main() -> int:
     require_authority(proposal, dict(os.environ))
     policies = {
         "registry_config": _load(_load(TREND_PLAN)["family"]["registry_config"]),
-        "selection_policy": _load(proposal["selection"]["policy"]),
         "edge_policy": _load(proposal["decision"]["edge_policy"]),
         "strategy_config": _load(proposal["rules"]["risk_config"]),
     }
-    if proposal["data"]["provider"] == "pionex_public_futures":
+    if "selection" in proposal:
+        policies["selection_policy"] = _load(proposal["selection"]["policy"])
+    if "coins" in proposal["data"]:
+        report, sources, requests = run_every_binance_coin(proposal, evaluate, policies)
+    elif proposal["data"]["provider"] == "pionex_public_futures":
         report, sources, requests = run_pionex(proposal, evaluate, policies)
     else:
         series, sources, requests = load_series(proposal["data"], fetch)

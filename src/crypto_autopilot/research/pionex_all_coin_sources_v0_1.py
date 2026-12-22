@@ -215,6 +215,8 @@ def load_delisted(
     """Read delisted coins from Binance archives, up to their last traded candle.
 
     A missing or rejected month becomes a gap. Too many of them stop the run.
+    `daily_files` names the days that a coin's monthly files miss. They are read
+    from the daily files, and a missing daily file stops the run.
     """
 
     start = data["start_utc"][:7]
@@ -250,6 +252,17 @@ def load_delisted(
             funding.extend(
                 FundingPoint(symbol, p.funding_time_ms, p.rate) for p in rates.observations
             )
+        for item in check.get("daily_files", ()):
+            for day in item["days"] if symbol in item["symbols"] else ():
+                key = BinanceVisionArchiveKey(
+                    "klines", "daily", symbol, check["source_interval"], day
+                )
+                archive, checksum = read(key.url), read(key.checksum_url)
+                if archive is None or checksum is None:
+                    raise AllCoinSourceError(f"daily file missing: {symbol} {day}")
+                bars = ingest_kline_archive(key, archive_bytes=archive, checksum_payload=checksum)
+                candles.extend(bars.candles)
+        candles.sort(key=lambda c: c.time_ms)
         while candles and candles[-1].volume <= 0:
             candles.pop()
         return contiguous_series(symbol, candles, funding), len(periods), missing
