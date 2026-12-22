@@ -1,0 +1,56 @@
+{
+  "schema": "qookey-generated-pionex-batch-evaluation-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-authority.json",
+  "purpose": "Test the first batch of strategies generated for Pionex once on every eligible coin.",
+  "known_when_written": [
+    "On Binance BTC, ETH and SOL, trend, breakout, mean reversion, market-state selection and Fibonacci pullbacks were all rejected.",
+    "The first generated batch for BTC, ETH and SOL was rejected as well: none of its 24 candidates made money in every UPDATE year. This was read after the Pionex batch had been recorded, and nothing in the batch changed.",
+    "No result on the Pionex history was known."
+  ],
+  "shared_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "candidate_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "earlier_trendline_plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+  "generated_batch": {
+    "batch": 1,
+    "batch_sha256": "e9ef03b3308a1a11e372eb6cb69e790dc0c662df08b1430852dddc3dca3b4917",
+    "config": "config/strategy_generation_v0_2.json",
+    "budget": "config/strategy_trial_budget_pionex_v0_1.json",
+    "ledger": "research/generated_strategies/ledger-v0-2.json"
+  },
+  "candidate_count": {
+    "registered": 64,
+    "trendline": 16,
+    "generated": 24,
+    "trials_including_earlier_plans": 104
+  },
+  "acceptance": {
+    "same_gates_as_shared_plan": true,
+    "selectable": "Generated ideas only. Every trial fixed earlier on this history counts in the overfitting checks.",
+    "one_leader_per": "IDEA",
+    "validation_opens_for": "Every leader that passes the coin checks",
+    "error_allowance": "One third of the policy alpha, because three generated batches may open this year. Leaders of this batch share that third.",
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW",
+    "rerun_with_new_parameters": false
+  },
+  "run_order": "After pionex-all-coin-v0-1 and trendline-reversal-v0-1 have their results, because this report repeats their UPDATE returns.",
+  "known_limits": [
+    "Earlier plans may already have opened 2025-08 to 2026-07 on these coins, so a pass needs new forward data before Paper use.",
+    "The coins move with BTC, ETH and SOL, whose trials are counted in another budget and not in these checks."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

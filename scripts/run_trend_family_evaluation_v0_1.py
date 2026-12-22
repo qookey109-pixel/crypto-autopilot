@@ -63,6 +63,10 @@ PLANS = {
         "config/generated_batch_1_historical_evaluation_v0_1.json",
         generated_batch_evaluation_v0_1.evaluate,
     ),
+    "generated-pionex-batch-1-v0-1": (
+        "config/generated_pionex_batch_1_evaluation_v0_1.json",
+        generated_batch_evaluation_v0_1.evaluate_all_coins,
+    ),
     "trendline-reversal-v0-1": (
         "config/trendline_reversal_evaluation_plan_v0_1.json",
         trendline_reversal_v0_1.evaluate,
@@ -81,25 +85,33 @@ def _load(path: str) -> dict[str, Any]:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def load_plan(path: str) -> dict[str, Any]:
+def load_plan(
+    path: str, read: Callable[[str], dict[str, Any]] | None = None
+) -> dict[str, Any]:
     """Return a plan. A later plan takes data, periods and costs from the shared one.
 
     Its candidate plan supplies the earlier trials and the rules to repeat them.
+    Pass `read` to build the plan from the files of another commit.
     """
 
-    plan = _load(path)
+    read = read or _load
+    plan = read(path)
     if "shared_plan" not in plan:
         return plan
-    shared = _load(plan["shared_plan"])
-    candidates = _load(plan["candidate_plan"]) if "candidate_plan" in plan else plan
+    shared = read(plan["shared_plan"])
+    candidates = read(plan["candidate_plan"]) if "candidate_plan" in plan else plan
     keep = ["data", "partitions", "costs_bps_per_side", "selection", "decision"]
     keep += [name for name in ("eligibility", "breadth_gate", "delisted_check") if name in shared]
     rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
     if "generated_batch" in plan:
-        batch, pullback = dict(plan["generated_batch"]), _load(plan["earlier_pullback_plan"])
-        batch.update({name: _load(batch[name]) for name in ("config", "budget", "ledger")})
-        plan = {**plan, "generated_batch": batch, "earlier_pullback_plan": pullback}
-        rules = {**rules, **pullback["rules"], "exits": batch["config"]["parts"]["exits"]}
+        batch = dict(plan["generated_batch"])
+        batch.update({name: read(batch[name]) for name in ("config", "budget", "ledger")})
+        plan = {**plan, "generated_batch": batch}
+        rules = {**rules, "exits": batch["config"]["parts"]["exits"]}
+    for name in ("earlier_pullback_plan", "earlier_trendline_plan"):
+        if name in plan:
+            plan = {**plan, name: read(plan[name])}
+            rules = {**rules, **plan[name]["rules"]}
     return {
         **plan,
         **{name: shared[name] for name in keep},
