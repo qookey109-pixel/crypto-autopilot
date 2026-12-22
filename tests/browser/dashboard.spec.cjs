@@ -710,6 +710,9 @@ test("the running account comes first and System navigation works by keyboard", 
 });
 
 test("VNext dark surfaces preserve readable contrast and contain every view on narrow phones", async ({ page, baseURL }) => {
+  // A pull request build has no run records, so the job list needs a report here.
+  const runs = { ...require("../../web/data/cloud-runs.json"), observedAtUtc: new Date().toISOString() };
+  await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: runs }));
   await page.goto(baseURL, { waitUntil: "networkidle" });
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
