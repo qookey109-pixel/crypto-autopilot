@@ -346,6 +346,27 @@ def risk_from_config(strategy_config: Mapping[str, Any]) -> RiskConfig:
     )
 
 
+def trade_details(windows: Mapping[str, Sequence[WindowResult]]) -> dict[str, Any]:
+    """Explain a result by cost, symbol and exit. This never affects a decision."""
+
+    trades = [t for row in windows.values() for window in row for t in window.trades]
+    fees, slippage, funding, net = (
+        sum(getattr(t, name) for t in trades)
+        for name in ("fees_usd", "slippage_cost_usd", "funding_usd", "net_pnl_usd")
+    )
+    return {
+        "cost_breakdown": {
+            "result_before_costs_usd": net + fees + slippage + funding,
+            "fees_usd": fees,
+            "slippage_usd": slippage,
+            "funding_usd": funding,
+            "net_result_usd": net,
+        },
+        "by_symbol": {symbol: [w.return_pct for w in row] for symbol, row in windows.items()},
+        "exit_reasons": dict(sorted(Counter(t.exit_reason for t in trades).items())),
+    }
+
+
 def summarize_update(
     *,
     series: Sequence[SymbolSeries],
@@ -402,6 +423,7 @@ def summarize_update(
             "rejected_plans": dict(
                 sum((Counter(dict(w.rejected_plans)) for row in rows for w in row), Counter())
             ),
+            **trade_details({item.symbol: row for item, row in zip(update, rows)}),
         }
     return summaries, daily
 

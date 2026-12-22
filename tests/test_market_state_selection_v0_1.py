@@ -195,6 +195,9 @@ class MarketStateSelectionTests(unittest.TestCase):
                 report = self._evaluate(percentile, choice)
                 validate.assert_not_called()
             self.assertFalse(report["validation_opened"])
+            row = next(iter(report["candidates"].values()))
+            self.assertEqual(set(row["by_market_state"]), set(market.STATES))
+            self.assertIn("cost_breakdown", row)
             self.assertEqual(report["outcome"], "REJECT")
 
     def test_the_selector_is_validated_as_one_more_trial(self) -> None:
