@@ -151,8 +151,8 @@ class AllCoinVersionTests(unittest.TestCase):
         cap = PANEL_PLAN["trial_budget"]
         self.assertEqual(PANEL_BUDGET["maximum_trials"], cap["maximum_trials"])
         self.assertEqual(trials["registered_all_coin"], cap["used_by_this_plan"])
-        reversal = _load("config/trendline_reversal_research_plan_v0_1.json")
-        self.assertEqual(trials["trendline_reversal"], sum(reversal["candidate_count"].values()))
+        reversal = _load("config/trendline_reversal_evaluation_plan_v0_1.json")["candidate_count"]
+        self.assertEqual(trials["trendline_reversal"], reversal["reversal"] + reversal["control"])
         self.assertLessEqual(sum(trials.values()), cap["maximum_trials"])
         self.assertFalse(PANEL_BUDGET["rules"]["maximum_may_be_raised_after_results"])
 

@@ -35,6 +35,7 @@ from crypto_autopilot.research import (
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
+    trendline_reversal_v0_1,
 )
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
 
@@ -62,6 +63,10 @@ PLANS = {
         "config/generated_batch_1_historical_evaluation_v0_1.json",
         generated_batch_evaluation_v0_1.evaluate,
     ),
+    "trendline-reversal-v0-1": (
+        "config/trendline_reversal_evaluation_plan_v0_1.json",
+        trendline_reversal_v0_1.evaluate,
+    ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
@@ -87,7 +92,8 @@ def load_plan(path: str) -> dict[str, Any]:
         return plan
     shared = _load(plan["shared_plan"])
     candidates = _load(plan["candidate_plan"]) if "candidate_plan" in plan else plan
-    keep = ("data", "partitions", "costs_bps_per_side", "selection", "decision")
+    keep = ["data", "partitions", "costs_bps_per_side", "selection", "decision"]
+    keep += [name for name in ("eligibility", "breadth_gate", "delisted_check") if name in shared]
     rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
     if "generated_batch" in plan:
         batch, pullback = dict(plan["generated_batch"]), _load(plan["earlier_pullback_plan"])

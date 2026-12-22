@@ -15,6 +15,7 @@ on:
           - fibonacci-pullback-v0-1
           - pionex-all-coin-v0-1
           - generated-batch-1-v0-1
+          - trendline-reversal-v0-1
 
 permissions:
   contents: read

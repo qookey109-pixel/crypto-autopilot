@@ -1,19 +1,22 @@
-"""Trade plans for the reversal method shown on the 2140 livestreams.
+"""Offline test of the reversal method shown on the 2140 livestreams.
 
 The rules turn hand-drawn chart lines into fixed ones: a falling line through two
-swing highs, a lower low with a higher RSI, and a close above the line. One control
-trades the same line without the RSI condition. The control can never be selected.
+swing highs, a lower low with a higher RSI, and a close above the line. A control
+group trades the same line without the RSI condition and can never be selected.
 """
 
 from __future__ import annotations
 
 import math
+import statistics
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from crypto_autopilot.backtest import LongTradePlan
 from crypto_autopilot.features.structure import _strict_pivot_high, _strict_pivot_low
-from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as fibonacci
+from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
+from crypto_autopilot.research import price_family_evaluation_v0_2 as price
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
 from crypto_autopilot.strategy_research_loop import StrategyCandidate, build_candidate_registry
 from crypto_autopilot.technical import _rsi_wilder, _true_ranges, _wilder
@@ -22,8 +25,11 @@ REVERSAL, CONTROL = "trendline_reversal", "trendline_reversal_control"
 
 
 def reversal_candidates(proposal: Mapping[str, Any]) -> tuple[StrategyCandidate, ...]:
-    count = proposal["candidate_count"]
-    total = count["reversal"] + count["control"]
+    """The same parameter sets on every horizon of the plan. POSITION uses daily bars."""
+
+    grids = ((REVERSAL, proposal["parameters"]), (CONTROL, proposal["control_parameters"]))
+    count, horizons = proposal["candidate_count"], proposal["horizons"]
+    total = (count["reversal"] + count["control"]) // len(horizons)
     registry = build_candidate_registry(
         {
             "schema_version": "strategy_research_loop_v0_1",
@@ -31,16 +37,17 @@ def reversal_candidates(proposal: Mapping[str, Any]) -> tuple[StrategyCandidate,
                 "hard_candidate_cap": total,
                 "expected_candidate_count": total,
                 "families": [
-                    {"id": family, "horizons": proposal["horizons"], "parameter_grid": grid}
-                    for family, grid in (
-                        (REVERSAL, proposal["parameters"]),
-                        (CONTROL, proposal["control_parameters"]),
-                    )
+                    {"id": family, "horizons": ["SWING"], "parameter_grid": grid}
+                    for family, grid in grids
                 ],
             },
         }
     )
-    return registry.candidates
+    daily = (
+        replace(c, candidate_id=f"{c.candidate_id}-1d", horizon="POSITION")
+        for c in registry.candidates
+    )
+    return tuple(c for c in (*registry.candidates, *daily) if c.horizon in horizons)
 
 
 def build_plans(
@@ -49,8 +56,8 @@ def build_plans(
     """Buy above the falling line once the low is confirmed. Uses closed bars only."""
 
     if candidate.family not in (REVERSAL, CONTROL):
-        return fibonacci.build_plans(series, candidate, rules)
-    bars = shared.INTERVAL_BARS[rules["horizon_intervals"][candidate.horizon]]
+        return price.build_plans(series, candidate, rules)
+    bars = series.bars_in(rules["horizon_intervals"][candidate.horizon])
     candles = shared.aggregate(series.candles, bars)
     atr = _wilder(_true_ranges(candles), 14)
     rsi = _rsi_wilder(tuple(c.close for c in candles), 14)
@@ -93,9 +100,58 @@ def build_plans(
             LongTradePlan(
                 plan_id=f"{candidate.candidate_id}:{series.symbol}:{candles[i].time_ms}",
                 symbol=series.symbol,
-                signal_time_ms=candles[i].time_ms + (bars - 1) * shared.STEP_MS,
+                signal_time_ms=candles[i].time_ms + (bars - 1) * series.step_ms,
                 stop_price=low,
                 target_price=close * (first / low) ** extension,
             )
         )
     return tuple(plans)
+
+
+def compare_with_controls(groups: Mapping[str, Mapping[str, Any]], horizon: str) -> dict[str, Any]:
+    """Mean yearly return with and without the RSI condition."""
+
+    means = {
+        family: [
+            statistics.fmean(year)
+            for year in zip(
+                *(
+                    row["fold_return_pct"]
+                    for row in groups[f"{family}:{horizon}"]["candidates"].values()
+                )
+            )
+        ]
+        for family in (REVERSAL, CONTROL)
+    }
+    return {
+        "mean_return_pct": means,
+        "divergence_adds_value": all(r > c for r, c in zip(means[REVERSAL], means[CONTROL])),
+    }
+
+
+def evaluate(
+    *, proposal: Mapping[str, Any], registry_config: Mapping[str, Any], **inputs: Any
+) -> dict[str, Any]:
+    """Run the all-coin evaluation. The earlier trials on this history count as well."""
+
+    count = proposal["candidate_count"]
+    earlier = panel.panel_candidates(
+        {**proposal, "candidate_count": count["earlier_plan"]}, registry_config
+    )
+    trials = (*earlier, *reversal_candidates(proposal))
+    if len(trials) != count["trials_including_earlier_plan"]:
+        raise panel.AllCoinEvaluationError("trial count differs from the plan")
+    report = panel.evaluate(
+        proposal=proposal,
+        registry_config=registry_config,
+        strategies=panel.Strategies(trials, frozenset({REVERSAL}), build_plans),
+        **inputs,
+    )
+    return {
+        **report,
+        "schema": "qookey-trendline-reversal-evaluation-report-v0.1",
+        "comparison": {
+            horizon: compare_with_controls(report["groups"], horizon)
+            for horizon in proposal["horizons"]
+        },
+    }
