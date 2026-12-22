@@ -145,6 +145,7 @@ def coin_windows(
     cost: Mapping[str, float],
     maximum_holding_minutes: int,
     risk: RiskConfig,
+    run_window: Callable[..., shared.WindowResult] = shared.run_window,
 ) -> tuple[CoinWindow, ...]:
     output = []
     for coin, coin_plans in zip(coins, plans, strict=True):
@@ -154,7 +155,7 @@ def coin_windows(
         candles = coin.series.candles
         begin = months[0]
         finish = min(end_ms, candles[-1].time_ms + STEP_MS)
-        result = shared.run_window(
+        result = run_window(
             coin.series,
             # Entry is the open of the candle after the signal.
             [p for p in coin_plans if month_start(p.signal_time_ms + STEP_MS) in coin.months],
@@ -193,7 +194,7 @@ def combine(
         for i, allowed in enumerate(window.eligible):
             held = window.result.daily_exposure[i]
             day = window.first_day + i
-            if allowed or held > 0:
+            if allowed or held != 0:  # A short position counts as negative exposure.
                 returns[day] += window.result.daily_returns[i]
                 exposure[day] += held
                 counts[day] += 1
@@ -230,12 +231,14 @@ class Strategies:
 
     A later plan lists the trials of earlier plans as well, so the overfitting
     checks count them. Only the families in `selectable` can produce a leader.
+    `run_window` may be replaced by one that also knows other kinds of positions.
     """
 
     trials: tuple[StrategyCandidate, ...]
     selectable: frozenset[str]
     build_plans: shared.PlanBuilder = price.build_plans
     holding_minutes: shared.HoldingRule = price.holding_minutes
+    run_window: Callable[..., shared.WindowResult] = shared.run_window
 
 
 def registered_strategies(
@@ -302,6 +305,7 @@ class _Runner:
                 candidate, self.proposal["rules"]
             ),
             risk=self.risk,
+            run_window=self.strategies.run_window,
         )
 
 

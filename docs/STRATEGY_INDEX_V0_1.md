@@ -14,6 +14,7 @@ They are not interchangeable and are not added together into an invented score.
 | Edge validation | `config/strategy_edge_validation_v0_1.json` | PREPARED_RESEARCH_ONLY | six anti-overfitting and disjoint-validation methods |
 | Parameter sweep | `config/strategy_parameter_sweep_v0_1.json` | FRAMEWORK_ONLY | protocol only; candidate values and split are still undefined |
 | Trendline reversal | `config/trendline_reversal_evaluation_plan_v0_1.json` | OWNER_APPROVED_ONE_RUN | one all-coin evaluation of the livestream method of the 2140 channel; no result yet |
+| 2140 short and grid | `config/channel_2140_methods_evaluation_plan_v0_1.json` | OWNER_APPROVED_ONE_RUN | one all-coin evaluation of shorts after a failed breakout and of bounded range grids; adds both position types beside the long-only engine; no result yet |
 | TradingAgents challenger | `config/tradingagents_research_challenger_v0_1.json` | PREPARED_RESEARCH_ONLY | normalize point-in-time multi-agent research as descriptive context; no upstream execution or trading authority |
 | Daily Opportunity Engine | `config/daily_opportunity_engine_v0_1.json` | PREPARED_RESEARCH_ONLY | multi-asset attention selector; DIRECTIONAL and RANGE_EXTREMITY profiles; may return NO_CANDIDATE |
 | Strategy Router | `config/strategy_router_v0_1.json` | PREPARED_RESEARCH_ONLY | map one selected asset to zero or more compatible strategy families or NO_TRADE |
