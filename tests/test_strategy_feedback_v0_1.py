@@ -17,6 +17,7 @@ import test_market_state_selection_v0_1 as market_state_path  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
+from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
@@ -32,6 +33,7 @@ PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
+CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
 POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
@@ -189,6 +191,18 @@ def coin_batch_report(returns: dict[str, list[float]], **values) -> dict:
             "run": {"run_id": "10", "main_sha": SHA, "plan": COIN_BATCH_PLAN}}
 
 
+def channel_report(returns: dict[str, list[float]], **values) -> dict:
+    """The all-coin report with two more methods, their controls and every earlier trial."""
+
+    plan = runner.load_plan(CHANNEL_PLAN)
+    tested = channel.strategies(plan, runner.load(plan["trial_registry"]["registry_config"]))
+    value = coin_report(returns, more=tested.trials[64:], selectable=tested.selectable, **values)
+    return {**value, "schema": feedback.CHANNEL_REPORT,
+            "comparison": {f"{m}:{h}": channel.compare_with_control(value["groups"], m, h)
+                           for m in channel.CONTROLS for h in plan["horizons"]},
+            "run": {"run_id": "11", "main_sha": SHA, "plan": CHANNEL_PLAN}}
+
+
 def read_batch_plan(path: str) -> dict:
     if path != "batch-plan":
         return runner.load(path)
@@ -336,7 +350,8 @@ class EvaluationFeedbackTests(unittest.TestCase):
 
     def test_costs_are_blamed_only_when_they_were_measured(self) -> None:
         for before, after, code in ((-5.0, -9.0, "NO_PROFIT_BEFORE_COSTS"),
-                                    (5.0, -1.0, "COSTS_LARGER_THAN_PROFIT"), (5.0, 1.0, None)):
+                                    (5.0, -1.0, "COSTS_LARGER_THAN_PROFIT"), (5.0, 1.0, None),
+                                    (0.0, 0.0, None)):  # It never traded.
             value = report(family_result("trend_following", like_the_first_run))
             for row in value["candidates"].values():
                 row["cost_breakdown"] = costs(before, after)
@@ -659,6 +674,36 @@ class CoinBatchFeedbackTests(unittest.TestCase):
     def test_another_batch_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "recorded batch"):
             explain({**coin_batch_report({}), "batch_sha256": "0" * 64})
+
+
+class ChannelMethodsFeedbackTests(unittest.TestCase):
+    SHORT = "failed_breakout_short:SWING"
+
+    def explain(self, control: list[float]) -> dict[str, dict]:
+        value = channel_report({self.SHORT: [3.0, 6.0], "failed_breakout_short_control:SWING":
+                                control, "trendline_reversal:SWING": [9.0, 9.0]})
+        return {r["group"]: r for r in explain(value)}
+
+    def test_each_method_is_judged_and_compared_with_its_own_control(self) -> None:
+        records = self.explain([2.0, 5.0])
+        self.assertEqual(set(records), {f"{m}:{h}" for m in channel.CONTROLS
+                                        for h in ("SWING", "POSITION")})
+        self.assertEqual({len(r["trials"]) for r in records.values()}, {136})
+        short = records[self.SHORT]
+        self.assertEqual((short["outcome"], short["findings"]), ("FORWARD_SHADOW_REVIEW", []))
+        # A method and a control that lose the same leave no advantage.
+        self.assertEqual([f["code"] for f in records["range_grid:SWING"]["findings"]],
+                         ["EVERY_CANDIDATE_LOSES_EVERY_YEAR", "METHOD_NOT_BETTER_THAN_ITS_CONTROL"])
+        [finding] = self.explain([4.0, 5.0])[self.SHORT]["findings"]
+        self.assertEqual(finding, {
+            "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": "SWING",
+            "measured": {"method": [3.0, 6.0], "control": [4.0, 5.0]}})
+
+    def test_a_changed_comparison_is_rejected(self) -> None:
+        value = channel_report({})
+        value["comparison"][self.SHORT]["better_than_control"] = True
+        with self.assertRaisesRegex(ValueError, "comparison does not follow"):
+            explain(value)
 
 
 class PaperFeedbackTests(unittest.TestCase):

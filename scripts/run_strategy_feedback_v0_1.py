@@ -77,7 +77,7 @@ def read_records(root: Path) -> list[dict[str, Any]]:
     require(all(r["schema"] == feedback.RECORD for r in records), "Unexpected feedback record")
     return sorted(records, key=lambda r: (
         r["source"]["kind"], int(r["source"].get("run_id") or r["source"]["slot"]),
-        r.get("family", ""), r.get("idea", "")))
+        feedback.label(r) if "family" in r else ""))
 
 
 def file_name(item: Evaluation, record: Mapping[str, Any]) -> str:
