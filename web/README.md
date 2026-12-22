@@ -118,7 +118,8 @@ decision with the ledger's own reader. If one check fails, the view says so and
 shows no number. It reads no market data and writes nothing back.
 
 Win rate, profit factor and drawdown stay empty until the account has traded.
-Until then the curve is flat, and the text above it says why. Equity is known only
+Until then the curve is flat, and the text above it says why. A hollow dot on the curve is
+a decision without a trade. A table without rows shows one sentence instead. Equity is known only
 at decision times, so the drawdown and the curve miss moves in between. The
 checked-in file is an empty fixture with status `NOT_BUILT`.
 
@@ -201,8 +202,10 @@ pressing it reads them again.
 
 - Overview: four state figures, the market, the simulated account, the coins that
   moved most and the coin table
+- Trading plans: the plan that fits each coin on 1H, 4H, 1D and 1W. See the section below
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
-  every decision
+  every decision. The coloured part above the three tabs is the same for all of them:
+  the equity, the result so far, the win rate and the largest drawdown
 - Strategy research: one line and one bar for all strategies, then a list on the
   left and the chosen strategy on the right with its reason, saved figures and
   yearly returns. Signals, backtest evidence and forecasts have their own tabs.
@@ -232,6 +235,7 @@ the styles, so no other theme shows first.
 blue for the main button and the selected item, cyan for long, magenta for short, yellow for
 a warning. `tests/test_dashboard_themes.py` and `tests/browser/theme.spec.cjs` check that
 each text has a contrast of at least 4.5 to 1 in every theme on every page.
+
 
 ## Fonts
 
@@ -294,6 +298,18 @@ result of its own:
   automatic runs of each job and how many failed in a row.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.
+
+## Trading plans
+
+The page reads `coin-plans/index.json` and one small file for the chosen coin. The four
+period cards count how many coins of the chosen class lean long or short. A coin row colours
+the periods that have a plan and adds ▲ or ▼, so colour is not the only sign. The dark box
+says what the plan is worth: the failed or missing validation of its strategy, or the two
+prices that would have to break first. The candlestick chart draws those prices as dashed
+lines, and the entry, stop and target of a plan. On a phone the chosen coin stands above the
+list. Nothing on this page reaches the simulated account.
+
+## Coin logos
 
 Coin logos are local files, because the page loads nothing from other sites. Their
 sources and licences are in `web/assets/icons/coins/LICENSE.txt`. A coin gets a logo

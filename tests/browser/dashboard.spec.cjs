@@ -746,7 +746,7 @@ test("surfaces preserve readable contrast and contain every view on narrow phone
     const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
     return [".external-research-links a", ".vnext-market-grid h4",
       ".vnext-market-grid p", ".cloud-paper-trace p", ".home-details > summary",
-      ".home-status", ".job-list li", ".block-bar h2", ".block-foot p", ".sub-nav-item"].map(selector => {
+      ".latest-decision p", ".figure-row dt", ".job-list li", ".block-bar h2", ".block-foot p", ".sub-nav-item"].map(selector => {
       const element = document.querySelector(selector);
       if (!element) return { selector, ratio: 0 };
       let parent = element;

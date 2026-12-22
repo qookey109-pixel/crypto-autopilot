@@ -46,6 +46,8 @@ class DashboardThemeTests(unittest.TestCase):
             pairs = [(text, below) for below in ("page", "card", "hover") for text in ("ink", "muted")]
             pairs += [(text, below) for below in ("page", "card")
                       for text in ("rise", "fall", "long-text", "short-text", "warn-text")]
+            # A selected period card and the dark box on the page of trading plans.
+            pairs += [("hero-long", "card"), ("hero-short", "card"), ("long", "inverse"), ("short", "inverse")]
             pairs += [("inverse-text", "inverse"), ("bar-text", "bar"), ("bar-muted", "bar"),
                       ("on-accent", "accent"), *(("on-colour", mark) for mark in ("long", "short", "run-ok", "run-bad"))]
             for text, below in pairs:
@@ -54,7 +56,7 @@ class DashboardThemeTests(unittest.TestCase):
             # The top of the page is a colour with glows, so its text has to work on each of them.
             for glow in ("glow-warm", "glow-cool", "glow-soft", "hero"):
                 below = over(colour[glow], colour["hero"])
-                for text in ("ink", "hero-muted", "hero-warn"):
+                for text in ("ink", "hero-muted", "hero-warn", "hero-long", "hero-short"):
                     with self.subTest(theme=theme, text=text, below=glow):
                         self.assertGreaterEqual(contrast(colour[text], below), 4.5)
                 for text in ("rise-deep", "fall-deep"):

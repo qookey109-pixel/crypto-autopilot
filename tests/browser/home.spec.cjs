@@ -96,7 +96,8 @@ test("a phone shows the four figures first and fits the overview in a few screen
   ])).toEqual([true, true]);
   await page.getByRole("button", { name: "看模擬帳戶" }).click();
   await expect(page).toHaveURL(/#performance$/);
-  await expect(page.locator(".opening")).toBeHidden();
+  await expect(page.locator('[data-opening="overview"]')).toBeHidden();
+  await expect(page.locator('[data-opening="account"]')).toBeVisible();
 });
 
 test("the system page lists research runs apart from the scheduled jobs", async ({ page }) => {
