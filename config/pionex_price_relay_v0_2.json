@@ -1,0 +1,30 @@
+{
+  "schema": "pionex-price-relay-v0.2",
+  "status": "OWNER_APPROVED",
+  "approved_on": "2026-12-22",
+  "supersedes": "config/pionex_price_relay_v0_1.json",
+  "supersede_reason": "Pionex answered every REST request from Cloudflare Workers with HTTP 429",
+  "purpose": "Let the dashboard show public Pionex prices for USDT perpetual pairs",
+  "provider": "PIONEX_PUBLIC",
+  "source": "https://ws.pionex.com/wsPub",
+  "runtime": "CLOUDFLARE_WORKERS_FREE",
+  "worker": "workers/pionex-relay",
+  "path": "/v2/pionex/stream",
+  "allowed_origin": "https://qookey109-pixel.github.io",
+  "limits": {
+    "pionex_connections_per_relay_request": 1,
+    "workers_free_requests_per_day": 100000,
+    "project_requests_per_day": 75000
+  },
+  "monthly_budget_usd": 0,
+  "deny": [
+    "private_api",
+    "orders",
+    "secrets",
+    "storage",
+    "scheduled_runs",
+    "paid_plan",
+    "paper_account_input",
+    "strategy_input"
+  ]
+}
