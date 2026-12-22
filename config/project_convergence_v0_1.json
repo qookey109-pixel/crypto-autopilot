@@ -92,7 +92,7 @@
     "cloud_paper_billing_history_state": "V0_1_ONE_SHOT_READ_ONLY_MAX_10_PAGES_ZERO_COST_UNKNOWN_NOT_DISPATCHED",
     "cloud_paper_billing_history_v0_2": "config/cloud_paper_billing_history_v0_2.json",
     "cloud_paper_billing_history_v0_2_state": "PREPARED_IN_PR_731_ONE_SHOT_READ_ONLY_NOT_DISPATCHED_ZERO_COST_UNKNOWN",
-    "prospective_shadow_collection": "config/prospective_shadow_collection_runtime_v0_1.json",
+    "prospective_shadow_collection": "config/prospective_shadow_collection_runtime_v0_2.json",
     "prospective_shadow_collection_state": "AUTHORIZED_4H_RESEARCH_COLLECTION_ARTIFACT_ONLY_NO_R2_D1_NO_TRADING",
     "strategy_shadow_validation": "config/strategy_shadow_validation_v0_1.json",
     "strategy_shadow_validation_state": "MANUAL_EVALUATION_OF_REGISTERED_STRATEGIES_REGISTRY_EMPTY_NO_SCHEDULE_NO_PAPER_ACCESS"

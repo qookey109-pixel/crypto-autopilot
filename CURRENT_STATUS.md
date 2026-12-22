@@ -6,7 +6,7 @@ The weekly failures since October 4 began as a GitHub runner-image rotation and 
 
 ## Strategy Shadow stage — 2026-12-22 Asia/Taipei
 
-A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before any Paper admission review. It replays the frozen entry rule for 60 days on the existing Shadow collection, with a manual workflow and no new schedule. A Paper registration must name a passed Shadow review. The Shadow registry is empty and only a synthetic strategy has been tested. The collection's authorized window ends on 2027-01-04T08:00:00Z, so no 60-day window can finish unless the owner extends it.
+A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before any Paper admission review. It replays the frozen entry rule for 60 days on the existing Shadow collection, with a manual workflow and no new schedule. A Paper registration must name a passed Shadow review. The Shadow registry is empty and only a synthetic strategy has been tested. The owner extended the collection window from 2027-01-04 to [2027-07-04T08:00:00Z](config/prospective_shadow_collection_runtime_v0_2.json), at the same frequency and US$0.
 
 ## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
 

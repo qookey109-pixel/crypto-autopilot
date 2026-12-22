@@ -13,8 +13,11 @@ The workflow runs on the protected default branch only and is eligible for:
 - natural schedule: minute 17 every four hours;
 - manual workflow_dispatch.
 
-The runtime hard-stops outside the bounded 90-day window ending
-2027-01-04T08:00:00Z.
+The runtime hard-stops outside its bounded window. The original 90-day window
+was due to end at 2027-01-04T08:00:00Z. On 2026-12-22 the owner extended it to
+2027-07-04T08:00:00Z; see
+[the V0.2 runtime](../config/prospective_shadow_collection_runtime_v0_2.json).
+Nothing else changed.
 
 ## Per-run network budget
 
