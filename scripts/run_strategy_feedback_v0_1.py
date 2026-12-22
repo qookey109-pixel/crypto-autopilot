@@ -21,6 +21,7 @@ from typing import Any
 from build_paper_account_projection import read_chain
 from run_github_paper_continuous_v0_1 import ledger
 from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
+from run_trend_family_evaluation_v0_1 import load_plan
 
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import validate_strategy_registry
@@ -90,7 +91,7 @@ def record_evaluation(root: Path, item: Evaluation, body: bytes, read_at: ReadAt
             "The report belongs to another run")
     records = feedback.evaluation_records(
         report, report_sha256=sha256_bytes(body), read=read_at(item.main_sha),
-        settings=settings, earlier=read_records(root))
+        load_plan=load_plan, settings=settings, earlier=read_records(root))
     # Write only after the whole report has been explained.
     files = {f"evidence/evaluation-{item.run_id}.json": body}
     for record in records:

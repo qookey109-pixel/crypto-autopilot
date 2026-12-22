@@ -18,6 +18,7 @@ from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     compare_levels,
     pullback_candidates,
 )
+from crypto_autopilot.research.generated_batch_evaluation_v0_1 import all_coin_strategies
 from crypto_autopilot.research.market_state_selection_v0_1 import SELECTOR_ID
 from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
     Strategies,
@@ -44,6 +45,7 @@ SELECTION_REPORT = "qookey-market-state-selection-report-v0.1"
 BATCH_REPORT = "qookey-generated-batch-evaluation-report-v0.1"
 ALL_COIN_REPORT = "qookey-pionex-all-coin-evaluation-report-v0.1"
 REVERSAL_REPORT = "qookey-trendline-reversal-evaluation-report-v0.1"
+COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -54,6 +56,7 @@ CLOSING = {
 }
 Rows = Mapping[str, Mapping[str, Any]]
 Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
+LoadPlan = Any  # Callable[[str, Read], dict]: builds the complete plan like the evaluation did.
 
 # What a later report could add so that a cause is measured instead of guessed.
 WANTED_EVIDENCE = {
@@ -423,7 +426,7 @@ def _explain_family(
 
 def _explain(
     report: Mapping[str, Any], plan: Mapping[str, Any], shared: Mapping[str, Any], read: Read,
-    settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]],
+    settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]], load_plan: LoadPlan,
 ) -> list[dict[str, Any]]:
     policy = read(shared["selection"]["policy"])
     schema = report.get("schema")
@@ -439,6 +442,12 @@ def _explain(
             return _explain_all_coins(report, shared, policy, settings, tested)
         tested = Strategies((*tested.trials, *reversal_candidates(plan)), frozenset({REVERSAL}))
         return _explain_reversal(report, shared, policy, settings, tested)
+    if schema == COIN_BATCH_REPORT:
+        if report["batch_sha256"] != plan["generated_batch"]["batch_sha256"]:
+            raise FeedbackError("the evaluated ideas differ from the recorded batch")
+        tested = all_coin_strategies(load_plan(report["run"]["plan"], read),
+                                     read(shared["trial_registry"]["registry_config"]))
+        return _explain_all_coins(report, shared, policy, settings, tested)
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
@@ -632,7 +641,7 @@ def _explain_reversal(
 
 
 def evaluation_records(
-    report: Mapping[str, Any], *, report_sha256: str, read: Read,
+    report: Mapping[str, Any], *, report_sha256: str, read: Read, load_plan: LoadPlan,
     settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]] = (),
 ) -> list[dict[str, Any]]:
     """Explain one finished evaluation, with one record for each strategy family."""
@@ -642,7 +651,7 @@ def evaluation_records(
     shared = read(plan["shared_plan"]) if "shared_plan" in plan else plan
     costs = shared["costs_bps_per_side"]
     records = []
-    for item in _explain(report, plan, shared, read, settings, earlier):
+    for item in _explain(report, plan, shared, read, settings, earlier, load_plan):
         family, result, horizons = item["family"], item["result"], item["horizons"]
         gates, findings = item["gates"], item["findings"]
         passed = all(gate["passed"] for gate in gates)
