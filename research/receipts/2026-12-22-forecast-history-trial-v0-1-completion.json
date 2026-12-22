@@ -1,0 +1,39 @@
+{
+  "schema": "forecast-history-trial-completion-v0.1",
+  "date": "2026-12-22",
+  "status": "COMPLETE_NO_MODEL_BEATS_THE_BASELINE",
+  "scope": "CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0 / PUBLIC_HISTORY_RESEARCH_ONLY",
+  "plan": "config/forecast_history_trial_v0_1.json",
+  "authority": "research/receipts/2026-12-22-forecast-history-trial-v0-1-authority.json",
+  "run": {
+    "run_id": 51041316949,
+    "job_id": 157589947040,
+    "head_sha": "77e3e24d8fa9336bdf35c1a43ba77704982a45b4"
+  },
+  "report": {
+    "path": "research/receipts/2026-12-22-forecast-history-trial-v0-1-report.json",
+    "sha256": "3dbabb283e283a2f908e1c3443baea76fb0f769b1f0ecbb1002d09cf8927d5da",
+    "copied_from": "The RESULT line of the job log. Its hash matches the hash the job printed."
+  },
+  "tests_passed": 0,
+  "tests_total": 9,
+  "decision": {
+    "timesfm-2.5": "STOP_AT_THIS_SETTING",
+    "kronos-mini": "STOP_AT_THIS_SETTING",
+    "ensemble": "NOT_USED",
+    "forward_shadow_review": false
+  },
+  "results_used": 1,
+  "results_allowed": 1,
+  "not_authorized": [
+    "second_run_of_this_plan",
+    "holdout_access",
+    "r2_access",
+    "training",
+    "strategy_registration",
+    "promotion",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}
