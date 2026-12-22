@@ -156,6 +156,13 @@ If one OHLC bar touches both stop and target, the default deterministic policy i
 This matches the existing project's conservative backtest principle without
 sharing the same runtime implementation.
 
+### Maximum holding time
+
+A plan may carry an explicit `maximum_holding_ms`, counted from the first fill. The
+position closes at the close of the first bar that reaches the limit, with reason
+`MAXIMUM_HOLDING_TIME`. The backtest uses the same rule. A stop or target in that
+bar goes first. A plan without this value keeps the id and report it had before.
+
 ## Costs
 
 V0.1 records:

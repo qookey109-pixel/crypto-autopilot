@@ -24,13 +24,15 @@ from crypto_autopilot.features.regime import MarketRegimeSnapshot  # noqa: E402
 from crypto_autopilot.models import Candle  # noqa: E402
 from crypto_autopilot.paper import account_risk_v0_1 as risk  # noqa: E402
 from crypto_autopilot.paper import qualified_entries_v0_1 as entries  # noqa: E402
+from crypto_autopilot.paper.candle_gap_feed_v0_1 import INTERVALS  # noqa: E402
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import _canonical_sha256  # noqa: E402
 
-START, HOUR_MS, MINUTE = runner.START, runner.HOUR_MS, 60_000
+START, HOUR_MS = runner.START, runner.HOUR_MS
 STRATEGY = "synthetic-breakout"
 FAMILY = "BREAKOUT"
 ASK = 340.1
 STOP, TARGET = 334.0, 352.0
+HOLDING_MS = 12 * HOUR_MS
 POLICY = risk.load_account_risk_policy(ROOT)
 FAMILY_REPORT = {**gap.SPEC["candidate"]["family_validation_report"], "family": FAMILY}
 
@@ -38,7 +40,7 @@ FAMILY_REPORT = {**gap.SPEC["candidate"]["family_validation_report"], "family": 
 def rule(candles, ask):
     """Always long. A real rule would read the candles."""
     assert len(candles) == 240 and ask == ASK
-    return entries.EntryLevels(stop_price=STOP, target_price=TARGET)
+    return entries.EntryLevels(STOP, TARGET, HOLDING_MS)
 
 
 class Market(runner.Market):
@@ -70,10 +72,10 @@ class Market(runner.Market):
             rows = super().get_klines(symbol, interval, limit=limit, end_time_ms=end_time_ms)
             # The last closed bar breaks above the range, so the router matches BREAKOUT.
             return [*rows[:-1], replace(rows[-1], high=343, close=342)]
-        assert interval == "1M"
+        width = dict(INTERVALS)[interval]
         flat = (340.0, 340.2, 339.8, 340.0)
-        times = [end_time_ms + 1 - (limit - i) * MINUTE for i in range(limit)]
-        return [Candle(t, *self.bars.get((t - times[0]) // MINUTE, flat), 10.0) for t in times]
+        times = [end_time_ms + 1 - (limit - i) * width for i in range(limit)]
+        return [Candle(t, *self.bars.get(i, flat), 10.0) for i, t in enumerate(times)]
 
 
 class Down(Market):
@@ -174,6 +176,20 @@ class PaperPathTests(unittest.TestCase):
         self.assertLess(again["report"]["account"]["open_positions"][0]["entry_notional_usd"],
                         5_520)
 
+    def test_position_leaves_at_the_bid_after_its_maximum_holding_time(self) -> None:
+        self.cycle(0)
+        self.assertEqual(self.cycle(11)["open_positions"], 1)
+        # The run at 12 hours is missing. The next one sells at its own bid.
+        closed = self.cycle(14, bid=345.0)
+        self.assertEqual((closed["open_positions"], closed["closed_positions"]), (0, 1))
+        price = closed["report"]["market"]["position_price_evidence"][0]
+        self.assertEqual((price["level_reached"], price["bid"]), (False, 345.0))
+        self.assertAlmostEqual(closed["cash_usd"], 10_072.45, 2)
+
+    def test_a_stop_before_the_late_wake_up_goes_before_the_holding_time(self) -> None:
+        self.cycle(0)
+        self.assertLess(self.lose(14, bid=345.0)["cash_usd"], 9_900)
+
     def test_daily_limits_block_entries_until_the_next_utc_day(self) -> None:
         one = replace(POLICY, sizing=replace(POLICY.sizing, max_new_positions_per_day=1))
         self.cycle(0, policy=one)
@@ -218,7 +234,7 @@ class PaperPathTests(unittest.TestCase):
 
     def test_no_entry_without_context_or_signal(self) -> None:
         silent = replace(self.strategies[0], rule=lambda candles, ask: None)
-        late = replace(self.strategies[0], rule=lambda candles, ask: entries.EntryLevels(1, 2))
+        late = replace(self.strategies[0], rule=lambda candles, ask: entries.EntryLevels(1, 2, None))
         for hours, strategy, reason in ((0, silent, "NO_ENTRY_SIGNAL"),
                                         (2, late, "PRICE_ALREADY_PAST_STOP_OR_TARGET")):
             self.strategies = (strategy,)
