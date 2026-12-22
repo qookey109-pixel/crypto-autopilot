@@ -272,7 +272,12 @@ QUALIFICATION_SOURCES = {
         "research/receipts/"
         "2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json"
     ),
+    "trend_evaluation": (
+        "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
+    ),
 }
+# Completed historical evaluations. A family uses the last receipt that names it.
+FAMILY_EVALUATIONS = ("trend_evaluation",)
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -338,6 +343,31 @@ def classify_development_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
         )
     if development.get("champion_frozen") is True and development.get("selected_candidate_id"):
         return "IN_RESEARCH", "開發段已選出候選，尚待獨立確認"
+    return "PENDING_VERIFICATION", "評估狀態無法辨識"
+
+
+def classify_family_evaluation(result: dict[str, Any]) -> tuple[str, str]:
+    """Read one family from a completed evaluation. A pass only opens the next review."""
+    total = result.get("candidate_count")
+    profitable = result.get("candidates_with_positive_worst_year")
+    if (
+        result.get("complete_matrix") is not True
+        or not _is_count(total)
+        or not _is_count(profitable)
+    ):
+        return "PENDING_VERIFICATION", "評估結果缺失或不完整"
+    status, outcome = result.get("selection_status"), result.get("outcome")
+    if outcome == "REJECT" and status == "NO_ELIGIBLE_CANDIDATE":
+        return (
+            "REJECTED",
+            f"{total} 個候選中 {profitable} 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+        )
+    if outcome == "REJECT" and status == "ISOLATED_PEAK_REJECTED":
+        return "REJECTED", f"{total} 個候選中 {profitable} 個每年獲利，但最佳候選的相鄰參數不穩定"
+    if outcome == "REJECT" and status == "CANDIDATE_FROZEN":
+        return "REJECTED", "選出的候選沒有通過驗證年度的檢查"
+    if outcome == "STAGE_TWO_REVIEW" and status == "CANDIDATE_FROZEN":
+        return "IN_RESEARCH", "通過第一階段歷史驗證，尚待分市場環境驗證與人工審查"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
@@ -409,6 +439,53 @@ def _development_metrics(receipt: dict[str, Any], matrix: dict[str, Any]) -> dic
     }
 
 
+def _family_metrics(receipt: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+    leader = result["diagnostic_leader"]
+    start, end = receipt["update_period"]
+    return {
+        "basis": "診斷用最佳候選的最差年度（選擇區間）",
+        "period": f"{start} 至 {end}（不含）",
+        "provider": receipt["source"]["provider"],
+        "costs": "含手續費、滑價與資金費率",
+        "netReturnPct": leader["worst_fold_return_pct"],
+        "winRatePct": None,
+        "maxDrawdownPct": leader["worst_fold_drawdown_pct"],
+        "sharpe": None,
+        "profitFactor": None,
+        "tradeCount": leader["total_trades"],
+    }
+
+
+def _family_record(
+    family: dict[str, Any], loaded: dict[str, dict[str, Any]], policy: dict[str, Any]
+) -> dict[str, Any]:
+    family_id = family["family"]
+    name = FAMILY_NAMES.get(family_id, family_id)
+    for key in reversed(FAMILY_EVALUATIONS):
+        receipt = loaded[key]
+        result = receipt["families"].get(family_id)
+        if result is not None:
+            return _qualification_record(
+                family_id,
+                name,
+                "library-v0.1",
+                classify_family_evaluation(result),
+                receipt["status"],
+                QUALIFICATION_SOURCES[key],
+                evaluated_on=receipt["date"],
+                run_id=receipt["workflow"]["run_id"],
+                metrics=_family_metrics(receipt, result),
+            )
+    return _qualification_record(
+        family_id,
+        name,
+        "library-v0.1",
+        classify_family_report(None, policy),
+        family["validation_state"],
+        QUALIFICATION_SOURCES["library"],
+    )
+
+
 def _confirmation_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
     best = receipt["selected_candidate_confirmation"]["best_observed_confirmation"]
     source = receipt["source"]
@@ -459,19 +536,8 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
     if registry.get("status") != "EMPTY_NO_ELIGIBLE_STRATEGIES" or registry.get("strategies") != []:
         raise RuntimeError("Paper registry changed; review the qualification projection first")
     policy = loaded["family_validation"]["policy"]
-    library_path = QUALIFICATION_SOURCES["library"]
     families = [family["family"] for family in loaded["library"]["families"]]
-    records = [
-        _qualification_record(
-            family["family"],
-            FAMILY_NAMES.get(family["family"], family["family"]),
-            "library-v0.1",
-            classify_family_report(None, policy),
-            family["validation_state"],
-            library_path,
-        )
-        for family in loaded["library"]["families"]
-    ]
+    records = [_family_record(family, loaded, policy) for family in loaded["library"]["families"]]
     records.append(
         _qualification_record(
             "SSTATE_INTRADAY_BASELINE",

@@ -37,6 +37,11 @@ report holds:
   registry and coin list;
 - the account snapshot and the verified link to the previous step.
 
+`ledger/account-record/<sha256>.json` holds one simulated trade. Account states name
+a trade by that hash and do not repeat it, and a tick names its state. Read them
+through `SharedRecordStore`, which returns the full objects and rejects a changed
+one. The first slots were written in full and stay readable.
+
 A commit may only add the objects of its own slot. An edit, a deletion, a
 competing writer or an unexpected file stops the run. A market outage is
 recorded as `REVIEW_REQUIRED` with a fixed reason code and the next wake-up
@@ -50,7 +55,9 @@ view after each run.
 
 - Twelve cycles per UTC day, so at most 96 regular public requests per day. The
   daily market context below adds its own. Positions add at most six per cycle.
-- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
+- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes. A
+  cycle adds about 25 to 40 KB, so the cap is about four months away. The run
+  shows a warning from 80%.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
 ## Daily market context
@@ -97,7 +104,8 @@ strategy that exists only in the test file. Once a strategy is registered:
 1. `load_qualified_strategies` binds the registry entry to its reviewed code and
    its qualification receipt. A changed file or a missing receipt stops the run.
 2. The existing router must match the strategy's family, market and regime. The
-   strategy then names a stop and a target, or gives no signal.
+   strategy then names a stop, a target and the maximum holding time it was tested
+   with, or gives no signal.
 3. `plan_position_size` sizes the position from the current ask, the stop and the
    account equity. Several signals share the portfolio limits equally.
 4. The existing candidate adapter, portfolio admission and Paper lifecycle decide
@@ -133,14 +141,6 @@ At the limit the account opens nothing new and reports `REVIEW_REQUIRED` with
 loss can exceed 10%. The stop stays on after a recovery. To resume, one reviewed
 pull request sets `drawdown_counted_from_slot` to a later slot.
 
-## Open points before the first registration
-
-- The lifecycle closes a position only at its stop or target. A strategy that was
-  tested with a maximum holding time would behave differently here.
-- Every slot stores the whole account, including all closed trades. In the
-  synthetic test each closed trade added about 9 KB to every later slot. At one
-  trade per day the 50 MiB cap is reached after roughly one month.
-
 ## Exit prices
 
 The existing feed needs an unbroken tape of at most 500 recent trades. Hours
@@ -154,6 +154,9 @@ days).
 - One candle that reaches both levels counts as a stop.
 - The candle that spans the previous wake-up can trigger the stop only.
 - An unfilled entry remainder is not filled at past prices.
+- A position past its maximum holding time leaves at the bid of the first wake-up
+  after the limit, if no stop or target was reached before that. The backtest
+  leaves at the limit itself, so a late wake-up holds the position longer.
 - A missing candle or stale order book stops the run without a result.
 
 The recorded exit time is the wake-up that found it. The report keeps the time
