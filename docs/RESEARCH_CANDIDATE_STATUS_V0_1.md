@@ -38,7 +38,7 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 | P2 | HFTBacktest | Reference | Compare latency and queue assumptions on synthetic depth. Do not infer fills from candles alone. |
 | P2 | Vibe-Trading | Reference | The [VNext checkpoint](VNEXT_V3_DELIVERY_CHECKPOINT_2026_10_25.md) deferred this design review. Separate research responsibilities without enabling external agents. |
 | P2 | FinBERT | Pending | Check news rights, original publication times and revisions before scoring sentiment. |
-| P2 | Coin Metrics | Pending | Check dataset terms, asset mapping, revision history and lag before any join. |
+| P2 | Coin Metrics | Integrated | The [daily market context](GITHUB_PAPER_CONTINUOUS_V0_1.md#daily-market-context) reads community market caps for one Paper decision per day. [Run 51005006220](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51005006220) recorded the first. Revision history and any other use remain unverified. |
 | P2 | DefiLlama | Pending | Check aggregation units, historical revisions and publication times before any join. |
 | P2 | Binance Public Data | Integrated | [Binance Vision V0.1](../config/binance_vision_v0_1.json) has a [bounded archive proof](../research/receipts/2026-08-18-binance-vision-live-proof.json). Keep this historical source isolated from Pionex. |
 | P2 | ConformalForecast | Pending | Check rolling calibration coverage without looking beyond the forecast origin. |
@@ -88,3 +88,48 @@ plan, its order, the limits or any evaluation row invalidates the saved digest.
 The [round-trip test](../tests/test_ai_close_plan_v0_1.py) declares 1 and 96 steps
 at each of two origins. The batch accounts for 194 outputs and scores four first
 steps. These are synthetic checks only. No candidate ran or earned a status change.
+
+## Multi-step bands and candle paths (2026-12-22)
+
+[forecast_bands_v0_1.py](../src/crypto_autopilot/research/forecast_bands_v0_1.py) scores
+forecasts over several horizons on synthetic data. Its
+[tests](../tests/test_forecast_bands_v0_1.py) use known answers. It downloads nothing,
+calls no service and touches no account.
+
+| Risk | Handling |
+| --- | --- |
+| Future data reaches a forecast | A forecaster receives past closes only. Changing later prices leaves earlier requests unchanged. |
+| Wrong quantile columns | A row needs ten values with the mean first, then P10 to P90 in order. Nine columns or a shifted mean are rejected. |
+| Wide bands hide errors | Coverage appears with the interval width, quantile loss and sample count, by horizon and by regime. P10 to P90 has a nominal coverage of 80%. |
+| Failed forecasts disappear | Failures are counted with their reason. An incomplete reply stops the run. |
+| Results scored too early | A target counts only after it is published. |
+| Impossible candles | A path fails if its high is below the body or its low is above it. Failed paths are counted. |
+| Missing volume read as zero | Missing volume stays missing and is listed. |
+
+The baseline repeats the last close. Its band comes from past moves of the same length.
+Generated paths are scenarios and are never reported as a probability interval. Existing
+[sizing](../tests/test_risk_position_sizing_v0_1.py) and
+[portfolio](../tests/test_portfolio_admission_v0_1.py) tests cover risk rejections at and
+beyond the limits.
+
+### What a model trial would need
+
+These facts come from the public model pages and repositories on December 22, 2026. No
+model was downloaded or run, so memory and run time are unknown. Both candidates remain
+pending.
+
+| | Kronos mini | TimesFM 2.5 |
+| --- | --- | --- |
+| Weights revision | `f4e68697d9d5aed55cef5c96aabc3376bcad9f81`, tokenizer 2k `26966d0035065a0cae0ebad7af8ece35bc1fb51c` | `1d952420fba87f3c6dee4f240de0f1a0fbc790e3` |
+| Weights SHA-256 | `a7d5f37e2e9fbd9891f7d7d4f72574512dd1f704fee14223e0a8cd0fbf54197c`, tokenizer `b97ec46b3b72160509e289183eaf7bdf5f0dac5bb9b49522f6d46638a99a8717` | `2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8` |
+| Download | 32 MB including the tokenizer | 925 MB |
+| License | MIT | Apache-2.0 |
+| Packages | torch, pandas 2.2.2, einops, huggingface_hub, safetensors, matplotlib, tqdm | torch, numpy, huggingface_hub, safetensors |
+| Account or key | None, not gated | None, not gated |
+
+- [Standard GitHub-hosted runners are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+  Artifacts and caches have separate allowances, so a trial should store neither.
+- The current TimesFM package is 3.0.2. Its 3.0 output has nine quantiles without the mean.
+  The 2.5 output has ten columns with the mean first. Pin a package version that supports
+  2.5 and check the column count on a synthetic series.
+- Downloading weights and installing packages in a hosted run needs separate approval.
