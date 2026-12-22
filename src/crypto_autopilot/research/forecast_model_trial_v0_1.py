@@ -93,21 +93,23 @@ def window_mean(contexts: tuple[Context, ...], horizons: tuple[int, ...]) -> lis
 
 def score_series(
     replies: list[Reply], series: list[Series], *, window: int, horizons: tuple[int, ...],
-    interval_ms: int,
+    interval_ms: int, origin_step: int = 1, regimes: list[tuple[str, ...]] | None = None,
 ) -> dict[str, list[dict]]:
     """Score one forecaster on each independent series, grouped by process."""
     scores: dict[str, list[dict]] = {}
     at = 0
-    for process, _, candles in series:
+    for number, (process, _, candles) in enumerate(series):
         rows = len(candles)
-        queue = iter(replies[at:at + rows - window + 1])
-        at += rows - window + 1
+        count = len(range(window - 1, rows, origin_step))
+        queue = iter(replies[at:at + count])
+        at += count
         samples = tuple(Sample(i * interval_ms, i * interval_ms, c.close)
                         for i, c in enumerate(candles))
         scores.setdefault(process, []).append(evaluate_bands(
             samples, lambda history, wanted: next(queue)[0], interval_ms=interval_ms,
             window=window, horizons=horizons, as_of_ms=rows * interval_ms,
-            regimes=(process,) * rows))
+            regimes=regimes[number] if regimes else (process,) * rows,
+            origin_step=origin_step))
     return scores
 
 
@@ -156,8 +158,8 @@ def run_trial(
                 paths["valid"] += checked["valid_paths"]
                 reasons.update(checked["failure_reasons"])
         results[name] = {
-            "scores": {process: {str(h): _summary([s["horizons"][h]["all"] for s in runs],
-                                                  has_bands) for h in horizons}
+            "scores": {process: {str(h): summarize([s["horizons"][h]["all"] for s in runs],
+                                                   has_bands) for h in horizons}
                        for process, runs in scores.items()},
             "candle_paths": {**paths, "failure_reasons": dict(reasons)} if paths else None,
         }
@@ -166,7 +168,7 @@ def run_trial(
             "models": results}
 
 
-def _summary(runs: list[dict], has_bands: bool) -> dict:
+def summarize(runs: list[dict], has_bands: bool) -> dict:
     used = [r for r in runs if r["scored"]]
     result = {"scored": sum(r["scored"] for r in runs), "failed": sum(r["failed"] for r in runs)}
     if not used:
