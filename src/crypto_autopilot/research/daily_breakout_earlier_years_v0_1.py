@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from crypto_autopilot.backtest import LongTradePlan
@@ -166,7 +166,9 @@ def _version(
 ) -> dict[str, Any]:
     gates = proposal["gates"]
     policy = policy_from_dict(edge_policy)
-    alpha = policy.alpha / len(proposal["strategy"]["versions"])
+    strategy = proposal["strategy"]
+    # A later plan on the same years also counts the versions that were tested before it.
+    alpha = policy.alpha / strategy.get("versions_on_these_years", len(strategy["versions"]))
     years = base.daily()
     returns = [panel._compound_pct(year) for year in years]
     trades = [base.trades(i) for i in range(len(base.folds))]
@@ -232,8 +234,13 @@ def evaluate(
     registry_config: Mapping[str, Any],
     edge_policy: Mapping[str, Any],
     strategy_config: Mapping[str, Any],
+    settings: Sequence[StrategyCandidate] | None = None,
+    build_plans: Callable[..., tuple[LongTradePlan, ...]] = price.build_plans,
 ) -> dict[str, Any]:
-    """Test each fixed version once. Nothing is selected from these results."""
+    """Test each fixed version once. Nothing is selected from these results.
+
+    Without `settings` these are the registered daily breakouts.
+    """
 
     data, strategy = proposal["data"], proposal["strategy"]
     if not {item.symbol for item in series} <= {c["symbol"] for c in data["coins"]}:
@@ -242,16 +249,19 @@ def evaluate(
     folds = tuple(zip(edges, edges[1:]))
     parts = split_at_redenominations(series, float(data["maximum_open_to_previous_close_ratio"]))
     coins = panel._until(panel.eligible_coins(parts, proposal["eligibility"]), edges[-1])
-    settings = members(proposal, registry_config)
+    if settings is None:
+        settings = members(proposal, registry_config)
     runner = panel._Runner(
         coins,
         proposal,
         shared.risk_from_config(strategy_config),
-        panel.Strategies(settings, frozenset(), price.build_plans, price.holding_minutes),
+        panel.Strategies(settings, frozenset(), build_plans, price.holding_minutes),
     )
     every = {c.candidate_id: runner.plans(c) for c in settings}
-    rule = strategy["market_rule"]
-    rising = rising_days(parts, rule["symbol"], rule["average_days"])
+    rising = None
+    if BITCOIN_RISING in strategy["versions"]:
+        rule = strategy["market_rule"]
+        rising = rising_days(parts, rule["symbol"], rule["average_days"])
     versions, setting_returns = {}, {}
     for name in strategy["versions"]:
         plans = every
@@ -277,7 +287,7 @@ def evaluate(
                  > sum(q.symbol == p.symbol for q in series)}
             ),
             "eligible_by_year": [panel._coverage(coins, *fold) for fold in folds],
-            "share_of_days_bitcoin_rises": [
+            "share_of_days_bitcoin_rises": None if rising is None else [
                 sum(day in rising for day in range(*fold, panel.DAY_MS)) / panel._days(*fold)
                 for fold in folds
             ],
