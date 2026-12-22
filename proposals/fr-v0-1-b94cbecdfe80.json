@@ -1,0 +1,30 @@
+{
+  "evidence": {
+    "partition": "UPDATE_ONLY",
+    "report_sha256": "5b534de75ad3825110f66187ec2f7699f4e707ac13c4a2f708d2c08595db73e4",
+    "run_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482"
+  },
+  "failure_reasons": [
+    "ISOLATED_PEAK",
+    "WEAKNESS_CONFINED_TO_ONE_YEAR"
+  ],
+  "hypothesis": {
+    "exit": "balanced",
+    "filter": "long_trend",
+    "horizon": "SWING",
+    "trigger": "trend_pullback"
+  },
+  "meaning": "The closest idea in the generator's fixed list. It is related to the request but does not test it.",
+  "parent_candidate_ids": [
+    "sr-v0-1-0017-86c691f587f4",
+    "sr-v0-1-0018-474677767444",
+    "sr-v0-1-0019-07a06f2e29ff",
+    "sr-v0-1-0020-42f1bc197121",
+    "sr-v0-1-0021-e10ec762bb8d",
+    "sr-v0-1-0022-893592ed8cb5",
+    "sr-v0-1-0023-18282b82e7a4",
+    "sr-v0-1-0024-6729110eeb0a"
+  ],
+  "proposal_id": "fr-v0-1-b94cbecdfe80",
+  "schema": "qookey-strategy-generation-proposal-v0.1"
+}

@@ -1,0 +1,18 @@
+{
+  "data_window": {
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "provider": "binance_usdm",
+    "start_utc": "2022-08-01T00:00:00Z",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT"
+    ]
+  },
+  "family": "fibonacci_pullback",
+  "horizon": "INTRADAY",
+  "reason": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+  "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+  "report_sha256": "e09ebf1a50061134bd41f1ba2c6e51b3e915b2c2509878149d2b2f418f2faa40",
+  "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+}
