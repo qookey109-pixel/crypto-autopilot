@@ -10,10 +10,10 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v06"></script>
+  <script src="./assets/js/theme.js?v=pages-v07"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v06" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v07" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -70,6 +70,22 @@
         <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
         <p class="market-note" id="plan-periods-note" hidden>點一個週期切換。每個週期有多少幣種符合做多或做空：<i class="key long"></i>做多　<i class="key short"></i>做空</p>
       </div>
+      <div class="opening" data-opening="strategy" hidden>
+        <div class="opening-lead">
+          <div>
+            <h2 class="opening-title"><b id="strategy-title">策略研究，</b><span id="strategy-subtitle">正在讀取。</span></h2>
+            <p class="opening-text">每個策略都先用多年的歷史資料驗證。合格之後還要影子觀察，才可能進入模擬帳戶，系統不會自動晉升。</p>
+            <p class="opening-status" id="strategy-qualification-status" role="status"></p>
+          </div>
+          <dl class="opening-list">
+            <div><dt>歷史驗證合格</dt><dd id="strategy-qualified">—</dd></div>
+            <div><dt>影子觀察通過</dt><dd id="strategy-shadow">—</dd></div>
+            <div><dt>獲准進入模擬帳戶</dt><dd id="strategy-paper-admission">—</dd></div>
+            <div><dt>紀錄更新</dt><dd id="strategy-updated">—</dd></div>
+          </dl>
+        </div>
+        <div class="state-bar labelled" id="strategy-share" hidden></div>
+      </div>
       <div class="opening" data-opening="account" hidden>
         <div class="opening-lead">
           <div>
@@ -83,6 +99,22 @@
             <div><dt>最大回撤</dt><dd data-account="drawdown">—</dd></div>
           </dl>
         </div>
+      </div>
+      <div class="opening" data-opening="system" hidden>
+        <div class="opening-lead">
+          <div>
+            <h2 class="opening-title"><b id="system-title">系統狀態，</b><span id="system-subtitle">正在讀取。</span></h2>
+            <p class="opening-text">所有工作都在雲端自動執行，電腦關機也不影響。這個網站只顯示紀錄，不能啟動或停止任何工作。</p>
+            <p class="opening-status" id="system-summary" role="status"></p>
+          </div>
+          <dl class="opening-list">
+            <div><dt>失敗</dt><dd id="system-failed">—</dd></div>
+            <div><dt>比預期晚</dt><dd id="system-late">—</dd></div>
+            <div><dt>真實交易</dt><dd>停用，只做模擬</dd></div>
+            <div><dt>紀錄更新</dt><dd id="system-updated">—</dd></div>
+          </dl>
+        </div>
+        <div class="state-bar labelled" id="system-share" hidden></div>
       </div>
     </section>
   </div>
@@ -194,24 +226,28 @@
     </section>
 
     <section class="view" id="view-system">
-      <section id="system" class="system-region" aria-labelledby="system-heading" tabindex="-1">
-        <div class="system-heading"><h2 id="system-heading">系統狀態</h2><p id="system-summary" role="status">正在讀取雲端執行紀錄。</p></div>
+      <section id="system" class="system-region" aria-label="系統狀態" tabindex="-1">
       <div class="plan-columns">
-        <section class="panel plan-picker" aria-labelledby="system-jobs-heading">
-          <h3 id="system-jobs-heading">雲端排程</h3>
+        <section class="panel block plan-picker" aria-labelledby="system-jobs-heading">
+          <div class="block-bar"><h2 id="system-jobs-heading">雲端排程</h2><i class="block-marks" aria-hidden="true"></i></div>
           <ul class="plan-list" id="system-jobs"></ul>
         </section>
-        <section class="panel plan-detail" id="system-job" aria-label="排程內容"><p>正在讀取雲端執行紀錄。</p></section>
+        <section class="panel block plan-detail" aria-labelledby="system-job-heading">
+          <div class="block-bar"><h2 id="system-job-heading">排程內容</h2><i class="block-marks" aria-hidden="true"></i></div>
+          <div class="block-body" id="system-job"><p>正在讀取雲端執行紀錄。</p></div>
+        </section>
       </div>
-      <section class="panel" aria-labelledby="research-runs-heading">
-        <h3 id="research-runs-heading">研究執行</h3>
-        <p class="panel-intro">沒有固定時間的研究工作，各列最近一次。結果不會直接影響模擬帳戶。</p>
-        <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
+      <section class="panel block" aria-labelledby="research-runs-heading">
+        <div class="block-bar"><h2 id="research-runs-heading">研究執行</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
+          <p class="panel-intro">沒有固定時間的研究工作，各列最近一次。結果不會直接影響模擬帳戶。</p>
+        </div>
       </section>
       <!-- DELIVERY_FACTS_START -->
-      <section class="panel" aria-labelledby="system-facts-heading">
-        <h3 id="system-facts-heading">資料與模型</h3>
-        <p>正式網站發布時，會從已核實的紀錄填入這一區。</p>
+      <section class="panel block" aria-labelledby="system-facts-heading">
+        <div class="block-bar"><h2 id="system-facts-heading">資料與模型</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body"><p>正式網站發布時，會從已核實的紀錄填入這一區。</p></div>
       </section>
       <!-- DELIVERY_FACTS_END -->
       </section>
@@ -401,7 +437,7 @@
       </details>
     </section>
     <section class="view" id="view-data-health">
-      <article class="panel"><div class="panel-header"><div><h3>歷史行情資料</h3><p class="panel-intro" id="market-summary">讀取中。</p></div></div><div class="table-wrap"><table><thead><tr><th>交易標的</th><th>成交 K 線</th><th>標記價格</th><th>資金費率</th><th>資料來源</th><th>狀態</th></tr></thead><tbody id="market-table"></tbody></table></div></article>
+      <section class="panel block" aria-labelledby="market-data-heading"><div class="block-bar"><h2 id="market-data-heading">歷史行情資料</h2><i class="block-marks" aria-hidden="true"></i></div><div class="block-body"><p id="market-summary">讀取中。</p><div class="table-wrap"><table><thead><tr><th>交易標的</th><th>成交 K 線</th><th>標記價格</th><th>資金費率</th><th>資料來源</th><th>狀態</th></tr></thead><tbody id="market-table"></tbody></table></div></div></section>
       <details class="home-details">
         <summary>股票代幣、ETF 與金屬的候選清單</summary>
         <div class="home-details-content">
@@ -421,21 +457,22 @@
         </div>
       </details>
     </section>
-    <section class="view" id="view-signals"><article class="panel"><div class="panel-header"><div><h3>最新候選訊號</h3></div><span class="badge neutral">唯讀 · 不自動下單</span></div><div class="table-wrap"><table><thead><tr><th>標的</th><th>分數</th><th>狀態</th><th>參考價</th><th>停損</th><th>目標</th></tr></thead><tbody id="paper-signal-table"><tr><td colspan="6">等待 Repository Paper projection</td></tr></tbody></table></div></article></section>
-    <section class="view" id="view-strategy">
-      <section class="panel strategy-research-center" id="strategy-research-center" aria-labelledby="strategy-research-center-title">
-        <h3 id="strategy-research-center-title">策略研究中心</h3>
-        <p class="strategy-total" id="strategy-qualification-summary"></p>
-        <div class="state-bar" id="strategy-share" hidden></div>
-        <p id="strategy-paper-admission">未取得決策</p>
-        <p class="panel-intro" id="strategy-qualification-status" role="status">尚未取得策略資格資料。</p>
+    <section class="view" id="view-signals">
+      <section class="panel block" aria-labelledby="signals-heading">
+        <div class="block-bar"><h2 id="signals-heading">最新候選訊號</h2><span class="badge neutral">唯讀，不會自動下單</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body"><div class="table-wrap"><table><thead><tr><th>標的</th><th>分數</th><th>狀態</th><th>參考價</th><th>停損</th><th>目標</th></tr></thead><tbody id="paper-signal-table"><tr><td colspan="6">等待 Repository Paper projection</td></tr></tbody></table></div></div>
       </section>
+    </section>
+    <section class="view" id="view-strategy">
       <div class="plan-columns">
-        <section class="panel plan-picker" aria-labelledby="strategy-list-heading">
-          <h3 id="strategy-list-heading">選擇策略</h3>
+        <section class="panel block plan-picker" aria-labelledby="strategy-list-heading">
+          <div class="block-bar"><h2 id="strategy-list-heading">選擇策略</h2><i class="block-marks" aria-hidden="true"></i></div>
           <ul class="plan-list" id="strategy-qualification-records"></ul>
         </section>
-        <section class="panel plan-detail" id="strategy-detail" aria-label="策略內容"><p>尚未取得策略資格資料。</p></section>
+        <section class="panel block plan-detail" aria-labelledby="strategy-detail-heading">
+          <div class="block-bar"><h2 id="strategy-detail-heading">策略內容</h2><i class="block-marks" aria-hidden="true"></i></div>
+          <div class="block-body" id="strategy-detail"><p>尚未取得策略資格資料。</p></div>
+        </section>
       </div>
       <details class="home-details">
         <summary>研究方向與參考資源</summary>
@@ -528,12 +565,15 @@
         </div>
       </section>
       <div class="plan-columns">
-        <section class="panel plan-picker" aria-labelledby="account-markets-heading">
-          <h3 id="account-markets-heading">決策時看到的市場</h3>
-          <p class="panel-intro">Pionex 永續合約，取自最近一次決策，不是即時行情。</p>
+        <section class="panel block plan-picker" aria-labelledby="account-markets-heading">
+          <div class="block-bar"><h2 id="account-markets-heading">決策時看到的市場</h2><i class="block-marks" aria-hidden="true"></i></div>
           <ul class="plan-list" id="account-markets"></ul>
+          <div class="block-foot"><p>Pionex 永續合約，取自最近一次決策，不是即時行情。</p></div>
         </section>
-        <section class="panel plan-detail" id="account-market" aria-label="決策時的市場內容"><p>正在讀取帳本。</p></section>
+        <section class="panel block plan-detail" aria-labelledby="account-market-heading">
+          <div class="block-bar"><h2 id="account-market-heading">決策時的價格</h2><i class="block-marks" aria-hidden="true"></i></div>
+          <div class="block-body" id="account-market"><p>正在讀取帳本。</p></div>
+        </section>
       </div>
       <details class="home-details">
         <summary>公開行情訓練的成交（尚未啟用，與模擬帳戶分開）</summary>
@@ -568,11 +608,10 @@
       </details>
     </section>
     <section class="view" id="view-backtests">
-      <article class="panel evidence-panel">
-        <div class="panel-header">
-          <div><h3>回測證據</h3><p class="panel-intro">每個策略的回測績效和每年報酬圖在「策略」頁。這裡只查閱已保存的證據，研究結果不等於正式准入。</p></div>
-          <span class="badge neutral" id="backtests-state">未授權</span>
-        </div>
+      <section class="panel block" aria-labelledby="backtests-heading">
+        <div class="block-bar"><h2 id="backtests-heading">回測證據</h2><span class="badge neutral" id="backtests-state">未授權</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+        <p>每個策略的回測績效和每年報酬圖在「策略」頁。這裡只查閱已保存的證據，研究結果不等於正式准入。</p>
         <nav class="backtest-shortcuts" aria-label="回測快速導覽">
           <a class="backtest-primary" href="#backtests-evidence">查看本次回測證據</a>
           <a href="#data-health">資料缺口</a>
@@ -591,18 +630,21 @@
             </dl>
           </footer>
         </section>
-      </article>
+        </div>
+      </section>
     </section>
     <section class="view" id="view-traders">
-      <article class="panel">
-        <div class="panel-header"><div><h3>各策略的模擬交易</h3><p class="panel-intro" id="trader-status" aria-live="polite">讀取中。</p></div><span class="badge danger">未通過驗證，只供研究</span></div>
+      <section class="panel block" aria-labelledby="traders-heading">
+        <div class="block-bar"><h2 id="traders-heading">各策略的模擬交易</h2><span class="badge danger">未通過驗證，只供研究</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
         <p>這些策略都還沒通過驗證，各自用虛擬資金交易。結果不會進入模擬帳戶，也不會下單。</p>
-        <div id="trader-result" hidden>
-          <div class="trader-horizons" id="trader-horizons" role="group" aria-label="選擇長短線">
-            <button class="text-action" type="button" data-horizon="ALL" aria-pressed="true">全部</button>
-            <button class="text-action" type="button" data-horizon="SHORT" aria-pressed="false">短線（24 小時內）</button>
-            <button class="text-action" type="button" data-horizon="SWING" aria-pressed="false">中線（7 天內）</button>
-            <button class="text-action" type="button" data-horizon="LONG" aria-pressed="false">長線（超過 7 天）</button>
+        <p class="panel-intro" id="trader-status" aria-live="polite">讀取中。</p>
+        <div data-trader-result hidden>
+          <div class="tabs" id="trader-horizons" role="group" aria-label="選擇長短線">
+            <button type="button" data-horizon="ALL" aria-pressed="true">全部</button>
+            <button type="button" data-horizon="SHORT" aria-pressed="false">短線（24 小時內）</button>
+            <button type="button" data-horizon="SWING" aria-pressed="false">中線（7 天內）</button>
+            <button type="button" data-horizon="LONG" aria-pressed="false">長線（超過 7 天）</button>
           </div>
           <div class="table-wrap"><table>
             <thead><tr><th>策略</th><th>類別</th><th>淨值</th><th>報酬率</th><th>最大回撤</th><th>已平倉</th><th>勝率</th><th>持倉</th></tr></thead>
@@ -611,8 +653,12 @@
           <p id="trader-benchmark"></p>
           <p id="trader-overview"></p>
           <p class="chart-source" id="trader-source"></p>
-          <section class="trader-detail" aria-labelledby="trader-name">
-            <h4 id="trader-name"></h4>
+        </div>
+        </div>
+      </section>
+      <section class="panel block trader-detail" aria-labelledby="trader-name" data-trader-result hidden>
+        <div class="block-bar"><h2 id="trader-name"></h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
             <p id="trader-summary"></p>
             <div class="line-chart" id="trader-chart" hidden></div>
             <h5>持倉中</h5>
@@ -626,32 +672,41 @@
               <tbody id="trader-closed-table"></tbody>
             </table></div>
             <p class="chart-source" id="trader-closed-note"></p>
-          </section>
         </div>
-      </article>
+      </section>
     </section>
     <section class="view" id="view-forecasts">
-      <article class="panel">
-        <div class="panel-header"><div><h3>AI 模型能不能預測價格</h3><p class="panel-intro" id="forecast-status" aria-live="polite">讀取中。</p></div><span class="badge neutral">研究用，不影響模擬交易</span></div>
+      <section class="panel block" aria-labelledby="forecasts-heading">
+        <div class="block-bar"><h2 id="forecasts-heading">AI 模型能不能預測價格</h2><span class="badge neutral">研究用，不影響模擬交易</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+        <p id="forecast-status" aria-live="polite">讀取中。</p>
         <p id="forecast-sample" hidden><span class="badge danger">範例資料，不是真實結果</span></p>
-        <div id="forecast-result" hidden>
+        <div data-forecast-result hidden>
           <div class="table-wrap"><table>
             <thead><tr><th>模型</th><th>距離</th><th>誤差</th><th>價格預測</th><th>落在預測區間</th><th>區間預測</th><th>預測失敗</th></tr></thead>
             <tbody id="forecast-table"></tbody>
           </table></div>
           <p class="chart-source">誤差是和「假設價格不變」相比，負數代表比較準。預測區間的目標是 80%，不是勝率。</p>
-          <h4 class="forecast-example-title">最近一次預測和實際價格</h4>
-          <p class="panel-intro">實線是實際價格，虛線是預測，陰影是預測區間。單次預測只是例子，好壞以上表為準。</p>
+        </div>
+        </div>
+      </section>
+      <section class="panel block" aria-labelledby="forecast-examples-heading" data-forecast-result hidden>
+        <div class="block-bar"><h2 id="forecast-examples-heading">最近一次預測和實際價格</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <p>實線是實際價格，虛線是預測，陰影是預測區間。單次預測只是例子，好壞以上面的表為準。</p>
           <div class="chart-grid forecast-charts" id="forecast-charts"></div>
           <p class="chart-source" id="forecast-source"></p>
         </div>
-      </article>
+      </section>
     </section>
     <section class="view" id="view-gates">
-      <article class="panel">
-        <div class="panel-header"><div><h3>安全界線</h3><p class="panel-intro">這些界線由程式擋住，網站不能更改。</p></div></div>
-        <div class="gate-stack" id="plain-gates"></div>
-      </article>
+      <section class="panel block" aria-labelledby="gates-heading">
+        <div class="block-bar"><h2 id="gates-heading">安全界線</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <div class="gate-stack" id="plain-gates"></div>
+          <p class="panel-intro">這些界線由程式擋住，網站不能更改。</p>
+        </div>
+      </section>
       <details class="home-details">
         <summary>全部閘門的原始紀錄</summary>
         <div class="home-details-content"><article class="panel"><div class="gate-grid" id="all-gates"></div></article></div>
@@ -677,13 +732,13 @@
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v06" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v06" defer></script>
-  <script src="./assets/js/home.js?v=pages-v06" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v06" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v06" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v06" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v06" defer></script>
-  <script src="./assets/js/app.js?v=pages-v06" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v07" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v07" defer></script>
+  <script src="./assets/js/home.js?v=pages-v07" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v07" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v07" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v07" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v07" defer></script>
+  <script src="./assets/js/app.js?v=pages-v07" defer></script>
 </body>
 </html>

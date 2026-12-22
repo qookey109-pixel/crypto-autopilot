@@ -508,10 +508,12 @@ def facts_panel(current: dict) -> str:
     rows = "".join(
         f"<div><dt>{label}</dt><dd>{html.escape(value)}</dd></div>" for label, value in facts
     )
-    return f'''      <section class="panel" aria-labelledby="system-facts-heading">
-        <h3 id="system-facts-heading">資料與模型</h3>
-        <dl class="plan-facts">{rows}</dl>
-        <p class="panel-intro">{html.escape(str(current["updated_date"]))} 核實。</p>
+    return f'''      <section class="panel block" aria-labelledby="system-facts-heading">
+        <div class="block-bar"><h2 id="system-facts-heading">資料與模型</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <dl class="plan-facts">{rows}</dl>
+          <p class="panel-intro">{html.escape(str(current["updated_date"]))} 核實。</p>
+        </div>
       </section>'''
 
 

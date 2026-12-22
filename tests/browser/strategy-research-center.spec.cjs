@@ -11,12 +11,12 @@ const openGroup = (page, name) => page.locator("#view-strategy details.home-deta
 test("the strategy page opens with one line, one bar and the first strategy", async ({ page }) => {
   await page.goto("./#strategy");
   const { strategyCount, latestResearchCounts: counts } = sample.qualification.summary;
-  const total = page.locator("#strategy-qualification-summary");
-  await expect(total).toContainText(`${strategyCount} 個策略`);
-  await expect(total).toContainText(`${counts.REJECTED} 不合格`);
-  await expect(total).not.toContainText("研究中");
-  await expect(page.locator("#strategy-share")).toHaveAttribute("aria-label", await total.textContent());
-  await expect(page.locator("#strategy-paper-admission")).toContainText("目前沒有策略獲准進入模擬帳戶");
+  const opening = page.locator('[data-opening="strategy"]');
+  await expect(opening.getByRole("heading")).toHaveText(`${strategyCount} 個策略，還沒有一個通過驗證。`);
+  const share = page.locator("#strategy-share");
+  await expect(share).toHaveAttribute("aria-label", new RegExp(`^${strategyCount} 個策略：.*${counts.REJECTED} 不合格`));
+  await expect(share).not.toHaveAttribute("aria-label", /研究中/);
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("0 個");
   await expect(strategies(page)).toHaveCount(RECORDS.length);
   await expect(strategies(page).first()).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#strategy-detail h3")).toHaveText(RECORDS[0].name);
@@ -66,7 +66,7 @@ test("research resources stay separate from admission and link to the shared hub
   await expect(items.filter({ hasText: "Kronos mini" })).toContainText("需要額外權限");
   await expect(items.filter({ hasText: "AxisFlow" })).toContainText("僅供參考");
   await expect(page.getByRole("link", { name: "開啟共用資源庫" })).toHaveAttribute("href", "https://qookey109-pixel.github.io/ai-resource-hub/");
-  await expect(page.locator("#strategy-paper-admission")).toContainText("目前沒有策略獲准");
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("0 個");
 });
 
 for (const [name, mutate] of [
@@ -125,8 +125,8 @@ test("missing qualification data is not shown as zero", async ({ page }) => {
   await route(page, { status: 404, body: "" });
   await page.goto("./#strategy");
   await expect(page.locator("#strategy-qualification-status")).toContainText("無法取得或核對");
-  await expect(page.locator("#strategy-paper-admission")).toHaveText("未取得決策");
-  await expect(page.locator("#strategy-qualification-summary")).toBeEmpty();
+  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["未取得", "未取得", "未取得", "未取得"]);
+  await expect(page.locator("#strategy-share")).toBeHidden();
 });
 
 for (const [name, mutate] of [

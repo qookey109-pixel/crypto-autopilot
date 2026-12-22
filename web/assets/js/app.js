@@ -644,17 +644,21 @@ function qualificationIsSafe(projection) {
 
 function renderStrategyResearch(projection, generatedAtUtc = null) {
   const status = document.querySelector("#strategy-qualification-status");
-  const summaryRoot = document.querySelector("#strategy-qualification-summary");
   const recordsRoot = document.querySelector("#strategy-qualification-records");
   const detail = document.querySelector("#strategy-detail");
   const directionsRoot = document.querySelector("#strategy-qualification-directions");
-  const admission = document.querySelector("#strategy-paper-admission");
-  if (!status || !summaryRoot || !recordsRoot || !detail || !directionsRoot || !admission) return;
+  if (!status || !recordsRoot || !detail || !directionsRoot) return;
+  // Each stage has its own count. They are never added up.
+  const show = (title, subtitle, ...stages) => {
+    document.querySelector("#strategy-title").textContent = title;
+    document.querySelector("#strategy-subtitle").textContent = subtitle;
+    ["#strategy-qualified", "#strategy-shadow", "#strategy-paper-admission", "#strategy-updated"]
+      .forEach((id, index) => { document.querySelector(id).textContent = stages[index] ?? "未取得"; });
+  };
   const share = renderStrategyShare(document.querySelector("#strategy-share"), projection);
   if (!share) {
     status.textContent = "無法取得或核對策略資格資料；不以 0 代替缺少的資料。";
-    admission.textContent = "未取得決策";
-    summaryRoot.textContent = "";
+    show("策略研究，", "暫時無法核對。");
     directionsRoot.replaceChildren();
     recordsRoot.replaceChildren();
     detail.replaceChildren(homeNode("p", "", "未取得策略資格資料。"));
@@ -663,13 +667,13 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
 
   const generatedAt = Date.parse(generatedAtUtc || "");
   const aged = Number.isFinite(generatedAt) && Date.now() - generatedAt > QUALIFICATION_REFRESH_NOTICE_MS;
-  status.textContent = `${formatTrustedTime(generatedAtUtc)}更新。${aged ? "超過 72 小時未重新發布，請用依據連結核對最新狀態。" : ""}`;
+  status.textContent = aged ? "超過 72 小時未重新發布，請用依據連結核對最新狀態。" : "";
 
   const { summary, records } = projection;
-  summaryRoot.textContent = share.text;
-  admission.textContent = `${summary.paperAdmittedCount
-    ? `獲准進入模擬帳戶 ${number(summary.paperAdmittedCount, 0)} 個`
-    : "目前沒有策略獲准進入模擬帳戶"}，影子觀察通過 ${number(summary.shadowPassedCount, 0)} 個。`;
+  const qualified = summary.latestResearchCounts.RESEARCH_QUALIFIED || 0;
+  show(`${summary.strategyCount} 個策略，`, qualified ? `${qualified} 個通過歷史驗證。` : "還沒有一個通過驗證。",
+    `${qualified} 個`, `${number(summary.shadowPassedCount, 0)} 個`, `${number(summary.paperAdmittedCount, 0)} 個`,
+    Number.isFinite(generatedAt) ? homeTime(generatedAt) : "未提供");
 
   directionsRoot.innerHTML = projection.directions.map(direction => {
     const families = Array.isArray(direction.libraryFamilies) ? direction.libraryFamilies : [];
@@ -1727,6 +1731,7 @@ function activateView(view, { updateHistory = false } = {}) {
   if (!target) return;
   const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
   const group = subNav?.dataset.group ?? view;
+  const sameGroup = subNav && group === pageGroup;
   document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
   document.querySelectorAll(".nav-marks i").forEach(mark => {
     mark.classList.toggle("active", mark.dataset.group === group);
@@ -1753,7 +1758,8 @@ function activateView(view, { updateHistory = false } = {}) {
       : `#${view}`;
     window.history.pushState({ view }, "", targetUrl);
   }
-  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  // Another tab of the same section keeps the tabs where they are on the screen.
+  if (!sameGroup) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   showReadShare();
   if (view === "backtests" && window.location.hash === "#backtests-evidence") {
     const evidence = document.querySelector("#backtests-evidence");
@@ -1776,7 +1782,7 @@ document.querySelectorAll(".nav-item, .sub-nav-item, .view-link").forEach(button
 });
 
 document.querySelectorAll(".table-wrap").forEach((wrap, index) => {
-  const title = wrap.closest(".panel")?.querySelector("h3")?.textContent?.trim() || `資料表 ${index + 1}`;
+  const title = wrap.closest(".panel")?.querySelector("h2, h3")?.textContent?.trim() || `資料表 ${index + 1}`;
   wrap.tabIndex = 0;
   wrap.setAttribute("role", "region");
   wrap.setAttribute("aria-label", `${title}；在較窄的畫面可左右滑動查看完整欄位。`);

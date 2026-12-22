@@ -118,7 +118,10 @@ test("the system page explains one job at a time, trouble first", async ({ page 
   view.items[1].latestAutomaticRun.sourceUrl = "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/83";
   await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: view }));
   await page.goto("./#system");
-  await expect(page.locator("#system-summary")).toContainText("3 項排程，0 項正常。2 項失敗，1 項比預期晚。");
+  await expect(page.locator('[data-opening="system"]').getByRole("heading")).toHaveText("3 項排程，0 項正常。");
+  await expect(page.locator("#system-summary")).toHaveText("失敗：模擬帳戶決策、排程健康檢查。比預期晚：研究訊號。");
+  await expect(page.locator('[data-opening="system"] dd').first()).toHaveText("2 項");
+  await expect(page.locator("#system-share .run-cell")).toHaveCount(2);
   const jobs = page.locator("#system-jobs button");
   await expect(jobs.locator("strong")).toHaveText(["模擬帳戶決策", "排程健康檢查", "研究訊號"]);
   const detail = page.locator("#system-job");
@@ -191,6 +194,7 @@ test("strategy states stay separate from Shadow and Paper", async ({ page }) => 
     latestResearchCounts: { PENDING_VERIFICATION: 2, IN_RESEARCH: 0, REJECTED: 2, RESEARCH_QUALIFIED: 1 },
   });
   view.qualification.paperRegistry.admittedCount = 1;
+  view.generatedAtUtc = "2026-12-22T21:26:00Z";
   await page.route("**/data/strategy.json", route => route.fulfill({ json: view }));
   await page.goto("./");
   await expect(page.locator("#home-strategy-total")).toHaveText("5 個策略");
@@ -198,5 +202,6 @@ test("strategy states stay separate from Shadow and Paper", async ({ page }) => 
   await expect(page.getByRole("img", { name: "5 個策略：2 待驗證、2 不合格、1 研究合格" })).toBeVisible();
   await expect(page.locator("#home-strategy-bar .run-cell")).toHaveCount(3);
   await page.goto("./#strategy");
-  await expect(page.locator("#strategy-paper-admission")).toHaveText("獲准進入模擬帳戶 1 個，影子觀察通過 1 個。");
+  await expect(page.locator('[data-opening="strategy"]').getByRole("heading")).toHaveText("5 個策略，1 個通過歷史驗證。");
+  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["1 個", "1 個", "1 個", "12/23 05:26"]);
 });
