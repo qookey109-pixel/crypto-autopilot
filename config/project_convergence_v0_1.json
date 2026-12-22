@@ -266,7 +266,8 @@
       "strategy-shadow-validation-v0-1.yml",
       "trend-family-evaluation-v0-1.yml",
       "strategy-generation-v0-1.yml",
-      "strategy-feedback-v0-1.yml"
+      "strategy-feedback-v0-1.yml",
+      "research-traders-v0-1.yml"
     ],
     "post_cutoff_manual_fail_closed": [
       "binance-spot-r2-monthly-governance-v0-5.yml",
