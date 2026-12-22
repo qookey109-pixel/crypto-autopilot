@@ -1,0 +1,20 @@
+{
+  "schema": "qookey-market-state-selection-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_at_utc": "2026-12-22T08:49:35Z",
+  "approval": "The owner asked in the project chat to move on to each next step without waiting, and then asked for a different strategy in each market condition. Real orders, costs and strategy promotion stay excluded.",
+  "plan": "config/market_state_strategy_selection_plan_v0_1.json",
+  "workflow": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

@@ -70,6 +70,7 @@ class WindowResult:
     rejected_plans: tuple[tuple[str, int], ...]
     daily_returns: tuple[float, ...]
     daily_exposure: tuple[float, ...]
+    trades: tuple[BacktestTrade, ...] = ()
 
 
 def utc_ms(value: str) -> int:
@@ -233,6 +234,7 @@ def run_window(
         rejected_plans=tuple(sorted(Counter(r for _, r in result.rejected_plans).items())),
         daily_returns=returns,
         daily_exposure=exposure,
+        trades=tuple(result.trades),
     )
 
 

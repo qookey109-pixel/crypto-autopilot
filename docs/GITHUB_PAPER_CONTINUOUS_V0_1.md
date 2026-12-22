@@ -37,6 +37,11 @@ report holds:
   registry and coin list;
 - the account snapshot and the verified link to the previous step.
 
+`ledger/account-record/<sha256>.json` holds one simulated trade. Account states name
+a trade by that hash and do not repeat it, and a tick names its state. Read them
+through `SharedRecordStore`, which returns the full objects and rejects a changed
+one. The first slots were written in full and stay readable.
+
 A commit may only add the objects of its own slot. An edit, a deletion, a
 competing writer or an unexpected file stops the run. A market outage is
 recorded as `REVIEW_REQUIRED` with a fixed reason code and the next wake-up
@@ -50,7 +55,9 @@ view after each run.
 
 - Twelve cycles per UTC day, so at most 96 regular public requests per day. The
   daily market context below adds its own. Positions add at most six per cycle.
-- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
+- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes. A
+  cycle adds about 25 to 40 KB, so the cap is about four months away. The run
+  shows a warning from 80%.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
 ## Daily market context
@@ -133,12 +140,6 @@ At the limit the account opens nothing new and reports `REVIEW_REQUIRED` with
 `ACCOUNT_DRAWDOWN_LIMIT`. Open positions keep their stop and target, so the final
 loss can exceed 10%. The stop stays on after a recovery. To resume, one reviewed
 pull request sets `drawdown_counted_from_slot` to a later slot.
-
-## Open points before the first registration
-
-- Every slot stores the whole account, including all closed trades. In the
-  synthetic test each closed trade added about 9 KB to every later slot. At one
-  trade per day the 50 MiB cap is reached after roughly one month.
 
 ## Exit prices
 

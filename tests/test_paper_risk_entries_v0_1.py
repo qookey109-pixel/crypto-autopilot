@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -26,6 +27,7 @@ from crypto_autopilot.paper import account_risk_v0_1 as risk  # noqa: E402
 from crypto_autopilot.paper import qualified_entries_v0_1 as entries  # noqa: E402
 from crypto_autopilot.paper.candle_gap_feed_v0_1 import INTERVALS  # noqa: E402
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import _canonical_sha256  # noqa: E402
+from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore  # noqa: E402
 
 START, HOUR_MS = runner.START, runner.HOUR_MS
 STRATEGY = "synthetic-breakout"
@@ -231,6 +233,37 @@ class PaperPathTests(unittest.TestCase):
         closed = self.lose(2, market=Down, policy=strict, registered=False)
         self.assertEqual((closed["open_positions"], closed["closed_positions"]), (0, 1))
         self.assertIn("ACCOUNT_DRAWDOWN_LIMIT", closed["reasons"])
+
+    def test_ledger_keeps_each_trade_once_and_detects_a_changed_one(self) -> None:
+        # The first trade is stored in full, as every slot was before.
+        with mock.patch.object(paper, "SharedRecordStore", LocalPaperRunStore):
+            self.cycle(0)
+            self.lose(2)
+        self.cycle(4)
+        commit = self.lose(6)["commit"]
+        work = self.work()
+        paper.clone(self.remote, work, commit)
+        store = paper.ledger(work)
+
+        def states(source) -> list[list]:
+            found = [source.get_json("live-state", name) for name in
+                     store.list_json_ids("live-state")]
+            found.sort(key=lambda state: state["last_tick_ms"])
+            return [state["checkpoint_report"]["next_account_input"]["records"]
+                    for state in found]
+
+        raw, full = states(LocalPaperRunStore(store.root)), states(store)
+        self.assertEqual([len(records) for records in full], [0, 1, 1, 2, 2])
+        self.assertEqual(full[2], raw[2])
+        # The closed first trade is one object, although two later states contain it.
+        self.assertEqual(len({*raw[3], *raw[4]}), 3)
+        self.assertEqual(len(store.list_json_ids(paper.RECORD_KIND)), 3)
+        self.assertEqual(full[2][0], full[4][0])
+
+        path = store.root / paper.RECORD_KIND / (raw[4][0] + ".json")
+        path.write_text(path.read_text().replace("BTC_USDT_PERP", "ETH_USDT_PERP"))
+        with self.assertRaisesRegex(ValueError, "RESULT_STEP_PERSISTENCE_INVALID"):
+            paper.committed_report(store, store.list_json_ids("cloud-result")[-1])
 
     def test_no_entry_without_context_or_signal(self) -> None:
         silent = replace(self.strategies[0], rule=lambda candles, ask: None)

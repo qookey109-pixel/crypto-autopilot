@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -35,7 +36,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(projection["summary"]["versionCount"], 10)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 7, "IN_RESEARCH": 0, "REJECTED": 2, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 6, "IN_RESEARCH": 0, "REJECTED": 3, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -54,6 +55,12 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertIsNone(zec["winRatePct"])
         self.assertIsNone(zec["sharpe"])
         self.assertIsNone(records[("MOMENTUM", "library-v0.1")]["metrics"])
+        family = sources["trend_evaluation"]["families"]["TREND_FOLLOWING"]
+        trend = records[("TREND_FOLLOWING", "library-v0.1")]
+        self.assertEqual(trend["research"]["state"], "REJECTED")
+        self.assertEqual(
+            trend["metrics"]["netReturnPct"], family["diagnostic_leader"]["worst_fold_return_pct"]
+        )
 
     def test_eight_directions_expose_library_gaps(self) -> None:
         directions = {d["id"]: d["libraryFamilies"] for d in builder.build_qualification()["directions"]}
@@ -98,6 +105,29 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
                     builder.classify_development_receipt(changed)[0], "PENDING_VERIFICATION"
                 )
         self.assertEqual(builder.classify_development_receipt({})[0], "PENDING_VERIFICATION")
+
+    def test_a_family_evaluation_never_becomes_qualified(self) -> None:
+        result = _sources()["trend_evaluation"]["families"]["TREND_FOLLOWING"]
+        passed = {"selection_status": "CANDIDATE_FROZEN", "outcome": "STAGE_TWO_REVIEW"}
+        for change, state in (
+            ({}, "REJECTED"),
+            ({"selection_status": "NO_ELIGIBLE_CANDIDATE"}, "REJECTED"),
+            ({"selection_status": "CANDIDATE_FROZEN"}, "REJECTED"),
+            (passed, "IN_RESEARCH"),
+            ({**passed, "complete_matrix": False}, "PENDING_VERIFICATION"),
+            ({"outcome": "STAGE_TWO_REVIEW"}, "PENDING_VERIFICATION"),
+            ({"candidate_count": None}, "PENDING_VERIFICATION"),
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(
+                    builder.classify_family_evaluation({**result, **change})[0], state
+                )
+
+    def test_a_completion_receipt_matches_its_saved_report(self) -> None:
+        for key in builder.FAMILY_EVALUATIONS:
+            receipt = _sources()[key]
+            data = (ROOT / receipt["report"]["path"]).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), receipt["report"]["sha256"])
 
     def test_claimed_confirmation_pass_never_becomes_qualified(self) -> None:
         receipt = _sources()["macd_zec_v0_2"]

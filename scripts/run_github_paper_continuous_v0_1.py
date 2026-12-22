@@ -47,7 +47,7 @@ from crypto_autopilot.paper.daily_market_context_v0_1 import update_daily_contex
 from crypto_autopilot.paper.qualified_entries_v0_1 import (
     QualifiedStrategy, load_qualified_strategies, propose_entries,
 )
-from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from crypto_autopilot.paper.shared_record_store_v0_1 import RECORD_KIND, SharedRecordStore
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/github_paper_continuous_v0_1.json"
@@ -62,8 +62,9 @@ DAY_MS = 86_400_000
 MAX_REQUESTS = 8
 # One candle window for each of the 23 breadth markets.
 MAX_CONTEXT_REQUESTS = 23
-# One order book and one candle window for each of at most three positions.
-MAX_POSITION_REQUESTS = 6
+MAX_POSITIONS = 3
+# One order book and one candle window for each position.
+MAX_POSITION_REQUESTS = 2 * MAX_POSITIONS
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 52_428_800
 START_MARGIN_MS = 120_000
@@ -92,8 +93,9 @@ SCOPE = {
         "promotion", "source_switch",
     ],
 }
-# One committed slot adds exactly these immutable objects. Genesis adds the run
-# header, the opening state and the README as well.
+# One committed slot adds exactly these immutable objects, and one record for each
+# position that it opened, updated or closed. Genesis adds the run header, the
+# opening state and the README as well.
 SLOT_OBJECTS = Counter({
     "cloud-slot": 1, "cloud-report": 1, "cloud-result": 1, "live-run-claim": 1,
     "live-state": 1, "live-tick": 1, "live-run-step": 1, "live-run-result": 1,
@@ -176,11 +178,12 @@ def ledger_kind(name: str) -> str:
     if name == "README.md":
         return name
     match = LEDGER_PATH.fullmatch(name)
-    require(match and match[1] in GENESIS_OBJECTS, "Unexpected Paper file")
+    require(match and match[1] in {*GENESIS_OBJECTS, RECORD_KIND}, "Unexpected Paper file")
     return match[1]
 
 
-def check_tree(root: Path) -> None:
+def check_tree(root: Path) -> int:
+    """Return the size of the ledger. A full or unexpected ledger is rejected."""
     require(not git(root, "status", "--porcelain").stdout, "Dirty Paper checkout")
     total = 0
     for row in filter(None, git(root, "ls-files", "-s", "-z").stdout.split("\0")):
@@ -189,6 +192,7 @@ def check_tree(root: Path) -> None:
         ledger_kind(name)
         total += (root / name).stat().st_size
     require(total <= MAX_BYTES, "Paper ledger size cap reached")
+    return total
 
 
 def check_additions(root: Path, sequence: int) -> None:
@@ -199,7 +203,8 @@ def check_additions(root: Path, sequence: int) -> None:
     require(all(len(row) == 2 and row[0] == "A" for row in changes),
             "Paper evidence is append-only")
     expected = GENESIS_OBJECTS if sequence == 1 else SLOT_OBJECTS
-    require(Counter(ledger_kind(name) for _, name in changes) == expected,
+    added = Counter(ledger_kind(name) for _, name in changes)
+    require(added.pop(RECORD_KIND, 0) <= MAX_POSITIONS and added == expected,
             "Unexpected Paper slot objects")
 
 
@@ -211,8 +216,8 @@ def clone(remote: str, work: Path, expected: str) -> None:
     check_tree(work)
 
 
-def ledger(root: Path) -> LocalPaperRunStore:
-    return LocalPaperRunStore((root / "ledger").resolve())
+def ledger(root: Path) -> SharedRecordStore:
+    return SharedRecordStore((root / "ledger").resolve())
 
 
 def check_account(report: Mapping[str, object], *, registered: bool) -> None:
@@ -320,8 +325,8 @@ def run_cycle(
     require({strategy.strategy_id for strategy in strategies} == registered,
             "STRATEGY_EXECUTION_REVIEW_REQUIRED")
     policy = risk_policy or account_risk.load_account_risk_policy(ROOT)
-    require(2 * policy.sizing.max_new_positions_per_day <= MAX_POSITION_REQUESTS,
-            "Position request cap is below the daily position limit")
+    require(policy.sizing.max_new_positions_per_day <= MAX_POSITIONS,
+            "Position cap is below the daily position limit")
     require(not work.exists(), "Fresh workspace required")
     woke = clock()
     delay = wait_ms(woke)
@@ -412,7 +417,8 @@ def run_cycle(
     check_account(report, registered=bool(registered))
     sequence = report["coordinator"]["sequence"]
     commit = publish(work, remote, parent, sequence, f"Record Paper slot {slot}: {report['state']}")
-    return {"status": "RECORDED", "commit": commit, **describe(report)}
+    return {"status": "RECORDED", "commit": commit, "ledger_bytes": check_tree(work),
+            **describe(report)}
 
 
 def describe(report: Mapping[str, object]) -> dict[str, object]:
@@ -493,6 +499,8 @@ def main() -> None:
     print(json.dumps(result, sort_keys=True))
     if result.get("decision") == "REVIEW_REQUIRED":
         print("::warning::Paper slot needs review: " + ", ".join(result["reasons"]))
+    if result.get("ledger_bytes", 0) > MAX_BYTES * 0.8:
+        print("::warning::Paper ledger is over 80% full. Positions stop being managed at 100%")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"commit={result.get('commit', '')}\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:

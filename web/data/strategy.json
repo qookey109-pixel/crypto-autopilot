@@ -49,12 +49,12 @@
     },
     "risk": {
       "risk_fraction_per_trade": 0.01,
-      "max_leverage": 3,
-      "daily_loss_limit_r": 3,
+      "max_leverage": 3.0,
+      "daily_loss_limit_r": 3.0,
       "max_structural_stop_atr": 2.5
     },
     "exit": {
-      "partial_at_r": 1,
+      "partial_at_r": 1.0,
       "partial_fraction": 0.3,
       "runner_fraction": 0.7,
       "max_holding_hours": 12
@@ -63,13 +63,13 @@
   "summary": {
     "candidateCount": 120,
     "familyCount": 4,
+    "routerFamilyCount": 6,
+    "opportunityBiasCount": 3,
+    "maximumDailyOpportunityCandidates": 5,
     "horizonCount": 3,
     "edgeMethodCount": 6,
     "technicalIntervalCount": 3,
-    "shadowFeatureGroupCount": 8,
-    "routerFamilyCount": 6,
-    "opportunityBiasCount": 3,
-    "maximumDailyOpportunityCandidates": 5
+    "shadowFeatureGroupCount": 8
   },
   "analysisLayers": [
     {
@@ -133,15 +133,16 @@
       "config/zec_strategy_v0_4_development_matrix_v0_1.json",
       "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
       "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
-      "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json"
+      "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
+      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
     ],
     "summary": {
       "strategyCount": 9,
       "versionCount": 10,
       "latestResearchCounts": {
-        "PENDING_VERIFICATION": 7,
+        "PENDING_VERIFICATION": 6,
         "IN_RESEARCH": 0,
-        "REJECTED": 2,
+        "REJECTED": 3,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -221,16 +222,27 @@
         "version": "library-v0.1",
         "latest": true,
         "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
-          "sourceStatus": "ROUTING_RULE_PREPARED",
-          "evaluatedOn": null,
-          "evidence": "config/strategy_library_v0_1.json",
-          "runId": null
+          "state": "REJECTED",
+          "reason": "24 個候選中 5 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
+          "runId": 51014757482
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 3.3307694599999995,
+          "winRatePct": null,
+          "maxDrawdownPct": 4.91129416106304,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 182
+        }
       },
       {
         "strategyId": "BREAKOUT",
@@ -515,9 +527,9 @@
     "holdoutAccessAuthorized": false,
     "backtestAdmissionAuthorized": false,
     "automaticModelPromotionAuthorized": false,
+    "shortExecutionAuthorized": false,
     "tradePlanAuthorized": false,
     "realMoneyOrderAuthorized": false,
-    "liveTradingAuthorized": false,
-    "shortExecutionAuthorized": false
+    "liveTradingAuthorized": false
   }
 }
