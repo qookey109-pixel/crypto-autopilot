@@ -25,6 +25,7 @@ from crypto_autopilot.binance_funding import (
 )
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import (
+    market_state_selection_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
 )
@@ -37,6 +38,10 @@ PLANS = {
     "breakout-reversion-v0-2": (
         "config/price_family_historical_evaluation_v0_2.json",
         price_family_evaluation_v0_2.evaluate,
+    ),
+    "market-state-v0-1": (
+        "config/market_state_strategy_selection_plan_v0_1.json",
+        market_state_selection_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
@@ -52,17 +57,22 @@ def _load(path: str) -> dict[str, Any]:
 
 
 def load_plan(path: str) -> dict[str, Any]:
-    """Return a plan. A later plan takes data, periods and costs from the shared one."""
+    """Return a plan. A later plan takes data, periods and costs from the shared one.
+
+    A plan that tests no new candidates takes them from its candidate plan.
+    """
 
     plan = _load(path)
     if "shared_plan" not in plan:
         return plan
     shared = _load(plan["shared_plan"])
+    candidates = _load(plan["candidate_plan"]) if "candidate_plan" in plan else plan
     keep = ("data", "partitions", "costs_bps_per_side", "selection", "decision")
     return {
         **plan,
         **{name: shared[name] for name in keep},
-        "rules": {**shared["rules"], **plan["rules"]},
+        "trial_registry": candidates["trial_registry"],
+        "rules": {**shared["rules"], **candidates["rules"]},
     }
 
 
