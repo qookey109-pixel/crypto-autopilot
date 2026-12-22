@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 18)
-        self.assertEqual(projection["summary"]["versionCount"], 19)
+        self.assertEqual(projection["summary"]["strategyCount"], 20)
+        self.assertEqual(projection["summary"]["versionCount"], 21)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 14, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 16, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -81,6 +81,8 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("DAILY_BREAKOUT_EARLIER_YEARS", "v0.1"): (24, 3),
             ("TRENDLINE_BREAK_EARLIER_YEARS", "v0.1"): (4, 3),
             ("HEDGED_FUNDING", "v0.1"): (8, 2),
+            ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
+            ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
             ("ZEC_STRATEGY", "v0.4"): (6, 4),
         }
@@ -146,6 +148,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         record = records["TRENDLINE_BREAK_EARLIER_YEARS"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年都有獲利，但無法排除只是運氣")
+        record = records["VOLUME_THRUST_EARLIER_YEARS"]
+        self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")
+        self.assertIn("4 小時 K 線", record["yearlyResults"]["groups"][0]["name"])
         record = records["HEDGED_FUNDING"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertIn("比一直持有同樣的部位還少", record["research"]["reason"])

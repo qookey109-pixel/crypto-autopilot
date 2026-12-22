@@ -302,6 +302,12 @@ QUALIFICATION_SOURCES = {
     "generated_pionex_evaluation": (
         "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-completion.json"
     ),
+    "channel_2140_evaluation": (
+        "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json"
+    ),
+    "volume_thrust_years": (
+        "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -315,6 +321,7 @@ FAMILY_EVALUATIONS = (
     "all_coin_evaluation",
     "trendline_evaluation",
     "generated_pionex_evaluation",
+    "channel_2140_evaluation",
 )
 # Tested ideas that are not part of the strategy library.
 TESTED_FAMILIES = (
@@ -323,12 +330,14 @@ TESTED_FAMILIES = (
     "GENERATED_PIONEX_BATCH_1",
     "PIONEX_ALL_COIN",
     "TRENDLINE_REVERSAL",
+    "CHANNEL_2140_METHODS",
 )
-# Fixed versions that ran once. Nothing was selected in these runs.
+# Fixed versions that ran once, with their bars. Nothing was selected in these runs.
 FIXED_VERSION_EVALUATIONS = {
-    "daily_breakout_years": "日線突破（2020 到 2023 年）",
-    "trendline_break_years": "日線趨勢線突破（2020 到 2023 年）",
-    "hedged_funding": "買現貨並放空合約，賺取資金費率",
+    "daily_breakout_years": ("日線突破（2020 到 2023 年）", "POSITION"),
+    "trendline_break_years": ("日線趨勢線突破（2020 到 2023 年）", "POSITION"),
+    "hedged_funding": ("買現貨並放空合約，賺取資金費率", "POSITION"),
+    "volume_thrust_years": ("放量大漲（2020 到 2023 年）", "SWING"),
 }
 VERSION_NAMES = {
     "EVERY_SIGNAL": "每個訊號都做",
@@ -347,6 +356,9 @@ FAMILY_NAMES = {
     "GENERATED_PIONEX_BATCH_1": "自動產生的策略（全部 Pionex 幣種第一批）",
     "PIONEX_ALL_COIN": "全部 Pionex 幣種：趨勢、突破、均值回歸",
     "TRENDLINE_REVERSAL": "趨勢線反轉（2140 影片）",
+    "CHANNEL_2140_METHODS": "假突破後做空與區間網格（2140 影片）",
+    "FAILED_BREAKOUT_SHORT": "假突破後做空",
+    "RANGE_GRID": "區間網格",
 }
 # A generated idea is named "trigger/filter/exit". The trigger says what the idea waits for.
 TRIGGER_NAMES = {
@@ -486,10 +498,12 @@ def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
             else:
                 missed = "沒有通過其他檢查"
             return "REJECTED", f"{len(best)} 年都有獲利，但{missed}"
+        good = sum(value > 0 for value in best)
+        if len(versions) == 1:
+            return "REJECTED", f"{len(best)} 年中只有 {good} 年獲利"
         return (
             "REJECTED",
-            f"{len(versions)} 個固定版本都不合格，最好的版本 {len(best)} 年中有 "
-            f"{sum(value > 0 for value in best)} 年獲利",
+            f"{len(versions)} 個固定版本都不合格，最好的版本 {len(best)} 年中有 {good} 年獲利",
         )
     if result.get("outcome") == "FORWARD_SHADOW_REVIEW":
         return "IN_RESEARCH", "通過歷史驗證，尚待人工審查與新資料的前瞻驗證"
@@ -739,12 +753,13 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     )
     worst = min(range(len(best["year_return_pct"])), key=best["year_return_pct"].__getitem__)
     start, end = receipt["update_period"]
+    title, horizon = FIXED_VERSION_EVALUATIONS[key]
     yearly = report["setting_year_return_pct"]
     if len(result["versions"]) == 1 and name not in yearly:
         yearly = {name: yearly}  # A report about one version lists its settings directly.
     return _qualification_record(
         receipt["strategy"],
-        FIXED_VERSION_EVALUATIONS[key],
+        title,
         "v0.1",
         classify_fixed_versions(result),
         receipt["status"],
@@ -767,7 +782,9 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
             "source": source["path"],
             "yearStarts": [f"{year}{start[4:]}" for year in range(int(start[:4]), int(end[:4]))],
             "groups": [
-                _yearly_group(f"長線（日 K 線）：{VERSION_NAMES[version]}", list(rows.values()))
+                _yearly_group(
+                    f"{HORIZON_NAMES[horizon]}：{VERSION_NAMES[version]}", list(rows.values())
+                )
                 for version, rows in yearly.items()
             ],
         },
