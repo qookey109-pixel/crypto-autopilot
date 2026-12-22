@@ -1,0 +1,36 @@
+{
+  "schema": "qookey-strategy-shadow-validation-authority-v0.1",
+  "status": "ACTIVE_RESEARCH_ONLY",
+  "date": "2026-12-22",
+  "request": "The owner asked in the project chat to add Shadow validation next to the current work, to merge tested pull requests and to continue without waiting. Real orders, costs and strategy promotion stay excluded.",
+  "contract": "config/strategy_shadow_validation_v0_1.json",
+  "runner": "scripts/run_strategy_shadow_validation_v0_1.py",
+  "workflow": ".github/workflows/strategy-shadow-validation-v0-1.yml",
+  "reused_unchanged": [
+    ".github/workflows/prospective-shadow-collection-v0-1.yml",
+    "config/prospective_shadow_test_v0_1.json",
+    "config/prospective_shadow_analysis_v0_1.json",
+    "config/strategy_edge_validation_v0_1.json",
+    "config/strategy_family_validation_v0_1.json",
+    "config/cloud_paper_strategy_registry_v0_1.json"
+  ],
+  "tightens": {
+    "paper_registration": "A Paper registration now also needs a receipt with a reviewed, passed Shadow report for the same strategy code."
+  },
+  "registered_strategies": 0,
+  "schedule_added": false,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "schedule",
+    "strategy_registration",
+    "automatic_promotion",
+    "threshold_change",
+    "holdout_access",
+    "r2_access",
+    "source_switch",
+    "paper_submission",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

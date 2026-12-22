@@ -4,6 +4,10 @@
 
 The weekly failures since October 4 began as a GitHub runner-image rotation and later also included real Python and glibc moves. [Runtime policy V0.1](docs/CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md) pins the baseline's OS family and Python patch and tolerates only the image build number and kernel release. Any other difference still fails. No natural run under this policy had completed when this note was written. Model quality remains `REJECT`, and no retraining or baseline change is authorized.
 
+## Strategy Shadow stage — 2026-12-22 Asia/Taipei
+
+A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before any Paper admission review. It replays the frozen entry rule for 60 days on the existing Shadow collection, with a manual workflow and no new schedule. A Paper registration must name a passed Shadow review. The Shadow registry is empty and only a synthetic strategy has been tested. The owner extended the collection window from 2027-01-04 to [2027-07-04T08:00:00Z](config/prospective_shadow_collection_runtime_v0_2.json), at the same frequency and US$0.
+
 ## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
 
 The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. No cycle had run when this note was written. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
@@ -13,6 +17,10 @@ The path from a registered strategy through [account limits](config/paper_accoun
 ## Strategy feedback — 2026-12-22 Asia/Taipei
 
 [Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
+
+## Per-coin plans — 2026-12-22 Asia/Taipei
+
+The [coin plan view](docs/COIN_PLAN_VIEW_V0_1.md) runs the existing strategy router over every live Pionex USDT coin at 1H, 4H, 1D and 1W and shows the result on the dashboard. It is a display of families that have not passed validation. It is not a Paper input, backtest, training data or order. The workflow wakes at minute 7 of every hour, reads public Pionex data within a fixed request limit and stores its pages in the GitHub Actions cache only. The owner allowed the 1D and 1W plans to read the daily bars of the frozen week for display. The replacement holdout stays `FROZEN_UNOPENED`, and shorter bars from that week are not read. No natural run had completed when this note was written.
 
 ## GitHub Paper V0.2 checkpoint — 2026-12-15 Asia/Taipei
 

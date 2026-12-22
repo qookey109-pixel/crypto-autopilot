@@ -1,0 +1,332 @@
+"""Refresh the per-coin plan pages from public Pionex data.
+
+Reads the pages of the previous run, asks Pionex only for the bars that are due,
+and writes them back. It needs no key, opens no R2 object and never writes to the
+Paper ledger.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import threading
+import time
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import fields
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.error import HTTPError
+
+from crypto_autopilot.exchanges.pionex_public import PionexAPIError, PionexPublicClient
+from crypto_autopilot.features.regime import MarketRegimeSnapshot
+from crypto_autopilot.models import Candle
+from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
+    committed_report,
+    latest_committed_slot,
+)
+from crypto_autopilot.paper.shared_record_store_v0_1 import SharedRecordStore
+from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket, discover_coins, load_pair_rules
+from crypto_autopilot.research.coin_plans_v0_1 import (
+    PlanRules,
+    coin_file_name,
+    due_periods,
+    evaluate_period,
+    last_close_ms,
+    summary,
+    usable_candles,
+    weekly_from_daily,
+)
+
+CONFIG = "config/coin_plan_view_v0_1.json"
+SCHEMA = "qookey-coin-plans-v0.1"
+WORKERS = 4
+PAGE_BARS = 500
+WEEKLY_PAGES = 4
+SAFETY_BOUNDARY = {
+    "strategyValidated": False,
+    "paperAccountInput": False,
+    "holdoutEvaluated": False,
+    "strategyPromotionAuthorized": False,
+    "realMoneyOrderAuthorized": False,
+    "liveTradingAuthorized": False,
+}
+
+
+class RunStopped(RuntimeError):
+    """No more requests in this run. What is already refreshed is still published."""
+
+
+class PlanClient(PionexPublicClient):
+    """Share one request rate and one request limit between a few threads."""
+
+    def __init__(self, *, request_limit: int, failure_limit: int, **options: float) -> None:
+        super().__init__(**options)
+        self.request_limit = request_limit
+        self.failure_limit = failure_limit
+        self.requests = 0
+        self.failures_in_a_row = 0
+        self.stopped_by: str | None = None
+        self._lock = threading.Lock()
+
+    def _pace(self) -> None:
+        with self._lock:
+            if self.stopped_by is None and self.requests >= self.request_limit:
+                self.stopped_by = "REQUEST_LIMIT"
+            if self.stopped_by is not None:
+                raise RunStopped(self.stopped_by)
+            super()._pace()
+            self.requests += 1
+
+    def _get_json(self, path: str, params: dict[str, object]) -> dict:
+        try:
+            payload = super()._get_json(path, params)
+        except RunStopped:
+            raise
+        except PionexAPIError:
+            self.failures_in_a_row = 0
+            raise
+        except Exception as error:
+            self.failures_in_a_row += 1
+            if isinstance(error, HTTPError) and error.code == 429:
+                self.stopped_by = "RATE_LIMITED"
+            elif self.failures_in_a_row >= self.failure_limit:
+                self.stopped_by = "PROVIDER_UNAVAILABLE"
+            raise
+        self.failures_in_a_row = 0
+        return payload
+
+    def rows(self, path: str, key: str, **params: object) -> list[dict]:
+        rows = self._get_json(path, params)["data"][key]
+        if not rows:
+            raise PionexAPIError(f"empty Pionex catalog: {path} {params}")
+        return rows
+
+
+def read_coins(client: PlanClient, root: Path, pairs: str) -> tuple[CoinMarket, ...]:
+    tickers: list[dict] = []
+    books: list[dict] = []
+    for kind in ("PERP", "SPOT"):
+        tickers += client.rows("/api/v1/market/tickers", "tickers", type=kind)
+        books += client.rows("/api/v1/market/bookTickers", "tickers", type=kind)
+    return discover_coins(
+        perp_symbols=client.rows("/api/v1/common/symbols", "symbols", type="PERP"),
+        spot_symbols=client.rows("/api/v1/common/symbols", "symbols", type="SPOT"),
+        tickers=tickers, books=books, rules=load_pair_rules(root, pairs))
+
+
+def read_candles(client: PlanClient, coin: CoinMarket, interval: str) -> Sequence[Candle]:
+    if interval != "1W":
+        return client.get_klines(coin.symbol, interval, limit=PAGE_BARS)
+    # Pionex has no weekly bars. The spot market usually has the longer history.
+    symbol = coin.spot_symbol or coin.symbol
+    daily: list[Candle] = []
+    end_ms = None
+    for _ in range(WEEKLY_PAGES):
+        page = client.get_klines(symbol, "1D", limit=PAGE_BARS, end_time_ms=end_ms)
+        daily = page + daily
+        if len(page) < PAGE_BARS:
+            break
+        end_ms = page[0].time_ms - 1
+    return weekly_from_daily(daily)
+
+
+def read_regime(checkout: Path | None) -> MarketRegimeSnapshot | None:
+    """Return the market state of the latest verified Paper decision, if there is one."""
+    if checkout is None:
+        return None
+    store = SharedRecordStore((checkout / "ledger").resolve())
+    slots = sorted(store.list_json_ids("cloud-result"), key=int)
+    if not slots:
+        return None
+    slot = latest_committed_slot(
+        store, current_slot=str(int(slots[-1]) + 1), before_external=lambda: None)
+    report = committed_report(store, slot) if slot else None
+    context = ((report or {}).get("market") or {}).get("daily_context") or {}
+    regime = context.get("regime")
+    if not regime:
+        return None
+    return MarketRegimeSnapshot(
+        **{field.name: regime[field.name] for field in fields(MarketRegimeSnapshot)})
+
+
+def load_state(state: Path) -> dict[str, dict]:
+    """Read the coins of the previous run. An unknown layout starts from nothing."""
+    try:
+        index = json.loads((state / "index.json").read_text(encoding="utf-8"))
+        if index["schema"] != SCHEMA:
+            return {}
+        return {
+            coin["id"]: json.loads(
+                (state / f"{coin['file']}.json").read_text(encoding="utf-8"))["periods"]
+            for coin in index["coins"]
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def _write(path: Path, payload: Mapping[str, object]) -> None:
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n",
+        encoding="utf-8")
+
+
+def refresh(
+    *,
+    config: Mapping,
+    client: PlanClient,
+    coins: Sequence[CoinMarket],
+    regime: MarketRegimeSnapshot | None,
+    stored: dict[str, dict],
+    clock_ms,
+) -> dict[str, object]:
+    """Refresh the due periods in ``stored`` and return what happened."""
+    rules = PlanRules.from_config(config)
+    intervals = {name: spec["interval"] for name, spec in config["periods"].items()}
+    not_before = {
+        name: (int(datetime.fromisoformat(spec["not_before_utc"]).timestamp() * 1000)
+               if spec["not_before_utc"] else None)
+        for name, spec in config["periods"].items()
+    }
+    market = {coin.base: coin for coin in coins}
+    limits = config["refresh"]
+    due = due_periods(
+        [(coin.base, stored.get(coin.base, {})) for coin in coins], intervals,
+        now_ms=clock_ms(), hourly_coins=limits["hourly_1h_coins"],
+        other_hourly_bars=limits["other_1h_every_bars"],
+        missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000)
+
+    def update(item: tuple[str, str]) -> str:
+        base, period = item
+        coin, interval = market[base], intervals[period]
+        now_ms = clock_ms()
+        try:
+            candles = read_candles(client, coin, interval)
+        except RunStopped:
+            return "LEFT_FOR_NEXT_RUN"
+        except PionexAPIError as error:
+            if "INVALID_SYMBOL" not in str(error):
+                return "FAILED"
+            candles = ()
+        except (OSError, ValueError, KeyError, TypeError):
+            return "FAILED"
+        candles = usable_candles(
+            candles, interval, now_ms=now_ms, not_before_ms=not_before[period])
+        result = evaluate_period(
+            candles, interval, regime=regime, crypto=coin.asset_class == "crypto",
+            quote_amount=coin.quote_amount_24h, spread_bps=coin.spread_bps,
+            now_ms=now_ms, rules=rules)
+        result["checkedCloseMs"] = last_close_ms(interval, now_ms)
+        stored.setdefault(base, {})[period] = result
+        return "REFRESHED"
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        outcomes = Counter(pool.map(update, due))
+    return {
+        "due": len(due),
+        "refreshed": outcomes["REFRESHED"],
+        "failed": outcomes["FAILED"],
+        "leftForNextRun": outcomes["LEFT_FOR_NEXT_RUN"],
+        "requests": client.requests,
+        "stoppedBy": client.stopped_by,
+    }
+
+
+def publish(
+    output: Path,
+    *,
+    config: Mapping,
+    coins: Sequence[CoinMarket],
+    regime: MarketRegimeSnapshot | None,
+    stored: Mapping[str, dict],
+    run: Mapping[str, object],
+    prices_at_ms: int,
+    now_ms: int,
+) -> dict[str, object]:
+    output.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for coin in coins:
+        periods = {
+            name: stored.get(coin.base, {}).get(name, {"status": "PENDING"})
+            for name in config["periods"]
+        }
+        row = {
+            "id": coin.base,
+            "file": coin_file_name(coin.base),
+            "symbol": coin.symbol,
+            "market": coin.market,
+            "class": coin.asset_class,
+            "price": coin.price,
+            "open24h": coin.open_24h,
+            "amount24h": round(coin.quote_amount_24h),
+            "spreadBps": None if coin.spread_bps is None else round(coin.spread_bps, 1),
+        }
+        _write(output / f"{row['file']}.json", {
+            "schema": SCHEMA, "id": coin.base, "weeklySymbol": coin.spot_symbol or coin.symbol,
+            "periods": {k: v for k, v in periods.items() if v["status"] != "PENDING"}})
+        rows.append({**row, "plans": {name: summary(item) for name, item in periods.items()}})
+    index = {
+        "schema": SCHEMA,
+        "authority": False,
+        "mode": "RESEARCH_DISPLAY_ONLY",
+        "status": "READY",
+        "source": "PIONEX_PUBLIC",
+        "generatedAtMs": now_ms,
+        "pricesAtMs": prices_at_ms,
+        "regime": None if regime is None else {
+            "state": regime.state, "availableAtMs": regime.available_at_ms},
+        "refresh": config["refresh"],
+        "run": run,
+        "coins": rows,
+        "safetyBoundary": SAFETY_BOUNDARY,
+    }
+    _write(output / "index.json", index)
+    keep = {f"{row['file']}.json" for row in rows} | {"index.json"}
+    for path in output.glob("*.json"):
+        if path.name not in keep:
+            path.unlink()
+    return index
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--request-limit", type=int)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    config = json.loads((root / CONFIG).read_text(encoding="utf-8"))
+    limits = config["refresh"]
+    client = PlanClient(
+        request_limit=args.request_limit or limits["requests_per_run"],
+        failure_limit=limits["stop_after_consecutive_failures"],
+        requests_per_second=limits["requests_per_second"])
+
+    def clock_ms() -> int:
+        return time.time_ns() // 1_000_000
+
+    try:
+        regime = read_regime(args.ledger)
+    except (ValueError, TypeError, KeyError, RuntimeError, OSError) as error:
+        print(f"::warning::Paper ledger not verified: {type(error).__name__}: {error}")
+        regime = None
+    coins = read_coins(client, root, config["pairs"])
+    prices_at_ms = clock_ms()
+    stored = load_state(args.state)
+    run = refresh(config=config, client=client, coins=coins, regime=regime,
+                  stored=stored, clock_ms=clock_ms)
+    index = publish(args.state, config=config, coins=coins, regime=regime,
+                    stored=stored, run=run, prices_at_ms=prices_at_ms, now_ms=clock_ms())
+    states = Counter(
+        f"{period} {plan['status']}" for coin in index["coins"]
+        for period, plan in coin["plans"].items())
+    print(json.dumps({
+        "at": datetime.now(UTC).isoformat(), "coins": len(coins), "run": run,
+        "regime": index["regime"], "states": dict(sorted(states.items()))},
+        ensure_ascii=False, indent=1))
+    if run["due"] and not run["refreshed"]:
+        raise SystemExit("No coin could be refreshed")
+
+
+if __name__ == "__main__":
+    main()

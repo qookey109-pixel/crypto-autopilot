@@ -1,0 +1,40 @@
+{
+  "schema": "qookey-prospective-shadow-collection-window-v0.2-authority-receipt",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "authorized_at_utc": "2026-12-22T09:12:06Z",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "runtime_config": "config/prospective_shadow_collection_runtime_v0_2.json",
+  "extends": "research/receipts/2026-10-06-prospective-shadow-collection-execution-v0-1-authority.json",
+  "user_authorization": {
+    "decision": "AUTHORIZED",
+    "source": "The owner chose an option on a decision card in the project thread.",
+    "question": "要延長 Shadow 的行情收集嗎？目前授權到 2027 年 1 月 4 日 16:00 為止",
+    "chosen_option": "延長半年到 7 月 4 日",
+    "scope": "Move the end of the existing public research collection from 2027-01-04T08:00:00Z to 2027-07-04T08:00:00Z. This replaces the 90-day maximum of the V0.1 authority and nothing else."
+  },
+  "reason": "The Shadow stage watches a strategy for 60 days on this collection. No window that starts now could finish before the V0.1 end.",
+  "unchanged": [
+    "schedule",
+    "providers",
+    "request_limits",
+    "artifact_retention",
+    "universe",
+    "research_contract",
+    "safety_boundaries"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "new_schedule",
+    "higher_frequency",
+    "r2_access",
+    "d1_access",
+    "holdout_access",
+    "training",
+    "model_promotion",
+    "strategy_promotion",
+    "paper_submission",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

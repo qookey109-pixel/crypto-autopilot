@@ -93,8 +93,10 @@
     "cloud_paper_billing_history_state": "V0_1_ONE_SHOT_READ_ONLY_MAX_10_PAGES_ZERO_COST_UNKNOWN_NOT_DISPATCHED",
     "cloud_paper_billing_history_v0_2": "config/cloud_paper_billing_history_v0_2.json",
     "cloud_paper_billing_history_v0_2_state": "PREPARED_IN_PR_731_ONE_SHOT_READ_ONLY_NOT_DISPATCHED_ZERO_COST_UNKNOWN",
-    "prospective_shadow_collection": "config/prospective_shadow_collection_runtime_v0_1.json",
-    "prospective_shadow_collection_state": "AUTHORIZED_4H_RESEARCH_COLLECTION_ARTIFACT_ONLY_NO_R2_D1_NO_TRADING"
+    "prospective_shadow_collection": "config/prospective_shadow_collection_runtime_v0_2.json",
+    "prospective_shadow_collection_state": "AUTHORIZED_4H_RESEARCH_COLLECTION_ARTIFACT_ONLY_NO_R2_D1_NO_TRADING",
+    "strategy_shadow_validation": "config/strategy_shadow_validation_v0_1.json",
+    "strategy_shadow_validation_state": "MANUAL_EVALUATION_OF_REGISTERED_STRATEGIES_REGISTRY_EMPTY_NO_SCHEDULE_NO_PAPER_ACCESS"
   },
   "scheduled_workflows": {
     "current_window": [
@@ -152,6 +154,13 @@
           "37 */2 * * *"
         ],
         "scope": "RECURRING_PUBLIC_MARKET_CASH_ONLY_PAPER_ACCOUNT_NO_REAL_ORDERS"
+      },
+      {
+        "workflow": "coin-plans-v0-1.yml",
+        "cron_utc": [
+          "7 * * * *"
+        ],
+        "scope": "PUBLIC_PIONEX_KLINES_FOR_DISPLAY_ONLY_COIN_PLANS_NO_PAPER_INPUT"
       }
     ],
     "authorized_post_window": [
@@ -194,6 +203,7 @@
   ],
   "workflow_groups": {
     "current_execution_monitoring_or_release": [
+      "coin-plans-v0-1.yml",
       "github-paper-continuous-v0-1.yml",
       "github-paper-market-once-v0-2.yml",
       "github-paper-market-pilot-v0-1.yml",
@@ -251,6 +261,7 @@
       "validate-v0-11-metadata-stability-evaluator.yml",
       "zec-v0-3-development-execution-v0-1.yml",
       "zec-v0-4-development-execution-v0-1.yml",
+      "strategy-shadow-validation-v0-1.yml",
       "trend-family-evaluation-v0-1.yml",
       "strategy-generation-v0-1.yml",
       "strategy-feedback-v0-1.yml"

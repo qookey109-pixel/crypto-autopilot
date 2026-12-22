@@ -1,0 +1,233 @@
+"""Read the frozen all-coin window from injected public clients. Nothing is stored."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Protocol
+from urllib.error import HTTPError, URLError
+
+from crypto_autopilot.backtest import FundingPoint
+from crypto_autopilot.binance.vision import (
+    BinanceVisionArchiveKey,
+    BinanceVisionEvidenceError,
+    ingest_kline_archive,
+)
+from crypto_autopilot.binance_funding import (
+    BinanceFundingEvidenceError,
+    BinanceVisionFundingArchiveKey,
+    ingest_funding_archive,
+)
+from crypto_autopilot.features.market import FundingRateObservation
+from crypto_autopilot.lineage import sha256_json
+from crypto_autopilot.models import Candle
+from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
+    STEP_MS,
+    contiguous_series,
+)
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
+
+PAGE = 500
+FUNDING_STEP_MS = 8 * 60 * 60_000
+
+
+class AllCoinSourceError(RuntimeError):
+    pass
+
+
+class PionexHistory(Protocol):
+    def get_klines(
+        self, symbol: str, interval: str, *, limit: int, end_time_ms: int | None
+    ) -> list[Candle]: ...
+
+    def get_funding_rates(
+        self, symbol: str, *, limit: int, end_time_ms: int | None
+    ) -> list[FundingRateObservation]: ...
+
+
+def without_unknown_funding(
+    candles: Sequence[Candle], funding: Sequence[FundingPoint]
+) -> list[Candle]:
+    """Drop candles for which the funding cost is unknown."""
+
+    kept, i = [], 0
+    times = [point.time_ms for point in funding]
+    for candle in candles:
+        while i < len(times) and times[i] <= candle.time_ms:
+            i += 1
+        # The gap between the payments around this candle.
+        before = times[i - 1] if i else None
+        after = times[i] if i < len(times) else None
+        if before is None:
+            known = after is not None and after - candle.time_ms <= FUNDING_STEP_MS
+        elif after is None:
+            known = candle.time_ms - before < FUNDING_STEP_MS
+        else:
+            known = after - before <= FUNDING_STEP_MS
+        if known:
+            kept.append(candle)
+    return kept
+
+
+class _Reader:
+    """Count requests, stop at the frozen limit and retry short failures."""
+
+    def __init__(self, maximum: int, sleep: Callable[[float], None]):
+        self.maximum = maximum
+        self.requests = 0
+        self.sleep = sleep
+
+    def __call__(self, read: Callable[[], Any]) -> Any:
+        for wait in (5, 70, None):
+            if self.requests >= self.maximum:
+                raise AllCoinSourceError("request limit reached")
+            self.requests += 1
+            try:
+                return read()
+            except HTTPError as error:
+                if wait is None or error.code not in (429, 500, 502, 503, 504):
+                    raise
+            except (URLError, TimeoutError):
+                if wait is None:
+                    raise
+            self.sleep(wait)
+        raise AssertionError("unreachable")
+
+
+def _pages(read: Callable[[int], list[Any]], start: int, end: int, moment: str) -> list[Any]:
+    """Walk back from the end. Every page must be strictly older than the last."""
+
+    rows: list[Any] = []
+    cursor = end
+    while cursor >= start:
+        page = [row for row in read(cursor) if getattr(row, moment) <= cursor]
+        if not page:
+            break
+        times = [getattr(row, moment) for row in page]
+        if times != sorted(set(times)):
+            raise AllCoinSourceError("provider rows are not in strict time order")
+        rows = page + rows
+        cursor = times[0] - 1
+        if len(page) < PAGE:
+            break
+    return [row for row in rows if getattr(row, moment) >= start]
+
+
+def load_pionex(
+    client: PionexHistory,
+    data: Mapping[str, Any],
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[list[SymbolSeries], list[dict[str, Any]], int]:
+    start, end = utc_ms(data["start_utc"]), utc_ms(data["end_exclusive_utc"])
+    reader = _Reader(int(data["maximum_requests"]), sleep)
+    series, sources = [], []
+    for symbol in data["symbols"]:
+        candles = _pages(
+            lambda cursor, s=symbol: reader(
+                lambda: client.get_klines(s, data["source_interval"], limit=PAGE, end_time_ms=cursor)
+            ),
+            start,
+            end - STEP_MS,
+            "time_ms",
+        )
+        rates = _pages(
+            lambda cursor, s=symbol: reader(
+                lambda: client.get_funding_rates(s, limit=PAGE, end_time_ms=cursor)
+            ),
+            start,
+            end - 1,
+            "funding_time_ms",
+        )
+        funding = [FundingPoint(symbol, r.funding_time_ms, r.funding_rate) for r in rates]
+        usable = without_unknown_funding(candles, funding)
+        parts = contiguous_series(symbol, usable, funding)
+        series.extend(parts)
+        sources.append(
+            {
+                "symbol": symbol,
+                "candles": len(candles),
+                "candles_without_funding": len(candles) - len(usable),
+                "funding_rows": len(funding),
+                "contiguous_parts": len(parts),
+                "first_time_ms": candles[0].time_ms if candles else None,
+                "rows_sha256": sha256_json(
+                    [
+                        [[c.time_ms, c.open, c.high, c.low, c.close, c.volume] for c in candles],
+                        [[p.time_ms, p.rate] for p in funding],
+                    ]
+                ),
+            }
+        )
+    return series, sources, reader.requests
+
+
+def _month_range(first: str, last: str) -> list[str]:
+    year, month = int(first[:4]), int(first[5:7])
+    output = []
+    while f"{year:04d}-{month:02d}" <= last:
+        output.append(f"{year:04d}-{month:02d}")
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return output
+
+
+def load_delisted(
+    read: Callable[[str], bytes | None],
+    check: Mapping[str, Any],
+    data: Mapping[str, Any],
+    workers: int = 8,
+) -> tuple[list[SymbolSeries], dict[str, Any]]:
+    """Read delisted coins from Binance archives, up to their last traded candle.
+
+    A missing or rejected month becomes a gap. Too many of them stop the run.
+    """
+
+    start = data["start_utc"][:7]
+    stop = _month_range(start, data["end_exclusive_utc"][:7])[-2]
+
+    def one(coin: Mapping[str, str]) -> tuple[tuple[SymbolSeries, ...], int, list[str]]:
+        symbol = coin["symbol"]
+        periods = _month_range(max(coin["first_month"], start), min(coin["last_month"], stop))
+        candles: list[Candle] = []
+        funding: list[FundingPoint] = []
+        missing = []
+        for period in periods:
+            key = BinanceVisionArchiveKey(
+                "klines", "monthly", symbol, check["source_interval"], period
+            )
+            rate_key = BinanceVisionFundingArchiveKey(symbol, period)
+            files = [read(u) for u in (key.url, key.checksum_url, rate_key.url, rate_key.checksum_url)]
+            if any(payload is None for payload in files):
+                missing.append(f"{symbol} {period}: not published")
+                continue
+            try:
+                bars = ingest_kline_archive(key, archive_bytes=files[0], checksum_payload=files[1])
+                rates = ingest_funding_archive(
+                    rate_key,
+                    archive_bytes=files[2],
+                    checksum_payload=files[3],
+                    cadence_jitter_tolerance_ms=check["funding_timestamp_tolerance_ms"],
+                )
+            except (BinanceVisionEvidenceError, BinanceFundingEvidenceError) as error:
+                missing.append(f"{symbol} {period}: {type(error).__name__}")
+                continue
+            candles.extend(bars.candles)
+            funding.extend(
+                FundingPoint(symbol, p.funding_time_ms, p.rate) for p in rates.observations
+            )
+        while candles and candles[-1].volume <= 0:
+            candles.pop()
+        return contiguous_series(symbol, candles, funding), len(periods), missing
+
+    with ThreadPoolExecutor(workers) as pool:
+        results = list(pool.map(one, check["coins"]))
+    months = sum(count for _, count, _ in results)
+    missing = [line for _, _, lines in results for line in lines]
+    if len(missing) > months * float(check["maximum_missing_month_share"]):
+        raise AllCoinSourceError(
+            f"{len(missing)} of {months} delisted coin months are missing:\n" + "\n".join(missing)
+        )
+    return [item for parts, _, _ in results for item in parts], {
+        "coin_months": months,
+        "missing_months": missing,
+    }

@@ -1,0 +1,296 @@
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from crypto_autopilot.exchanges.pionex_public import PionexAPIError
+from crypto_autopilot.features.regime import MarketRegimeSnapshot
+from crypto_autopilot.historical import INTERVAL_MS
+from crypto_autopilot.models import Candle
+from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket
+from crypto_autopilot.research.coin_plans_v0_1 import (
+    PlanRules,
+    coin_file_name,
+    due_periods,
+    evaluate_period,
+    last_close_ms,
+    usable_candles,
+    weekly_from_daily,
+)
+from crypto_autopilot.strategy_library import strategy_family_ids
+from scripts import run_coin_plans_v0_1 as runner
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = json.loads((ROOT / runner.CONFIG).read_text(encoding="utf-8"))
+RULES = PlanRules.from_config(CONFIG)
+HOUR = 3_600_000
+DAY = 24 * HOUR
+NOW = int(datetime(2026, 12, 22, 9, 10, tzinfo=UTC).timestamp() * 1000)
+REGIME = MarketRegimeSnapshot(NOW - DAY, NOW - HOUR, .0, .0, .0, .0, .5, .5, 1, 1, 1, "MIXED")
+
+
+def series(closes: list[float], interval: str = "60M", volume: float = 10.0) -> list[Candle]:
+    """Candles that end at the latest closed bar before NOW."""
+    step = INTERVAL_MS[interval]
+    first = last_close_ms(interval, NOW) - len(closes) * step
+    previous = closes[0]
+    candles = []
+    for index, close in enumerate(closes):
+        high, low = max(previous, close) * 1.001, min(previous, close) * 0.999
+        candles.append(Candle(first + index * step, previous, high, low, close, volume))
+        previous = close
+    return candles
+
+
+def flat(count: int = 260) -> list[float]:
+    return [100 + 0.5 * math.sin(index / 3) for index in range(count)]
+
+
+def rising_breakout() -> list[Candle]:
+    candles = series([*flat(), 100.6, 101.2, 103.0])
+    return [*candles[:-1], replace(candles[-1], volume=40.0)]
+
+
+def evaluate(candles: list[Candle], interval: str = "60M", **changes: object) -> dict:
+    options = {"regime": REGIME, "crypto": True, "quote_amount": 1e6, "spread_bps": 2.0,
+               "now_ms": NOW, "rules": RULES, **changes}
+    return evaluate_period(usable_candles(candles, interval, now_ms=NOW), interval, **options)
+
+
+def test_breakout_gives_the_tested_stop_and_target() -> None:
+    result = evaluate(rising_breakout())
+    assert (result["status"], result["family"], result["direction"]) == (
+        "PLAN", "BREAKOUT", "LONG")
+    risk = result["entry"] - result["stop"]
+    assert result["entry"] == 103.0
+    assert risk == pytest.approx(2.5 * result["facts"]["atrFraction"] * 103.0, rel=0.01)
+    assert result["target"] - result["entry"] == pytest.approx(2 * risk, rel=1e-4)
+    assert result["rewardRisk"] == 2.0
+    assert result["barCloseMs"] == last_close_ms("60M", NOW)
+    assert len(result["candles"]) == len(result["ema20"]) == 90
+
+
+def test_falling_market_mirrors_the_levels() -> None:
+    candles = series([*flat(), 99.4, 98.8, 97.0])
+    result = evaluate([*candles[:-1], replace(candles[-1], volume=40.0)])
+    assert (result["family"], result["direction"]) == ("BREAKOUT", "SHORT")
+    assert result["target"] < result["entry"] < result["stop"]
+
+
+def test_quiet_market_waits_and_names_the_next_levels() -> None:
+    result = evaluate(series(flat()))
+    assert (result["status"], result["reason"]) == ("WAIT", "NO_SETUP")
+    assert "entry" not in result
+    assert result["range"]["low"] < 100 < result["range"]["high"]
+
+
+@pytest.mark.parametrize(("changes", "reason"), [
+    ({"spread_bps": 45.0}, "SPREAD_TOO_WIDE"),
+    ({"spread_bps": None}, "NO_ACTIVITY"),
+    ({"quote_amount": 0.0}, "NO_ACTIVITY"),
+    ({"regime": None}, "REGIME_UNAVAILABLE"),
+    ({"regime": replace(REGIME, available_at_ms=NOW - 49 * HOUR)}, "REGIME_UNAVAILABLE"),
+    ({"regime": replace(REGIME, available_at_ms=NOW + 1)}, "REGIME_UNAVAILABLE"),
+    ({"regime": replace(REGIME, state="BROAD_RISK_OFF")}, "NO_SETUP"),
+])
+def test_missing_evidence_never_becomes_a_plan(changes: dict, reason: str) -> None:
+    result = evaluate(rising_breakout(), **changes)
+    assert (result["status"], result["reason"]) == ("WAIT", reason)
+
+
+def test_crypto_market_state_does_not_apply_to_a_stock_token() -> None:
+    assert evaluate(rising_breakout(), crypto=False, regime=None)["status"] == "PLAN"
+
+
+def test_short_history_and_missing_market_are_named() -> None:
+    result = evaluate(series(flat(199)))
+    assert (result["status"], result["bars"]) == ("SHORT_HISTORY", 199)
+    assert "facts" not in result
+    assert evaluate([]) == {"status": "NO_DATA", "bars": 0, "barCloseMs": None}
+
+
+def test_market_that_stopped_trading_has_no_plan() -> None:
+    assert evaluate(rising_breakout()[:-2])["reason"] == "NO_ACTIVITY"
+
+
+def test_only_closed_unbroken_allowed_bars_are_used() -> None:
+    candles = series(flat(300))
+    open_bar = replace(candles[-1], time_ms=last_close_ms("60M", NOW))
+    assert usable_candles([*candles, open_bar], "60M", now_ms=NOW)[-1] == candles[-1]
+    gapped = usable_candles(candles[:50] + candles[51:], "60M", now_ms=NOW)
+    assert (len(gapped), gapped[0]) == (249, candles[51])
+    limit = candles[100].time_ms
+    assert usable_candles(candles, "60M", now_ms=NOW, not_before_ms=limit)[0] == candles[100]
+
+
+def test_very_volatile_coin_has_no_impossible_price() -> None:
+    # Bars from 60 to 140 make 2R larger than the price, so a short target would be negative.
+    candles = [replace(candle, high=140.0, low=60.0) for candle in series(flat(), "1D")]
+    candles += [replace(series([55.0], "1D")[0], open=90.0, high=91.0, low=54.0, volume=40.0)]
+    first = candles[-1].time_ms - (len(candles) - 1) * DAY
+    candles = [replace(c, time_ms=first + index * DAY) for index, c in enumerate(candles)]
+    result = evaluate(candles, "1D")
+    assert (result["status"], result["reason"]) == ("WAIT", "LEVELS_NOT_POSSIBLE")
+    assert "target" not in result
+
+
+def test_weeks_run_from_monday_and_skip_incomplete_ones() -> None:
+    monday = int(datetime(2026, 11, 30, tzinfo=UTC).timestamp() * 1000)
+    days = [Candle(monday + index * DAY, 10 + index, 20 + index, 5 + index, 11 + index, 1)
+            for index in range(-2, 16)]
+    weeks = weekly_from_daily(days)
+    assert [week.time_ms for week in weeks] == [monday, monday + 7 * DAY]
+    assert weeks[0] == Candle(monday, 10, 26, 5, 17, 7)
+    assert [w.time_ms for w in weekly_from_daily(days[:5] + days[6:])] == [monday + 7 * DAY]
+
+
+def test_file_names_are_safe_and_distinct() -> None:
+    assert coin_file_name("1INCH") == "1INCH"
+    assert coin_file_name("牛来") == "u-725b-6765"
+    assert coin_file_name("../x") == "u-2e-2e-2f-78"
+
+
+def test_due_reads_favour_the_most_overdue_then_the_most_traded() -> None:
+    def stored(hours: int, status: str = "WAIT") -> dict:
+        checked = last_close_ms("60M", NOW) - hours * HOUR
+        return {"1H": {"status": status, "checkedCloseMs": checked}}
+
+    def due(*coins: tuple[str, dict]) -> list[str]:
+        return [base for base, _ in due_periods(
+            coins, {"1H": "60M"}, now_ms=NOW, hourly_coins=2, other_hourly_bars=4,
+            missing_retry_ms=DAY)]
+
+    assert due(("A", stored(1)), ("B", stored(0)), ("C", stored(3)), ("D", stored(4))) == ["A", "D"]
+    assert due(("A", stored(1)), ("B", stored(2)), ("C", {})) == ["C", "B", "A"]
+    assert due(("A", stored(5, "NO_DATA")), ("B", stored(24, "NO_DATA"))) == ["B"]
+
+
+def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_one_day() -> None:
+    assert not any(CONFIG["authority"].values())
+    assert CONFIG["budget_usd_per_month"] == 0
+    assert set(RULES.family_order) == set(strategy_family_ids())
+    first_allowed = {name: spec["not_before_utc"] for name, spec in CONFIG["periods"].items()}
+    assert first_allowed == {
+        "1H": "2026-09-04T00:00:00Z", "4H": "2026-09-04T00:00:00Z", "1D": None, "1W": None}
+    assert CONFIG["daily_bars_in_frozen_week"]["use"] == "DISPLAY_ONLY"
+    receipt = json.loads(
+        (ROOT / CONFIG["daily_bars_in_frozen_week"]["receipt"]).read_text(encoding="utf-8"))
+    assert receipt["frozen_week"]["bars_shorter_than_one_day"] == "NOT_READ"
+    assert CONFIG["refresh"]["requests_per_second"] <= 3
+    workflow = (ROOT / receipt["workflow"]).read_text(encoding="utf-8")
+    assert "contents: read" in workflow
+    for denied in ("secrets.", "contents: write", "pull_request"):
+        assert denied not in workflow
+
+
+class FakeClient(runner.PlanClient):
+    def __init__(self, answer, **options: int) -> None:
+        super().__init__(requests_per_second=1e6,
+                         **{"request_limit": 100, "failure_limit": 3, **options})
+        self.answer = answer
+        self.asked: list[tuple] = []
+
+    def get_klines(self, symbol, interval, *, limit=500, end_time_ms=None):
+        self._pace()
+        self.asked.append((symbol, interval, end_time_ms))
+        return self.answer(symbol, interval, limit, end_time_ms)
+
+
+def coin(base: str, spot_symbol: str | None = None) -> CoinMarket:
+    return CoinMarket(base, f"{base}_USDT_PERP", "PERP", "crypto", spot_symbol,
+                      100.0, 99.0, 1e6, 5, 2.0)
+
+
+def run(client: FakeClient, coins: list[CoinMarket], stored: dict) -> dict:
+    return runner.refresh(config=CONFIG, client=client, coins=coins, regime=REGIME,
+                          stored=stored, clock_ms=lambda: NOW)
+
+
+def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) -> None:
+    def answer(symbol, interval, limit, end_ms):
+        if symbol.startswith("GONE"):
+            raise PionexAPIError("Pionex request failed: TAPI_QUOTE_INVALID_SYMBOL Invalid Symbol")
+        return series(flat(300), interval)
+
+    coins = [coin("BTC", "BTC_USDT"), coin("GONE"), coin("牛来")]
+    stored: dict = {}
+    client = FakeClient(answer)
+    result = run(client, coins, stored)
+    assert (result["due"], result["refreshed"], result["failed"]) == (12, 12, 0)
+    # Weekly bars come from the daily bars of the spot market when there is one.
+    assert ("BTC_USDT", "1D", None) in client.asked
+    index = runner.publish(tmp_path, config=CONFIG, coins=coins, regime=REGIME, stored=stored,
+                           run=result, prices_at_ms=NOW - 5, now_ms=NOW)
+    rows = {row["id"]: row for row in index["coins"]}
+    assert rows["GONE"]["plans"]["1H"]["status"] == "NO_DATA"
+    assert rows["BTC"]["plans"]["1W"] == {
+        "status": "SHORT_HISTORY", "bars": 42, "barCloseMs": last_close_ms("1W", NOW),
+        "checkedCloseMs": last_close_ms("1W", NOW)}
+    assert "candles" not in rows["BTC"]["plans"]["1H"]
+    assert not any(index["safetyBoundary"].values())
+    assert index["authority"] is False
+    assert (index["pricesAtMs"], index["generatedAtMs"]) == (NOW - 5, NOW)
+    detail = json.loads((tmp_path / f"{rows['牛来']['file']}.json").read_text(encoding="utf-8"))
+    assert set(detail["periods"]) == {"1H", "4H", "1D", "1W"}
+
+    again = run(FakeClient(answer), coins, runner.load_state(tmp_path))
+    assert (again["due"], again["requests"]) == (0, 0)
+
+    runner.publish(tmp_path, config=CONFIG, coins=coins[:1], regime=None, stored=stored,
+                   run=again, prices_at_ms=NOW, now_ms=NOW)
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["BTC.json", "index.json"]
+
+
+def test_request_limit_leaves_the_rest_for_the_next_run(tmp_path: Path) -> None:
+    client = FakeClient(lambda *_: series(flat(300)), request_limit=2)
+    result = run(client, [coin("BTC")], {})
+    assert (result["requests"], result["stoppedBy"]) == (2, "REQUEST_LIMIT")
+    assert result["refreshed"] + result["leftForNextRun"] == 4
+
+
+def test_failed_read_keeps_the_previous_plan() -> None:
+    def answer(*_):
+        raise OSError("timed out")
+
+    old = {"status": "WAIT", "checkedCloseMs": 0}
+    stored = {"BTC": {"1H": old}}
+    result = run(FakeClient(answer), [coin("BTC")], stored)
+    assert (result["failed"], result["refreshed"]) == (4, 0)
+    assert stored == {"BTC": {"1H": old}}
+
+
+def test_rate_limit_and_repeated_failures_stop_the_run(monkeypatch) -> None:
+    from email.message import Message
+    from urllib.error import HTTPError
+
+    from crypto_autopilot.exchanges import pionex_public
+
+    def client_after(error: Exception, calls: int) -> runner.PlanClient:
+        def urlopen(*_, **__):
+            raise error
+
+        monkeypatch.setattr(pionex_public, "urlopen", urlopen)
+        client = runner.PlanClient(request_limit=99, failure_limit=3, requests_per_second=1e6)
+        for _ in range(calls):
+            with pytest.raises(type(error)):
+                client.get_klines("BTC_USDT_PERP", "60M")
+        return client
+
+    limited = client_after(HTTPError("u", 429, "Too Many Requests", Message(), None), 1)
+    assert limited.stopped_by == "RATE_LIMITED"
+    with pytest.raises(runner.RunStopped):
+        limited.get_klines("BTC_USDT_PERP", "60M")
+    assert client_after(OSError("down"), 2).stopped_by is None
+    assert client_after(OSError("down"), 3).stopped_by == "PROVIDER_UNAVAILABLE"
+
+
+def test_unknown_previous_state_starts_from_nothing(tmp_path: Path) -> None:
+    assert runner.load_state(tmp_path) == {}
+    (tmp_path / "index.json").write_text('{"schema": "other"}', encoding="utf-8")
+    assert runner.load_state(tmp_path) == {}
+    assert runner.read_regime(None) is None

@@ -49,7 +49,7 @@ def build_plans(
 
     if candidate.family == "trend_following":
         return shared.build_plans(series, candidate, rules)
-    bars = shared.INTERVAL_BARS[rules["horizon_intervals"][candidate.horizon]]
+    bars = series.bars_in(rules["horizon_intervals"][candidate.horizon])
     candles = shared.aggregate(series.candles, bars)
     closes = tuple(c.close for c in candles)
     atr = _wilder(_true_ranges(candles), 14)
@@ -70,7 +70,7 @@ def build_plans(
             LongTradePlan(
                 plan_id=f"{candidate.candidate_id}:{series.symbol}:{candles[i].time_ms}",
                 symbol=series.symbol,
-                signal_time_ms=candles[i].time_ms + (bars - 1) * shared.STEP_MS,
+                signal_time_ms=candles[i].time_ms + (bars - 1) * series.step_ms,
                 stop_price=stop,
                 target_price=target,
             )

@@ -34,7 +34,7 @@
 | 評估結果 | [ZEC V0.3](../research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json)、[ZEC V0.4](../research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json)、[ZEC MACD V0.2](../research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json) | 勝率與 Sharpe 未記錄於上述收據的候選摘要，標示為未取得 |
 | 研究排序 | [Scorecard](STRATEGY_RESEARCH_SCORECARD_V0_1.md) | 只用於研究優先順序，不作為合格依據 |
 | 日內基線 | [重播準備度](STRATEGY_REPLAY_READINESS_V0_1.md) | 六項進場與停損規則未定義，無法完整回測 |
-| Shadow | [前瞻收集](PROSPECTIVE_SHADOW_ANALYSIS_V0_1.md) | 尚未對應到個別策略版本 |
+| Shadow | [前瞻收集](PROSPECTIVE_SHADOW_ANALYSIS_V0_1.md)、[策略 Shadow 驗證](STRATEGY_SHADOW_VALIDATION_V0_1.md) | 登錄表為空，尚無策略進入 |
 | 網站 | 既有「策略」頁與 `web/data/strategy.json` | 本次加入唯讀的資格投影，不新增網站或 workflow |
 
 ## 持續 Paper 的現況

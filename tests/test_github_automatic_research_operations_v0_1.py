@@ -31,10 +31,10 @@ def test_policy_matches_every_repository_cron_exactly() -> None:
     expectations = [expectation_from_config(row) for row in health["workflows"]]
     coverage = validate_schedule_coverage(expectations, ROOT / ".github/workflows")
     assert coverage["complete"] is True
-    assert coverage["scheduled_workflow_count"] == 11
+    assert coverage["scheduled_workflow_count"] == 12
     assert coverage["workflows"] == scheduled
     assert "provider-equivalence-v0-12-successor-metadata-capture.yml" in scheduled
-    assert len(scheduled) == 11
+    assert len(scheduled) == 12
     effective = {
         row["workflow"]
         for row in policy["scheduled_workflows"]
@@ -45,14 +45,14 @@ def test_policy_matches_every_repository_cron_exactly() -> None:
         for row in policy["scheduled_workflows"]
         if row["lifecycle_state"] == "EXPIRED_BOUNDED_FROZEN_CRON_DECLARATION"
     }
-    assert len(effective) == 10
+    assert len(effective) == 11
     assert "github-paper-continuous-v0-1.yml" in effective
     assert "github-paper-market-pilot-v0-1.yml" in effective
     assert expired == {"provider-equivalence-v0-12-successor-metadata-capture.yml"}
     semantics = policy["schedule_semantics"]
-    assert semantics["repository_cron_declaration_count"] == 11
-    assert semantics["monitored_cron_declaration_count"] == 11
-    assert semantics["current_effective_schedule_count"] == 10
+    assert semantics["repository_cron_declaration_count"] == 12
+    assert semantics["monitored_cron_declaration_count"] == 12
+    assert semantics["current_effective_schedule_count"] == 11
     assert semantics["expired_frozen_cron_declaration_count"] == 1
     assert semantics["workflow_file_mutation_required"] is False
     assert semantics["outside_window_execution_effective"] is False
