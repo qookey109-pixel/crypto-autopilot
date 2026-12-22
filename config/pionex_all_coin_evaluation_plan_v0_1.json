@@ -33,6 +33,8 @@
       "PREDICT_USDT_PERP"
     ],
     "gaps": "A gap in candles or funding splits a coin into separate parts. Nothing is filled in.",
+    "maximum_candle_range_error": 0.005,
+    "candle_range_rule": "Some Pionex candles have an open or close just outside their own high and low. Up to this share, the high or low is widened to include it. A larger error or an impossible price removes the candle and leaves a gap. The first run stopped on such a candle (APT_USDT_PERP, 2023-08-24 12:00 UTC, 0.017%) before any result, and this rule was fixed before any result.",
     "failed_request": "STOP_WITHOUT_RESULT",
     "r2_access": false,
     "raw_data_persisted": false,

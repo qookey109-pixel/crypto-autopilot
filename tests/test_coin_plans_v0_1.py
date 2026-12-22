@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import subprocess
+import textwrap
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -186,6 +189,29 @@ def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_on
     assert "contents: read" in workflow
     for denied in ("secrets.", "contents: write", "pull_request"):
         assert denied not in workflow
+
+
+@pytest.mark.parametrize(("asked_ago", "minute", "due", "slept"), [
+    (3000, 57, True, ["300"]),   # near the full hour: start two minutes after it
+    (3000, 2, True, ["0"]),
+    (3000, 20, True, []),
+    (30, 57, False, []),         # no wait timer is set: the chain must end here
+])
+def test_next_refresh_waits_for_the_timer_and_never_loops_without_it(
+    tmp_path: Path, asked_ago: int, minute: int, due: bool, slept: list[str],
+) -> None:
+    workflow = (ROOT / ".github/workflows/coin-plans-v0-1.yml").read_text(encoding="utf-8")
+    script = textwrap.dedent(workflow.split("        run: |\n", 1)[1].split("  refresh:\n", 1)[0])
+    now = 1_797_940_800 + minute * 60
+    stubs = f"date() {{ echo {now}; }}\nsleep() {{ echo \"$1\" >> slept; }}\n"
+    result = subprocess.run(
+        ["bash", "-e", "-c", stubs + script], cwd=tmp_path, check=True, capture_output=True,
+        text=True,
+        env={**os.environ, "ASKED_AT": str(now - asked_ago), "GITHUB_OUTPUT": "output"})
+    written = {path.name: path.read_text(encoding="utf-8").split() for path in tmp_path.iterdir()}
+    assert written.get("output", []) == (["due=true"] if due else [])
+    assert written.get("slept", []) == slept
+    assert ("no wait timer" in result.stdout) is not due
 
 
 class FakeClient(runner.PlanClient):

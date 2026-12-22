@@ -1,0 +1,62 @@
+{
+  "schema": "forecast-history-trial-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-forecast-history-trial-v0-1-authority.json",
+  "purpose": "Compare the pinned Kronos mini and TimesFM 2.5 forecasts with simple baselines on real prices published after both models were released.",
+  "models": "config/forecast_model_trial_v0_1.json",
+  "data": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+    "source_interval": "15m",
+    "forecast_interval": "1h",
+    "funding_timestamp_tolerance_ms": 50,
+    "start_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-08-01T00:00:00Z",
+    "maximum_requests": 96,
+    "missing_or_unverified_month": "STOP_WITHOUT_RESULT",
+    "r2_access": false,
+    "raw_data_persisted": false
+  },
+  "rolling_test": {
+    "window_hours": 512,
+    "horizons_hours": [1, 6, 24],
+    "hours_between_origins": 24,
+    "origins_per_block": 14,
+    "blocks": 14,
+    "weights_must_predate_first_origin": true,
+    "market_state_rule": "config/market_state_strategy_selection_plan_v0_1.json"
+  },
+  "decision": {
+    "baseline": "last-close",
+    "point_tests": ["timesfm-2.5", "kronos-mini"],
+    "range_tests": ["timesfm-2.5"],
+    "unit": "One value per two-week block: the error difference averaged over the three symbols",
+    "minimum_t": 3.0,
+    "minimum_t_reason": "Nine tests share a 5% error rate. The one-sided limit for 13 degrees of freedom is about 2.98.",
+    "every_symbol_must_improve": true,
+    "maximum_failed_share": 0.05,
+    "ensemble_rule": "At least two complete models beat the last close in the first seven blocks. The last seven blocks judge the equal-weight average.",
+    "threshold_changes_after_results": false,
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW"
+  },
+  "known_limits": [
+    "The period is also used by strategy evaluations, so a pass needs new forward data before Paper use.",
+    "Forecast error excludes trading costs and says nothing about profit."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

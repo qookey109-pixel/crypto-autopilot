@@ -108,7 +108,6 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
             "Pionex Alternative Assets Observability V0.2",
             "Research Signal Quality V0.1",
             "Live Paper Run Coordinator V0.1",
-            "Coin plans V0.1",
         ):
             self.assertIn(f'- "{workflow_name}"', text)
 

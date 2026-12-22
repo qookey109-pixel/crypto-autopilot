@@ -1,22 +1,57 @@
 name: Coin plans V0.1
+# GitHub starts scheduled runs here only every three to six hours. Each run therefore also asks
+# for the next one, which waits on the environment "hourly-timer" without using a runner. The
+# schedule stays as the way back when that chain breaks.
 on:
   schedule:
     - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
+      asked_at:
+        description: Set by the previous run, in Unix seconds. Leave empty to refresh now.
+        required: false
+        type: string
       request_limit:
         description: Most Pionex requests in this run. Empty uses the configured limit.
         required: false
         type: string
 permissions: {}
-concurrency:
-  group: coin-plans-v0-1
-  cancel-in-progress: false
 jobs:
+  timer:
+    if: inputs.asked_at && github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: hourly-timer
+      deployment: false
+    outputs:
+      due: ${{ steps.timer.outputs.due }}
+    steps:
+      - id: timer
+        env:
+          ASKED_AT: ${{ inputs.asked_at }}
+        run: |
+          [[ "${ASKED_AT}" =~ ^[0-9]{10}$ ]] || { echo "asked_at is not a time"; exit 1; }
+          now="$(date +%s)"
+          # Without a wait timer the chain would run without a pause, so it ends here.
+          if (( now - ASKED_AT < 1200 )); then
+            echo "::notice::The environment hourly-timer has no wait timer. The schedule starts the next refresh."
+            exit 0
+          fi
+          # Bars close on the hour. When that is near, start two minutes after it.
+          left=$(( (3720 - now % 3600) % 3600 ))
+          if (( left <= 900 )); then sleep "${left}"; fi
+          echo "due=true" >> "${GITHUB_OUTPUT}"
   refresh:
-    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    needs: timer
+    if: >-
+      !cancelled() && github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main' &&
+      (needs.timer.result == 'skipped' || needs.timer.outputs.due == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    concurrency:
+      group: coin-plans-v0-1
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
@@ -44,3 +79,27 @@ jobs:
         run: >-
           python scripts/run_coin_plans_v0_1.py --state coin-plans --ledger paper-ledger
           ${REQUEST_LIMIT:+--request-limit "${REQUEST_LIMIT}"}
+  next:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the new plans
+        if: needs.refresh.result == 'success'
+        run: gh workflow run dashboard-github-pages.yml --ref main
+      - name: Ask for the next refresh
+        run: |
+          # One chain is enough. Another run that has not ended yet carries it on.
+          others="$(gh api "repos/${GH_REPO}/actions/workflows/coin-plans-v0-1.yml/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID} and .status != \"completed\")] | length")"
+          if (( others > 0 )); then
+            echo "Another run is waiting."
+            exit 0
+          fi
+          gh workflow run coin-plans-v0-1.yml --ref main -f asked_at="$(date +%s)"
