@@ -1,4 +1,4 @@
-"""Paper prices for irregular wake-ups. Prepared only; no runner uses it yet.
+"""Paper prices for irregular wake-ups, used by the recurring GitHub Paper account.
 
 The recent-trade feed needs an unbroken tape of at most 500 trades, so it cannot
 manage a position across hours without a run. This feed replays closed candles

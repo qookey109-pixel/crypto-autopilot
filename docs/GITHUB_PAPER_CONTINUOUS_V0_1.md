@@ -46,7 +46,7 @@ account, only a failed GitHub run.
 ## Limits
 
 - Twelve cycles per UTC day, so at most 96 regular public requests per day. The
-  daily market context below adds its own.
+  daily market context below adds its own. Positions add at most six per cycle.
 - 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
@@ -85,22 +85,67 @@ report that uses a regime stores the 21 days, the response hash and the result.
 This adds at most 23 Pionex requests and 1 Coin Metrics request to a cycle. They
 are not part of `provider_requests`, which counts the eight regular ones.
 
-## What it does not do
+## From a qualified strategy to a simulated position
 
-The strategy registry is empty, so every decision is `NO_TRADE` or
-`REVIEW_REQUIRED`. The runner stops for review as soon as a strategy is
-registered. Simulated positions still need a reviewed builder that turns a
-qualified strategy into entry, stop and target values, and a reviewed change
-that connects it to this runner.
+The strategy registry is empty, so every decision is still `NO_TRADE` or
+`REVIEW_REQUIRED`. The path behind it is connected and tested with a made-up
+strategy that exists only in the test file. Once a strategy is registered:
 
-## Prepared exit prices
+1. `load_qualified_strategies` binds the registry entry to its reviewed code and
+   its qualification receipt. A changed file or a missing receipt stops the run.
+2. The existing router must match the strategy's family, market and regime. The
+   strategy then names a stop and a target, or gives no signal.
+3. `plan_position_size` sizes the position from the current ask, the stop and the
+   account equity. Several signals share the portfolio limits equally.
+4. The existing candidate adapter, portfolio admission and Paper lifecycle decide
+   on the entry. The next cycles manage the exit.
+
+Registering a strategy is the owner's decision. It takes one reviewed pull request
+with the entry rule, the registry entry and the receipt. Nothing here promotes one.
+
+New entries need the daily market context, so they are possible in one cycle per
+day. Open positions are managed in every cycle, also without market data for new
+entries, after a drawdown stop, or after the strategy has left the registry. While
+one position is open, no new one is added.
+
+## Account limits
+
+Each report stores the measured values under `account_risk`.
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Risk per trade | 1% of equity | [sizing](../config/risk_position_sizing_v0_1.json) |
+| Loss per UTC day | 3 R, about 3% | sizing |
+| New positions per UTC day | 3 | sizing |
+| Risk in similar strategies | 2% of equity | [portfolio](../config/portfolio_admission_v0_1.json) |
+| Notional per market | 1.5 times equity | portfolio |
+| Total notional | 3 times equity | portfolio |
+| **Account drawdown** | **10% below the peak** | [account](../config/paper_account_risk_v0_1.json) |
+
+The repository had no account drawdown limit. **10% is a proposal that the owner
+has not chosen.** At 1% risk per trade it equals about ten full losses in a row.
+
+At the limit the account opens nothing new and reports `REVIEW_REQUIRED` with
+`ACCOUNT_DRAWDOWN_LIMIT`. Open positions keep their stop and target, so the final
+loss can exceed 10%. The stop stays on after a recovery. To resume, one reviewed
+pull request sets `drawdown_counted_from_slot` to a later slot.
+
+## Open points before the first registration
+
+- The lifecycle closes a position only at its stop or target. A strategy that was
+  tested with a maximum holding time would behave differently here.
+- Every slot stores the whole account, including all closed trades. In the
+  synthetic test each closed trade added about 9 KB to every later slot. At one
+  trade per day the 50 MiB cap is reached after roughly one month.
+
+## Exit prices
 
 The existing feed needs an unbroken tape of at most 500 recent trades. Hours
-between runs cannot provide that. `candle_gap_feed_v0_1.py` is prepared for this
-case and is not connected yet. It replays closed candles between two wake-ups in
-time order and gives the existing lifecycle the first bar that reaches the stop
-or the target. It uses the finest candle size that covers the gap with 500
-candles, from one minute (8 hours) to 60 minutes (20 days).
+between runs cannot provide that. `candle_gap_feed_v0_1.py` replays the closed
+candles between two wake-ups in time order and gives the existing lifecycle the
+first bar that reaches the stop or the target. It uses the finest candle size that
+covers the gap with 500 candles, from one minute (8 hours) to 60 minutes (20
+days).
 
 - A new position enters at the ask read after the decision.
 - One candle that reaches both levels counts as a stop.
