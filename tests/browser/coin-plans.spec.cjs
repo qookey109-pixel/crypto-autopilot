@@ -123,6 +123,22 @@ for (const [name, index] of [
   });
 }
 
+test("the page opens on a period that has plans until one is chosen", async ({ page }) => {
+  const held = { status: "WAIT", reason: "REGIME_UNAVAILABLE", bars: 499, barCloseMs: closed };
+  const coins = [
+    coin("BTC", { "1H": held, "4H": held, "1D": short }),
+    coin("NVDAX", { "1H": long }, { class: "stock" }),
+  ];
+  await open(page, { ...INDEX, coins });
+  await expect(period(page, "1D")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#plan-filter").selectOption("securities");
+  await expect(period(page, "1H")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#plan-status")).toContainText("1H 有 1 個幣種因市場狀態資料過期");
+  await period(page, "4H").click();
+  await page.locator("#plan-filter").selectOption("crypto");
+  await expect(period(page, "4H")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("old data says how old it is", async ({ page }) => {
   await open(page, { ...INDEX, generatedAtMs: now - 9.5 * HOUR });
   await expect(page.locator("#plan-status")).toContainText("資料已經 9 小時沒有更新");

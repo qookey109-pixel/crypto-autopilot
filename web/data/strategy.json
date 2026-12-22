@@ -139,15 +139,16 @@
       "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
       "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 13,
-      "versionCount": 14,
+      "strategyCount": 14,
+      "versionCount": 15,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 9,
+        "REJECTED": 10,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -973,6 +974,81 @@
                   "lowestPct": -0.38615557170679216,
                   "medianPct": -0.07109782118032704,
                   "highestPct": 0.0984156173973183,
+                  "profitableCount": 2
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "TRENDLINE_REVERSAL",
+        "name": "趨勢線反轉（2140 影片）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "8 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json",
+          "runId": 51049257673
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -0.0018413872933886744,
+          "winRatePct": null,
+          "maxDrawdownPct": 0.5326883684356964,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 135
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.9538912123682186,
+                  "medianPct": -0.6554458267153118,
+                  "highestPct": -0.35869106719672583,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": 1.0986401156418912,
+                  "medianPct": 1.7697058650558817,
+                  "highestPct": 2.415179169645132,
+                  "profitableCount": 4
+                }
+              ]
+            },
+            {
+              "name": "長線（日 K 線）",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": -0.13489420113624861,
+                  "medianPct": -0.1122288524182058,
+                  "highestPct": -0.0018413872933886744,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -0.1336626005411401,
+                  "medianPct": 0.014035116843180706,
+                  "highestPct": 0.14120001129096504,
                   "profitableCount": 2
                 }
               ]

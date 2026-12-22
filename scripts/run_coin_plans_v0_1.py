@@ -34,6 +34,7 @@ from crypto_autopilot.research.coin_plans_v0_1 import (
     due_periods,
     evaluate_period,
     last_close_ms,
+    regime_usable,
     summary,
     usable_candles,
     weekly_from_daily,
@@ -45,6 +46,8 @@ MARKET_SCHEMA = "qookey-coin-market-v0.1"
 WORKERS = 4
 PAGE_BARS = 500
 WEEKLY_PAGES = 4
+# The Paper account reads the market state once a day and decides at most twelve times a day.
+REGIME_LOOKBACK_SLOTS = 36
 SAFETY_BOUNDARY = {
     "strategyValidated": False,
     "paperAccountInput": False,
@@ -134,22 +137,25 @@ def read_candles(client: PlanClient, coin: CoinMarket, interval: str) -> Sequenc
 
 
 def read_regime(checkout: Path | None) -> MarketRegimeSnapshot | None:
-    """Return the market state of the latest verified Paper decision, if there is one."""
+    """Return the newest market state in the verified Paper decisions, if there is one.
+
+    Only the first decision of a day holds it. The later ones just name that day.
+    """
     if checkout is None:
         return None
     store = SharedRecordStore((checkout / "ledger").resolve())
     slots = sorted(store.list_json_ids("cloud-result"), key=int)
     if not slots:
         return None
-    slot = latest_committed_slot(
+    latest_committed_slot(
         store, current_slot=str(int(slots[-1]) + 1), before_external=lambda: None)
-    report = committed_report(store, slot) if slot else None
-    context = ((report or {}).get("market") or {}).get("daily_context") or {}
-    regime = context.get("regime")
-    if not regime:
-        return None
-    return MarketRegimeSnapshot(
-        **{field.name: regime[field.name] for field in fields(MarketRegimeSnapshot)})
+    for slot in reversed(slots[-REGIME_LOOKBACK_SLOTS:]):
+        report = committed_report(store, slot)
+        context = ((report or {}).get("market") or {}).get("daily_context") or {}
+        if regime := context.get("regime"):
+            return MarketRegimeSnapshot(
+                **{field.name: regime[field.name] for field in fields(MarketRegimeSnapshot)})
+    return None
 
 
 def load_state(state: Path) -> dict[str, dict]:
@@ -201,11 +207,15 @@ def refresh(
     }
     market = {coin.base: coin for coin in coins}
     limits = config["refresh"]
+    regime_ready = regime_usable(regime, now_ms=clock_ms(), rules=rules)
+    if not regime_ready:
+        print("::warning::No current market state. Crypto coins get no plan in this run.")
     due = due_periods(
         [(coin.base, stored.get(coin.base, {})) for coin in coins], intervals,
         now_ms=clock_ms(), hourly_coins=limits["hourly_1h_coins"],
         other_hourly_bars=limits["other_1h_every_bars"],
-        missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000)
+        missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000,
+        regime_ready=regime_ready)
 
     def update(item: tuple[str, str]) -> str:
         base, period = item

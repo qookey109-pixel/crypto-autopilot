@@ -37,7 +37,7 @@ const PLAN_STALE_MS = 4 * 3_600_000;
 
 const planView = {
   index: null, verdicts: new Map(), details: new Map(), loading: null,
-  period: "4H", coin: "BTC", filter: "crypto", query: "", onlyPlans: false, rows: PLAN_PAGE_ROWS
+  period: "4H", periodChosen: false, coin: "BTC", filter: "crypto", query: "", onlyPlans: false, rows: PLAN_PAGE_ROWS
 };
 
 const planPrice = value => (Number.isFinite(value)
@@ -92,6 +92,14 @@ function planCoins() {
       planState(coin.plans[planView.period], coin.price).tone)));
 }
 
+// Until a period is chosen, open one that has plans in this category.
+function openPeriodWithPlans() {
+  if (planView.periodChosen) return;
+  const coins = planView.index.coins.filter(coin => PLAN_FILTERS[planView.filter].includes(coin.class));
+  planView.period = [planView.period, ...Object.keys(PLAN_PERIODS)].find(period => coins.some(coin =>
+    ["long", "short"].includes(planState(coin.plans[period], coin.price).tone))) || planView.period;
+}
+
 // The four period buttons also show how many coins lean each way.
 function renderPlanPeriods() {
   const coins = planView.index.coins.filter(coin => PLAN_FILTERS[planView.filter].includes(coin.class));
@@ -116,6 +124,7 @@ function renderPlanPeriods() {
       `${PLAN_PERIODS[period].label}：做多 ${count.long}、做空 ${count.short}、觀望 ${count.wait}`);
     button.addEventListener("click", () => {
       planView.period = period;
+      planView.periodChosen = true;
       planView.rows = PLAN_PAGE_ROWS;
       renderCoinPlans();
       document.querySelector("#plan-periods [aria-pressed='true']").focus();
@@ -371,7 +380,8 @@ function renderCoinPlans() {
   }
   const age = Date.now() - index.generatedAtMs;
   const missing = index.coins.filter(coin => Object.values(coin.plans).every(plan => plan.status === "NO_DATA")).length;
-  status.textContent = `${age > PLAN_STALE_MS ? `資料已經 ${Math.floor(age / 3_600_000)} 小時沒有更新。` : ""}最近更新 ${homeTime(index.generatedAtMs)}，共 ${index.coins.length} 個 USDT 幣種${missing ? `，其中 ${missing} 個 Pionex 沒有提供 K 線` : ""}。`;
+  const held = index.coins.filter(coin => coin.plans[planView.period].reason === "REGIME_UNAVAILABLE").length;
+  status.textContent = `${age > PLAN_STALE_MS ? `資料已經 ${Math.floor(age / 3_600_000)} 小時沒有更新。` : ""}最近更新 ${homeTime(index.generatedAtMs)}，共 ${index.coins.length} 個 USDT 幣種${missing ? `，其中 ${missing} 個 Pionex 沒有提供 K 線` : ""}。${held ? `${planView.period} 有 ${held} 個幣種因市場狀態資料過期，暫時不列方案。` : ""}`;
   renderPlanPeriods();
   renderPlanList();
   renderPlanDetail();
@@ -391,6 +401,7 @@ async function loadCoinPlans({ again = false } = {}) {
     planView.details.clear();
     planView.verdicts = new Map((strategy.value?.qualification?.records || [])
       .filter(record => record.latest).map(record => [record.strategyId, record.research]));
+    if (planView.index) openPeriodWithPlans();
     renderCoinPlans();
   }).finally(() => { planView.loading = null; });
   return planView.loading;
@@ -404,7 +415,7 @@ document.getElementById("plan-search").addEventListener("input", event => {
 document.getElementById("plan-filter").addEventListener("change", event => {
   planView.filter = event.target.value;
   planView.rows = PLAN_PAGE_ROWS;
-  if (planView.index) { renderPlanPeriods(); renderPlanList(); }
+  if (planView.index) { openPeriodWithPlans(); renderCoinPlans(); }
 });
 document.getElementById("plan-only").addEventListener("change", event => {
   planView.onlyPlans = event.target.checked;
