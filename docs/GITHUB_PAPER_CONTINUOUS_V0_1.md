@@ -49,6 +49,37 @@ account, only a failed GitHub run.
 - 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
+## Daily market context (off)
+
+Every report says `REGIME_UNAVAILABLE` because the runner reads no market-wide
+data. `daily_market_context_v0_1.py` can supply it. It is connected but switched
+off, and the runner makes no CoinPaprika request while it is off.
+
+The regime rules need 21 evenly spaced observations. From October 6 to December
+22 the longest unbroken 4H run that GitHub's wake-ups allowed was 3, against 63
+for daily observations. The runner therefore uses the 1D grid:
+
+- The first wake-up in the first 12 hours of a UTC day records that day: BTC and
+  ETH from their last closed 60M bar, TOTAL3 and BTC dominance from CoinPaprika.
+- Breadth uses 40 closed 1D bars of each of the 23 fixed markets. One missing
+  bar means no regime that day.
+- A missed day restarts the count. Nothing is filled in or carried over, so the
+  first regime needs 21 days in a row.
+- A regime older than one hour is still rejected. It is therefore available in
+  one cycle per day, the one that records the day.
+- A failure is stored with a fixed reason code and the cycle still records its
+  decision. The next wake-up may try again until noon UTC.
+
+This adds at most 25 Pionex and 2 CoinPaprika requests to a cycle. They are
+counted in `daily_context.requests`, apart from `provider_requests`.
+
+**Why it is off:** [CoinPaprika's FAQ](https://docs.coinpaprika.com/faq) says that
+only its Enterprise plan allows data to be redistributed or shared. The comparison
+needs the values of the last 21 days, and this ledger is public. The switch is
+`market_context` in the configuration. It accepts `enabled: true` only together
+with `public_storage: CONFIRMED_BY_PROVIDER`. Set both in one reviewed pull request
+that quotes CoinPaprika's written answer.
+
 ## What it does not do
 
 The strategy registry is empty, so every decision is `NO_TRADE` or

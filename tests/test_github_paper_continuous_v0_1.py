@@ -111,6 +111,8 @@ class ContinuousPaperTests(unittest.TestCase):
         self.assertEqual([row["symbol"] for row in market["decision_trace"]], [SYMBOL])
         self.assertEqual(market["execution_selection_status"], "NO_CANDIDATES")
         self.assertEqual(market["provider_requests_performed"], 4)
+        self.assertEqual(result["market_context"], "OFF")
+        self.assertNotIn("daily_context", market)
         evidence = market["run_evidence"]
         self.assertEqual(evidence["main_sha"], "a" * 40)
         self.assertEqual(evidence["strategy_registry_sha256"], paper.file_sha256(paper.REGISTRY))
@@ -234,7 +236,7 @@ class AuthorityTests(unittest.TestCase):
 
     def test_switch_off_stops_before_any_access(self) -> None:
         denied = AssertionError("No access expected")
-        with patch.object(paper, "load_scope", return_value=False), \
+        with patch.object(paper, "load_scope", return_value=(False, False)), \
                 patch.object(paper, "git", side_effect=denied), \
                 patch.object(paper, "authorize", side_effect=denied), \
                 patch.object(sys, "argv", ["paper", "observe"]), \
@@ -244,7 +246,8 @@ class AuthorityTests(unittest.TestCase):
                          {"status": "DISABLED", "provider_requests": 0, "remote_writes": 0})
 
     def test_approved_workflow_can_only_write_the_paper_branch_from_one_job(self) -> None:
-        self.assertTrue(paper.load_scope())
+        # The account runs. The market context stays off until its provider agrees.
+        self.assertEqual(paper.load_scope(), (True, False))
         workflow = (ROOT / paper.WORKFLOW).read_text(encoding="utf-8")
         self.assertIn('- cron: "37 */2 * * *"', workflow)
         self.assertIn("\npermissions: {}\n", workflow)
@@ -259,14 +262,18 @@ class AuthorityTests(unittest.TestCase):
             path = Path(folder) / "scope.json"
             for change in ({"max_provider_requests_per_cycle": 9}, {"deny": []},
                            {"extra": True}, {"execution_enabled": 1},
-                           {"execution_enabled": False}):
+                           {"execution_enabled": False}, {"market_context": None},
+                           {"market_context": {**paper.CONTEXT_OFF, "enabled": True}},
+                           {"max_context_requests_per_cycle": {"pionex": 26, "coinpaprika": 2}}):
                 path.write_text(json.dumps({**shipped, **change}))
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     paper.load_scope(path)
             path.write_text(json.dumps(
                 {**shipped, "execution_enabled": False,
                  "status": "PREPARED_OWNER_APPROVAL_REQUIRED"}))
-            self.assertFalse(paper.load_scope(path))
+            self.assertEqual(paper.load_scope(path), (False, False))
+            path.write_text(json.dumps({**shipped, "market_context": paper.CONTEXT_ON}))
+            self.assertEqual(paper.load_scope(path), (True, True))
 
     def test_only_protected_main_schedule_or_owner_can_run(self) -> None:
         self.assertEqual(paper.authorize("observe", self.ENV, "a" * 40)["trigger"], "schedule")
