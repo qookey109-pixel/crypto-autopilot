@@ -41,7 +41,16 @@
 
 平均約每小時 500 次請求。每次執行最多 900 次、每秒最多 3 次，Pionex 的上限是每個 IP 每秒 10 次。沒讀完的留到下一次，等最久的先讀。收到 429 或連續 20 次失敗就停止，並保留舊方案與原本的資料時間。
 
-GitHub Actions 在公開專案不收費。結果只存在 Actions 快取，不進 Git 歷史，也不使用 R2。GitHub 排程可能延遲，所以網站會標出每份方案的資料時間。
+GitHub Actions 在公開專案不收費。結果只存在 Actions 快取，不進 Git 歷史，也不使用 R2。網站會標出每份方案的資料時間。
+
+### 怎麼做到每小時
+
+GitHub 的排程在這個專案不準時。2026-09-04 至 09-12 有一個每 30 分鐘的排程，實際平均 3.3 小時才執行一次，最長 6.4 小時。所以每次更新完成後，會直接要求下一次更新，並由 GitHub 環境 `hourly-timer` 的等待計時器延後約一小時。等待期間不佔用執行機器，也不需要金鑰。
+
+- 計時器只有專案擁有者能設定：[Settings → Environments](https://github.com/qookey109-pixel/crypto-autopilot/settings/environments) 的 `hourly-timer`，Wait timer 填 50 分鐘。
+- 還沒設定時，下一次更新會自己停下，改由 GitHub 排程接手，資料通常每 3 至 6 小時更新一次。
+- 同一時間只留一個等待中的更新。中斷時由 GitHub 排程重新接上。
+- 要停止更新，停用 `Coin plans V0.1` workflow 即可。
 
 ## 保留的那一週
 
