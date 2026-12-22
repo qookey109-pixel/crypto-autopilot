@@ -1,0 +1,127 @@
+{
+  "schema": "qookey-channel-2140-methods-evaluation-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-authority.json",
+  "purpose": "Test two more methods from the 2140 livestreams once on every eligible Pionex coin: selling short after a failed breakout, and a bounded grid in a sideways range.",
+  "source_analysis": "research/references/channel-2140-video-analysis-v0-1.json",
+  "shared_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "candidate_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "earlier_trendline_plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+  "generated_batch": {
+    "batch": 1,
+    "batch_sha256": "e9ef03b3308a1a11e372eb6cb69e790dc0c662df08b1430852dddc3dca3b4917",
+    "config": "config/strategy_generation_v0_2.json",
+    "budget": "config/strategy_trial_budget_pionex_v0_1.json",
+    "ledger": "research/generated_strategies/ledger-v0-2.json"
+  },
+  "known_when_written": [
+    "On Binance BTC, ETH and SOL, trend, breakout, mean reversion, market-state selection, Fibonacci pullbacks and the first generated batch were all rejected.",
+    "The first all-coin run on the Pionex history rejected all six groups. Daily breakout came closest. This was read after the rules and parameters below had been written, and nothing changed because of it.",
+    "The livestreams show charts up to 2026-12-12, among them a fall of BTC in 2026. The rules are therefore not blind to the validation year 2025-08 to 2026-07.",
+    "No result of the trendline plan or of the generated Pionex batch was known."
+  ],
+  "horizons": ["SWING", "POSITION"],
+  "from_the_videos": {
+    "failed_breakout_short": "One complete BTC plan was visible: sell at 75,719.90, stop at 79,424, first target 62,909.86.",
+    "range_grid": "A grid inside a fixed range."
+  },
+  "chosen_by_this_research": "Every number and definition below. The frames do not say how he defines a failed breakout or picks a range.",
+  "rules": {
+    "maximum_bars_above_level": 5,
+    "minimum_range_atr14_multiple": 3.0,
+    "range_edge_fraction": 0.25,
+    "minimum_cell_pct": 1.0,
+    "minimum_cell_4h_atr14_multiple": 2.0
+  },
+  "method_rules": {
+    "failed_breakout_short": {
+      "direction": "SHORT",
+      "level": "The last confirmed swing high, with swing_bars lower highs on both sides",
+      "signal": "A bar closes above the level, and within maximum_bars_above_level bars another one closes below it. One signal for each level.",
+      "entry": "NEXT_BAR_OPEN",
+      "stop": "The highest price since the breakout",
+      "target": "From the level down towards the lowest price between the swing high and the breakout, by target_extension on a log scale",
+      "minimum_range": "Level minus that low is at least minimum_range_atr14_multiple times ATR14"
+    },
+    "failed_breakout_short_control": "The same trade when a bar reaches above the level but no bar has closed above it",
+    "range_grid": {
+      "direction": "LONG_ONLY",
+      "range": "Highest and lowest price of the last range_bars bars. Both halves of that window must reach the top and the bottom quarter (range_edge_fraction).",
+      "signal": "The first bar at which this becomes true",
+      "lines": "The range is divided into equal cells on a log scale. Each cell holds one unit of the same size, bought at its lower line and sold at its upper line.",
+      "start": "NEXT_BAR_OPEN. Units of the cells above the price are bought at once.",
+      "stop": "One cell below the range. It closes every unit and the grid ends.",
+      "end": "Price above the range, or the holding limit",
+      "size": "If every unit is bought and then stopped, the loss before costs is the same 1 percent of the account as for any other trade",
+      "minimum_cell": "minimum_cell_pct percent and minimum_cell_4h_atr14_multiple times the 4H ATR14, whichever is larger",
+      "no_martingale": "Units never grow, their number is fixed and nothing is bought below the stop."
+    },
+    "range_grid_control": "One ordinary long trade with the same start, stop and top of the range"
+  },
+  "parameters": {
+    "failed_breakout_short": {
+      "swing_bars": [3, 5],
+      "target_extension": [0.786, 1.0]
+    },
+    "range_grid": {
+      "range_bars": [60, 120],
+      "cells": [4, 6]
+    }
+  },
+  "execution_model": {
+    "module": "crypto_autopilot.research.short_and_grid_windows_v0_1",
+    "engine_changed": false,
+    "short": "The long engine seen from the other side: same entry, stop first, same risk limits and costs. Shorts receive positive funding and pay negative funding.",
+    "grid_inside_a_candle": "The shortest path that fits the 4H candle, which gives the fewest round trips. A candle that reaches the stop goes there directly.",
+    "grid_fills": "A line fills only when price goes beyond it, at the line price, with the full taker fee and slippage on every fill",
+    "one_grid_is_one_trade": true
+  },
+  "candidate_count": {
+    "registered": 64,
+    "trendline": 16,
+    "generated": 24,
+    "trials_including_earlier_plans": 104,
+    "methods": 32,
+    "all_trials": 136
+  },
+  "acceptance": {
+    "same_gates_as_shared_plan": true,
+    "selectable": ["failed_breakout_short", "range_grid"],
+    "one_leader_per": "METHOD_AND_HORIZON",
+    "error_allowance_share": 0.3333333333333333,
+    "error_allowance": "One third of the policy alpha, like each generated batch, because earlier plans may have opened the same validation year.",
+    "better_than_control_only_if": "On the same horizon, the mean return of the four candidates is above that of the four controls in every UPDATE year",
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW",
+    "rerun_with_new_parameters": false
+  },
+  "run_order": "After trendline-reversal-v0-1 and generated-pionex-batch-1-v0-1 have their results, because this report repeats their UPDATE returns.",
+  "synthetic_check": {
+    "prices": "Invented prices without any pattern, 90 percent yearly volatility that changes over time. No real price was used.",
+    "failed_breakout_short_trades_per_coin_and_year": {"SWING": [7.7, 10.3], "POSITION": [0.8, 1.2]},
+    "range_grids_per_coin_and_year": {"SWING": [1.7, 9.0], "POSITION": [2.2, 3.7]},
+    "mean_result_before_costs_r": "SWING between -0.02 and +0.01 on 300 coin-years, POSITION between -0.10 and -0.01 on 1200 other coin-years",
+    "grid_on_4h_candles_minus_grid_on_5m_candles_r": "Between -0.003 and +0.001 on average with cells of 2 or 3 times ATR14, on 1000 grids each"
+  },
+  "known_limits": [
+    "Daily shorts are rare. That group may fail because too few coins have three trades, not because it loses.",
+    "Pionex serves no finer history for these years. Real wicks inside a candle can fill more grid lines than the shortest path shows.",
+    "Prices fell for many coins in these years, which helps every short. The control group and the timing test show whether the failed breakout itself adds anything.",
+    "Paper trading is long-only today. A short that passes would need its own reviewed extension there.",
+    "Earlier plans may already have opened 2025-08 to 2026-07 on these coins, so a pass needs new forward data before Paper use."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

@@ -28,6 +28,7 @@ from crypto_autopilot.binance_funding import (
 from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import (
+    channel_2140_methods_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     generated_batch_evaluation_v0_1,
     market_state_selection_v0_1,
@@ -70,6 +71,10 @@ PLANS = {
     "trendline-reversal-v0-1": (
         "config/trendline_reversal_evaluation_plan_v0_1.json",
         trendline_reversal_v0_1.evaluate,
+    ),
+    "channel-2140-methods-v0-1": (
+        "config/channel_2140_methods_evaluation_plan_v0_1.json",
+        channel_2140_methods_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"

@@ -17,6 +17,7 @@ on:
           - generated-batch-1-v0-1
           - trendline-reversal-v0-1
           - generated-pionex-batch-1-v0-1
+          - channel-2140-methods-v0-1
 
 permissions:
   contents: read
