@@ -342,6 +342,23 @@
       "status": "ACTIVE_CASH_ONLY_NO_ELIGIBLE_STRATEGY",
       "authority_link": "config/github_paper_continuous_v0_1.json",
       "detail": "公開行情與虛擬現金帳本；每輪保存決策與依據，並由另一個 job 讀回。無合格策略不成交；延遲不補跑，不是真實交易。"
+    },
+    {
+      "id": "coin-plans-v0-1",
+      "title": "各幣種交易方案",
+      "workflow": ".github/workflows/coin-plans-v0-1.yml",
+      "trigger": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "expected_crons": [
+        "7 * * * *"
+      ],
+      "local_schedule": "每小時 :07（GitHub 可能延遲）",
+      "dependency_ids": [],
+      "status": "ACTIVE_DISPLAY_ONLY",
+      "authority_link": "config/coin_plan_view_v0_1.json",
+      "detail": "讀取 Pionex 公開 K 線，更新到期的幣種與週期；只供網站顯示，不進模擬帳戶，也不是已驗證的策略。"
     }
   ],
   "authority": {

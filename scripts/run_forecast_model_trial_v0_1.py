@@ -116,6 +116,35 @@ def kronos(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path
     return predict, False
 
 
+def kronos_input_check(folders: dict[str, Path], synthetic: dict, code: Path) -> dict:
+    """Measure how much price detail the tokenizer loses before any forecast is made."""
+    sys.path.insert(0, str(code))
+    import numpy as np
+    import torch
+    from model import KronosTokenizer
+
+    tokenizer = KronosTokenizer.from_pretrained(str(folders["tokenizer"])).eval()
+    result = {}
+    for process in synthetic["processes"]:
+        lost, moves = [], []
+        for seed in range(synthetic["seeds"]):
+            candles = synthetic_candles(process, seed, synthetic["window"])
+            raw = np.array([[c.open, c.high, c.low, c.close, c.volume,
+                             c.volume * (c.open + c.high + c.low + c.close) / 4]
+                            for c in candles], dtype=np.float32)
+            mean, std = raw.mean(axis=0), raw.std(axis=0) + 1e-5
+            scaled = np.clip((raw - mean) / std, -5, 5)
+            with torch.no_grad():
+                tokens = tokenizer.encode(torch.from_numpy(scaled[None]), half=True)
+                restored = tokenizer.decode(tokens, half=True)[0].numpy() * std + mean
+            lost.append(float(np.abs(restored[:, 3] - raw[:, 3]).mean()))
+            moves.append(float(np.abs(np.diff(raw[:, 3])).mean()))
+        result[process] = {"close_error_after_tokenizer": float(np.mean(lost)),
+                           "mean_hourly_close_move": float(np.mean(moves)),
+                           "error_divided_by_move": float(np.mean(lost) / np.mean(moves))}
+    return result
+
+
 def timesfm(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path | None):
     import numpy as np
     import timesfm as package
@@ -142,7 +171,7 @@ def timesfm(folders: dict[str, Path], settings: dict, synthetic: dict, code: Pat
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
-                        choices=("kronos-mini", "timesfm-2.5", "ensemble"))
+                        choices=("kronos-mini", "timesfm-2.5", "ensemble", "kronos-input-check"))
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--code-dir", type=Path)
     args = parser.parse_args()
@@ -150,6 +179,12 @@ def main() -> None:
     if config["status"] != "OWNER_APPROVED" or config["scope"] != "SYNTHETIC_RESEARCH_ONLY":
         raise SystemExit("trial is not approved")
     synthetic = config["synthetic"]
+    if args.model == "kronos-input-check":
+        spec = config["models"]["kronos-mini"]
+        check_metadata(spec, config["max_download_bytes"])
+        report = kronos_input_check(download(spec, args.work_dir), synthetic, args.code_dir)
+        print("RESULT " + json.dumps(report, allow_nan=False))
+        return
     names = list(config["models"]) if args.model == "ensemble" else [args.model]
     settings = {
         "processes": tuple(synthetic["processes"]), "seeds": synthetic["seeds"],

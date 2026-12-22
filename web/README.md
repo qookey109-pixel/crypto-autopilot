@@ -117,9 +117,14 @@ every other build. The script checks the digest, state and order of every record
 decision with the ledger's own reader. If one check fails, the view says so and
 shows no number. It reads no market data and writes nothing back.
 
-Win rate, profit factor, drawdown and the curve stay empty until the account has
-traded. Equity is known only at decision times, so the drawdown and the curve miss
-moves in between. The checked-in file is an empty fixture with status `NOT_BUILT`.
+Win rate, profit factor and drawdown stay empty until the account has traded.
+Until then the curve is flat, and the text above it says why. Equity is known only
+at decision times, so the drawdown and the curve miss moves in between. The
+checked-in file is an empty fixture with status `NOT_BUILT`.
+
+The daily market charts show the closes that the account stored to judge the
+market regime, with the source and licence that the ledger records. The price
+charts under Paper Trades have one point per decision hour.
 
 ## Secret and execution boundary
 
@@ -157,8 +162,8 @@ The original generated cloud-garden artwork at
 or model-input role. The three unused predecessor images were removed from the
 current tree during V0.1 project convergence; Git history retains them.
 
-The overview deliberately summarizes the evidence pipeline and critical gates;
-the remaining eight views preserve the complete read-only inspection surface.
+The overview shows what is running now. The other views preserve the complete
+read-only inspection surface.
 The research calendar is rendered from the safe, non-authoritative
 `web/data/research-calendar.json` projection. That file records its Repository
 lineage, exact Asia/Taipei windows and safety boundary. Client-side time logic
@@ -191,14 +196,22 @@ publishes only the fail-closed empty fixture.
 
 ## Views
 
-- Overview
-- Data Health
-- Signals shell
-- Strategy and SState boundary
-- Paper Positions, Paper Trades with every decision, and Performance Center, all
-  read from the simulated account
-- Backtests evidence contract
-- Risk & Gates
+The main menu has four sections. The pages of a section are tabs inside it, and
+each page keeps its own address, such as `#positions`.
+
+- Overview: the simulated account, the scheduled jobs, and strategy and model
+  research
+- Simulated account: Performance Center, Paper Positions, and Paper Trades with
+  every decision
+- Strategy research: strategy qualification, signals, and backtest evidence
+  with charts of the yearly returns. A line is the median return of all tested
+  candidates, the shaded area runs from the worst to the best, and a table
+  repeats the numbers. A selected candidate gets its own line into the year
+  that tested it.
+  `build_strategy_projection.py` reads them from the saved evaluation reports as
+  `yearlyResults`. They are never mixed with the Paper account.
+- System: run records, Data Health, and Risk & Gates. Engineering and history
+  records are collapsed here.
 
 ## Deployment shape
 
@@ -223,18 +236,26 @@ because several frozen V0.10/V0.11 contracts reference those exact paths.
 The dashboard contains no real-money order action, no private exchange execution endpoint and no live-trading control. `PAPER-ONLY` is visible in the interface and provider provenance remains explicit.
 
 
-## Simplified overview
+## Overview
 
-The first screen answers four questions: history completion, strategy results,
-daily candidates, and snapshot update time. Full schedules, pipeline, gates,
-Paper chart and calendar remain in the keyboard-accessible research disclosure;
-all nine navigation views remain available.
+The overview answers what is running now and how it is going. It reads three
+existing projections and adds no result of its own:
 
-The current static projections do not supply live Core-100 shard completion
-counts. The overview explicitly says the count needs verification and links
-to the existing history workflow; it never turns unknown into zero or 100%.
-Prepared synthetic strategy work is not presented as realized performance.
-Daily investment recommendations remain unavailable. Snapshot time is taken
-only from the supplied generation timestamp, and is distinct from Paper
-observation time and workflow completion. Refresh reloads the existing
-same-origin projections; it does not query GitHub or R2.
+- `paper-account.json` for the account, its curve and its latest 24 decisions
+- `cloud-runs.json` for the last 12 scheduled runs of each job, and the latest
+  run of each research task that has no schedule
+- `strategy.json` for the number of strategies in each research state. Shadow
+  and Paper counts stay separate and are never added to the research states.
+
+A run that succeeded only means that the workflow finished. It says nothing
+about a strategy, so the page says that next to the runs. A failed run carries a
+cross as well as a colour.
+
+Refresh reloads these same-origin projections. It does not query GitHub or R2.
+The page shows the time of the last check, because a run that started after it is
+not visible until the next Pages build.
+
+The layout follows the chart and dark-mode guidance of
+[Hallmark](https://github.com/Nutlope/hallmark) and Emil Kowalski's
+[UI cheatsheet](https://github.com/emilkowalski/skills), both MIT. No code, font
+or library from them is included.

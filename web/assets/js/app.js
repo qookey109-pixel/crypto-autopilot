@@ -622,6 +622,7 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
     directionsRoot.replaceChildren();
     recordsRoot.innerHTML = '<tr><td colspan="6">未取得策略資格資料。</td></tr>';
     metricsRoot.innerHTML = '<tr><td colspan="8">未取得績效資料。</td></tr>';
+    renderYearlyResults([]);
     return;
   }
 
@@ -674,6 +675,72 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       <td>${metric(metrics.tradeCount)}</td>
       <td>${escapeHtml(metrics.provider)}<br><small>${escapeHtml(metrics.costs)}</small></td>
     </tr>`).join("") : '<tr><td colspan="8">未取得績效資料。</td></tr>';
+  renderYearlyResults(records);
+}
+
+function renderYearlyResults(records) {
+  const root = document.querySelector("#yearly-results");
+  const shown = records.filter(record => record.yearlyResults);
+  document.querySelector("#yearly-results-status").textContent = shown.length
+    ? "線是所有候選的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，所以各年不能相加。"
+    : "未取得可以核對的歷史回測結果。";
+  root.replaceChildren();
+  const percent = value => {
+    const size = Math.abs(value).toFixed(1);
+    return `${size === "0.0" ? "" : value > 0 ? "+" : "−"}${size}%`;
+  };
+  const month = atMs => new Date(atMs).toISOString().slice(0, 7).replace("-", "/");
+  for (const { yearlyResults: { source, yearStarts, groups, selected, validationStart }, ...record } of shown) {
+    // The validation year was not used to choose the candidate, so it is the test that counts.
+    const chosen = selected ? [
+      ...selected.returnsPct.map((value, index) => ({ start: yearStarts[index], value, detail: "用來選擇的年度" })),
+      { start: validationStart, value: selected.validation.returnPct, detail: `驗證年度：${
+        selected.validation.symbols.map(row => `${row.symbol.replace(/USDT$/, "")} ${percent(row.returnPct)}`).join("，")}` }
+    ] : [];
+    const section = document.createElement("section");
+    section.className = "yearly-result";
+    section.innerHTML = `
+      <div class="panel-header">
+        <h4>${escapeHtml(record.name)} <small>${escapeHtml(record.version)}${record.latest ? "" : " · 舊版"}</small></h4>
+        ${qualificationBadge(record.research.state)}
+      </div>
+      <p>${escapeHtml(record.research.reason)}。</p>
+      <div class="chart-grid"></div>
+      <p class="chart-source">來源：${escapeHtml(record.metrics.provider)}，${escapeHtml(record.metrics.costs)}。評估日期 ${escapeHtml(record.research.evaluatedOn)}。<a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">查看報告 ↗</a></p>
+      <details><summary>看數字</summary><div class="table-wrap"><table>
+        <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的候選</th></tr></thead>
+        <tbody>${groups.flatMap(group => group.years.map((year, index) => `<tr>
+          <td>${escapeHtml(group.name)}</td><td>${escapeHtml(yearStarts[index])}</td>
+          <td>${percent(year.lowestPct)}</td><td>${percent(year.medianPct)}</td><td>${percent(year.highestPct)}</td>
+          <td>${year.profitableCount} / ${group.candidateCount}</td></tr>`)).join("")}${chosen.map(year => `<tr>
+          <td>${escapeHtml(selected.name)}</td><td>${escapeHtml(year.start)}</td>
+          <td colspan="4">${percent(year.value)}，${escapeHtml(year.detail)}</td></tr>`).join("")}</tbody>
+      </table></div></details>`;
+    root.append(section);
+    if (selected) {
+      appendLineChart(section.querySelector(".chart-grid"), selected.name, {
+        points: chosen.map(year => ({ atMs: Date.parse(year.start), value: year.value, year })),
+        label: `${record.name}，${selected.name}：每年報酬率，最後一年是驗證年度。可用左右方向鍵查看各年度。`,
+        reference: 0,
+        describe: ({ atMs, year }) => [percent(year.value), `${month(atMs)} 起一年，${year.detail}`],
+        axisTime: month
+      });
+    }
+    const scale = groups.flatMap(group => group.years.flatMap(year => [year.lowestPct, year.highestPct]));
+    for (const group of groups) {
+      appendLineChart(section.querySelector(".chart-grid"), group.name, {
+        points: group.years.map((year, index) => ({
+          atMs: Date.parse(yearStarts[index]), value: year.medianPct, band: [year.lowestPct, year.highestPct], year
+        })),
+        label: `${record.name}，${group.name}：每年報酬率。可用左右方向鍵查看各年度。`,
+        reference: 0,
+        scale,
+        describe: ({ atMs, year }) => [`中位數 ${percent(year.medianPct)}`,
+          `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 個候選中 ${year.profitableCount} 個獲利`],
+        axisTime: month
+      });
+    }
+  }
 }
 
 const RESEARCH_RESOURCE_STATES = {
@@ -875,13 +942,7 @@ function renderCloudRuns(report) {
   const legacy = report?.schema === "qookey-cloud-run-status-v0.1"
     && report.authority === false
     && report.simulationReady === false;
-  const boundary = report?.safetyBoundary || {};
-  const modern = report?.schema === "qookey-cloud-run-status-v0.2"
-    && report.authority === false
-    && report.mode === "GITHUB_ACTIONS_METADATA_ONLY"
-    && Array.isArray(report.items)
-    && Object.keys(boundary).length > 0
-    && Object.values(boundary).every(value => value === false);
+  const modern = cloudRunReportIsSafe(report);
 
   if ((!legacy && !modern) || !Number.isFinite(observed) || future) {
     time.textContent = "雲端狀態暫不可核實，請查看 GitHub 執行紀錄。";
@@ -1468,6 +1529,18 @@ function renderCloudPaperReadiness(data) {
   link.hidden = false;
 }
 
+function cloudRunReportIsSafe(report) {
+  const boundary = report?.safetyBoundary || {};
+  const observed = Date.parse(report?.observedAtUtc);
+  return report?.schema === "qookey-cloud-run-status-v0.2"
+    && report.authority === false
+    && report.mode === "GITHUB_ACTIONS_METADATA_ONLY"
+    && Array.isArray(report.items)
+    && Number.isFinite(observed) && observed <= Date.now() + 300000
+    && Object.keys(boundary).length > 0
+    && Object.values(boundary).every(value => value === false);
+}
+
 async function loadData() {
   const refreshButton = document.querySelector("#refresh-button");
   refreshButton?.setAttribute("aria-busy", "true");
@@ -1541,15 +1614,21 @@ async function loadData() {
     renderHomeSummary(data, strategy, paperTraining, researchCalendar, historyProgress);
     renderPaperTraining(paperTraining);
     renderResearchEvidence(researchEvidence);
-    try { renderCloudRuns(await fetchJson("./data/cloud-runs.json")); }
-    catch { renderCloudRuns(null); }
+    renderHomeStrategy(strategy);
+    let cloudRuns = null;
+    try { cloudRuns = await fetchJson("./data/cloud-runs.json"); }
+    catch (error) { console.warn("Cloud run projection unavailable", error); }
+    renderCloudRuns(cloudRuns);
+    renderHomeJobs(cloudRuns);
     try { renderCloudPaperLoop(await fetchJson("./data/cloud-paper-loop.json")); }
     catch { renderCloudPaperLoop(null); }
   } catch (error) {
     console.error("Dashboard snapshot load failed", error);
     render(FALLBACK);
     renderHomeSummary(null, null, null, null, null);
+    renderHomeStrategy(null);
     renderCloudRuns(null);
+    renderHomeJobs(null);
     renderCloudPaperLoop(null);
     renderCloudPaperReadiness(null);
     renderCalendar(null);
@@ -1575,6 +1654,7 @@ const titles = {
   trades: "模擬交易",
   performance: "績效中心",
   backtests: "回測",
+  system: "系統",
   gates: "風險與閘門"
 };
 
@@ -1589,16 +1669,19 @@ function activateView(view, { updateHistory = false } = {}) {
   if (!target) return;
   const isOverview = view === "overview";
   document.body.classList.toggle("subview-active", !isOverview);
-  document.querySelectorAll(".nav-item").forEach(item => {
-    const active = item.dataset.view === view;
+  const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
+  const group = subNav?.dataset.group ?? view;
+  document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
+  document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
+    const isSection = item.classList.contains("nav-item");
+    const active = isSection ? item.dataset.group === group : item.dataset.view === view;
     item.classList.toggle("active", active);
-    if (active) item.setAttribute("aria-current", "page");
+    if (active) item.setAttribute("aria-current", isSection && subNav ? "true" : "page");
     else item.removeAttribute("aria-current");
-    if (active) item.scrollIntoView({ block: "nearest", inline: "center" });
+    if (active && isSection) document.querySelector("#page-title").textContent = item.textContent;
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
-  document.querySelector("#page-title").textContent = titles[view] || view;
   document.title = `${titles[view] || view}｜Qookey Crypto Autopilot`;
   if (updateHistory) {
     const targetUrl = view === "overview"
@@ -1612,14 +1695,12 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.scrollIntoView({ block: "start", behavior: "auto" });
     evidence?.focus({ preventScroll: true });
   }
-  if (isOverview && window.location.hash === "#system") {
-    const system = document.querySelector("#system");
-    system?.scrollIntoView({ block: "start", behavior: "auto" });
-    system?.focus({ preventScroll: true });
+  if (view === "system" && !updateHistory) {
+    document.querySelector("#system")?.focus({ preventScroll: true });
   }
 }
 
-document.querySelectorAll(".nav-item, .view-link").forEach(button => {
+document.querySelectorAll(".nav-item, .sub-nav-item, .view-link").forEach(button => {
   button.addEventListener("click", event => {
     event.preventDefault();
     activateView(button.dataset.view, { updateHistory: true });

@@ -17,16 +17,13 @@ class FrozenResearchPlanTests(unittest.TestCase):
         self.pullback = _load("config/fibonacci_pullback_research_plan_v0_1.json")
         self.shared = _load(self.states["shared_plan"])
 
-    def test_a_frozen_plan_grants_nothing(self) -> None:
-        self.assertEqual(self.pullback["status"], "RULES_FROZEN_NOT_IMPLEMENTED")
-        self.assertFalse(any(self.pullback["authority"].values()))
-        self.assertEqual(set(self.pullback["authority"]), set(self.shared["authority"]))
-
-    def test_the_market_state_plan_grants_one_run(self) -> None:
-        receipt = _load(self.states["authority_receipt"])
-        self.assertEqual(receipt["maximum_results"], 1)
-        self.assertEqual(receipt["status"], self.states["status"])
-        self.assertEqual(self.states["authority"], self.shared["authority"])
+    def test_each_plan_grants_one_run(self) -> None:
+        for plan in (self.states, self.pullback):
+            receipt = _load(plan["authority_receipt"])
+            self.assertEqual(_load(receipt["plan"]), plan)
+            self.assertEqual(receipt["maximum_results"], 1)
+            self.assertEqual(receipt["status"], plan["status"])
+            self.assertEqual(plan["authority"], self.shared["authority"])
 
     def test_every_choice_is_tested_on_later_data(self) -> None:
         steps = self.states["walk_forward"]

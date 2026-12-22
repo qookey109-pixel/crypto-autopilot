@@ -5,6 +5,7 @@
   "authority_receipt": "research/receipts/2026-12-22-strategy-feedback-v0-1-authority.json",
   "purpose": "Turn finished strategy evaluations and simulated-account results into traceable research input. A record explains a result. It never changes one.",
   "rules_written": "After the trend-family result was read and before any breakout or mean-reversion result was read.",
+  "rules_added": "cost_share and the readers for the market-state and Fibonacci reports were written before either evaluation had run and before any report held a cost breakdown. The reader for generated batches was written before batch 1 was evaluated.",
   "branch": "strategy-feedback-v0-1",
   "sources": {
     "evaluation_workflows": ["trend-family-evaluation-v0-1.yml"],
@@ -12,6 +13,7 @@
   },
   "diagnosis": {
     "one_weak_year_share": 0.66,
+    "cost_share": 0.66,
     "paper_policy": "config/strategy_research_loop_v0_1.json"
   },
   "change_requests": {
@@ -32,6 +34,16 @@
       "setting": "ADD_LIQUID_MARKETS_LISTED_BEFORE_THE_NEXT_RUN",
       "definition": "Keep every rule and parameter. Only the number of markets grows.",
       "source": "config/crypto_universe_v0_1.json"
+    }
+  },
+  "proposals": {
+    "schema": "qookey-strategy-generation-proposal-v0.1",
+    "generator": "config/strategy_generation_v0_1.json",
+    "meaning": "The closest idea in the generator's fixed list. It is related to the request but does not test it.",
+    "MARKET_STATE_GATE": {
+      "trend_following": {"trigger": "trend_pullback", "filter": "long_trend", "exit": "balanced"},
+      "breakout": {"trigger": "squeeze_release", "filter": "long_trend", "exit": "balanced"},
+      "mean_reversion": {"trigger": "rsi_recovery", "filter": "calm", "exit": "balanced"}
     }
   },
   "denied": [

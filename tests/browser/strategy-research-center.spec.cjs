@@ -50,6 +50,40 @@ for (const [name, mutate] of [
   });
 }
 
+test("saved yearly results are drawn with their numbers and stay out of the account", async ({ page }) => {
+  await page.goto("./#backtests");
+  const results = page.locator(".yearly-result");
+  await expect(results).toHaveCount(sample.qualification.records.filter(record => record.yearlyResults).length);
+  const trend = results.filter({ hasText: "趨勢追蹤" });
+  await expect(trend).toContainText("不合格");
+  await expect(trend.locator(".line-chart-plot")).toHaveCount(3);
+  await expect(trend.locator(".band")).toHaveCount(3);
+  const readout = trend.locator(".line-chart-readout").first();
+  await expect(readout).toContainText("8 個候選中 0 個獲利");
+  await expect(readout).toContainText("2024/08 起一年");
+  await trend.locator(".line-chart-plot").first().focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(readout).toContainText("2023/08 起一年");
+  await trend.getByText("看數字").click();
+  await expect(trend.locator("tbody tr")).toHaveCount(9);
+  await expect(trend.getByRole("link", { name: "查看報告" })).toHaveAttribute("href", /trend-family-evaluation-v0-1-report\.json$/);
+  const breakout = results.filter({ hasText: "突破交易" });
+  await expect(breakout.locator(".line-chart-plot")).toHaveCount(4);
+  await expect(breakout.locator(".line-chart-readout").first()).toContainText("−3.8%");
+  await expect(breakout.locator(".line-chart-readout").first()).toContainText("驗證年度：BTC −10.1%，ETH +1.2%，SOL −2.6%");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("yearly results that cannot be checked are not drawn", async ({ page }) => {
+  const data = clone();
+  data.qualification.authority = true;
+  await route(page, { json: data });
+  await page.goto("./#backtests");
+  await expect(page.locator("#yearly-results-status")).toContainText("未取得可以核對");
+  await expect(page.locator(".yearly-result")).toHaveCount(0);
+});
+
 test("strategy research center is readable and keyboard reachable on a 390px phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#strategy");

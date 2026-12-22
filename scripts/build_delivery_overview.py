@@ -359,6 +359,11 @@ def overview(root: Path = ROOT) -> tuple[str, str, dict, dict]:
       </section>'''
 
     labels = {
+        "coin-plans-v0-1.yml": (
+            "各幣種交易方案",
+            "每小時 :07（可能延遲）",
+            "讀取 Pionex 公開 K 線，更新到期的幣種與週期；只供網站顯示，不進模擬帳戶",
+        ),
         "github-paper-continuous-v0-1.yml": (
             "GitHub Paper 模擬帳戶",
             "每 2 小時 :37（可能延遲）",

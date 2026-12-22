@@ -1,0 +1,46 @@
+name: Coin plans V0.1
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      request_limit:
+        description: Most Pionex requests in this run. Empty uses the configured limit.
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: coin-plans-v0-1
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: paper-continuous-v0-1
+          path: paper-ledger
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      # The dashboard build reads the newest entry. Entries nobody reads for seven days expire.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: coin-plans
+          key: coin-plans-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: coin-plans-v0-1-
+      - name: Refresh the plans that are due
+        env:
+          REQUEST_LIMIT: ${{ inputs.request_limit }}
+        run: >-
+          python scripts/run_coin_plans_v0_1.py --state coin-plans --ledger paper-ledger
+          ${REQUEST_LIMIT:+--request-limit "${REQUEST_LIMIT}"}

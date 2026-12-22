@@ -134,15 +134,16 @@
       "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
       "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
       "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
-      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
+      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
     ],
     "summary": {
       "strategyCount": 9,
       "versionCount": 10,
       "latestResearchCounts": {
-        "PENDING_VERIFICATION": 6,
+        "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 3,
+        "REJECTED": 5,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -242,6 +243,90 @@
           "sharpe": null,
           "profitFactor": null,
           "tradeCount": 182
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": -41.63702051333333,
+                  "medianPct": -25.61447675666667,
+                  "highestPct": -22.948607416666665,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -34.95635097666667,
+                  "medianPct": -23.557084536666668,
+                  "highestPct": -16.917334193333335,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -36.47913346333333,
+                  "medianPct": -26.834955941666667,
+                  "highestPct": -13.919181036666666,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": -9.325522206666667,
+                  "medianPct": -5.399493406666667,
+                  "highestPct": -0.7843855833333334,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -2.90798487,
+                  "medianPct": 1.994545848333333,
+                  "highestPct": 5.911728490000001,
+                  "profitableCount": 5
+                },
+                {
+                  "lowestPct": -6.3730847766666665,
+                  "medianPct": -0.6018720533333335,
+                  "highestPct": 3.71258886,
+                  "profitableCount": 4
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": -1.77606482,
+                  "medianPct": 0.30950521833333333,
+                  "highestPct": 4.603882643333334,
+                  "profitableCount": 5
+                },
+                {
+                  "lowestPct": 0.9969622300000002,
+                  "medianPct": 3.063285656666667,
+                  "highestPct": 3.833822486666667,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": 0.6666317099999999,
+                  "medianPct": 2.51466215,
+                  "highestPct": 3.7495950733333334,
+                  "profitableCount": 8
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
         }
       },
       {
@@ -250,16 +335,135 @@
         "version": "library-v0.1",
         "latest": true,
         "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
-          "sourceStatus": "ROUTING_RULE_PREPARED",
-          "evaluatedOn": null,
-          "evidence": "config/strategy_library_v0_1.json",
-          "runId": null
+          "state": "REJECTED",
+          "reason": "選出的候選在驗證年度未過關，3 個幣種中 3 個不合格",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+          "runId": 51015490101
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 5.04156637,
+          "winRatePct": null,
+          "maxDrawdownPct": 4.7673701757596,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 289
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-price-family-evaluation-v0-2-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -63.0917053,
+                  "medianPct": -38.02562425,
+                  "highestPct": -23.115368739999997,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -60.515669046666666,
+                  "medianPct": -35.32329816166667,
+                  "highestPct": 0.06071119666666528,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -65.06811338,
+                  "medianPct": -46.91207009,
+                  "highestPct": -34.996874240000004,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -25.46895052666667,
+                  "medianPct": -7.9085129783333326,
+                  "highestPct": -0.2948917900000003,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -16.103622376666667,
+                  "medianPct": -0.8865220083333336,
+                  "highestPct": 10.877013703333333,
+                  "profitableCount": 5
+                },
+                {
+                  "lowestPct": -16.69644514333333,
+                  "medianPct": -0.631302691666667,
+                  "highestPct": 3.639618073333333,
+                  "profitableCount": 6
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -0.34434666333333336,
+                  "medianPct": 4.286709116666667,
+                  "highestPct": 7.46447954,
+                  "profitableCount": 11
+                },
+                {
+                  "lowestPct": 5.5141589699999995,
+                  "medianPct": 9.786931981666665,
+                  "highestPct": 16.112311336666668,
+                  "profitableCount": 12
+                },
+                {
+                  "lowestPct": -0.0012200633333332433,
+                  "medianPct": 4.55124883,
+                  "highestPct": 5.471111923333333,
+                  "profitableCount": 11
+                }
+              ]
+            }
+          ],
+          "selected": {
+            "name": "選出的候選：長線（4 小時 K 線）",
+            "returnsPct": [
+              5.04156637,
+              10.29522029,
+              5.471111923333333
+            ],
+            "validation": {
+              "returnPct": -3.8288410833333337,
+              "symbols": [
+                {
+                  "symbol": "BTCUSDT",
+                  "returnPct": -10.08076054
+                },
+                {
+                  "symbol": "ETHUSDT",
+                  "returnPct": 1.17533524
+                },
+                {
+                  "symbol": "SOLUSDT",
+                  "returnPct": -2.58109795
+                }
+              ]
+            }
+          },
+          "validationStart": "2025-08-01"
+        }
       },
       {
         "strategyId": "MOMENTUM",
@@ -276,7 +480,8 @@
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": null,
+        "yearlyResults": null
       },
       {
         "strategyId": "MEAN_REVERSION",
@@ -284,16 +489,111 @@
         "version": "library-v0.1",
         "latest": true,
         "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
-          "sourceStatus": "ROUTING_RULE_PREPARED",
-          "evaluatedOn": null,
-          "evidence": "config/strategy_library_v0_1.json",
-          "runId": null
+          "state": "REJECTED",
+          "reason": "36 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+          "runId": 51015490101
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -4.423381383333333,
+          "winRatePct": null,
+          "maxDrawdownPct": 5.23572520102017,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 293
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-price-family-evaluation-v0-2-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -78.74127512333332,
+                  "medianPct": -62.38852248333333,
+                  "highestPct": -42.61450706,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -76.98420895333334,
+                  "medianPct": -62.677192051666665,
+                  "highestPct": -38.86152860666667,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -79.91996862,
+                  "medianPct": -64.94357253666666,
+                  "highestPct": -34.74053134333334,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -32.11680960666666,
+                  "medianPct": -21.70844199333333,
+                  "highestPct": -9.385925366666667,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -33.14730920666667,
+                  "medianPct": -19.183201698333335,
+                  "highestPct": -12.569970716666667,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -26.36219577,
+                  "medianPct": -13.829274275,
+                  "highestPct": -7.754799883333334,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -7.6432413100000005,
+                  "medianPct": -4.345954703333333,
+                  "highestPct": -1.95480094,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -6.979856906666666,
+                  "medianPct": -4.361413578333333,
+                  "highestPct": -2.65289169,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -5.498817,
+                  "medianPct": -2.8232817433333337,
+                  "highestPct": -0.2761501833333332,
+                  "profitableCount": 0
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
       },
       {
         "strategyId": "HIGH_VOLATILITY_TREND",
@@ -310,7 +610,8 @@
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": null,
+        "yearlyResults": null
       },
       {
         "strategyId": "LOW_VOLATILITY_RANGE",
@@ -327,7 +628,8 @@
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": null,
+        "yearlyResults": null
       },
       {
         "strategyId": "SSTATE_INTRADAY_BASELINE",
@@ -344,7 +646,8 @@
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
-        "metrics": null
+        "metrics": null,
+        "yearlyResults": null
       },
       {
         "strategyId": "ZEC_STRATEGY",
@@ -372,6 +675,47 @@
           "sharpe": null,
           "profitFactor": null,
           "tradeCount": 627
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-09-21-zec-v0-3-development-diagnostic-v0-1.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01",
+            "2025-08-01"
+          ],
+          "groups": [
+            {
+              "name": "ZEC（15 分 K 線，每筆風險 1%）",
+              "candidateCount": 16,
+              "years": [
+                {
+                  "lowestPct": -8.82718169,
+                  "medianPct": -7.33312763,
+                  "highestPct": -5.68483936,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -16.23595307,
+                  "medianPct": -12.0079475,
+                  "highestPct": -8.12511401,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -9.18891581,
+                  "medianPct": -2.78631048,
+                  "highestPct": 2.62983652,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": 4.84593122,
+                  "medianPct": 8.76714894,
+                  "highestPct": 11.45304736,
+                  "profitableCount": 16
+                }
+              ]
+            }
+          ]
         }
       },
       {
@@ -400,6 +744,47 @@
           "sharpe": null,
           "profitFactor": null,
           "tradeCount": 627
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-09-21-zec-v0-4-development-run-35618367238-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01",
+            "2025-08-01"
+          ],
+          "groups": [
+            {
+              "name": "ZEC（15 分 K 線）",
+              "candidateCount": 6,
+              "years": [
+                {
+                  "lowestPct": -6.0073329,
+                  "medianPct": -3.127193815,
+                  "highestPct": -2.02964259,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -10.68657455,
+                  "medianPct": -9.04406514,
+                  "highestPct": -8.12511401,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -1.60740757,
+                  "medianPct": 0.553707245,
+                  "highestPct": 1.80814543,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": 6.28084212,
+                  "medianPct": 9.612655570000001,
+                  "highestPct": 16.05150952,
+                  "profitableCount": 6
+                }
+              ]
+            }
+          ]
         }
       },
       {
@@ -428,7 +813,8 @@
           "sharpe": null,
           "profitFactor": 0.99368032,
           "tradeCount": 841
-        }
+        },
+        "yearlyResults": null
       }
     ]
   },

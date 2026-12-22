@@ -170,8 +170,11 @@ def test_workflow_pins_the_baseline_runtime():
 class ScheduledRun:
     """Wire the entrypoint to synthetic storage metadata."""
 
-    def __init__(self, monkeypatch, observed, *, run_id=POLICY["baseline"]["training_run_id"]):
-        monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    def __init__(
+        self, monkeypatch, observed, *,
+        run_id=POLICY["baseline"]["training_run_id"], event="schedule",
+    ):
+        monkeypatch.setenv("GITHUB_EVENT_NAME", event)
         monkeypatch.setattr(v04, "_require_live_main", lambda: "a" * 40)
         monkeypatch.setattr(v04.runner, "require_execution_window", lambda *a, **k: None)
         monkeypatch.setattr(v04.runner, "create_store", lambda: object())
@@ -203,7 +206,30 @@ def test_scheduled_entrypoint_passes_on_rotation_and_fails_on_real_change(monkey
     assert (report["reason"], code) == ("BASELINE_CHANGED", 2)
 
 
-def test_manual_dispatch_stays_skipped_without_storage_access(monkeypatch):
-    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+def test_manual_dispatch_runs_the_same_read_only_comparison(monkeypatch):
+    report, code = ScheduledRun(
+        monkeypatch, runtime("pinned_runner_probe"), event="workflow_dispatch"
+    ).run()
+    assert (report["status"], code) == ("NO_CHANGE", 0)
+    assert report["training_performed"] is False and report["r2_writes_performed"] is False
+
+
+def test_manual_dispatch_off_main_stops_before_storage(monkeypatch):
+    run = ScheduledRun(monkeypatch, runtime("baseline"), event="workflow_dispatch")
+
+    def off_main():
+        raise v04.BootstrapBlocked("execution must use protected main")
+
+    def no_storage():
+        raise AssertionError("storage must not be opened")
+
+    monkeypatch.setattr(v04, "_require_live_main", off_main)
+    monkeypatch.setattr(v04.runner, "create_store", no_storage)
+    with pytest.raises(v04.BootstrapBlocked, match="protected main"):
+        run.run()
+
+
+def test_push_stays_skipped_without_storage_access(monkeypatch):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     report, code = script._run(Namespace(), v04._base_report("SKIPPED", "SYNTHETIC", event="x"))
     assert (report["status"], report["r2_access_performed"], code) == ("SKIPPED", False, 0)

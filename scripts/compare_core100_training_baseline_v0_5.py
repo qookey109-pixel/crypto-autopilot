@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cloud-only weekly Core100 baseline comparison under runtime policy V0.1.
+"""Cloud-only weekly or manual Core100 baseline comparison under runtime policy V0.1.
 
 Comparison only. The one-time V0.2 bootstrap is consumed, so this entrypoint has
 no training call, no R2 write call and no path that republishes the baseline.
@@ -36,7 +36,7 @@ v04 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(v04)
 
 POLICY_PATH = "config/core100_runtime_comparison_policy_v0_1.json"
-POLICY_RECEIPT_PATH = "research/receipts/2026-12-22-core100-runtime-comparison-policy-v0-1.json"
+POLICY_RECEIPT_PATH = "research/receipts/2026-12-22-core100-manual-comparison-v0-1.json"
 RECEIPT_SCHEMA = "qookey-core100-runtime-comparison-policy-receipt-v0.1"
 ENTRYPOINT_PATH = "scripts/compare_core100_training_baseline_v0_5.py"
 POLICY_MODULE_PATH = "src/crypto_autopilot/training/fingerprint_runtime_policy_v0_1.py"
@@ -90,7 +90,8 @@ def _validate_policy_and_sources() -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def _run(args: argparse.Namespace, report: dict[str, Any]) -> tuple[dict[str, Any], int]:
-    if os.environ.get("GITHUB_EVENT_NAME", "") != "schedule":
+    # A manual run on main performs the same read-only comparison as the schedule.
+    if os.environ.get("GITHUB_EVENT_NAME", "") not in {"schedule", "workflow_dispatch"}:
         return report, 0
     if (args.config, args.authority, args.runtime_policy) != (
         Path(v04.DATA_CONFIG_PATH), Path(v04.DATA_AUTHORITY_PATH), Path(POLICY_PATH)

@@ -1,0 +1,48 @@
+{
+  "schema": "qookey-generated-batch-evaluation-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-authority.json",
+  "purpose": "Test the first batch of generated strategies once on the shared real history.",
+  "known_when_written": "The trend result was known when the parts list was written. The breakout and mean-reversion result became known after batch 1 was recorded, and nothing in the batch changed.",
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "candidate_plan": "config/price_family_historical_evaluation_v0_2.json",
+  "earlier_pullback_plan": "config/fibonacci_pullback_research_plan_v0_1.json",
+  "generated_batch": {
+    "batch": 1,
+    "batch_sha256": "34bc3463d01c401b805bf99952ff9a90b0bf82d91835bcf577d5ac8c259a796e",
+    "config": "config/strategy_generation_v0_1.json",
+    "budget": "config/strategy_trial_budget_v0_1.json",
+    "ledger": "research/generated_strategies/ledger-v0-1.json"
+  },
+  "candidate_count": {
+    "generated": 24,
+    "trials_including_earlier_families": 162
+  },
+  "acceptance": {
+    "selection": "The shared selection policy, applied to each idea separately",
+    "validation_openings": 1,
+    "validation_candidate": "The idea winner with the best worst UPDATE year",
+    "if_it_fails": "REJECT_THE_BATCH_WITHOUT_OPENING_VALIDATION_FOR_ANOTHER_IDEA",
+    "same_gates_as_shared_plan": true,
+    "best_possible_outcome": "FORWARD_SHADOW_REVIEW"
+  },
+  "known_limits": [
+    "The year 2025-08 to 2026-07 was already opened for a breakout candidate, so a pass needs new forward data before Paper use.",
+    "Market-state selection is one more trial in the shared budget. It has no fixed parameter set, so the overfitting checks cannot include it."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

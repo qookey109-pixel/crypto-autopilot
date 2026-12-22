@@ -13,6 +13,7 @@ on:
       - "Research Automation Health V0.2"
       - "GitHub Paper public market pilot V0.1"
       - "GitHub Paper continuous account V0.1"
+      - "Trend Family Historical Evaluation V0.1"
       - "Research Signal Layer V0.2"
       - "Research Signal Quality V0.1"
       - "Resource Hub Supply Chain V0.2"
@@ -189,6 +190,8 @@ jobs:
         run: |
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
+          node --check web/assets/js/home.js
+          node --check web/assets/js/charts.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
           node --test tests/dashboard_paper_readiness.test.cjs
@@ -403,6 +406,8 @@ jobs:
           assert Path('_site/assets/css/styles.css').is_file()
           assert Path('_site/assets/js/app.js').is_file()
           assert Path('_site/assets/js/paper-account.js').is_file()
+          assert Path('_site/assets/js/home.js').is_file()
+          assert Path('_site/assets/js/charts.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
 

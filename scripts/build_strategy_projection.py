@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
+import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -275,9 +277,12 @@ QUALIFICATION_SOURCES = {
     "trend_evaluation": (
         "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
     ),
+    "price_evaluation": (
+        "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
+    ),
 }
 # Completed historical evaluations. A family uses the last receipt that names it.
-FAMILY_EVALUATIONS = ("trend_evaluation",)
+FAMILY_EVALUATIONS = ("trend_evaluation", "price_evaluation")
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -365,7 +370,12 @@ def classify_family_evaluation(result: dict[str, Any]) -> tuple[str, str]:
     if outcome == "REJECT" and status == "ISOLATED_PEAK_REJECTED":
         return "REJECTED", f"{total} 個候選中 {profitable} 個每年獲利，但最佳候選的相鄰參數不穩定"
     if outcome == "REJECT" and status == "CANDIDATE_FROZEN":
-        return "REJECTED", "選出的候選沒有通過驗證年度的檢查"
+        checks = result.get("validation") or {}
+        failed = sum(check.get("passed") is not True for check in checks.values())
+        return (
+            "REJECTED",
+            f"選出的候選在驗證年度未過關，{len(checks)} 個幣種中 {failed} 個不合格",
+        )
     if outcome == "STAGE_TWO_REVIEW" and status == "CANDIDATE_FROZEN":
         return "IN_RESEARCH", "通過第一階段歷史驗證，尚待分市場環境驗證與人工審查"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
@@ -402,6 +412,7 @@ def _qualification_record(
     evaluated_on: str | None = None,
     run_id: int | None = None,
     metrics: dict[str, Any] | None = None,
+    yearly_results: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return {
         "strategyId": strategy_id,
@@ -419,6 +430,127 @@ def _qualification_record(
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": metrics,
+        "yearlyResults": yearly_results,
+    }
+
+
+HORIZON_NAMES = {
+    "INTRADAY": "短線（15 分 K 線）",
+    "MULTIDAY": "中線（1 小時 K 線）",
+    "SWING": "長線（4 小時 K 線）",
+}
+
+
+def _load_report(path: str, sha256: str) -> dict[str, Any]:
+    content = (ROOT / path).read_bytes()
+    if hashlib.sha256(content).hexdigest() != sha256:
+        raise RuntimeError(f"saved report does not match its receipt: {path}")
+    return json.loads(content)
+
+
+def _yearly_group(name: str, returns: list[list[float]]) -> dict[str, Any]:
+    """Spread of all candidates in each year. returns holds one row per candidate."""
+    return {
+        "name": name,
+        "candidateCount": len(returns),
+        "years": [
+            {
+                "lowestPct": min(year),
+                "medianPct": statistics.median(year),
+                "highestPct": max(year),
+                "profitableCount": sum(value > 0 for value in year),
+            }
+            for year in zip(*returns, strict=True)
+        ],
+    }
+
+
+def _selected_candidate(result: dict[str, Any], candidates: dict[str, Any]) -> dict[str, Any] | None:
+    """Follow the chosen candidate into the validation year, which decides the outcome."""
+    checks = result.get("validation")
+    if not checks:
+        return None
+    candidate = candidates[result["selected_candidate_id"]]
+    return {
+        "name": f"選出的候選：{HORIZON_NAMES[candidate['horizon']]}",
+        "returnsPct": candidate["fold_return_pct"],
+        "validation": {
+            # Every year pools the symbols with equal weight, as the evaluation plan does.
+            "returnPct": statistics.fmean(check["base_return_pct"] for check in checks.values()),
+            "symbols": [
+                {"symbol": symbol, "returnPct": check["base_return_pct"]}
+                for symbol, check in checks.items()
+            ],
+        },
+    }
+
+
+def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str, Any]:
+    source = receipt["report"]
+    report = _load_report(source["path"], source["sha256"])
+    if "families" in report:
+        report = report["families"][family_id.lower()]
+    horizons: dict[str, list[list[float]]] = {}
+    for candidate in report["candidates"].values():
+        horizons.setdefault(candidate["horizon"], []).append(candidate["fold_return_pct"])
+    first, last = (int(day[:4]) for day in receipt["update_period"])
+    return {
+        "source": source["path"],
+        "yearStarts": [f"{year}{receipt['update_period'][0][4:]}" for year in range(first, last)],
+        "groups": [
+            _yearly_group(name, horizons[horizon])
+            for horizon, name in HORIZON_NAMES.items()
+            if horizon in horizons
+        ],
+        "selected": _selected_candidate(receipt["families"][family_id], report["candidates"]),
+        "validationStart": receipt["update_period"][1],
+    }
+
+
+def _fold_start(fold_id: str) -> str:
+    return f"{fold_id.removeprefix('dev-')[:7]}-01"
+
+
+def _zec_v0_3_yearly_results() -> dict[str, Any]:
+    """Only the 16 candidates with the lowest risk setting have a saved yearly summary."""
+    path = "research/receipts/2026-09-21-zec-v0-3-development-diagnostic-v0-1.json"
+    saved = _load(ROOT / path)["one_percent_risk_slice"]
+    return {
+        "source": path,
+        "yearStarts": [_fold_start(fold["fold_id"]) for fold in saved["fold_summary"]],
+        "groups": [
+            {
+                "name": "ZEC（15 分 K 線，每筆風險 1%）",
+                "candidateCount": saved["signal_configuration_count"],
+                "years": [
+                    {
+                        "lowestPct": fold["worst_return_pct"],
+                        "medianPct": fold["median_return_pct"],
+                        "highestPct": fold["best_return_pct"],
+                        "profitableCount": fold["positive_signal_config_count"],
+                    }
+                    for fold in saved["fold_summary"]
+                ],
+            }
+        ],
+    }
+
+
+def _zec_v0_4_yearly_results(receipt: dict[str, Any]) -> dict[str, Any]:
+    saved = receipt["artifact"]
+    path = saved["permanent_report_path"]
+    folds: dict[str, dict[str, float]] = {}
+    for cell in _load_report(path, saved["report_sha256"])["development"]["matrix"]:
+        folds.setdefault(cell["candidate_id"], {})[cell["fold_id"]] = cell["metrics"]["return_pct"]
+    years = sorted(next(iter(folds.values())))
+    return {
+        "source": path,
+        "yearStarts": [_fold_start(fold_id) for fold_id in years],
+        "groups": [
+            _yearly_group(
+                "ZEC（15 分 K 線）", [[row[year] for year in years] for row in folds.values()]
+            )
+        ],
     }
 
 
@@ -475,6 +607,7 @@ def _family_record(
                 evaluated_on=receipt["date"],
                 run_id=receipt["workflow"]["run_id"],
                 metrics=_family_metrics(receipt, result),
+                yearly_results=_family_yearly_results(receipt, family_id),
             )
     return _qualification_record(
         family_id,
@@ -548,7 +681,10 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
             "docs/STRATEGY_REPLAY_READINESS_V0_1.md",
         )
     )
-    for key, version, latest in (("zec_v0_3", "v0.3", False), ("zec_v0_4", "v0.4", True)):
+    for key, version, latest, yearly_results in (
+        ("zec_v0_3", "v0.3", False, _zec_v0_3_yearly_results()),
+        ("zec_v0_4", "v0.4", True, _zec_v0_4_yearly_results(loaded["zec_v0_4"])),
+    ):
         receipt = loaded[key]
         records.append(
             _qualification_record(
@@ -562,6 +698,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
                 evaluated_on=receipt["date"],
                 run_id=receipt["authority"]["run_id"],
                 metrics=_development_metrics(receipt, loaded[f"{key}_matrix"]),
+                yearly_results=yearly_results,
             )
         )
     macd = loaded["macd_zec_v0_2"]

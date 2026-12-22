@@ -93,16 +93,24 @@ def regime(now: int) -> MarketRegimeSnapshot:
         broad_risk_off_votes=0, state="ALT_EXPANSION")
 
 
-def register(root: Path) -> dict:
-    """Write a synthetic qualification receipt and return the registry that names it."""
-    name = "research/receipts/synthetic.json"
+def shadow_report(strategy: str, code: str) -> dict:
+    report = {"strategy_id": strategy, "implementation_sha256": code,
+              "state": "READY_FOR_HUMAN_REVIEW"}
+    return {**report, "report_id": _canonical_sha256(report)}
+
+
+def register(root: Path, strategy: str = STRATEGY, entry_rule=rule, shadow=None) -> dict:
+    """Write synthetic receipts and return the registry that names them."""
+    code = entries.rule_sha256(entry_rule)
+    name, reviewed = "research/receipts/synthetic.json", "research/receipts/shadow.json"
     (root / name).parent.mkdir(parents=True, exist_ok=True)
     (root / name).write_text(json.dumps({"family_validation_report": FAMILY_REPORT}))
-    code = entries.rule_sha256(rule)
+    (root / reviewed).write_text(json.dumps({
+        "decision": "SHADOW_PASSED", "shadow_report": shadow or shadow_report(strategy, code)}))
     return {
         **runner.REGISTRY, "status": "QUALIFIED_PAPER_STRATEGIES_AVAILABLE",
         "strategies": [{
-            "strategy_id": STRATEGY, "strategy_family": FAMILY, "provider": "PIONEX_PUBLIC",
+            "strategy_id": strategy, "strategy_family": FAMILY, "provider": "PIONEX_PUBLIC",
             "symbols": ["BTC_USDT_PERP", "ETH_USDT_PERP", "SOL_USDT_PERP"],
             "regimes": ["ALT_EXPANSION"], "implementation_sha256": code,
             "model_dependency": "NONE",
@@ -110,6 +118,9 @@ def register(root: Path) -> dict:
                 "state": "PAPER_ELIGIBLE", "paper_execution_authorized": True,
                 "receipt_path": name, "implementation_sha256": code,
                 "receipt_sha256": hashlib.sha256((root / name).read_bytes()).hexdigest(),
+                "shadow_receipt_path": reviewed,
+                "shadow_receipt_sha256":
+                    hashlib.sha256((root / reviewed).read_bytes()).hexdigest(),
                 "family_validation_report_sha256": _canonical_sha256(FAMILY_REPORT),
                 **dict.fromkeys(("holdout_accessed", "source_switch_authorized",
                                  "model_promotion_authorized", "real_money_order_authorized",
@@ -313,6 +324,25 @@ class StrategyBindingTests(unittest.TestCase):
         self.rejected("FAMILY_VALIDATION_REPORT_MISMATCH")
         qualification["receipt_path"] = "research/receipts/../../outside.json"
         self.rejected("QUALIFICATION_RECEIPT_MISSING")
+
+    def test_paper_needs_a_passed_shadow_review_of_the_same_code(self) -> None:
+        code = entries.rule_sha256(rule)
+        ready = shadow_report(STRATEGY, code)
+        for report in (
+            shadow_report("another-strategy", code),
+            shadow_report(STRATEGY, "0" * 64),
+            {**ready, "state": "NOT_PASSED"},
+            {**ready, "results": "edited after the report"},
+        ):
+            with self.subTest(report=report):
+                self.registry = register(self.root, shadow=report)
+                self.rejected("SHADOW_REVIEW_NOT_PASSED")
+        self.registry = register(self.root)
+        qualification = self.registry["strategies"][0]["qualification"]
+        qualification["shadow_receipt_sha256"] = "0" * 64
+        self.rejected("SHADOW_RECEIPT_CHANGED")
+        del qualification["shadow_receipt_path"]
+        self.rejected("SHADOW_RECEIPT_MISSING")
 
 
 class AccountRiskTests(unittest.TestCase):

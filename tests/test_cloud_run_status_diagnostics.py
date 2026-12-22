@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts.build_cloud_run_status import project_diagnostic_run
+from scripts.build_cloud_run_status import project_diagnostic_run, project_recent_runs
 
 
 WORKFLOW = "cloud-paper-billing-history-v0-1.yml"
@@ -59,6 +59,29 @@ class DiagnosticRunProjectionTests(unittest.TestCase):
     def test_empty_run_list_is_reported_as_no_run(self) -> None:
         projected = project_diagnostic_run([], WORKFLOW)
         self.assertEqual(projected["state"], "NO_RUN")
+
+    def test_research_run_is_found_by_its_title(self) -> None:
+        trend = run(run_id=50) | {"display_title": "Family evaluation trend-v0-1"}
+        breakout = run(run_id=51) | {"display_title": "Family evaluation breakout-reversion-v0-2"}
+        projected = project_diagnostic_run(
+            [trend, breakout], WORKFLOW, run_title="Family evaluation trend-v0-1")
+        self.assertEqual(projected["runId"], 50)
+
+    def test_pull_request_trial_must_come_from_this_repository(self) -> None:
+        trial = run(run_id=60, branch="feature", event="pull_request")
+        fork = run(run_id=61, branch="feature", event="pull_request", repository="someone/else")
+        projected = project_diagnostic_run([trial, fork], WORKFLOW, event="pull_request")
+        self.assertEqual(projected["runId"], 60)
+
+
+class RecentRunProjectionTests(unittest.TestCase):
+    def test_keeps_the_newest_scheduled_runs_in_order(self) -> None:
+        runs = [run(run_id=index, event="schedule", conclusion="success") for index in range(1, 16)]
+        runs += [run(run_id=99), run(run_id=98, event="schedule", branch="feature")]
+        recent = project_recent_runs(runs, WORKFLOW)
+        self.assertEqual([row["runId"] for row in recent], list(range(15, 3, -1)))
+        self.assertEqual(recent[0], {
+            "runId": 15, "state": "WORKFLOW_SUCCESS", "startedAtUtc": "2026-10-01T21:54:29Z"})
 
 
 if __name__ == "__main__":

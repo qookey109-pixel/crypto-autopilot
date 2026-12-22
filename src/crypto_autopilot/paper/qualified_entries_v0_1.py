@@ -87,13 +87,41 @@ def rule_sha256(rule: EntryRule) -> str:
     return hashlib.sha256(Path(source).read_bytes()).hexdigest()
 
 
+def read_receipt(root: Path, path: object, sha256: object, name: str) -> dict[str, Any]:
+    """Read a committed receipt that the caller names by path and content hash."""
+    target = (root / str(path)).resolve()
+    if (root / "research/receipts").resolve() not in target.parents or not target.is_file():
+        raise StrategyNotExecutable(f"{name}_RECEIPT_MISSING")
+    body = target.read_bytes()
+    if hashlib.sha256(body).hexdigest() != sha256:
+        raise StrategyNotExecutable(f"{name}_RECEIPT_CHANGED")
+    return json.loads(body)
+
+
+def _require_shadow_review(registration: Mapping[str, Any], root: Path) -> None:
+    """Paper needs a reviewed Shadow report for exactly this strategy and code."""
+    qualification = registration["qualification"]
+    review = read_receipt(root, qualification.get("shadow_receipt_path"),
+                          qualification.get("shadow_receipt_sha256"), "SHADOW")
+    report = review.get("shadow_report")
+    if (
+        review.get("decision") != "SHADOW_PASSED"
+        or not isinstance(report, dict)
+        or report.get("state") != "READY_FOR_HUMAN_REVIEW"
+        or report.get("report_id") != _canonical_sha256(
+            {key: value for key, value in report.items() if key != "report_id"})
+        or report.get("strategy_id") != registration["strategy_id"]
+        or report.get("implementation_sha256") != registration["implementation_sha256"]
+    ):
+        raise StrategyNotExecutable("SHADOW_REVIEW_NOT_PASSED")
+
+
 def load_qualified_strategies(
     registry: Mapping[str, Any], root: Path,
     rules: Mapping[str, EntryRule] = ENTRY_RULES,
 ) -> tuple[QualifiedStrategy, ...]:
     """Bind each registration to its reviewed code and its recorded evidence."""
     output = []
-    receipts = (root / "research/receipts").resolve()
     registrations: Mapping[str, Mapping[str, Any]] = validate_strategy_registry(registry)
     for strategy_id, registration in registrations.items():
         rule = rules.get(strategy_id)
@@ -102,16 +130,13 @@ def load_qualified_strategies(
         if rule_sha256(rule) != registration["implementation_sha256"]:
             raise StrategyNotExecutable("STRATEGY_RULE_CHANGED_AFTER_QUALIFICATION")
         qualification = registration["qualification"]
-        path = (root / qualification["receipt_path"]).resolve()
-        if receipts not in path.parents or not path.is_file():
-            raise StrategyNotExecutable("QUALIFICATION_RECEIPT_MISSING")
-        body = path.read_bytes()
-        if hashlib.sha256(body).hexdigest() != qualification["receipt_sha256"]:
-            raise StrategyNotExecutable("QUALIFICATION_RECEIPT_CHANGED")
-        report = json.loads(body).get("family_validation_report")
+        report = read_receipt(root, qualification["receipt_path"],
+                              qualification["receipt_sha256"], "QUALIFICATION",
+                              ).get("family_validation_report")
         if (not isinstance(report, dict) or _canonical_sha256(report)
                 != qualification["family_validation_report_sha256"]):
             raise StrategyNotExecutable("FAMILY_VALIDATION_REPORT_MISMATCH")
+        _require_shadow_review(registration, root)
         output.append(QualifiedStrategy(registration, report, rule))
     return tuple(output)
 

@@ -113,6 +113,21 @@ class TrendFamilyEvaluationTests(unittest.TestCase):
             self.assertAlmostEqual(compounded * 100, result.return_pct, places=5)
             self.assertGreater(max(result.daily_exposure), 0)
 
+    def test_trade_details_add_up_to_the_net_result(self) -> None:
+        series = _series(40)
+        plans = trend.build_plans(series, self.candidates[0], self.proposal["rules"])
+        window = self._window(series, plans)
+        details = trend.trade_details({"BTCUSDT": [window]})
+        costs = details["cost_breakdown"]
+        self.assertAlmostEqual(costs["net_result_usd"], window.return_pct * 100, places=4)
+        self.assertAlmostEqual(
+            costs["result_before_costs_usd"],
+            sum(t.quantity * (t.raw_exit_price - t.raw_entry_price) for t in window.trades),
+            places=2,
+        )
+        self.assertEqual(sum(details["exit_reasons"].values()), window.trade_count)
+        self.assertEqual(details["by_symbol"], {"BTCUSDT": [window.return_pct]})
+
     def test_costs_lower_the_result(self) -> None:
         series = _series(60)
         plans = trend.build_plans(series, self.candidates[0], self.proposal["rules"])

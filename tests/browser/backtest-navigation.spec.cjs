@@ -3,7 +3,8 @@ const { test, expect } = require("@playwright/test");
 const sample = require("../../web/data/research-evidence.json");
 test("backtest shortcuts retain the evidence section after reloading", async ({ page }) => {
   await page.goto("./");
-  await page.locator('.nav-item[data-view="backtests"]').click();
+  await page.locator(".nav-item", { hasText: "策略研究" }).click();
+  await page.locator('.sub-nav-item[data-view="backtests"]').click();
   const panel = page.locator("#view-backtests");
   const shortcuts = panel.getByRole("navigation", { name: "回測快速導覽" });
   await expect(shortcuts).toBeVisible({ timeout: 1800 });
