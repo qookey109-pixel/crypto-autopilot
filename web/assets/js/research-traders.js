@@ -95,7 +95,7 @@ function tradersStatus(data) {
 
 function renderResearchTraders(data) {
   const ready = tradersSafe(data) && ["READY", "WAITING"].includes(data.status) && data.traders.length > 0;
-  document.getElementById("trader-result").hidden = !ready;
+  document.querySelectorAll("[data-trader-result]").forEach(part => { part.hidden = !ready; });
   document.getElementById("trader-status").textContent = ready ? tradersStatus(data)
     : tradersSafe(data) && data.status === "NOT_BUILT" ? "這個版本還沒有帶入研究區的結果。"
       : "目前讀不到可以核對的研究區結果。";

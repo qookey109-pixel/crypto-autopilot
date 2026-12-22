@@ -248,6 +248,21 @@ test("the account stays visible when the research snapshot fails", async ({ page
   await expect(field(page, "overview", "equity")).toHaveText("US$10,000.00");
 });
 
+test("another tab of the account keeps the tabs in place", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serve(page, { json: cashOnly() });
+  await page.goto("./#performance");
+  const tab = page.locator('.sub-nav-item[data-view="trades"]');
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+  const before = await tab.boundingBox();
+  await tab.click();
+  await expect(page.locator("#view-trades")).toBeVisible();
+  expect(await tab.boundingBox()).toEqual(before);
+  await page.locator("#menu-button").click();
+  await page.locator(".nav-item", { hasText: "交易方案" }).click();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test("account views fit a 390px phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await serve(page, { json: traded() });

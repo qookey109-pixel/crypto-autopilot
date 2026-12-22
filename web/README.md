@@ -206,7 +206,9 @@ pressing it reads them again.
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision. The coloured part above the three tabs is the same for all of them:
   the equity, the result so far, the win rate and the largest drawdown
-- Strategy research: one line and one bar for all strategies, then a list on the
+- Strategy research: the coloured part shows how many strategies there are, how many
+  passed each stage and one bar by research state. The stages are never added up. Below is
+  a list on the
   left and the chosen strategy on the right with its reason, saved figures and
   yearly returns. Signals, backtest evidence and forecasts have their own tabs.
   A line is the median return of all tested
@@ -215,7 +217,8 @@ pressing it reads them again.
   that tested it.
   `build_strategy_projection.py` reads them from the saved evaluation reports as
   `yearlyResults`. They are never mixed with the Paper account.
-- System: every scheduled job in plain words, the ones that need attention first, the
+- System: the coloured part shows how many jobs are fine and names those that are not. Below
+  is every scheduled job in plain words, the ones that need attention first, the
   latest run of each research task that has no schedule, and the verified data and
   model facts. Codes, run ids and history records wait
   in one closed section, 技術細節. Data Health and Risk & Gates have their own tabs.
