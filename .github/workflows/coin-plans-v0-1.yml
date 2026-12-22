@@ -38,8 +38,9 @@ jobs:
             echo "::notice::The environment hourly-timer has no wait timer. The schedule starts the next refresh."
             exit 0
           fi
-          # Bars close on the hour. When that is near, start two minutes after it.
-          left=$(( (3720 - now % 3600) % 3600 ))
+          # Bars close on the hour and a Paper slot begins at minute 7. When that is near, start
+          # at minute 5, so the refresh ends when the Paper account can start without waiting.
+          left=$(( (3900 - now % 3600) % 3600 ))
           if (( left <= 900 )); then sleep "${left}"; fi
           echo "due=true" >> "${GITHUB_OUTPUT}"
   refresh:
@@ -83,7 +84,7 @@ jobs:
     needs: refresh
     if: ${{ !cancelled() && needs.refresh.result != 'skipped' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       actions: write
     env:
@@ -102,9 +103,23 @@ jobs:
           fi
           gh workflow run coin-plans-v0-1.yml --ref main -f asked_at="$(date +%s)"
       # The same timer wakes the Paper account, which records at most one cycle in two hours.
-      - name: Start the Paper account
+      # A run that the workflow token started wakes no other workflow when it ends, so this job
+      # waits for it and then starts what reads the account.
+      - name: Start the Paper account and wait for it
         if: ${{ !cancelled() }}
-        run: gh workflow run github-paper-continuous-v0-1.yml --ref main
-      - name: Publish the new plans
-        if: ${{ !cancelled() && needs.refresh.result == 'success' }}
+        run: |
+          asked="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh workflow run github-paper-continuous-v0-1.yml --ref main
+          for _ in $(seq 60); do
+            sleep 10
+            state="$(gh api -X GET "repos/${GH_REPO}/actions/workflows/github-paper-continuous-v0-1.yml/runs" \
+              -f event=workflow_dispatch -f created=">=${asked}" --jq '.workflow_runs[0].status // "none"')" || continue
+            if [[ "${state}" == "completed" ]]; then exit 0; fi
+          done
+          echo "::warning::The Paper account is still running. The next refresh publishes its result."
+      - name: Update the strategy feedback
+        if: ${{ !cancelled() }}
+        run: gh workflow run strategy-feedback-v0-1.yml --ref main
+      - name: Build the dashboard
+        if: ${{ !cancelled() }}
         run: gh workflow run dashboard-github-pages.yml --ref main

@@ -191,17 +191,39 @@ def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_on
         assert denied not in workflow
 
 
+def workflow_script(step: str, end: str) -> str:
+    workflow = (ROOT / ".github/workflows/coin-plans-v0-1.yml").read_text(encoding="utf-8")
+    return textwrap.dedent(
+        workflow.split(step, 1)[1].split("        run: |\n", 1)[1].split(end, 1)[0])
+
+
+def test_dashboard_waits_until_the_paper_run_has_ended(tmp_path: Path) -> None:
+    script = workflow_script("      - name: Start the Paper account and wait for it\n",
+                             "      - name:")
+    # The run is not listed at first, then one request fails, then the run ends.
+    (tmp_path / "gh").write_text(
+        '#!/bin/bash\necho "$1" >> asked\n[[ "$1" == workflow ]] && exit 0\n'
+        'case "$(grep -c api asked)" in 1) echo none;; 2) exit 1;; 3) echo in_progress;;'
+        ' *) echo completed;; esac\n', encoding="utf-8")
+    (tmp_path / "gh").chmod(0o755)
+    result = subprocess.run(
+        ["bash", "-e", "-c", "sleep() { :; }\n" + script], cwd=tmp_path, check=True,
+        capture_output=True, text=True,
+        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "GH_REPO": "owner/repo"})
+    assert (tmp_path / "asked").read_text().split() == ["workflow", *["api"] * 4]
+    assert "still running" not in result.stdout
+
+
 @pytest.mark.parametrize(("asked_ago", "minute", "due", "slept"), [
-    (3000, 57, True, ["300"]),   # near the full hour: start two minutes after it
-    (3000, 2, True, ["0"]),
+    (3000, 57, True, ["480"]),   # near the full hour: start at minute 5
+    (3000, 5, True, ["0"]),
     (3000, 20, True, []),
     (30, 57, False, []),         # no wait timer is set: the chain must end here
 ])
 def test_next_refresh_waits_for_the_timer_and_never_loops_without_it(
     tmp_path: Path, asked_ago: int, minute: int, due: bool, slept: list[str],
 ) -> None:
-    workflow = (ROOT / ".github/workflows/coin-plans-v0-1.yml").read_text(encoding="utf-8")
-    script = textwrap.dedent(workflow.split("        run: |\n", 1)[1].split("  refresh:\n", 1)[0])
+    script = workflow_script("      - id: timer\n", "  refresh:\n")
     now = 1_797_940_800 + minute * 60
     stubs = f"date() {{ echo {now}; }}\nsleep() {{ echo \"$1\" >> slept; }}\n"
     result = subprocess.run(
