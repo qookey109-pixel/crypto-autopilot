@@ -41,18 +41,25 @@ const STATUS_LABELS = {
   SCOPE_REDUCTION_REQUIRED: "需縮減範圍 · SCOPE_REDUCTION_REQUIRED",
   BLOCKED: "已阻擋 · BLOCKED",
   NOT_AUTHORIZED: "未授權 · NOT_AUTHORIZED",
-  FAIL: "失敗 · FAIL"
+  FAIL: "失敗 · FAIL",
+  REJECT: "不合格",
+  COMPLETE_PASS: "已完成",
+  NOT_YET_RUN: "還沒執行",
+  HISTORICAL: "已結束",
+  RETIRED: "已停用"
 };
 
 function badgeClass(status) {
   if (["PASS", "READY", "AUTHORIZED", "BASELINE_CREATED", "ACTIVE", "ACTIVE_BACKSTOP", "SCHEDULED_READ_ONLY", "ACTIVE_CONTENT_HASH_DEDUP", "ACTIVE_UNTIL_ORIGINAL_EXPIRY", "RETIRED_COMPLETE_MANUAL_REPAIR_ONLY", "ACTIVE_FINGERPRINT_DEDUP"].includes(status)) return "pass";
   if (["PREPARED", "PAPER_BASELINE", "RESEARCH_ONLY", "PREPARED_RESEARCH_ONLY", "PREPARED_NOT_ACTIVE", "FRAMEWORK_ONLY", "WAITING_AUTHORITY", "WAITING_FIRST_RUN", "PENDING", "IN_PROGRESS", "NOT_READY", "REVIEW_REQUIRED", "SCOPE_REDUCTION_REQUIRED", "COMPLETE_CRON_RETIREMENT_PENDING", "SCHEDULED_NEEDS_FINGERPRINT_DEDUPE", "WAITING_SCHEDULE_AUTHORITY", "WAITING_EXECUTION_AUTHORITY", "PLANNED_NOT_SCHEDULED"].includes(status)) return "pending";
-  if (["BLOCKED", "NOT_AUTHORIZED", "FAIL"].includes(status)) return "danger";
+  // Not authorized is how it should be, so it has no colour.
+  if (["BLOCKED", "FAIL"].includes(status)) return "danger";
   return "neutral";
 }
 
 function displayStatus(status) {
-  return STATUS_LABELS[status] || status;
+  // The code after the dot stays in the title of the tag.
+  return (STATUS_LABELS[status] || status).replace(/ · [A-Z_]+$/, "");
 }
 
 function statusDot(status) {
@@ -603,11 +610,6 @@ function qualificationIsSafe(projection) {
       && known(record.shadow, ["NO_EVIDENCE", "SHADOW_PASSED"])
       && known(record.paper, ["NOT_ADMITTED", "PAPER_ADMITTED"])
       && /^[A-Za-z0-9_-][A-Za-z0-9_./-]*$/.test(String(record.research.evidence || "")));
-}
-
-function qualificationBadge(state) {
-  const [label, className] = QUALIFICATION_STATES[state];
-  return `<span class="badge ${className}">${escapeHtml(label)}</span>`;
 }
 
 function renderStrategyResearch(projection, generatedAtUtc = null) {
