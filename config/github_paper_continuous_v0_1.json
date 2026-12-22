@@ -7,6 +7,10 @@
   "provider": "PIONEX_PUBLIC",
   "strategy_registry": "config/cloud_paper_strategy_registry_v0_1.json",
   "pair_list": "config/pionex_usdt_pairs_v0_1.json",
+  "dispatch_starters": [
+    "qookey109-pixel",
+    "github-actions[bot]"
+  ],
   "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
   "max_provider_requests_per_cycle": 23,
   "max_context_requests_per_cycle": {
