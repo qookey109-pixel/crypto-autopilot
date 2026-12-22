@@ -87,8 +87,9 @@ _site/data/strategy.json
 
 Both generated projections contain an explicit UTC generation time. The UI
 converts only that supplied value to Asia/Taipei. It never substitutes the
-browser load time when the source timestamp is missing. Paper observation time
-comes only from `paper-training.json.observedAtUtc`; a missing value remains
+browser load time when the source timestamp is missing. Paper training
+observation time comes only from `paper-training.json.observedAtUtc`, and the
+latest simulated decision only from the account ledger. A missing value remains
 visibly unavailable.
 
 The generated deployed snapshot also declares `authority=false`. It is a **read-only normalized view** of Repository authority, not a new authority source. If the dashboard conflicts with `PROJECT_STATUS.md` or a frozen receipt/config, the Repository authority wins.
@@ -98,6 +99,27 @@ Current generated status includes Funding V0.2 materialization PASS, frozen R2 u
 V0.11 metadata-stability evaluator rules are already **PREPARED / FROZEN BEFORE PRODUCTION EVIDENCE**, but production R2 evaluation is still unauthorized. Therefore the dashboard must continue to show metadata stability as `NOT_YET_RUN`; evaluator readiness is not a stability result.
 
 V0.10 metadata capture being `AUTHORIZED` on the dashboard means only the frozen public-provider metadata collection path is authorized. It does not mean holdout access, source switching, trade-plan authorization or live trading is authorized.
+
+## Simulated account
+
+```text
+paper-continuous-v0-1 branch (append-only ledger)
+                 |
+                 v
+scripts/build_paper_account_projection.py
+                 |
+                 v
+_site/data/paper-account.json
+```
+
+Pages rebuilds this view after each run of the recurring Paper account and in
+every other build. The script checks the digest, state and order of every recorded
+decision with the ledger's own reader. If one check fails, the view says so and
+shows no number. It reads no market data and writes nothing back.
+
+Win rate, profit factor, drawdown and the curve stay empty until the account has
+traded. Equity is known only at decision times, so the drawdown and the curve miss
+moves in between. The checked-in file is an empty fixture with status `NOT_BUILT`.
 
 ## Secret and execution boundary
 
@@ -153,7 +175,8 @@ feature-group ablations and the still-undefined parameter-sweep framework.
 That projection remains synthetic/research-only and cannot promote a model.
 
 `web/data/research-evidence.json` defines the fail-closed display contract for
-Paper Positions and Backtest Evidence. The checked-in fixture contains no
+Backtest Evidence. Its `positions` array stays empty, because positions come from
+the simulated account below. The checked-in fixture contains no
 positions or backtests and keeps backtest admission false. Future generated
 evidence may populate those arrays only when its Repository lineage and
 paper-only safety boundary are supplied; the browser rejects an unsafe contract
@@ -172,9 +195,8 @@ publishes only the fail-closed empty fixture.
 - Data Health
 - Signals shell
 - Strategy and SState boundary
-- Paper Positions evidence contract
-- Paper Trades shell
-- Performance Center shell
+- Paper Positions, Paper Trades with every decision, and Performance Center, all
+  read from the simulated account
 - Backtests evidence contract
 - Risk & Gates
 

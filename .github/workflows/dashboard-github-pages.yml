@@ -12,6 +12,7 @@ on:
       - "Pionex Alternative Assets Observability V0.2"
       - "Research Automation Health V0.2"
       - "GitHub Paper public market pilot V0.1"
+      - "GitHub Paper continuous account V0.1"
       - "Research Signal Layer V0.2"
       - "Research Signal Quality V0.1"
       - "Resource Hub Supply Chain V0.2"
@@ -38,6 +39,7 @@ on:
       - "scripts/apply_dashboard_latest_authority.py"
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
+      - "scripts/build_paper_account_projection.py"
       - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
@@ -101,6 +103,7 @@ on:
       - "scripts/apply_dashboard_latest_authority.py"
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
+      - "scripts/build_paper_account_projection.py"
       - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
@@ -185,6 +188,7 @@ jobs:
       - name: Validate dashboard JavaScript and paper empty states
         run: |
           node --check web/assets/js/app.js
+          node --check web/assets/js/paper-account.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
           node --test tests/dashboard_paper_readiness.test.cjs
@@ -218,6 +222,16 @@ jobs:
             --output _site/data/dashboard.json
           touch _site/.nojekyll
 
+      - name: Project the simulated account from its public ledger
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth 1 origin paper-continuous-v0-1
+          git worktree add --detach "${RUNNER_TEMP}/paper-ledger" FETCH_HEAD
+          PYTHONPATH=src python scripts/build_paper_account_projection.py \
+            --checkout "${RUNNER_TEMP}/paper-ledger" \
+            --output _site/data/paper-account.json
+
       - name: Refresh cloud execution status from GitHub metadata only
         if: github.event_name != 'pull_request'
         env:
@@ -238,6 +252,7 @@ jobs:
           operations = json.loads(Path('_site/data/operations-schedule.json').read_text(encoding='utf-8'))
           evidence = json.loads(Path('_site/data/research-evidence.json').read_text(encoding='utf-8'))
           strategy = json.loads(Path('_site/data/strategy.json').read_text(encoding='utf-8'))
+          paper_account = json.loads(Path('_site/data/paper-account.json').read_text(encoding='utf-8'))
           alternative = json.loads(Path('_site/data/alternative-assets.json').read_text(encoding='utf-8'))
           current_web = json.loads(Path('_site/data/current-operations.json').read_text(encoding='utf-8'))
           automation_health = json.loads(Path('config/research_automation_health_v0_2.json').read_text(encoding='utf-8'))
@@ -362,6 +377,11 @@ jobs:
           assert evidence['positions'] == []
           assert evidence['backtests'] == []
           assert evidence['safetyBoundary']['backtestAdmissionAuthorized'] is False
+          assert paper_account['schema'] == 'qookey-paper-account-projection-v0.1'
+          assert paper_account['authority'] is False
+          assert paper_account['mode'] == 'PAPER_ONLY'
+          assert paper_account['status'] in {'READY', 'UNVERIFIED'}
+          assert all(value is False for value in paper_account['safetyBoundary'].values())
           assert strategy['schema'] == 'qookey-dashboard-strategy-projection-v0.1'
           assert strategy['authority'] is False
           assert strategy['baseline']['mode'] == 'paper'
@@ -382,6 +402,7 @@ jobs:
           assert schema['properties']['authority']['const'] is False
           assert Path('_site/assets/css/styles.css').is_file()
           assert Path('_site/assets/js/app.js').is_file()
+          assert Path('_site/assets/js/paper-account.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
 

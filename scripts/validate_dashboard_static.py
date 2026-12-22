@@ -8,6 +8,7 @@ from typing import TypedDict
 
 ROOT = Path("web")
 APP_JS = ROOT / "assets" / "js" / "app.js"
+PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
 OPERATIONAL_STATUS = ROOT / "data" / "operational-status.json"
@@ -19,12 +20,14 @@ ALTERNATIVE_ASSETS = ROOT / "data" / "alternative-assets.json"
 HISTORY_PROGRESS = ROOT / "data" / "history-progress.json"
 CLOUD_RUNS = ROOT / "data" / "cloud-runs.json"
 CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
+PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
 ZEC_COMPLETION_RECEIPT = Path("research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json")
 REQUIRED = (
     ROOT / "index.html",
     STYLES,
     ROOT / "assets" / "css" / "variables.css",
     APP_JS,
+    PAPER_ACCOUNT_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
     ROOT / "data" / "paper-training.json",
@@ -37,6 +40,7 @@ REQUIRED = (
     HISTORY_PROGRESS,
     CLOUD_RUNS,
     CLOUD_PAPER_LOOP,
+    PAPER_ACCOUNT,
     ROOT / "_headers",
 )
 
@@ -283,6 +287,22 @@ def main() -> int:
     for phrase in FORBIDDEN_RUNTIME_PHRASES:
         if phrase in combined:
             raise RuntimeError(f"dashboard contains forbidden live/concurrent execution phrase: {phrase}")
+
+    paper_account = json.loads(PAPER_ACCOUNT.read_text(encoding="utf-8"))
+    if paper_account.get("schema") != "qookey-paper-account-projection-v0.1":
+        raise RuntimeError("Paper account projection schema changed")
+    if paper_account.get("authority") is not False:
+        raise RuntimeError("Paper account projection must remain non-authoritative")
+    if paper_account.get("status") != "NOT_BUILT" or any(
+        paper_account.get(key) for key in (
+            "account", "performance", "positions", "trades", "equity", "decisions",
+            "latestMarkets",
+        )
+    ):
+        raise RuntimeError("checked-in Paper account fixture must not invent account evidence")
+    paper_boundary = paper_account.get("safetyBoundary") or {}
+    if not paper_boundary or any(value is not False for value in paper_boundary.values()):
+        raise RuntimeError("Paper account projection safety boundary changed")
 
     cloud_paper = json.loads(CLOUD_PAPER_LOOP.read_text(encoding="utf-8"))
     if cloud_paper.get("schema") != "qookey-cloud-paper-dashboard-v0.1":

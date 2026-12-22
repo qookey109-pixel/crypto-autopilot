@@ -1,0 +1,27 @@
+{
+  "schema": "qookey-paper-account-projection-v0.1",
+  "authority": false,
+  "mode": "PAPER_ONLY",
+  "status": "NOT_BUILT",
+  "source": {
+    "branch": "paper-continuous-v0-1",
+    "commit": null
+  },
+  "generatedAtUtc": null,
+  "account": null,
+  "performance": null,
+  "positions": [],
+  "trades": [],
+  "equity": [],
+  "decisions": null,
+  "latestMarkets": [],
+  "safetyBoundary": {
+    "providerReadsPerformed": false,
+    "ledgerWritesPerformed": false,
+    "r2ReadsPerformed": false,
+    "holdoutAccessed": false,
+    "strategyPromotionAuthorized": false,
+    "realMoneyOrderAuthorized": false,
+    "liveTradingAuthorized": false
+  }
+}

@@ -43,6 +43,9 @@ recorded as `REVIEW_REQUIRED` with a fixed reason code and the next wake-up
 continues the same account. A crash before the push leaves no trace in the
 account, only a failed GitHub run.
 
+The [dashboard](../web/README.md#simulated-account) rebuilds its read-only account
+view after each run.
+
 ## Limits
 
 - Twelve cycles per UTC day, so at most 96 regular public requests per day. The
