@@ -165,17 +165,15 @@ function renderPaperAccountUnavailable(projection) {
   document.getElementById("account-decision-summary").textContent = reason;
   document.getElementById("home-market-regime").textContent = "無法核對";
   document.getElementById("home-market-source").textContent = reason;
-  document.getElementById("account-market-note").textContent = reason;
-  for (const id of ["home-market-charts", "account-market-charts"]) {
-    document.getElementById(id).replaceChildren();
-  }
+  document.getElementById("home-market-charts").replaceChildren();
+  document.getElementById("account-markets").replaceChildren();
+  document.getElementById("account-market").replaceChildren(homeNode("p", "", reason));
   document.querySelectorAll(".account-curve-note").forEach(element => {
     element.textContent = reason;
     element.hidden = false;
   });
   document.querySelectorAll(".account-chart").forEach(element => { element.hidden = true; });
-  for (const id of ["account-position-table", "account-trade-table",
-    "account-decision-table", "account-market-table"]) {
+  for (const id of ["account-position-table", "account-trade-table", "account-decision-table"]) {
     setPaperRows(id, [], reason);
   }
 }
@@ -265,15 +263,9 @@ function renderPaperAccount(projection) {
     ];
   }), "還沒有決策紀錄。");
 
-  setPaperRows("account-market-table", projection.latestMarkets.map(row => [
-    symbol(row.symbol), price(row.close), number(row.rsi14, 1),
-    Number.isFinite(row.close) && Number.isFinite(row.ema20)
-      ? (row.close >= row.ema20 ? "在均線上方" : "在均線下方") : "—",
-    escapeHtml(paperMarketResult(row))
-  ]), "這次決策沒有取得可用的市場資料。");
-
   document.querySelectorAll(".account-chart").forEach(root => renderPaperAccountCurve(projection, root));
   renderPaperMarketCharts(projection);
+  renderPaperMarkets(projection);
 }
 
 function renderPaperAccountCurve({ account, performance, equity }, root) {
@@ -348,23 +340,42 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   } else {
     source.textContent = "帳本裡還沒有每日大盤資料。";
   }
+}
 
-  const decided = document.getElementById("account-market-charts");
-  decided.replaceChildren();
-  for (const { symbol, points } of marketHistory || []) {
-    if (points.length < 2) continue;
-    const name = symbol.replace(/_USDT_PERP$/, "");
-    appendLineChart(decided, name, {
-      points: points.map(point => ({ atMs: point.atMs, value: point.close, reference: point.ema20 })),
-      label: `${name} 在最近 ${points.length} 次決策時的價格，從 ${paperPrice(points[0].close)} 到 ${paperPrice(points.at(-1).close)}`,
-      describe: point => [`US$${paperPrice(point.value)}`,
-        `${formatTradeTime(point.atMs).slice(5)}　20 期均線 ${paperPrice(point.reference)}`],
-      axisTime: value => formatTradeTime(value).slice(5)
+// The markets of the latest decision, one at a time with its price at the recent decisions.
+function renderPaperMarkets({ latestMarkets, marketHistory }) {
+  const name = row => row.symbol.replace(/_USDT_PERP$/, "");
+  const history = new Map((marketHistory || []).map(({ symbol, points }) => [symbol, points]));
+  const detail = document.getElementById("account-market");
+  if (!latestMarkets.length) detail.replaceChildren(homeNode("p", "", "這次決策沒有取得可用的市場資料。"));
+  renderPicker(document.getElementById("account-markets"), detail, latestMarkets.map(row => [row.symbol, row]),
+    row => [homeNode("strong", "", name(row)), homeNode("span", "plan-row-price", paperPrice(row.close))],
+    row => {
+      const points = history.get(row.symbol) || [];
+      const chart = homeNode("div", "line-chart");
+      if (points.length > 1) {
+        renderLineChart(chart, {
+          points: points.map(point => ({ atMs: point.atMs, value: point.close, reference: point.ema20 })),
+          label: `${name(row)} 在最近 ${points.length} 次決策時的價格，從 ${paperPrice(points[0].close)} 到 ${paperPrice(points.at(-1).close)}`,
+          describe: point => [`US$${paperPrice(point.value)}`,
+            `${formatTradeTime(point.atMs).slice(5)}　20 期均線 ${paperPrice(point.reference)}`],
+          axisTime: value => formatTradeTime(value).slice(5),
+          note: "每一點是一次決策時的收盤價，虛線是 20 期均線（60 分 K 線）。"
+        });
+      }
+      return [
+        homeNode("h3", "", name(row)),
+        homeNode("p", "", `${paperMarketResult(row)}。`),
+        points.length > 1 ? chart : homeNode("p", "panel-intro", "累積兩個不同時段的決策後，這裡會畫出價格線圖。"),
+        pickerFacts([
+          ["收盤價", `US$${paperPrice(row.close)}`],
+          ["RSI 14", number(row.rsi14, 1)],
+          ["20 期均線", Number.isFinite(row.close) && Number.isFinite(row.ema20)
+            ? (row.close >= row.ema20 ? "價格在均線上方" : "價格在均線下方") : "—"]
+        ]),
+        homeNode("p", "panel-intro", "符合型態不代表會交易，策略必須先通過驗證。")
+      ];
     });
-  }
-  document.getElementById("account-market-note").textContent = decided.childElementCount
-    ? "每一點是一次決策時的收盤價，虛線是 20 期均線。"
-    : "累積兩個不同時段的決策後，這裡會畫出價格線圖。";
 }
 
 async function loadPaperAccount() {

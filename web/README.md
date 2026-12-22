@@ -203,15 +203,22 @@ each page keeps its own address, such as `#positions`.
   research
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision
-- Strategy research: strategy qualification, signals, and backtest evidence
-  with charts of the yearly returns. A line is the median return of all tested
+- Strategy research: one line and one bar for all strategies, then a list on the
+  left and the chosen strategy on the right with its reason, saved figures and
+  yearly returns. Signals, backtest evidence and forecasts have their own tabs.
+  A line is the median return of all tested
   candidates, the shaded area runs from the worst to the best, and a table
   repeats the numbers. A selected candidate gets its own line into the year
   that tested it.
   `build_strategy_projection.py` reads them from the saved evaluation reports as
   `yearlyResults`. They are never mixed with the Paper account.
-- System: run records, Data Health, and Risk & Gates. Engineering and history
-  records are collapsed here.
+- System: every scheduled job in plain words, the ones that need attention first,
+  and the verified data and model facts. Codes, run ids and history records wait
+  in one closed section, 技術細節. Data Health and Risk & Gates have their own tabs.
+  Each starts with a plain summary and keeps the original records in a closed section.
+
+A tag has a coloured dot only when its state means something for the reader: red
+for a failure, yellow for waiting, green for good. All other states are grey words.
 
 ## Deployment shape
 

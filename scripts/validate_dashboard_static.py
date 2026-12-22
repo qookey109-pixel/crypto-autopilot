@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
@@ -284,6 +285,16 @@ def validate_cloud_paper_billing_evidence(cloud_paper: dict[str, object]) -> Non
         raise RuntimeError("Cloud Paper billing evidence changed or is incomplete")
     if cloud_paper.get("billing_evidence") != evidence:
         raise RuntimeError("Cloud Paper billing evidence is not stable")
+
+
+def validate_asset_version(html: str, styles: str) -> str:
+    """One version for every asset, or a browser mixes a new file with an old one it kept."""
+    linked = re.findall(r'(?:href|src)="\./assets/(?:css|js)/[^"?]+(?:\?v=([^"]*))?"', html)
+    imported = re.findall(r'@import url\("\./[^"?]+(?:\?v=([^"]*))?"\)', styles)
+    versions = set(linked + imported)
+    if not linked or not imported or len(versions) != 1 or "" in versions:
+        raise RuntimeError(f"dashboard assets need one shared version: {sorted(versions)}")
+    return versions.pop()
 
 
 def main() -> int:
@@ -957,6 +968,7 @@ def main() -> int:
         encoding="utf-8"
     )
     styles = STYLES.read_text(encoding="utf-8")
+    validate_asset_version(html, styles)
     for stale_runtime in (
         'payload.mode !== "PAPER_ONLY"',
         'payload.pionexValidationStatus !== "PENDING_MANUAL_DISPATCH"',

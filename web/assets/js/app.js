@@ -41,18 +41,25 @@ const STATUS_LABELS = {
   SCOPE_REDUCTION_REQUIRED: "需縮減範圍 · SCOPE_REDUCTION_REQUIRED",
   BLOCKED: "已阻擋 · BLOCKED",
   NOT_AUTHORIZED: "未授權 · NOT_AUTHORIZED",
-  FAIL: "失敗 · FAIL"
+  FAIL: "失敗 · FAIL",
+  REJECT: "不合格",
+  COMPLETE_PASS: "已完成",
+  NOT_YET_RUN: "還沒執行",
+  HISTORICAL: "已結束",
+  RETIRED: "已停用"
 };
 
 function badgeClass(status) {
   if (["PASS", "READY", "AUTHORIZED", "BASELINE_CREATED", "ACTIVE", "ACTIVE_BACKSTOP", "SCHEDULED_READ_ONLY", "ACTIVE_CONTENT_HASH_DEDUP", "ACTIVE_UNTIL_ORIGINAL_EXPIRY", "RETIRED_COMPLETE_MANUAL_REPAIR_ONLY", "ACTIVE_FINGERPRINT_DEDUP"].includes(status)) return "pass";
   if (["PREPARED", "PAPER_BASELINE", "RESEARCH_ONLY", "PREPARED_RESEARCH_ONLY", "PREPARED_NOT_ACTIVE", "FRAMEWORK_ONLY", "WAITING_AUTHORITY", "WAITING_FIRST_RUN", "PENDING", "IN_PROGRESS", "NOT_READY", "REVIEW_REQUIRED", "SCOPE_REDUCTION_REQUIRED", "COMPLETE_CRON_RETIREMENT_PENDING", "SCHEDULED_NEEDS_FINGERPRINT_DEDUPE", "WAITING_SCHEDULE_AUTHORITY", "WAITING_EXECUTION_AUTHORITY", "PLANNED_NOT_SCHEDULED"].includes(status)) return "pending";
-  if (["BLOCKED", "NOT_AUTHORIZED", "FAIL"].includes(status)) return "danger";
+  // Not authorized is how it should be, so it has no colour.
+  if (["BLOCKED", "FAIL"].includes(status)) return "danger";
   return "neutral";
 }
 
 function displayStatus(status) {
-  return STATUS_LABELS[status] || status;
+  // The code after the dot stays in the title of the tag.
+  return (STATUS_LABELS[status] || status).replace(/ · [A-Z_]+$/, "");
 }
 
 function statusDot(status) {
@@ -97,7 +104,31 @@ function renderCriticalGates(items) {
   `).join("");
 }
 
+// The gates a reader needs, in plain words. Each sentence holds only for the named state.
+const PLAIN_GATES = {
+  "真實交易": ["NOT_AUTHORIZED", "真實下單", "停用", "只有虛擬資金，沒有連接任何交易帳戶。"],
+  "策略自動晉升": ["NOT_AUTHORIZED", "策略自動晉升", "停用", "策略要先通過驗證，再由人決定。"],
+  "Replacement Holdout": ["NOT_AUTHORIZED", "封存的驗證資料", "未打開", "留給最後的驗證，目前不准讀取。"],
+  "Core100 Model Quality": ["REJECT", "預測模型", "不使用", "訓練完成，但品質沒有達到標準。"],
+  "Provider 等價性": ["FAIL", "行情來源互換", "不允許", "Binance 和 Pionex 的行情有差異，兩邊分開保存。"]
+};
+
+function renderPlainGates(items) {
+  const order = Object.keys(PLAIN_GATES);
+  document.querySelector("#plain-gates").replaceChildren(...items
+    .filter(item => order.includes(item.name))
+    .sort((left, right) => order.indexOf(left.name) - order.indexOf(right.name))
+    .map(item => {
+      const [expected, name, state, text] = PLAIN_GATES[item.name];
+      const known = item.status === expected;
+      return homeNode("div", "gate", homeNode("strong", "", name),
+        homeNode("small", "", known ? text : item.detail),
+        homeBadge(known ? [state, "neutral"] : [displayStatus(item.status), "pending"]));
+    }));
+}
+
 function renderAllGates(items) {
+  renderPlainGates(items);
   const root = document.querySelector("#all-gates");
   root.innerHTML = items.map(item => `
     <div class="gate ${item.tone || "pending"}">
@@ -110,6 +141,9 @@ function renderAllGates(items) {
 
 function renderMarkets(items) {
   const root = document.querySelector("#market-table");
+  const open = items.filter(item => item.status !== "READY").map(item => item.symbol);
+  document.querySelector("#market-summary").textContent = `${items.length} 個交易對，${
+    open.length ? `${items.length - open.length} 個已就緒。還要審查：${open.join("、")}。` : "全部已就緒。"}`;
   root.innerHTML = items.map(item => `
     <tr>
       <td><strong>${escapeHtml(item.symbol)}</strong></td>
@@ -180,13 +214,16 @@ function renderAlternativeAssets(projection) {
     "alternative-assets-observed-at",
     `目錄觀測：${actual ? formatTrustedTime(actual.observed_at_utc) : "尚未執行"}`
   );
-  const nextRun = safe ? formatTrustedTime(projection.next_scheduled_run_utc) : "尚未提供";
+  const nextAt = Date.parse(projection.next_scheduled_run_utc);
+  const nextRun = nextAt < Date.now()
+    ? `排程時間 ${formatTrustedTime(projection.next_scheduled_run_utc)}已過，沒有新的排程`
+    : `下一次排程：${formatTrustedTime(projection.next_scheduled_run_utc)}`;
   const actualNote = actual
     ? `本次新增 ${number(actual.added_count, 0)}、缺席 ${number(actual.removed_count, 0)}；缺席不等於下架。`
-    : "實際交集會在首輪 Pionex metadata 驗證後產生。";
+    : "還沒有取得 Pionex 上的清單。";
   setText(
     "alternative-assets-note",
-    `下一次排程：${nextRun}；${actualNote} 容量只是規劃估算，未授權下載 K 線。`
+    `${nextRun}。${actualNote}容量只是規劃估算，沒有下載 K 線。`
   );
 }
 
@@ -579,10 +616,13 @@ const QUALIFICATION_STATES = {
   REJECTED: ["不合格", "danger"],
   RESEARCH_QUALIFIED: ["研究合格", "pass"],
   NO_EVIDENCE: ["未取得", "neutral"],
-  SHADOW_PASSED: ["Shadow 通過", "pass"],
+  SHADOW_PASSED: ["通過", "pass"],
   NOT_ADMITTED: ["未准入", "neutral"],
-  PAPER_ADMITTED: ["Paper 已准入", "pass"]
+  PAPER_ADMITTED: ["已准入", "pass"]
 };
+const PROVIDER_NAMES = { binance_usdm: "Binance 永續合約", pionex_public_futures: "Pionex 永續合約" };
+const providerName = provider => (Object.hasOwn(PROVIDER_NAMES, provider) ? PROVIDER_NAMES[provider] : String(provider));
+const evidenceUrl = path => `https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${path}`;
 const QUALIFICATION_REFRESH_NOTICE_MS = 72 * 60 * 60 * 1000;
 
 function qualificationIsSafe(projection) {
@@ -602,48 +642,34 @@ function qualificationIsSafe(projection) {
       && /^[A-Za-z0-9_-][A-Za-z0-9_./-]*$/.test(String(record.research.evidence || "")));
 }
 
-function qualificationBadge(state) {
-  const [label, className] = QUALIFICATION_STATES[state];
-  return `<span class="badge ${className}">${escapeHtml(label)}</span>`;
-}
-
 function renderStrategyResearch(projection, generatedAtUtc = null) {
   const status = document.querySelector("#strategy-qualification-status");
   const summaryRoot = document.querySelector("#strategy-qualification-summary");
   const recordsRoot = document.querySelector("#strategy-qualification-records");
-  const metricsRoot = document.querySelector("#strategy-qualification-metrics");
+  const detail = document.querySelector("#strategy-detail");
   const directionsRoot = document.querySelector("#strategy-qualification-directions");
   const admission = document.querySelector("#strategy-paper-admission");
-  if (!status || !summaryRoot || !recordsRoot || !metricsRoot || !directionsRoot || !admission) return;
-  if (!qualificationIsSafe(projection)) {
+  if (!status || !summaryRoot || !recordsRoot || !detail || !directionsRoot || !admission) return;
+  const share = renderStrategyShare(document.querySelector("#strategy-share"), projection);
+  if (!share) {
     status.textContent = "無法取得或核對策略資格資料；不以 0 代替缺少的資料。";
     admission.textContent = "未取得決策";
-    summaryRoot.replaceChildren();
+    summaryRoot.textContent = "";
     directionsRoot.replaceChildren();
-    recordsRoot.innerHTML = '<tr><td colspan="6">未取得策略資格資料。</td></tr>';
-    metricsRoot.innerHTML = '<tr><td colspan="8">未取得績效資料。</td></tr>';
-    renderYearlyResults([]);
+    recordsRoot.replaceChildren();
+    detail.replaceChildren(homeNode("p", "", "未取得策略資格資料。"));
     return;
   }
 
   const generatedAt = Date.parse(generatedAtUtc || "");
   const aged = Number.isFinite(generatedAt) && Date.now() - generatedAt > QUALIFICATION_REFRESH_NOTICE_MS;
-  status.textContent = `投影建立：${formatTrustedTime(generatedAtUtc)}${aged ? "｜超過 72 小時未重新發布，請以證據連結核對最新狀態" : ""}`;
+  status.textContent = `${formatTrustedTime(generatedAtUtc)}更新。${aged ? "超過 72 小時未重新發布，請用依據連結核對最新狀態。" : ""}`;
 
   const { summary, records } = projection;
-  const counts = summary.latestResearchCounts || {};
-  admission.textContent = summary.paperAdmittedCount === 0
-    ? "無已准入策略"
-    : `Paper 已准入 ${number(summary.paperAdmittedCount, 0)} 個`;
-  summaryRoot.innerHTML = [
-    ["策略總數", summary.strategyCount],
-    ["待驗證", counts.PENDING_VERIFICATION],
-    ["研究中", counts.IN_RESEARCH],
-    ["不合格", counts.REJECTED],
-    ["研究合格", counts.RESEARCH_QUALIFIED],
-    ["Shadow 通過", summary.shadowPassedCount],
-    ["Paper 已准入", summary.paperAdmittedCount]
-  ].map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${number(value, 0)}</dd></div>`).join("");
+  summaryRoot.textContent = share.text;
+  admission.textContent = `${summary.paperAdmittedCount
+    ? `獲准進入模擬帳戶 ${number(summary.paperAdmittedCount, 0)} 個`
+    : "目前沒有策略獲准進入模擬帳戶"}，影子觀察通過 ${number(summary.shadowPassedCount, 0)} 個。`;
 
   directionsRoot.innerHTML = projection.directions.map(direction => {
     const families = Array.isArray(direction.libraryFamilies) ? direction.libraryFamilies : [];
@@ -651,96 +677,101 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       families.length ? `策略庫已登記 ${families.length} 個策略族` : "策略庫尚未登記"}</small></li>`;
   }).join("");
 
-  const title = record => `<strong>${escapeHtml(record.name)}</strong><br><small>${escapeHtml(record.version)}${record.latest ? "" : " · 舊版"}</small>`;
-  recordsRoot.innerHTML = records.map(record => `
-    <tr>
-      <td>${title(record)}</td>
-      <td>${qualificationBadge(record.research.state)}</td>
-      <td>${escapeHtml(record.research.reason)}</td>
-      <td>${qualificationBadge(record.shadow)}</td>
-      <td>${qualificationBadge(record.paper)}</td>
-      <td>${escapeHtml(record.research.evaluatedOn || "尚未評估")}<br><a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${escapeHtml(record.research.evidence)}" target="_blank" rel="noopener noreferrer">查看依據 ↗</a></td>
-    </tr>`).join("");
-
-  const metric = (value, suffix = "") => Number.isFinite(value) ? `${number(value, 2)}${suffix}` : "未取得";
-  const measured = records.filter(record => record.metrics);
-  metricsRoot.innerHTML = measured.length ? measured.map(({ metrics, ...record }) => `
-    <tr>
-      <td>${title(record)}</td>
-      <td>${escapeHtml(metrics.basis)}<br><small>${escapeHtml(metrics.period)}</small></td>
-      <td>${metric(metrics.netReturnPct, "%")}</td>
-      <td>${metric(metrics.winRatePct, "%")}</td>
-      <td>${metric(metrics.maxDrawdownPct, "%")}</td>
-      <td>${metric(metrics.sharpe)}</td>
-      <td>${metric(metrics.tradeCount)}</td>
-      <td>${escapeHtml(metrics.provider)}<br><small>${escapeHtml(metrics.costs)}</small></td>
-    </tr>`).join("") : '<tr><td colspan="8">未取得績效資料。</td></tr>';
-  renderYearlyResults(records);
+  const version = record => `${record.version.replace(/^library-/, "")}${record.latest ? "" : "　舊版"}`;
+  const badge = state => homeBadge(QUALIFICATION_STATES[state]);
+  renderPicker(recordsRoot, detail, records.map(record => [`${record.strategyId} ${record.version}`, record]),
+    record => [homeNode("span", "", homeNode("strong", "", record.name), homeNode("small", "", version(record))),
+      badge(record.research.state)],
+    record => [
+      homeNode("div", "plan-detail-header",
+        homeNode("div", "", homeNode("h3", "", record.name), homeNode("p", "plan-detail-price", version(record))),
+        badge(record.research.state)),
+      homeNode("p", "strategy-reason", `${record.research.reason}。`),
+      ...strategyFigures(record.metrics),
+      ...yearlyResult(record),
+      pickerFacts([
+        ["影子觀察", badge(record.shadow)],
+        ["模擬帳戶", badge(record.paper)],
+        ["最後評估", record.research.evaluatedOn || "尚未評估"]
+      ]),
+      homeNode("p", "panel-links", homeLink("查看依據 ↗", evidenceUrl(record.research.evidence)),
+        ...(record.yearlyResults ? [homeLink("查看報告 ↗", evidenceUrl(record.yearlyResults.source))] : []))
+    ]);
 }
 
-function renderYearlyResults(records) {
-  const root = document.querySelector("#yearly-results");
-  const shown = records.filter(record => record.yearlyResults);
-  document.querySelector("#yearly-results-status").textContent = shown.length
-    ? "線是所有候選的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，所以各年不能相加。"
-    : "未取得可以核對的歷史回測結果。";
-  root.replaceChildren();
+// Win rate and Sharpe appear only when the saved report has them.
+function strategyFigures(metrics) {
+  if (!metrics) return [homeNode("p", "panel-intro", "還沒有保存的績效。")];
+  const figure = (label, value, suffix = "") => Number.isFinite(value)
+    ? [homeNode("div", "", homeNode("dt", "", label), homeNode("dd", "", `${number(Number(value.toFixed(2)) || 0, 2)}${suffix}`))]
+    : [];
+  return [
+    homeNode("h4", "", "歷史測試結果"),
+    homeNode("dl", "plan-figures",
+      ...figure("報酬率", metrics.netReturnPct, "%"),
+      ...figure("最大回撤", metrics.maxDrawdownPct, "%"),
+      ...figure("交易數", metrics.tradeCount),
+      ...figure("勝率", metrics.winRatePct, "%"),
+      ...figure("Sharpe", metrics.sharpe)),
+    homeNode("p", "panel-intro", `${metrics.basis}，${metrics.period}。${providerName(metrics.provider)}行情，${
+      metrics.costs}。這不是模擬帳戶的績效，各策略的算法不同，不能直接排名。`)
+  ];
+}
+
+// The yearly return of every candidate, drawn below the figures of the chosen strategy.
+function yearlyResult({ yearlyResults, ...record }) {
+  if (!yearlyResults) return [];
+  const { yearStarts, groups, selected, validationStart } = yearlyResults;
   const percent = value => {
     const size = Math.abs(value).toFixed(1);
     return `${size === "0.0" ? "" : value > 0 ? "+" : "−"}${size}%`;
   };
   const month = atMs => new Date(atMs).toISOString().slice(0, 7).replace("-", "/");
-  for (const { yearlyResults: { source, yearStarts, groups, selected, validationStart }, ...record } of shown) {
-    // The validation year was not used to choose the candidate, so it is the test that counts.
-    const chosen = selected ? [
-      ...selected.returnsPct.map((value, index) => ({ start: yearStarts[index], value, detail: "用來選擇的年度" })),
-      { start: validationStart, value: selected.validation.returnPct, detail: `驗證年度：${
-        selected.validation.symbols.map(row => `${row.symbol.replace(/USDT$/, "")} ${percent(row.returnPct)}`).join("，")}` }
-    ] : [];
-    const section = document.createElement("section");
-    section.className = "yearly-result";
-    section.innerHTML = `
-      <div class="panel-header">
-        <h4>${escapeHtml(record.name)} <small>${escapeHtml(record.version)}${record.latest ? "" : " · 舊版"}</small></h4>
-        ${qualificationBadge(record.research.state)}
-      </div>
-      <p>${escapeHtml(record.research.reason)}。</p>
-      <div class="chart-grid"></div>
-      <p class="chart-source">來源：${escapeHtml(record.metrics.provider)}，${escapeHtml(record.metrics.costs)}。評估日期 ${escapeHtml(record.research.evaluatedOn)}。<a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">查看報告 ↗</a></p>
-      <details><summary>看數字</summary><div class="table-wrap"><table>
-        <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的候選</th></tr></thead>
-        <tbody>${groups.flatMap(group => group.years.map((year, index) => `<tr>
-          <td>${escapeHtml(group.name)}</td><td>${escapeHtml(yearStarts[index])}</td>
-          <td>${percent(year.lowestPct)}</td><td>${percent(year.medianPct)}</td><td>${percent(year.highestPct)}</td>
-          <td>${year.profitableCount} / ${group.candidateCount}</td></tr>`)).join("")}${chosen.map(year => `<tr>
-          <td>${escapeHtml(selected.name)}</td><td>${escapeHtml(year.start)}</td>
-          <td colspan="4">${percent(year.value)}，${escapeHtml(year.detail)}</td></tr>`).join("")}</tbody>
-      </table></div></details>`;
-    root.append(section);
-    if (selected) {
-      appendLineChart(section.querySelector(".chart-grid"), selected.name, {
-        points: chosen.map(year => ({ atMs: Date.parse(year.start), value: year.value, year })),
-        label: `${record.name}，${selected.name}：每年報酬率，最後一年是驗證年度。可用左右方向鍵查看各年度。`,
-        reference: 0,
-        describe: ({ atMs, year }) => [percent(year.value), `${month(atMs)} 起一年，${year.detail}`],
-        axisTime: month
-      });
-    }
-    const scale = groups.flatMap(group => group.years.flatMap(year => [year.lowestPct, year.highestPct]));
-    for (const group of groups) {
-      appendLineChart(section.querySelector(".chart-grid"), group.name, {
-        points: group.years.map((year, index) => ({
-          atMs: Date.parse(yearStarts[index]), value: year.medianPct, band: [year.lowestPct, year.highestPct], year
-        })),
-        label: `${record.name}，${group.name}：每年報酬率。可用左右方向鍵查看各年度。`,
-        reference: 0,
-        scale,
-        describe: ({ atMs, year }) => [`中位數 ${percent(year.medianPct)}`,
-          `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 個候選中 ${year.profitableCount} 個獲利`],
-        axisTime: month
-      });
-    }
+  // The validation year was not used to choose the candidate, so it is the test that counts.
+  const chosen = selected ? [
+    ...selected.returnsPct.map((value, index) => ({ start: yearStarts[index], value, detail: "用來選擇的年度" })),
+    { start: validationStart, value: selected.validation.returnPct, detail: `驗證年度：${
+      selected.validation.symbols.map(row => `${row.symbol.replace(/USDT$/, "")} ${percent(row.returnPct)}`).join("，")}` }
+  ] : [];
+  const section = document.createElement("section");
+  section.className = "yearly-result";
+  section.innerHTML = `
+    <h4>每年報酬</h4>
+    <p class="panel-intro">線是所有候選的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，各年不能相加。</p>
+    <div class="chart-grid"></div>
+    <details><summary>看數字</summary><div class="table-wrap"><table>
+      <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的候選</th></tr></thead>
+      <tbody>${groups.flatMap(group => group.years.map((year, index) => `<tr>
+        <td>${escapeHtml(group.name)}</td><td>${escapeHtml(yearStarts[index])}</td>
+        <td>${percent(year.lowestPct)}</td><td>${percent(year.medianPct)}</td><td>${percent(year.highestPct)}</td>
+        <td>${year.profitableCount} / ${group.candidateCount}</td></tr>`)).join("")}${chosen.map(year => `<tr>
+        <td>${escapeHtml(selected.name)}</td><td>${escapeHtml(year.start)}</td>
+        <td colspan="4">${percent(year.value)}，${escapeHtml(year.detail)}</td></tr>`).join("")}</tbody>
+    </table></div></details>`;
+  if (selected) {
+    appendLineChart(section.querySelector(".chart-grid"), selected.name, {
+      points: chosen.map(year => ({ atMs: Date.parse(year.start), value: year.value, year })),
+      label: `${record.name}，${selected.name}：每年報酬率，最後一年是驗證年度。可用左右方向鍵查看各年度。`,
+      reference: 0,
+      describe: ({ atMs, year }) => [percent(year.value), `${month(atMs)} 起一年，${year.detail}`],
+      axisTime: month
+    });
   }
+  const scale = groups.flatMap(group => group.years.flatMap(year => [year.lowestPct, year.highestPct]));
+  for (const group of groups) {
+    appendLineChart(section.querySelector(".chart-grid"), group.name, {
+      points: group.years.map((year, index) => ({
+        atMs: Date.parse(yearStarts[index]), value: year.medianPct, band: [year.lowestPct, year.highestPct], year
+      })),
+      label: `${record.name}，${group.name}：每年報酬率。可用左右方向鍵查看各年度。`,
+      reference: 0,
+      scale,
+      describe: ({ atMs, year }) => [`中位數 ${percent(year.medianPct)}`,
+        `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 個候選中 ${year.profitableCount} 個獲利`],
+      axisTime: month
+    });
+  }
+  return [section];
 }
 
 const RESEARCH_RESOURCE_STATES = {
@@ -1686,6 +1717,7 @@ function activateView(view, { updateHistory = false } = {}) {
   const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
   const group = subNav?.dataset.group ?? view;
   document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
+  markCutTabs();
   document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
     const isSection = item.classList.contains("nav-item");
     const active = isSection ? item.dataset.group === group : item.dataset.view === view;
@@ -1730,6 +1762,13 @@ document.querySelectorAll(".table-wrap").forEach((wrap, index) => {
   wrap.setAttribute("role", "region");
   wrap.setAttribute("aria-label", `${title}；在較窄的畫面可左右滑動查看完整欄位。`);
 });
+
+// The right edge of a tab bar fades while more tabs lie beyond it.
+const markCutTabs = () => document.querySelectorAll(".nav-list, .sub-nav").forEach(bar =>
+  bar.classList.toggle("is-cut", bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4));
+document.querySelectorAll(".nav-list, .sub-nav").forEach(bar =>
+  bar.addEventListener("scroll", markCutTabs, { passive: true }));
+window.addEventListener("resize", markCutTabs);
 
 window.addEventListener("popstate", () => activateView(viewFromLocation()));
 window.addEventListener("hashchange", () => activateView(viewFromLocation()));

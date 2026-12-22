@@ -104,7 +104,7 @@ test("an account without trades shows its cash and no performance claims", async
   await expect(rows.first()).toContainText("還沒有通過驗證的策略");
   await expect(rows.first()).toContainText("未取得");
   await expect(rows.first().getByRole("link")).toHaveAttribute("href", /\/actions\/runs\/102$/);
-  await expect(page.locator("#account-market-table")).toContainText("沒有大盤狀態，未評估");
+  await expect(page.locator("#account-market")).toContainText("沒有大盤狀態，未評估");
 });
 
 test("trades, positions and the equity curve come from the ledger", async ({ page }) => {
@@ -144,6 +144,7 @@ test("daily and decision prices are drawn from the ledger with their source", as
       { atMs: view.equity[1].atMs, close: 44_832.7, ema20: 45_215.5 }] },
     { symbol: "NEW_USDT_PERP", points: [{ atMs: view.equity[1].atMs, close: 1.2, ema20: 1.1 }] },
   ];
+  view.latestMarkets = [view.latestMarkets[0], { ...view.latestMarkets[0], symbol: "NEW_USDT_PERP" }];
   await serve(page, { json: view });
   await page.goto("./");
   const charts = page.locator("#home-market-charts > section");
@@ -158,9 +159,12 @@ test("daily and decision prices are drawn from the ledger with their source", as
   await expect(charts.nth(0)).toContainText("US$47,000");
 
   await page.goto("./#trades");
-  const decided = page.locator("#account-market-charts > section");
-  await expect(decided).toHaveCount(1);
-  await expect(decided).toContainText("20 期均線 45,216");
+  const market = page.locator("#account-market");
+  await expect(market.locator("h3")).toHaveText("BTC");
+  await expect(market.locator(".line-chart-readout")).toContainText("20 期均線 45,216");
+  await page.locator("#account-markets button", { hasText: "NEW" }).click();
+  await expect(market.locator("h3")).toHaveText("NEW");
+  await expect(market).toContainText("累積兩個不同時段的決策後");
 });
 
 test("the overview draws no curve before the first trade and explains the daily market state", async ({ page }) => {

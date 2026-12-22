@@ -496,6 +496,25 @@ SHADOW_OBSERVED_METADATA = (
 )
 
 
+def facts_panel(current: dict) -> str:
+    """State the verified data and model facts in plain words, for the top of the system page."""
+    core, _, pionex = _validate_current(current)
+    facts = (
+        ("歷史行情", f"{core['symbol_count']} 個幣種（Binance）已補齊"),
+        ("預測模型", "已訓練，但品質不合格，沒有使用"),
+        ("Pionex 驗證資料", f"{pionex['selected_market_count']} 個市場的樣本已完成"),
+        ("真實交易", "停用，只做模擬"),
+    )
+    rows = "".join(
+        f"<div><dt>{label}</dt><dd>{html.escape(value)}</dd></div>" for label, value in facts
+    )
+    return f'''      <section class="panel" aria-labelledby="system-facts-heading">
+        <h3 id="system-facts-heading">資料與模型</h3>
+        <dl class="plan-facts">{rows}</dl>
+        <p class="panel-intro">{html.escape(str(current["updated_date"]))} 核實。</p>
+      </section>'''
+
+
 def observed_shadow_metadata_panel(
     snapshot: object, *, verified_count: int | None = None
 ) -> str:
@@ -1502,10 +1521,12 @@ def market_decision_panel(current: dict, root: Path = ROOT) -> str:
 
 def build(site: Path, root: Path = ROOT) -> None:
     summary, schedule, progress, web_current = overview(root)
-    market_panel = market_decision_panel(read_json(CURRENT_OPERATIONS, root), root)
+    current = read_json(CURRENT_OPERATIONS, root)
+    market_panel = market_decision_panel(current, root)
     path = site / "index.html"
     content = path.read_text(encoding="utf-8")
-    for label, replacement in (("OVERVIEW", summary), ("SCHEDULE", schedule)):
+    blocks = (("FACTS", facts_panel(current)), ("OVERVIEW", summary), ("SCHEDULE", schedule))
+    for label, replacement in blocks:
         pattern = rf'<!-- DELIVERY_{label}_START -->.*?<!-- DELIVERY_{label}_END -->'
         content, count = re.subn(
             pattern,
