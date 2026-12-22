@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Run the approved trend-family evaluation once on public Binance Vision files."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
+from crypto_autopilot.backtest import FundingPoint
+from crypto_autopilot.binance.vision import BinanceVisionArchiveKey, ingest_kline_archive
+from crypto_autopilot.binance_funding import (
+    BinanceVisionFundingArchiveKey,
+    ingest_funding_archive,
+)
+from crypto_autopilot.lineage import sha256_bytes
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
+    SymbolSeries,
+    evaluate,
+    utc_ms,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+PROPOSAL = "config/trend_family_historical_evaluation_proposal_v0_1.json"
+APPROVED = "OWNER_APPROVED_ONE_RUN"
+REPOSITORY = "qookey109-pixel/crypto-autopilot"
+
+
+class NotAuthorizedError(RuntimeError):
+    pass
+
+
+def _load(path: str) -> dict[str, Any]:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> None:
+    """Stop before any request unless the merged config approves one hosted run."""
+
+    authority = proposal["authority"]
+    allowed = {"execution_authorized", "provider_access_authorized", "workflow_created"}
+    if proposal["status"] != APPROVED or not all(authority[name] is True for name in allowed):
+        raise NotAuthorizedError("the owner has not approved this evaluation")
+    if any(value is not False for name, value in authority.items() if name not in allowed):
+        raise NotAuthorizedError("the config grants more than one evaluation run")
+    expected = {
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_REPOSITORY": REPOSITORY,
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_RUN_ATTEMPT": "1",
+    }
+    if any(environment.get(name) != value for name, value in expected.items()):
+        raise NotAuthorizedError("only the first attempt on hosted main may run")
+
+
+def fetch(url: str) -> bytes:
+    request = Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"})
+    try:
+        with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
+            return response.read()
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError("a required public archive could not be read") from error
+
+
+def months(start: str, end_exclusive: str) -> list[str]:
+    year, month = int(start[:4]), int(start[5:7])
+    output = []
+    while f"{year:04d}-{month:02d}" < end_exclusive[:7]:
+        output.append(f"{year:04d}-{month:02d}")
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return output
+
+
+def load_series(
+    data: dict[str, Any], read: Callable[[str], bytes]
+) -> tuple[list[SymbolSeries], list[dict[str, Any]], int]:
+    """Download, verify and join the frozen months. Nothing is written to disk."""
+
+    requests = 0
+
+    def bounded(url: str) -> bytes:
+        nonlocal requests
+        if requests >= data["maximum_requests"]:
+            raise RuntimeError("request limit reached")
+        requests += 1
+        return read(url)
+
+    series, sources = [], []
+    for symbol in data["symbols"]:
+        candles, funding = [], []
+        for period in months(data["start_utc"], data["end_exclusive_utc"]):
+            key = BinanceVisionArchiveKey(
+                "klines", "monthly", symbol, data["source_interval"], period
+            )
+            bars = ingest_kline_archive(
+                key, archive_bytes=bounded(key.url), checksum_payload=bounded(key.checksum_url)
+            )
+            funding_key = BinanceVisionFundingArchiveKey(symbol, period)
+            rates = ingest_funding_archive(
+                funding_key,
+                archive_bytes=bounded(funding_key.url),
+                checksum_payload=bounded(funding_key.checksum_url),
+            )
+            candles.extend(bars.candles)
+            funding.extend(
+                FundingPoint(symbol, p.funding_time_ms, p.rate) for p in rates.observations
+            )
+            sources.append(
+                {
+                    "symbol": symbol,
+                    "period": period,
+                    "candle_sha256": bars.receipt.archive_sha256,
+                    "candle_rows": bars.receipt.row_count,
+                    "funding_sha256": rates.receipt.archive_sha256,
+                    "funding_rows": rates.receipt.row_count,
+                }
+            )
+        item = SymbolSeries(symbol, tuple(candles), tuple(funding))
+        last = item.candles[-1].time_ms + 15 * 60_000
+        if (item.candles[0].time_ms, last) != (
+            utc_ms(data["start_utc"]),
+            utc_ms(data["end_exclusive_utc"]),
+        ):
+            raise RuntimeError("candles do not cover the frozen window")
+        series.append(item)
+    return series, sources, requests
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    output = parser.parse_args().output
+    proposal = _load(PROPOSAL)
+    require_authority(proposal, dict(os.environ))
+    series, sources, requests = load_series(proposal["data"], fetch)
+    report = evaluate(
+        series=series,
+        proposal=proposal,
+        registry_config=_load(proposal["family"]["registry_config"]),
+        selection_policy=_load(proposal["selection"]["policy"]),
+        edge_policy=_load(proposal["decision"]["edge_policy"]),
+        strategy_config=_load(proposal["rules"]["risk_config"]),
+    )
+    report["run"] = {
+        "main_sha": os.environ["GITHUB_SHA"],
+        "run_id": os.environ["GITHUB_RUN_ID"],
+        "provider_requests": requests,
+        "sources": sources,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    output.write_text(text, encoding="utf-8")
+    # The log keeps a readable copy of this aggregate report.
+    print(text)
+    print("report_sha256", sha256_bytes(text.encode("utf-8")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
