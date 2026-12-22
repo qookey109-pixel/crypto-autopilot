@@ -13,8 +13,8 @@
   "allocations": [
     {"name": "trend_following", "trials": 24, "source": "config/trend_family_historical_evaluation_proposal_v0_1.json"},
     {"name": "breakout_and_mean_reversion", "trials": 72, "source": "config/price_family_historical_evaluation_v0_2.json"},
-    {"name": "market_state_selection", "trials": 1, "source": "Validation thread plan, 2026-12-22"},
-    {"name": "fibonacci_pullback", "trials": 42, "source": "Validation thread plan, 2026-12-22"},
+    {"name": "market_state_selection", "trials": 1, "source": "config/market_state_strategy_selection_plan_v0_1.json"},
+    {"name": "fibonacci_pullback", "trials": 42, "source": "config/fibonacci_pullback_research_plan_v0_1.json"},
     {"name": "volume_flow", "trials": 24, "source": "config/strategy_research_loop_v0_1.json, waiting for taker-buy volume"},
     {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_1.json"}
   ],

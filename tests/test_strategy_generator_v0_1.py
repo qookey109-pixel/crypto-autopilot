@@ -65,6 +65,10 @@ class TrialCapTests(unittest.TestCase):
         self.assertEqual(
             trials["breakout_and_mean_reversion"], counts["breakout"] + counts["mean_reversion"]
         )
+        fibonacci = _load("config/fibonacci_pullback_research_plan_v0_1.json")["candidate_count"]
+        self.assertEqual(
+            trials["fibonacci_pullback"], fibonacci["fibonacci"] + fibonacci["control"]
+        )
         self.assertLessEqual(sum(trials.values()), BUDGET["maximum_trials"])
         self.assertFalse(BUDGET["rules"]["maximum_may_be_raised_after_results"])
         limits = CONFIG["limits"]
