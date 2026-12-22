@@ -14,6 +14,8 @@ CHARTS_JS = ROOT / "assets" / "js" / "charts.js"
 LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
 FORECASTS_JS = ROOT / "assets" / "js" / "forecasts.js"
 FORECASTS = ROOT / "data" / "forecasts.json"
+RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
+RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
@@ -28,6 +30,7 @@ CLOUD_RUNS = ROOT / "data" / "cloud-runs.json"
 CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
 PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
 COIN_PLANS = ROOT / "data" / "coin-plans" / "index.json"
+COIN_MARKET = ROOT / "data" / "coin-plans" / "market.json"
 ZEC_COMPLETION_RECEIPT = Path("research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json")
 REQUIRED = (
     ROOT / "index.html",
@@ -40,6 +43,8 @@ REQUIRED = (
     LIVE_MARKET_JS,
     FORECASTS_JS,
     FORECASTS,
+    RESEARCH_TRADERS_JS,
+    RESEARCH_TRADERS,
     COIN_PLANS_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
@@ -55,6 +60,7 @@ REQUIRED = (
     CLOUD_PAPER_LOOP,
     PAPER_ACCOUNT,
     COIN_PLANS,
+    COIN_MARKET,
     ROOT / "_headers",
 )
 
@@ -302,6 +308,14 @@ def main() -> int:
         if phrase in combined:
             raise RuntimeError(f"dashboard contains forbidden live/concurrent execution phrase: {phrase}")
 
+    research_traders = json.loads(RESEARCH_TRADERS.read_text(encoding="utf-8"))
+    if research_traders.get("status") != "NOT_BUILT" or research_traders.get("traders"):
+        raise RuntimeError("checked-in research trader fixture must not invent results")
+    if research_traders.get("authority") is not False or any(
+        research_traders["safetyBoundary"].values()
+    ):
+        raise RuntimeError("research trader fixture must not claim authority")
+
     coin_plans = json.loads(COIN_PLANS.read_text(encoding="utf-8"))
     if (coin_plans.get("schema"), coin_plans.get("mode")) != (
             "qookey-coin-plans-v0.1", "RESEARCH_DISPLAY_ONLY"):
@@ -311,6 +325,12 @@ def main() -> int:
     if coin_plans.get("authority") is not False or any(
             value is not False for value in coin_plans["safetyBoundary"].values()):
         raise RuntimeError("coin plans must remain display-only")
+
+    if json.loads(COIN_MARKET.read_text(encoding="utf-8")) != {
+            "schema": "qookey-coin-market-v0.1", "authority": False,
+            "mode": "RESEARCH_DISPLAY_ONLY", "status": "NOT_BUILT", "source": "PIONEX_PUBLIC",
+            "pricesAtMs": None, "withoutPrice": 0, "coins": []}:
+        raise RuntimeError("checked-in coin table fixture must not invent prices")
 
     paper_account = json.loads(PAPER_ACCOUNT.read_text(encoding="utf-8"))
     if paper_account.get("schema") != "qookey-paper-account-projection-v0.1":
@@ -922,6 +942,7 @@ def main() -> int:
         "data-health",
         "signals",
         "strategy",
+        "traders",
         "positions",
         "trades",
         "performance",
@@ -1058,7 +1079,7 @@ def main() -> int:
                 "status": "PASS",
                 "stage": "DASHBOARD_ZH_HANT_STATIC_SAFETY_V0_13_EVIDENCE_PASS",
                 "required_files": len(REQUIRED),
-                "views": 11,
+                "views": 12,
                 "calendar_items": len(calendar_items),
                 "history_progress": f"{complete}/{history_progress['shardCount']}",
                 "history_source": history_progress["source"],

@@ -10,10 +10,12 @@ from __future__ import annotations
 import statistics
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from datetime import UTC, datetime
 from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
+from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
     compare_levels,
@@ -27,8 +29,10 @@ from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
 )
 from crypto_autopilot.research.strategy_generator_v0_1 import Idea, submitted_candidates
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
+    DAY_MS,
     _neighbors,
     select_candidate,
+    utc_ms,
 )
 from crypto_autopilot.research.trendline_reversal_v0_1 import (
     REVERSAL,
@@ -48,14 +52,21 @@ ALL_COIN_REPORT = "qookey-pionex-all-coin-evaluation-report-v0.1"
 REVERSAL_REPORT = "qookey-trendline-reversal-evaluation-report-v0.1"
 COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
+EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
 CLOSING = {
     "EVERY_CANDIDATE_LOSES_EVERY_YEAR", "VALIDATION_FAILED", "SELECTION_STAYED_IN_CASH",
     "SELECTION_LOSES_AFTER_COSTS", "SELECTION_NOT_BETTER_THAN_ONE_CANDIDATE",
-    "MARKET_STATE_ADDS_NOTHING",
+    "MARKET_STATE_ADDS_NOTHING", "EVERY_FIXED_VERSION_FAILED",
 }
+CHANCE = {
+    "MEAN_RETURN_IS_SIGNIFICANT": "PROFIT_COULD_BE_CHANCE",
+    "TIMING_IS_SIGNIFICANT": "TIMING_COULD_BE_CHANCE",
+}
+PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
+TRADER_DAY = "qookey-research-traders-day-v0.1"
 Rows = Mapping[str, Mapping[str, Any]]
 Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
 LoadPlan = Any  # Callable[[str, Read], dict]: builds the complete plan like the evaluation did.
@@ -432,8 +443,10 @@ def _explain(
     report: Mapping[str, Any], plan: Mapping[str, Any], shared: Mapping[str, Any], read: Read,
     settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]], load_plan: LoadPlan,
 ) -> list[dict[str, Any]]:
-    policy = read(shared["selection"]["policy"])
     schema = report.get("schema")
+    if schema == EARLIER_YEARS_REPORT:
+        return _explain_fixed_versions(report, plan, read)
+    policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
     if schema == PULLBACK_REPORT:
@@ -541,9 +554,118 @@ def _explain_batch(
     return output
 
 
-def _gate(name: str, passed: bool, threshold: Any, measured: Any) -> dict[str, Any]:
+def _gate(
+    name: str, passed: bool, threshold: Any, measured: Any, source: str = "THE_EVALUATION_PLAN",
+) -> dict[str, Any]:
     return {"gate": name, "threshold": threshold, "measured": measured,
-            "threshold_source": "THE_EVALUATION_PLAN", "passed": passed}
+            "threshold_source": source, "passed": passed}
+
+
+def _version_gates(
+    version: Mapping[str, Any], plan: Mapping[str, Any], edge_policy: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Restate every check of one fixed version with its measured value."""
+
+    rule, edge = plan["gates"], plan["decision"]["edge_policy"]
+    alpha = edge_policy["policy"]["alpha"] / len(plan["strategy"]["versions"])
+    worst, trades = min(version["year_return_pct"]), min(version["year_trades_per_setting"])
+    coins, share = version["breadth"]["coins_judged"], version["breadth"]["share"]
+    trimmed = version["total_return_without_best_coins_pct"]
+    stressed = version["total_return_with_stress_costs_pct"]
+    chance, timing = version["bootstrap"]["p_value"], version["timing"]["p_value"]
+    rows = {
+        "profit_in_every_year": _gate(
+            "PROFIT_IN_EVERY_YEAR", worst > 0,
+            {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(worst, 4)}),
+        "enough_trades_in_every_year": _gate(
+            "ENOUGH_TRADES_IN_EVERY_YEAR", trades >= rule["minimum_trades_per_year"],
+            {"minimum_trades": rule["minimum_trades_per_year"]}, {"trades": round(trades, 4)}),
+        "enough_coins": _gate(
+            "ENOUGH_COINS", coins >= rule["minimum_judged_coins"],
+            {"minimum_coins": rule["minimum_judged_coins"]}, {"coins": coins}),
+        "most_coins_profit": _gate(
+            "MOST_COINS_PROFIT", share >= rule["minimum_share_of_coins_with_profit"],
+            {"minimum_share": rule["minimum_share_of_coins_with_profit"]},
+            {"share": round(share, 4)}),
+        "profit_without_best_coins": _gate(
+            "PROFIT_WITHOUT_THE_BEST_COINS", trimmed > 0,
+            {"return_pct_above": 0, "best_coins_removed": rule["best_coins_removed"]},
+            {"return_pct": round(trimmed, 4)}),
+        "profit_after_stress_costs": _gate(
+            "PROFIT_AFTER_STRESS_COSTS", stressed > 0,
+            {"return_pct_above": 0}, {"return_pct": round(stressed, 4)}),
+        "mean_return_is_significant": _gate(
+            "MEAN_RETURN_IS_SIGNIFICANT", chance <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": chance}, edge),
+        "timing_is_significant": _gate(
+            "TIMING_IS_SIGNIFICANT", timing <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": timing}, edge),
+    }
+    if {name: gate["passed"] for name, gate in rows.items()} != version["checks"]:
+        raise FeedbackError("the recorded checks do not follow from their numbers")
+    return list(rows.values())
+
+
+def _explain_fixed_versions(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain versions that were fixed before the run. Nothing was selected.
+
+    The settings of a version share one account, so a version counts as one trial.
+    """
+
+    strategy, versions = plan["strategy"], report["versions"]
+    family, horizon = strategy["family"], strategy["horizon"]
+    settings = {c.candidate_id: dict(c.parameters) for c in earlier_years.members(
+        plan, read(plan["trial_registry"]["registry_config"]))}
+    returns = report["setting_year_return_pct"]
+    if (report["settings"] != settings or set(versions) != set(strategy["versions"])
+            or any(set(returns.get(name, ())) != set(settings) for name in versions)):
+        raise FeedbackError("the evaluated versions differ from the plan")
+    rejected = all(version["outcome"] == "REJECT" for version in versions.values())
+    if rejected != (report["outcome"] == "REJECT"):
+        raise FeedbackError("the recorded outcome does not follow from its versions")
+    data, edges = plan["data"], plan["partitions"]["year_boundaries_utc"]
+    edge_policy = read(plan["decision"]["edge_policy"])
+    output = []
+    for name in strategy["versions"]:
+        version, years = versions[name], list(returns[name].values())
+        gates = _version_gates(version, plan, edge_policy)
+        view = {
+            "settings": len(settings),
+            "settings_with_profit_every_year": sum(min(row) > 0 for row in years),
+            "settings_losing_every_year": sum(max(row) < 0 for row in years),
+            **{key: version[key] for key in (
+                "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
+                "total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
+                "average_exposure")},
+        }
+        findings = []
+        if version["total_return_pct"] > 0:
+            # Chance is a cause to name only when there was a profit.
+            findings = [
+                {"code": code, "horizon": horizon, "measured": gate["measured"]}
+                for gate in gates if not gate["passed"]
+                and (code := CHANCE.get(gate["gate"])) is not None]
+        if rejected:
+            # The plan closes the idea only when no version passed.
+            findings.append({
+                "code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
+                "measured": {"failed": [g["gate"] for g in gates if not g["passed"]]}})
+        output.append({
+            "family": family, "gates": gates, "horizons": {horizon: view}, "candidates": (),
+            "result": {"outcome": version["outcome"], "validation_opened": False,
+                       "candidates": {name: {"by_symbol": version["by_coin"]}}},
+            "findings": findings,
+            "data_used": [{
+                "provider": data["provider"], "symbols": [c["symbol"] for c in data["coins"]],
+                "start_utc": edges[0], "end_exclusive_utc": edges[-1], "role": "DEVELOPMENT"}],
+            "trials": [f"{family}:{horizon}:{item}" for item in strategy["versions"]],
+            "extra": {"group": f"{family}:{horizon}:{name}",
+                      "plan_says_next": plan["after_the_result"][
+                          "reject" if rejected else "pass"]},
+        })
+    return output
 
 
 def _coin_gates(
@@ -672,7 +794,7 @@ def evaluation_records(
         if passed == (result["outcome"] == "REJECT"):
             raise FeedbackError("the recorded outcome does not follow from its gates")
         opened = item.get("year_opened", result["validation_opened"])
-        data_used = _data_used(shared, opened, [*earlier, *records])
+        data_used = item.get("data_used") or _data_used(shared, opened, [*earlier, *records])
         data_used += item.get("more_data", ())
         window = {k: data_used[0][k] for k in
                   ("provider", "symbols", "start_utc", "end_exclusive_utc")}
@@ -716,39 +838,70 @@ def evaluation_records(
     return records
 
 
+def _performance(
+    rows: Sequence[Mapping[str, Any]], policy: Mapping[str, Any]
+) -> tuple[dict[str, Any], str]:
+    """Measure closed trades and name the conclusion. Few trades give none."""
+
+    net = [t["net_pnl_usd"] for t in rows]
+    wins, losses = sum(v for v in net if v > 0), -sum(v for v in net if v < 0)
+    expectancy = statistics.fmean(t["r_multiple"] for t in rows) if rows else None
+    factor = wins / losses if losses else None
+    if len(rows) < policy["minimum_trades"]:
+        code = "PAPER_SAMPLE_TOO_SMALL"
+    elif (expectancy <= policy["minimum_expectancy_r"]
+          or (factor is not None and factor < policy["minimum_profit_factor"])):
+        code = "PAPER_LOSES_AFTER_COSTS"
+    else:
+        code = "PAPER_PROFITABLE_SO_FAR"
+    return {
+        "closed_trades": len(rows),
+        "win_rate": round(sum(v > 0 for v in net) / len(rows), 4) if rows else None,
+        "net_pnl_usd": round(sum(net), 4),
+        "fees_usd": round(sum(t["fees_usd"] for t in rows), 4),
+        "expectancy_r": None if expectancy is None else round(expectancy, 4),
+        "profit_factor": None if factor is None else round(factor, 4),
+        "exits": dict(sorted(Counter(t["exit_reason"] for t in rows).items())),
+    }, code
+
+
+def _stopped(report: Mapping[str, Any]) -> bool:
+    return bool(report["market"].get("account_risk", {}).get("new_entries_stopped"))
+
+
 def paper_record(
     reports: Sequence[Mapping[str, Any]], trades: Sequence[Mapping[str, Any]], *,
-    commit: str, registered: Sequence[str], policy: Mapping[str, Any],
+    commit: str, registered: Mapping[str, str], policy: Mapping[str, Any],
+    ledgers: Mapping[str, tuple[Mapping[str, Any], Sequence[Mapping[str, Any]]]],
 ) -> dict[str, Any]:
-    """Explain the simulated account. Few trades give no conclusion."""
+    """Explain the simulated account and each strategy.
+
+    `registered` maps a strategy to the hash of its code. `ledgers` holds the latest
+    report and the trades of every strategy ledger. The account misses entries while
+    it holds a position, so a strategy is judged by the ledger of its current code and
+    by the account only when it has no such ledger.
+    """
 
     latest = reports[-1]
-    strategies = {}
+    strategies, own, current = {}, {}, {}
     findings = [] if registered else [{"code": "NO_QUALIFIED_STRATEGY", "strategy_id": None}]
+    for ledger, (report, rows) in sorted(ledgers.items()):
+        identity, (measured, code) = report["market"]["strategy"], _performance(rows, policy)
+        name = identity["strategy_id"]
+        active = registered.get(name) == identity["implementation_sha256"]
+        own[ledger] = {"strategy_id": name, "registered": active,
+                       "equity_usd": report["account"]["equity_usd"], **measured}
+        if active:
+            current[name] = [{"code": code, "strategy_id": name, "ledger": ledger}]
+            if _stopped(report):
+                # It takes no more entries, so it may never reach the minimum of trades.
+                current[name].append(
+                    {"code": "LEDGER_DRAWDOWN_STOP", "strategy_id": name, "ledger": ledger})
     for name in sorted({*registered, *(t["strategy_id"] for t in trades)}):
-        rows = [t for t in trades if t["strategy_id"] == name]
-        net = [t["net_pnl_usd"] for t in rows]
-        wins, losses = sum(v for v in net if v > 0), -sum(v for v in net if v < 0)
-        expectancy = statistics.fmean(t["r_multiple"] for t in rows) if rows else None
-        factor = wins / losses if losses else None
-        strategies[name] = {
-            "closed_trades": len(rows),
-            "win_rate": round(sum(v > 0 for v in net) / len(rows), 4) if rows else None,
-            "net_pnl_usd": round(sum(net), 4),
-            "fees_usd": round(sum(t["fees_usd"] for t in rows), 4),
-            "expectancy_r": None if expectancy is None else round(expectancy, 4),
-            "profit_factor": None if factor is None else round(factor, 4),
-            "exits": dict(sorted(Counter(t["exit_reason"] for t in rows).items())),
-        }
-        if len(rows) < policy["minimum_trades"]:
-            code = "PAPER_SAMPLE_TOO_SMALL"
-        elif (expectancy <= policy["minimum_expectancy_r"]
-              or (factor is not None and factor < policy["minimum_profit_factor"])):
-            code = "PAPER_LOSES_AFTER_COSTS"
-        else:
-            code = "PAPER_PROFITABLE_SO_FAR"
-        findings.append({"code": code, "strategy_id": name})
-    if latest["market"].get("account_risk", {}).get("new_entries_stopped"):
+        strategies[name], code = _performance(
+            [t for t in trades if t["strategy_id"] == name], policy)
+        findings += current.get(name) or [{"code": code, "strategy_id": name}]
+    if _stopped(latest):
         findings.append({"code": "ACCOUNT_DRAWDOWN_STOP", "strategy_id": None})
     return {
         "schema": RECORD,
@@ -759,12 +912,80 @@ def paper_record(
         "decision_reasons": dict(sorted(
             Counter(code for r in reports for code in r["reason_codes"]).items())),
         "strategies": strategies,
+        "strategy_ledgers": own,
         "findings": findings,
         # A losing strategy needs a person to review its registration.
-        "owner_review": [f["strategy_id"] for f in findings
-                         if f["code"] == "PAPER_LOSES_AFTER_COSTS"],
-        "thresholds": {k: policy[k] for k in
-                       ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")},
+        "owner_review": sorted({f["strategy_id"] for f in findings if f["code"] in
+                                {"PAPER_LOSES_AFTER_COSTS", "LEDGER_DRAWDOWN_STOP"}}),
+        "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
+        "authority": _no_authority(),
+    }
+
+
+def yearly_results(reports: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """What each candidate returned in every evaluation, oldest first."""
+
+    output: dict[str, list[dict[str, Any]]] = {}
+    for report in reports:
+        parts = [report, *(part for key in ("families", "ideas", "groups")
+                           for part in report.get(key, {}).values())]
+        for name, row in (item for part in parts for item in part.get("candidates", {}).items()):
+            years, known = row.get("fold_return_pct"), output.setdefault(name, [])
+            # Later reports repeat earlier candidates on the same data for comparison.
+            if years and all(years != other["return_pct_by_year"] for other in known):
+                known.append({"run_id": report["run"]["run_id"], "plan": report["run"]["plan"],
+                              "return_pct_by_year": years})
+    return output
+
+
+def trader_record(
+    days: Sequence[Mapping[str, Any]], *, commit: str, config: Mapping[str, Any],
+    policy: Mapping[str, Any], history: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> dict[str, Any]:
+    """Explain the virtual trades of strategies that did not pass validation.
+
+    `history` holds the yearly results of each candidate, so a reader can see whether they
+    continue. These trades qualify nothing and lead to no change request, because a rule
+    shaped by them would need other data.
+    """
+
+    start = utc_ms(config["start_utc"])
+    if any(day["schema"] != TRADER_DAY or day["closesAtMs"] != start + (i + 1) * DAY_MS
+           for i, day in enumerate(days)):
+        raise FeedbackError("the recorded days have a gap or another format")
+    traders, findings = {}, []
+    for entry in config["traders"]:
+        name, candidate = entry["id"], entry["candidate_id"]
+        rows = [day["traders"][name] for day in days]
+        if any(row["candidateId"] != candidate for row in rows):
+            raise FeedbackError("a research trader changed its candidate")
+        measured, code = _performance([
+            {"net_pnl_usd": t["netPnlUsd"], "fees_usd": t["feesUsd"], "r_multiple": t["r"],
+             "exit_reason": t["exitReason"]} for row in rows for t in row["closed"]], policy)
+        traders[name] = {
+            "candidate_id": candidate, "plan": entry["plan"],
+            "equity_usd": rows[-1]["equityUsd"], **measured,
+            "history": list(history.get(candidate, ()))}
+        findings.append({"code": f"RESEARCH_{code}", "strategy_id": name})
+    return {
+        "schema": RECORD,
+        "source": {"kind": "RESEARCH_TRADERS", "commit": commit, "days": len(days)},
+        "traders": traders,
+        "findings": findings,
+        "data_used": [{
+            "provider": "pionex_public_futures",
+            "symbols": [f"{coin}_USDT_PERP" for coin in config["coins"]],
+            "start_utc": config["start_utc"],
+            "end_exclusive_utc": datetime.fromtimestamp(
+                days[-1]["closesAtMs"] / 1000, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "role": "DEVELOPMENT"}],
+        "costs_bps_per_side": config["costs_bps_per_side"],
+        "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
+        "limits": [
+            f"With {len(traders)} traders some will lead by luck.",
+            "The coins move together, so the trades are not independent.",
+            "Every later day counts as used too, because the results are shown as they arrive.",
+        ],
         "authority": _no_authority(),
     }
 
@@ -784,6 +1005,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
     evaluations = [r for r in records if r["source"]["kind"] == "EVALUATION"]
     paper = [r for r in records if r["source"]["kind"] == "PAPER_ACCOUNT"]
+    traders = [r for r in records if r["source"]["kind"] == "RESEARCH_TRADERS"][-1:]
     tested = {t["request_id"] for r in evaluations for t in r["tested_requests"]}
     evidence = [e for r in evaluations for e in r.get("request_evidence", ())]
     # A median of exactly zero every year means that half of the versions never trade.
@@ -797,7 +1019,8 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             seen.setdefault(finding["code"], set()).add(
                 f"{record['source']['run_id']}:{label(record)}")
     used = {sha256_json({k: v for k, v in row.items() if k != "role"}): row
-            for r in evaluations for row in r["data_used"] if row["role"] == "DEVELOPMENT"}
+            for r in [*evaluations, *traders] for row in r["data_used"]
+            if row["role"] == "DEVELOPMENT"}
     return {
         "outcomes": {f"{r['source']['run_id']}:{label(r)}": r["outcome"] for r in evaluations},
         "closed_combinations": [c for r in evaluations for c in r["closed_combinations"]],
@@ -814,6 +1037,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "repeated_findings": {code: len(where) for code, where in sorted(seen.items())
                               if len(where) > 1},
         "paper": paper[-1] if paper else None,
+        "research_traders": traders[0] if traders else None,
     }
 
 

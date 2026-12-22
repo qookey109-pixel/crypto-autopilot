@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import json
+import copy
 import unittest
 from unittest import mock
 from datetime import datetime, timezone
 
 from crypto_autopilot.research.automation_health import (
+    ResearchAutomationHealthError,
     WorkflowExpectation,
     evaluate_automation_health,
     evaluate_workflow,
+    expectation_from_config,
     fetch_workflow_runs,
     scheduled_workflow_crons,
     validate_schedule_coverage,
@@ -35,7 +38,77 @@ def _run(
     }
 
 
+def _policy_row(workflow: str) -> dict[str, object]:
+    with open("config/research_automation_health_v0_2.json", encoding="utf-8") as stream:
+        rows = json.load(stream)["workflows"]
+    return next(row for row in rows if row["workflow"] == workflow)
+
+
+def _pilot_run(run_id: int, cron: str, started: str) -> dict[str, object]:
+    return {
+        "id": run_id, "event": "schedule", "head_branch": "main", "run_attempt": 1,
+        "path": ".github/workflows/github-paper-market-pilot-v0-1.yml",
+        "head_repository": {"full_name": "qookey109-pixel/crypto-autopilot"},
+        "display_title": f"Paper pilot / {cron}", "workflow_id": 451308819,
+        "head_sha": "4" * 40, "status": "completed", "conclusion": "failure",
+        "created_at": started, "run_started_at": started,
+    }
+
+
+def _chain_run(run_id: int, started: str, *, login: str = "github-actions[bot]",
+               attempt: int = 1, **values) -> dict[str, object]:
+    return {**_run(event="workflow_dispatch", started=started, **values), "id": run_id,
+            "actor": {"login": login}, "triggering_actor": {"login": login},
+            "run_attempt": attempt}
+
+
 class ResearchAutomationHealthTests(unittest.TestCase):
+    def test_only_the_exact_reviewed_pilot_misses_stop_alerting(self) -> None:
+        expectation = expectation_from_config(_policy_row("github-paper-market-pilot-v0-1.yml"))
+        now = datetime(2026, 12, 22, 16, tzinfo=timezone.utc)
+        first = _pilot_run(49134911366, "32 2 13 12 *", "2026-12-13T16:34:33Z")
+        second = _pilot_run(49145795349, "32 3 13 12 *", "2026-12-13T18:16:58Z")
+        row = evaluate_workflow(expectation, [first, second], now=now)
+        self.assertEqual((row["status"], row["alert"]), ("REVIEWED_MISS", False))
+        self.assertEqual([slot["status"] for slot in row["pilot_slots"]], ["MISSED", "MISSED"])
+
+        another = {**second, "id": 49145795350}
+        in_window = {**second, "created_at": "2026-12-13T03:33:00Z",
+                     "run_started_at": "2026-12-13T03:33:00Z"}
+        for runs in ([], [first], [first, another], [first, second, another], [first, in_window]):
+            with self.subTest(runs=[run["id"] for run in runs]):
+                self.assertTrue(evaluate_workflow(expectation, runs, now=now)["alert"])
+
+        other = copy.deepcopy(_policy_row("coin-plans-v0-1.yml"))
+        other["reviewed_missed_runs"] = [{"slot_ms": 1, "run_id": 2, "evidence": "x"}]
+        with self.assertRaises(ResearchAutomationHealthError):
+            expectation_from_config(other)
+
+    def test_chain_runs_count_but_manual_runs_do_not(self) -> None:
+        expectation = expectation_from_config(_policy_row("coin-plans-v0-1.yml"))
+        self.assertEqual(expectation.allowed_events, ("schedule",))
+        now = datetime(2026, 12, 23, 6, tzinfo=timezone.utc)
+        good = _chain_run(1, "2026-12-23T04:00:00Z")
+        waiting = _chain_run(3, "2026-12-23T05:30:00Z", status="waiting", conclusion=None)
+        failed = _chain_run(2, "2026-12-23T05:00:00Z", conclusion="failure")
+        manual = _chain_run(4, "2026-12-23T05:45:00Z", login="qookey109-pixel")
+        rerun = _chain_run(5, "2026-12-23T05:50:00Z", attempt=2)
+        for name, runs, status in (
+            ("chain", [good], "HEALTHY"),
+            ("a waiting run does not hide a failure", [good, failed, waiting], "FAILED"),
+            ("manual success does not hide a failure", [good, failed, manual, rerun], "FAILED"),
+            ("manual only", [manual, rerun], "STALE_NO_RUN"),
+            ("stopped chain", [_chain_run(6, "2026-12-22T12:30:00Z"), waiting], "STALE"),
+        ):
+            with self.subTest(name):
+                row = evaluate_workflow(expectation, runs, now=now)
+                self.assertEqual(row["status"], status)
+                self.assertEqual(row["alert"], status != "HEALTHY")
+
+        strict = expectation_from_config(_policy_row("research-signal-layer-v0-2.yml"))
+        self.assertEqual(strict.fetch_events, ("schedule",))
+        self.assertEqual(evaluate_workflow(strict, [good], now=now)["status"], "STALE_NO_RUN")
+
     def test_paper_missing_first_slot_alerts_despite_grace_or_expected_stop(self) -> None:
         expectation = WorkflowExpectation(
             workflow="github-paper-market-pilot-v0-1.yml", mode="bounded", label="Paper",

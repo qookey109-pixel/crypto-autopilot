@@ -336,8 +336,11 @@ class RunTests(unittest.TestCase):
     def test_data_costs_and_gates_come_from_the_all_coin_plan(self) -> None:
         base, own = _load(PLAN["shared_plan"]), _load(PATH)
         names = ("data", "partitions", "eligibility", "costs_bps_per_side", "breadth_gate")
-        for name in (*names, "delisted_check", "selection", "decision", "trial_registry"):
+        for name in (*names, "delisted_check", "selection", "trial_registry"):
             self.assertEqual(PLAN[name], base[name])
+        self.assertEqual(
+            PLAN["decision"], {**base["decision"], "edge_policy": own["edge_policy"]}
+        )
         self.assertFalse(set(own["rules"]) & set(base["rules"]))
         for name, value in {**base["rules"], **own["rules"]}.items():
             self.assertEqual(PLAN["rules"][name], value)

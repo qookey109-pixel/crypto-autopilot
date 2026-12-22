@@ -1,0 +1,274 @@
+{
+  "schema": "qookey-strategy-edge-validation-amendment-v0.2",
+  "status": "OWNER_APPROVED",
+  "approved_on": "2026-12-22",
+  "approval": {
+    "question": "要修正「成績是不是靠運氣」這項檢查的算法嗎？現在連極好的策略也過不了",
+    "chosen_option": "修正算法",
+    "option_text": "只改這一項，其他門檻不變。模擬 3,000 次沒有真本事的策略，誤放 0 次；極好的策略約六成能過。",
+    "answered_at_utc": "2026-12-22T15:59:14Z"
+  },
+  "config": "config/strategy_edge_validation_v0_2.json",
+  "amends": "config/strategy_edge_validation_v0_1.json",
+  "change": "The luck hurdle of the deflated Sharpe ratio uses the sampling error of a strategy without skill instead of the spread between all trials.",
+  "reason": {
+    "summary": "Trials that lose to costs widened the spread and raised the hurdle for every other trial.",
+    "yearly_sharpe_hurdle_in_the_breakout_run_of_2026_12_22": {
+      "BTCUSDT": 6.4,
+      "ETHUSDT": 5.5,
+      "SOLUSDT": 4.1
+    }
+  },
+  "decided_before_these_results_were_read": [
+    "generated-pionex-batch-1-v0-1",
+    "channel-2140-methods-v0-1",
+    "daily-breakout-earlier-years-v0-1 (does not use this check)"
+  ],
+  "applies_to": [
+    "config/generated_pionex_batch_1_evaluation_v0_1.json",
+    "config/channel_2140_methods_evaluation_plan_v0_1.json"
+  ],
+  "earlier_results": {
+    "judged_again": false,
+    "runs_that_used_the_check": [
+      {
+        "report": "research/receipts/2026-12-22-price-family-evaluation-v0-2-report.json",
+        "family": "BREAKOUT",
+        "outcome_without_this_check": "REJECT",
+        "other_failed_checks": {
+          "BTCUSDT": 6,
+          "ETHUSDT": 4,
+          "SOLUSDT": 5
+        }
+      }
+    ]
+  },
+  "second_fault": {
+    "fault": "The two UPDATE years of the all-coin plans have 731 days. The overfitting check needs a multiple of 8 and rejected every strategy.",
+    "fix": "The oldest 3 days are left out of the overfitting checks. A trial that rests for half of the days now stops the run before the validation year opens.",
+    "cancelled_run_without_a_result": 51101241700,
+    "earlier_results_affected": 0
+  },
+  "simulation": {
+    "script": "scripts/simulate_luck_check_v0_2.py",
+    "data": "Invented returns with fat tails. No market data was used.",
+    "trials": 104,
+    "update_days": 728,
+    "validation_days": 365,
+    "rows": [
+      {
+        "true_yearly_sharpe": 0,
+        "other_trials_lose": true,
+        "alpha": 0.05,
+        "worlds": 3000,
+        "passed_v0_1": 0,
+        "passed_v0_2": 0,
+        "yearly_hurdle_v0_1": 5.78,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 1,
+        "other_trials_lose": true,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 2,
+        "yearly_hurdle_v0_1": 6.15,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 2,
+        "other_trials_lose": true,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 48,
+        "yearly_hurdle_v0_1": 6.43,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 3,
+        "other_trials_lose": true,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 295,
+        "yearly_hurdle_v0_1": 6.76,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 4,
+        "other_trials_lose": true,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 398,
+        "yearly_hurdle_v0_1": 7.13,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 0,
+        "other_trials_lose": false,
+        "alpha": 0.05,
+        "worlds": 3000,
+        "passed_v0_1": 0,
+        "passed_v0_2": 0,
+        "yearly_hurdle_v0_1": 1.76,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 1,
+        "other_trials_lose": false,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 1,
+        "yearly_hurdle_v0_1": 1.84,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 2,
+        "other_trials_lose": false,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 5,
+        "passed_v0_2": 60,
+        "yearly_hurdle_v0_1": 2.12,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 3,
+        "other_trials_lose": false,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 112,
+        "passed_v0_2": 309,
+        "yearly_hurdle_v0_1": 2.53,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 4,
+        "other_trials_lose": false,
+        "alpha": 0.05,
+        "worlds": 400,
+        "passed_v0_1": 311,
+        "passed_v0_2": 397,
+        "yearly_hurdle_v0_1": 3.01,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 0,
+        "other_trials_lose": true,
+        "alpha": 0.0167,
+        "worlds": 3000,
+        "passed_v0_1": 0,
+        "passed_v0_2": 0,
+        "yearly_hurdle_v0_1": 5.78,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 1,
+        "other_trials_lose": true,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 0,
+        "yearly_hurdle_v0_1": 6.15,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 2,
+        "other_trials_lose": true,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 14,
+        "yearly_hurdle_v0_1": 6.43,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 3,
+        "other_trials_lose": true,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 196,
+        "yearly_hurdle_v0_1": 6.76,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 4,
+        "other_trials_lose": true,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 385,
+        "yearly_hurdle_v0_1": 7.13,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 0,
+        "other_trials_lose": false,
+        "alpha": 0.0167,
+        "worlds": 3000,
+        "passed_v0_1": 0,
+        "passed_v0_2": 0,
+        "yearly_hurdle_v0_1": 1.76,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 1,
+        "other_trials_lose": false,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 0,
+        "passed_v0_2": 1,
+        "yearly_hurdle_v0_1": 1.84,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 2,
+        "other_trials_lose": false,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 1,
+        "passed_v0_2": 19,
+        "yearly_hurdle_v0_1": 2.12,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 3,
+        "other_trials_lose": false,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 37,
+        "passed_v0_2": 212,
+        "yearly_hurdle_v0_1": 2.53,
+        "yearly_hurdle_v0_2": 1.8
+      },
+      {
+        "true_yearly_sharpe": 4,
+        "other_trials_lose": false,
+        "alpha": 0.0167,
+        "worlds": 400,
+        "passed_v0_1": 182,
+        "passed_v0_2": 384,
+        "yearly_hurdle_v0_1": 3.01,
+        "yearly_hurdle_v0_2": 1.8
+      }
+    ]
+  },
+  "known_limits": [
+    "A strategy with a true yearly Sharpe ratio of 2 still passes in only 4 to 15 percent of the cases, and one of 1 almost never. Two years of selection and one year of validation cannot confirm less.",
+    "The trials are treated as independent. Similar trials make the hurdle too high, not too low."
+  ],
+  "not_authorized": [
+    "threshold_change",
+    "holdout_access",
+    "rerun_of_a_completed_plan",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

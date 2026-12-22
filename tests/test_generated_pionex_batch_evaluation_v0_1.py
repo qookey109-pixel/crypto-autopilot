@@ -70,8 +70,13 @@ class GeneratedPionexBatchTests(unittest.TestCase):
         )
         first = _load(self.plan["shared_plan"])
         for name in ("data", "partitions", "eligibility", "costs_bps_per_side", "selection",
-                     "breadth_gate", "delisted_check", "decision"):
+                     "breadth_gate", "delisted_check"):
             self.assertEqual(self.plan[name], first[name])
+        # The owner approved one corrected check for the plans that had no result yet.
+        self.assertEqual(
+            self.plan["decision"],
+            {**first["decision"], "edge_policy": "config/strategy_edge_validation_v0_2.json"},
+        )
         for name, value in first["rules"].items():
             self.assertEqual(self.plan["rules"][name], value)
 

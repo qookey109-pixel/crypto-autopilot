@@ -15,7 +15,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from crypto_autopilot.research.automation_health import (
-    evaluate_workflow, expectation_from_config, parse_utc,
+    evaluate_workflow, expectation_from_config, is_automatic_run, parse_utc,
 )
 
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
@@ -313,11 +313,13 @@ def collect(api, event, checkout_sha, now):
         registration = api.request("GET", f"/actions/workflows/{quote(name, safe='')}")
         expectation = expectation_from_config(item)
         expired = expectation.active_until_utc and now >= parse_utc(expectation.active_until_utc)
-        runs = [] if expired else api.pages(
-            f"/actions/workflows/{quote(name, safe='')}/runs", "workflow_runs",
-            {"branch": "main", "event": "schedule", "created": f">={since}"})
+        runs = [] if expired else [
+            run for event_name in expectation.fetch_events for run in api.pages(
+                f"/actions/workflows/{quote(name, safe='')}/runs", "workflow_runs",
+                {"branch": "main", "event": event_name, "created": f">={since}"})
+            if event_name == "schedule" or is_automatic_run(expectation, run)]
         for run in runs:
-            require(run.get("event") == "schedule" and run.get("head_branch") == "main"
+            require(is_automatic_run(expectation, run) and run.get("head_branch") == "main"
                     and run.get("head_repository", {}).get("full_name") == REPOSITORY,
                     "UNKNOWN_RUN_LINEAGE")
         row = evaluate_workflow(expectation, runs, now=now)
@@ -354,7 +356,7 @@ def collect(api, event, checkout_sha, now):
     source_health = {"status": source["status"],
                      "conclusion": source.get("conclusion") or "UNKNOWN"}
     attention = (source_health["conclusion"] != "success" or
-                 any(r["health"] not in {"HEALTHY", "HEALTHY_CONDITIONAL", "EXPECTED_STOP",
+                 any(r["health"] not in {"HEALTHY", "HEALTHY_CONDITIONAL", "EXPECTED_STOP", "REVIEWED_MISS",
                                         "WAITING_WINDOW"} for r in rows))
     action = ("執行 CLOUD-02：查核異常 metadata，禁止補跑或修改研究權限。" if attention else
               "執行 CLOUD-01：以 current main 與現有 open PR 為準，完成雲端維護自然驗收。")

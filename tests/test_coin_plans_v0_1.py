@@ -5,7 +5,7 @@ import math
 import os
 import subprocess
 import textwrap
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -163,14 +163,20 @@ def test_due_reads_favour_the_most_overdue_then_the_most_traded() -> None:
         checked = last_close_ms("60M", NOW) - hours * HOUR
         return {"1H": {"status": status, "checkedCloseMs": checked}}
 
-    def due(*coins: tuple[str, dict]) -> list[str]:
+    def due(*coins: tuple[str, dict], regime_ready: bool = False) -> list[str]:
         return [base for base, _ in due_periods(
             coins, {"1H": "60M"}, now_ms=NOW, hourly_coins=2, other_hourly_bars=4,
-            missing_retry_ms=DAY)]
+            missing_retry_ms=DAY, regime_ready=regime_ready)]
 
     assert due(("A", stored(1)), ("B", stored(0)), ("C", stored(3)), ("D", stored(4))) == ["A", "D"]
     assert due(("A", stored(1)), ("B", stored(2)), ("C", {})) == ["C", "B", "A"]
     assert due(("A", stored(5, "NO_DATA")), ("B", stored(24, "NO_DATA"))) == ["B"]
+
+    # Plans held back for want of a market state are read again once there is one, but last.
+    held = stored(0)
+    held["1H"]["reason"] = "REGIME_UNAVAILABLE"
+    assert due(("A", held), ("B", stored(1)), ("C", stored(0))) == ["B"]
+    assert due(("A", held), ("B", stored(1)), ("C", stored(0)), regime_ready=True) == ["B", "A"]
 
 
 def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_one_day() -> None:
@@ -291,7 +297,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
 
     runner.publish(tmp_path, config=CONFIG, coins=coins[:1], regime=None, stored=stored,
                    run=again, prices_at_ms=NOW, now_ms=NOW)
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["BTC.json", "index.json"]
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "BTC.json", "index.json", "market.json"]
 
 
 def test_request_limit_leaves_the_rest_for_the_next_run(tmp_path: Path) -> None:
@@ -342,3 +349,36 @@ def test_unknown_previous_state_starts_from_nothing(tmp_path: Path) -> None:
     (tmp_path / "index.json").write_text('{"schema": "other"}', encoding="utf-8")
     assert runner.load_state(tmp_path) == {}
     assert runner.read_regime(None) is None
+
+
+def test_market_state_comes_from_the_newest_paper_decision_that_holds_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def context(state: str | None) -> dict:
+        if state is None:
+            return {"status": "ALREADY_USED_TODAY", "last_regime_day": "2026-12-21"}
+        return {"status": "READY", "regime": asdict(replace(REGIME, state=state))}
+
+    decisions = {"99": "BROAD_RISK_OFF", "100": "MIXED", "101": None, "102": None}
+    read: list[str] = []
+
+    class Ledger:
+        def __init__(self, root: Path) -> None: ...
+
+        def list_json_ids(self, kind: str) -> list[str]:
+            return list(decisions)
+
+    def committed_report(store: Ledger, slot: str) -> dict:
+        read.append(slot)
+        return {"market": {"daily_context": context(decisions[slot])}}
+
+    monkeypatch.setattr(runner, "SharedRecordStore", Ledger)
+    monkeypatch.setattr(runner, "latest_committed_slot", lambda store, **options: "102")
+    monkeypatch.setattr(runner, "committed_report", committed_report)
+    assert runner.read_regime(tmp_path) == replace(REGIME, state="MIXED")
+    assert read == ["102", "101", "100"]
+
+    decisions = {str(slot): None for slot in range(1000, 1100)} | {"999": "MIXED"}
+    read.clear()
+    assert runner.read_regime(tmp_path) is None
+    assert len(read) == runner.REGIME_LOOKBACK_SLOTS

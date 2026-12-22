@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -15,9 +16,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_strategy_feedback_v0_1 as runner  # noqa: E402
 import test_market_state_selection_v0_1 as market_state_path  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
+import test_research_traders_v0_1 as trader_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
+from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
@@ -33,6 +36,7 @@ PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
+EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -201,6 +205,44 @@ def channel_report(returns: dict[str, list[float]], **values) -> dict:
             "comparison": {f"{m}:{h}": channel.compare_with_control(value["groups"], m, h)
                            for m in channel.CONTROLS for h in plan["horizons"]},
             "run": {"run_id": "11", "main_sha": SHA, "plan": CHANNEL_PLAN}}
+
+
+def earlier_years_report(**changes) -> dict:
+    """Two fixed versions. `changes` gives new figures for the version of that name."""
+
+    plan = runner.load(EARLIER_PLAN)
+    settings = {c.candidate_id: dict(c.parameters) for c in earlier.members(
+        plan, runner.load(plan["trial_registry"]["registry_config"]))}
+    versions = {}
+    for name in plan["strategy"]["versions"]:
+        row = {"worst": 1.0, "trades": 40.0, "coins": 90, "share": 0.6, "trimmed": 1.0,
+               "stress": 1.0, "chance": 0.01, "timing": 0.01, **changes.get(name, {})}
+        checks = dict(zip(
+            ("profit_in_every_year", "enough_trades_in_every_year", "enough_coins",
+             "most_coins_profit", "profit_without_best_coins", "profit_after_stress_costs",
+             "mean_return_is_significant", "timing_is_significant"),
+            (row["worst"] > 0, row["trades"] >= 30, row["coins"] >= 30, row["share"] >= 0.55,
+             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= 0.025,
+             row["timing"] <= 0.025)))
+        versions[name] = {
+            "outcome": "FORWARD_SHADOW_REVIEW" if all(checks.values()) else "REJECT",
+            "checks": checks, "year_return_pct": [3.0, row["worst"], 2.0],
+            "year_trades_per_setting": [50.0, row["trades"], 60.0],
+            "year_buy_and_hold_return_pct": [90.0, -60.0, 10.0],
+            "total_return_pct": row["worst"] + 5, "annualized_sharpe": 0.8,
+            "daily_drawdown_pct": 4.0, "average_exposure": 0.1,
+            "breadth": {"coins_judged": row["coins"], "share": row["share"]},
+            "total_return_without_best_coins_pct": row["trimmed"],
+            "total_return_with_stress_costs_pct": row["stress"],
+            "bootstrap": {"p_value": row["chance"]}, "timing": {"p_value": row["timing"]},
+            "by_coin": {"BTCUSDT": {"trades": 5.0, "net_result_usd": 9.0}},
+        }
+    outcomes = {v["outcome"] for v in versions.values()}
+    return {"schema": feedback.EARLIER_YEARS_REPORT, "settings": settings, "versions": versions,
+            "setting_year_return_pct": {
+                name: {key: [1.0, 2.0, 3.0] for key in settings} for name in versions},
+            "outcome": "REJECT" if outcomes == {"REJECT"} else "FORWARD_SHADOW_REVIEW",
+            "run": {"run_id": "11", "main_sha": SHA, "plan": EARLIER_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -706,16 +748,110 @@ class ChannelMethodsFeedbackTests(unittest.TestCase):
             explain(value)
 
 
+class EarlierYearsFeedbackTests(unittest.TestCase):
+    def test_the_idea_closes_only_when_no_version_passed(self) -> None:
+        value = earlier_years_report(
+            EVERY_SIGNAL={"chance": 0.03, "timing": 0.2},
+            ONLY_WHILE_BITCOIN_RISES={"worst": -6.0, "chance": 0.9})
+        every, rising = explain(value)
+        self.assertEqual([f["code"] for f in every["findings"]], [
+            "PROFIT_COULD_BE_CHANCE", "TIMING_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"])
+        # A loss needs no test against chance.
+        self.assertEqual([f["code"] for f in rising["findings"]], ["EVERY_FIXED_VERSION_FAILED"])
+        self.assertEqual(rising["failed_gates"],
+                         ["PROFIT_IN_EVERY_YEAR", "MEAN_RETURN_IS_SIGNIFICANT"])
+        for record in (every, rising):
+            self.assertEqual(
+                [(c["family"], c["horizon"]) for c in record["closed_combinations"]],
+                [("breakout", "POSITION")])
+            self.assertIn("Close daily breakouts", record["plan_says_next"])
+            self.assertEqual(record["change_requests"], [])
+
+        every, rising = explain(earlier_years_report(EVERY_SIGNAL={"timing": 0.2}))
+        self.assertEqual((every["outcome"], rising["outcome"]),
+                         ("REJECT", "FORWARD_SHADOW_REVIEW"))
+        self.assertEqual(every["closed_combinations"] + rising["closed_combinations"], [])
+        self.assertIn("Ask the owner", rising["plan_says_next"])
+        self.assertFalse(any(rising["authority"].values()))
+
+    def test_the_years_count_as_used_and_each_version_as_one_trial(self) -> None:
+        records = explain(earlier_years_report())
+        summary = feedback.summarize(records)
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": 2})
+        (used,) = summary["development_data"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"], len(used["symbols"])),
+                         ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z", 192))
+        self.assertEqual(records[0]["horizons"]["POSITION"]["settings_with_profit_every_year"], 12)
+        self.assertNotIn("by_symbol", records[0]["evidence_not_recorded"])
+
+    def test_a_verdict_that_does_not_follow_from_the_report_is_rejected(self) -> None:
+        def checks(value):
+            value["versions"][earlier.EVERY_SIGNAL]["bootstrap"]["p_value"] = 0.5
+
+        def outcome(value):
+            value["outcome"] = "REJECT"
+
+        def settings(value):
+            value["settings"].popitem()
+
+        for change, message in ((checks, "recorded checks"), (outcome, "its versions"),
+                                (settings, "differ from the plan")):
+            value = earlier_years_report()
+            change(value)
+            with self.assertRaisesRegex(feedback.FeedbackError, message):
+                explain(value)
+
+    def test_each_version_gets_its_own_files(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            body = json.dumps(earlier_years_report(
+                EVERY_SIGNAL={"stress": -1.0}, ONLY_WHILE_BITCOIN_RISES={"coins": 9})).encode()
+            runner.record_evaluation(
+                Path(folder), runner.Evaluation("11", SHA), body, lambda _: runner.load, SETTINGS)
+            self.assertEqual(sorted(p.name for p in Path(folder).glob("closed/*")), [
+                "11-breakout-position-every_signal-position.json",
+                "11-breakout-position-only_while_bitcoin_rises-position.json"])
+
+
 class PaperFeedbackTests(unittest.TestCase):
-    def record(self, results=(), registered=()) -> dict:
+    def record(self, results=(), registered=(), ledgers=None) -> dict:
         latest = {
             "slot_id": "9", "state": "NO_TRADE", "reason_codes": ["NO_ELIGIBLE_STRATEGY"],
             "market": {}, "account": {"equity_usd": 10_000.0, "closed_position_count": 0,
                                       "open_position_count": 0}}
-        trades = [{"strategy_id": "s", "net_pnl_usd": r * 100, "fees_usd": 1.0,
-                   "r_multiple": r, "exit_reason": "STOP" if r < 0 else "TARGET"} for r in results]
-        return feedback.paper_record([latest], trades, commit=SHA, registered=registered,
-                                     policy=PAPER_POLICY)
+        return feedback.paper_record(
+            [latest], self.trades(results), commit=SHA, registered=dict.fromkeys(registered, "new"),
+            policy=PAPER_POLICY, ledgers=ledgers or {})
+
+    def trades(self, results) -> list[dict]:
+        return [{"strategy_id": "s", "net_pnl_usd": r * 100, "fees_usd": 1.0, "r_multiple": r,
+                 "exit_reason": "STOP" if r < 0 else "TARGET"} for r in results]
+
+    def book(self, results, code="new", stopped=False) -> tuple:
+        return {"market": {"strategy": {"strategy_id": "s", "implementation_sha256": code},
+                           "account_risk": {"new_entries_stopped": stopped}},
+                "account": {"equity_usd": 10_000.0}}, self.trades(results)
+
+    def test_a_strategy_is_judged_by_the_ledger_of_its_current_code(self) -> None:
+        many = PAPER_POLICY["minimum_trades"]
+        losing, winning = [-1.0, 0.5] * many, [-1.0, 2.0] * many
+        # The account saw few trades, and the older code lost.
+        record = self.record([1.0], ("s",), {"s-1": self.book(losing, "old"),
+                                             "s-2": self.book(winning)})
+        self.assertEqual(record["findings"], [
+            {"code": "PAPER_PROFITABLE_SO_FAR", "strategy_id": "s", "ledger": "s-2"}])
+        self.assertEqual(record["owner_review"], [])
+        self.assertEqual([row["registered"] for row in record["strategy_ledgers"].values()],
+                         [False, True])
+        self.assertEqual(record["strategies"]["s"]["closed_trades"], 1)
+        # Without a ledger of the current code, only the account can say something.
+        [finding] = self.record([1.0], ("s",), {"s-1": self.book(losing, "old")})["findings"]
+        self.assertEqual(finding, {"code": "PAPER_SAMPLE_TOO_SMALL", "strategy_id": "s"})
+
+    def test_a_stopped_ledger_goes_to_the_owner_before_thirty_trades(self) -> None:
+        record = self.record((), ("s",), {"s-2": self.book([-1.0] * 9, stopped=True)})
+        self.assertEqual([f["code"] for f in record["findings"]],
+                         ["PAPER_SAMPLE_TOO_SMALL", "LEDGER_DRAWDOWN_STOP"])
+        self.assertEqual(record["owner_review"], ["s"])
 
     def test_an_account_without_a_strategy_gives_no_performance(self) -> None:
         record = self.record()
@@ -738,6 +874,66 @@ class PaperFeedbackTests(unittest.TestCase):
                 self.assertEqual(record["strategies"]["s"]["closed_trades"], len(results))
 
 
+def trader_days(count: int, r: float, *, trader: str = "breakout-4h") -> list[dict]:
+    """Days in which one trader closes ten trades and the others none."""
+
+    config, net = trader_path.CONFIG, 50 * r
+    trade = {"netPnlUsd": net, "feesUsd": 1.0, "r": r, "exitReason": "target"}
+    return [{
+        "schema": feedback.TRADER_DAY, "closesAtMs": trader_path.START + day * trader_path.DAY,
+        "traders": {row["id"]: {
+            "candidateId": row["candidate_id"], "equityUsd": 10_000 + net * 10 * day,
+            "closed": [trade] * 10 if row["id"] == trader else []} for row in config["traders"]},
+    } for day in range(1, count + 1)]
+
+
+class ResearchTraderFeedbackTests(unittest.TestCase):
+    def record(self, days: list[dict], history=None) -> dict:
+        return feedback.trader_record(days, commit=SHA, config=trader_path.CONFIG,
+                                      policy=PAPER_POLICY, history=history or {})
+
+    def test_a_trader_is_judged_only_after_the_existing_minimum_of_trades(self) -> None:
+        for count, r, code in ((2, -1.0, "SAMPLE_TOO_SMALL"), (3, -1.0, "LOSES_AFTER_COSTS"),
+                               (3, 1.0, "PROFITABLE_SO_FAR")):
+            record = self.record(trader_days(count, r))
+            codes = {f["strategy_id"]: f["code"] for f in record["findings"]}
+            self.assertEqual(len(codes), 16)
+            self.assertEqual(codes.pop("breakout-4h"), f"RESEARCH_PAPER_{code}")
+            self.assertEqual(set(codes.values()), {"RESEARCH_PAPER_SAMPLE_TOO_SMALL"})
+            # A good result here is no step towards registration.
+            self.assertFalse(any(record["authority"].values()))
+            self.assertNotIn("change_requests", record)
+
+    def test_the_watched_days_count_as_used_data(self) -> None:
+        older, latest = (self.record(trader_days(n, 1.0)) for n in (1, 3))
+        summary = feedback.summarize([older, latest])
+        (used,) = summary["development_data"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"], len(used["symbols"])),
+                         ("2026-12-23T00:00:00Z", "2026-12-26T00:00:00Z", 20))
+        self.assertEqual(summary["research_traders"], latest)
+        self.assertEqual((summary["outcomes"], summary["trials_spent"]), ({}, {}))
+
+    def test_earlier_results_are_shown_once_for_each_data_set(self) -> None:
+        name = next(row["candidate_id"] for row in trader_path.CONFIG["traders"]
+                    if row["id"] == "breakout-4h")
+        families = report({"breakout": family_result("breakout", lambda c: FLAT)},
+                          plan=FAMILIES_PLAN)
+        coins, repeated = coin_report({}), reversal_report({})
+        history = feedback.yearly_results([families, coins, repeated])
+        row = self.record(trader_days(1, 1.0), history)["traders"]["breakout-4h"]
+        self.assertEqual([item["plan"] for item in row["history"]], [FAMILIES_PLAN, COIN_PLAN])
+        self.assertEqual(row["history"][0]["return_pct_by_year"], FLAT)
+        self.assertEqual(row["candidate_id"], name)
+
+    def test_a_gap_or_another_candidate_is_rejected(self) -> None:
+        with self.assertRaisesRegex(feedback.FeedbackError, "gap"):
+            self.record(trader_days(3, 1.0)[1:])
+        days = trader_days(2, 1.0)
+        days[1]["traders"]["breakout-4h"]["candidateId"] = "another"
+        with self.assertRaisesRegex(feedback.FeedbackError, "changed its candidate"):
+            self.record(days)
+
+
 class RunnerTests(unittest.TestCase):
     """Whole runs with the real Paper ledger code and a real Git remote."""
 
@@ -755,7 +951,7 @@ class RunnerTests(unittest.TestCase):
             family_result("trend_following", like_the_first_run), run_id=run_id)
         self.bodies[run_id] = json.dumps(value).encode()
 
-    def feedback_run(self, registry=paper_path.runner.REGISTRY) -> dict:
+    def feedback_run(self, registry=paper_path.runner.REGISTRY, settings=SETTINGS) -> dict:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name).resolve()
@@ -763,7 +959,7 @@ class RunnerTests(unittest.TestCase):
             self.remote, self.folder,
             evaluations=[runner.Evaluation(name, SHA) for name in self.bodies],
             download=lambda item: self.bodies[item.run_id], read_at=lambda sha: runner.load,
-            registry=registry, settings=SETTINGS)
+            registry=registry, settings=settings)
 
     def files(self) -> set[str]:
         root = self.folder / "feedback"
@@ -831,6 +1027,41 @@ class RunnerTests(unittest.TestCase):
         row = paper["strategies"][paper_path.STRATEGY]
         self.assertEqual((row["closed_trades"], row["exits"]), (1, {"STOP": 1}))
         self.assertAlmostEqual(row["expectancy_r"], -1.08, 1)
+        [(name, own)] = paper["strategy_ledgers"].items()
+        self.assertEqual((paper["findings"][0]["ledger"], own["registered"]), (name, True))
+        self.assertEqual((own["closed_trades"], own["exits"]), (1, {"STOP": 1}))
+
+    def test_a_broken_ledger_is_named_and_does_not_hide_the_account(self) -> None:
+        self.cycle(0)
+        self.lose(2)
+        with mock.patch.object(runner, "open_ledger", side_effect=ValueError("BROKEN")):
+            result = self.feedback_run(self.registry)
+        [problem] = result["problems"]
+        self.assertRegex(problem, "strategy ledger synthetic-breakout-[0-9a-f]{12}: .*BROKEN")
+        self.assertEqual(result["summary"]["paper"]["findings"],
+                         [{"code": "PAPER_SAMPLE_TOO_SMALL", "strategy_id": paper_path.STRATEGY}])
+
+
+    def test_research_traders_are_recorded_when_a_conclusion_changes(self) -> None:
+        state = self.work()
+        state.mkdir()
+        config = state / "config.json"
+        config.write_text(json.dumps(trader_path.small_config()))
+        settings = {**SETTINGS, "sources": {
+            **SETTINGS["sources"], "research_traders": str(config)}}
+
+        def result_after(days: int) -> dict:
+            now = trader_path.START + days * trader_path.DAY + trader_path.STEP
+            trader_path.go(state, now, Path(self.remote))
+            return self.feedback_run(settings=settings)
+
+        first = result_after(1)
+        self.assertEqual((first["added"], first["problems"]), (["traders-2026-12-23"], []))
+        source = first["summary"]["research_traders"]["source"]
+        self.assertEqual((source["kind"], source["days"]), ("RESEARCH_TRADERS", 1))
+        self.assertIsNone(first["summary"]["paper"])
+        # A second day with too few trades teaches nothing new.
+        self.assertEqual(result_after(2)["added"], [])
 
 
 class ScopeTests(unittest.TestCase):

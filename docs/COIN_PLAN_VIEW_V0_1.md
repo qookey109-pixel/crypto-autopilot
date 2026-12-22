@@ -32,6 +32,16 @@
 
 程式用 `crypto_autopilot.exchanges.pionex_usdt_pairs.load_pair_rules()` 讀取清單，模擬帳戶也可以共用。大盤狀態用的 23 個固定市場不受影響。
 
+## 幣種行情表的資料
+
+同一次更新也寫出 `market.json`，給總覽的幣種行情表用。它只用上面已經讀到的報價和 K 線，不多送任何請求：
+
+- `price`、`open24h`：這次更新讀到的最新價，以及 Pionex 提供的 24 小時前價格。
+- `recent`：最近 6 小時的價格，每筆是時間（分鐘）和價格，用來算 1 小時和 4 小時漲跌。來源是 1H 收盤價，還沒讀新 K 線的幣種改用前幾次更新的報價。
+- `week`、`weekEndMs`：最近 7 天的 4H 收盤價，以及最後一根的收盤時間，用來算 1 週漲跌和畫走勢線。
+
+Pionex 目錄裡有些幣種沒有報價，也沒有 K 線。這些幣種不列入，只在 `withoutPrice` 記錄數量。
+
 ## 更新頻率與免費額度
 
 | 週期 | 更新 |
@@ -64,5 +74,5 @@ Pionex 沒有提供週線，所以 1W 由完整的週一至週日日線合成，
 | 用途 | 位置 |
 | --- | --- |
 | 範圍與規則 | [coin_plan_view_v0_1.json](../config/coin_plan_view_v0_1.json) |
-| 計算 | [coin_plans_v0_1.py](../src/crypto_autopilot/research/coin_plans_v0_1.py) |
+| 計算 | [coin_plans_v0_1.py](../src/crypto_autopilot/research/coin_plans_v0_1.py)、[coin_market_v0_1.py](../src/crypto_autopilot/research/coin_market_v0_1.py) |
 | 更新 | [run_coin_plans_v0_1.py](../scripts/run_coin_plans_v0_1.py)、[workflow](../.github/workflows/coin-plans-v0-1.yml) |

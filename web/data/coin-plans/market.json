@@ -1,0 +1,10 @@
+{
+  "schema": "qookey-coin-market-v0.1",
+  "authority": false,
+  "mode": "RESEARCH_DISPLAY_ONLY",
+  "status": "NOT_BUILT",
+  "source": "PIONEX_PUBLIC",
+  "pricesAtMs": null,
+  "withoutPrice": 0,
+  "coins": []
+}
