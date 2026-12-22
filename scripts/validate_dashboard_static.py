@@ -9,6 +9,7 @@ from typing import TypedDict
 
 ROOT = Path("web")
 THEME_JS = ROOT / "assets" / "js" / "theme.js"
+MOTION_JS = ROOT / "assets" / "js" / "motion.js"
 APP_JS = ROOT / "assets" / "js" / "app.js"
 PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 HOME_JS = ROOT / "assets" / "js" / "home.js"
@@ -38,7 +39,9 @@ REQUIRED = (
     ROOT / "index.html",
     STYLES,
     ROOT / "assets" / "css" / "variables.css",
+    ROOT / "assets" / "css" / "motion.css",
     THEME_JS,
+    MOTION_JS,
     APP_JS,
     PAPER_ACCOUNT_JS,
     HOME_JS,

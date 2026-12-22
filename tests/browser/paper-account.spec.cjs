@@ -200,7 +200,7 @@ test("the overview shows each decision of the last day and the daily market stat
   // A decision that is ahead of the clock of the reader stays on the line.
   await page.clock.setFixedTime(judgedAt + 5 * HOUR);
   await page.reload();
-  await expect(day.locator(".day-dot").first()).toHaveAttribute("style", "left: 100%;");
+  await expect(day.locator(".day-dot").first()).toHaveAttribute("style", /^left: 100%;/);
   await page.clock.setFixedTime(judgedAt + 7 * HOUR);
   await expect(page.locator("#home-market-regime")).toHaveText("方向不一（12/22 判斷）");
   await page.goto("./#trades");

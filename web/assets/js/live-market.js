@@ -208,7 +208,7 @@
   }
 
   const SHORT_LIST = 50;
-  const TICKER_COINS = 12;
+  const TICKER_COINS = 20;
   const MOVERS = 3;
   // A change of this size has the deepest colour.
   const DEEPEST_PCT = 25;
@@ -381,7 +381,10 @@
     function drawCopies() {
       copies.clear();
       const top = list.coins.filter(coin => coin.kind === "crypto").slice(0, SHORT_LIST);
-      document.querySelector("#ticker ul").replaceChildren(...top.slice(0, TICKER_COINS).map(coin => copy(coin)));
+      // The coins stand twice in the ticker, so the end of its loop meets the start.
+      const [first, again] = [0, 1].map(() => top.slice(0, TICKER_COINS).map(coin => copy(coin)));
+      for (const item of again) item.setAttribute("aria-hidden", "true");
+      document.querySelector("#ticker ul").replaceChildren(...first, ...again);
       const moved = top.map(coin => ({ coin, day: now(coin).day })).filter(({ day }) => day !== null)
         .sort((left, right) => right.day - left.day);
       const show = (id, picked, empty) => {

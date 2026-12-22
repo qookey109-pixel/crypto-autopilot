@@ -10,10 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v07"></script>
+  <script src="./assets/js/theme.js?v=pages-v08"></script>
+  <script src="./assets/js/motion.js?v=pages-v08"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v07" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v08" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -56,7 +57,7 @@
       <div class="opening" data-opening="plans" hidden>
         <div class="opening-lead">
           <div>
-            <h2 class="opening-title" id="plans-heading">每個幣種，<span>現在最符合的方案。</span></h2>
+            <h2 class="opening-title" id="plans-heading"><b>每個幣種，</b><span>現在最符合的方案。</span></h2>
             <p class="opening-text">依最近一根收盤 K 線，列出每個幣種符合的策略類型和價位。這些策略都還沒通過驗證，只供參考，不會送進模擬帳戶，也不會下單。</p>
             <p class="opening-status" id="plan-status" role="status">正在讀取方案。</p>
           </div>
@@ -73,7 +74,7 @@
       <div class="opening" data-opening="strategy" hidden>
         <div class="opening-lead">
           <div>
-            <h2 class="opening-title"><b id="strategy-title">策略研究，</b><span id="strategy-subtitle">正在讀取。</span></h2>
+            <h2 class="opening-title"><b id="strategy-title" data-count>策略研究，</b><span id="strategy-subtitle">正在讀取。</span></h2>
             <p class="opening-text">每個策略都先用多年的歷史資料驗證。合格之後還要影子觀察，才可能進入模擬帳戶，系統不會自動晉升。</p>
             <p class="opening-status" id="strategy-qualification-status" role="status"></p>
           </div>
@@ -89,7 +90,7 @@
       <div class="opening" data-opening="account" hidden>
         <div class="opening-lead">
           <div>
-            <h2 class="opening-title"><b data-account="title">—</b><span data-account="subtitle">正在讀取帳本。</span></h2>
+            <h2 class="opening-title"><b data-account="title" data-count>—</b><span data-account="subtitle">正在讀取帳本。</span></h2>
             <p class="opening-text" data-account="story"></p>
           </div>
           <dl class="opening-list">
@@ -103,7 +104,7 @@
       <div class="opening" data-opening="system" hidden>
         <div class="opening-lead">
           <div>
-            <h2 class="opening-title"><b id="system-title">系統狀態，</b><span id="system-subtitle">正在讀取。</span></h2>
+            <h2 class="opening-title"><b id="system-title" data-count>系統狀態，</b><span id="system-subtitle">正在讀取。</span></h2>
             <p class="opening-text">所有工作都在雲端自動執行，電腦關機也不影響。這個網站只顯示紀錄，不能啟動或停止任何工作。</p>
             <p class="opening-status" id="system-summary" role="status"></p>
           </div>
@@ -724,21 +725,22 @@
         <div><span>大盤</span><b data-account="regime">—</b></div>
         <div><span>已看</span><b id="read-share">0%</b></div>
       </div>
-      <div class="theme-choice" role="group" aria-label="主題">
+      <div class="theme-choice" role="group" aria-label="主題和動態">
         <span aria-hidden="true">主題</span>
         <button type="button" data-theme="sun" aria-pressed="false"><i></i>晴黃</button>
         <button type="button" data-theme="lime" aria-pressed="false"><i></i>青檸</button>
         <button type="button" data-theme="dark" aria-pressed="false"><i></i>暗色</button>
+        <button type="button" id="motion-switch" aria-pressed="false">動態<b aria-hidden="true">關</b></button>
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v07" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v07" defer></script>
-  <script src="./assets/js/home.js?v=pages-v07" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v07" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v07" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v07" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v07" defer></script>
-  <script src="./assets/js/app.js?v=pages-v07" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v08" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v08" defer></script>
+  <script src="./assets/js/home.js?v=pages-v08" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v08" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v08" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v08" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v08" defer></script>
+  <script src="./assets/js/app.js?v=pages-v08" defer></script>
 </body>
 </html>

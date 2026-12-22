@@ -189,6 +189,7 @@ jobs:
       - name: Validate dashboard JavaScript and paper empty states
         run: |
           node --check web/assets/js/theme.js
+          node --check web/assets/js/motion.js
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
           node --check web/assets/js/coin-plans.js
@@ -453,6 +454,7 @@ jobs:
           assert schema['properties']['authority']['const'] is False
           assert Path('_site/assets/css/styles.css').is_file()
           assert Path('_site/assets/js/theme.js').is_file()
+          assert Path('_site/assets/js/motion.js').is_file()
           assert Path('_site/assets/js/app.js').is_file()
           assert Path('_site/assets/js/paper-account.js').is_file()
           assert Path('_site/assets/js/home.js').is_file()

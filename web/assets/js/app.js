@@ -1751,6 +1751,8 @@ function activateView(view, { updateHistory = false } = {}) {
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
+  if (!sameGroup) globalThis.QookeyMotion?.enter(document.querySelector(".hero"));
+  globalThis.QookeyMotion?.enter(target);
   document.title = `${titles[view] || view}｜Qookey Crypto Autopilot`;
   if (updateHistory) {
     const targetUrl = view === "overview"

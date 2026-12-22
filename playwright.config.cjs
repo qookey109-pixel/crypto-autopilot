@@ -17,6 +17,8 @@ module.exports = defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
     video: "off",
+    // The tests read the page at rest. motion.spec.cjs turns the movement on.
+    contextOptions: { reducedMotion: "reduce" },
     // Tests never reach the price relay. The live market tests answer for it.
     launchOptions: { args: ["--host-resolver-rules=MAP *.workers.dev ~NOTFOUND"] },
   },
