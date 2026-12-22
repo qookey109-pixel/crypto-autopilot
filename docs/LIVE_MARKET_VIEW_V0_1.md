@@ -22,6 +22,7 @@ Pionex does not serve its data to pages on other sites. On 2026-12-22:
 | Pionex REST in Chromium | Blocked, no CORS permission. The same as in draft PR #1037 |
 | Pionex WebSocket | HTTP 403. The same request without an origin was accepted |
 | Binance market-data REST in Chromium | HTTP 200, any origin allowed |
+| Binance market-data WebSocket in Chromium | Accepted. 169 messages for five markets in 40 seconds |
 
 A Pionex price would therefore need a relay.
 
