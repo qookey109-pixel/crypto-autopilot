@@ -23,6 +23,7 @@
     "technical_features": "config/technical_analysis_v0_2.json",
     "shadow_ablation": "config/binance_spot_shadow_v0_6.json",
     "research_loop": "config/strategy_research_loop_v0_1.json",
+    "research_feedback": "config/strategy_feedback_v0_1.json",
     "edge_validation": "config/strategy_edge_validation_v0_1.json",
     "parameter_sweep": "config/strategy_parameter_sweep_v0_1.json",
     "display_projection": "web/data/strategy.json",
@@ -253,6 +254,7 @@
       "zec-v0-3-development-execution-v0-1.yml",
       "zec-v0-4-development-execution-v0-1.yml",
       "trend-family-evaluation-v0-1.yml",
+      "strategy-feedback-v0-1.yml",
       "strategy-shadow-validation-v0-1.yml"
     ],
     "post_cutoff_manual_fail_closed": [
