@@ -1,0 +1,129 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "change_requests": [],
+  "closed_combinations": [],
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 2.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 5.0
+    }
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2022-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    },
+    {
+      "end_exclusive_utc": "2026-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2025-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    }
+  ],
+  "evidence_not_recorded": [
+    "by_market_state"
+  ],
+  "failed_gates": [
+    "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR"
+  ],
+  "family": "range_bounce/none/quick",
+  "findings": [
+    {
+      "code": "NO_ELIGIBLE_CANDIDATE",
+      "horizon": "SWING",
+      "measured": {
+        "best_worst_year_return_pct": -0.6228,
+        "candidates": 4,
+        "candidates_weakest_in_that_year": 2,
+        "eligible": 0,
+        "losing_every_year": 1,
+        "median_return_pct_by_year": [
+          0.857,
+          0.9747,
+          -0.3601
+        ],
+        "median_trades_per_year": 127.0,
+        "median_worst_year_return_pct": -1.6292,
+        "weakest_year": 3
+      }
+    }
+  ],
+  "gates": [
+    {
+      "gate": "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR",
+      "measured": {
+        "candidates_passing": 0,
+        "candidates_tested": 4
+      },
+      "passed": false,
+      "threshold": {
+        "minimum_trades_per_year": 30,
+        "worst_year_return_pct_above": 0
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    }
+  ],
+  "horizons": {
+    "SWING": {
+      "best_worst_year_return_pct": -0.6228,
+      "candidates": 4,
+      "candidates_weakest_in_that_year": 2,
+      "eligible": 0,
+      "losing_every_year": 1,
+      "median_return_pct_by_year": [
+        0.857,
+        0.9747,
+        -0.3601
+      ],
+      "median_trades_per_year": 127.0,
+      "median_worst_year_return_pct": -1.6292,
+      "weakest_year": 3
+    }
+  },
+  "idea": "range_bounce/none/SWING/quick",
+  "limits": [
+    "Candidates of one holding period share most rules, so their agreement is weak evidence.",
+    "A finding describes a pattern. It does not prove the cause.",
+    "A version shaped by this record needs other data to qualify."
+  ],
+  "outcome": "REJECT",
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "kind": "EVALUATION",
+    "main_sha": "2c8b5d896ce8b46570253bc8a4f189f6bd7daac4",
+    "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+    "report_sha256": "2308ae37fe7bb1c3b247ff8c9afad3c66b82c7daf8688d7f16adf3adfa9144c0",
+    "run_id": "51038746797"
+  },
+  "tested_requests": [],
+  "trials": [
+    "sg-v0-1-1970d4aa6ff36c18",
+    "sg-v0-1-63d3838e313bf7a4",
+    "sg-v0-1-c71597865b6116cb",
+    "sg-v0-1-f153d778f16e8472"
+  ]
+}
