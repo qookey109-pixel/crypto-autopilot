@@ -47,5 +47,8 @@ settings keep other work from starting a build:
 - Build watch path `workers/pionex-relay/*`
 - Preview builds off
 
+The owner deployed it on 2026-12-22 at `qookey-pionex-relay.q-oo109.workers.dev`.
+The dashboard's script and its content security policy name this address.
+
 To stop the relay, delete the Worker `qookey-pionex-relay` in Cloudflare or turn off
 its `workers.dev` address. The simulated account keeps running.

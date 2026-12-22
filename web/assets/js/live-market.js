@@ -2,7 +2,7 @@
 // perpetual pair in one request. No key, account or order message exists here, and
 // nothing reaches the simulated account.
 (() => {
-  const ENDPOINT = "https://qookey-pionex-relay.relay-subdomain.workers.dev/v1/pionex/usdt-perp";
+  const ENDPOINT = "https://qookey-pionex-relay.q-oo109.workers.dev/v1/pionex/usdt-perp";
   const POLL_MS = 10_000;
   // Cloudflare allows the whole account 100,000 free requests a day. After this many
   // from one browser, about eleven hours of an open page, it asks once a minute.
