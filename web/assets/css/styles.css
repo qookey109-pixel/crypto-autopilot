@@ -720,20 +720,53 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .plan-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Live prices. Anything but a live connection dims them, so an old price is not read as current. */
+/* Coin table. A bright price is live. A grey one is hourly, or the connection has ended. */
 .panel.live-market { margin-bottom: 20px; }
+.live-market .panel-header { margin-bottom: 14px; }
+.live-market-controls { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.live-market-controls label { flex: 0 1 220px; min-width: 0; }
+.live-market-controls input, .live-market-controls select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--mist); font: inherit; font-size: 16px; }
 .live-market table { min-width: 0; font-variant-numeric: tabular-nums; }
-.live-market th:not(:first-child), .live-market td { text-align: right; }
-.live-market tbody th { font-weight: 700; }
-.live-market tbody small { color: var(--muted); font-size: 12px; font-weight: 400; }
-.live-market .cell-fall { color: var(--danger); }
-.live-market.is-old tbody, .live-market .is-hourly td { opacity: .6; }
-.live-market.is-old .is-hourly td { opacity: 1; }
-.live-market-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; }
-.live-market-search input { min-height: 44px; width: min(100%, 220px); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--mist); font: inherit; }
-.live-market-count, .live-market-time { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
-.live-market-basis { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.live-market th, .live-market td { padding: 0 10px; height: 52px; text-align: right; white-space: nowrap; }
+.live-market thead th { height: 44px; font-size: 14px; letter-spacing: 0; }
+.live-market thead button { min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; font: inherit; }
+.live-market thead button:hover, .live-market th[aria-sort] { color: var(--ink); }
+.live-market thead button::after { content: "↕"; margin-left: 4px; font-size: .85em; opacity: .4; }
+.live-market th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
+.live-market th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
+.live-market tbody tr:hover > * { background: var(--mist); }
+.live-market tr > :nth-child(1) { width: 44px; padding-left: 0; text-align: left; }
+.live-market tr > :nth-child(2) { text-align: left; }
+.live-market tr > :nth-child(3) { width: 136px; }
+.live-market tr > :nth-child(n+4) { width: 104px; }
+.live-market tr > :nth-child(8) { width: 176px; padding-right: 0; }
+.live-market td { font-size: 15px; }
+.live-market tr > td:nth-child(3) { color: var(--ink); font-weight: 600; }
+.live-market.is-old tr > td:nth-child(3), .live-market .is-hourly > td:nth-child(3) { color: var(--muted); }
+.live-market .rise { color: var(--rise); }
+.live-market .fall { color: var(--fall); }
+.live-market td.rise::before { content: "▲"; content: "▲" / "上漲"; }
+.live-market td.fall::before { content: "▼"; content: "▼" / "下跌"; }
+.live-market td.rise::before, .live-market td.fall::before { margin-right: 5px; font-size: .6em; vertical-align: .2em; }
+.coin-name { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.coin-name small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.coin-mark { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: var(--line); font-size: 12px; font-weight: 600; }
+.week-line { width: 128px; height: 32px; }
+.week-line path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.live-market-count, .live-market-time { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.live-market-time { margin-top: 2px; }
 @media (max-width: 760px) {
-  .live-market th, .live-market td { padding-inline: 6px; }
-  .live-market tr > :nth-child(4) { display: none; }
+  .live-market th, .live-market td { padding-inline: 8px; }
+  .live-market tr > :nth-child(1) { display: none; }
+  .live-market tr > :nth-child(2) { position: sticky; left: 0; padding-left: 0; background: var(--paper); }
+  .live-market tr > :nth-child(3), .live-market tr > :nth-child(n+4) { width: auto; }
+  .live-market .panel-header { flex-direction: row; }
+  .live-market .badge { flex: 0 0 auto; }
+  .live-market .table-wrap { box-shadow: none; }
+  .live-market .unit { display: none; }
+  .live-market thead button::after { content: none; }
+  .live-market th[aria-sort] button::after { content: "↑"; }
+  .live-market th[aria-sort="descending"] button::after { content: "↓"; }
+  .live-market-controls label { flex: 1 1 130px; }
+  .week-line { width: 100px; }
 }

@@ -3,8 +3,8 @@
 // nothing reaches the simulated account.
 (() => {
   const ENDPOINT = "wss://qookey-pionex-relay.q-oo109.workers.dev/v2/pionex/stream";
-  // The hourly coin list supplies the pairs, the price 24 hours ago and the turnover.
-  const LIST = "./data/coin-plans/index.json";
+  // The hourly coin list supplies the pairs, their earlier prices and the turnover.
+  const LIST = "./data/coin-plans/market.json";
   const LIST_RELOAD_MS = 30 * 60_000;
   const LIST_OLD_MS = 4 * 3_600_000;
   // Pionex closes a connection that sends 120 requests at once. Five a second is accepted.
@@ -38,8 +38,9 @@
 
     function status() {
       if (!navigator.onLine) return "OFFLINE";
-      if (openedAt !== null) return document.hidden ? "PAUSED" : "LIVE";
-      if (!needed()) return "PAUSED";
+      if (document.hidden) return "PAUSED";
+      if (openedAt !== null) return "LIVE";
+      if (!needed()) return "WAITING";
       return failures >= UNAVAILABLE_AFTER ? "UNAVAILABLE" : "CONNECTING";
     }
     const publish = () => { if (!stopped) onStatus(status()); };
@@ -159,28 +160,73 @@
     };
   }
 
+  const HOUR_MS = 3_600_000;
+  // A change compares a price with the known price nearest to that long before it.
+  // Hourly prices exist for the last hours and 4H closes for the last week.
+  const WINDOWS = {
+    hour: { ms: HOUR_MS, within: 40 * 60_000 },
+    fourHours: { ms: 4 * HOUR_MS, within: HOUR_MS },
+    week: { ms: 7 * 24 * HOUR_MS, within: 2 * HOUR_MS }
+  };
   const positive = value => (Number.isFinite(value) && value > 0 ? value : null);
 
   function readList(index) {
-    if (index?.schema !== "qookey-coin-plans-v0.1" || index.authority !== false || index.source !== "PIONEX_PUBLIC"
+    if (index?.schema !== "qookey-coin-market-v0.1" || index.authority !== false || index.source !== "PIONEX_PUBLIC"
       || index.status !== "READY" || !Number.isSafeInteger(index.pricesAtMs) || !Array.isArray(index.coins)) return null;
-    const coins = index.coins.filter(coin => SYMBOL.test(coin?.symbol) && typeof coin.id === "string")
-      .map(({ id, symbol, market, price, open24h, amount24h }) => ({
-        id, symbol, spot: market === "SPOT",
-        price: positive(price), open: positive(open24h), turnover: positive(amount24h)
+    const coins = index.coins.filter(coin => SYMBOL.test(coin?.symbol) && typeof coin.id === "string"
+      && positive(coin.price) && Array.isArray(coin.recent) && Array.isArray(coin.week))
+      .map(coin => ({
+        id: coin.id, symbol: coin.symbol, spot: coin.market === "SPOT", kind: coin.class,
+        price: coin.price, open: positive(coin.open24h), turnover: positive(coin.amount24h) ?? 0, week: coin.week,
+        points: [
+          ...coin.week.map((price, place) => [coin.weekEndMs - (coin.week.length - 1 - place) * 4 * HOUR_MS, price]),
+          ...coin.recent.map(([minute, price]) => [minute * 60_000, price]),
+          [index.pricesAtMs, coin.price]
+        ]
       }))
-      .sort((left, right) => (right.turnover ?? 0) - (left.turnover ?? 0));
-    return coins.length ? { coins, atMs: index.pricesAtMs } : null;
+      .sort((left, right) => right.turnover - left.turnover);
+    return coins.length ? { coins, atMs: index.pricesAtMs, withoutPrice: index.withoutPrice } : null;
+  }
+
+  // Returns the changes in percent up to this price, or null where no earlier price is known.
+  function changes(coin, price, atMs, listMs) {
+    const since = earlier => (earlier === null ? null : (price / earlier - 1) * 100);
+    const before = ({ ms, within }) => {
+      let best = null;
+      for (const [timeMs, value] of coin.points) {
+        const away = Math.abs(timeMs - (atMs - ms));
+        if (away <= within && (best === null || away < best.away)) best = { away, value };
+      }
+      return best?.value ?? null;
+    };
+    return {
+      hour: since(before(WINDOWS.hour)),
+      fourHours: since(before(WINDOWS.fourHours)),
+      day: since(atMs - listMs > LIST_OLD_MS ? null : coin.open),
+      week: since(before(WINDOWS.week))
+    };
   }
 
   const SHORT_LIST = 10;
+  const CHANGE_COLUMNS = ["hour", "fourHours", "day", "week"];
   const STATES = {
     CONNECTING: ["連線中", "neutral"],
     LIVE: ["即時", "pass"],
+    WAITING: ["看到表格時更新", "neutral"],
     PAUSED: ["已暫停", "neutral"],
     OFFLINE: ["網路離線", "pending"],
     UNAVAILABLE: ["連不上 Pionex", "danger"]
   };
+  // Logos only where the name can mean one coin. The others show their first letter.
+  const ICONS = new Set(`
+    AAVE ACH ADA AKT ALGO APT AR ARB ARPA ATOM AUDIO AVAX AXL AXS BAT BCH BLUR BNB BNT BTC C98 CAKE
+    CELR CHR CHZ CKB COMP COTI CRO CSPR CTSI CVC DASH DCR DGB DODO DOGE DOT DUSK DYDX EGLD ENJ ENS
+    ETC ETH FET FIL GALA GLM GMX GRT HBAR ICP ILV IMX JASMY JUP KAS KAVA KSM LDO LINK LPT LQTY LSK
+    LTC LUNA LUNC MANA MASK METIS MTL NEAR NEO NEXO NMR OGN ONE ONT OP ORDI PAXG PENDLE PEPE PHA POL
+    POWR PYTH QKC QNT QTUM RAY REQ RLC ROSE RPL RSR RUNE SAND SEI SHIB SKL SNX SOL SSV STRK STX SUI
+    SUSHI TAO TFUEL THETA TIA TLM TRB TRX TWT UMA UNI USDC USTC VET VTHO WAXP XAUT XCH XEC XLM XMR
+    XRP XTZ XVG XVS YFI YGG ZEC ZEN ZIL ZRX
+  `.trim().split(/\s+/));
   const clock = options => new Intl.DateTimeFormat("zh-TW", {
     timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...options
@@ -189,37 +235,67 @@
   const second = clock({ second: "2-digit" });
 
   function price(value) {
-    if (value === null) return "—";
     return value.toLocaleString("en-US", value >= 1
       ? { minimumFractionDigits: 2, maximumFractionDigits: value >= 100 ? 2 : 4 }
       : { maximumSignificantDigits: 5 });
   }
 
-  function change(value) {
-    if (value === null) return "—";
-    const size = Math.abs(value).toFixed(2);
-    return `${Number(size) === 0 ? "" : value < 0 ? "−" : "+"}${size}%`;
+  function showChange(cell, value) {
+    const size = value === null ? "" : Math.abs(value).toFixed(2);
+    const direction = value === null || Number(size) === 0 ? "" : value < 0 ? "fall" : "rise";
+    // The style adds an arrow, so the direction never depends on the colour alone.
+    cell.textContent = value === null ? "—" : `${size}%`;
+    cell.className = direction;
   }
 
-  // Turnover in 萬 or 億, as Taiwanese readers count.
-  function turnover(value) {
-    if (value === null) return "—";
-    const [size, unit] = value >= 1e8 ? [value / 1e8, " 億"] : [value / 1e4, " 萬"];
-    return size.toLocaleString("en-US", { maximumFractionDigits: size >= 100 ? 0 : 1 }) + unit;
+  function coinMark(id) {
+    if (ICONS.has(id)) {
+      const image = document.createElement("img");
+      Object.assign(image, { src: `./assets/icons/coins/${id}.svg`, alt: "", width: 24, height: 24, loading: "lazy" });
+      image.className = "coin-mark";
+      return image;
+    }
+    const letter = document.createElement("span");
+    letter.className = "coin-mark";
+    letter.textContent = [...id][0];
+    letter.setAttribute("aria-hidden", "true");
+    return letter;
+  }
+
+  // The column beside it says the same in a number.
+  function weekLine(coin) {
+    const values = [...coin.week, coin.price];
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 120 32");
+    svg.setAttribute("aria-hidden", "true");
+    if (values.length < 3) return svg;
+    const low = Math.min(...values);
+    const height = Math.max(...values) - low;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", values.map((value, place) => {
+      const x = (place / (values.length - 1)) * 118 + 1;
+      const y = height ? 30 - ((value - low) / height) * 28 : 16;
+      return `${place ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join(""));
+    svg.setAttribute("class", `week-line ${coin.price < values[0] ? "fall" : "rise"}`);
+    svg.append(path);
+    return svg;
   }
 
   function mount(panel) {
     const badge = panel.querySelector(".badge");
     const body = panel.querySelector("tbody");
+    const headers = [...panel.querySelectorAll("th[data-sort]")];
     const search = panel.querySelector("input");
-    const all = panel.querySelector("button");
+    const kinds = panel.querySelector("select");
+    const all = panel.querySelector(".live-market-all");
     const count = panel.querySelector(".live-market-count");
     const updated = panel.querySelector(".live-market-time");
-    const basis = panel.querySelector(".live-market-basis");
     const trades = new Map();
     const rows = new Map();
     const visible = new Set();
     let list = null;
+    let sort = { by: "rank", down: false };
     let expanded = false;
     let newestMs = null;
     let watchTimer;
@@ -246,24 +322,26 @@
     function showTime() {
       if (!list) return;
       const live = !panel.classList.contains("is-old");
-      if (newestMs === null) updated.textContent = live ? "已連線，等待第一筆成交。" : "還沒有收到即時價格，先顯示每小時的價格。";
-      else updated.textContent = `${live ? "最新成交" : "即時價格停在"}：${second.format(newestMs)}（台北）`;
+      const hourly = `每小時價格是 ${minute.format(list.atMs)} 的資料`;
+      updated.textContent = newestMs === null ? `${hourly}（台北）。`
+        : `${live ? "最新成交" : "即時價格停在"} ${second.format(newestMs)}，${hourly}（台北）。`;
+    }
+
+    // A trade can be older than the hourly list when a pair was off the screen.
+    function now(coin) {
+      const trade = trades.get(coin.symbol);
+      const live = trade !== undefined && trade.timeMs > list.atMs;
+      const last = live ? trade.price : coin.price;
+      return { live, price: last, ...changes(coin, last, live ? trade.timeMs : list.atMs, list.atMs) };
     }
 
     function fill(coin) {
       const row = rows.get(coin.symbol);
-      const trade = trades.get(coin.symbol);
-      // A trade can be older than the hourly list when a pair was off the screen.
-      const live = trade && trade.timeMs > list.atMs;
-      const last = live ? trade.price : coin.price;
-      const moved = last === null || coin.open === null || Date.now() - list.atMs > LIST_OLD_MS
-        ? null : (last / coin.open - 1) * 100;
+      const state = now(coin);
       const cells = row.querySelectorAll("td");
-      row.classList.toggle("is-hourly", !live);
-      cells[0].textContent = price(last);
-      cells[1].textContent = change(moved);
-      cells[1].className = moved === null ? "" : moved < 0 ? "cell-fall" : "cell-pass";
-      cells[2].textContent = turnover(coin.turnover);
+      row.classList.toggle("is-hourly", !state.live);
+      cells[1].textContent = price(state.price);
+      CHANGE_COLUMNS.forEach((name, place) => showChange(cells[place + 2], state[name]));
     }
 
     const sight = new IntersectionObserver(entries => {
@@ -275,32 +353,58 @@
       watchTimer = setTimeout(() => stream.watch(visible), 300);
     });
 
+    // Prices move while the page is open, but rows change places only when the user asks.
+    function sorted(coins) {
+      if (sort.by === "rank") return sort.down ? [...coins].reverse() : coins;
+      const value = sort.by === "id" ? coin => coin.id : coin => now(coin)[sort.by];
+      return coins.map(coin => ({ coin, value: value(coin) })).sort((left, right) => {
+        if (left.value === null || right.value === null) return (left.value === null) - (right.value === null);
+        const order = sort.by === "id" ? left.value.localeCompare(right.value) : left.value - right.value;
+        return sort.down ? -order : order;
+      }).map(({ coin }) => coin);
+    }
+
     function draw() {
+      const ranked = list.coins.filter(coin => PLAN_FILTERS[kinds.value].includes(coin.kind));
+      const ranks = new Map(ranked.map((coin, place) => [coin, place + 1]));
       const wanted = search.value.trim().toUpperCase();
-      const found = wanted ? list.coins.filter(coin => coin.id.toUpperCase().includes(wanted)) : list.coins;
+      const found = sorted(ranked.filter(coin => coin.id.toUpperCase().includes(wanted)));
       const shown = expanded ? found : found.slice(0, SHORT_LIST);
       sight.disconnect();
       visible.clear();
       rows.clear();
       body.replaceChildren(...shown.map(coin => {
         const row = document.createElement("tr");
+        const cells = Array.from({ length: 7 }, () => document.createElement("td"));
+        cells[0].textContent = ranks.get(coin);
+        cells[6].append(weekLine(coin));
         const name = document.createElement("th");
         name.scope = "row";
-        name.textContent = coin.id;
+        const label = document.createElement("span");
+        label.className = "coin-name";
+        label.append(coinMark(coin.id), coin.id);
         if (coin.spot) {
           const tag = document.createElement("small");
-          tag.textContent = " 現貨";
-          name.append(tag);
+          tag.textContent = "現貨";
+          label.append(tag);
         }
+        name.append(label);
         row.dataset.symbol = coin.symbol;
-        row.append(name, ...Array.from({ length: 3 }, () => document.createElement("td")));
+        row.append(cells[0], name, ...cells.slice(1));
         rows.set(coin.symbol, row);
         fill(coin);
         return row;
       }));
       for (const row of rows.values()) sight.observe(row);
       if (!rows.size) stream.watch([]);
-      count.textContent = !found.length ? "找不到這個幣種。" : `顯示 ${shown.length}／${found.length} 個，依 24 小時成交額排序。`;
+      for (const header of headers) {
+        const active = header.dataset.sort === sort.by;
+        if (active) header.setAttribute("aria-sort", sort.down ? "descending" : "ascending");
+        else header.removeAttribute("aria-sort");
+      }
+      count.textContent = !found.length ? "找不到這個幣種。"
+        : `顯示 ${shown.length}／${found.length} 個，名次依 24 小時成交額。`
+          + (list.withoutPrice ? `另有 ${list.withoutPrice} 個幣種在 Pionex 沒有報價，沒有列出。` : "");
       all.hidden = found.length <= SHORT_LIST;
       all.textContent = expanded ? `只看前 ${SHORT_LIST} 個` : `顯示全部 ${found.length} 個`;
       all.setAttribute("aria-expanded", String(expanded));
@@ -314,14 +418,23 @@
       } catch { /* The list on the page still applies. */ }
       if (next && next.atMs !== list?.atMs) {
         list = next;
-        basis.textContent = `漲跌和成交額用 ${minute.format(list.atMs)}（台北）的資料計算，大約每小時更新。`;
         draw();
       }
       if (list) showTime();
       else updated.textContent = "目前讀不到幣種清單，稍後會再試。";
     }
 
+    for (const header of headers) {
+      header.querySelector("button").addEventListener("click", () => {
+        if (!list) return;
+        const by = header.dataset.sort;
+        // Numbers start with the highest, names and ranks with the first.
+        sort = { by, down: sort.by === by ? !sort.down : !["rank", "id"].includes(by) };
+        draw();
+      });
+    }
     search.addEventListener("input", () => { if (list) draw(); });
+    kinds.addEventListener("change", () => { if (list) draw(); });
     all.addEventListener("click", () => { expanded = !expanded; draw(); });
     setInterval(() => {
       if (!changed.size) return;
@@ -334,7 +447,7 @@
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");
