@@ -195,6 +195,7 @@ jobs:
           node --check web/assets/js/charts.js
           node --check web/assets/js/live-market.js
           node --check web/assets/js/forecasts.js
+          node --check web/assets/js/research-traders.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
           node --test tests/dashboard_paper_readiness.test.cjs
@@ -256,6 +257,23 @@ jobs:
             cp -R coin-plans _site/data/coin-plans
           else
             echo "::warning::No coin plans are stored yet"
+          fi
+
+      - name: Read the newest research traders
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-traders
+          key: research-traders-v0-1-newest
+          restore-keys: research-traders-v0-1-
+
+      - name: Add the research traders to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f research-traders/view.json ]]; then
+            cp research-traders/view.json _site/data/research-traders.json
+          else
+            echo "::warning::No research trader result is stored yet"
           fi
 
       - name: Refresh cloud execution status from GitHub metadata only
@@ -440,6 +458,11 @@ jobs:
           assert Path('_site/assets/js/live-market.js').is_file()
           assert Path('_site/assets/js/forecasts.js').is_file()
           assert Path('_site/data/forecasts.json').is_file()
+          assert Path('_site/assets/js/research-traders.js').is_file()
+          research_traders = json.loads(Path('_site/data/research-traders.json').read_text(encoding='utf-8'))
+          assert research_traders['schema'] == 'qookey-research-traders-view-v0.1'
+          assert research_traders['authority'] is False
+          assert not any(research_traders['safetyBoundary'].values())
           assert Path('_site/assets/js/coin-plans.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()

@@ -1651,6 +1651,7 @@ const titles = {
   "data-health": "資料健康度",
   signals: "交易訊號",
   strategy: "策略",
+  traders: "策略比較",
   positions: "模擬持倉",
   trades: "模擬交易",
   performance: "績效中心",
@@ -1699,6 +1700,7 @@ function activateView(view, { updateHistory = false } = {}) {
   }
   if (view === "plans") loadCoinPlans();
   if (view === "forecasts") loadForecasts();
+  if (view === "traders") loadResearchTraders();
   if (view === "system" && !updateHistory) {
     document.querySelector("#system")?.focus({ preventScroll: true });
   }
@@ -1724,6 +1726,7 @@ document.querySelector("#refresh-button").addEventListener("click", () => {
   loadData();
   if (viewFromLocation() === "plans") loadCoinPlans({ again: true });
   if (viewFromLocation() === "forecasts") loadForecasts();
+  if (viewFromLocation() === "traders") loadResearchTraders();
 });
 activateView(viewFromLocation());
 loadData();
