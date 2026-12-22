@@ -152,11 +152,12 @@ def _daily_path(
     trades: Sequence[BacktestTrade],
     initial_equity: float,
     fee_bps: float,
+    step_ms: int = STEP_MS,
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Mark the account at each UTC day close, including open positions."""
 
     start = candles[0].time_ms
-    per_day = DAY_MS // STEP_MS
+    per_day = DAY_MS // step_ms
     returns, exposure = [], []
     previous = initial_equity
     for day in range(len(candles) // per_day):
@@ -169,7 +170,7 @@ def _daily_path(
             if trade.entry_time_ms >= closed:
                 break
             # Exit happens inside the bar that starts at exit_time_ms.
-            end = trade.exit_time_ms + STEP_MS
+            end = trade.exit_time_ms + step_ms
             overlap = min(closed, end) - max(opened, trade.entry_time_ms)
             if overlap > 0:
                 held += overlap / DAY_MS * trade.notional_usd / previous
