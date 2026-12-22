@@ -6,7 +6,9 @@ on:
     paths:
       - ".github/workflows/strategy-generation-v0-1.yml"
       - "config/strategy_generation_v0_1.json"
+      - "config/strategy_generation_v0_2.json"
       - "config/strategy_trial_budget_v0_1.json"
+      - "config/strategy_trial_budget_pionex_v0_1.json"
       - "research/generated_strategies/**"
       - "scripts/run_strategy_generation_v0_1.py"
       - "src/crypto_autopilot/research/strategy_generator_v0_1.py"
@@ -36,4 +38,6 @@ jobs:
 
       # Synthetic candles only. A different ledger means that a recorded idea was changed.
       - name: Rebuild every recorded batch
-        run: python scripts/run_strategy_generation_v0_1.py --reproduce
+        run: |
+          python scripts/run_strategy_generation_v0_1.py --version v0.1 --reproduce
+          python scripts/run_strategy_generation_v0_1.py --version v0.2 --reproduce

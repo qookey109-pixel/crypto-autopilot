@@ -1,0 +1,26 @@
+{
+  "schema": "qookey-strategy-trial-budget-v0.1",
+  "status_date": "2026-12-22",
+  "status": "ACTIVE_RESEARCH_LIMIT",
+  "purpose": "Record who may use the trials that the all-coin plan allows on the Pionex history.",
+  "data": {
+    "provider": "pionex_public_futures",
+    "symbols": "The 320 coins in config/pionex_all_coin_evaluation_plan_v0_1.json",
+    "start_utc": "2023-08-01T00:00:00Z",
+    "end_exclusive_utc": "2026-08-01T00:00:00Z"
+  },
+  "maximum_trials": 240,
+  "allocations": [
+    {"name": "registered_all_coin", "trials": 64, "source": "config/pionex_all_coin_evaluation_plan_v0_1.json"},
+    {"name": "trendline_reversal", "trials": 8, "source": "config/trendline_reversal_research_plan_v0_1.json"},
+    {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_2.json"}
+  ],
+  "rules": {
+    "a_trial_is": "One parameter set whose return on this data has been calculated, whatever the result",
+    "failed_trials_count": true,
+    "unused_trials_may_move_between_allocations": true,
+    "maximum_may_be_raised_after_results": false,
+    "at_the_maximum": "STOP_AND_WAIT_FOR_NEW_FORWARD_DATA"
+  },
+  "known_limit": "These coins move with BTC, ETH and SOL over the same years, so this is not independent of the 240 trials in config/strategy_trial_budget_v0_1.json."
+}

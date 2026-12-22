@@ -1,0 +1,3107 @@
+{
+ "batches": [
+  {
+   "batch": 1,
+   "batch_sha256": "e9ef03b3308a1a11e372eb6cb69e790dc0c662df08b1430852dddc3dca3b4917",
+   "closed": [],
+   "ideas": [
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-73ffb94c300f3ab2",
+       "hypothesis_sha256": "73ffb94c300f3ab2240ef31206365d3a7f25f11d850faae937f0d454f4df99ab",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0203,
+        "noise_t_statistic": -1.557,
+        "pattern_return_pct": 2.585,
+        "signals": 384,
+        "trades_per_year_all_paths": 113
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-c220b72db98f81b2",
+       "hypothesis_sha256": "c220b72db98f81b2a2d7adbd339b154087b11a0db9db0fffbe09b326c0242170",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0202,
+        "noise_t_statistic": -1.606,
+        "pattern_return_pct": 2.491,
+        "signals": 367,
+        "trades_per_year_all_paths": 112
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-fcef795094a16e48",
+       "hypothesis_sha256": "fcef795094a16e48deb291c6b2b417227e76ac94e34215d1b04549cc68b91b21",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0204,
+        "noise_t_statistic": -1.906,
+        "pattern_return_pct": 2.95,
+        "signals": 335,
+        "trades_per_year_all_paths": 115
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-1ccb2d951a707b63",
+       "hypothesis_sha256": "1ccb2d951a707b6346883a5267ecd42ab6b14ba7d74f8c6de99704ae09b6a1d7",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0204,
+        "noise_t_statistic": -1.34,
+        "pattern_return_pct": 3.326,
+        "signals": 305,
+        "trades_per_year_all_paths": 110
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.509,
+      "nearest": "sr-v0-1-0017-86c691f587f4-1d"
+     },
+     "idea": "macd_turn/none/POSITION/balanced",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-8e2ba811c37db69d",
+       "hypothesis_sha256": "8e2ba811c37db69d2914be12c9b808660bdb508dce99aa4e47213ce5383af02a",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0219,
+        "noise_t_statistic": -0.536,
+        "pattern_return_pct": 1.174,
+        "signals": 111,
+        "trades_per_year_all_paths": 44
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-633163724cea56d0",
+       "hypothesis_sha256": "633163724cea56d0bb610d0fabe7ff963c250dfc5568344d146fc2dfd7967f28",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0217,
+        "noise_t_statistic": -0.003,
+        "pattern_return_pct": 1.782,
+        "signals": 106,
+        "trades_per_year_all_paths": 40
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-c204c6363eae93cb",
+       "hypothesis_sha256": "c204c6363eae93cbe42d6417da1157d42d89bbbcd456b9f9daf20947dd789aa2",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0217,
+        "noise_t_statistic": 0.529,
+        "pattern_return_pct": 1.028,
+        "signals": 113,
+        "trades_per_year_all_paths": 34
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-cb9b6cbd9e6b8c4e",
+       "hypothesis_sha256": "cb9b6cbd9e6b8c4ebc3ce006904db5ca1df941e6b780cd4fb399c73ef125c876",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.022,
+        "noise_t_statistic": 0.721,
+        "pattern_return_pct": 0.868,
+        "signals": 101,
+        "trades_per_year_all_paths": 37
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.52,
+      "nearest": "sr-v0-1-0022-893592ed8cb5-1d"
+     },
+     "idea": "momentum/long_trend/POSITION/quick",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-4802a3c3b0bde485",
+       "hypothesis_sha256": "4802a3c3b0bde485f66d2b4cc3b10e51f4bbab2ee97bebc2cb3d646586ae4d18",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0128,
+        "noise_t_statistic": -0.664,
+        "pattern_return_pct": 0.29,
+        "signals": 218,
+        "trades_per_year_all_paths": 63
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-01bee4e7decc51a0",
+       "hypothesis_sha256": "01bee4e7decc51a0123303b88d8bbe5fbfede6a3870aaa7803f0e9563f3d649c",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0128,
+        "noise_t_statistic": -0.782,
+        "pattern_return_pct": 0.381,
+        "signals": 185,
+        "trades_per_year_all_paths": 62
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b3d9d0301c6fa820",
+       "hypothesis_sha256": "b3d9d0301c6fa8205ec7fa172924cf34a83482edcf0134aacc67fb24d93fdce0",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0127,
+        "noise_t_statistic": -1.251,
+        "pattern_return_pct": 0.736,
+        "signals": 159,
+        "trades_per_year_all_paths": 53
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-0791a7bd7e650409",
+       "hypothesis_sha256": "0791a7bd7e65040944423822562621e75d3c107c15d1537fa26acfe461f16788",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0127,
+        "noise_t_statistic": -0.617,
+        "pattern_return_pct": 0.414,
+        "signals": 152,
+        "trades_per_year_all_paths": 51
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.571,
+      "nearest": "macd_turn/none/POSITION/balanced"
+     },
+     "idea": "range_bounce/active/POSITION/wide",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-6e778841eaf96e5e",
+       "hypothesis_sha256": "6e778841eaf96e5e94cb80194fac4d719b1b6d64053e47751d6377654d955334",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0232,
+        "noise_t_statistic": 0.827,
+        "pattern_return_pct": 0.305,
+        "signals": 132,
+        "trades_per_year_all_paths": 57
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-61936ee470f31890",
+       "hypothesis_sha256": "61936ee470f31890007c6e8e8adaf8aaa03b192e855dd9539cc64bf2e92f64f1",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0214,
+        "signals": 34,
+        "trades_per_year_all_paths": 18
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-0182d00767eeaf8e",
+       "hypothesis_sha256": "0182d00767eeaf8ef855d07987d282e7f7a651a64c07302eb3aa99ea84195adf",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-e710c2d360ba8ead",
+       "hypothesis_sha256": "e710c2d360ba8ead41492e65778624ba467e8f710854e4d615b2a75942c1a092",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-61936ee470f31890",
+     "idea": "rsi_recovery/calm/POSITION/quick",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-8ac68715f1b8b595",
+       "hypothesis_sha256": "8ac68715f1b8b59596c1669bf528c1e843575b40b8674382f01d8006021a2ec4",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0692,
+        "noise_t_statistic": -1.229,
+        "pattern_return_pct": 11.138,
+        "signals": 289,
+        "trades_per_year_all_paths": 181
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6b1992cd4537feab",
+       "hypothesis_sha256": "6b1992cd4537feabaf4029030ba596ce966588ca59b9bdcb81a912b12b5cda7f",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0657,
+        "noise_t_statistic": -0.328,
+        "pattern_return_pct": 16.723,
+        "signals": 428,
+        "trades_per_year_all_paths": 252
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-bea341c1a3f86a6b",
+       "hypothesis_sha256": "bea341c1a3f86a6b72ff0831e70f39370723b425be46124f8cd43740208535cf",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0701,
+        "noise_t_statistic": -0.088,
+        "pattern_return_pct": 10.494,
+        "signals": 225,
+        "trades_per_year_all_paths": 153
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-1221d3f891f4d1d8",
+       "hypothesis_sha256": "1221d3f891f4d1d807c26c8cef7629eee1448775e6c7371ec00388461bba50ee",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0673,
+        "noise_t_statistic": 0.636,
+        "pattern_return_pct": 13.173,
+        "signals": 318,
+        "trades_per_year_all_paths": 192
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.545,
+      "nearest": "sr-v0-1-0093-12c523e53722"
+     },
+     "idea": "squeeze_release/none/SWING/balanced",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-90d67d1e4c270d4d",
+       "hypothesis_sha256": "90d67d1e4c270d4dbaa7808cf7ecfd7b70219a1f0568438922dd65ecec304f0e",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0218,
+        "noise_t_statistic": -0.48,
+        "pattern_return_pct": 2.017,
+        "signals": 294,
+        "trades_per_year_all_paths": 70
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-1169c97f93b87abe",
+       "hypothesis_sha256": "1169c97f93b87abeb6c11610b2ad38d44b264c119b7e4caee24a82276c418e24",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.022,
+        "noise_t_statistic": -0.611,
+        "pattern_return_pct": 2.267,
+        "signals": 274,
+        "trades_per_year_all_paths": 69
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-23ef103b3bf3a1aa",
+       "hypothesis_sha256": "23ef103b3bf3a1aa9b8ef03c57a071e71aeda4cc74d9918987197a3a942e1f19",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.022,
+        "noise_t_statistic": 0.252,
+        "pattern_return_pct": -0.018,
+        "signals": 219,
+        "trades_per_year_all_paths": 60
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-4c990f3f6e6115a6",
+       "hypothesis_sha256": "4c990f3f6e6115a6c3c3c687d9960a12809d35a3ffcf952e5dece523ee25fc06",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-23ef103b3bf3a1aa",
+     "idea": "trend_pullback/none/POSITION/quick",
+     "source": "DRAW",
+     "status": "MISSES_ITS_OWN_PATTERN"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-c4d09d92d09c169a",
+       "hypothesis_sha256": "c4d09d92d09c169afaf8fa37f8c0ed80a9c85db15847eb9741e3c4ba6ceaeade",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0178,
+        "noise_t_statistic": -1.032,
+        "pattern_return_pct": 6.411,
+        "signals": 109,
+        "trades_per_year_all_paths": 34
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ad7b1696ab382ddf",
+       "hypothesis_sha256": "ad7b1696ab382ddff1ad7ab10538bc980707ccb29622bb3bf097dc9ee5bf08fe",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0161,
+        "signals": 60,
+        "trades_per_year_all_paths": 23
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6f042e5a67ccae2e",
+       "hypothesis_sha256": "6f042e5a67ccae2eaf44a0cbc27b2fac2fafbf49aadb73cad1fdd6718806649b",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-af789619d5ab45b5",
+       "hypothesis_sha256": "af789619d5ab45b581716b196168b213d56a04d0e05b4c81e8fd30d5aacc9cd2",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-ad7b1696ab382ddf",
+     "idea": "volatility_expansion/none/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-20973f0624c99637",
+       "hypothesis_sha256": "20973f0624c996376760476df3e50f772603c63fd6a90e73ba5ba310487ba0c3",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0479,
+        "noise_t_statistic": -0.711,
+        "pattern_return_pct": 25.803,
+        "signals": 1893,
+        "trades_per_year_all_paths": 448
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b6eef1e915fe96d5",
+       "hypothesis_sha256": "b6eef1e915fe96d5aaecd7e7bbb5cc1c7b81f5d9706f3d7b2b16ee070fd6b934",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.048,
+        "noise_t_statistic": -0.321,
+        "pattern_return_pct": 25.13,
+        "signals": 898,
+        "trades_per_year_all_paths": 370
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-18e81b6c696d21ed",
+       "hypothesis_sha256": "18e81b6c696d21ed4f7361c9efe99016f1f145a3c6d3377d6b71bff77c7e743c",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0476,
+        "noise_t_statistic": -0.657,
+        "pattern_return_pct": 23.725,
+        "signals": 1007,
+        "trades_per_year_all_paths": 381
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-d7a56932b4c55e9a",
+       "hypothesis_sha256": "d7a56932b4c55e9a4fd875b3621ca92cdd4332526bcc51871adf7f228ac807b1",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0473,
+        "noise_t_statistic": -0.158,
+        "pattern_return_pct": 20.014,
+        "signals": 533,
+        "trades_per_year_all_paths": 277
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.591,
+      "nearest": "sr-v0-1-0093-12c523e53722"
+     },
+     "idea": "volume_thrust/none/SWING/wide",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-0ff4860d6a187330",
+       "hypothesis_sha256": "0ff4860d6a187330b80e8c11d1189e36e3fd4477da23159fbb78187a036776b7",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0157,
+        "noise_t_statistic": -0.088,
+        "pattern_return_pct": -0.869,
+        "signals": 121,
+        "trades_per_year_all_paths": 67
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-0f1bf47d98915211",
+       "hypothesis_sha256": "0f1bf47d989152110fc73cd79c13bd55c0e6353399ec38735fe74dac60db2f4c",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-b203ac423de928f7",
+       "hypothesis_sha256": "b203ac423de928f7f381075833dcb890a5bab91e78a006a6c9383bad67b3bddf",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-9ea55457e8c6d97f",
+       "hypothesis_sha256": "9ea55457e8c6d97f6dca8a2abba97f759ce5588c312811071e25277941007d70",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-0ff4860d6a187330",
+     "idea": "macd_turn/active/POSITION/quick",
+     "source": "DRAW",
+     "status": "MISSES_ITS_OWN_PATTERN"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-b613f3bd79d06f89",
+       "hypothesis_sha256": "b613f3bd79d06f89c816029b91627e14d5f6438e091e5e2fa87a3c1014992efe",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0182,
+        "noise_t_statistic": -1.131,
+        "pattern_return_pct": 3.599,
+        "signals": 111,
+        "trades_per_year_all_paths": 30
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b13866263c8d772b",
+       "hypothesis_sha256": "b13866263c8d772bf94c82655484e51ad897a522525280246460c4231672a26a",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0181,
+        "noise_t_statistic": -0.637,
+        "pattern_return_pct": 3.049,
+        "signals": 106,
+        "trades_per_year_all_paths": 27
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-95c207c7e04b7a86",
+       "hypothesis_sha256": "95c207c7e04b7a863be50ba81d96b3d3a09f28aa204bdf0bda4bba01573ad0dc",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0181,
+        "signals": 113,
+        "trades_per_year_all_paths": 22
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-965a35b28663a8c8",
+       "hypothesis_sha256": "965a35b28663a8c869458d87e0ac3c87874c17722ad7052f6818accab8baee87",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-95c207c7e04b7a86",
+     "idea": "momentum/long_trend/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-32d22688bf18884a",
+       "hypothesis_sha256": "32d22688bf18884a8daf2968628a2c1648beec81a705f33cfec5cc960b3bea51",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0154,
+        "noise_t_statistic": 0.462,
+        "pattern_return_pct": 1.902,
+        "signals": 218,
+        "trades_per_year_all_paths": 76
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-bba3a614d1dbed06",
+       "hypothesis_sha256": "bba3a614d1dbed06ccfb8683865e8f37232b34de25c6efbb177b162574837c9b",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0154,
+        "noise_t_statistic": -0.667,
+        "pattern_return_pct": 1.047,
+        "signals": 185,
+        "trades_per_year_all_paths": 80
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-46fcb31941469328",
+       "hypothesis_sha256": "46fcb3194146932879e0c8b3455f5209af4dee5d036210969656c112b316ab1a",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0152,
+        "noise_t_statistic": -0.528,
+        "pattern_return_pct": 1.691,
+        "signals": 159,
+        "trades_per_year_all_paths": 63
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9ff5f745a7f017e7",
+       "hypothesis_sha256": "9ff5f745a7f017e7f60516efd6d69a63fadab2be4c66da6bc4af954e616331d6",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0152,
+        "noise_t_statistic": -0.572,
+        "pattern_return_pct": 0.603,
+        "signals": 152,
+        "trades_per_year_all_paths": 61
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.715,
+      "nearest": "range_bounce/active/POSITION/wide"
+     },
+     "idea": "range_bounce/active/POSITION/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-a36ce5c317abe18a",
+       "hypothesis_sha256": "a36ce5c317abe18a551f6fbf31a088ebb822648309d73064a0d45ccb8bc6b307",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0674,
+        "noise_t_statistic": 0.322,
+        "pattern_return_pct": 6.354,
+        "signals": 613,
+        "trades_per_year_all_paths": 380
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-00f383b737d6e331",
+       "hypothesis_sha256": "00f383b737d6e3314d6af0f59fd28cd8aa85fddf782e4d5210311c489d8b5d1e",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0662,
+        "noise_t_statistic": 1.38,
+        "pattern_return_pct": 1.304,
+        "signals": 157,
+        "trades_per_year_all_paths": 117
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-eba4564c353ee367",
+       "hypothesis_sha256": "eba4564c353ee3674ec2a1ba2ff2c9d86d9adad63f5f2ba511072dae1bf44815",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0682,
+        "noise_t_statistic": -0.141,
+        "pattern_return_pct": 4.192,
+        "signals": 850,
+        "trades_per_year_all_paths": 459
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-5d110cca10ec2278",
+       "hypothesis_sha256": "5d110cca10ec2278514d2f50814d0b61616b702e4251e1a1ab7af656f5cd9efe",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0673,
+        "noise_t_statistic": -0.249,
+        "pattern_return_pct": 3.797,
+        "signals": 356,
+        "trades_per_year_all_paths": 234
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.391,
+      "nearest": "sr-v0-1-0058-6094439a6428"
+     },
+     "idea": "rsi_recovery/calm/SWING/quick",
+     "source": "DRAW",
+     "status": "SUBMITTED"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-3477a0765d6abc30",
+       "hypothesis_sha256": "3477a0765d6abc300bf4adba5dee4db75b15658eadcbdcaa834577d8da78021e",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0264,
+        "signals": 32,
+        "trades_per_year_all_paths": 10
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-60609c461776efff",
+       "hypothesis_sha256": "60609c461776efff7e2c6e97176ecd8575ee5343b745cdb5549473988ef303e4",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-53f08458af8d4c1c",
+       "hypothesis_sha256": "53f08458af8d4c1c713895bf0d2f43b927bfcfd808c295c74fbad6428449cb22",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-7dfee9394ace9558",
+       "hypothesis_sha256": "7dfee9394ace9558474942f08ae5f4933d3e4b1e012f1279ec567d66528b32ea",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-3477a0765d6abc30",
+     "idea": "squeeze_release/long_trend/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-6332cdeea9b05e3a",
+       "hypothesis_sha256": "6332cdeea9b05e3ac45ec262be2206b76acfc6ca2c0bdd7148cad34692f0eda6",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0222,
+        "noise_t_statistic": -0.122,
+        "pattern_return_pct": 1.577,
+        "signals": 157,
+        "trades_per_year_all_paths": 45
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-2a657748b9b79b9a",
+       "hypothesis_sha256": "2a657748b9b79b9af7d539d96f9126e8b4bfb14f95ef42a513faf0a3cb810924",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0216,
+        "noise_t_statistic": -0.25,
+        "pattern_return_pct": 1.873,
+        "signals": 193,
+        "trades_per_year_all_paths": 56
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ffb6c4c67e2a22c3",
+       "hypothesis_sha256": "ffb6c4c67e2a22c3c0d1691cd78cfdf08e6daaeb4dd49c8565222936c4fee64a",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0218,
+        "noise_t_statistic": 0.275,
+        "pattern_return_pct": -0.245,
+        "signals": 119,
+        "trades_per_year_all_paths": 41
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-51f4c3afa663fe12",
+       "hypothesis_sha256": "51f4c3afa663fe126eaa1c62ea3f16a5c465d7e8fcd7a3299f0540e6ccfebd4c",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-ffb6c4c67e2a22c3",
+     "idea": "trend_pullback/long_trend/POSITION/quick",
+     "source": "DRAW",
+     "status": "MISSES_ITS_OWN_PATTERN"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-61754fcaac312828",
+       "hypothesis_sha256": "61754fcaac31282804daccbc30e2c95e5d4672b5d91265f86af2f72d2dc64821",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0459,
+        "noise_t_statistic": 0.69,
+        "pattern_return_pct": 4.279,
+        "signals": 294,
+        "trades_per_year_all_paths": 202
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-8bf5e03c7f2fe6b3",
+       "hypothesis_sha256": "8bf5e03c7f2fe6b30941a19ba1011b4df01ebb3d95cf2878e6150625edada87b",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0444,
+        "noise_t_statistic": -0.47,
+        "pattern_return_pct": 2.263,
+        "signals": 186,
+        "trades_per_year_all_paths": 134
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-89c7f2d9b04aaae8",
+       "hypothesis_sha256": "89c7f2d9b04aaae85e7cff59e528f32e4f7c74605b463ec79d2ee4590744170f",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0476,
+        "noise_t_statistic": -0.399,
+        "pattern_return_pct": 2.018,
+        "signals": 247,
+        "trades_per_year_all_paths": 165
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-a641b9f669fce2e9",
+       "hypothesis_sha256": "a641b9f669fce2e91b882b9c34da60fb9338d21e01b56d9e9a9820b9180b01d9",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0461,
+        "noise_t_statistic": 0.986,
+        "pattern_return_pct": 3.221,
+        "signals": 280,
+        "trades_per_year_all_paths": 187
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.446,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "volatility_expansion/active/SWING/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-490c2c0c20535f93",
+       "hypothesis_sha256": "490c2c0c20535f936e23101dd55769c0a7486e9545cf957957239cd5bc0d367a",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0161,
+        "noise_t_statistic": -0.288,
+        "pattern_return_pct": 0.011,
+        "signals": 121,
+        "trades_per_year_all_paths": 55
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b06225721165e1a9",
+       "hypothesis_sha256": "b06225721165e1a91580fdf7c7029b7962b090e91475e932cbb713c62c4aef24",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0158,
+        "noise_t_statistic": -0.636,
+        "pattern_return_pct": 0.568,
+        "signals": 45,
+        "trades_per_year_all_paths": 28
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-30655db55b6a6998",
+       "hypothesis_sha256": "30655db55b6a699895d3c2135adb0659d40bfcaffb3bac714b116460a77b3a18",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0158,
+        "noise_t_statistic": -0.062,
+        "pattern_return_pct": 0.713,
+        "signals": 52,
+        "trades_per_year_all_paths": 27
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ec89ddb23cf19610",
+       "hypothesis_sha256": "ec89ddb23cf19610a685005f3442c1f2cc4c6c38022ed62eac76c53f2eb247b8",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0153,
+        "signals": 21,
+        "trades_per_year_all_paths": 11
+       }
+      }
+     ],
+     "detail": "sg-v0-2-ec89ddb23cf19610",
+     "idea": "volume_thrust/active/POSITION/quick",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-4df219f1776a3994",
+       "hypothesis_sha256": "4df219f1776a39942370bf9bfca7e973670bf41fac508e48eb8c5dbb73ca0cf5",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0482,
+        "noise_t_statistic": -1.246,
+        "pattern_return_pct": 19.713,
+        "signals": 592,
+        "trades_per_year_all_paths": 230
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6dd767ef7517d8d7",
+       "hypothesis_sha256": "6dd767ef7517d8d78fca068795292e652dd798bb3016ec579d0bd936653b6499",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0481,
+        "noise_t_statistic": -1.158,
+        "pattern_return_pct": 18.097,
+        "signals": 560,
+        "trades_per_year_all_paths": 224
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9879c822221bb1c4",
+       "hypothesis_sha256": "9879c822221bb1c497eb3dd892dc160c63ea3c1e619b5e0e0e171e9bb82b81e5",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0474,
+        "noise_t_statistic": -0.746,
+        "pattern_return_pct": 18.87,
+        "signals": 502,
+        "trades_per_year_all_paths": 208
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-78b6a48a134041a8",
+       "hypothesis_sha256": "78b6a48a134041a863e03025837a2b5ee3a25483048a14bc5e47221987d1c123",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0476,
+        "noise_t_statistic": -0.551,
+        "pattern_return_pct": 17.214,
+        "signals": 470,
+        "trades_per_year_all_paths": 201
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.54,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "macd_turn/long_trend/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-f1ef4af1db5d8c75",
+       "hypothesis_sha256": "f1ef4af1db5d8c75bd7cd8650d1a40f3d03d2629883c1cd48337679099e81168",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0257,
+        "noise_t_statistic": -1.538,
+        "pattern_return_pct": 0.706,
+        "signals": 136,
+        "trades_per_year_all_paths": 62
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-8505d128f5decf4b",
+       "hypothesis_sha256": "8505d128f5decf4b7e2f2ee151dd3a759b6a1c45320c9d10662817c35a9213fe",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0246,
+        "noise_t_statistic": -1.259,
+        "pattern_return_pct": 1.696,
+        "signals": 107,
+        "trades_per_year_all_paths": 45
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-08ec5fa2581a8e1d",
+       "hypothesis_sha256": "08ec5fa2581a8e1d05960518d26cb10370228f4bdf7794ed93cb8a3d5a368cec",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0267,
+        "noise_t_statistic": -0.604,
+        "pattern_return_pct": 0.816,
+        "signals": 112,
+        "trades_per_year_all_paths": 50
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-5922b3a02b10c421",
+       "hypothesis_sha256": "5922b3a02b10c421dcc53fac9455493d33162d4fee4bcdbda3299a44fce2a9b3",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0266,
+        "noise_t_statistic": 0.125,
+        "pattern_return_pct": 1.292,
+        "signals": 93,
+        "trades_per_year_all_paths": 38
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.487,
+      "nearest": "sr-v0-1-0017-86c691f587f4-1d"
+     },
+     "idea": "momentum/calm/POSITION/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-842757e842e91b70",
+       "hypothesis_sha256": "842757e842e91b70551d280d161a8598a95c58ed75e67d9bab2314019c843576",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0188,
+        "noise_t_statistic": 1.424,
+        "pattern_return_pct": 2.592,
+        "signals": 529,
+        "trades_per_year_all_paths": 134
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-a6f15c6b40955f20",
+       "hypothesis_sha256": "a6f15c6b40955f20b7fd82d7de2c88bdfb4b5a289350e59a01c1de599a96d9b9",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0196,
+        "noise_t_statistic": 0.332,
+        "pattern_return_pct": 1.179,
+        "signals": 511,
+        "trades_per_year_all_paths": 143
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-c473c123ffe1e38b",
+       "hypothesis_sha256": "c473c123ffe1e38bc389bceaa58c38485ec552a96a7032b16faef43314ce21f4",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0186,
+        "noise_t_statistic": 0.616,
+        "pattern_return_pct": 2.434,
+        "signals": 388,
+        "trades_per_year_all_paths": 111
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ff69583b5666f510",
+       "hypothesis_sha256": "ff69583b5666f510fdc3955e1ba4f7e7057bd7e936f2d353fb8b8f8e21fb0dcb",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0193,
+        "noise_t_statistic": -0.809,
+        "pattern_return_pct": 1.538,
+        "signals": 384,
+        "trades_per_year_all_paths": 118
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.568,
+      "nearest": "range_bounce/active/POSITION/wide"
+     },
+     "idea": "range_bounce/none/POSITION/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-7ebe01cd0f5427b4",
+       "hypothesis_sha256": "7ebe01cd0f5427b40c0e5cc5862c98056a222c6fe41a890c1e5f792ba5c9f920",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.015,
+        "noise_t_statistic": -0.332,
+        "pattern_return_pct": 1.225,
+        "signals": 142,
+        "trades_per_year_all_paths": 67
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9f4c9a54412c57c2",
+       "hypothesis_sha256": "9f4c9a54412c57c29dea02dc918828036fc60b20b4542384bf077f4745b084bc",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0144,
+        "signals": 40,
+        "trades_per_year_all_paths": 22
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b92cad339f7aa8db",
+       "hypothesis_sha256": "b92cad339f7aa8dbd78f136a0493588167aadc5beef52bb27f30b04b1c154c1d",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-c3b1a36756c9e6dd",
+       "hypothesis_sha256": "c3b1a36756c9e6dd4df3bcf11401d899ee2f7f8c7067ead22fd44d4c1835473b",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-9f4c9a54412c57c2",
+     "idea": "rsi_recovery/active/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-5f2ab515c695307d",
+       "hypothesis_sha256": "5f2ab515c695307dfb853ee5b20bfa0863aac8fced91f076291f6e59cb39ace2",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.039,
+        "noise_t_statistic": 0.74,
+        "pattern_return_pct": 2.4,
+        "signals": 60,
+        "trades_per_year_all_paths": 39
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-e2319abb9778f7cb",
+       "hypothesis_sha256": "e2319abb9778f7cb352304cefe6da8779f7500b940ba81e05a27a41f8d31b132",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.039,
+        "noise_t_statistic": 2.059,
+        "pattern_return_pct": 5.909,
+        "signals": 113,
+        "trades_per_year_all_paths": 73
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ef1d4398d6008fbb",
+       "hypothesis_sha256": "ef1d4398d6008fbb953372f8045dcf0ab39d6ed50418bec02e7ca307e19381d5",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0381,
+        "noise_t_statistic": -0.551,
+        "pattern_return_pct": 2.872,
+        "signals": 45,
+        "trades_per_year_all_paths": 35
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-07b9f852e0e06b13",
+       "hypothesis_sha256": "07b9f852e0e06b137dd4279c4e8da6ce65e8270a5dfebb0c2e1aec037c33bd94",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0385,
+        "noise_t_statistic": -0.932,
+        "pattern_return_pct": 3.981,
+        "signals": 78,
+        "trades_per_year_all_paths": 51
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.385,
+      "nearest": "squeeze_release/none/SWING/balanced"
+     },
+     "idea": "squeeze_release/active/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-72a5df85071b5658",
+       "hypothesis_sha256": "72a5df85071b5658cf337f503b43b72559c5f5b36b2b7214e58e2e717e8a1112",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0589,
+        "noise_t_statistic": -1.008,
+        "pattern_return_pct": 9.056,
+        "signals": 1251,
+        "trades_per_year_all_paths": 480
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ffbf2f8931908e2e",
+       "hypothesis_sha256": "ffbf2f8931908e2e5c81a01c8220fd4c9c05cec880a1bdca7a2cd4ce7309ee49",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0584,
+        "noise_t_statistic": -0.835,
+        "pattern_return_pct": 6.832,
+        "signals": 1201,
+        "trades_per_year_all_paths": 444
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-5c6e0a9739ed0c77",
+       "hypothesis_sha256": "5c6e0a9739ed0c777967d6224cd5310a32cecfcf23dbe580cd43d36833acbbe2",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0572,
+        "noise_t_statistic": -0.716,
+        "pattern_return_pct": 2.795,
+        "signals": 851,
+        "trades_per_year_all_paths": 362
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-3e21866223257533",
+       "hypothesis_sha256": "3e21866223257533ea6d354f5b6a096c5d9ef5f0d502b713481c9939dd349145",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0571,
+        "noise_t_statistic": -0.565,
+        "pattern_return_pct": 2.23,
+        "signals": 832,
+        "trades_per_year_all_paths": 351
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.529,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "trend_pullback/none/SWING/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-067bd0ee5b81a6ed",
+       "hypothesis_sha256": "067bd0ee5b81a6ed00d48bab20626d8cc57dd983c5578e969bb6e5d90b9621f7",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.064,
+        "noise_t_statistic": 0.628,
+        "pattern_return_pct": 4.74,
+        "signals": 220,
+        "trades_per_year_all_paths": 158
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6189116ce8d245fd",
+       "hypothesis_sha256": "6189116ce8d245fd961decf9c8d77e0e3dcf94eef0e9f3cd26ff555403996fb2",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0644,
+        "noise_t_statistic": -0.133,
+        "pattern_return_pct": 1.9,
+        "signals": 59,
+        "trades_per_year_all_paths": 48
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9db65d4f14f29616",
+       "hypothesis_sha256": "9db65d4f14f29616c7ed15ec6281ab0da83f3eba558d0c35406301fa4552d70c",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0609,
+        "noise_t_statistic": -0.0,
+        "pattern_return_pct": 3.121,
+        "signals": 198,
+        "trades_per_year_all_paths": 138
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-4779c7559d6106fb",
+       "hypothesis_sha256": "4779c7559d6106fbc233c50b3226d0e27cda1c1bcc9c295b94d9a37732eb9391",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.059,
+        "noise_t_statistic": -0.476,
+        "pattern_return_pct": 2.35,
+        "signals": 52,
+        "trades_per_year_all_paths": 41
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.33,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "volatility_expansion/calm/SWING/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-9afa136cd0049d02",
+       "hypothesis_sha256": "9afa136cd0049d02a98d2fa2ddb85f5445d126c41468fa8a66a8f406369151bb",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0486,
+        "noise_t_statistic": -1.47,
+        "pattern_return_pct": 27.064,
+        "signals": 910,
+        "trades_per_year_all_paths": 263
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-ec9e47a434c8e0b2",
+       "hypothesis_sha256": "ec9e47a434c8e0b269dceacb24a5b331631a7f6b645b934ef90db711a7f9fe41",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0475,
+        "noise_t_statistic": -0.929,
+        "pattern_return_pct": 22.501,
+        "signals": 434,
+        "trades_per_year_all_paths": 202
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-045cbde4fae708c9",
+       "hypothesis_sha256": "045cbde4fae708c90e75e87db21f4dbc224974ac639e356405534cef7114ebbc",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0482,
+        "noise_t_statistic": -1.974,
+        "pattern_return_pct": 23.903,
+        "signals": 500,
+        "trades_per_year_all_paths": 215
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-4660df963fa2ee49",
+       "hypothesis_sha256": "4660df963fa2ee4933a5ab615d27b13f5425f2eb7ada94eec67acdcfe1c9b9c5",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0469,
+        "noise_t_statistic": -0.986,
+        "pattern_return_pct": 17.492,
+        "signals": 267,
+        "trades_per_year_all_paths": 152
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.681,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "volume_thrust/long_trend/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-43d7f7bc729d907a",
+       "hypothesis_sha256": "43d7f7bc729d907afb53ac18e041e54e08f3d0f87290a8c8e07164efe1109e00",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0181,
+        "noise_t_statistic": -2.664,
+        "pattern_return_pct": 4.797,
+        "signals": 97,
+        "trades_per_year_all_paths": 32
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-893ba303f8346a74",
+       "hypothesis_sha256": "893ba303f8346a74c51e4508a2a782149686fce397b6f6297e47d2b9491483bd",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0178,
+        "noise_t_statistic": -2.165,
+        "pattern_return_pct": 4.53,
+        "signals": 95,
+        "trades_per_year_all_paths": 34
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-09ebcfc3b7889346",
+       "hypothesis_sha256": "09ebcfc3b7889346c964f66d7036cd129421ae88360f1db24f4e581d4d81177d",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0177,
+        "noise_t_statistic": -1.774,
+        "pattern_return_pct": 4.464,
+        "signals": 89,
+        "trades_per_year_all_paths": 32
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6b7a81ffeffcd432",
+       "hypothesis_sha256": "6b7a81ffeffcd432d14dfbb904c51df13bdbf5d4047798ec3067dcbb2c41f809",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0178,
+        "noise_t_statistic": -0.999,
+        "pattern_return_pct": 4.13,
+        "signals": 83,
+        "trades_per_year_all_paths": 29
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.554,
+      "nearest": "momentum/long_trend/POSITION/quick"
+     },
+     "idea": "macd_turn/long_trend/POSITION/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-6844cf55e489821d",
+       "hypothesis_sha256": "6844cf55e489821d19ca7bb8937dd7008bd1b53b62f048e7df5796b886e28eb7",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0138,
+        "noise_t_statistic": -1.455,
+        "pattern_return_pct": 0.926,
+        "signals": 77,
+        "trades_per_year_all_paths": 28
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-5986db5f59a0d0fa",
+       "hypothesis_sha256": "5986db5f59a0d0fa99fd91ec48c97a5b4e0c8021682fc789719fca6091e0ff32",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0147,
+        "signals": 59,
+        "trades_per_year_all_paths": 22
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-eb2633ab9cfa63aa",
+       "hypothesis_sha256": "eb2633ab9cfa63aa313c3090f163eca7769c1708b5c327bf4ec1a06ea5c2d487",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-5d04df28f8216d55",
+       "hypothesis_sha256": "5d04df28f8216d55974009f399a8e657e1cb24cd890754e8ed55ba31d701db17",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-5986db5f59a0d0fa",
+     "idea": "momentum/active/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-c26d41cf860b4997",
+       "hypothesis_sha256": "c26d41cf860b499752e9eadbca2c2664113e8fe765d4459934a6d61710fcaa2d",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0676,
+        "noise_t_statistic": -0.623,
+        "pattern_return_pct": 6.85,
+        "signals": 861,
+        "trades_per_year_all_paths": 444
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-817e55a69e5ad5a1",
+       "hypothesis_sha256": "817e55a69e5ad5a154c84f6b94b52adfcc98881f9e33fced32a4b0f1281ce660",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0676,
+        "noise_t_statistic": -0.126,
+        "pattern_return_pct": 4.632,
+        "signals": 846,
+        "trades_per_year_all_paths": 442
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-f5ff20e192302d8f",
+       "hypothesis_sha256": "f5ff20e192302d8f9e13deba92fd653707194655975e4e0e5335f1db94c0ba59",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0664,
+        "noise_t_statistic": 0.607,
+        "pattern_return_pct": 6.577,
+        "signals": 622,
+        "trades_per_year_all_paths": 323
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-4e214a824534eaa0",
+       "hypothesis_sha256": "4e214a824534eaa0fc4af9333de4e694ad143c31801a2c1194837db6b4c0347d",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0662,
+        "noise_t_statistic": 0.441,
+        "pattern_return_pct": 5.236,
+        "signals": 575,
+        "trades_per_year_all_paths": 324
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.865,
+      "nearest": "rsi_recovery/calm/SWING/quick"
+     },
+     "idea": "range_bounce/calm/SWING/quick",
+     "source": "DRAW",
+     "status": "TOO_SIMILAR"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-b2b6b6b757d6989d",
+       "hypothesis_sha256": "b2b6b6b757d6989da6456a3fd6ae19f11c3f99fb93c5f20bc7114c0b477cb8f4",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0162,
+        "signals": 37,
+        "trades_per_year_all_paths": 16
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-446739b66a4b6bd0",
+       "hypothesis_sha256": "446739b66a4b6bd075597d17ae7738c14d88db7b70a5f01eeb8d7c58b35781ed",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-7bde952b38878a6b",
+       "hypothesis_sha256": "7bde952b38878a6b0392835b714f4d8c5e20f5d8f3dcb9852ea02cb025d2fe9a",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-68cb6a9b33eafb13",
+       "hypothesis_sha256": "68cb6a9b33eafb1331f18ab1dddde7bed0c7470e4a0a3b88ef10de94b09431dd",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-b2b6b6b757d6989d",
+     "idea": "rsi_recovery/long_trend/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-94d850a2febf7d2c",
+       "hypothesis_sha256": "94d850a2febf7d2ca6ce4192e803d355b98841ae10a692efd3e7ae3726639308",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0678,
+        "noise_t_statistic": -1.227,
+        "pattern_return_pct": 7.276,
+        "signals": 158,
+        "trades_per_year_all_paths": 115
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-a15197fffb170797",
+       "hypothesis_sha256": "a15197fffb17079718acdee8a41ae988c58f1900ee1f7bd0437c7b934d06f8d0",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0648,
+        "noise_t_statistic": -1.11,
+        "pattern_return_pct": 11.825,
+        "signals": 234,
+        "trades_per_year_all_paths": 156
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-e975ddb28be7c6b2",
+       "hypothesis_sha256": "e975ddb28be7c6b2f1a462e20d16d498749c6e525166011138602e283bdcd527",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0669,
+        "noise_t_statistic": 0.487,
+        "pattern_return_pct": 6.677,
+        "signals": 132,
+        "trades_per_year_all_paths": 91
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b3acc57fd83a78a5",
+       "hypothesis_sha256": "b3acc57fd83a78a59803a7f2aa7805347ef2b3040286dbfb560cad3143f22ac3",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0658,
+        "noise_t_statistic": 0.275,
+        "pattern_return_pct": 9.095,
+        "signals": 186,
+        "trades_per_year_all_paths": 118
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.772,
+      "nearest": "squeeze_release/none/SWING/balanced"
+     },
+     "idea": "squeeze_release/long_trend/SWING/balanced",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-280e1666c72b95d1",
+       "hypothesis_sha256": "280e1666c72b95d1e90b26623dec97db1e0fc0406d37e3cb4f4bd33fc9c293a9",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.045,
+        "noise_t_statistic": -1.52,
+        "pattern_return_pct": 6.302,
+        "signals": 538,
+        "trades_per_year_all_paths": 193
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9d4fc719fd750a57",
+       "hypothesis_sha256": "9d4fc719fd750a57ef6a28c4847244b6486e0064f7a7cc890559dce72226abff",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0451,
+        "noise_t_statistic": -1.545,
+        "pattern_return_pct": 6.212,
+        "signals": 530,
+        "trades_per_year_all_paths": 183
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-fc06b37d4c0463ca",
+       "hypothesis_sha256": "fc06b37d4c0463ca7bef23819d775a75fd15ee5d21e2569fcc52a9206705f4dc",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0441,
+        "noise_t_statistic": -2.131,
+        "pattern_return_pct": 2.547,
+        "signals": 398,
+        "trades_per_year_all_paths": 152
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-29215a4db5c22b2d",
+       "hypothesis_sha256": "29215a4db5c22b2de75a5615240f7bd04b515c74c1c7718f9343ecdd2e519ccb",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0442,
+        "noise_t_statistic": -2.133,
+        "pattern_return_pct": 2.787,
+        "signals": 390,
+        "trades_per_year_all_paths": 150
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.454,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "trend_pullback/active/SWING/balanced",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-868cba6563623f4a",
+       "hypothesis_sha256": "868cba6563623f4a98eaa84014b4439eabb1eb1d2cf5ee55ad71a4cc31bc110c",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.016,
+        "signals": 33,
+        "trades_per_year_all_paths": 18
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-76cc020859de6d7b",
+       "hypothesis_sha256": "76cc020859de6d7b97e94320d4cc47c20907298974a62fe0a531f5a26d48a4d7",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-89dc5e2b4f93e20a",
+       "hypothesis_sha256": "89dc5e2b4f93e20a17c3fcdf6bb18f7f77f0025103fb7c6ed016a4ef7fc2b796",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-24877d2febb1cc0e",
+       "hypothesis_sha256": "24877d2febb1cc0ea7bf61b1886a38cff32825ee4582bb77b45ced690a6258a3",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-868cba6563623f4a",
+     "idea": "volatility_expansion/active/POSITION/quick",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-5a2bc1087e3cacfb",
+       "hypothesis_sha256": "5a2bc1087e3cacfb56c69fe29dee0d99e2c45b41d539aa3632f1faad9b3412c1",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.021,
+        "noise_t_statistic": -1.363,
+        "pattern_return_pct": 5.37,
+        "signals": 140,
+        "trades_per_year_all_paths": 54
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-e35a8b7a58d85581",
+       "hypothesis_sha256": "e35a8b7a58d85581c98666ab54f96d1e310743305c491fb3fc67efee68b77f07",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0207,
+        "signals": 48,
+        "trades_per_year_all_paths": 26
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6f5cb1b0434bde4a",
+       "hypothesis_sha256": "6f5cb1b0434bde4aef57f445aae4f98a97d6d29be8a6f6ac6b69b48d9bfa93d2",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-dc31c33ba6ab5a0e",
+       "hypothesis_sha256": "dc31c33ba6ab5a0ebf754d841a08ed59f6fae4d31ac90f0cd1f3f13327ea8462",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-e35a8b7a58d85581",
+     "idea": "volume_thrust/calm/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-26590a453b17fb77",
+       "hypothesis_sha256": "26590a453b17fb77670541204de9cb04b131806507347793b3c1d8986eb8b534",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.036,
+        "noise_t_statistic": -1.892,
+        "pattern_return_pct": 6.081,
+        "signals": 628,
+        "trades_per_year_all_paths": 303
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-64a54d9cffe4f53e",
+       "hypothesis_sha256": "64a54d9cffe4f53e9f58978662846d7c063c57f111b1e5ee6a651008e59497de",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0361,
+        "noise_t_statistic": -1.685,
+        "pattern_return_pct": 5.072,
+        "signals": 595,
+        "trades_per_year_all_paths": 298
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-cbc21019b30a670f",
+       "hypothesis_sha256": "cbc21019b30a670fd3881e978380f711c0ee5bfbc8059bc102eb04cfb4f9b79d",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0358,
+        "noise_t_statistic": -1.948,
+        "pattern_return_pct": 7.039,
+        "signals": 535,
+        "trades_per_year_all_paths": 284
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-d83827cb49d888c8",
+       "hypothesis_sha256": "d83827cb49d888c86b4c41fe1d7580fc02cae35e5d7fa656958fed21484ea69a",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0358,
+        "noise_t_statistic": -1.524,
+        "pattern_return_pct": 5.595,
+        "signals": 494,
+        "trades_per_year_all_paths": 279
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.632,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "macd_turn/active/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-0349087e1bca47f5",
+       "hypothesis_sha256": "0349087e1bca47f509f0055b0b2c7d1005f862c9ebfae43e84ec6780420f7c9d",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0219,
+        "noise_t_statistic": -0.815,
+        "pattern_return_pct": 2.568,
+        "signals": 111,
+        "trades_per_year_all_paths": 33
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-438b8eb554614797",
+       "hypothesis_sha256": "438b8eb5546147976dc1defca108fd14540e4c721465e70671a9ff718b683f56",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0217,
+        "noise_t_statistic": -0.823,
+        "pattern_return_pct": 3.146,
+        "signals": 106,
+        "trades_per_year_all_paths": 29
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-39294b4071a7c0c6",
+       "hypothesis_sha256": "39294b4071a7c0c6ab992275f14d95bb3589f1fba0852fa0ef16fa566f83fd1e",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0217,
+        "signals": 113,
+        "trades_per_year_all_paths": 24
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-02dc0bbb547256d2",
+       "hypothesis_sha256": "02dc0bbb547256d2364ffce6c1ea78cb7cfb5d5ff5c56d5425db6458cb3536de",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-39294b4071a7c0c6",
+     "idea": "momentum/long_trend/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-cd6f6a1710971510",
+       "hypothesis_sha256": "cd6f6a171097151052834bc26cb7a1edec4339094289a66c3069bc259cf1955c",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0188,
+        "noise_t_statistic": -0.371,
+        "pattern_return_pct": 1.694,
+        "signals": 529,
+        "trades_per_year_all_paths": 107
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-7407e6a13fe159db",
+       "hypothesis_sha256": "7407e6a13fe159dbe9ff1807b24437790b2f8f230f9e67f1ce67e9db3efe8ea2",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0196,
+        "noise_t_statistic": -0.756,
+        "pattern_return_pct": 0.605,
+        "signals": 511,
+        "trades_per_year_all_paths": 114
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-a534bd8bf7fb7175",
+       "hypothesis_sha256": "a534bd8bf7fb7175e1192021b9d49e03ae16d5c4c1711d101fb324d7c67381fc",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0186,
+        "noise_t_statistic": -0.209,
+        "pattern_return_pct": 2.221,
+        "signals": 388,
+        "trades_per_year_all_paths": 96
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-d4077a9bef97b3d2",
+       "hypothesis_sha256": "d4077a9bef97b3d2a8b2575743a6679c3da905f505e33b06c3c28899e003ad10",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0193,
+        "noise_t_statistic": -1.169,
+        "pattern_return_pct": 1.498,
+        "signals": 384,
+        "trades_per_year_all_paths": 106
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.761,
+      "nearest": "macd_turn/none/POSITION/balanced"
+     },
+     "idea": "range_bounce/none/POSITION/balanced",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-9ce193b8c4b68310",
+       "hypothesis_sha256": "9ce193b8c4b68310c190945cb0a463b51c81574bf16a61a57041a20dfeae1480",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0125,
+        "noise_t_statistic": -0.197,
+        "pattern_return_pct": 0.301,
+        "signals": 142,
+        "trades_per_year_all_paths": 58
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-22ef2c7f286272fe",
+       "hypothesis_sha256": "22ef2c7f286272fe7efb29adbea9bab0736bcd4c43b542a3e4823af4440208a7",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.012,
+        "signals": 40,
+        "trades_per_year_all_paths": 21
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-063c5a6fc56088b9",
+       "hypothesis_sha256": "063c5a6fc56088b9436656e81279652ae158b1bb33975beb5c529273772cafe6",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-f799ff55a4bf7d31",
+       "hypothesis_sha256": "f799ff55a4bf7d31bbede1884f9a1f3ac95d24c739f97bac5d7d059b76ae55cf",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-22ef2c7f286272fe",
+     "idea": "rsi_recovery/active/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-191c53d6155750c3",
+       "hypothesis_sha256": "191c53d6155750c3b65b261b9c6ab5a8efd0525f6d35630533427093cb8f93fc",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0468,
+        "noise_t_statistic": 0.178,
+        "pattern_return_pct": 2.435,
+        "signals": 60,
+        "trades_per_year_all_paths": 42
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-11c610946d3d95fc",
+       "hypothesis_sha256": "11c610946d3d95fcecd5acb92cae00bcb6179bc7f61e4f23ad90db6079ef0867",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0468,
+        "noise_t_statistic": 1.189,
+        "pattern_return_pct": 5.351,
+        "signals": 113,
+        "trades_per_year_all_paths": 78
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-116aba3ad8ee55ea",
+       "hypothesis_sha256": "116aba3ad8ee55ea9e8c63e1b9530d4218ca597692e16b22ad57b8c198731971",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0457,
+        "noise_t_statistic": -0.436,
+        "pattern_return_pct": 2.461,
+        "signals": 45,
+        "trades_per_year_all_paths": 35
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-0232ba3aff89a010",
+       "hypothesis_sha256": "0232ba3aff89a010914dff8766bfc5918e8f0b0794eecff3d1030581acdaa57a",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0462,
+        "noise_t_statistic": -0.27,
+        "pattern_return_pct": 3.048,
+        "signals": 78,
+        "trades_per_year_all_paths": 54
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.45,
+      "nearest": "squeeze_release/none/SWING/balanced"
+     },
+     "idea": "squeeze_release/active/SWING/balanced",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-a4b0c263f93c9866",
+       "hypothesis_sha256": "a4b0c263f93c98669fe882d275b8ce496e80b801ab49996ffbe7c9cf591f8a3b",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0479,
+        "noise_t_statistic": -1.872,
+        "pattern_return_pct": 17.313,
+        "signals": 882,
+        "trades_per_year_all_paths": 210
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-45e93031d8ef024d",
+       "hypothesis_sha256": "45e93031d8ef024d735e53d1724458fa33b659872771b40eaf0db2faea8648a1",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0482,
+        "noise_t_statistic": -1.782,
+        "pattern_return_pct": 16.414,
+        "signals": 1017,
+        "trades_per_year_all_paths": 217
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-86a80add57029281",
+       "hypothesis_sha256": "86a80add5702928184552138b79e9ed6645c08451716f21daf94a898bf6ee50f",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0462,
+        "noise_t_statistic": -1.476,
+        "pattern_return_pct": 9.512,
+        "signals": 617,
+        "trades_per_year_all_paths": 183
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-474ca1b175bdbdfa",
+       "hypothesis_sha256": "474ca1b175bdbdfa833fd86c4c38266d08f5a9ffea121d99765cfd1470ab6c1f",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0471,
+        "noise_t_statistic": -1.157,
+        "pattern_return_pct": 9.775,
+        "signals": 725,
+        "trades_per_year_all_paths": 195
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.551,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "trend_pullback/long_trend/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-35ef1b268b172d14",
+       "hypothesis_sha256": "35ef1b268b172d14b57dae291d682ac382ed7d0a11c8bfaff7430148cad8e2ac",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0449,
+        "noise_t_statistic": -0.39,
+        "pattern_return_pct": 14.69,
+        "signals": 397,
+        "trades_per_year_all_paths": 163
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-006d2d23b5228de8",
+       "hypothesis_sha256": "006d2d23b5228de8853fbb311f73b128115414613206969ba56ae3dcbcc411e6",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0408,
+        "noise_t_statistic": -2.52,
+        "pattern_return_pct": 10.316,
+        "signals": 187,
+        "trades_per_year_all_paths": 107
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-31043fd0f9f286ca",
+       "hypothesis_sha256": "31043fd0f9f286caa9a8f077bbdb6280db613f5b756cf62547cd7eff026283b0",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0454,
+        "noise_t_statistic": -0.765,
+        "pattern_return_pct": 10.736,
+        "signals": 343,
+        "trades_per_year_all_paths": 148
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-1844346ec35536bd",
+       "hypothesis_sha256": "1844346ec35536bdcbba3d43c8d100c2697a543d6996b9be227b8261f2775ef0",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0407,
+        "noise_t_statistic": -1.461,
+        "pattern_return_pct": 9.161,
+        "signals": 262,
+        "trades_per_year_all_paths": 117
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.54,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "volatility_expansion/long_trend/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-1007039be67c8019",
+       "hypothesis_sha256": "1007039be67c8019a580bc448c1cf9677d0b83f7f3a85be64755431bb11cf47d",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0179,
+        "noise_t_statistic": -1.566,
+        "pattern_return_pct": 5.371,
+        "signals": 115,
+        "trades_per_year_all_paths": 30
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-1715bbabf36d63a4",
+       "hypothesis_sha256": "1715bbabf36d63a4c61789c38e40bbfaf82dbef1b1ef0ddc69663703d421f007",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0171,
+        "signals": 42,
+        "trades_per_year_all_paths": 16
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-651aa3f5d418f5a6",
+       "hypothesis_sha256": "651aa3f5d418f5a65f42d3ec66fa14a0a695fa12a70a5f4bc551e05c6f27ec28",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-f223eb388188b544",
+       "hypothesis_sha256": "f223eb388188b544d0b8828ce0d3f69e2e3ecfd7c43439ac58395a1d2ce9afb8",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-1715bbabf36d63a4",
+     "idea": "volume_thrust/long_trend/POSITION/wide",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-6338bea4f90b0402",
+       "hypothesis_sha256": "6338bea4f90b04023ff8efa8ef7b7da5f62650b94e2fcdadb9ddbaf5d68ba387",
+       "parameters": {
+        "fast": 8,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0472,
+        "noise_t_statistic": -1.591,
+        "pattern_return_pct": 12.962,
+        "signals": 1434,
+        "trades_per_year_all_paths": 460
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-d8cbd692bc24a1e6",
+       "hypothesis_sha256": "d8cbd692bc24a1e6aba57d9b1562c754dfb91608ee51915544243215b51684ae",
+       "parameters": {
+        "fast": 8,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0468,
+        "noise_t_statistic": -1.37,
+        "pattern_return_pct": 12.951,
+        "signals": 1335,
+        "trades_per_year_all_paths": 446
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-f62ebe77f43bf6b7",
+       "hypothesis_sha256": "f62ebe77f43bf6b72c27dc98e2fbb92df9516fc2b29f0a2a1e34de855c6040d6",
+       "parameters": {
+        "fast": 12,
+        "slow": 26
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0468,
+        "noise_t_statistic": -1.497,
+        "pattern_return_pct": 14.003,
+        "signals": 1221,
+        "trades_per_year_all_paths": 440
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-9bb36306f009fff8",
+       "hypothesis_sha256": "9bb36306f009fff8560a69c70d6107f6b7ea3bf81e112185226a2fe8610c364e",
+       "parameters": {
+        "fast": 12,
+        "slow": 34
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0468,
+        "noise_t_statistic": -1.396,
+        "pattern_return_pct": 14.21,
+        "signals": 1133,
+        "trades_per_year_all_paths": 429
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.794,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "macd_turn/none/SWING/wide",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-aa9a57ebea50620a",
+       "hypothesis_sha256": "aa9a57ebea50620a72ccfcb76a1d04b315eafd1165a1a29c57fa9135f66db7f3",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0601,
+        "noise_t_statistic": -0.245,
+        "pattern_return_pct": 16.495,
+        "signals": 1238,
+        "trades_per_year_all_paths": 455
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-f0704b9f1ac04a66",
+       "hypothesis_sha256": "f0704b9f1ac04a669cb14f10980df415c9c9a7d5546e44ec79450e41b1e8fb5a",
+       "parameters": {
+        "lookback": 24,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0598,
+        "noise_t_statistic": -0.706,
+        "pattern_return_pct": 19.324,
+        "signals": 986,
+        "trades_per_year_all_paths": 399
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-34681166775b8a12",
+       "hypothesis_sha256": "34681166775b8a122aea6baa180ca895cedbea22ee81e8d1e57614129c3340c0",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0598,
+        "noise_t_statistic": -0.474,
+        "pattern_return_pct": 7.722,
+        "signals": 914,
+        "trades_per_year_all_paths": 358
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-b812fd260a3cb785",
+       "hypothesis_sha256": "b812fd260a3cb78564547e00b133b31bf7864f496de8753f0c8f606fb0d19621",
+       "parameters": {
+        "lookback": 48,
+        "strength_atr": 3.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0596,
+        "noise_t_statistic": -0.64,
+        "pattern_return_pct": 8.795,
+        "signals": 831,
+        "trades_per_year_all_paths": 345
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.71,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "momentum/none/SWING/balanced",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-3904556c44f6a31d",
+       "hypothesis_sha256": "3904556c44f6a31d5d058c338eb7f4a897f05dc7302637f87241711f796a1946",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0197,
+        "signals": 70,
+        "trades_per_year_all_paths": 17
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-7e2d21da724e2ba6",
+       "hypothesis_sha256": "7e2d21da724e2ba60b7e33cf60f5b3cb24a3280665cf9acef7e4d5591057acc5",
+       "parameters": {
+        "range_window": 20,
+        "zone": 0.2
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-f5985769f101f456",
+       "hypothesis_sha256": "f5985769f101f456718baa5ede303feb8c85256e0ac0e65737d0e600fc0db13d",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-6a29c6bbf585c432",
+       "hypothesis_sha256": "6a29c6bbf585c432ff0383092b02ab0ab52a8ba55bf958f9b6becfb9622ae2ac",
+       "parameters": {
+        "range_window": 40,
+        "zone": 0.2
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-3904556c44f6a31d",
+     "idea": "range_bounce/long_trend/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-01dabdc4dd057f44",
+       "hypothesis_sha256": "01dabdc4dd057f442da6ac2b76fc35c7a8107f5d8c21c858e0ce1b6a1ca7207e",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0188,
+        "noise_t_statistic": 0.611,
+        "pattern_return_pct": 1.814,
+        "signals": 365,
+        "trades_per_year_all_paths": 121
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-05a2b1ae745d505c",
+       "hypothesis_sha256": "05a2b1ae745d505c31b05746d8ff7e853929b6addd0d08bd48a4fb34c09f426e",
+       "parameters": {
+        "oversold": 30,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0174,
+        "noise_t_statistic": 0.196,
+        "pattern_return_pct": 1.336,
+        "signals": 112,
+        "trades_per_year_all_paths": 36
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-20d83d2bffbde0b2",
+       "hypothesis_sha256": "20d83d2bffbde0b2e01cf4634e0e40d2e70269191524e5c3d35fc857d31fa6a6",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 7
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0196,
+        "noise_t_statistic": 0.51,
+        "pattern_return_pct": 1.98,
+        "signals": 532,
+        "trades_per_year_all_paths": 140
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-3c71684809c929e0",
+       "hypothesis_sha256": "3c71684809c929e0aa6f03d20462c7d770144460f4c03e5bcca292cb15ec6898",
+       "parameters": {
+        "oversold": 35,
+        "rsi_window": 14
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0187,
+        "noise_t_statistic": 1.298,
+        "pattern_return_pct": 1.779,
+        "signals": 239,
+        "trades_per_year_all_paths": 78
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.52,
+      "nearest": "macd_turn/none/POSITION/balanced"
+     },
+     "idea": "rsi_recovery/none/POSITION/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-d40c6168cf99af81",
+       "hypothesis_sha256": "d40c6168cf99af81357ee1e4787fe30e59864e20ba981f535606b4000bfee5d9",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0158,
+        "signals": 5,
+        "trades_per_year_all_paths": 3
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-8583825b95fea162",
+       "hypothesis_sha256": "8583825b95fea1626a8ba6a2908b08121d6a3d482511875d3a29fddf0c3a2d92",
+       "parameters": {
+        "band_window": 20,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-ecb1550c2d9d2359",
+       "hypothesis_sha256": "ecb1550c2d9d23592e30de5f6826f71528563a808c0220a745811cbd11720bd9",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-fe189ad113740298",
+       "hypothesis_sha256": "fe189ad1137402982e1b568c3e0779a63ae371fbc4a0ef4600d5498c248aae25",
+       "parameters": {
+        "band_window": 30,
+        "squeeze_fraction": 0.2
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-d40c6168cf99af81",
+     "idea": "squeeze_release/active/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-4f5983fe0e5f77af",
+       "hypothesis_sha256": "4f5983fe0e5f77afa35890e85d2fb271706981b3952a9bdc02382f5690e3f8bc",
+       "parameters": {
+        "fast": 10,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0174,
+        "noise_t_statistic": -0.922,
+        "pattern_return_pct": 0.141,
+        "signals": 82,
+        "trades_per_year_all_paths": 36
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-38ee1fc5bcc7cc36",
+       "hypothesis_sha256": "38ee1fc5bcc7cc3636368ab82e11eae84d36f1e34f5956a184dfa64b4148c732",
+       "parameters": {
+        "fast": 10,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0169,
+        "noise_t_statistic": -1.013,
+        "pattern_return_pct": 0.277,
+        "signals": 95,
+        "trades_per_year_all_paths": 39
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-d7ddd1f6ac207a3b",
+       "hypothesis_sha256": "d7ddd1f6ac207a3be70e114b1d4ff855d448d7b0cb10e147ae5b1b9940ac532e",
+       "parameters": {
+        "fast": 20,
+        "slow": 50
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0174,
+        "noise_t_statistic": 0.301,
+        "pattern_return_pct": 0.14,
+        "signals": 63,
+        "trades_per_year_all_paths": 33
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-814561e9bfad6c83",
+       "hypothesis_sha256": "814561e9bfad6c83d5b1af172ecd3264860636cec03e82305d5cec2a494fc6b2",
+       "parameters": {
+        "fast": 20,
+        "slow": 100
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.017,
+        "noise_t_statistic": -0.108,
+        "pattern_return_pct": 0.293,
+        "signals": 73,
+        "trades_per_year_all_paths": 32
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.51,
+      "nearest": "momentum/long_trend/POSITION/quick"
+     },
+     "idea": "trend_pullback/active/POSITION/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-4b3d58b0ec1c70aa",
+       "hypothesis_sha256": "4b3d58b0ec1c70aa6da0074cbca491b68f2b9b9c53e509dae3a1649385220f8e",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.1
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0214,
+        "noise_t_statistic": -0.007,
+        "pattern_return_pct": 5.496,
+        "signals": 109,
+        "trades_per_year_all_paths": 36
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-03becba7c20bb51c",
+       "hypothesis_sha256": "03becba7c20bb51c6f9a953b4bc58440b3ee964bcc94b682944c5bdda47b63b1",
+       "parameters": {
+        "base_window": 28,
+        "expansion": 1.25
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0193,
+        "signals": 60,
+        "trades_per_year_all_paths": 24
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-16dc51cdb7236d86",
+       "hypothesis_sha256": "16dc51cdb7236d86580ce78041d75e56f56dedd83c26df87d2ff7038ea671f88",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.1
+       },
+       "synthetic": null
+      },
+      {
+       "candidate_id": "sg-v0-2-4b8e0cae87fb593f",
+       "hypothesis_sha256": "4b8e0cae87fb593f5f6a57b7618957f1a3da20df078ab2ce07a440c185d1a486",
+       "parameters": {
+        "base_window": 56,
+        "expansion": 1.25
+       },
+       "synthetic": null
+      }
+     ],
+     "detail": "sg-v0-2-03becba7c20bb51c",
+     "idea": "volatility_expansion/none/POSITION/balanced",
+     "source": "DRAW",
+     "status": "TOO_FEW_TRADES"
+    },
+    {
+     "candidates": [
+      {
+       "candidate_id": "sg-v0-2-5c7f5b0b5bd5f056",
+       "hypothesis_sha256": "5c7f5b0b5bd5f0564d5a7b250c4d9f7e3905c909da51a58c01c5fb72a62631b6",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0442,
+        "noise_t_statistic": -0.908,
+        "pattern_return_pct": 2.262,
+        "signals": 822,
+        "trades_per_year_all_paths": 501
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-f861b84229763e18",
+       "hypothesis_sha256": "f861b84229763e182b0d373601fe3673bbc9505c59730a1b2f769060057ef185",
+       "parameters": {
+        "body_atr": 0.5,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0436,
+        "noise_t_statistic": -2.077,
+        "pattern_return_pct": 1.915,
+        "signals": 377,
+        "trades_per_year_all_paths": 303
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-6eda4e268f678d33",
+       "hypothesis_sha256": "6eda4e268f678d3329a9f34552e8a3b49a0c626976ecc2207049c9b4139741fc",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 1.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0446,
+        "noise_t_statistic": -1.694,
+        "pattern_return_pct": 0.962,
+        "signals": 454,
+        "trades_per_year_all_paths": 341
+       }
+      },
+      {
+       "candidate_id": "sg-v0-2-3a4042a15a5a6638",
+       "hypothesis_sha256": "3a4042a15a5a663800f03f247b52942fd12f8ab77c0a8fe2c2dca79ef6b6842b",
+       "parameters": {
+        "body_atr": 1.0,
+        "volume_z": 2.0
+       },
+       "synthetic": {
+        "cost_per_trade_r": 0.0442,
+        "noise_t_statistic": -1.608,
+        "pattern_return_pct": 0.291,
+        "signals": 240,
+        "trades_per_year_all_paths": 207
+       }
+      }
+     ],
+     "detail": {
+      "daily_return_correlation": 0.55,
+      "nearest": "volume_thrust/none/SWING/wide"
+     },
+     "idea": "volume_thrust/active/SWING/quick",
+     "source": "DRAW",
+     "status": "PASSED_NO_SLOT"
+    }
+   ],
+   "previous_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "proposals": []
+  }
+ ],
+ "config_sha256": "cbf0f716a5480f78fa27e4be07ca16a8ed4e6ddc3fdfb391482c481900ee99b6",
+ "real_history_used": false,
+ "schema": "qookey-generated-strategy-ledger-v0.1"
+}

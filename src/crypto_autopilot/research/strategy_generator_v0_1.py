@@ -12,7 +12,7 @@ import math
 import random
 import statistics
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from crypto_autopilot.backtest import FundingPoint, LongTradePlan
@@ -32,7 +32,6 @@ from crypto_autopilot.technical import (
     _wilder,
 )
 
-BARS_PER_DAY = shared.DAY_MS // shared.STEP_MS
 FUNDING_STEP_MS = 8 * 60 * 60_000
 SYNTHETIC_START_MS = shared.utc_ms("2001-01-01T00:00:00Z")
 LEDGER_SCHEMA = "qookey-generated-strategy-ledger-v0.1"
@@ -65,11 +64,18 @@ class Bars:
     """Closed bars of one interval. Each indicator is calculated once."""
 
     def __init__(
-        self, symbol: str, candles: Sequence[Candle], horizon: str, rules: Mapping[str, Any]
+        self,
+        series: shared.SymbolSeries,
+        horizon: str,
+        rules: Mapping[str, Any],
+        known: int | None = None,
     ):
-        self.symbol = symbol
-        self.size = shared.INTERVAL_BARS[rules["horizon_intervals"][horizon]]
-        self.candles = shared.aggregate(candles, self.size)
+        """Read a whole series, or only its first `known` candles."""
+
+        self.symbol = series.symbol
+        self.step_ms = series.step_ms
+        self.size = series.bars_in(rules["horizon_intervals"][horizon])
+        self.candles = shared.aggregate(series.candles[:known], self.size)
         self.closes = tuple(c.close for c in self.candles)
         self.volumes = tuple(c.volume for c in self.candles)
         self._cache: dict[tuple[Any, ...], Any] = {}
@@ -239,8 +245,8 @@ def plans_from_bars(
             LongTradePlan(
                 plan_id=f"{candidate.candidate_id}:{bars.symbol}:{opened}",
                 symbol=bars.symbol,
-                # The last 15M bar inside the signal bar. Entry is the next open.
-                signal_time_ms=opened + (bars.size - 1) * shared.STEP_MS,
+                # The last candle inside the signal bar. Entry is the next open.
+                signal_time_ms=opened + (bars.size - 1) * bars.step_ms,
                 stop_price=stop,
                 target_price=bars.closes[i] + target_multiple * volatility,
             )
@@ -253,14 +259,14 @@ def build_plans(
 ) -> tuple[LongTradePlan, ...]:
     """Plan builder for the shared evaluation. Uses closed bars only."""
 
-    bars = Bars(series.symbol, series.candles, candidate.horizon, rules)
+    bars = Bars(series, candidate.horizon, rules)
     return plans_from_bars(bars, candidate, rules)
 
 
 def candidates_for(idea: Idea, config: Mapping[str, Any]) -> tuple[StrategyCandidate, ...]:
     grid = config["parts"]["triggers"][idea.trigger]["parameter_grid"]
     names = sorted(grid)
-    family = idea.family
+    family, prefix = idea.family, config.get("candidate_prefix", "sg-v0-1")
     output = []
     for values in itertools.product(*(grid[name] for name in names)):
         parameters = dict(zip(names, values))
@@ -269,7 +275,7 @@ def candidates_for(idea: Idea, config: Mapping[str, Any]) -> tuple[StrategyCandi
         )
         output.append(
             StrategyCandidate(
-                candidate_id=f"sg-v0-1-{digest[:16]}",
+                candidate_id=f"{prefix}-{digest[:16]}",
                 family=family,
                 horizon=idea.horizon,
                 parameters=tuple(parameters.items()),
@@ -319,6 +325,7 @@ def draw_ideas(
 
     parts, limit = config["parts"], config["limits"]["ideas_drawn_per_batch"]
     shut = {(item["family"], item["horizon"]) for item in closed}
+    used = used | set(config.get("tried_on_other_history", ()))
 
     def usable(idea: Idea) -> bool:
         names = (idea.trigger, idea.family)
@@ -349,16 +356,18 @@ def synthetic_series(settings: Mapping[str, Any], pattern: str, path: int) -> sh
 
     rng = random.Random(f"{pattern}:{path}")
     steps = int(settings["steps_per_bar"])
-    per_day = BARS_PER_DAY * steps
+    step_ms = int(settings.get("candle_minutes", 15)) * 60_000
+    bars_per_day = shared.DAY_MS // step_ms
+    per_day = bars_per_day * steps
     daily = float(settings["annual_volatility"]) / math.sqrt(365)
-    keep = math.exp(-1 / (settings["volatility_persistence_days"] * BARS_PER_DAY))
+    keep = math.exp(-1 / (settings["volatility_persistence_days"] * bars_per_day))
     spread = float(settings["volatility_of_log_volatility"])
-    switch = 1 / (settings["trend_mean_days"] * BARS_PER_DAY)
+    switch = 1 / (settings["trend_mean_days"] * bars_per_day)
     pull = math.log(2) / (settings["range_half_life_days"] * per_day)
     level = log_volatility = 0.0
     direction = rng.choice((-1, 1))
     candles = []
-    for index in range((settings["warmup_days"] + settings["days"]) * BARS_PER_DAY):
+    for index in range((settings["warmup_days"] + settings["days"]) * bars_per_day):
         log_volatility = keep * log_volatility + spread * math.sqrt(1 - keep**2) * rng.gauss(0, 1)
         # Subtract the mean of the lognormal so that average volatility stays as configured.
         scale = daily * math.exp(log_volatility - spread**2) / math.sqrt(per_day)
@@ -378,7 +387,7 @@ def synthetic_series(settings: Mapping[str, Any], pattern: str, path: int) -> sh
         activity = abs(points[-1] - points[0]) / (scale * math.sqrt(steps))
         candles.append(
             Candle(
-                SYNTHETIC_START_MS + index * shared.STEP_MS,
+                SYNTHETIC_START_MS + index * step_ms,
                 prices[0],
                 max(prices),
                 min(prices),
@@ -387,12 +396,12 @@ def synthetic_series(settings: Mapping[str, Any], pattern: str, path: int) -> sh
             )
         )
     symbol = f"SYNTHETIC_{pattern}_{path}"
-    end = SYNTHETIC_START_MS + len(candles) * shared.STEP_MS
+    end = SYNTHETIC_START_MS + len(candles) * step_ms
     funding = tuple(
         FundingPoint(symbol, time_ms, float(settings["funding_rate_per_8h"]))
         for time_ms in range(SYNTHETIC_START_MS, end, FUNDING_STEP_MS)
     )
-    return shared.SymbolSeries(symbol, tuple(candles), funding)
+    return shared.SymbolSeries(symbol, tuple(candles), funding, step_ms)
 
 
 class Laboratory:
@@ -405,24 +414,31 @@ class Laboratory:
         self.rules = {**shared_plan["rules"], "exits": config["parts"]["exits"]}
         self.cost = shared_plan["costs_bps_per_side"]["base"]
         self.risk = risk
-        self._series: dict[str, list[shared.SymbolSeries]] = {}
+        self._series: dict[tuple[str, str | None], list[shared.SymbolSeries]] = {}
         self._bars: dict[tuple[str, int, str], Bars] = {}
 
-    def series(self, pattern: str) -> list[shared.SymbolSeries]:
-        if pattern not in self._series:
-            self._series[pattern] = [
-                synthetic_series(self.settings, pattern, path)
-                for path in range(self.settings["paths_per_market"])
+    def market(self, horizon: str | None) -> Mapping[str, Any]:
+        """The market settings of one horizon. Without its own settings it shares the rest."""
+
+        return {**self.settings, **self.settings.get("by_horizon", {}).get(horizon, {})}
+
+    def series(self, pattern: str, horizon: str | None = None) -> list[shared.SymbolSeries]:
+        own = horizon if horizon in self.settings.get("by_horizon", {}) else None
+        if (pattern, own) not in self._series:
+            market = self.market(own)
+            self._series[pattern, own] = [
+                synthetic_series(market, pattern, path)
+                for path in range(market["paths_per_market"])
             ]
-        return self._series[pattern]
+        return self._series[pattern, own]
 
     def plans(
         self, candidate: StrategyCandidate, pattern: str, path: int
     ) -> tuple[LongTradePlan, ...]:
         key = (pattern, path, candidate.horizon)
         if key not in self._bars:
-            item = self.series(pattern)[path]
-            self._bars[key] = Bars(item.symbol, item.candles, candidate.horizon, self.rules)
+            item = self.series(pattern, candidate.horizon)[path]
+            self._bars[key] = Bars(item, candidate.horizon, self.rules)
         return plans_from_bars(self._bars[key], candidate, self.rules)
 
     def run(
@@ -437,21 +453,22 @@ class Laboratory:
         """Simulate one year on every path, after the warm-up period."""
 
         results = []
-        for path, item in enumerate(self.series(pattern)):
-            start = SYNTHETIC_START_MS + self.settings["warmup_days"] * shared.DAY_MS
+        market = self.market(candidate.horizon)
+        start = SYNTHETIC_START_MS + market["warmup_days"] * shared.DAY_MS
+        for path, item in enumerate(self.series(pattern, candidate.horizon)):
             active = (
                 self.plans(candidate, pattern, path)
                 if plans is None
                 else plans(item, candidate, self.rules)
             )
             if free:
-                item = shared.SymbolSeries(item.symbol, item.candles, ())
+                item = replace(item, funding=())
             results.append(
                 shared.run_window(
                     item,
                     active,
                     start_ms=start,
-                    end_ms=start + self.settings["days"] * shared.DAY_MS,
+                    end_ms=start + market["days"] * shared.DAY_MS,
                     cost={"fee": 0.0, "slippage": 0.0} if free else self.cost,
                     maximum_holding_minutes=holding(candidate, self.rules),
                     risk=self.risk,
@@ -464,10 +481,10 @@ def uses_future_bars(lab: Laboratory, candidate: StrategyCandidate, samples: int
     """End the history at a signal bar and check that the same signals remain."""
 
     full = lab.plans(candidate, "NONE", 0)
-    source = lab.series("NONE")[0]
+    source = lab.series("NONE", candidate.horizon)[0]
     for plan in full[:: max(1, len(full) // samples)][-samples:]:
-        known = (plan.signal_time_ms - source.candles[0].time_ms) // shared.STEP_MS + 1
-        bars = Bars(source.symbol, source.candles[:known], candidate.horizon, lab.rules)
+        known = (plan.signal_time_ms - source.candles[0].time_ms) // source.step_ms + 1
+        bars = Bars(source, candidate.horizon, lab.rules, known)
         if plans_from_bars(bars, candidate, lab.rules) != tuple(
             p for p in full if p.signal_time_ms <= plan.signal_time_ms
         ):
