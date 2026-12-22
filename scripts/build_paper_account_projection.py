@@ -18,7 +18,7 @@ from pathlib import Path
 from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
     committed_report, latest_committed_slot,
 )
-from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
+from crypto_autopilot.paper.shared_record_store_v0_1 import SharedRecordStore
 
 SCHEMA = "qookey-paper-account-projection-v0.1"
 BRANCH = "paper-continuous-v0-1"
@@ -60,7 +60,7 @@ def require(ok: object, reason: str) -> None:
         raise ValueError(reason)
 
 
-def read_chain(store: LocalPaperRunStore) -> list[dict]:
+def read_chain(store: SharedRecordStore) -> list[dict]:
     """Return every report in order after checking that each follows the last."""
     slots = sorted(store.list_json_ids("cloud-result"), key=int)
     require(slots, "PAPER_LEDGER_EMPTY")
@@ -89,7 +89,7 @@ def lifecycle_results(records: Sequence[Mapping]) -> list[dict[str, object]]:
     ]
 
 
-def latest_records(store: LocalPaperRunStore, report: Mapping) -> list[dict[str, object]]:
+def latest_records(store: SharedRecordStore, report: Mapping) -> list[dict[str, object]]:
     """Every simulated trade, from the state that produced the latest account."""
     step = store.get_json("live-run-step", report["coordinator"]["step_id"])
     checkpoint = store.get_json("live-state", step["next_state_id"])["checkpoint_report"]
@@ -219,7 +219,7 @@ def project_markets(report: Mapping) -> list[dict[str, object]]:
 
 
 def build_projection(ledger: Path, commit: str) -> dict[str, object]:
-    store = LocalPaperRunStore(ledger.resolve())
+    store = SharedRecordStore(ledger.resolve())
     reports = read_chain(store)
     latest = reports[-1]
     account = latest["account"]
