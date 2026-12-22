@@ -4,6 +4,8 @@
 
 The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. No cycle had run when this note was written. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
 
+The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
+
 ## GitHub Paper V0.2 checkpoint — 2026-12-15 Asia/Taipei
 
 [Run 49439264626](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626) completed the [one-time cash-only acceptance](research/receipts/2026-12-15-github-paper-once-v0-2-completion.json) on 0857c230aff24f8408a04263f118dbcc6be0e70e. Two independent readers confirmed the same USD 10,000 simulated account at sequences 1 and 2. Four public Pionex requests total. Both observations required NO_TRADE. Readers made zero provider calls and zero writes. The permit is consumed. Preserve the evidence branch. No retry.

@@ -1,0 +1,10 @@
+{
+  "schema": "qookey-paper-account-risk-v0.1",
+  "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
+  "position_sizing": "config/risk_position_sizing_v0_1.json",
+  "portfolio_admission": "config/portfolio_admission_v0_1.json",
+  "maximum_drawdown_fraction": 0.1,
+  "maximum_drawdown_basis": "PROPOSED_BY_CLAUDE_OWNER_HAS_NOT_CHOSEN_THIS_VALUE",
+  "drawdown_counted_from_slot": 0,
+  "at_drawdown_limit": "STOP_NEW_ENTRIES_KEEP_EXITS_UNTIL_REVIEWED_RESET"
+}
