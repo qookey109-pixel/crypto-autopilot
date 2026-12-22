@@ -203,15 +203,22 @@ each page keeps its own address, such as `#positions`.
   research
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision
-- Strategy research: strategy qualification, signals, and backtest evidence
-  with charts of the yearly returns. A line is the median return of all tested
+- Strategy research: one line and one bar for all strategies, then a list on the
+  left and the chosen strategy on the right with its reason, saved figures and
+  yearly returns. Signals, backtest evidence and forecasts have their own tabs.
+  A line is the median return of all tested
   candidates, the shaded area runs from the worst to the best, and a table
   repeats the numbers. A selected candidate gets its own line into the year
   that tested it.
   `build_strategy_projection.py` reads them from the saved evaluation reports as
   `yearlyResults`. They are never mixed with the Paper account.
-- System: run records, Data Health, and Risk & Gates. Engineering and history
-  records are collapsed here.
+- System: every scheduled job in plain words, the ones that need attention first,
+  and the verified data and model facts. Codes, run ids and history records wait
+  in one closed section, 技術細節. Data Health and Risk & Gates have their own tabs.
+  Each starts with a plain summary and keeps the original records in a closed section.
+
+A tag has a coloured dot only when its state means something for the reader: red
+for a failure, yellow for waiting, green for good. All other states are grey words.
 
 ## Deployment shape
 
@@ -238,14 +245,25 @@ The dashboard contains no real-money order action, no private exchange execution
 
 ## Overview
 
-The overview answers what is running now and how it is going. It reads three
-existing projections and adds no result of its own:
+The overview answers what is running now and how it is going. It starts with a red
+bar for every job whose last runs all failed, then the account value, the decisions
+of the last 24 hours and the number of healthy jobs. It reads these projections and
+adds no result of its own:
 
-- `paper-account.json` for the account, its curve and its latest 24 decisions
-- `cloud-runs.json` for the last 12 scheduled runs of each job, and the latest
-  run of each research task that has no schedule
+- `paper-account.json` for the account and its decisions. The equity curve appears
+  with the first trade. Until then one line says that nothing was traded.
+- `coin-plans/market.json` for the coin table: the hourly price, the prices behind
+  the 1 hour, 4 hour, 1 day and 1 week change, and the 7-day line. The
+  [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live prices for the rows on the
+  screen. Coins without a price at Pionex are only counted.
+- `cloud-runs.json` for the last 12 automatic runs of each job, how many failed in a
+  row, and the latest run of each research task that has no schedule
 - `strategy.json` for the number of strategies in each research state. Shadow
   and Paper counts stay separate and are never added to the research states.
+
+Coin logos are local files, because the page loads nothing from other sites. Their
+sources and licences are in `web/assets/icons/coins/LICENSE.txt`. A coin gets a logo
+only when its name can mean one coin. The others show their first letter.
 
 A run that succeeded only means that the workflow finished. It says nothing
 about a strategy, so the page says that next to the runs. A failed run carries a

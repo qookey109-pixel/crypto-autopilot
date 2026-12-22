@@ -94,9 +94,11 @@ jobs:
     steps:
       - name: Ask for the next refresh
         run: |
-          # One chain is enough. Another run that has not ended yet carries it on.
+          # One chain is enough. A run on the timer carries it on, and so does a newer run that has
+          # not ended. An older one does not count: two runs that end together would both stop.
           others="$(gh api "repos/${GH_REPO}/actions/workflows/coin-plans-v0-1.yml/runs?per_page=30" \
-            --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID} and .status != \"completed\")] | length")"
+            --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID} and .status != \"completed\"
+              and (.status == \"waiting\" or .id > ${GITHUB_RUN_ID}))] | length")"
           if (( others > 0 )); then
             echo "Another run is waiting."
             exit 0

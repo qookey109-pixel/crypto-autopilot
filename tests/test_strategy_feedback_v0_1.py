@@ -23,10 +23,14 @@ from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # no
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
+from crypto_autopilot.research import hedged_funding_v0_1 as hedged  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
+from crypto_autopilot.research import (  # noqa: E402
+    trendline_break_earlier_years_v0_1 as trendline_break,
+)
 from crypto_autopilot.research import trendline_reversal_v0_1 as reversal  # noqa: E402
 from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
 
@@ -37,6 +41,8 @@ COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
 EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
+BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
+HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -207,12 +213,13 @@ def channel_report(returns: dict[str, list[float]], **values) -> dict:
             "run": {"run_id": "11", "main_sha": SHA, "plan": CHANNEL_PLAN}}
 
 
-def earlier_years_report(**changes) -> dict:
-    """Two fixed versions. `changes` gives new figures for the version of that name."""
+def earlier_years_report(path: str = EARLIER_PLAN, *, alpha: float = 0.025, **changes) -> dict:
+    """Fixed versions. `changes` gives new figures for the version of that name."""
 
-    plan = runner.load(EARLIER_PLAN)
-    settings = {c.candidate_id: dict(c.parameters) for c in earlier.members(
-        plan, runner.load(plan["trial_registry"]["registry_config"]))}
+    plan = runner.load_plan(path)
+    members = (trendline_break.members(plan) if path == BREAK_PLAN else earlier.members(
+        plan, runner.load(plan["trial_registry"]["registry_config"])))
+    settings = {c.candidate_id: dict(c.parameters) for c in members}
     versions = {}
     for name in plan["strategy"]["versions"]:
         row = {"worst": 1.0, "trades": 40.0, "coins": 90, "share": 0.6, "trimmed": 1.0,
@@ -222,8 +229,8 @@ def earlier_years_report(**changes) -> dict:
              "most_coins_profit", "profit_without_best_coins", "profit_after_stress_costs",
              "mean_return_is_significant", "timing_is_significant"),
             (row["worst"] > 0, row["trades"] >= 30, row["coins"] >= 30, row["share"] >= 0.55,
-             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= 0.025,
-             row["timing"] <= 0.025)))
+             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= alpha,
+             row["timing"] <= alpha)))
         versions[name] = {
             "outcome": "FORWARD_SHADOW_REVIEW" if all(checks.values()) else "REJECT",
             "checks": checks, "year_return_pct": [3.0, row["worst"], 2.0],
@@ -238,11 +245,44 @@ def earlier_years_report(**changes) -> dict:
             "by_coin": {"BTCUSDT": {"trades": 5.0, "net_result_usd": 9.0}},
         }
     outcomes = {v["outcome"] for v in versions.values()}
-    return {"schema": feedback.EARLIER_YEARS_REPORT, "settings": settings, "versions": versions,
+    schema = (feedback.TRENDLINE_BREAK_REPORT if path == BREAK_PLAN
+              else feedback.EARLIER_YEARS_REPORT)
+    return {"schema": schema, "settings": settings, "versions": versions,
             "setting_year_return_pct": {
                 name: {key: [1.0, 2.0, 3.0] for key in settings} for name in versions},
             "outcome": "REJECT" if outcomes == {"REJECT"} else "FORWARD_SHADOW_REVIEW",
-            "run": {"run_id": "11", "main_sha": SHA, "plan": EARLIER_PLAN}}
+            "run": {"run_id": "11", "main_sha": SHA, "plan": path}}
+
+
+def hedged_report(
+    *, years=(4.0, 1.0), chance=0.01, always=2.0, drawdown=3.0, funding=800.0, gap=-50.0,
+    costs=250.0,
+) -> dict:
+    """The one hedged version. Every other check passes."""
+
+    settings = {c.candidate_id: dict(c.parameters)
+                for c in hedged.settings(runner.load(HEDGED_PLAN))}
+    total = sum(years)
+    checks = dict.fromkeys((
+        "enough_trades_in_every_year", "enough_coins", "most_coins_profit",
+        "profit_without_best_coins", "profit_after_stress_costs"), True) | {
+        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= 0.025,
+        "better_than_always_hedged": total > always, "profit_exceeds_drawdown": total > drawdown}
+    outcome = "EARLIER_YEARS_TEST" if all(checks.values()) else "REJECT"
+    result = {
+        "outcome": outcome, "checks": checks, "alpha_used": 0.025,
+        "year_return_pct": list(years), "year_trades_per_setting": [60.0, 90.0],
+        "total_return_pct": total, "total_return_without_best_coins_pct": 1.0,
+        "total_return_with_stress_costs_pct": 1.0, "always_hedged_total_return_pct": always,
+        "annualized_sharpe": 1.2, "daily_drawdown_pct": drawdown, "average_exposure": 0.1,
+        "breadth": {"coins_judged": 80, "share": 0.7}, "bootstrap": {"p_value": chance},
+        "result_parts": {"funding_usd": funding, "price_gap_usd": gap, "costs_usd": costs,
+                         "liquidations": 0.0},
+        "by_coin": {"BTC_USDT_PERP": {"trades": 5.0, "net_result_usd": 9.0}},
+    }
+    return {"schema": feedback.HEDGED_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
+            "run": {"run_id": "12", "main_sha": SHA, "plan": HEDGED_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -690,6 +730,10 @@ class CoinBatchFeedbackTests(unittest.TestCase):
             coin_batch_report({**others, self.LEADER: [3.0, 4.0]}))}
         self.assertEqual(len(records), 6)
         self.assertEqual(records[self.LEADER]["outcome"], "FORWARD_SHADOW_REVIEW")
+        # The plan names its own policy, and the shared plan names the older one.
+        [source] = {g["threshold_source"] for g in records[self.LEADER]["gates"]
+                    if g["gate"] == "OVERFITTING_CHECKS"}
+        self.assertEqual(source, runner.load_plan(COIN_BATCH_PLAN)["decision"]["edge_policy"])
         self.assertEqual({len(r["trials"]) for r in records.values()}, {104})
         self.assertFalse(any(r["change_requests"] for r in records.values()))
         summary = feedback.summarize([*explain(reversal_report({})), *records.values()])
@@ -784,6 +828,22 @@ class EarlierYearsFeedbackTests(unittest.TestCase):
         self.assertEqual(records[0]["horizons"]["POSITION"]["settings_with_profit_every_year"], 12)
         self.assertNotIn("by_symbol", records[0]["evidence_not_recorded"])
 
+    def test_a_later_version_on_the_same_years_has_a_stricter_test(self) -> None:
+        strict = 0.05 / 3
+        for chance, codes in ((0.02, ["PROFIT_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"]),
+                              (0.01, [])):
+            [record] = explain(earlier_years_report(
+                BREAK_PLAN, alpha=strict, EVERY_SIGNAL={"chance": chance}))
+            self.assertEqual([f["code"] for f in record["findings"]], codes)
+            gate = next(g for g in record["gates"] if g["gate"] == "MEAN_RETURN_IS_SIGNIFICANT")
+            self.assertAlmostEqual(gate["threshold"]["maximum_p_value"], strict)
+        self.assertEqual(record["trials"], ["trendline_reversal_control:POSITION:EVERY_SIGNAL"])
+        self.assertEqual(record["horizons"]["POSITION"]["settings"], 4)
+        both = feedback.summarize([*explain(earlier_years_report()), record])
+        self.assertEqual(both["trials_spent"], {"binance_usdm": 3})
+        # The same years are listed once.
+        self.assertEqual(len(both["development_data"]), 1)
+
     def test_a_verdict_that_does_not_follow_from_the_report_is_rejected(self) -> None:
         def checks(value):
             value["versions"][earlier.EVERY_SIGNAL]["bootstrap"]["p_value"] = 0.5
@@ -810,6 +870,56 @@ class EarlierYearsFeedbackTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(folder).glob("closed/*")), [
                 "11-breakout-position-every_signal-position.json",
                 "11-breakout-position-only_while_bitcoin_rises-position.json"])
+
+
+class HedgedFundingFeedbackTests(unittest.TestCase):
+    def test_a_rejected_version_is_closed_with_its_causes(self) -> None:
+        for change, failed, causes in (
+            ({"chance": 0.03}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"always": 6.0}, ["BETTER_THAN_ALWAYS_HEDGED"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            ({"drawdown": 5.5}, ["PROFIT_EXCEEDS_DRAWDOWN"], []),
+            ({"years": (4.0, -1.0), "drawdown": 2.0, "costs": 900.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+            ({"years": (4.0, -1.0), "drawdown": 2.0, "gap": -850.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(hedged_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("hedged_funding", "POSITION"))
+                self.assertIn("Close hedged funding", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(hedged_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]), ("EARLIER_YEARS_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Plan the same version once on Binance", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        chance = next(g for g in record["gates"] if g["gate"] == "MEAN_RETURN_IS_SIGNIFICANT")
+        self.assertEqual(chance["threshold"], {"maximum_p_value": 0.025})
+
+    def test_both_markets_and_the_control_count_as_used(self) -> None:
+        records = explain(hedged_report())
+        summary = feedback.summarize(records)
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 2})
+        self.assertEqual(
+            {(d["provider"], d["symbols"][0], len(d["symbols"]), d["end_exclusive_utc"])
+             for d in summary["development_data"]},
+            {("pionex_public_futures", "AAVE_USDT_PERP", 147, "2025-08-01T00:00:00Z"),
+             ("pionex_public_spot", "AAVE_USDT", 147, "2025-08-01T00:00:00Z")})
+        self.assertEqual(records[0]["evidence_not_recorded"], ["exit_reasons", "by_market_state"])
+
+    def test_a_verdict_that_does_not_follow_from_the_report_is_rejected(self) -> None:
+        for key, number in (("always_hedged_total_return_pct", 9.0), ("daily_drawdown_pct", 9.0)):
+            value = hedged_report()
+            value["result"][key] = number
+            with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+                explain(value)
 
 
 class PaperFeedbackTests(unittest.TestCase):

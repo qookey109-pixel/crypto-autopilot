@@ -32,6 +32,7 @@ from crypto_autopilot.research import (
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     generated_batch_evaluation_v0_1,
+    hedged_funding_v0_1,
     market_state_selection_v0_1,
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
@@ -85,6 +86,10 @@ PLANS = {
     "trendline-break-earlier-years-v0-1": (
         "config/trendline_break_earlier_years_plan_v0_1.json",
         trendline_break_earlier_years_v0_1.evaluate,
+    ),
+    "hedged-funding-v0-1": (
+        "config/hedged_funding_plan_v0_1.json",
+        hedged_funding_v0_1.evaluate,
     ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
@@ -287,6 +292,21 @@ def run_pionex(
     return report, sources, requests
 
 
+def run_hedged_pionex(
+    proposal: dict[str, Any], evaluate: Callable[..., dict[str, Any]], policies: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
+    """Evaluate a position in both the spot pair and the perpetual of each coin."""
+
+    data = proposal["data"]
+    client = PionexPublicClient(
+        timeout_seconds=30, requests_per_second=float(data["requests_per_second"])
+    )
+    series, sources, requests = pionex_all_coin_sources_v0_1.load_pionex(client, data)
+    spot, spot_sources, spot_requests = hedged_funding_v0_1.load_spot(client, data)
+    report = evaluate(series=series, spot=spot, proposal=proposal, **policies)
+    return report, sources + spot_sources, requests + spot_requests
+
+
 def run_every_binance_coin(
     proposal: dict[str, Any], evaluate: Callable[..., dict[str, Any]], policies: dict[str, Any]
 ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
@@ -328,6 +348,8 @@ def main() -> int:
         policies["selection_policy"] = _load(proposal["selection"]["policy"])
     if "coins" in proposal["data"]:
         report, sources, requests = run_every_binance_coin(proposal, evaluate, policies)
+    elif "spot_provider" in proposal["data"]:
+        report, sources, requests = run_hedged_pionex(proposal, evaluate, policies)
     elif proposal["data"]["provider"] == "pionex_public_futures":
         report, sources, requests = run_pionex(proposal, evaluate, policies)
     else:

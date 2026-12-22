@@ -46,6 +46,8 @@ function detail(id) {
 async function open(page, index = INDEX) {
   await page.route("**/data/coin-plans/*.json", route => {
     const name = new URL(route.request().url()).pathname.split("/").at(-1).replace(".json", "");
+    // The overview's coin table reads its own file.
+    if (name === "market") return route.fallback();
     return route.fulfill({ json: name === "index" ? index : detail(name) });
   });
   await page.route("**/data/strategy.json", route => route.fulfill({ json: { qualification: { records: [
@@ -96,15 +98,15 @@ test("the period switch changes the list, the counts and the open coin", async (
 
 test("coins can be filtered and searched, and a missing market is named", async ({ page }) => {
   await open(page);
-  await expect(page.locator(".plan-row")).toHaveCount(3);
+  await expect(page.locator("#plan-list .plan-row")).toHaveCount(3);
   await page.locator("#plan-only").check();
-  await expect(page.locator(".plan-row")).toHaveCount(2);
+  await expect(page.locator("#plan-list .plan-row")).toHaveCount(2);
   await page.locator("#plan-only").uncheck();
   await page.locator("#plan-filter").selectOption("securities");
-  await expect(page.locator(".plan-row")).toHaveCount(1);
+  await expect(page.locator("#plan-list .plan-row")).toHaveCount(1);
   // A search looks at every class.
   await page.locator("#plan-search").fill("quiet");
-  await expect(page.locator(".plan-row")).toHaveCount(1);
+  await expect(page.locator("#plan-list .plan-row")).toHaveCount(1);
   await row(page, "QUIET").click();
   await expect(page.locator("#plan-detail")).toContainText("目前沒有提供 K 線");
   await expect(page.locator("#plan-status")).toContainText("其中 1 個 Pionex 沒有提供 K 線");

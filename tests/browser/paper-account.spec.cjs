@@ -76,10 +76,11 @@ test("published account loads from the ledger or says that it could not be check
   const view = await (await request.get(new URL("data/paper-account.json", baseURL).href)).json();
   await page.goto("./");
   if (view.status === "READY") {
-    await expect(page.locator("#home-decision-strip .run-cell")).toHaveCount(Math.min(view.decisions.total, 24));
-    await expect(field(page, "overview", "latest")).toContainText("最近一次決策");
+    await expect(field(page, "overview", "equity")).toContainText("US$");
+    await expect(field(page, "overview", "day-note")).toContainText("最近一次");
   } else {
-    await expect(field(page, "overview", "badge")).toHaveText("無法核對");
+    await expect(field(page, "overview", "equity")).toHaveText("—");
+    await expect(field(page, "overview", "day-note")).toContainText("帳本");
   }
 });
 
@@ -103,7 +104,7 @@ test("an account without trades shows its cash and no performance claims", async
   await expect(rows.first()).toContainText("還沒有通過驗證的策略");
   await expect(rows.first()).toContainText("未取得");
   await expect(rows.first().getByRole("link")).toHaveAttribute("href", /\/actions\/runs\/102$/);
-  await expect(page.locator("#account-market-table")).toContainText("沒有大盤狀態，未評估");
+  await expect(page.locator("#account-market")).toContainText("沒有大盤狀態，未評估");
 });
 
 test("trades, positions and the equity curve come from the ledger", async ({ page }) => {
@@ -143,6 +144,7 @@ test("daily and decision prices are drawn from the ledger with their source", as
       { atMs: view.equity[1].atMs, close: 44_832.7, ema20: 45_215.5 }] },
     { symbol: "NEW_USDT_PERP", points: [{ atMs: view.equity[1].atMs, close: 1.2, ema20: 1.1 }] },
   ];
+  view.latestMarkets = [view.latestMarkets[0], { ...view.latestMarkets[0], symbol: "NEW_USDT_PERP" }];
   await serve(page, { json: view });
   await page.goto("./");
   const charts = page.locator("#home-market-charts > section");
@@ -151,21 +153,52 @@ test("daily and decision prices are drawn from the ledger with their source", as
   await expect(charts.nth(0)).toContainText("比 12/19 −10.00%");
   await expect(charts.nth(3)).toContainText("−1.4 個百分點");
   await expect(page.locator("#home-market-source")).toContainText("Example source, CC BY-NC 4.0");
+  await page.locator(".home-section").first().evaluate(section => { section.open = true; });
   await charts.nth(0).locator(".line-chart-plot").focus();
   await page.keyboard.press("ArrowLeft");
   await expect(charts.nth(0)).toContainText("US$47,000");
 
   await page.goto("./#trades");
-  const decided = page.locator("#account-market-charts > section");
-  await expect(decided).toHaveCount(1);
-  await expect(decided).toContainText("20 期均線 45,216");
+  const market = page.locator("#account-market");
+  await expect(market.locator("h3")).toHaveText("BTC");
+  await expect(market.locator(".line-chart-readout")).toContainText("20 期均線 45,216");
+  await page.locator("#account-markets button", { hasText: "NEW" }).click();
+  await expect(market.locator("h3")).toHaveText("NEW");
+  await expect(market).toContainText("累積兩個不同時段的決策後");
+});
+
+test("the overview draws no curve before the first trade and explains the daily market state", async ({ page }) => {
+  const judgedAt = Date.parse("2026-12-22T07:56:00Z");
+  const view = cashOnly(judgedAt + 6 * HOUR);
+  const [latest, earlier] = view.decisions.recent;
+  Object.assign(earlier, { decidedAtMs: judgedAt, regime: "MIXED", reasonCodes: ["NO_ELIGIBLE_STRATEGY"] });
+  Object.assign(latest, { regime: null, reasonCodes: ["REGIME_UNAVAILABLE", "NO_ELIGIBLE_STRATEGY"] });
+  await page.clock.setFixedTime(judgedAt + 7 * HOUR);
+  await serve(page, { json: view });
+  await page.goto("./");
+  await expect(page.locator("#home-curve")).toBeHidden();
+  await expect(field(page, "overview", "headline")).toHaveText("還沒有交易，維持起始的 US$10,000.00。");
+  await expect(field(page, "overview", "day-count")).toHaveText("2 次");
+  await expect(field(page, "overview", "day-note")).toHaveText("最近一次 12/22 21:56，不交易：還沒有通過驗證的策略。");
+  await expect(page.locator("#home-market-regime")).toHaveText("方向不一（12/22 判斷）");
+  await page.goto("./#trades");
+  const row = page.locator("#account-decision-table tr").first();
+  await expect(row).toContainText("大盤狀態一天判斷一次，已在 15:56 判斷過；還沒有通過驗證的策略");
+  await expect(row).toContainText("沿用當天判斷：方向不一");
+
+  await serve(page, { json: traded() });
+  await page.goto("./");
+  await page.reload();
+  await expect(page.locator("#home-curve .line-chart-plot")).toBeVisible();
+  await expect(field(page, "overview", "headline")).toContainText("+US$64.20");
 });
 
 test("a late account asks the reader to expect a delay", async ({ page }) => {
   await serve(page, { json: cashOnly(Date.now() - 6 * HOUR) });
   await page.goto("./");
-  await expect(field(page, "overview", "badge")).toHaveText("比排定時間晚");
-  await expect(field(page, "overview", "latest")).toContainText("超過 5 小時沒有新紀錄");
+  await expect(field(page, "overview", "day-note")).toContainText("超過 5 小時沒有新紀錄，排程可能延遲。");
+  await page.goto("./#performance");
+  await expect(field(page, "performance", "badge")).toHaveText("比排定時間晚");
 });
 
 for (const [name, change] of [
@@ -179,8 +212,9 @@ for (const [name, change] of [
     change(view);
     await serve(page, { json: view });
     await page.goto("./");
-    await expect(field(page, "overview", "badge")).toHaveText("無法核對");
+    await expect(field(page, "overview", "headline")).toHaveText("模擬帳戶的帳本沒有通過核對，暫不顯示數字。");
     await expect(field(page, "overview", "equity")).toHaveText("—");
+    await expect(field(page, "overview", "day-count")).toHaveText("—");
     await expect(page.locator("#account-position-table")).toContainText("沒有通過核對");
   });
 }
@@ -197,7 +231,8 @@ test("account views fit a 390px phone", async ({ page }) => {
   await serve(page, { json: traded() });
   for (const view of ["", "#positions", "#trades", "#performance"]) {
     await page.goto(`./${view}`);
-    await expect(field(page, view.slice(1) || "overview", "badge").first()).toHaveText("持倉 1 筆");
+    await expect(view ? field(page, view.slice(1), "badge").first() : field(page, "overview", "headline"))
+      .toContainText("持倉 1 筆");
     expect(await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }

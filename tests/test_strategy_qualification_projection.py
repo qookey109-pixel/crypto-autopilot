@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 14)
-        self.assertEqual(projection["summary"]["versionCount"], 15)
+        self.assertEqual(projection["summary"]["strategyCount"], 16)
+        self.assertEqual(projection["summary"]["versionCount"], 17)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 10, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 12, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -77,6 +77,8 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("GENERATED_BATCH_1", "v0.1"): (24, 3),
             ("PIONEX_ALL_COIN", "v0.1"): (64, 2),
             ("TRENDLINE_REVERSAL", "v0.1"): (8, 2),
+            ("DAILY_BREAKOUT_EARLIER_YEARS", "v0.1"): (24, 3),
+            ("TRENDLINE_BREAK_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
             ("ZEC_STRATEGY", "v0.4"): (6, 4),
         }
@@ -127,6 +129,22 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             receipt["report"]["sha256"] = "0" * 64
             with self.assertRaisesRegex(RuntimeError, "does not match its receipt"):
                 builder._family_yearly_results(receipt, "BREAKOUT")
+
+    def test_fixed_versions_are_read_without_a_selection(self) -> None:
+        saved = _sources()["daily_breakout_years"]
+        records = {r["strategyId"]: r for r in builder.build_qualification()["records"]}
+        record = records["DAILY_BREAKOUT_EARLIER_YEARS"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertIn("3 年中有 1 年獲利", record["research"]["reason"])
+        worst = saved["result"]["versions"]["EVERY_SIGNAL"]["year_return_pct"][2]
+        self.assertEqual(record["metrics"]["netReturnPct"], worst)
+        record = records["TRENDLINE_BREAK_EARLIER_YEARS"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertIn("3 年都有獲利", record["research"]["reason"])
+        passed = {**saved["result"], "outcome": "FORWARD_SHADOW_REVIEW"}
+        self.assertEqual(builder.classify_fixed_versions(passed)[0], "IN_RESEARCH")
+        for broken in ({}, {**passed, "versions": {}}, {**passed, "outcome": "PASS"}):
+            self.assertEqual(builder.classify_fixed_versions(broken)[0], "PENDING_VERIFICATION")
 
     def test_eight_directions_expose_library_gaps(self) -> None:
         directions = {d["id"]: d["libraryFamilies"] for d in builder.build_qualification()["directions"]}

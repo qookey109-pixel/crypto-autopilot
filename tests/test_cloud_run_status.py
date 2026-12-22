@@ -52,6 +52,54 @@ class CloudRunStatusTests(unittest.TestCase):
             self.assertEqual(result["state"], "UNVERIFIED")
             self.assertIsNone(result["runId"])
 
+    def test_a_workflow_may_start_an_accepted_run_but_a_person_may_not(self):
+        bot = {"login": "github-actions[bot]"}
+        chained = dict(event="workflow_dispatch", run_attempt=1, actor=bot, triggering_actor=bot)
+        accepting = WorkflowExpectation("example.yml", "continuous", "Example", 60,
+                                        allowed_events=("schedule",), accept_workflow_started_runs=True)
+        runs = [self.run_fixture(id=3, status="waiting", conclusion=None, **chained),
+                self.run_fixture(id=2, **chained),
+                self.run_fixture(id=1, **{**chained, "actor": {"login": "someone"}})]
+        self.assertEqual([run["id"] for run in module.automatic_runs(runs, "example.yml", accepting)], [2])
+        self.assertEqual(module.automatic_runs(runs, "example.yml"), [])
+
+    def test_failures_are_counted_back_to_the_last_success(self):
+        def streak(*conclusions):
+            runs = [self.run_fixture(id=100 - age, conclusion=conclusion,
+                                     run_started_at=f"2026-12-{20 - age:02d}T10:00:00Z")
+                    for age, conclusion in enumerate(conclusions)]
+            return module.failure_streak(runs, "example.yml")
+
+        self.assertIsNone(streak("success", "failure"))
+        self.assertIsNone(streak())
+        # A cancelled run says nothing about the job, so it neither counts nor ends the streak.
+        found = streak("failure", "cancelled", "timed_out", "success", "failure")
+        self.assertEqual((found["count"], found["sinceUtc"], found["latestUtc"], found["mayBeLonger"]),
+                         (2, "2026-12-18T10:00:00Z", "2026-12-20T10:00:00Z", False))
+        self.assertTrue(streak(*["failure"] * 20)["mayBeLonger"])
+
+    def test_a_repaired_job_names_its_later_manual_success(self):
+        name = "binance-usdm-detailed-training-v0-1.yml"
+        path = f".github/workflows/{name}"
+        failed = self.run_fixture(id=5, path=path, conclusion="failure",
+                                  run_started_at="2026-12-20T10:20:45Z")
+        manual = self.run_fixture(id=6, path=path, event="workflow_dispatch", run_attempt=1,
+                                  created_at="2026-12-22T09:18:50Z")
+
+        def streak():
+            def fetch(url):
+                runs = [] if name not in url else [manual if "event=workflow_dispatch" in url else failed]
+                return {"workflow_runs": runs}
+            now = datetime(2026, 12, 22, 16, tzinfo=timezone.utc)
+            return next(row["failureStreak"] for row in module.collect(fetch, now=now)["items"]
+                        if row["workflow"] == name)
+
+        self.assertEqual(streak()["laterManualSuccessUtc"], "2026-12-22T09:18:50Z")
+        manual["created_at"] = "2026-12-19T09:18:50Z"
+        self.assertIsNone(streak()["laterManualSuccessUtc"])
+        manual.update(created_at="2026-12-22T09:18:50Z", conclusion="failure")
+        self.assertIsNone(streak()["laterManualSuccessUtc"])
+
     def test_pilot_needs_both_jobs_and_readback_proof_before_reporting_cash(self):
         now = datetime(2026, 12, 13, 4, 10, tzinfo=timezone.utc)
         name = "github-paper-market-pilot-v0-1.yml"
