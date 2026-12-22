@@ -1,0 +1,284 @@
+"""Update the research traders from public Pionex candles.
+
+Keeps the candles of earlier runs, asks Pionex only for new ones and calculates every
+trader again from the fixed start. Complete days go to an append-only branch. The
+view for the dashboard stays in the Actions cache. It needs no key and never reads or
+writes the Paper account.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import tempfile
+import time
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from run_coin_plans_v0_1 import PlanClient, RunStopped
+from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
+from run_trend_family_evaluation_v0_1 import load_plan
+
+from crypto_autopilot.exchanges.pionex_public import PionexAPIError
+from crypto_autopilot.lineage import sha256_json
+from crypto_autopilot.models import Candle
+from crypto_autopilot.research import research_traders_v0_1 as traders
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import risk_from_config, utc_ms
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = "config/research_traders_v0_1.json"
+SCHEMA = "qookey-research-traders-view-v0.1"
+STEP_MS, DAY_MS = traders.STEP_MS, traders.DAY_MS
+PAGE = 500
+DAY_FILE = re.compile(r"days/\d{4}-\d{2}-\d{2}\.json")
+README = ("Virtual trades of strategies that have not passed validation. Research only.\n"
+          "Append-only. No real funds or orders, and no input for the Paper account.\n")
+PROVIDER_ERRORS = (PionexAPIError, OSError, ValueError, KeyError, TypeError)
+SAFETY_BOUNDARY = {
+    "strategyValidated": False, "paperAccountInput": False, "holdoutEvaluated": False,
+    "strategyPromotionAuthorized": False, "realMoneyOrderAuthorized": False,
+    "liveTradingAuthorized": False,
+}
+
+
+def require(ok: object, reason: str) -> None:
+    if not ok:
+        raise ValueError(reason)
+
+
+def load(path: str) -> dict[str, Any]:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def write(path: Path, value: object, **options: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, **options) + "\n",
+                    encoding="utf-8")
+
+
+def load_traders(config: Mapping[str, Any]) -> tuple[traders.Trader, ...]:
+    registry = load("config/strategy_research_loop_v0_1.json")
+    plans = {entry["plan"]: load_plan(entry["plan"]) for entry in config["traders"]}
+    loaded = tuple(traders.load_trader(entry, plans[entry["plan"]], registry)
+                   for entry in config["traders"])
+    require(len({trader.trader_id for trader in loaded}) == len(loaded), "Repeated trader")
+    return loaded
+
+
+def new_rows(
+    read: Callable[[int | None], list[list[float]]], stored: list[list[float]], first_ms: int,
+) -> list[list[float]]:
+    """Page back until the stored rows or the first needed time. Stored rows never change."""
+    known = stored[-1][0] if stored else first_ms - 1
+    found: dict[float, list[float]] = {}
+    end = None
+    while True:
+        page = read(end)
+        fresh = [row for row in page if row[0] > known and row[0] not in found]
+        found.update((row[0], row) for row in fresh)
+        if len(fresh) < len(page) or not page:
+            break
+        end = int(min(row[0] for row in page)) - 1
+    return [*stored, *(found[key] for key in sorted(found))]
+
+
+def update_coin(
+    client: PlanClient, symbol: str, saved: Mapping[str, list], *, now_ms: int,
+    candles_from_ms: int, start_ms: int,
+) -> dict[str, list]:
+    def candles(end: int | None) -> list[list[float]]:
+        return [[c.time_ms, c.open, c.high, c.low, c.close, c.volume]
+                for c in client.get_klines(symbol, "15M", limit=PAGE, end_time_ms=end)
+                if c.time_ms + STEP_MS <= now_ms]
+
+    def funding(end: int | None) -> list[list[float]]:
+        return [[row.funding_time_ms, row.funding_rate]
+                for row in client.get_funding_rates(symbol, limit=100, end_time_ms=end)
+                if row.funding_time_ms <= now_ms]
+
+    output = dict(saved)
+    # Funding first. Candles without their funding would show a result that changes later.
+    if now_ms >= start_ms:
+        output["funding"] = new_rows(funding, saved.get("funding", []), start_ms)
+    output["candles"] = new_rows(candles, saved.get("candles", []), candles_from_ms)
+    return output
+
+
+def refresh(
+    client: PlanClient, folder: Path, config: Mapping[str, Any], now_ms: int,
+) -> tuple[dict[str, traders.RunningSeries], list[str]]:
+    """Read what is new for every coin. A failed coin keeps what it had."""
+    first, start, end = (utc_ms(config[name]) for name in
+                         ("candles_from_utc", "start_utc", "end_utc"))
+    series, failed = {}, []
+    for coin in config["coins"]:
+        path, symbol = folder / f"{coin}.json", f"{coin}_USDT_PERP"
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        try:
+            saved = update_coin(client, symbol, saved, now_ms=min(now_ms, end),
+                                candles_from_ms=first, start_ms=start)
+            write(path, saved, separators=(",", ":"))
+        except (RunStopped, *PROVIDER_ERRORS):
+            failed.append(coin)
+        candles = traders.unbroken(
+            [Candle(int(row[0]), *row[1:]) for row in saved.get("candles", [])], first)
+        if candles:
+            series[coin] = traders.RunningSeries(
+                symbol, candles, traders.funding_points(symbol, saved.get("funding", [])))
+    return series, failed
+
+
+def remote_head(remote: str, ref: str) -> str | None:
+    result = git(ROOT, "ls-remote", "--exit-code", remote, ref, check=False)
+    if result.returncode == 2 and not result.stdout:
+        return None
+    fields = result.stdout.split()
+    require(result.returncode == 0 and len(fields) == 2 and SHA.fullmatch(fields[0]),
+            "Research branch not verified")
+    return fields[0]
+
+
+def record_days(
+    remote: str, work: Path, config: Mapping[str, Any], rows: list[dict[str, Any]],
+    series: Mapping[str, traders.RunningSeries], provenance: Mapping[str, str],
+) -> dict[str, Any]:
+    """Store each complete day once and compare the stored ones with this calculation."""
+    branch, start = config["branch"], utc_ms(config["start_utc"])
+    ref, parent = "refs/heads/" + branch, remote_head(remote, "refs/heads/" + branch)
+    if parent is None:
+        git(ROOT, "init", "--initial-branch=" + branch, str(work))
+        (work / "README.md").write_text(README, encoding="utf-8")
+    else:
+        git(ROOT, "clone", "--depth", "1", "--single-branch", "--branch", branch, remote, str(work))
+        require(git(work, "rev-parse", "HEAD").stdout.strip() == parent, "Branch moved")
+    git(work, "config", "user.name", "Research traders")
+    git(work, "config", "user.email", "research-traders@users.noreply.github.com")
+
+    # A day counts once every coin has a candle after it, or one day later without them. At
+    # the last candle the engine closes open positions and charges for it, so the value of a
+    # day that ends there would change in the next run.
+    ends = [item.end_ms for item in series.values()]
+    known = max(min(ends), max(ends) - DAY_MS)
+    if known < utc_ms(config["end_utc"]):
+        known -= STEP_MS
+    complete = (known - start) // DAY_MS
+    added, changed = [], []
+    for number in range(min(complete, len(rows[0]["days"]))):
+        day = start + number * DAY_MS
+        name = f"days/{datetime.fromtimestamp(day / 1000, UTC).date()}.json"
+        record = traders.day_record(rows, day, {
+            coin: traders.candles_sha256(item, day) for coin, item in series.items()})
+        if (work / name).is_file():
+            stored = json.loads((work / name).read_text(encoding="utf-8"))
+            if traders.differences(stored, record):
+                changed.append(name)
+        else:
+            write(work / name, {**record, "run": dict(provenance)}, indent=1, sort_keys=True)
+            added.append(name)
+    if added:
+        git(work, "add", "--", ".")
+        git(work, "commit", "-m", f"Record {len(added)} research trader day(s) up to {added[-1]}")
+        diff = git(work, "diff-tree", "--root", "-r", "--no-commit-id", "--name-status",
+                   "--no-renames", "HEAD").stdout.splitlines()
+        require(all(row.startswith("A\t") and (DAY_FILE.fullmatch(row[2:]) or row[2:] == "README.md")
+                    for row in diff), "Research records are append-only")
+        size = sum(path.stat().st_size for path in work.glob("days/*.json"))
+        require(size <= config["limits"]["maximum_branch_bytes"], "Research record cap reached")
+        commit = git(work, "rev-parse", "HEAD").stdout.strip()
+        require(remote_head(remote, ref) == parent, "Competing research writer")
+        pushed = git(work, "push", "--porcelain", remote, "HEAD:" + ref)
+        check_paper_push(pushed.stdout, ref=ref, creating=parent is None)
+        require(remote_head(remote, ref) == commit, "Unconfirmed research write")
+        parent = commit
+    return {"branch": branch, "commit": parent, "storedDays": len(list(work.glob("days/*.json"))),
+            "addedDays": added, "changedDays": changed}
+
+
+def build_view(
+    config: Mapping[str, Any], rows: list[dict[str, Any]],
+    series: Mapping[str, traders.RunningSeries], failed: list[str], now_ms: int,
+) -> dict[str, Any]:
+    start, capital = utc_ms(config["start_utc"]), float(config["virtual_equity_usd"])
+    through = {coin: item.end_ms for coin, item in series.items()}
+    held = []
+    for item in series.values():
+        window = [c for c in item.candles if c.time_ms >= start]
+        held.append(window[-1].close / window[0].open - 1 if window else 0.0)
+    return {
+        "schema": SCHEMA, "authority": False, "mode": "RESEARCH_PAPER_ONLY",
+        "status": "READY" if now_ms >= start else "WAITING", "source": "PIONEX_PUBLIC",
+        "generatedAtMs": now_ms, "startMs": start, "endMs": utc_ms(config["end_utc"]),
+        "dataThroughMs": max(through.values(), default=None),
+        "coins": config["coins"], "failedCoins": failed,
+        "lateCoins": sorted(coin for coin in config["coins"]
+                            if through.get(coin, 0) < max(through.values(), default=0)),
+        "initialEquityUsd": capital, "costsBpsPerSide": config["costs_bps_per_side"],
+        "minimumClosedTrades": config["minimum_closed_trades_to_compare"],
+        "buyAndHoldPct": round(sum(held) / len(held) * 100, 4) if held else None,
+        "overview": traders.overview(rows, capital),
+        "traders": [{**row, "closed": row["closed"][:-traders.RECENT_TRADES - 1:-1]}
+                    for row in rows],
+        "safetyBoundary": SAFETY_BOUNDARY,
+    }
+
+
+def run(
+    config: Mapping[str, Any], *, client: PlanClient, state: Path, now_ms: int,
+    remote: str | None, provenance: Mapping[str, str],
+) -> dict[str, Any]:
+    roster = load_traders(config)
+    series, failed = refresh(client, state / "market", config, now_ms)
+    require(set(series) == set(config["coins"]), "A coin has no candles yet")
+    rows = traders.simulate(
+        roster, series, start_ms=utc_ms(config["start_utc"]), end_ms=utc_ms(config["end_utc"]),
+        capital=float(config["virtual_equity_usd"]), cost=config["costs_bps_per_side"],
+        risk=risk_from_config(load("config/strategy_v0_1.json")))
+    view = build_view(config, rows, series, failed, now_ms)
+    if remote is not None:
+        with tempfile.TemporaryDirectory() as folder:
+            view["record"] = record_days(remote, Path(folder) / "record", config, rows, series,
+                                         provenance)
+    write(state / "view.json", view, separators=(",", ":"))
+    return view
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--record", action="store_true", help="write complete days to the branch")
+    args = parser.parse_args()
+    config = load(CONFIG)
+    require(config["status"] == "OWNER_APPROVED_RESEARCH_ONLY"
+            and not any(config["authority"].values()), "Research scope changed")
+    provenance = {}
+    if args.record:
+        fixed = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO,
+                 "GITHUB_REF": "refs/heads/main"}
+        require(all(os.environ.get(key) == value for key, value in fixed.items()),
+                "Only main can record")
+        provenance = {"mainSha": os.environ["GITHUB_SHA"], "githubRunId": os.environ["GITHUB_RUN_ID"],
+                      "configSha256": sha256_json(config)}
+    limits = config["limits"]
+    client = PlanClient(
+        request_limit=limits["requests_per_run"],
+        failure_limit=limits["stop_after_consecutive_failures"],
+        requests_per_second=limits["requests_per_second"])
+    view = run(config, client=client, state=args.state, now_ms=time.time_ns() // 1_000_000,
+               remote=REMOTE if args.record else None, provenance=provenance)
+    record = view.get("record", {})
+    for name in view["failedCoins"]:
+        print(f"::warning::No new candles for {name}: {client.stopped_by or 'read failed'}")
+    for name in record.get("changedDays", ()):
+        print(f"::warning::{name} differs from the stored record. The stored one is kept.")
+    print(json.dumps({
+        "status": view["status"], "requests": client.requests, "record": record,
+        "overview": view["overview"], "buyAndHoldPct": view["buyAndHoldPct"],
+        "returnPct": {row["id"]: row["returnPct"] for row in view["traders"]}},
+        ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

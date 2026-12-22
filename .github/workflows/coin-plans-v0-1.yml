@@ -102,6 +102,9 @@ jobs:
             exit 0
           fi
           gh workflow run coin-plans-v0-1.yml --ref main -f asked_at="$(date +%s)"
+      - name: Start the research traders
+        if: ${{ !cancelled() }}
+        run: gh workflow run research-traders-v0-1.yml --ref main
       # The same timer wakes the Paper account, which records at most one cycle in two hours.
       # A run that the workflow token started wakes no other workflow when it ends, so this job
       # waits for it and then starts what reads the account.

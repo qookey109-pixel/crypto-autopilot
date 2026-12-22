@@ -1,0 +1,31 @@
+{
+  "schema": "qookey-research-traders-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-22",
+  "approved_at_utc": "2026-12-22T11:44:52Z",
+  "question": "要讓未通過驗證的策略,先在獨立的研究區模擬交易嗎?",
+  "answer": "開研究區",
+  "config": "config/research_traders_v0_1.json",
+  "module": "src/crypto_autopilot/research/research_traders_v0_1.py",
+  "runner": "scripts/run_research_traders_v0_1.py",
+  "workflow": ".github/workflows/research-traders-v0-1.yml",
+  "allows": [
+    "read_public_pionex_candles_and_funding_from_2026_10_14",
+    "virtual_trades_of_unvalidated_strategies_outside_the_paper_account",
+    "append_complete_days_to_branch_research_traders_v0_1"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_access",
+    "source_switch",
+    "short_positions",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

@@ -20,6 +20,10 @@ Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CO
 
 [Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
 
+## Research traders — 2026-12-22 Asia/Taipei
+
+Q approved a separate research area for strategies that have not passed validation. From 2026-12-23T00:00Z, 16 fixed candidates each trade 20 Pionex perpetuals with a virtual USD 10,000. The results never enter the Paper account and qualify no strategy. See `docs/RESEARCH_TRADERS_V0_1.md`.
+
 ## Per-coin plans — 2026-12-22 Asia/Taipei
 
 The [coin plan view](docs/COIN_PLAN_VIEW_V0_1.md) runs the existing strategy router over every live Pionex USDT coin at 1H, 4H, 1D and 1W and shows the result on the dashboard. It is a display of families that have not passed validation. It is not a Paper input, backtest, training data or order. The workflow is scheduled for minute 7 of every hour, and each run also asks for the next one through the wait timer of the `hourly-timer` environment. It reads public Pionex data within a fixed request limit and stores its pages in the GitHub Actions cache only. Until the owner sets that wait timer, GitHub starts the schedule only every three to six hours. The owner allowed the 1D and 1W plans to read the daily bars of the frozen week for display. The replacement holdout stays `FROZEN_UNOPENED`, and shorter bars from that week are not read. [The first full run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51023897425) refreshed 637 coins with no failed read. No scheduled run had completed when this note was written.
