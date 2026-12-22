@@ -700,7 +700,7 @@ test("the state comes first and System navigation works by keyboard", async ({ p
   await page.locator(".nav-item", { hasText: "系統" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#system$/);
-  await expect(page.locator("#system #system-heading")).toBeVisible();
+  await expect(page.locator("#system #system-jobs-heading")).toBeVisible();
   await expect(page.locator("#readiness-heading")).toBeHidden();
   const tab = page.locator('.sub-nav-item[data-view="data-health"]');
   await tab.focus();

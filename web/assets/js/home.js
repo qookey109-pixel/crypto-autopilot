@@ -171,13 +171,20 @@ function setHomeFigure(id, text, warn = false) {
 
 function renderHomeJobs(report) {
   const research = document.getElementById("home-research-runs");
-  const summary = document.getElementById("system-summary");
+  const show = (title, subtitle, note, ...facts) => {
+    document.getElementById("system-title").textContent = title;
+    document.getElementById("system-subtitle").textContent = subtitle;
+    document.getElementById("system-summary").textContent = note;
+    ["system-failed", "system-late", "system-updated"]
+      .forEach((id, index) => { document.getElementById(id).textContent = facts[index] ?? "—"; });
+  };
   if (!cloudRunReportIsSafe(report)) {
     setHomeFigure("home-jobs-share", "無法核對", true);
     setHomeFigure("home-health", "無法核對", true);
     document.getElementById("bar-jobs").textContent = "—";
     showPageTime("無法核對", "overview", "strategy", "system");
-    summary.textContent = "暫時無法核對雲端執行紀錄。";
+    show("系統狀態，", "暫時無法核對。", "雲端執行紀錄沒有通過核對，暫不顯示數字。");
+    drawStateBar(document.getElementById("system-share"), []);
     document.getElementById("system-jobs").replaceChildren();
     document.getElementById("system-job").replaceChildren(homeNode("p", "", "請稍後重新整理。"));
     research.replaceChildren(homeNode("li", "", "暫時無法核對研究執行紀錄。"));
@@ -203,10 +210,18 @@ function renderHomeJobs(report) {
   showPageTime(`${homeTime(report.observedAtUtc)} 更新`, "overview", "strategy", "system");
 
   const old = Date.now() - Date.parse(report.observedAtUtc) > 30 * 60 * 60 * 1000;
-  const troubles = [counts.danger ? `${counts.danger} 項失敗` : "", counts.pending ? `${counts.pending} 項比預期晚` : ""]
-    .filter(Boolean).join("，");
-  summary.textContent = `${jobs.length} 項排程，${good} 項正常。${troubles ? `${troubles}。` : "沒有失敗或延遲。"}${
-    old ? "這是較舊的紀錄，" : ""}${homeTime(report.observedAtUtc)} 核對。`;
+  const named = (title, wanted) => {
+    const names = jobs.filter(item => wanted(homeJobStatus(item))).map(homeJobName);
+    return names.length ? `${title}：${names.join("、")}。` : "";
+  };
+  const troubles = named("失敗", ([, tone]) => tone === "danger") + named(HOME_LATE, ([label]) => label === HOME_LATE);
+  show(`${jobs.length} 項排程，`, good === jobs.length ? "全部正常。" : `${good} 項正常。`,
+    `${troubles}${old ? "這是較舊的紀錄，請重新整理。" : ""}`,
+    `${counts.danger} 項`, `${counts.pending} 項`, homeTime(report.observedAtUtc));
+  drawStateBar(document.getElementById("system-share"), [
+    { label: "正常", tone: "ok", count: good }, { label: HOME_LATE, tone: "active", count: counts.pending },
+    { label: "失敗", tone: "bad", count: counts.danger }
+  ], `${jobs.length} 項排程，${good} 項正常。${troubles}`);
   renderSystemJobs(jobs);
 
   const runs = Array.isArray(report.researchRuns) ? report.researchRuns : [];
@@ -221,11 +236,24 @@ function renderHomeJobs(report) {
   if (!runs.length) research.append(homeNode("li", "", "還沒有研究執行紀錄。"));
 }
 
-// One bar split by research state. Returns the states that hold a strategy, or null.
+// One bar with a part for each state, as wide as its count.
+function drawStateBar(bar, parts, label = "") {
+  const present = parts.filter(({ count }) => count);
+  bar.hidden = !present.length;
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", label);
+  bar.replaceChildren(...present.map(({ label: name, tone, count }) => {
+    const segment = homeNode("i", `run-cell ${tone}`);
+    segment.style.flexGrow = count;
+    segment.title = `${name} ${count}`;
+    return segment;
+  }));
+}
+
+// The bar of research states. Returns the states that hold a strategy, or null.
 function renderStrategyShare(bar, qualification) {
   const states = Object.entries(qualification?.summary?.latestResearchCounts || {});
-  bar.replaceChildren();
-  bar.hidden = true;
+  drawStateBar(bar, []);
   if (!qualificationIsSafe(qualification)
       || !states.every(([state, count]) => Object.hasOwn(HOME_STRATEGY_TONES, state) && Number.isInteger(count))
       || states.reduce((total, [, count]) => total + count, 0) !== qualification.summary.strategyCount) return null;
@@ -233,16 +261,8 @@ function renderStrategyShare(bar, qualification) {
     .map(([state, count]) => ({ label: QUALIFICATION_STATES[state][0], tone: HOME_STRATEGY_TONES[state], count }));
   const text = `${qualification.summary.strategyCount} 個策略：${
     present.map(({ label, count }) => `${count} ${label}`).join("、")}`;
-  bar.setAttribute("role", "img");
-  bar.setAttribute("aria-label", text);
-  bar.append(...present.map(({ label, tone, count }) => {
-    const segment = homeNode("i", `run-cell ${tone}`);
-    segment.style.flexGrow = count;
-    segment.title = `${label} ${count}`;
-    return segment;
-  }));
-  bar.hidden = false;
-  return { present, text };
+  drawStateBar(bar, present, text);
+  return present;
 }
 
 function renderHomeStrategy(strategy) {
@@ -250,5 +270,5 @@ function renderHomeStrategy(strategy) {
   document.getElementById("home-strategy-total").textContent =
     share ? `${strategy.qualification.summary.strategyCount} 個策略` : "策略";
   document.getElementById("home-strategy-states").textContent =
-    share ? share.present.map(({ label, count }) => `${count} ${label}`).join(" · ") : "暫時無法核對";
+    share ? share.map(({ label, count }) => `${count} ${label}`).join(" · ") : "暫時無法核對";
 }

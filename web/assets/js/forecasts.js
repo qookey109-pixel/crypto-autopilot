@@ -65,9 +65,8 @@ function renderForecastCharts(data) {
 
 function renderForecasts(data) {
   const status = document.getElementById("forecast-status");
-  const result = document.getElementById("forecast-result");
   const ready = forecastSafe(data) && data.status === "READY";
-  result.hidden = !ready;
+  document.querySelectorAll("[data-forecast-result]").forEach(part => { part.hidden = !ready; });
   document.getElementById("forecast-sample").hidden = !(ready && data.synthetic);
   if (!ready) {
     status.textContent = forecastSafe(data) && data.status === "WAITING_RESULT"
