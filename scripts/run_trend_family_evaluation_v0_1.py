@@ -29,6 +29,7 @@ from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.lineage import sha256_bytes, sha256_json
 from crypto_autopilot.research import (
     channel_2140_methods_v0_1,
+    coin_rotation_v0_1,
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     generated_batch_evaluation_v0_1,
@@ -93,6 +94,10 @@ PLANS = {
         "config/hedged_funding_plan_v0_1.json",
         hedged_funding_v0_1.evaluate,
     ),
+    "coin-rotation-v0-1": (
+        "config/coin_rotation_plan_v0_1.json",
+        coin_rotation_v0_1.evaluate,
+    ),
     "generated-pionex-batch-2-v0-1": (
         "config/generated_pionex_batch_2_evaluation_v0_1.json",
         later_generated_batch_evaluation_v0_1.evaluate,
@@ -148,6 +153,8 @@ def load_plan(
         plan = {**plan, "earlier_plan": earlier}
         rules = {**earlier["rules"], **rules}
     taken = {name: shared[name] for name in keep}
+    if "data_changes" in plan:
+        taken["data"] = {**shared["data"], **plan["data_changes"]}
     if "edge_policy" in plan:
         taken["decision"] = {**shared["decision"], "edge_policy": plan["edge_policy"]}
     return {
