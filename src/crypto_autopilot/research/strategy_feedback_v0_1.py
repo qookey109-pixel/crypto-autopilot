@@ -19,7 +19,10 @@ from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     pullback_candidates,
 )
 from crypto_autopilot.research.market_state_selection_v0_1 import SELECTOR_ID
-from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import panel_candidates
+from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
+    Strategies,
+    registered_strategies,
+)
 from crypto_autopilot.research.strategy_generator_v0_1 import Idea, submitted_candidates
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
     _neighbors,
@@ -431,10 +434,11 @@ def _explain(
     if schema == BATCH_REPORT:
         return _explain_batch(report, plan, shared, policy, settings, read)
     if schema in (ALL_COIN_REPORT, REVERSAL_REPORT):
-        registered = panel_candidates(shared, read(shared["trial_registry"]["registry_config"]))
+        tested = registered_strategies(shared, read(shared["trial_registry"]["registry_config"]))
         if schema == ALL_COIN_REPORT:
-            return _explain_all_coins(report, shared, policy, settings, registered)
-        return _explain_reversal(report, plan, shared, policy, settings, registered)
+            return _explain_all_coins(report, shared, policy, settings, tested)
+        tested = Strategies((*tested.trials, *reversal_candidates(plan)), frozenset({REVERSAL}))
+        return _explain_reversal(report, shared, policy, settings, tested)
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
@@ -553,27 +557,22 @@ def _coin_gates(
 
 def _explain_all_coins(
     report: Mapping[str, Any], plan: Mapping[str, Any], policy: Mapping[str, Any],
-    settings: Mapping[str, Any], tested: Sequence[StrategyCandidate],
-    compared: Sequence[StrategyCandidate] = (),
+    settings: Mapping[str, Any], strategies: Strategies,
 ) -> list[dict[str, Any]]:
     """Explain each family and holding period. Every coin trades in its own account.
 
-    The candidates in `compared` ran only for comparison, so they get no record.
+    A family that cannot be selected ran only for comparison. It gets no record of
+    its own, but its trials count.
     """
 
     # Every listed coin is already in the test, so asking for more markets is pointless.
     rules = {k: v for k, v in settings["change_requests"].items() if k != "TOO_FEW_TRADES"}
-    names = dict.fromkeys(f"{c.family}:{c.horizon}" for c in tested)
-    expected: dict[str, set[str]] = {}
-    for c in (*tested, *compared):
-        expected.setdefault(f"{c.family}:{c.horizon}", set()).add(c.candidate_id)
-    if {name: set(group["candidates"]) for name, group in report["groups"].items()} != expected:
+    tested: dict[str, list[StrategyCandidate]] = {}
+    for candidate in strategies.trials:
+        tested.setdefault(f"{candidate.family}:{candidate.horizon}", []).append(candidate)
+    if {name: set(group["candidates"]) for name, group in report["groups"].items()} != {
+            name: {c.candidate_id for c in members} for name, members in tested.items()}:
         raise FeedbackError("the evaluated groups differ from the plan")
-    for name in expected.keys() - names.keys():
-        group = report["groups"][name]
-        if (group["selection"] != COMPARISON_ONLY or group["validation_opened"]
-                or group["outcome"] != "REJECT"):
-            raise FeedbackError("a group that is only a comparison was selected")
     delisted, year_opened = [], any(g["validation_opened"] for g in report["groups"].values())
     if report["coverage"]["delisted_coins_read"]:
         parts, check = plan["partitions"], plan["delisted_check"]
@@ -584,15 +583,20 @@ def _explain_all_coins(
                 "validation_end_exclusive_utc" if year_opened else "update_end_exclusive_utc"],
             "role": "DEVELOPMENT"}]
     output = []
-    for name in names:
+    for name, members in tested.items():
         group = report["groups"][name]
         family, horizon = name.split(":")
+        if family not in strategies.selectable:
+            if (group["selection"] != COMPARISON_ONLY or group["validation_opened"]
+                    or group["outcome"] != "REJECT"):
+                raise FeedbackError("a group that is only a comparison was selected")
+            continue
         screen, validation = group["screen"], group["validation"]
         # The coins are checked as one portfolio, so the shared checks see one market.
         item = _explain_family(
             family, {**group, "validation": validation and {"ALL_COINS": validation}},
-            [c for c in tested if (c.family, c.horizon) == (family, horizon)],
-            plan, policy, settings, may_open=screen is not None and all(screen["checks"].values()))
+            members, plan, policy, settings,
+            may_open=screen is not None and all(screen["checks"].values()))
         if screen is not None:
             screened, opened = _coin_gates(screen, validation, plan)
             item["gates"] += screened + opened
@@ -603,32 +607,28 @@ def _explain_all_coins(
                     item["findings"].append(
                         {"code": code, "horizon": horizon, "measured": {"gates": failed}})
         output.append({**item, "year_opened": year_opened, "more_data": delisted, "rules": rules,
+                       "trials": [c.candidate_id for c in strategies.trials],
                        "extra": {"group": name}})
     return output
 
 
 def _explain_reversal(
-    report: Mapping[str, Any], plan: Mapping[str, Any], shared: Mapping[str, Any],
-    policy: Mapping[str, Any], settings: Mapping[str, Any],
-    registered: Sequence[StrategyCandidate],
+    report: Mapping[str, Any], plan: Mapping[str, Any], policy: Mapping[str, Any],
+    settings: Mapping[str, Any], strategies: Strategies,
 ) -> list[dict[str, Any]]:
-    """Only the rules with the RSI condition can be selected. Every trial still counts."""
+    """Add whether the RSI condition helped. Only the rules that use it can be selected."""
 
-    trials = (*registered, *reversal_candidates(plan))
-    output = _explain_all_coins(
-        report, shared, policy, settings, [c for c in trials if c.family == REVERSAL],
-        [c for c in trials if c.family != REVERSAL])
+    output = {item["extra"]["group"].split(":")[1]: item for item in
+              _explain_all_coins(report, plan, policy, settings, strategies)}
     comparison = report["comparison"]
-    if {h: compare_with_controls(report["groups"], h) for h in plan["horizons"]} != comparison:
+    if {h: compare_with_controls(report["groups"], h) for h in output} != comparison:
         raise FeedbackError("the recorded comparison does not follow from its numbers")
-    for item in output:
-        horizon = item["extra"]["group"].split(":")[1]
+    for horizon, item in output.items():
         if not comparison[horizon]["divergence_adds_value"]:
             item["findings"].append({
                 "code": "RSI_CONDITION_ADDS_NOTHING", "horizon": horizon,
                 "measured": comparison[horizon]["mean_return_pct"]})
-        item["trials"] = [c.candidate_id for c in trials]
-    return output
+    return list(output.values())
 
 
 def evaluation_records(
