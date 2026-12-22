@@ -662,6 +662,7 @@ def main() -> int:
         "automation-health-v0-2",
         "prospective-shadow-collection-v0-1",
         "github-paper-market-pilot-v0-1",
+        "github-paper-continuous-v0-1",
         "dashboard-pages-projection",
         "core100-history-v0-1-2",
         "core100-training-v0-1-2",

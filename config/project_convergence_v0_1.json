@@ -144,6 +144,13 @@
           "17 */4 * * *"
         ],
         "scope": "RESEARCH_ONLY_PROSPECTIVE_SHADOW_EVIDENCE_GITHUB_ARTIFACT_ONLY_NO_R2_D1_NO_TRADING"
+      },
+      {
+        "workflow": "github-paper-continuous-v0-1.yml",
+        "cron_utc": [
+          "37 */2 * * *"
+        ],
+        "scope": "RECURRING_PUBLIC_MARKET_CASH_ONLY_PAPER_ACCOUNT_NO_REAL_ORDERS"
       }
     ],
     "authorized_post_window": [
@@ -186,6 +193,7 @@
   ],
   "workflow_groups": {
     "current_execution_monitoring_or_release": [
+      "github-paper-continuous-v0-1.yml",
       "github-paper-market-once-v0-2.yml",
       "github-paper-market-pilot-v0-1.yml",
       "github-paper-remote-pilot-v0-1.yml",

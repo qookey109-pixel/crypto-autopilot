@@ -1,0 +1,120 @@
+# GitHub Paper continuous account V0.1
+
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0. The owner approved the start on
+2026-12-22. The [workflow](../.github/workflows/github-paper-continuous-v0-1.yml)
+wakes at minute 37 of every second UTC hour, and the owner can start it by hand.
+The [scope](../config/github_paper_continuous_v0_1.json) holds the switch.
+
+This is the recurring successor to the
+[one-time acceptance](GITHUB_PAPER_MARKET_ONCE_V0_2.md). It reuses the existing
+Cloud Paper loop V0.3, coordinator, slot claim, cash genesis and JSON store.
+The account is virtual and starts at USD 10,000. Earlier branches, permits and
+receipts stay unchanged.
+
+## What one wake-up does
+
+1. Checks protected `main`, the first run attempt, the switch and the strategy
+   registry.
+2. Reads the account from the `paper-continuous-v0-1` branch and verifies it.
+3. Reads at most eight Pionex public endpoints: three market-wide snapshots and
+   up to five 60M candle windows.
+4. Records one decision and adds one commit. A second job with read-only
+   permission verifies that commit from a fresh clone.
+
+GitHub delivered both December 13 events more than 14 hours late. A cron event
+therefore only wakes the runner and never names the slot. A late event records
+the slot that is current when it runs. Slots without a run stay missing. Their
+number is stored with the next decision. Nothing is backfilled.
+
+## Evidence for each decision
+
+`ledger/cloud-result/<slot>.json` points to one content-addressed report. That
+report holds:
+
+- the decision and its reason codes, including `NO_ELIGIBLE_STRATEGY`;
+- the per-market trace, candle hash and technical values;
+- the commit of `main`, the GitHub run and the hashes of the scope, strategy
+  registry and coin list;
+- the account snapshot and the verified link to the previous step.
+
+A commit may only add the objects of its own slot. An edit, a deletion, a
+competing writer or an unexpected file stops the run. A market outage is
+recorded as `REVIEW_REQUIRED` with a fixed reason code and the next wake-up
+continues the same account. A crash before the push leaves no trace in the
+account, only a failed GitHub run.
+
+## Limits
+
+- Twelve cycles per UTC day, so at most 96 regular public requests per day. The
+  daily market context below adds its own.
+- 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
+- No secrets, Cloudflare, private API, orders, holdout, training or retries.
+
+## Daily market context
+
+`daily_market_context_v0_1.py` gives one decision per day the state of the whole
+market. The owner approved it on December 22. All other reports still say
+`REGIME_UNAVAILABLE`. To stop it, set `market_context_enabled` to `false` in one
+reviewed pull request. The account then continues without these requests.
+
+**Source.** [Coin Metrics Community data](https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data)
+needs no key or account. Its license, CC BY-NC 4.0, allows public storage with
+attribution for non-commercial use, so the values can stay in this public ledger.
+Any commercial use needs a new source decision. The documentation names
+`api.coinmetrics.io` as the root, but that host asked for a key on December 22.
+The runner uses `community-api.coinmetrics.io`, which answered without one.
+
+**What it reads.** One request returns the last 21 closed days of 42 coins. TOTAL3
+is the sum of the 40 largest coins after BTC and ETH on December 21, without
+wrapped or staked versions of another coin. The list is fixed in the code. It is
+an approximation of the whole market, and the regime rules only use its change
+over 20 days. Breadth uses 40 closed Pionex 1D bars of each of the 23 fixed markets.
+
+**When it counts.** The first cycle in the first 12 hours of a UTC day reads the
+day that just closed. The regime counts as known from that read, and one older than
+an hour is still rejected. It is therefore available in one cycle per day.
+
+**If something is missing.** One missing coin, day or bar means no regime. The report
+stores a fixed reason code, the cycle still records its decision, and the next
+wake-up may try again until noon UTC. Nothing is filled in.
+
+The 21-day window is an indicator lookback, like the candles the runner already
+reads. It is not a backfill: no past slot or decision is added or changed. Each
+report that uses a regime stores the 21 days, the response hash and the result.
+
+This adds at most 23 Pionex requests and 1 Coin Metrics request to a cycle. They
+are not part of `provider_requests`, which counts the eight regular ones.
+
+## What it does not do
+
+The strategy registry is empty, so every decision is `NO_TRADE` or
+`REVIEW_REQUIRED`. The runner stops for review as soon as a strategy is
+registered. Simulated positions still need a reviewed builder that turns a
+qualified strategy into entry, stop and target values, and a reviewed change
+that connects it to this runner.
+
+## Prepared exit prices
+
+The existing feed needs an unbroken tape of at most 500 recent trades. Hours
+between runs cannot provide that. `candle_gap_feed_v0_1.py` is prepared for this
+case and is not connected yet. It replays closed candles between two wake-ups in
+time order and gives the existing lifecycle the first bar that reaches the stop
+or the target. It uses the finest candle size that covers the gap with 500
+candles, from one minute (8 hours) to 60 minutes (20 days).
+
+- A new position enters at the ask read after the decision.
+- One candle that reaches both levels counts as a stop.
+- The candle that spans the previous wake-up can trigger the stop only.
+- An unfilled entry remainder is not filled at past prices.
+- A missing candle or stale order book stops the run without a result.
+
+The recorded exit time is the wake-up that found it. The report keeps the time
+of the triggering candle, the candle hash and both levels. Funding and
+liquidation stay unmodeled, as in the existing lifecycle.
+
+## Stop
+
+Set `execution_enabled` to `false` and `status` to
+`PREPARED_OWNER_APPROVAL_REQUIRED` in one reviewed pull request. Later cycles then
+stop before any market or ledger access. Disabling the workflow in GitHub Actions
+stops them at once. Recorded evidence stays unchanged.
