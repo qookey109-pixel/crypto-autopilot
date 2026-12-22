@@ -1,0 +1,57 @@
+# Pionex price relay V0.2
+
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0. The owner approved a relay on
+their Cloudflare free plan on 2026-12-22 and deployed it that day at
+`qookey-pionex-relay.q-oo109.workers.dev`. The
+[scope](../config/pionex_price_relay_v0_2.json) covers public prices for the
+dashboard only.
+
+Pionex refuses requests that come from a page on another site: no CORS permission
+for REST and HTTP 403 for the WebSocket. The
+[Worker](../workers/pionex-relay/index.mjs) opens Pionex's public WebSocket instead
+and joins it to the dashboard's connection. It holds no key and no storage, has no
+schedule and cannot reach an account or an order. The simulated account does not use
+it, and its own rule against Cloudflare is unchanged.
+
+## Why V0.1 was replaced
+
+V0.1 read the REST tickers. On 2026-12-22 Pionex answered all 18 checks of the
+deployed Worker with HTTP 429, from 09:41 to 09:50 UTC and again at 10:51. The same
+request worked from a GitHub-hosted machine. Pionex
+[limits each address](https://pionex-doc.gitbook.io/apidocs/restful/general/rate-limit)
+and extends the ban with every further request. Workers of all Cloudflare customers
+appear to share one address, so waiting longer does not help. The REST route is
+removed.
+
+## What it passes on
+
+`/v2/pionex/stream` is Pionex's own public stream. The page subscribes to the
+`TRADE` topic of each pair it shows and answers Pionex's `PING` with `PONG`. If
+Pionex refuses the connection, the relay answers HTTP 503 with a fixed error code.
+
+## Free limits
+
+[Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows
+100,000 requests per day for the whole account. Above that Cloudflare returns an
+error. It does not bill a free account for more. The project ceiling is
+[75,000](../config/cloud_free_tier_policy_v0_1.json).
+
+- One connection counts as one request. Its messages and its duration
+  [do not count](https://developers.cloudflare.com/workers/platform/pricing/).
+- The page must close the connection while its tab is hidden, and wait longer after
+  each failed attempt.
+- Any visitor can call the address, and a refused call still counts. The check of
+  the site's origin protects Pionex, not the daily allowance.
+
+## Deployment
+
+Cloudflare builds the Worker from this public repository, so no Cloudflare key is
+stored in GitHub or given to an agent. The connection uses the root directory
+`workers/pionex-relay` and the default deploy command `npx wrangler deploy`. Two
+settings keep other work from starting a build:
+
+- Build watch path `workers/pionex-relay/*`
+- Preview builds off
+
+To stop the relay, delete the Worker `qookey-pionex-relay` in Cloudflare or turn off
+its `workers.dev` address. The simulated account keeps running.

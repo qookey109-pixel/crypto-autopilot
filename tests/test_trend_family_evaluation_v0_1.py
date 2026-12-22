@@ -7,8 +7,10 @@ import math
 import random
 import unittest
 from datetime import datetime, timezone
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest import mock
+from urllib.error import HTTPError
 
 from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.models import Candle
@@ -270,6 +272,36 @@ class TrendFamilyRunnerTests(unittest.TestCase):
         ):
             self.script.main()
         urlopen.assert_not_called()
+
+    def test_a_lost_connection_is_tried_again_and_a_refusal_is_not(self) -> None:
+        def http(code: int) -> HTTPError:
+            return HTTPError("https://example.test", code, "x", None, None)
+
+        good = mock.MagicMock()
+        good.__enter__.return_value.read.return_value = b"file"
+        cut = mock.MagicMock()
+        cut.__enter__.return_value.read.side_effect = IncompleteRead(b"fi")
+        script = _script()
+        for answers, expected in (
+            ([ConnectionResetError(), good], (b"file", 2)),
+            ([cut, http(503), good], (b"file", 3)),
+            ([http(404)], (None, 1)),
+        ):
+            with (
+                self.subTest(expected=expected),
+                mock.patch.object(script, "urlopen", side_effect=answers) as opened,
+                mock.patch.object(script.time, "sleep"),
+            ):
+                content = script.fetch_published("https://example.test")
+                self.assertEqual((content, opened.call_count), expected)
+        for answers in ([http(403)], [ConnectionResetError()] * 3):
+            with (
+                mock.patch.object(script, "urlopen", side_effect=answers) as opened,
+                mock.patch.object(script.time, "sleep"),
+                self.assertRaisesRegex(RuntimeError, "could not be read"),
+            ):
+                script.fetch("https://example.test")
+            self.assertEqual(opened.call_count, len(answers))
 
     def test_months_and_request_limit(self) -> None:
         data = self.proposal["data"]

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://qookey-pionex-relay.q-oo109.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0b1320" />
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pionex-live-v02" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=coin-plans-v01" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -19,6 +19,7 @@
       <a class="brand view-link" href="./" data-view="overview" aria-label="回到 Qookey 總覽"><span class="brand-mark">Q</span><span class="brand-copy"><strong>Qookey</strong><small>RESEARCH SPACE</small></span></a>
       <nav class="nav-list" aria-label="主選單" aria-describedby="nav-scroll-hint">
         <button class="nav-item active" data-view="overview" data-group="overview" aria-current="page">總覽</button>
+        <button class="nav-item" data-view="plans" data-group="plans">交易方案</button>
         <button class="nav-item" data-view="performance" data-group="account">模擬帳戶</button>
         <button class="nav-item" data-view="strategy" data-group="strategy">策略研究</button>
         <button class="nav-item" data-view="system" data-group="system">系統</button>
@@ -79,20 +80,6 @@
           <button class="text-action view-link" data-view="trades">每次決策 →</button>
         </p>
       </section>
-      <section class="panel live-market" id="live-market" aria-labelledby="live-market-heading">
-        <div class="panel-header">
-          <div><h3 id="live-market-heading">即時行情</h3><p class="panel-intro">Pionex 全部 USDT 永續合約的公開價格，約每 10 秒更新，只供參考。模擬帳戶的淨值仍以帳本為準。</p></div>
-          <span class="badge neutral" role="status">連線中</span>
-        </div>
-        <label class="live-market-search">搜尋幣種 <input type="search" placeholder="例如 BTC" autocomplete="off" /></label>
-        <table>
-          <thead><tr><th scope="col">幣種</th><th scope="col">價格（USDT）</th><th scope="col">24 小時漲跌</th><th scope="col">24 小時最高</th><th scope="col">24 小時最低</th><th scope="col">24 小時成交額（USDT）</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <p class="live-market-count"></p>
-        <p class="panel-links"><button class="text-action" type="button" hidden>顯示全部</button></p>
-        <p class="live-market-time">正在讀取 Pionex 價格。</p>
-      </section>
       <section class="panel home-market" aria-labelledby="home-market-heading">
         <div class="panel-header">
           <div><h3 id="home-market-heading">大盤走勢</h3><p class="panel-intro">模擬帳戶用這些每日資料判斷大盤狀態。</p></div>
@@ -122,6 +109,31 @@
           <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
           <p class="panel-links"><button class="text-action view-link" data-view="strategy">策略清單與原因 →</button></p>
         </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-plans" aria-labelledby="plans-heading">
+      <div class="plans-intro">
+        <div class="panel-header"><h2 id="plans-heading">每個幣種目前最符合的方案</h2><span class="badge pending">研究中，未通過驗證</span></div>
+        <p>依最近一根收盤 K 線，列出每個幣種符合的策略類型與價位。這些策略都還沒通過驗證，只供參考，不會送進模擬帳戶，也不會下單。</p>
+        <p id="plan-status" class="home-status" role="status">正在讀取方案。</p>
+      </div>
+      <div id="plan-body" hidden>
+        <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
+        <div class="plan-columns">
+          <section class="panel plan-picker" aria-labelledby="plan-picker-heading">
+            <h3 id="plan-picker-heading">選擇幣種</h3>
+            <div class="plan-controls">
+              <label>搜尋<input type="search" id="plan-search" placeholder="例如 SOL" autocomplete="off" spellcheck="false" /></label>
+              <label>類別<select id="plan-filter"><option value="crypto">加密貨幣</option><option value="securities">股票與基金</option><option value="commodity">商品</option><option value="all">全部</option></select></label>
+              <label class="plan-check"><input type="checkbox" id="plan-only" />只看有方案的幣種</label>
+            </div>
+            <p id="plan-count" class="plan-count" role="status"></p>
+            <ul class="plan-list" id="plan-list"></ul>
+            <button class="text-action plan-more" id="plan-more" hidden>顯示更多</button>
+          </section>
+          <section class="panel plan-detail" id="plan-detail" aria-labelledby="plan-detail-heading"><h3 id="plan-detail-heading">正在讀取</h3></section>
+        </div>
       </div>
     </section>
 
@@ -500,10 +512,10 @@
     <section class="view" id="view-gates"><article class="panel"><div class="panel-header"><div><h3>全部專案安全閘門</h3></div><span class="badge danger">無真實交易路徑</span></div><div class="gate-grid" id="all-gates"></div></article></section>
     <footer class="site-footer"><p>這個網站只顯示雲端紀錄，不能下單。</p><span>只做模擬交易</span></footer>
   </main>
-  <script src="./assets/js/charts.js?v=pionex-live-v02" defer></script>
-  <script src="./assets/js/paper-account.js?v=pionex-live-v02" defer></script>
-  <script src="./assets/js/home.js?v=pionex-live-v02" defer></script>
-  <script src="./assets/js/live-market.js?v=pionex-live-v02" defer></script>
-  <script src="./assets/js/app.js?v=pionex-live-v02" defer></script>
+  <script src="./assets/js/charts.js?v=coin-plans-v01" defer></script>
+  <script src="./assets/js/paper-account.js?v=coin-plans-v01" defer></script>
+  <script src="./assets/js/home.js?v=coin-plans-v01" defer></script>
+  <script src="./assets/js/coin-plans.js?v=coin-plans-v01" defer></script>
+  <script src="./assets/js/app.js?v=coin-plans-v01" defer></script>
 </body>
 </html>

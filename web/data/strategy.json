@@ -135,15 +135,17 @@
       "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
       "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
       "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
-      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
+      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+      "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
+      "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 9,
-      "versionCount": 10,
+      "strategyCount": 11,
+      "versionCount": 12,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 5,
+        "REJECTED": 7,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -629,6 +631,147 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": null,
+        "yearlyResults": null
+      },
+      {
+        "strategyId": "FIBONACCI_PULLBACK",
+        "name": "斐波那契拉回",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "18 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
+          "runId": 51020434961
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -1.1519353700000001,
+          "winRatePct": null,
+          "maxDrawdownPct": 5.683400933102933,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 229
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）",
+              "candidateCount": 14,
+              "years": [
+                {
+                  "lowestPct": -68.09308127333334,
+                  "medianPct": -51.70942542,
+                  "highestPct": -37.72529111666667,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -44.152274229999996,
+                  "medianPct": -34.80909549,
+                  "highestPct": -24.21571249,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -51.007106323333325,
+                  "medianPct": -39.069165095,
+                  "highestPct": -19.55546891,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 14,
+              "years": [
+                {
+                  "lowestPct": -14.757202049999998,
+                  "medianPct": -11.699760913333332,
+                  "highestPct": -5.335853823333333,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -10.186702109999999,
+                  "medianPct": -3.5308484583333337,
+                  "highestPct": 1.265657103333334,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": -9.915671176666665,
+                  "medianPct": -1.977311536666667,
+                  "highestPct": 5.949635096666667,
+                  "profitableCount": 4
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 14,
+              "years": [
+                {
+                  "lowestPct": -5.815931563333334,
+                  "medianPct": -1.59157546,
+                  "highestPct": 6.692098486666667,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": 4.879126226666666,
+                  "medianPct": 7.976590451666667,
+                  "highestPct": 12.552249623333333,
+                  "profitableCount": 14
+                },
+                {
+                  "lowestPct": -2.5091603466666665,
+                  "medianPct": 2.812798551666667,
+                  "highestPct": 6.55216175,
+                  "profitableCount": 11
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "MARKET_STATE_SELECTION",
+        "name": "依市場狀態選策略",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "沒有贏過固定用同一個策略、沒有贏過隨機錯開的市場狀態",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json",
+          "runId": 51020026279
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "較差的一個測試年度",
+          "period": "2024-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 2.125409674106149,
+          "winRatePct": null,
+          "maxDrawdownPct": null,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 171
+        },
         "yearlyResults": null
       },
       {

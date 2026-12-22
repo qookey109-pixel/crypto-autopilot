@@ -1,0 +1,3559 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "candidates": {
+    "sr-v0-1-0001-d2cc3f171d4e": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -62.60656838,
+          -47.24765903,
+          -30.02473009
+        ],
+        "ETHUSDT": [
+          -49.39515245,
+          -53.04630519,
+          -18.03291194
+        ],
+        "SOLUSDT": [
+          -38.96483776,
+          17.2336925,
+          -10.6087647
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 33923.66627455,
+        "funding_usd": 1349.541285,
+        "net_result_usd": -29269.32370577,
+        "result_before_costs_usd": 19573.35114675,
+        "slippage_usd": 13569.46729297
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 1055,
+        "stop": 2168,
+        "stop_gap": 1,
+        "stop_same_bar_collision": 3,
+        "target": 1026
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -50.32218619666667,
+        -27.686757240000002,
+        -19.55546891
+      ],
+      "fold_trades": [
+        1466,
+        1461,
+        1327
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -27.686757240000002,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 6,
+        "daily_trade_count_gate": 17,
+        "position_overlap": 2083,
+        "required_leverage_exceeds_cap": 154
+      },
+      "total_trades": 4254,
+      "worst_fold_drawdown_pct": 51.79287204703884,
+      "worst_fold_return_pct": -50.32218619666667
+    },
+    "sr-v0-1-0002-ddc46c41370c": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -70.77178281,
+          -41.06543613,
+          -65.3160807
+        ],
+        "ETHUSDT": [
+          -66.45337067,
+          -56.14963902,
+          -33.17127876
+        ],
+        "SOLUSDT": [
+          -43.68263846,
+          -25.86398638,
+          -20.59561279
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 31658.70037449,
+        "funding_usd": 1164.78200084,
+        "net_result_usd": -42306.98257197,
+        "result_before_costs_usd": 3179.980080099997,
+        "slippage_usd": 12663.48027674
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 1007,
+        "stop": 2305,
+        "stop_same_bar_collision": 3,
+        "target": 1008
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -60.30259731333334,
+        -41.02635384333333,
+        -39.694324083333335
+      ],
+      "fold_trades": [
+        1503,
+        1472,
+        1349
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -41.02635384333333,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 12,
+        "daily_trade_count_gate": 10,
+        "position_overlap": 2150,
+        "required_leverage_exceeds_cap": 189
+      },
+      "total_trades": 4324,
+      "worst_fold_drawdown_pct": 62.83015351291695,
+      "worst_fold_return_pct": -60.30259731333334
+    },
+    "sr-v0-1-0003-139b1ec722ee": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -47.43914521,
+          -30.84213573,
+          -52.06566242
+        ],
+        "ETHUSDT": [
+          -47.02561766,
+          -39.29703489,
+          -48.35469426
+        ],
+        "SOLUSDT": [
+          -44.71270357,
+          -2.50796685,
+          -27.90616048
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 29977.73746141,
+        "funding_usd": 1253.09710612,
+        "net_result_usd": -34015.11210843,
+        "result_before_costs_usd": 9206.817811849998,
+        "slippage_usd": 11991.09535275
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 910,
+        "stop": 1970,
+        "stop_same_bar_collision": 3,
+        "target": 892
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -46.39248881333333,
+        -24.21571249,
+        -42.775505720000005
+      ],
+      "fold_trades": [
+        1311,
+        1259,
+        1206
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -42.775505720000005,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 3,
+        "daily_trade_count_gate": 5,
+        "position_overlap": 1509,
+        "required_leverage_exceeds_cap": 156
+      },
+      "total_trades": 3776,
+      "worst_fold_drawdown_pct": 47.499155997869444,
+      "worst_fold_return_pct": -46.39248881333333
+    },
+    "sr-v0-1-0004-8d1682665caf": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -56.96222421,
+          -50.13458001,
+          -54.76021452
+        ],
+        "ETHUSDT": [
+          -66.73577545,
+          -59.99618947,
+          -48.01678894
+        ],
+        "SOLUSDT": [
+          -43.68495122,
+          -22.32605321,
+          -36.23967255
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 28435.54522185,
+        "funding_usd": 1054.09655189,
+        "net_result_usd": -43885.64495882,
+        "result_before_costs_usd": -3021.7852171199984,
+        "slippage_usd": 11374.21796796
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 920,
+        "stop": 2115,
+        "stop_same_bar_collision": 6,
+        "target": 885
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -55.79431696,
+        -44.152274229999996,
+        -46.338892003333335
+      ],
+      "fold_trades": [
+        1339,
+        1315,
+        1273
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -46.338892003333335,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 4,
+        "daily_trade_count_gate": 4,
+        "position_overlap": 1725,
+        "required_leverage_exceeds_cap": 173
+      },
+      "total_trades": 3927,
+      "worst_fold_drawdown_pct": 56.98465323745475,
+      "worst_fold_return_pct": -55.79431696
+    },
+    "sr-v0-1-0005-85575df9b744": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -41.91616576,
+          -34.96174438,
+          -52.70051391
+        ],
+        "ETHUSDT": [
+          -57.82693098,
+          -50.12587654,
+          -51.25034479
+        ],
+        "SOLUSDT": [
+          -17.0730286,
+          -18.42267841,
+          -38.4529346
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 24691.262277499998,
+        "funding_usd": 898.51156755,
+        "net_result_usd": -36273.0217965,
+        "result_before_costs_usd": -806.7430727100001,
+        "slippage_usd": 9876.50487874
+      },
+      "exit_reasons": {
+        "max_holding_time": 745,
+        "stop": 1679,
+        "stop_same_bar_collision": 5,
+        "target": 693
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -38.938708446666666,
+        -34.503433109999996,
+        -47.467931099999994
+      ],
+      "fold_trades": [
+        1062,
+        1029,
+        1031
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -38.938708446666666,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 2,
+        "position_overlap": 931,
+        "required_leverage_exceeds_cap": 127
+      },
+      "total_trades": 3122,
+      "worst_fold_drawdown_pct": 47.943786583769274,
+      "worst_fold_return_pct": -47.467931099999994
+    },
+    "sr-v0-1-0006-0030ba9c90ea": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -62.90728312,
+          -47.64205692,
+          -37.45356756
+        ],
+        "ETHUSDT": [
+          -71.31140818,
+          -56.66722432,
+          -37.90759281
+        ],
+        "SOLUSDT": [
+          -44.11893655,
+          -16.09558136,
+          -39.97085795
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 26045.26069222,
+        "funding_usd": 989.23073184,
+        "net_result_usd": -41407.45087746,
+        "result_before_costs_usd": -3954.855334550004,
+        "slippage_usd": 10418.10411885
+      },
+      "exit_reasons": {
+        "max_holding_time": 778,
+        "stop": 1877,
+        "stop_same_bar_collision": 6,
+        "target": 758
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -59.445875949999994,
+        -40.1349542,
+        -38.44400610666667
+      ],
+      "fold_trades": [
+        1192,
+        1115,
+        1112
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -40.1349542,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 3,
+        "daily_trade_count_gate": 1,
+        "position_overlap": 1160,
+        "required_leverage_exceeds_cap": 154
+      },
+      "total_trades": 3419,
+      "worst_fold_drawdown_pct": 61.4927712857259,
+      "worst_fold_return_pct": -59.445875949999994
+    },
+    "sr-v0-1-0007-218ff65c18ca": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -7.13603863,
+          -2.18932237,
+          -7.10958747
+        ],
+        "ETHUSDT": [
+          -5.2177819,
+          -8.33970462,
+          -12.18595102
+        ],
+        "SOLUSDT": [
+          -14.47130593,
+          12.69911909,
+          4.9140507
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4489.8395086,
+        "funding_usd": 1087.83245924,
+        "net_result_usd": -3903.6522136800004,
+        "result_before_costs_usd": 3469.9556964199996,
+        "slippage_usd": 1795.93594226
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 55,
+        "stop": 594,
+        "target": 304
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -8.94170882,
+        0.7233640333333335,
+        -4.7938292633333335
+      ],
+      "fold_trades": [
+        320,
+        327,
+        307
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -4.7938292633333335,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 597
+      },
+      "total_trades": 954,
+      "worst_fold_drawdown_pct": 12.751530524673061,
+      "worst_fold_return_pct": -8.94170882
+    },
+    "sr-v0-1-0008-d91bcba28b81": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -6.63260937,
+          -1.99869911,
+          -7.31695381
+        ],
+        "ETHUSDT": [
+          -11.89525392,
+          -8.15689953,
+          -4.79328114
+        ],
+        "SOLUSDT": [
+          -13.30114929,
+          1.26679702,
+          -11.78182711
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4619.15012151,
+        "funding_usd": 1080.06174401,
+        "net_result_usd": -6460.98762544,
+        "result_before_costs_usd": 1085.88433214,
+        "slippage_usd": 1847.66009206
+      },
+      "exit_reasons": {
+        "max_holding_time": 51,
+        "stop": 609,
+        "target": 302
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -10.60967086,
+        -2.9629338733333337,
+        -7.964020686666667
+      ],
+      "fold_trades": [
+        325,
+        325,
+        312
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -7.964020686666667,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 629,
+        "required_leverage_exceeds_cap": 1
+      },
+      "total_trades": 962,
+      "worst_fold_drawdown_pct": 12.279017721684138,
+      "worst_fold_return_pct": -10.60967086
+    },
+    "sr-v0-1-0009-2d70e00fd47a": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -19.59515424,
+          -3.37131416,
+          -1.96744305
+        ],
+        "ETHUSDT": [
+          -6.42606661,
+          -14.50991272,
+          15.84683579
+        ],
+        "SOLUSDT": [
+          -0.48025865,
+          1.85413523,
+          -6.44853624
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3911.85106641,
+        "funding_usd": 888.03190666,
+        "net_result_usd": -3509.77146398,
+        "result_before_costs_usd": 2854.8520499099996,
+        "slippage_usd": 1564.74054082
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 53,
+        "stop": 511,
+        "target": 258
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -8.833826499999999,
+        -5.342363883333333,
+        2.4769521666666665
+      ],
+      "fold_trades": [
+        262,
+        274,
+        287
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -5.342363883333333,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 436
+      },
+      "total_trades": 823,
+      "worst_fold_drawdown_pct": 11.435849284932475,
+      "worst_fold_return_pct": -8.833826499999999
+    },
+    "sr-v0-1-0010-7b242c45bb48": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -12.4360932,
+          -4.74911106,
+          -14.22986902
+        ],
+        "ETHUSDT": [
+          -19.61487612,
+          -13.16339194,
+          12.27081804
+        ],
+        "SOLUSDT": [
+          -12.00733703,
+          -7.9823407,
+          -2.92553617
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4172.11716245,
+        "funding_usd": 932.15246951,
+        "net_result_usd": -7483.77371957,
+        "result_before_costs_usd": -710.65725112,
+        "slippage_usd": 1668.84683649
+      },
+      "exit_reasons": {
+        "end_of_data": 2,
+        "max_holding_time": 49,
+        "stop": 561,
+        "target": 269
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -14.686102116666667,
+        -8.631614566666666,
+        -1.628195716666667
+      ],
+      "fold_trades": [
+        297,
+        294,
+        290
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -8.631614566666666,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 505,
+        "required_leverage_exceeds_cap": 1
+      },
+      "total_trades": 881,
+      "worst_fold_drawdown_pct": 16.661507107883832,
+      "worst_fold_return_pct": -14.686102116666667
+    },
+    "sr-v0-1-0011-12b21ccfe254": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -13.38229132,
+          7.92676123,
+          -7.2762497
+        ],
+        "ETHUSDT": [
+          -4.53362866,
+          -12.31297898,
+          3.77157815
+        ],
+        "SOLUSDT": [
+          1.90835851,
+          -5.14889373,
+          -3.47461052
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3235.36264637,
+        "funding_usd": 763.03882562,
+        "net_result_usd": -3252.19550299,
+        "result_before_costs_usd": 2040.3511091500004,
+        "slippage_usd": 1294.14514015
+      },
+      "exit_reasons": {
+        "max_holding_time": 44,
+        "stop": 425,
+        "target": 214
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -5.335853823333333,
+        -3.178370493333334,
+        -2.3264273566666667
+      ],
+      "fold_trades": [
+        213,
+        234,
+        236
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -3.178370493333334,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 293
+      },
+      "total_trades": 683,
+      "worst_fold_drawdown_pct": 9.16315126340248,
+      "worst_fold_return_pct": -5.335853823333333
+    },
+    "sr-v0-1-0012-058d865c8eb1": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -12.77408474,
+          3.49090199,
+          -16.5376
+        ],
+        "ETHUSDT": [
+          -14.10565208,
+          -9.57922864,
+          14.90926856
+        ],
+        "SOLUSDT": [
+          -8.24863987,
+          -13.25248615,
+          7.0005865
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3703.08761506,
+        "funding_usd": 815.28783121,
+        "net_result_usd": -4909.69344177,
+        "result_before_costs_usd": 1089.91709413,
+        "slippage_usd": 1481.23508963
+      },
+      "exit_reasons": {
+        "end_of_data": 4,
+        "max_holding_time": 43,
+        "stop": 491,
+        "target": 243
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -11.709458896666666,
+        -6.446937599999999,
+        1.790751686666666
+      ],
+      "fold_trades": [
+        262,
+        254,
+        265
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -6.446937599999999,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 394
+      },
+      "total_trades": 781,
+      "worst_fold_drawdown_pct": 14.172908104667481,
+      "worst_fold_return_pct": -11.709458896666666
+    },
+    "sr-v0-1-0013-102b4c1ad8fb": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -0.83871162,
+          8.60917211,
+          0.84730303
+        ],
+        "ETHUSDT": [
+          5.14425973,
+          6.5952042,
+          -7.28904627
+        ],
+        "SOLUSDT": [
+          8.44232296,
+          10.86304665,
+          2.98593713
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 493.30394415,
+        "funding_usd": 646.70260791,
+        "net_result_usd": 3535.9487909500003,
+        "result_before_costs_usd": 4873.27711564,
+        "slippage_usd": 197.32177263
+      },
+      "exit_reasons": {
+        "end_of_data": 4,
+        "max_holding_time": 13,
+        "stop": 127,
+        "target": 85
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        4.249290356666667,
+        8.689140986666667,
+        -1.1519353700000001
+      ],
+      "fold_trades": [
+        72,
+        81,
+        76
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 4.249290356666667,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 203
+      },
+      "total_trades": 229,
+      "worst_fold_drawdown_pct": 5.683400933102933,
+      "worst_fold_return_pct": -1.1519353700000001
+    },
+    "sr-v0-1-0014-f3ca14ff7300": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -9.69227536,
+          7.23136765,
+          4.75865843
+        ],
+        "ETHUSDT": [
+          -1.59608521,
+          7.91542124,
+          -3.32688056
+        ],
+        "SOLUSDT": [
+          6.3041598,
+          5.45458861,
+          11.02024144
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 539.15437535,
+        "funding_usd": 653.11585145,
+        "net_result_usd": 2806.91960375,
+        "result_before_costs_usd": 4214.85174923,
+        "slippage_usd": 215.66191868
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 11,
+        "stop": 134,
+        "target": 86
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -1.6614002566666668,
+        6.867125833333333,
+        4.150673103333333
+      ],
+      "fold_trades": [
+        72,
+        86,
+        78
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 4.150673103333333,
+      "parameters": {
+        "retracement": 0.382,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 183
+      },
+      "total_trades": 236,
+      "worst_fold_drawdown_pct": 5.766192771563072,
+      "worst_fold_return_pct": -1.6614002566666668
+    },
+    "sr-v0-1-0015-ea63074edb90": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -4.66220458,
+          9.11580704,
+          3.44078839
+        ],
+        "ETHUSDT": [
+          -2.16246459,
+          6.56077858,
+          -0.27317953
+        ],
+        "SOLUSDT": [
+          3.08001398,
+          15.56434988,
+          5.00447829
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 441.87171992,
+        "funding_usd": 586.00077223,
+        "net_result_usd": 3566.83674509,
+        "result_before_costs_usd": 4771.45811609,
+        "slippage_usd": 176.74887885
+      },
+      "exit_reasons": {
+        "end_of_data": 4,
+        "max_holding_time": 14,
+        "stop": 110,
+        "target": 76
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -1.2482183966666667,
+        10.413645166666667,
+        2.72402905
+      ],
+      "fold_trades": [
+        61,
+        71,
+        72
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.72402905,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 133
+      },
+      "total_trades": 204,
+      "worst_fold_drawdown_pct": 5.564001990622447,
+      "worst_fold_return_pct": -1.2482183966666667
+    },
+    "sr-v0-1-0016-96020d9a7124": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -5.19178865,
+          10.33868208,
+          4.9271528
+        ],
+        "ETHUSDT": [
+          -4.17654199,
+          1.74321729,
+          0.69980705
+        ],
+        "SOLUSDT": [
+          3.90647997,
+          10.44136639,
+          3.07774431
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 467.99880089,
+        "funding_usd": 532.77035339,
+        "net_result_usd": 2576.61192382,
+        "result_before_costs_usd": 3764.58074904,
+        "slippage_usd": 187.19967094
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 15,
+        "stop": 113,
+        "target": 74
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -1.8206168900000002,
+        7.507755253333333,
+        2.9015680533333335
+      ],
+      "fold_trades": [
+        62,
+        78,
+        67
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.9015680533333335,
+      "parameters": {
+        "retracement": 0.5,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 154
+      },
+      "total_trades": 207,
+      "worst_fold_drawdown_pct": 4.988593956608611,
+      "worst_fold_return_pct": -1.8206168900000002
+    },
+    "sr-v0-1-0017-4f4e112307f2": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -3.19285206,
+          10.46437538,
+          2.30801964
+        ],
+        "ETHUSDT": [
+          -6.68697557,
+          0.36251947,
+          -0.75881583
+        ],
+        "SOLUSDT": [
+          -0.95007177,
+          12.77827884,
+          5.20779867
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 387.42339012,
+        "funding_usd": 471.99996711,
+        "net_result_usd": 1953.22767534,
+        "result_before_costs_usd": 2967.6205072999996,
+        "slippage_usd": 154.96947473
+      },
+      "exit_reasons": {
+        "end_of_data": 4,
+        "max_holding_time": 14,
+        "stop": 101,
+        "target": 62
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -3.6099664666666667,
+        7.86839123,
+        2.2523341599999998
+      ],
+      "fold_trades": [
+        55,
+        66,
+        60
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.2523341599999998,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 81
+      },
+      "total_trades": 181,
+      "worst_fold_drawdown_pct": 6.4293262711704,
+      "worst_fold_return_pct": -3.6099664666666667
+    },
+    "sr-v0-1-0018-26859bf9e08b": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -6.65510087,
+          11.50042916,
+          -3.76105074
+        ],
+        "ETHUSDT": [
+          -5.60365991,
+          2.4322064,
+          -1.60097632
+        ],
+        "SOLUSDT": [
+          -5.18903391,
+          10.32173346,
+          5.31832789
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 450.42455748,
+        "funding_usd": 474.33042821,
+        "net_result_usd": 676.28751653,
+        "result_before_costs_usd": 1781.21239653,
+        "slippage_usd": 180.16989431
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 15,
+        "stop": 114,
+        "target": 64
+      },
+      "family": "fibonacci_pullback",
+      "fold_return_pct": [
+        -5.815931563333334,
+        8.084789673333333,
+        -0.014566390000000004
+      ],
+      "fold_trades": [
+        64,
+        70,
+        64
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": -0.014566390000000004,
+      "parameters": {
+        "retracement": 0.618,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 100
+      },
+      "total_trades": 198,
+      "worst_fold_drawdown_pct": 7.015847055505475,
+      "worst_fold_return_pct": -5.815931563333334
+    },
+    "sr-v0-1-0019-61b96a76f35e": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -70.57474059,
+          -31.85857094,
+          -36.05925117
+        ],
+        "ETHUSDT": [
+          -40.52854068,
+          -52.18293417,
+          -43.33249418
+        ],
+        "SOLUSDT": [
+          -48.18671266,
+          6.00065865,
+          -2.23490233
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 34523.32498077,
+        "funding_usd": 1498.40819522,
+        "net_result_usd": -31895.74880767,
+        "result_before_costs_usd": 17935.315078159998,
+        "slippage_usd": 13809.33070984
+      },
+      "exit_reasons": {
+        "max_holding_time": 1092,
+        "stop": 2264,
+        "stop_same_bar_collision": 1,
+        "target": 1049
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -53.096664643333334,
+        -26.013615486666666,
+        -27.208882560000003
+      ],
+      "fold_trades": [
+        1513,
+        1471,
+        1422
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -27.208882560000003,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 14,
+        "daily_trade_count_gate": 18,
+        "position_overlap": 2412,
+        "required_leverage_exceeds_cap": 151
+      },
+      "total_trades": 4406,
+      "worst_fold_drawdown_pct": 56.30499019634107,
+      "worst_fold_return_pct": -53.096664643333334
+    },
+    "sr-v0-1-0020-1f3435fa5e4a": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -75.63272086,
+          -30.74818831,
+          -62.40498348
+        ],
+        "ETHUSDT": [
+          -70.80552549,
+          -60.91200649,
+          -31.59354927
+        ],
+        "SOLUSDT": [
+          -57.84099747,
+          -11.46664768,
+          1.12778817
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 32553.89950662,
+        "funding_usd": 1184.55056395,
+        "net_result_usd": -40027.68308933,
+        "result_before_costs_usd": 6732.327053150001,
+        "slippage_usd": 13021.56007191
+      },
+      "exit_reasons": {
+        "max_holding_time": 990,
+        "stop": 2384,
+        "stop_same_bar_collision": 3,
+        "target": 1050
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -68.09308127333334,
+        -34.375614160000005,
+        -30.956914859999998
+      ],
+      "fold_trades": [
+        1520,
+        1496,
+        1411
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -34.375614160000005,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 18,
+        "daily_trade_count_gate": 9,
+        "position_overlap": 2370,
+        "required_leverage_exceeds_cap": 168
+      },
+      "total_trades": 4427,
+      "worst_fold_drawdown_pct": 69.12507586046326,
+      "worst_fold_return_pct": -68.09308127333334
+    },
+    "sr-v0-1-0021-d28b51774c71": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -51.49527877,
+          -40.9724884,
+          -46.33927204
+        ],
+        "ETHUSDT": [
+          -43.7153409,
+          -40.5042372,
+          -38.08731386
+        ],
+        "SOLUSDT": [
+          -48.19983543,
+          4.01366538,
+          -22.00109828
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 31742.652212510002,
+        "funding_usd": 1331.76506814,
+        "net_result_usd": -32730.119949519998,
+        "result_before_costs_usd": 13041.358737830004,
+        "slippage_usd": 12697.0614067
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 980,
+        "stop": 2082,
+        "stop_same_bar_collision": 1,
+        "target": 963
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -47.80348503333334,
+        -25.821020073333333,
+        -35.47589472666667
+      ],
+      "fold_trades": [
+        1387,
+        1376,
+        1264
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -35.47589472666667,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 7,
+        "daily_trade_count_gate": 16,
+        "position_overlap": 1868,
+        "required_leverage_exceeds_cap": 147
+      },
+      "total_trades": 4027,
+      "worst_fold_drawdown_pct": 47.74832820133208,
+      "worst_fold_return_pct": -47.80348503333334
+    },
+    "sr-v0-1-0022-9df10f685659": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -64.90135162,
+          -41.56037153,
+          -59.79793864
+        ],
+        "ETHUSDT": [
+          -61.88242223,
+          -38.1153877,
+          -53.12776962
+        ],
+        "SOLUSDT": [
+          -53.32187027,
+          -23.84568175,
+          -9.34927982
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 30620.61566475,
+        "funding_usd": 1212.66295353,
+        "net_result_usd": -40590.20731884,
+        "result_before_costs_usd": 3491.317704699997,
+        "slippage_usd": 12248.24640526
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 978,
+        "stop": 2211,
+        "stop_same_bar_collision": 4,
+        "target": 965
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -60.035214706666665,
+        -34.50714699333333,
+        -40.75832936
+      ],
+      "fold_trades": [
+        1428,
+        1404,
+        1327
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -40.75832936,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 6,
+        "daily_trade_count_gate": 5,
+        "position_overlap": 1965,
+        "required_leverage_exceeds_cap": 176
+      },
+      "total_trades": 4159,
+      "worst_fold_drawdown_pct": 59.80395136030698,
+      "worst_fold_return_pct": -60.035214706666665
+    },
+    "sr-v0-1-0023-c2cb7de7e449": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -47.51588808,
+          -45.25017394,
+          -64.33310033
+        ],
+        "ETHUSDT": [
+          -53.31821137,
+          -58.37811867,
+          -50.20621749
+        ],
+        "SOLUSDT": [
+          -30.15193324,
+          -11.92265653,
+          -38.48200115
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 26559.54090054,
+        "funding_usd": 953.90414957,
+        "net_result_usd": -39955.83008147,
+        "result_before_costs_usd": -1818.5687441399991,
+        "slippage_usd": 10623.81628722
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 827,
+        "stop": 1870,
+        "stop_same_bar_collision": 2,
+        "target": 775
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -43.662010896666665,
+        -38.51698304666667,
+        -51.007106323333325
+      ],
+      "fold_trades": [
+        1190,
+        1159,
+        1126
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -43.662010896666665,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_trade_count_gate": 5,
+        "position_overlap": 1183,
+        "required_leverage_exceeds_cap": 136
+      },
+      "total_trades": 3475,
+      "worst_fold_drawdown_pct": 51.57481830853647,
+      "worst_fold_return_pct": -51.007106323333325
+    },
+    "sr-v0-1-0024-3cd7d278a988": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -56.35774627,
+          -54.4375661,
+          -53.31397545
+        ],
+        "ETHUSDT": [
+          -68.12371282,
+          -60.46575742,
+          -48.05063261
+        ],
+        "SOLUSDT": [
+          -16.73292313,
+          -9.47554707,
+          -46.49482471
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 27433.95906588,
+        "funding_usd": 1009.54267523,
+        "net_result_usd": -41345.26855762,
+        "result_before_costs_usd": -1928.1832672400005,
+        "slippage_usd": 10973.58354927
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 838,
+        "stop": 1979,
+        "stop_same_bar_collision": 7,
+        "target": 822
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -47.07146074,
+        -41.45962353,
+        -49.286477590000004
+      ],
+      "fold_trades": [
+        1254,
+        1209,
+        1184
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -47.07146074,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 1,
+        "position_overlap": 1430,
+        "required_leverage_exceeds_cap": 163
+      },
+      "total_trades": 3647,
+      "worst_fold_drawdown_pct": 53.32950810752365,
+      "worst_fold_return_pct": -49.286477590000004
+    },
+    "sr-v0-1-0025-90260b17b2d9": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -45.1515293,
+          -48.93937361,
+          -32.2285318
+        ],
+        "ETHUSDT": [
+          -49.92622012,
+          -53.15104381,
+          -40.64879513
+        ],
+        "SOLUSDT": [
+          -18.09812393,
+          -3.24271454,
+          -21.52195268
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 21713.86722452,
+        "funding_usd": 862.70263199,
+        "net_result_usd": -31290.82849103,
+        "result_before_costs_usd": -28.711745389998782,
+        "slippage_usd": 8685.54688913
+      },
+      "exit_reasons": {
+        "max_holding_time": 594,
+        "stop": 1432,
+        "stop_same_bar_collision": 4,
+        "target": 598
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -37.72529111666667,
+        -35.111043986666665,
+        -31.46642653666667
+      ],
+      "fold_trades": [
+        897,
+        873,
+        858
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -35.111043986666665,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 1,
+        "daily_trade_count_gate": 2,
+        "position_overlap": 605,
+        "required_leverage_exceeds_cap": 103
+      },
+      "total_trades": 2628,
+      "worst_fold_drawdown_pct": 38.839102732833986,
+      "worst_fold_return_pct": -37.72529111666667
+    },
+    "sr-v0-1-0026-25e5e1295290": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -56.46381825,
+          -56.88627886,
+          -14.0203732
+        ],
+        "ETHUSDT": [
+          -67.31667995,
+          -47.24612253,
+          -32.75037567
+        ],
+        "SOLUSDT": [
+          -44.53689763,
+          -19.04812241,
+          -47.09442934
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 23877.45483507,
+        "funding_usd": 861.25159187,
+        "net_result_usd": -38536.30978414,
+        "result_before_costs_usd": -4246.621593010002,
+        "slippage_usd": 9550.98176419
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 663,
+        "stop": 1676,
+        "stop_same_bar_collision": 5,
+        "target": 674
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -56.10579861,
+        -41.0601746,
+        -31.288392736666665
+      ],
+      "fold_trades": [
+        1046,
+        980,
+        993
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -41.0601746,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 864,
+        "required_leverage_exceeds_cap": 134
+      },
+      "total_trades": 3019,
+      "worst_fold_drawdown_pct": 57.08359942884073,
+      "worst_fold_return_pct": -56.10579861
+    },
+    "sr-v0-1-0027-c832fc102118": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -1.02540777,
+          -14.9693848,
+          7.55656568
+        ],
+        "ETHUSDT": [
+          -15.82927389,
+          -3.00232896,
+          -3.45522176
+        ],
+        "SOLUSDT": [
+          -24.06239598,
+          6.32173449,
+          13.74756137
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4621.21414761,
+        "funding_usd": 1191.85389202,
+        "net_result_usd": -3471.81516378,
+        "result_before_costs_usd": 4189.738702459999,
+        "slippage_usd": 1848.48582661
+      },
+      "exit_reasons": {
+        "max_holding_time": 70,
+        "stop": 611,
+        "target": 316
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -13.63902588,
+        -3.883326423333333,
+        5.949635096666667
+      ],
+      "fold_trades": [
+        338,
+        351,
+        308
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -3.883326423333333,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 751
+      },
+      "total_trades": 997,
+      "worst_fold_drawdown_pct": 15.332162108969793,
+      "worst_fold_return_pct": -13.63902588
+    },
+    "sr-v0-1-0028-4f51379e2bff": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -6.495036,
+          -15.60261019,
+          -9.51027853
+        ],
+        "ETHUSDT": [
+          -9.88752617,
+          0.36937658,
+          -1.65085899
+        ],
+        "SOLUSDT": [
+          -18.68762662,
+          0.2919889,
+          -11.18369895
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4626.87981508,
+        "funding_usd": 1120.47449849,
+        "net_result_usd": -7235.62699725,
+        "result_before_costs_usd": 362.47925687,
+        "slippage_usd": 1850.75194055
+      },
+      "exit_reasons": {
+        "max_holding_time": 57,
+        "stop": 623,
+        "target": 304
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -11.690062929999998,
+        -4.980414903333333,
+        -7.448278823333333
+      ],
+      "fold_trades": [
+        333,
+        343,
+        308
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -7.448278823333333,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 718
+      },
+      "total_trades": 984,
+      "worst_fold_drawdown_pct": 11.977123486210262,
+      "worst_fold_return_pct": -11.690062929999998
+    },
+    "sr-v0-1-0029-87858f533ceb": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -19.87926253,
+          11.83961079,
+          5.15530139
+        ],
+        "ETHUSDT": [
+          -2.42288995,
+          -23.72049464,
+          -5.81838673
+        ],
+        "SOLUSDT": [
+          -11.1588999,
+          15.67785516,
+          4.52190433
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4295.50867384,
+        "funding_usd": 1020.12475687,
+        "net_result_usd": -2580.52620996,
+        "result_before_costs_usd": 4453.3108684399995,
+        "slippage_usd": 1718.20364769
+      },
+      "exit_reasons": {
+        "end_of_data": 1,
+        "max_holding_time": 53,
+        "stop": 551,
+        "target": 284
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -11.153684126666667,
+        1.265657103333334,
+        1.2862729966666666
+      ],
+      "fold_trades": [
+        289,
+        308,
+        292
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": 1.265657103333334,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 532
+      },
+      "total_trades": 889,
+      "worst_fold_drawdown_pct": 13.731165895460373,
+      "worst_fold_return_pct": -11.153684126666667
+    },
+    "sr-v0-1-0030-32f54d8d70fe": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -7.39565048,
+          0.10920569,
+          -9.59745721
+        ],
+        "ETHUSDT": [
+          -17.10015125,
+          -12.96494813,
+          6.55862759
+        ],
+        "SOLUSDT": [
+          -11.91034727,
+          6.10011059,
+          -1.79424256
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 4391.35042907,
+        "funding_usd": 1045.99681451,
+        "net_result_usd": -4799.48530305,
+        "result_before_costs_usd": 2394.4022079200004,
+        "slippage_usd": 1756.54026739
+      },
+      "exit_reasons": {
+        "max_holding_time": 53,
+        "stop": 574,
+        "target": 289
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -12.135383,
+        -2.2518772833333336,
+        -1.6110240599999999
+      ],
+      "fold_trades": [
+        313,
+        315,
+        288
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -2.2518772833333336,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 587,
+        "required_leverage_exceeds_cap": 1
+      },
+      "total_trades": 916,
+      "worst_fold_drawdown_pct": 13.894761630845498,
+      "worst_fold_return_pct": -12.135383
+    },
+    "sr-v0-1-0031-6f4d85630cfd": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -22.17925133,
+          8.7835833,
+          -3.4590013
+        ],
+        "ETHUSDT": [
+          -12.77544373,
+          -13.47212656,
+          10.57849415
+        ],
+        "SOLUSDT": [
+          -0.43373266,
+          8.31113077,
+          -9.02217043
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3589.3459451100002,
+        "funding_usd": 867.26671427,
+        "net_result_usd": -3366.85177907,
+        "result_before_costs_usd": 2525.4993594700004,
+        "slippage_usd": 1435.73847916
+      },
+      "exit_reasons": {
+        "end_of_data": 2,
+        "max_holding_time": 49,
+        "stop": 473,
+        "target": 239
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -11.796142573333332,
+        1.2075291700000002,
+        -0.63422586
+      ],
+      "fold_trades": [
+        248,
+        253,
+        262
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -0.63422586,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 362
+      },
+      "total_trades": 763,
+      "worst_fold_drawdown_pct": 13.10396443661428,
+      "worst_fold_return_pct": -11.796142573333332
+    },
+    "sr-v0-1-0032-0b0eb144ca1a": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -13.22949187,
+          0.54851369,
+          -12.39764261
+        ],
+        "ETHUSDT": [
+          -17.97781033,
+          -21.0208983,
+          2.41576935
+        ],
+        "SOLUSDT": [
+          -13.06430395,
+          -10.08772172,
+          -6.49854714
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3931.94183431,
+        "funding_usd": 878.82047755,
+        "net_result_usd": -9131.21328809,
+        "result_before_costs_usd": -2747.6743523800005,
+        "slippage_usd": 1572.77662385
+      },
+      "exit_reasons": {
+        "end_of_data": 2,
+        "max_holding_time": 52,
+        "stop": 537,
+        "target": 246
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -14.757202049999998,
+        -10.186702109999999,
+        -5.493473466666667
+      ],
+      "fold_trades": [
+        290,
+        272,
+        275
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -10.186702109999999,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 456
+      },
+      "total_trades": 837,
+      "worst_fold_drawdown_pct": 18.13435066093786,
+      "worst_fold_return_pct": -14.757202049999998
+    },
+    "sr-v0-1-0033-f201486cc6ae": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -10.78273434,
+          2.83198828,
+          -14.51597083
+        ],
+        "ETHUSDT": [
+          -12.85100478,
+          -9.99229933,
+          -14.46103116
+        ],
+        "SOLUSDT": [
+          -14.43131453,
+          -11.9119185,
+          1.53605618
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 2701.0069859,
+        "funding_usd": 617.08980101,
+        "net_result_usd": -8457.82290193,
+        "result_before_costs_usd": -4059.32348308,
+        "slippage_usd": 1080.40263194
+      },
+      "exit_reasons": {
+        "end_of_data": 2,
+        "max_holding_time": 43,
+        "stop": 378,
+        "target": 158
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -12.688351216666666,
+        -6.35740985,
+        -9.146981936666666
+      ],
+      "fold_trades": [
+        184,
+        196,
+        201
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -9.146981936666666,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 208
+      },
+      "total_trades": 581,
+      "worst_fold_drawdown_pct": 14.181165465033985,
+      "worst_fold_return_pct": -12.688351216666666
+    },
+    "sr-v0-1-0034-d1e6d2f46c3e": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -14.2976677,
+          10.6505425,
+          -18.0277817
+        ],
+        "ETHUSDT": [
+          -13.69375117,
+          -0.45736194,
+          -7.33079736
+        ],
+        "SOLUSDT": [
+          -2.96324439,
+          -17.02017102,
+          -4.38843447
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 3331.1977664,
+        "funding_usd": 733.95387102,
+        "net_result_usd": -6752.86672437,
+        "result_before_costs_usd": -1355.23603464,
+        "slippage_usd": 1332.47905231
+      },
+      "exit_reasons": {
+        "end_of_data": 3,
+        "max_holding_time": 41,
+        "stop": 447,
+        "target": 210
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -10.318221086666666,
+        -2.2756634866666663,
+        -9.915671176666665
+      ],
+      "fold_trades": [
+        239,
+        231,
+        231
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -9.915671176666665,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 299
+      },
+      "total_trades": 701,
+      "worst_fold_drawdown_pct": 13.878755094511074,
+      "worst_fold_return_pct": -10.318221086666666
+    },
+    "sr-v0-1-0035-a158305a15da": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -1.044901,
+          7.09450094,
+          8.23709507
+        ],
+        "ETHUSDT": [
+          3.28987927,
+          8.59786803,
+          0.24023999
+        ],
+        "SOLUSDT": [
+          12.02449025,
+          17.89817299,
+          3.71766238
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 560.73668526,
+        "funding_usd": 659.76757317,
+        "net_result_usd": 6005.50079227,
+        "result_before_costs_usd": 7450.30002282,
+        "slippage_usd": 224.29497212
+      },
+      "exit_reasons": {
+        "end_of_data": 3,
+        "max_holding_time": 15,
+        "stop": 130,
+        "target": 100
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        4.756489506666667,
+        11.196847319999998,
+        4.064999146666667
+      ],
+      "fold_trades": [
+        83,
+        82,
+        83
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 4.756489506666667,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 228
+      },
+      "total_trades": 248,
+      "worst_fold_drawdown_pct": 4.509678858454935,
+      "worst_fold_return_pct": 4.064999146666667
+    },
+    "sr-v0-1-0036-1d5a044909bf": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -3.16770073,
+          11.32233618,
+          4.91662182
+        ],
+        "ETHUSDT": [
+          2.84521182,
+          14.73274193,
+          -0.49334317
+        ],
+        "SOLUSDT": [
+          20.39878437,
+          10.54845857,
+          14.57469425
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 586.62215843,
+        "funding_usd": 630.85463566,
+        "net_result_usd": 7567.78050463,
+        "result_before_costs_usd": 9019.90652287,
+        "slippage_usd": 234.64922415
+      },
+      "exit_reasons": {
+        "end_of_data": 4,
+        "max_holding_time": 14,
+        "stop": 124,
+        "target": 102
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        6.692098486666667,
+        12.201178893333333,
+        6.3326576333333335
+      ],
+      "fold_trades": [
+        73,
+        94,
+        77
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 6.692098486666667,
+      "parameters": {
+        "retracement": 0.3,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 211
+      },
+      "total_trades": 244,
+      "worst_fold_drawdown_pct": 4.647602560089181,
+      "worst_fold_return_pct": 6.3326576333333335
+    },
+    "sr-v0-1-0037-e319c43d7642": {
+      "by_symbol": {
+        "BTCUSDT": [
+          0.6178872,
+          8.66939273,
+          5.66632093
+        ],
+        "ETHUSDT": [
+          5.67865443,
+          9.9201002,
+          -6.2352227
+        ],
+        "SOLUSDT": [
+          5.78354551,
+          19.06725594,
+          7.19554969
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 448.53298397,
+        "funding_usd": 595.96774716,
+        "net_result_usd": 5636.34839221,
+        "result_before_costs_usd": 6860.26259134,
+        "slippage_usd": 179.413468
+      },
+      "exit_reasons": {
+        "end_of_data": 3,
+        "max_holding_time": 16,
+        "stop": 105,
+        "target": 83
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        4.026695713333333,
+        12.552249623333333,
+        2.20888264
+      ],
+      "fold_trades": [
+        69,
+        69,
+        69
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 4.026695713333333,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 186
+      },
+      "total_trades": 207,
+      "worst_fold_drawdown_pct": 4.388275229768812,
+      "worst_fold_return_pct": 2.20888264
+    },
+    "sr-v0-1-0038-39e3a64551e9": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -7.15912678,
+          8.06160528,
+          10.47181858
+        ],
+        "ETHUSDT": [
+          -1.64912449,
+          6.43975887,
+          -3.46141743
+        ],
+        "SOLUSDT": [
+          4.24299928,
+          10.38727314,
+          12.6460841
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 504.82846840999997,
+        "funding_usd": 640.63366895,
+        "net_result_usd": 3997.98705517,
+        "result_before_costs_usd": 5345.380793620001,
+        "slippage_usd": 201.93160109
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 15,
+        "stop": 120,
+        "target": 83
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -1.5217506633333333,
+        8.296212429999999,
+        6.55216175
+      ],
+      "fold_trades": [
+        66,
+        88,
+        69
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 6.55216175,
+      "parameters": {
+        "retracement": 0.44,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 173
+      },
+      "total_trades": 223,
+      "worst_fold_drawdown_pct": 4.783679727145995,
+      "worst_fold_return_pct": -1.5217506633333333
+    },
+    "sr-v0-1-0039-af96c7ea0ae8": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -1.22667889,
+          7.30457057,
+          3.5521102
+        ],
+        "ETHUSDT": [
+          -5.44262156,
+          2.60905204,
+          -0.78150536
+        ],
+        "SOLUSDT": [
+          2.40227727,
+          5.18567422,
+          6.14236223
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 398.3401952,
+        "funding_usd": 507.99909206,
+        "net_result_usd": 1974.5240708,
+        "result_before_costs_usd": 3040.19955768,
+        "slippage_usd": 159.33619962
+      },
+      "exit_reasons": {
+        "end_of_data": 2,
+        "max_holding_time": 14,
+        "stop": 108,
+        "target": 65
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -1.4223410600000002,
+        5.033098943333333,
+        2.9709890233333334
+      ],
+      "fold_trades": [
+        58,
+        64,
+        67
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.9709890233333334,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 120
+      },
+      "total_trades": 189,
+      "worst_fold_drawdown_pct": 5.581676946229274,
+      "worst_fold_return_pct": -1.4223410600000002
+    },
+    "sr-v0-1-0040-3b3a0e5f0a77": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -3.81614831,
+          7.94670364,
+          2.10623386
+        ],
+        "ETHUSDT": [
+          -7.91322569,
+          4.04550221,
+          3.33744291
+        ],
+        "SOLUSDT": [
+          -2.77631011,
+          9.09794892,
+          4.13190181
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 440.46913902,
+        "funding_usd": 535.2937276,
+        "net_result_usd": 1616.00492343,
+        "result_before_costs_usd": 2767.95555633,
+        "slippage_usd": 176.18776628
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 15,
+        "stop": 111,
+        "target": 66
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -4.835228036666667,
+        7.03005159,
+        3.1918595266666667
+      ],
+      "fold_trades": [
+        61,
+        72,
+        64
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 3.1918595266666667,
+      "parameters": {
+        "retracement": 0.56,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 132
+      },
+      "total_trades": 197,
+      "worst_fold_drawdown_pct": 6.371765089748537,
+      "worst_fold_return_pct": -4.835228036666667
+    },
+    "sr-v0-1-0041-aa6c53fc62b8": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -2.89325307,
+          10.43525382,
+          3.31002532
+        ],
+        "ETHUSDT": [
+          -5.61796493,
+          3.41957164,
+          -0.79784364
+        ],
+        "SOLUSDT": [
+          -2.0960235,
+          5.72809895,
+          2.30146857
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 355.24487225,
+        "funding_usd": 419.30857276,
+        "net_result_usd": 1378.93331624,
+        "result_before_costs_usd": 2295.58480198,
+        "slippage_usd": 142.09804073
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 12,
+        "stop": 88,
+        "target": 53
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -3.535747166666667,
+        6.52764147,
+        1.6045500833333335
+      ],
+      "fold_trades": [
+        44,
+        59,
+        55
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 1.6045500833333335,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 3
+      },
+      "rejected_plans": {
+        "position_overlap": 56
+      },
+      "total_trades": 158,
+      "worst_fold_drawdown_pct": 5.114703756114681,
+      "worst_fold_return_pct": -3.535747166666667
+    },
+    "sr-v0-1-0042-0f13315cb7ea": {
+      "by_symbol": {
+        "BTCUSDT": [
+          -5.84137372,
+          8.92311301,
+          -5.71721276
+        ],
+        "ETHUSDT": [
+          -0.36494788,
+          2.23832543,
+          -2.25909778
+        ],
+        "SOLUSDT": [
+          -8.94393396,
+          3.47594024,
+          0.4488295
+        ]
+      },
+      "cost_breakdown": {
+        "fees_usd": 423.94350258000003,
+        "funding_usd": 410.04063912,
+        "net_result_usd": -804.0357932999999,
+        "result_before_costs_usd": 199.5257573900001,
+        "slippage_usd": 169.57740899
+      },
+      "exit_reasons": {
+        "end_of_data": 5,
+        "max_holding_time": 11,
+        "stop": 113,
+        "target": 57
+      },
+      "family": "control_pullback",
+      "fold_return_pct": [
+        -5.050085186666667,
+        4.879126226666666,
+        -2.5091603466666665
+      ],
+      "fold_trades": [
+        65,
+        59,
+        62
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": -2.5091603466666665,
+      "parameters": {
+        "retracement": 0.7,
+        "swing_bars": 5
+      },
+      "rejected_plans": {
+        "position_overlap": 66
+      },
+      "total_trades": 186,
+      "worst_fold_drawdown_pct": 6.171978743328188,
+      "worst_fold_return_pct": -5.050085186666667
+    }
+  },
+  "comparison": {
+    "fibonacci_adds_value": false,
+    "mean_return_pct": {
+      "control_pullback": [
+        -21.360872845416665,
+        -9.858792631805555,
+        -12.501884686111111
+      ],
+      "fibonacci_pullback": [
+        -21.17886877296296,
+        -10.451527408518519,
+        -13.103266360370371
+      ]
+    }
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "run": {
+    "main_sha": "abcf8a6eda2219456c1da5ce1f9cd585e755be98",
+    "plan": "config/fibonacci_pullback_research_plan_v0_1.json",
+    "provider_requests": 576,
+    "run_id": "51020434961",
+    "sources": [
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "517e241a31c2062c50ca9861eb832fa9b3505b0ae67350135d5a74d812228eab",
+        "funding_rows": 93,
+        "funding_sha256": "6f4f0c6c84c05694b4b4a5c085776730fd4059723eecd98ee6ffeb3fde4da811",
+        "period": "2022-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "776bd8021ee4b7dd8dd6530bd8b0d4f4a3287df2a72810f5dcb26e35714c8903",
+        "funding_rows": 90,
+        "funding_sha256": "d62cd4e13009de37add446dc4f63ead4c56dcc4955a1e60f6726bcadc5a68fa9",
+        "period": "2022-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "bff25dbfad92e9c551ab77b6411e29462dbde298636144041a775330a126cd1b",
+        "funding_rows": 93,
+        "funding_sha256": "ad9efed10d4ca1567b865d7a158790977cec1b925395634217069df6696c8bc9",
+        "period": "2022-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "7f74daa2a5f1631e5b60d0dd035dfb60c0d8e5f0105820484fde8b8914d07986",
+        "funding_rows": 90,
+        "funding_sha256": "8febe5bec1a029e993bbf27490761f8c47c32849bf7dd13441b2b2f6ec1ffb51",
+        "period": "2022-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "acf8b92a5cea478f7c32ab863b977836f629d4ff3373d20bb2b15673b57b87ae",
+        "funding_rows": 93,
+        "funding_sha256": "4218c78331bcc4dbeb5768fa112242a880971c1f2cfd1d3f32aaa26ca34069af",
+        "period": "2022-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7d9c643f940a65eaae7f8618a5f997ada493076a5f91b02bdd77b559d2ab2514",
+        "funding_rows": 93,
+        "funding_sha256": "05e3df32f28d0d50f4c5a280adee9368b4a66fc68c6ddca1b3277087ac0d19f5",
+        "period": "2023-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "3d2bf498800e0526d9e7503d8f20f7dbd4fd1908e90570053a7ec5803b31118e",
+        "funding_rows": 84,
+        "funding_sha256": "5227accd9aaa59f71f5e682abffb58be5f99573ed208ab968b1704c81ac11345",
+        "period": "2023-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "843bdaf3f134e74e6f0efecf46dbd92952c61b9d57c6ce8b556392d81526ec48",
+        "funding_rows": 93,
+        "funding_sha256": "ab022adff9b853d2f33cf80154e77c770f57c3392f0bbc36564b2e2cdbd0e872",
+        "period": "2023-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "4a9416010259d5219c25ba8d29eac0928ecf6876fc4d6cc751228110e97f5138",
+        "funding_rows": 90,
+        "funding_sha256": "2931039d26818edc65d4faefba84945fd1ba52989dd58fb127dc3cd7a12c7fbf",
+        "period": "2023-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f584af353ef1a3bef7f45aa17d8826c622d04a2a817fe0c6289e37b933959b54",
+        "funding_rows": 93,
+        "funding_sha256": "5d026fece46df86293054c8c56c2c8de575d30161b82979b11831831217a246e",
+        "period": "2023-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "8fb734f8a60a161b2f17b5458ed3659017a61d2a5dd24d2d810243ce1f621032",
+        "funding_rows": 90,
+        "funding_sha256": "3ffdde6f1dc9c3c065d77ae43f3ba64d19d4cb76512d4bc1d541933d4fb2e6f7",
+        "period": "2023-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c8df4ff96d804f2f57e51049bf94c11bf8bfa2f9333c0af29ab8f2504471966d",
+        "funding_rows": 93,
+        "funding_sha256": "0304baed9fd407293a8a8040b30a1b68bd344803b630d33530375b421733a930",
+        "period": "2023-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8ba91ecc5bf5573c3840a2f22f4b0b6d307fc659a9e11df3c3a6e7bcf332150f",
+        "funding_rows": 93,
+        "funding_sha256": "516a8f50631c6ede6a9642f6d1590b6a22c33ba09935501d2ace8dc1396501fd",
+        "period": "2023-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f1f628bb4b1976ba632150bf999fde302ddcfc8899ff369a5119bdd5dba1e0d5",
+        "funding_rows": 90,
+        "funding_sha256": "3fd9df6fd1eef33cf5fe625c27012359bc6d64a68c109305d7b44a0354f533c2",
+        "period": "2023-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "bf3f1b7d22b67155373cbc0334ec44c34c8861bf2127ccd432698d95aa31ead6",
+        "funding_rows": 93,
+        "funding_sha256": "03105cc140150bffca834bcccbddc6cfee245e079d2df1759653243bd6e92448",
+        "period": "2023-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e70b84bec57cc0a76f9066cf5277b8c2ea3f4f4f03771f478a350160fa81b564",
+        "funding_rows": 90,
+        "funding_sha256": "8015d2997f8d5e757ff3707ee87800ca30a74da0129daa747b64117f07bcc186",
+        "period": "2023-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f6b191e620d269d229dee0c5b9abfb6e9610bd0a8e6718d2a96e0e820a013bb0",
+        "funding_rows": 93,
+        "funding_sha256": "8f02fdd2a2da261bbf13ab301c74bdb57fae005f19d5088e9ece5f8824c1a2a7",
+        "period": "2023-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "76953983fcd4cc35ac181c4a1c69d28cbb4ef8b983021aac84a111ea4e82ef69",
+        "funding_rows": 93,
+        "funding_sha256": "3e0d30870672aa8f0f937881056e3cfd55913ae5c780cd50b33f2763aa0ba58e",
+        "period": "2024-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "f6a9399826f593aa23746d920e595e9705addd1154d4ec53fcf7a2564755e67b",
+        "funding_rows": 87,
+        "funding_sha256": "daf1e4901e3d6436d82ad60f90d007eb5300be8047cfef121007203a7212cde6",
+        "period": "2024-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0f7dbdf7859f36d41c1444065409b2c9c4d66f5b3008647436fbc1b7a0d9f080",
+        "funding_rows": 93,
+        "funding_sha256": "711dcaf2a341aedfd06447b4117b540f60adb0784c5e64a313c718e4cf092bc3",
+        "period": "2024-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e1e52aa89d7004e4b93af4cfa5d8f03826881604bf2a990fd2f6979ed754c7ff",
+        "funding_rows": 90,
+        "funding_sha256": "6d220b8e2815362a11d294d35dbca28568370d8295351937eceec10f2b359b85",
+        "period": "2024-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "180775c3969d5e1a4f80dab6d62639945db50ed26b7fb240e66cc384d572295b",
+        "funding_rows": 93,
+        "funding_sha256": "aef8c5fdce1493fd570b5829a72f2f17c7e459483390f25544d16c2a30be592e",
+        "period": "2024-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "ff353ea993bd5db2ac704c7ab30b0f706216208da92089875daed06177b7a805",
+        "funding_rows": 90,
+        "funding_sha256": "43fc4473820d1fb4fe340d1b1951a87555f6841aa352e684fa95d6adffce04c6",
+        "period": "2024-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "13cdc84f34becfaaaa9736896a0a0c92fa64bb20e84492569a1c1bb401634095",
+        "funding_rows": 93,
+        "funding_sha256": "acab0593c1452660ce74a6c239fb215c1192b0a9c6e8c1689e6495de40a0174b",
+        "period": "2024-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7db2001bc9958a0f42748ab56319a067be0610eb3f69ae7360251f9c54b933e1",
+        "funding_rows": 93,
+        "funding_sha256": "7003d29a43dd5f9357f838da8766834954939e22c1d80af682d9f33984f67b71",
+        "period": "2024-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "ccc54f637eb90c3dd2bb190b3bfa40340c3812917726d203b5a9c94b8d27c727",
+        "funding_rows": 90,
+        "funding_sha256": "6ef23b02392b481ef9c3855434bf3644289fb6e228b4f7d9a0dfc6d3cdff1116",
+        "period": "2024-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "64c3283e3e1020fb99916e908ec129c7ed2829319889db87319f3b48c72f6217",
+        "funding_rows": 93,
+        "funding_sha256": "26db65ac8020d80ece35df79c254c5f7e24427529bcceeb2972748c4fe2d2707",
+        "period": "2024-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e54cdf3523373e2011ca133f12ee18ed54cf0e5a1a59426a9746fd2c39313a54",
+        "funding_rows": 90,
+        "funding_sha256": "e1b19cccfe2cdcba48b022790789b7b01edd86c075f39bc152e44c267d43bd51",
+        "period": "2024-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "717d3e617fdc6f5c486c16d2f2c0e3e0929fd9158f75827bc603c003ad709544",
+        "funding_rows": 93,
+        "funding_sha256": "069409f525ebf6370ee1c7defe475167de4b97284c5ac8e68768652968cd3dc9",
+        "period": "2024-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0867b0b8e22069621de45df42cc49a8df1b8217cf777529b1df6d43253927588",
+        "funding_rows": 93,
+        "funding_sha256": "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e",
+        "period": "2025-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "44280cf80923ec6ee42e28e4606723b2f36909eab5c334ee5aee132ff989f12b",
+        "funding_rows": 84,
+        "funding_sha256": "e918b90fb33df3a3317feea13807a892047f1ec86eeac100bdb7b3dd83285d46",
+        "period": "2025-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "aea345f1561a16710812658f2d435f0e02de5fc25d7ba8ad821526d67b2ab229",
+        "funding_rows": 93,
+        "funding_sha256": "a3b95cfb315641fbfddc61eb32adf2a2588afb7a3973a61f464aca007ad43e3f",
+        "period": "2025-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "6a5166823a9e80e25f520a8e7e26f34550c975e26bd1c5bb95a20d530b89bfa5",
+        "funding_rows": 90,
+        "funding_sha256": "01dbb7bd0135f98bd63bdde6b943cde1accc1770cabf92f68a1ec0653ced3888",
+        "period": "2025-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "303a174c2d15248fe00342ac2b01bec41bb4e11c4a5d26d480e2a382808bc020",
+        "funding_rows": 93,
+        "funding_sha256": "e7355e2775b88009c984db1783bb8ed6b5f24ede2b52bb764151b5722d6a5e42",
+        "period": "2025-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "4c980922647b630dbf146cb80934776930f8b4a9b419967710ecb8ce398e036d",
+        "funding_rows": 90,
+        "funding_sha256": "a1f4a40953740fa83ee9ad97776ff8325d1958654a67f1325614071a983819d4",
+        "period": "2025-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "dd5bb32a02e5a3dc93717530abe572f41e1bc50b920daad6e226bb6024e52b51",
+        "funding_rows": 93,
+        "funding_sha256": "b097dff828f6e43fece23db0d3cb98042a9d7bc19693b8cbfd051d88eb973b7b",
+        "period": "2025-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8965932ae4008e4f1f8ec1ed344f11fbd1f743b44679dacfab665f05414aced",
+        "funding_rows": 93,
+        "funding_sha256": "1180129860b6e196e8d70bb9719e81573aa6b4acb423ba5ee7f82f10c836f7ab",
+        "period": "2025-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "fcfe6d1c17890b82788b13707bbdc99694361f701a49f15347c8f0e85e55fd1f",
+        "funding_rows": 90,
+        "funding_sha256": "21dc6570fc6bffad0e7b5f9e99211b82ad07c95ab4f18c3a2daa3b95ec98344c",
+        "period": "2025-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "14f11249137327f5ecadfaceab1eea9ba87f819298af645998fc9bd2cde02b77",
+        "funding_rows": 93,
+        "funding_sha256": "9ecdedab6344fc4cdb154763266b8e09627a71c3cc5574cf868158b541c259c2",
+        "period": "2025-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "66c714d54807c313814d0aef6ee2ef21e07e311605b47c23ae32978c721a4b23",
+        "funding_rows": 90,
+        "funding_sha256": "23735400405627d610123e3a43db3e98ae7addb93459cd670e65a7659a5f081b",
+        "period": "2025-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d497e319364b0c13a0cd59e0192568ea1542e8f430844046189a8cf534895805",
+        "funding_rows": 93,
+        "funding_sha256": "35318b789f020b0e04c9043112480743855554e52e1d188437cbdaa67246d51d",
+        "period": "2025-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "065fc8cf21f51ad6bd043fa670ba2dbc8c6030efd5dff63d5d4a9d99e0b88d0b",
+        "funding_rows": 93,
+        "funding_sha256": "fcdc796484f395830d418588a34a26baed8849dbef0ff2b56173247e493ff51f",
+        "period": "2026-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "983c066f0cf0171466e89d7596433f5ac717ea8c805fe5b650a83b3176cd92c1",
+        "funding_rows": 84,
+        "funding_sha256": "80df1dd669dc1e3afc360c9da8b9a949a127fce088eedbf5bf708bd37b0a1f58",
+        "period": "2026-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "ea25e84ddffdcc8b7ba68fb47363daee6a9ef53941f152c9ebf6d4e165d32bf8",
+        "funding_rows": 93,
+        "funding_sha256": "5c069d5e9597a44fd0e213395082e59ff223fb99c9eab3a2a5a2a5622ba7867c",
+        "period": "2026-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "0bc151133aa47be76f535539e25c04970bd6d0afd54e532951638dc8330fcc58",
+        "funding_rows": 90,
+        "funding_sha256": "51cdeb4de7d5ef1d4eece80b6115e391bdf7a2d0803bf9ad8371ab23340b22d3",
+        "period": "2026-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "1c0a865f62ddca9890f5d7bbe901b7261a3818785594d960f5fce36ee7ce81f5",
+        "funding_rows": 93,
+        "funding_sha256": "445b65fd6b17bfcfb5e4d035db29fad34f729fa078f0449024db42621be84e6e",
+        "period": "2026-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "54369ae74f8122e0d3c8152807f78ec3ced435a8b0ab59c5efcea2cbad878857",
+        "funding_rows": 90,
+        "funding_sha256": "cff97ce688329592bccbbf5873b5c7021649e093f5f5806e332c5b4fb7fd6a00",
+        "period": "2026-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "10df439d8404a31fc55ed91fe0169b79db3fa3e7a8c83bc2eb704004eadea1c2",
+        "funding_rows": 93,
+        "funding_sha256": "e36fcc66f493d7d9ec348c852fc22e9f318c79cf7adae17398a3994ae0adc41e",
+        "period": "2026-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6a9e64b652806493ec753eec55780cad6420e8fd0daf007778641368d1d4ccc9",
+        "funding_rows": 93,
+        "funding_sha256": "a2680549de5e087566f4d323b3a812c2b9863528c6bc49b0e551cb42c381bb4d",
+        "period": "2022-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e3c24622eff11720bd241a37a09eee904424d5f095bed163803faaec1f8094b5",
+        "funding_rows": 90,
+        "funding_sha256": "816e4de946d9f854cc457c86ca396b9cb49b46e80cf44941b59b9ad2124f2ef8",
+        "period": "2022-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8406a50b9db5e1b2c2753e8496372f9199193041c698aea959faf40e7786fcba",
+        "funding_rows": 93,
+        "funding_sha256": "e434c29eb544cc57ff574e38685535bb7d04703aee54bc5d52f53cea372810e6",
+        "period": "2022-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "353bbe11f3aa0dbcd0772c78232e2ec104b02d105ea4173e1f619eed943b5971",
+        "funding_rows": 90,
+        "funding_sha256": "4f4e52f176f69e99353959d287874a4d4a135b5bb4ea85514dd5a3e65958b2d7",
+        "period": "2022-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d311ac52d3a542b126e1b6574498609c32c5f0adf566d9f6a5b69c0b72f5a059",
+        "funding_rows": 93,
+        "funding_sha256": "8cd0e885d63b85ee602d80eaae956f9ee3e0e25db264eb5c74026a9ae0d71f4e",
+        "period": "2022-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4b94b8078f553d56986966a816ab1888b57f1c4ac4be9385aa8eb4a0f5d0b5bf",
+        "funding_rows": 93,
+        "funding_sha256": "5647d5978092d220eb14e11c7854d86815d0eb6204197e37b4808cc599e986f3",
+        "period": "2023-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "181f161c13de3e1918f987845d0d7a3e698634d98e5ca83d2a46baaa8602feba",
+        "funding_rows": 84,
+        "funding_sha256": "7da37820c15fb08600ae668551d0b724326b8f71d761582990721059280a221b",
+        "period": "2023-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "1402dfca8c6b948335ab7500cae23093e734a112c11474fab8f10bc93bdc07e9",
+        "funding_rows": 93,
+        "funding_sha256": "5110b60cbbc5f26048ce02575c26444ea2ed497baed9a5609e118359e1ca3b51",
+        "period": "2023-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "55fc2dcc0749ab4b21d12aa9f8d08148a148dc520fc0cf430409189ade9d26c1",
+        "funding_rows": 90,
+        "funding_sha256": "fa3a3cf7c3b8285687ae8c8014eed8bc58ad3ceb33ccb62ff4298048213c0e6c",
+        "period": "2023-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3b28964792ad73c04a2c95a40704b426b1ebb2d90e215531406d7b029f6b5c3c",
+        "funding_rows": 93,
+        "funding_sha256": "bf890ea68d979942ed296b058390eb98b0b495547fee2117d3b76d5e7f629b24",
+        "period": "2023-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "14cf1b27bb9325e34df4dd0cb2d2b05ae63a6d5706dbf5e0cb6b8f7e92e4cbe9",
+        "funding_rows": 90,
+        "funding_sha256": "b3ddac1309f9a684f4e811776a6c09fb2239bb8d1ae0ff4bd342a1c32a5e171f",
+        "period": "2023-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7a9c96acb0a88270fd79f7ac5b154ba34467d33c600bec63438bbefaf13e1660",
+        "funding_rows": 93,
+        "funding_sha256": "82577976d8acd886fda84179ee38c9e7ef445732c3b6a062d6ffd2a9e3cc30bf",
+        "period": "2023-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8e1882d9bf4ca6755794b20e8631fe2f030a05e252d0c94d14d4f0638aa33bf",
+        "funding_rows": 93,
+        "funding_sha256": "cf749429c366cef3302a804b3e702937e5f1a77aeddc5b628dca7da547a8935a",
+        "period": "2023-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "a4f6804bd2edb66ff385d70a029a52447e68f31d94cccc803aafe34bb537d8ce",
+        "funding_rows": 90,
+        "funding_sha256": "41ac7eb67a46d14d97daec4c37e8229df5ac6b165639ad4b2c54bc7374930341",
+        "period": "2023-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "ecd769121c93962daf9cd5ebfc251e44466db72cf9e1487ce343888056dfadd4",
+        "funding_rows": 93,
+        "funding_sha256": "ccaf4474f0dc94adedd4330c14995f338186caa2cc9fd0d2e2c55f74cf263a5c",
+        "period": "2023-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "cd0ddd41ffd597a7c886cc84406c7e12d8de1d1a330680e9f47fe50f474f46ec",
+        "funding_rows": 90,
+        "funding_sha256": "153ec1450eb5d999ce253e2c7ca2e81b79a523ff52dd18b14faefab8212b999b",
+        "period": "2023-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8df8f98f81eda3ffc0a3514d9b643c0701c433fb2ee2241dac4e04abe6d312c1",
+        "funding_rows": 93,
+        "funding_sha256": "91bdf41566cebb86c6f0e3646b0037de9c22e14ee2f592c5722c7e4a19c91119",
+        "period": "2023-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "297428b35c676c697975fb7e9e9d3ca4c00f89ac7796df5560854822764b0d1c",
+        "funding_rows": 93,
+        "funding_sha256": "5a71469b0b363886df904e784dddefc484dd943334b1fb7454713ce4ed715a4b",
+        "period": "2024-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "ace924d4afcd55ee43df9ed33423196099ffa83df6043c1310a110df0b3752d5",
+        "funding_rows": 87,
+        "funding_sha256": "915fad950c48935f3875d88992b8d78290bc8a6fada44408e3ed14aef9a56670",
+        "period": "2024-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9f3b2fc59cc0e30fe2baf0d27dd1f561672f1daf9575b0e7b24fab22e0231734",
+        "funding_rows": 93,
+        "funding_sha256": "e9c1d0f3e7e3b493277c7f826afb223482d56bdc7611144d398ac10e47307907",
+        "period": "2024-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e9c10a021e622dd6728b6114dab2c3549e3d52d7d75ca9aea4530cf8e1313413",
+        "funding_rows": 90,
+        "funding_sha256": "b54c9f05af116ccd921b32b25960ae26954c4983992d44f2390bf1de08b2c724",
+        "period": "2024-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b29d1019e7c8e01eaf9ef096b7e85932918ec652e7b67afeee86e877de6453e6",
+        "funding_rows": 93,
+        "funding_sha256": "8350ab4d61b12ec61539611e30809039f54814213bc4c937609360b1ff28b5e0",
+        "period": "2024-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "8185a2fec997ba390b15af9c10bfcd1373c9e2cea18eec0e1a24f2380e99de36",
+        "funding_rows": 90,
+        "funding_sha256": "def13f4a478c28b0111fb24c57f95fcee80e71982ed74f12e465d20d328e2275",
+        "period": "2024-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c2fded10ec36eddc4e87df6850c87d7e0d2d8b21992eb6ab693ee7913e3dd426",
+        "funding_rows": 93,
+        "funding_sha256": "9d236281ab6430250ad2b472cbbf03812a40aed42e73c8339fc6be55a2417a82",
+        "period": "2024-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9dbda411a4624f5546de5f42c7f49fdc50e91878d59fcd1f0cf331cb42f8a3d8",
+        "funding_rows": 93,
+        "funding_sha256": "e17684bc761924eb5e1912c52cfa997eddeb99da303e68e28f6f37369f672b9d",
+        "period": "2024-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "57e07af5a0862da969e4b69e8ea0f9d303a7fb691e3b75280ed4e919aa09001a",
+        "funding_rows": 90,
+        "funding_sha256": "ffb6e7441053137cb7ca81cc83bcdd996612f7dbb15aa2e168a7ee521f8cbbca",
+        "period": "2024-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "43e59e7052b1851de4718a041695d437b7d1839382db260002c5c184823dbf95",
+        "funding_rows": 93,
+        "funding_sha256": "2124978c335473a5d9c0f0e9f238193d56c21ac7e250e065a36e9d1201beb049",
+        "period": "2024-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f44d3cbcc68e41841d473bcd04394b3479fa0ebbe7390395294f1fd177f1420c",
+        "funding_rows": 90,
+        "funding_sha256": "636a4c7c86445c2774b4eae8598c480fcbc57de7dde5d40f6937c7fac510797c",
+        "period": "2024-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9a6a745d78d3820463c93eb39e8d566f399cd6632facc5331333d8820c1ee16c",
+        "funding_rows": 93,
+        "funding_sha256": "11a0847e8aacb32eeb725611fda4fe6a8419c03eb0c16e14dfc3b9287e78ecc9",
+        "period": "2024-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "e4583eaeb9f60a36f51edc0c420c5dae46ada08a95a2e187cc37a6d4ca01da2c",
+        "funding_rows": 93,
+        "funding_sha256": "88c95b99d2784a7baac529fe578563d7e05038a1b8a498b2f59bf81b216fee20",
+        "period": "2025-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "0ffea7062a8ddcce2cc352a37f0329cdb172cab2128da90f00d4e4faa276e70b",
+        "funding_rows": 84,
+        "funding_sha256": "9e116dd6754484a19ecc41ced40b8dfa7f62c33d41cdc3317336b1e1f043767f",
+        "period": "2025-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b85a8fdf1e969d04b4035672b2f3e04e42dfbadf2697e103f1ce8556c9df33ba",
+        "funding_rows": 93,
+        "funding_sha256": "62464a8bfb7ba515628acb76d3e2172d33b88805faa2e701a22537c51a17d139",
+        "period": "2025-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e0425f5d963857b2a66ed2a5a8da635182633a33d8388c723fe9e255ae9e783a",
+        "funding_rows": 90,
+        "funding_sha256": "7db62cb5e9f32397dacabb3d571b96397024bda3810bde0799c90f61cb773679",
+        "period": "2025-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "08a8b62945c67b1c6cb7852290865421033e6b629585d222d0120927938b3c0e",
+        "funding_rows": 93,
+        "funding_sha256": "996aff38f046b50510301532ac5cbdca115afca971c49cb548f50e5d70e18d99",
+        "period": "2025-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "9cf0b46281a62106d755ca9ee79b91b456dd71fad45f9e63d967f1e59fe44955",
+        "funding_rows": 90,
+        "funding_sha256": "ae7ca242249ca3df06d1222a0c264fe83b18c4b2c19fe656e864f7d081d5e198",
+        "period": "2025-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "474a1539ea3341ecd1225144d447a0e465a5bdf104a773d1466b2a69b9b285a9",
+        "funding_rows": 93,
+        "funding_sha256": "5f2d840c5669ca946529c33f6df32433c5d0cd973eb4adfd40459270c460e7f8",
+        "period": "2025-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "22be96c56c387830ba231b125faef3d5dca790d5bba400be1c7943e76828859f",
+        "funding_rows": 93,
+        "funding_sha256": "c3fca21c71afb4962e89f8e3d84afe5832019ed8f570ee7c7c299f2436a28b62",
+        "period": "2025-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "a13d3ec67f1d3a3a0f64958c0ebf44408f586c0763b98ad61d5a053b38e4140b",
+        "funding_rows": 90,
+        "funding_sha256": "2fa09df245aadc73cf43f837a72c3009fcd7d10c8c4e3db48b2d1021c331841a",
+        "period": "2025-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "791ea1d15568f9654251e133166b5811ed9dd2a870d0430a1f770ae1d4be9634",
+        "funding_rows": 93,
+        "funding_sha256": "1ae86c5fb1f15d8792906b746cc7598ebe7e6e7194b74501db79c874e37d7e14",
+        "period": "2025-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "c990b42346cfa801272495c3eab589298df0f53df7bf503b64c6407c8148e87e",
+        "funding_rows": 90,
+        "funding_sha256": "a3a8abb219373ec1e02e8d1a47015665d180d6130cfe1df71d2fa8fc9de59e59",
+        "period": "2025-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "976ec3149859d3dfcb1fad77e61765fa54e515b16191c0acc068c68a8410f344",
+        "funding_rows": 93,
+        "funding_sha256": "ef9e84f53a5fa07702958c8700077c8be0a90ec8b3e25110f5611109c3c0090c",
+        "period": "2025-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "447a9db9356fac7d162cf485d5ac4488a587dc053ac0a59f35f24cae84e6403d",
+        "funding_rows": 93,
+        "funding_sha256": "830cf7797ea6ecdc554ac2d9047a141df1a6a544f4ea58e7028227930462b139",
+        "period": "2026-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "71de116aeb4643bad5eba4537673f1b1aea22f33064780bf6fa636429f63415a",
+        "funding_rows": 84,
+        "funding_sha256": "e445f00c81a7fa8361d99b3660f24b4f58e5d952fe301d70bbc72c319bc01a77",
+        "period": "2026-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8070870b512ab7c312329a7fc1a45217fc7aff5ed7bbb4f805d96caf7c99fd5d",
+        "funding_rows": 93,
+        "funding_sha256": "9f5625846c503a1e94fcdecd2deb37dc8852e341add353fa48c2b9a0cc70df6a",
+        "period": "2026-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d9974b77eb5b1b37c1b6b82f064a4edbb8c0b2a0531fbee487e3a34e519da6be",
+        "funding_rows": 90,
+        "funding_sha256": "86160f455478a8b262d96d1516f583355e6e0cec7beeb5784e69dda76f599e98",
+        "period": "2026-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3db40bf90a856aa0977bcac53c46750c174b58c9e0a438ea9803948e81d42260",
+        "funding_rows": 93,
+        "funding_sha256": "ff926ad3fc48493c26c85af16620b19c695cc1854faa1e7f0ea2ab9fdafc2084",
+        "period": "2026-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d4d7c7087b6813c219c39c1cfcb7b3f5c493551b94d33a8d7c6ee0b7201f010a",
+        "funding_rows": 90,
+        "funding_sha256": "cc6fb028a811bc423b711f6b89de067bf92a2eda61303e1ce0b219b5d3210e47",
+        "period": "2026-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6d35d18663150fc242eec9fb2f4d3ed220081c849994020f728e93556f7a9f50",
+        "funding_rows": 93,
+        "funding_sha256": "ece7f6c64d0e45fbd64929dec40bae525fe365381046e367de5ca0827bc623d3",
+        "period": "2026-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4a0340d12ec92bc21957e83a52df97e10bf74f3a8b125e017dff18a45364446c",
+        "funding_rows": 93,
+        "funding_sha256": "1604d1993d0c6a7e37e2ff81a6944d7b5c0e81475e3fe475bdbdf0deaff4d847",
+        "period": "2022-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "33cd2afdb10152a5a55809fbbc131067b358feddbdfb9a65ab709b39e8fa0daf",
+        "funding_rows": 90,
+        "funding_sha256": "673b50b2daec4a34da7d8a8095995ddbafa6f66bf8c2d499ba48f8050cf68565",
+        "period": "2022-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "24132af49dd06a5c169fb975ed524f693cc64cb71d79fb88261ef3abfe9b20a2",
+        "funding_rows": 93,
+        "funding_sha256": "d0436ed57e674ae3c00eeff3aa46f6e65c596892b80e5b6e8183d487c6ef3168",
+        "period": "2022-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "23525dc1ac2fc5914e60a329b2ab89789d4d2f84624c04c449dc85c3b7d7ed05",
+        "funding_rows": 165,
+        "funding_sha256": "73fbada102584d8e19cb9594f04471f589ff37404b0cf64c0bd7cb4ac4d4a157",
+        "period": "2022-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "53f2c92d1b4ac1a57414f71e5d531767abdc6bc9bee2a5bb564be31281bc3d3b",
+        "funding_rows": 93,
+        "funding_sha256": "b9b8d803d985679959d21a55d08b14db331cf961442f8446eb18d723ea154567",
+        "period": "2022-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c4d60c90a36a3648396985c7ec4cfb866abe5c1f684679d2824c40b893c39245",
+        "funding_rows": 93,
+        "funding_sha256": "12a401fc459341834a0d3c2f207d55e7aced058b62838f296028885ee2e52612",
+        "period": "2023-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "de258fcf7798066d19e5bbab2b8faa9d6bef1b894f88d373e5de40f213b7db8c",
+        "funding_rows": 84,
+        "funding_sha256": "1173c36ad296e152ed9f954ce49fd65b7ffd8a03f270906a1e816fdbb7929f57",
+        "period": "2023-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "862bf0706b86e22e3858b571642ac8c8e0b045948d08f623f6b2b8f4b4fc1335",
+        "funding_rows": 93,
+        "funding_sha256": "6a950dfbe4e75ce7e28a174d1432fed82fe08964053c618bec2be70f83ae6b61",
+        "period": "2023-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e35934cdd903c2c686175719fa78991de2bd8e5649111ce75a923409c8de5583",
+        "funding_rows": 90,
+        "funding_sha256": "88d1b03da4cd68774d846d5a9b7a9ba3d165a7b03855cad84a181820a2f7b297",
+        "period": "2023-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0538d1a3e9c7c38254874bd4f974e392fa0e369f41614fe7fefb05f240b26e7e",
+        "funding_rows": 93,
+        "funding_sha256": "b644431236540c0fa4573e96b9357077755d53440427fb2419e68272ea653137",
+        "period": "2023-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f0ea4a081b6648c2495cebc705081dee20ceebb217e18fe3b6dae3a2b2a308c1",
+        "funding_rows": 90,
+        "funding_sha256": "63de6ffcbab1fec0b83807efde188fdafb06d4ed0f947c4df86d757f894d88c9",
+        "period": "2023-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "5d2551f132f081192614548766b6d0d3567bc5090769669a870cf3aa4fb16e90",
+        "funding_rows": 93,
+        "funding_sha256": "7323f1cf79a8dfeb78dd7bd8cd2940a7db00ee023739430435b1cc25cecadcae",
+        "period": "2023-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d66b0de833d742925f40ae4bc422890ff61d45da6a29581623c84c6601acc20c",
+        "funding_rows": 93,
+        "funding_sha256": "87ce0395cf9d1fa9ea4849b4811d366c1867d4159f3c1a2b4a3e0656972be2a0",
+        "period": "2023-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "c77b930acf0e251fc09681e4fbd3fbddd9905052feb885b4479df4ad1be47ee7",
+        "funding_rows": 90,
+        "funding_sha256": "7a8c1135aa165e9399a274acf1f330bbf6bae594266582fc1cfc91b950f73e75",
+        "period": "2023-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "04b46012450cd337fd3dab6074e777673550340985d68e56ac488244f534d0fb",
+        "funding_rows": 93,
+        "funding_sha256": "a56852237de6b69483565853858901ce7e4c611d3950d485a064bf90069958ba",
+        "period": "2023-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "35540a230761ad740fdfaca15e691f19c9f256d0c1b207bbe869e3e4add6a8e9",
+        "funding_rows": 90,
+        "funding_sha256": "1cbd9c6b802cdf035ba408c03e82aab678c2a994c2c6860386a4226ba104e252",
+        "period": "2023-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "974345ee6c620457780c7484093c8c6cfbd4719dd4adbd865d8f15e42d075977",
+        "funding_rows": 93,
+        "funding_sha256": "debe51eb20a3b7d6093baec3b609e7a9f746c64635cfa77aa761e88e84454902",
+        "period": "2023-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "93338ae73500eb5296101354a6a306e1c98f3d77535cacf8811a203e410ce967",
+        "funding_rows": 93,
+        "funding_sha256": "6b514b6c2bb67ff04df97d747efb9c6e4bb1bb27e889f1dc51a42ab1419a3d24",
+        "period": "2024-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "3c589dc46ed697d8695d98991c6d7521b67fed58c588057108f17a46e9abc7ef",
+        "funding_rows": 87,
+        "funding_sha256": "7ccaf8d60ddf07e03eba0589ec4f75abfc2a842217722aaefe996ee1bc095706",
+        "period": "2024-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f7156c0a96d91566705134a2efff6b6bed78c4082a22e95155877e57a598a7b4",
+        "funding_rows": 93,
+        "funding_sha256": "ff3041b6119af926fc55fc722332240037f1aee9b3a2db25f9cb801ba8e2992c",
+        "period": "2024-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "140a36b2000e2c8075899732a913cf278d54dbf7b76f4e718cad8d4ef7b80833",
+        "funding_rows": 90,
+        "funding_sha256": "591e7c4993e59b60966213efd938f48420cd9b63db815240ffc070ec40470e53",
+        "period": "2024-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "50cba4c9efa42c6a7d6433fff16891deb7a9a060619dfea035d684e938196490",
+        "funding_rows": 93,
+        "funding_sha256": "cdd788722e8b85fd6c9d992e7c1c767be87afc91db5b8c07751f898b373cbf29",
+        "period": "2024-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "9d89c9b5fe192581c69d4723cdd2fe261154148baa18aad93377fde9651e40bc",
+        "funding_rows": 90,
+        "funding_sha256": "8da6c97d67718422a5df9a0d50e37849521fb54de87cbb3b3397e441439dfcc9",
+        "period": "2024-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "fe44729bd1084a2b97e24d6701343d661a920bd7432f316cd667ad9c33dc6b7a",
+        "funding_rows": 93,
+        "funding_sha256": "2585a0db933c70b62c87cac509de42ac09b98d370238c0d8c68249a20bd2b9a3",
+        "period": "2024-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b7286cb0b61a4c47b6e3c4fc45eb45e3e4d58ab11c67d83cbdd32c174d0960cc",
+        "funding_rows": 93,
+        "funding_sha256": "ef076200aab768d33f71449957f6cd9c96c0da696708a5f561b97e7a0995e8d2",
+        "period": "2024-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "94de2dd44cedea23c87604040d44da533f7a91e59c1652ceafdee42858a64c7b",
+        "funding_rows": 90,
+        "funding_sha256": "7666e4d3e6ea6dd28011c508cf01421007521e98e96ea551f809836441b43ca0",
+        "period": "2024-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "5e9102c8cd8a46de8c0d7bf90aceeb408b49409e9223b9d8ff72a192854110c7",
+        "funding_rows": 93,
+        "funding_sha256": "dbece64e8c5bc69c487cc03c00f6a4d4da2cad9152c73860386fcdc7d2ec9d05",
+        "period": "2024-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "123cd9a0f8a256cb6f0f2d3bb3815af32098161650e880093c3b26c714945477",
+        "funding_rows": 90,
+        "funding_sha256": "f53a9b637d695a251200e48929a573b4bf04cc2d99d5a3a09fe7bdca622918aa",
+        "period": "2024-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6cb51a600d4b1e04eee859e2e51c93d410f3a9947a80b62cc16c4931395e0fbf",
+        "funding_rows": 93,
+        "funding_sha256": "bae83020ac2ccfa6dd8d1362d373a92b4d5a7e396cef52e78dc2e7d81e63f621",
+        "period": "2024-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6a759ce4216c49dded5107bae6c65293cd7fddb6c18010f7f408d5aed2b98ce3",
+        "funding_rows": 93,
+        "funding_sha256": "314888152c16bc2d846f9aaa9ea3ebeec7c67d235ef2671f1a5e6fe0a8b4dbf2",
+        "period": "2025-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "039762b522b365b8d6a3fcbc24e32978a3e165056cb43930bc19f9c792372588",
+        "funding_rows": 84,
+        "funding_sha256": "eeade74c1ca2a6dc9d78ba0d7a1ff145c323be72cfa2c09fcef9edab88baef9f",
+        "period": "2025-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "64f4d457dcd2976ade3a1c07770bcf5cd85156b47b6e2a776e54e04ddeabf91a",
+        "funding_rows": 93,
+        "funding_sha256": "3f77a33779c946da6f3082d14fb9a5497e7e4a4e3fff4d68967e6ddf96cf99ea",
+        "period": "2025-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "31fcad7d766e2cc96fc751427184e4d9f8f1adff220e3bc4095a64fc38ef5b71",
+        "funding_rows": 90,
+        "funding_sha256": "6cd3fb27bae9313e15734d7214f4a83dc37a7a199cfc12c23f7777a5e27f7fd7",
+        "period": "2025-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "524f840632d2f6b2f5d4907c4dbd79b00a9a92d3499df2543350897e3bbad04e",
+        "funding_rows": 93,
+        "funding_sha256": "eb03fd0d0b31eef9ee05544ea8dcce097a807d3475f67d0a5f0859c487c5f5c3",
+        "period": "2025-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "53ec6585320f925110a83bf1db6bf17797a837679539691c95414bdeae011888",
+        "funding_rows": 90,
+        "funding_sha256": "4ccee0a6fd67cb775be49d124b9eb038f26acd09426fcb9aaf9d3de74cf3a24e",
+        "period": "2025-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "de55e5a6546cfc453ed787e86dc8a5475aa92eff5538853eb2472df64047f548",
+        "funding_rows": 93,
+        "funding_sha256": "66ce38d1a8bc4bdd53af29d8ea5c72493ed48fe9894ee5e9ff4600ccec864c4f",
+        "period": "2025-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3af93f5bcf67fa6dc6d2644b6fa71227c89a823c34d064aa9388b0f7b80e659c",
+        "funding_rows": 93,
+        "funding_sha256": "fe9efc3abe1e4be2a2fa9a4008e6957856387f6783a06b97cac3ee271746915f",
+        "period": "2025-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e6707deab30b895d3b4f3961bc97320cdc846cc864fe8390c231f62b17ba2754",
+        "funding_rows": 90,
+        "funding_sha256": "f953315124d20dab98ba710d108103fb4cf054d1535787fd76d35d6b9c18e534",
+        "period": "2025-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "40ee1f37bd08566f21dd2d1e1d4d25f5b44681935c10f3f6f2b2096f6f4ad739",
+        "funding_rows": 93,
+        "funding_sha256": "d80c5be7660a950ad673a0e82488877c6ca0eb81f084d4c844320f892ad2c020",
+        "period": "2025-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "71aa48e6374b4798bedf077a7f238417d89092d092f9469afc78ab327ff09d50",
+        "funding_rows": 90,
+        "funding_sha256": "5134fdf4319d629473f8cff1e66dc74180844ae2846ab41a8128466ab3682c2f",
+        "period": "2025-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8e8ab5a4978839027bcc8a869236565cddd0ddf17d3e5ef3c20e0674e28a594",
+        "funding_rows": 93,
+        "funding_sha256": "01db13c460b0190736e1da019c7fcd7ea0abbf3b047e16d3aa8a9e9acec3101f",
+        "period": "2025-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4b8776dad2aaa78d3b65d9ea2f9633ee684619ae82df4dfaee82d47d97916127",
+        "funding_rows": 93,
+        "funding_sha256": "c53be79aae38a1f35e94880f106df4eceab57bfa74a0b5fc5852fdfabf57ab8e",
+        "period": "2026-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "c722dfb99c8188214ec0e385f727d9d62cedca394ff85b621621fc72fa762c22",
+        "funding_rows": 84,
+        "funding_sha256": "84cb9bcf44ba1364b37db876e7c852aa1b831371556b610e2387115addec9d5f",
+        "period": "2026-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "220843dfa95a260eb7592cc31e55e708f0a597943f70a9f91f48efaba10a2bef",
+        "funding_rows": 93,
+        "funding_sha256": "75cfaea075d97779a577c3744ea63e3d83704f281806fb5f76f2d3e0f089fd2c",
+        "period": "2026-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d53aca5418e2bf2b375a66a57607984a3fca1fb190d6c7544645e394cdbd7868",
+        "funding_rows": 90,
+        "funding_sha256": "951a280e98b6d20fe4be25bf2b71f3cda1c07c7583a88cb874151e2b1fe941f1",
+        "period": "2026-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b047cecfb3b3c2448c252740a91b9135c5e152d911887d29231af8e0d54f8174",
+        "funding_rows": 93,
+        "funding_sha256": "c13066e5f7c5d161dbebd488cbeaab1205688c6dc7f9fafcc8f94296f2c1e47b",
+        "period": "2026-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "141d6d45369c1a423fb844fc9ebc8f1c8753c892b9fa6a2810b1f68440ff8679",
+        "funding_rows": 90,
+        "funding_sha256": "8d32fa3153d54c58667650e8b2c65e489b3a433b775052a93208bf60541a40d3",
+        "period": "2026-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "393c30e6d60456e94f019297b21c86b30d2a90ecf8e16d585ddf88fd7030735f",
+        "funding_rows": 93,
+        "funding_sha256": "13f655eaa29865b16acc7bd97be74e212bc4c2139fc2f9ead4d150852c2a9ebb",
+        "period": "2026-07",
+        "symbol": "SOLUSDT"
+      }
+    ]
+  },
+  "schema": "qookey-fibonacci-pullback-evaluation-report-v0.1",
+  "selection": {
+    "diagnostic_leader_id": "sr-v0-1-0013-102b4c1ad8fb",
+    "eligible_candidate_ids": [],
+    "selected_candidate_id": null,
+    "stable_neighbor_ids": [],
+    "status": "NO_ELIGIBLE_CANDIDATE"
+  },
+  "validation": null,
+  "validation_opened": false
+}

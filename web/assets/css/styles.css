@@ -617,17 +617,100 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .compact .line-chart-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
 .chart-source { margin: 16px 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 
-/* Live prices. Anything but a live connection dims them, so an old price is not read as current. */
-.panel.live-market { margin-bottom: 20px; }
-.live-market table { min-width: 0; font-variant-numeric: tabular-nums; }
-.live-market th:not(:first-child), .live-market td { text-align: right; }
-.live-market tbody th { font-weight: 700; }
-.live-market .cell-fall { color: var(--danger); }
-.live-market.is-old tbody { opacity: .55; }
-.live-market-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; }
-.live-market-search input { min-height: 44px; width: min(100%, 220px); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--mist); font: inherit; }
-.live-market-count, .live-market-time { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
-@media (max-width: 760px) {
-  .live-market th, .live-market td { padding-inline: 6px; }
-  .live-market tr > :nth-child(n + 4) { display: none; }
+/* The plan that fits each coin now, by period. */
+.plans-intro { margin-bottom: 20px; }
+.plans-intro .panel-header { margin-bottom: 8px; align-items: center; }
+.plans-intro h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); }
+.plans-intro p { margin: 0 0 6px; }
+.plan-periods { margin-bottom: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.plan-period { min-width: 0; padding: 12px; display: grid; gap: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--paper); text-align: left; cursor: pointer; font: inherit; }
+.plan-period strong { font-size: 20px; line-height: 1; }
+.plan-period small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.plan-period:hover, .plan-row:hover { background: var(--mist); }
+.plan-period[aria-pressed="true"] { border-color: var(--accent-contrast); box-shadow: inset 0 0 0 1px var(--accent-contrast); background: var(--mist); }
+.plan-share { height: 8px; display: flex; gap: 2px; }
+.plan-share i { flex: 1 1 0; min-width: 2px; border-radius: 2px; background: var(--cloud); }
+.plan-share .long { background: #26a39a; }
+.plan-share .short { background: #ef5350; }
+.plan-columns { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); gap: 20px; align-items: start; }
+.plan-picker h3, .plan-detail h3 { margin: 0; font-size: 22px; }
+.plan-controls { margin: 14px 0 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.plan-controls label { min-width: 0; color: var(--muted); font-size: 14px; }
+.plan-controls input[type="search"], .plan-controls select { width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; display: block; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); color: var(--ink); background: var(--mist); font: inherit; font-size: 16px; }
+.plan-controls .plan-check { min-height: 44px; grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; }
+.plan-check input { width: 20px; height: 20px; accent-color: var(--accent-contrast); }
+.plan-count { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.plan-list { max-height: 900px; margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.plan-row { width: 100%; padding: 10px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; border: 0; border-top: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; font: inherit; font-size: 14px; }
+.plan-row[aria-pressed="true"] { background: var(--mist); box-shadow: inset 3px 0 0 var(--accent-contrast); }
+.plan-row:focus-visible, .plan-period:focus-visible { outline: 3px solid var(--accent-contrast); outline-offset: -3px; }
+.plan-row-name { color: var(--muted); font-size: 12px; }
+.plan-row-name strong { color: var(--ink); font-size: 16px; }
+.plan-row-price { text-align: right; font-variant-numeric: tabular-nums; }
+.plan-row-price small { margin-left: 8px; color: var(--muted); }
+.plan-row-state { color: var(--muted); }
+.plan-row-state.long, .plan-now.long, .plan-facts .long, .plan-chip.long { color: #5fcfc6; }
+.plan-row-state.short, .plan-now.short, .plan-facts .short, .plan-chip.short { color: #ff8d86; }
+.plan-chips { display: flex; justify-content: flex-end; gap: 8px; }
+.plan-chip { color: var(--muted); font-size: 12px; font-style: normal; white-space: nowrap; }
+.plan-chip.long, .plan-chip.short { font-weight: 700; }
+.plan-more { width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid var(--line-strong); }
+.plan-more[hidden] { display: none; }
+.plan-detail { scroll-margin-top: 90px; }
+.plan-detail-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 20px; }
+.plan-detail-price { margin: 4px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.plan-detail-price strong { color: var(--ink); font-size: 20px; }
+.plan-now { margin: 0; padding: 8px 12px; border: 1px solid currentcolor; border-radius: var(--radius-tag); color: var(--muted); font-size: 18px; font-weight: 700; }
+.plan-alert { margin: 16px 0 0; padding: 10px 12px; border-left: 4px solid var(--warning); background: var(--mist); }
+.plan-wait { margin: 18px 0 6px; font-size: 18px; }
+.plan-figures, .plan-facts { margin: 18px 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.plan-figures > div { min-width: 0; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-tag); background: var(--mist); }
+.plan-figures dt, .plan-facts dt { color: var(--muted); font-size: 13px; }
+.plan-figures dd { margin: 4px 0 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan-figures dd small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.plan-verdict { margin: 0 0 8px; padding: 10px 12px; border-left: 4px solid var(--danger); background: var(--mist); font-size: 15px; }
+.plan-verdict strong { margin-right: 8px; }
+.plan-facts { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; }
+.plan-facts > div { padding: 8px 0; display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
+.plan-facts dd { margin: 0; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+.plan-detail h4 { margin: 22px 0 0; font-size: 16px; }
+.plan-chart { margin-top: 20px; }
+.plan-chart-readout { min-height: 3em; margin: 0 0 10px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.plan-chart-readout strong { margin-right: 6px; color: var(--ink); }
+.plan-chart-plot { position: relative; height: 340px; margin-left: 68px; touch-action: pan-y; }
+.plan-chart-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.plan-chart-plot path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plan-chart-plot rect { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plan-chart-plot .grid { stroke: var(--line); }
+.plan-chart-plot .rise { stroke: #26a39a; }
+.plan-chart-plot .fall { stroke: #ef5350; }
+.plan-chart-plot .body.rise { fill: var(--paper); }
+.plan-chart-plot .body.fall { fill: #ef5350; }
+.plan-chart-plot .ema20, .plan-chart-plot .ema50 { stroke: #7488f5; stroke-width: 2; }
+.plan-chart-plot .ema50 { stroke-dasharray: 5 4; }
+.plan-chart-plot .level { stroke: var(--ink); stroke-width: 1.5; }
+.plan-chart-plot .level.target { stroke: var(--mint); stroke-dasharray: 8 4; }
+.plan-chart-plot .level.stop { stroke: var(--warning); stroke-dasharray: 3 3; }
+.plan-level { position: absolute; left: 4px; padding: 0 6px; transform: translateY(-50%); border: 1px solid var(--ink); border-radius: 3px; color: var(--ink); background: var(--paper); font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.plan-level.target { border-color: var(--mint); }
+.plan-level.stop { border-color: var(--warning); }
+.plan-chart-axis { margin-left: 68px; }
+.plan-legend { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; }
+.plan-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.plan-legend i { width: 10px; height: 14px; border: 1px solid #26a39a; }
+.plan-legend .fall { border-color: #ef5350; background: #ef5350; }
+.plan-legend .ema20, .plan-legend .ema50 { width: 18px; height: 0; border: 0; border-top: 2px solid #7488f5; }
+.plan-legend .ema50 { border-top-style: dashed; }
+@media (max-width: 900px) {
+  .plan-columns { grid-template-columns: minmax(0, 1fr); }
+  .plan-list { max-height: 420px; }
+}
+@media (max-width: 760px) { .plans-intro .panel-header { align-items: flex-start; } }
+@media (max-width: 600px) {
+  .plan-periods { gap: 6px; }
+  .plan-period { padding: 10px 8px; }
+  .plan-period small { font-size: 12px; }
+  .plan-chart-plot { height: 280px; }
+  .plan-chart-plot, .plan-chart-axis { margin-left: 56px; }
+  .plan-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
