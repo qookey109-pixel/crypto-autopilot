@@ -36,7 +36,7 @@ def main():
             result = publish(api, record)
         else:
             # A stale maintenance draft needs review, not a failed write attempt.
-            # Retain an explicit nonzero outcome; never claim healthy delivery.
+            # It stays unready, so the publish job is skipped, and shows a warning.
             result = preflight_existing_delivery_draft(
                 api, record["evidence"]["main_sha"]
             ) or {"status": "READ_ONLY_COMPLETE"}
@@ -50,7 +50,12 @@ def main():
         if summary_path:
             Path(summary_path).write_text(report, encoding="utf-8")
         print(json.dumps(result, sort_keys=True))
-        return 1 if result["status"] == "STALE_DRAFT_REVIEW_REQUIRED" else 0
+        if result["status"] == "STALE_DRAFT_REVIEW_REQUIRED":
+            print(
+                "::warning title=Stale maintenance draft::"
+                f"PR #{result['pr']} is behind main. Nothing was published; review or close it."
+            )
+        return 0
     except (Stop, KeyError, TypeError, ValueError, OSError) as exc:
         code = str(exc) if isinstance(exc, Stop) else "UNKNOWN_INVALID_INPUT"
         # No exception text from API/metadata/OS is exposed.

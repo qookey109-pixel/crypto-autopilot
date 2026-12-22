@@ -795,6 +795,7 @@ PR / merge / deployment / natural schedule：各自狀態
   1. 抄錄固定錯誤代碼、run URL、main SHA、缺失欄位；不下載 logs／artifact、不索取 secrets。
   2. 403／CI 待批准：列所缺權限與使用者操作位置；不重試或切換 token。
   3. MAIN_CHANGED：重查 main；已有維護 PR 基底落後就交由使用者審查／合併或明確處置，機器人不 rebase／force-push。
+     過期草稿（STALE_DRAFT_REVIEW_REQUIRED）只顯示警告，不使工作失敗，也不發布；其他停止代碼仍為失敗。
   4. MANUAL_EDIT：保留原文和現有 PR，列出衝突路徑，不覆寫。
   5. 程式缺陷：使用既有 Work Item 欄位寫明預期與實際、重現 fixture、允許檔案、最小修正、雲端測試與驗收。自動程序只輸出工作卡，不開 issue／貼 label。
 - 驗收：下一模型可從 GitHub 取得全部輸入；缺任一來源標 UNKNOWN，不能靠聊天或本機補齊。
