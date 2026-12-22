@@ -9,6 +9,7 @@ from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import price_family_evaluation_v0_2 as price
 from crypto_autopilot.research import strategy_generator_v0_1 as generator
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
+from scripts import run_strategy_generation_v0_1 as command
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,6 +22,10 @@ CONFIG = _load("config/strategy_generation_v0_1.json")
 BUDGET = _load(CONFIG["trial_budget"])
 PLAN = _load(CONFIG["shared_plan"])
 LEDGER = _load(CONFIG["ledger"])
+PANEL = _load("config/strategy_generation_v0_2.json")
+PANEL_BUDGET = _load(PANEL["trial_budget"])
+PANEL_PLAN = _load(PANEL["shared_plan"])
+PANEL_LEDGER = _load(PANEL["ledger"])
 
 
 def _small(days: int = 120) -> dict:
@@ -127,6 +132,80 @@ class LedgerTests(unittest.TestCase):
         for group in groups.values():
             for candidate in group:
                 self.assertEqual(len(shared._neighbors(group, candidate)), 2)
+
+
+class AllCoinVersionTests(unittest.TestCase):
+    """V0.2 reuses the parts of V0.1 on the 4h and daily bars of the all-coin plan."""
+
+    def test_only_the_horizons_changed_in_the_parts(self) -> None:
+        for name in ("triggers", "filters", "exits"):
+            self.assertEqual(PANEL["parts"][name], CONFIG["parts"][name])
+        self.assertEqual(PANEL["limits"], CONFIG["limits"])
+        self.assertEqual(
+            set(PANEL["parts"]["horizons"]), set(PANEL_PLAN["rules"]["horizon_intervals"])
+        )
+        self.assertFalse(any(PANEL["authority"].values()))
+
+    def test_the_budget_keeps_the_cap_of_the_all_coin_plan(self) -> None:
+        trials = {a["name"]: a["trials"] for a in PANEL_BUDGET["allocations"]}
+        cap = PANEL_PLAN["trial_budget"]
+        self.assertEqual(PANEL_BUDGET["maximum_trials"], cap["maximum_trials"])
+        self.assertEqual(trials["registered_all_coin"], cap["used_by_this_plan"])
+        reversal = _load("config/trendline_reversal_research_plan_v0_1.json")
+        self.assertEqual(trials["trendline_reversal"], sum(reversal["candidate_count"].values()))
+        self.assertLessEqual(sum(trials.values()), cap["maximum_trials"])
+        self.assertFalse(PANEL_BUDGET["rules"]["maximum_may_be_raised_after_results"])
+
+    def test_the_recorded_ledger_is_complete(self) -> None:
+        generator.verify_ledger(PANEL_LEDGER, PANEL, PANEL_BUDGET)
+        groups = generator.submitted_candidates(PANEL_LEDGER, PANEL, 1)
+        candidates = [c for group in groups.values() for c in group]
+        self.assertEqual(len({c.candidate_id for c in candidates}), 24)
+        self.assertTrue(all(c.candidate_id.startswith("sg-v0-2-") for c in candidates))
+        with self.assertRaises(generator.StrategyGenerationError):
+            generator.verify_ledger(PANEL_LEDGER, CONFIG, BUDGET)
+
+    def test_ideas_submitted_for_the_first_history_are_not_drawn(self) -> None:
+        horizons = PANEL["parts"]["horizons"]
+        submitted = {
+            row["idea"]
+            for row in LEDGER["batches"][0]["ideas"]
+            if row["status"] == "SUBMITTED" and row["idea"].split("/")[2] in horizons
+        }
+        self.assertEqual(set(PANEL["tried_on_other_history"]), submitted)
+        everything = copy.deepcopy(PANEL)
+        everything["limits"]["ideas_drawn_per_batch"] = 10_000
+        drawn = {idea.key for idea, _ in generator.draw_ideas(everything, set())}
+        self.assertEqual(len(drawn), 8 * 4 * 2 * 3 - len(submitted))
+        self.assertFalse(drawn & submitted)
+
+    def test_a_family_closed_on_other_prices_stays_open(self) -> None:
+        closed = [
+            {"family": "momentum", "horizon": "SWING", "data_window": {"provider": provider}}
+            for provider in ("binance_usdm", "pionex_public_futures")
+        ]
+        self.assertEqual(command.closed_on_this_history(CONFIG, closed), closed[:1])
+        self.assertEqual(command.closed_on_this_history(PANEL, closed), closed[1:])
+
+    def test_daily_and_4h_bars_run_on_4h_candles_without_future_bars(self) -> None:
+        config = copy.deepcopy(PANEL)
+        config["synthetic_markets"]["paths_per_market"] = 1
+        lab = generator.Laboratory(
+            config, PANEL_PLAN, shared.risk_from_config(_load("config/strategy_v0_1.json"))
+        )
+        for horizon, bars in (("SWING", 1), ("POSITION", 6)):
+            for trigger in config["parts"]["triggers"]:
+                idea = generator.Idea(trigger, "none", horizon, "quick")
+                candidate = generator.candidates_for(idea, config)[0]
+                plans = lab.plans(candidate, "NONE", 0)
+                with self.subTest(idea.key):
+                    self.assertTrue(plans)
+                    self.assertFalse(generator.uses_future_bars(lab, candidate))
+                    closing = {(p.signal_time_ms // (240 * 60_000)) % bars for p in plans}
+                    self.assertEqual(closing, {bars - 1})
+        swing, daily = (lab.series("NONE", h)[0] for h in ("SWING", "POSITION"))
+        self.assertEqual((swing.step_ms, daily.step_ms), (240 * 60_000,) * 2)
+        self.assertEqual(len(daily.candles) - len(swing.candles), 300 * 6)
 
 
 class DrawTests(unittest.TestCase):
