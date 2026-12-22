@@ -16,6 +16,7 @@ from typing import Any
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
+from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
@@ -55,6 +56,7 @@ COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
 EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
+HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -67,6 +69,11 @@ CHANCE = {
     "MEAN_RETURN_IS_SIGNIFICANT": "PROFIT_COULD_BE_CHANCE",
     "TIMING_IS_SIGNIFICANT": "TIMING_COULD_BE_CHANCE",
 }
+FIXED_VERSION_FIGURES = (
+    "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
+    "total_return_pct", "always_hedged_total_return_pct", "annualized_sharpe",
+    "daily_drawdown_pct", "average_exposure", "result_parts",
+)
 PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
 TRADER_DAY = "qookey-research-traders-day-v0.1"
 Rows = Mapping[str, Mapping[str, Any]]
@@ -453,6 +460,8 @@ def _explain(
     if schema == TRENDLINE_BREAK_REPORT:
         full = load_plan(report["run"]["plan"], read)
         return _explain_fixed_versions(report, full, trendline_break.members(full), read)
+    if schema == HEDGED_REPORT:
+        return _explain_hedged_funding(report, plan, read)
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
@@ -572,17 +581,20 @@ def _gate(
 def _version_gates(
     version: Mapping[str, Any], plan: Mapping[str, Any], edge_policy: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
-    """Restate every check of one fixed version with its measured value."""
+    """Restate every check of one fixed version with its measured value.
+
+    Some plans have checks of their own. A recorded check without a rule here is an error.
+    """
 
     rule, edge, strategy = plan["gates"], plan["decision"]["edge_policy"], plan["strategy"]
     # A later plan on the same years also counts the versions that were tested before it.
-    alpha = edge_policy["policy"]["alpha"] / strategy.get(
+    alpha = edge_policy["policy"]["alpha"] * rule.get("share_of_policy_alpha", 1) / strategy.get(
         "versions_on_these_years", len(strategy["versions"]))
     worst, trades = min(version["year_return_pct"]), min(version["year_trades_per_setting"])
     coins, share = version["breadth"]["coins_judged"], version["breadth"]["share"]
     trimmed = version["total_return_without_best_coins_pct"]
     stressed = version["total_return_with_stress_costs_pct"]
-    chance, timing = version["bootstrap"]["p_value"], version["timing"]["p_value"]
+    chance, total = version["bootstrap"]["p_value"], version["total_return_pct"]
     rows = {
         "profit_in_every_year": _gate(
             "PROFIT_IN_EVERY_YEAR", worst > 0,
@@ -607,10 +619,20 @@ def _version_gates(
         "mean_return_is_significant": _gate(
             "MEAN_RETURN_IS_SIGNIFICANT", chance <= alpha,
             {"maximum_p_value": alpha}, {"p_value": chance}, edge),
-        "timing_is_significant": _gate(
-            "TIMING_IS_SIGNIFICANT", timing <= alpha,
-            {"maximum_p_value": alpha}, {"p_value": timing}, edge),
     }
+    if "timing" in version:
+        timing = version["timing"]["p_value"]
+        rows["timing_is_significant"] = _gate(
+            "TIMING_IS_SIGNIFICANT", timing <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": timing}, edge)
+    if "always_hedged_total_return_pct" in version:
+        control, drawdown = version["always_hedged_total_return_pct"], version["daily_drawdown_pct"]
+        rows["better_than_always_hedged"] = _gate(
+            "BETTER_THAN_ALWAYS_HEDGED", total > control,
+            {"return_pct_above": round(control, 4)}, {"return_pct": round(total, 4)})
+        rows["profit_exceeds_drawdown"] = _gate(
+            "PROFIT_EXCEEDS_DRAWDOWN", total > drawdown,
+            {"return_pct_above": round(drawdown, 4)}, {"return_pct": round(total, 4)})
     if {name: gate["passed"] for name, gate in rows.items()} != version["checks"]:
         raise FeedbackError("the recorded checks do not follow from their numbers")
     return list(rows.values())
@@ -645,10 +667,7 @@ def _explain_fixed_versions(
             "settings": len(settings),
             "settings_with_profit_every_year": sum(min(row) > 0 for row in years),
             "settings_losing_every_year": sum(max(row) < 0 for row in years),
-            **{key: version[key] for key in (
-                "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
-                "total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
-                "average_exposure")},
+            **{key: version[key] for key in FIXED_VERSION_FIGURES if key in version},
         }
         findings = []
         if version["total_return_pct"] > 0:
@@ -676,6 +695,43 @@ def _explain_fixed_versions(
                           "reject" if rejected else "pass"]},
         })
     return output
+
+
+def _explain_hedged_funding(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain the one version that buys spot and shorts the perpetual."""
+
+    result, horizon, name = report["result"], "POSITION", "HEDGED_FUNDING"
+    data, years = plan["data"], report["setting_year_return_pct"]
+    [item] = _explain_fixed_versions(
+        {**report, "versions": {name: result}, "setting_year_return_pct": {name: years}},
+        {**plan, "data": {**data, "coins": [{"symbol": s} for s in data["symbols"]]},
+         "strategy": {**plan["strategy"], "horizon": horizon, "versions": [name]}},
+        hedged.settings(plan), read)
+    parts = result["result_parts"]
+    before = parts["funding_usd"] + parts["price_gap_usd"]
+    causes = {
+        "NO_PROFIT_BEFORE_COSTS": before <= 0,
+        "COSTS_LARGER_THAN_PROFIT": 0 < before <= parts["costs_usd"],
+    }
+    item["findings"] += [{"code": code, "horizon": horizon, "measured": dict(parts)}
+                         for code, found in causes.items() if found]
+    if not result["checks"]["better_than_always_hedged"]:
+        item["findings"].append({
+            "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": horizon,
+            "measured": {name: result["total_return_pct"],
+                         hedged.ALWAYS: result["always_hedged_total_return_pct"]}})
+    item["result"]["candidates"][name]["cost_breakdown"] = parts
+    [perpetual] = item["data_used"]
+    return [{
+        **item,
+        "more_data": [{**perpetual, "provider": data["spot_provider"],
+                       "symbols": [s.removesuffix("_PERP") for s in data["symbols"]]}],
+        # The control cannot pass, but its result is seen, so it counts as a trial too.
+        "trials": [*item["trials"], f"{hedged.ALWAYS}:{horizon}"],
+        "extra": {**item["extra"], "group": f"{hedged.HEDGED}:{horizon}"},
+    }]
 
 
 def _coin_gates(
