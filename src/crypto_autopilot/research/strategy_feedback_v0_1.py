@@ -471,11 +471,12 @@ def _explain(
             lambda _, horizon: compare_with_controls(report["groups"], horizon),
             "divergence_adds_value", "RSI_CONDITION_ADDS_NOTHING")
     if schema in (COIN_BATCH_REPORT, CHANNEL_REPORT):
+        # The complete plan, because it may name another edge policy than the shared one.
         full = load_plan(report["run"]["plan"], read)
         registry_config = read(shared["trial_registry"]["registry_config"])
         if schema == CHANNEL_REPORT:
             output = _explain_all_coins(
-                report, shared, policy, settings, channel.strategies(full, registry_config))
+                report, full, policy, settings, channel.strategies(full, registry_config))
             return _compare_with_control(
                 output, report["comparison"],
                 lambda family, horizon: channel.compare_with_control(
@@ -484,7 +485,7 @@ def _explain(
         if report["batch_sha256"] != plan["generated_batch"]["batch_sha256"]:
             raise FeedbackError("the evaluated ideas differ from the recorded batch")
         return _explain_all_coins(
-            report, shared, policy, settings, all_coin_strategies(full, registry_config))
+            report, full, policy, settings, all_coin_strategies(full, registry_config))
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:

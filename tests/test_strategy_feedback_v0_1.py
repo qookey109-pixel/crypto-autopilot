@@ -697,6 +697,10 @@ class CoinBatchFeedbackTests(unittest.TestCase):
             coin_batch_report({**others, self.LEADER: [3.0, 4.0]}))}
         self.assertEqual(len(records), 6)
         self.assertEqual(records[self.LEADER]["outcome"], "FORWARD_SHADOW_REVIEW")
+        # The plan names its own policy, and the shared plan names the older one.
+        [source] = {g["threshold_source"] for g in records[self.LEADER]["gates"]
+                    if g["gate"] == "OVERFITTING_CHECKS"}
+        self.assertEqual(source, runner.load_plan(COIN_BATCH_PLAN)["decision"]["edge_policy"])
         self.assertEqual({len(r["trials"]) for r in records.values()}, {104})
         self.assertFalse(any(r["change_requests"] for r in records.values()))
         summary = feedback.summarize([*explain(reversal_report({})), *records.values()])
