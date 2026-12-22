@@ -1,10 +1,12 @@
 {
   "schema": "qookey-fibonacci-pullback-research-plan-v0.1",
   "status_date": "2026-12-22",
-  "status": "RULES_FROZEN_NOT_IMPLEMENTED",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-authority.json",
   "purpose": "Test whether Fibonacci retracement levels add anything to an ordinary pullback strategy.",
   "frozen_before": "The rules were written while the first trend-family result was still unread.",
   "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "candidate_plan": "config/price_family_historical_evaluation_v0_2.json",
   "rules": {
     "swing_point": "A high or low that is strictly beyond every bar within swing_bars on both sides. It counts only after the right-hand bars have closed.",
     "up_leg": "A confirmed swing low followed by a higher confirmed swing high, at least 3 ATR14 apart",
@@ -32,10 +34,10 @@
     "best_possible_outcome": "STAGE_TWO_REVIEW"
   },
   "authority": {
-    "execution_authorized": false,
-    "workflow_created": false,
+    "execution_authorized": true,
+    "workflow_created": true,
     "schedule_authorized": false,
-    "provider_access_authorized": false,
+    "provider_access_authorized": true,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
     "strategy_registration_authorized": false,

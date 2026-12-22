@@ -12,6 +12,7 @@ on:
           - trend-v0-1
           - breakout-reversion-v0-2
           - market-state-v0-1
+          - fibonacci-pullback-v0-1
 
 permissions:
   contents: read
