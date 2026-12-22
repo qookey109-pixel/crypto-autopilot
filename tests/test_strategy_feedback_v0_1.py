@@ -23,7 +23,9 @@ from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # no
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
+from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as idea_years  # noqa: E402
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged  # noqa: E402
+from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
@@ -40,8 +42,10 @@ PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
+SECOND_BATCH_PLAN = "config/generated_pionex_batch_2_evaluation_v0_1.json"
 EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
 BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
+THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
@@ -189,16 +193,18 @@ def reversal_report(returns: dict[str, list[float]], **values) -> dict:
             "run": {"run_id": "9", "main_sha": SHA, "plan": REVERSAL_PLAN}}
 
 
-def coin_batch_report(returns: dict[str, list[float]], **values) -> dict:
+def coin_batch_report(
+    returns: dict[str, list[float]], path: str = COIN_BATCH_PLAN,
+    strategies=batches.all_coin_strategies, **values,
+) -> dict:
     """The all-coin report with a generated batch and every earlier trial."""
 
-    plan = runner.load_plan(COIN_BATCH_PLAN)
-    tested = batches.all_coin_strategies(
-        plan, runner.load(plan["trial_registry"]["registry_config"]))
+    plan = runner.load_plan(path)
+    tested = strategies(plan, runner.load(plan["trial_registry"]["registry_config"]))
     value = coin_report(returns, more=tested.trials[64:], selectable=tested.selectable, **values)
     return {**value, "schema": feedback.COIN_BATCH_REPORT,
             "batch_sha256": plan["generated_batch"]["batch_sha256"],
-            "run": {"run_id": "10", "main_sha": SHA, "plan": COIN_BATCH_PLAN}}
+            "run": {"run_id": "10", "main_sha": SHA, "plan": path}}
 
 
 def channel_report(returns: dict[str, list[float]], **values) -> dict:
@@ -217,8 +223,13 @@ def earlier_years_report(path: str = EARLIER_PLAN, *, alpha: float = 0.025, **ch
     """Fixed versions. `changes` gives new figures for the version of that name."""
 
     plan = runner.load_plan(path)
-    members = (trendline_break.members(plan) if path == BREAK_PLAN else earlier.members(
-        plan, runner.load(plan["trial_registry"]["registry_config"])))
+    if path == EARLIER_PLAN:
+        schema, members = feedback.EARLIER_YEARS_REPORT, earlier.members(
+            plan, runner.load(plan["trial_registry"]["registry_config"]))
+    elif path == BREAK_PLAN:
+        schema, members = feedback.TRENDLINE_BREAK_REPORT, trendline_break.members(plan)
+    else:
+        schema, members = feedback.IDEA_YEARS_REPORT, idea_years.members(plan)
     settings = {c.candidate_id: dict(c.parameters) for c in members}
     versions = {}
     for name in plan["strategy"]["versions"]:
@@ -245,9 +256,8 @@ def earlier_years_report(path: str = EARLIER_PLAN, *, alpha: float = 0.025, **ch
             "by_coin": {"BTCUSDT": {"trades": 5.0, "net_result_usd": 9.0}},
         }
     outcomes = {v["outcome"] for v in versions.values()}
-    schema = (feedback.TRENDLINE_BREAK_REPORT if path == BREAK_PLAN
-              else feedback.EARLIER_YEARS_REPORT)
     return {"schema": schema, "settings": settings, "versions": versions,
+            "idea": plan["strategy"].get("idea"),
             "setting_year_return_pct": {
                 name: {key: [1.0, 2.0, 3.0] for key in settings} for name in versions},
             "outcome": "REJECT" if outcomes == {"REJECT"} else "FORWARD_SHADOW_REVIEW",
@@ -723,6 +733,19 @@ class ReversalFeedbackTests(unittest.TestCase):
 class CoinBatchFeedbackTests(unittest.TestCase):
     LEADER, IDEA = "macd_turn/none/balanced:POSITION", "macd_turn/none/POSITION/balanced"
 
+    def test_a_later_batch_counts_every_trial_before_it(self) -> None:
+        leader = "trend_pullback/none/quick:SWING"
+        records = {r["group"]: r for r in explain(coin_batch_report(
+            {leader: [3.0, 4.0], self.LEADER: [5.0, 6.0]}, SECOND_BATCH_PLAN, later.strategies))}
+        self.assertEqual(len(records), 6)
+        self.assertEqual(records[leader]["outcome"], "FORWARD_SHADOW_REVIEW")
+        # An idea of the first batch is not judged again.
+        self.assertNotIn(self.LEADER, records)
+        self.assertEqual({len(r["trials"]) for r in records.values()}, {160})
+        summary = feedback.summarize(
+            [*explain(coin_batch_report({})), *explain(channel_report({})), *records.values()])
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 160})
+
     def test_only_generated_ideas_get_records_but_every_trial_counts(self) -> None:
         # The reversal and a registered family would win, but they are only compared.
         others = {"trendline_reversal:SWING": [5.0, 6.0], "breakout:SWING": [5.0, 6.0]}
@@ -860,6 +883,21 @@ class EarlierYearsFeedbackTests(unittest.TestCase):
             change(value)
             with self.assertRaisesRegex(feedback.FeedbackError, message):
                 explain(value)
+
+    def test_a_generated_idea_keeps_its_name_from_the_batch(self) -> None:
+        [record] = explain(earlier_years_report(
+            THRUST_PLAN, alpha=0.05 / 4, EVERY_SIGNAL={"timing": 0.013}))
+        self.assertEqual([f["code"] for f in record["findings"]],
+                         ["TIMING_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"])
+        self.assertEqual(record["trials"], ["volume_thrust/none/wide:SWING:EVERY_SIGNAL"])
+        [closed] = record["closed_combinations"]
+        self.assertEqual((closed["family"], closed["horizon"]),
+                         ("volume_thrust/none/wide", "SWING"))
+        self.assertIn(closed["family"], {r["family"] for r in explain(coin_batch_report({}))})
+        self.assertIn("Close volume_thrust/none/SWING/wide", record["plan_says_next"])
+        value = {**earlier_years_report(THRUST_PLAN, alpha=0.05 / 4), "idea": "another"}
+        with self.assertRaisesRegex(feedback.FeedbackError, "idea differs"):
+            explain(value)
 
     def test_each_version_gets_its_own_files(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
