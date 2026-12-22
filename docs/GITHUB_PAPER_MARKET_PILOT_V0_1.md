@@ -79,3 +79,10 @@ review and a new bounded authorization. It must isolate the account, bind
 the exact revision and absolute expiry, preserve the four-request ceiling
 and verify the first observation before any second one. No such test is
 enabled here. The empty registry still requires zero positions.
+
+## Health status after review
+
+Health V0.2 lists both slots as `MISSED` and the pilot as `REVIEWED_MISS`. The
+windows cannot be rerun, so an alert for them could never clear and hid new
+failures behind a permanent one. The exemption names the two run IDs above. A
+missing, additional, failed or different run still alerts.

@@ -41,7 +41,7 @@ def main() -> int:
             workflow=item.workflow,
             token=token,
             branch="main",
-            allowed_events=item.allowed_events,
+            allowed_events=item.fetch_events,
         )
         for item in expectations
     }
