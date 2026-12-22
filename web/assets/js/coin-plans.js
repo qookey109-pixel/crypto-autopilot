@@ -374,6 +374,7 @@ function renderCoinPlans() {
   const body = document.getElementById("plan-body");
   const { index } = planView;
   body.hidden = !index;
+  showPageTime(index ? `${homeTime(index.generatedAtMs)} 更新` : "無法核對", "plans");
   if (!index) {
     status.textContent = "還沒有可以顯示的方案。雲端每小時更新一次，請稍後重新整理。";
     return;

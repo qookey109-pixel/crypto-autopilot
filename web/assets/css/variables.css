@@ -1,32 +1,97 @@
+/* Three themes: 晴黃 (default), 青檸 (.th-lime) and 暗色 (.th-dark). theme.js puts the class on
+   the root element. tests/test_dashboard_themes.py checks the contrast of every pair in use. */
 :root {
-  --mint: #b9e87b;
-  --hero-teal: #0b1320;
-  --accent-contrast: #b9e87b;
-  --accent-contrast-light: #d2f2a9;
-  --ink: #e8eef7;
-  --ink-soft: #f3f6fc;
-  --muted: #bccadb;
-  --paper: #131e2e;
-  --mist: #182638;
-  --cloud: #3b4e67;
-  --danger: #ffaaa2;
-  --warning: #f4cd78;
-  --safe: #b9e87b;
-  --rise: #3ccf91;
-  --fall: #ff7d76;
+  color-scheme: light;
+  --hero: #ffe27a;
+  --glow-warm: rgba(255, 138, 101, .55);
+  --glow-cool: rgba(104, 186, 255, .5);
+  --glow-soft: rgba(255, 255, 255, .65);
+  --hero-muted: #5a502c;
+  --hero-line: rgba(20, 21, 24, .16);
+  --hero-line-strong: rgba(20, 21, 24, .38);
+  --hero-card: rgba(255, 255, 255, .58);
+  --page: #fff6d8;
+  --card: #fffdf4;
+  --hover: #f0e9f7;
+  --line: #eadca6;
+  --line-strong: #9a8a52;
+  --ink: #141518;
+  --muted: #675a2b;
+  --rise: #0b7a50;
+  --fall: #b42d29;
+  --rise-deep: #075236;
+  --fall-deep: #7d1c19;
+  --rise-tint: 11, 122, 80;
+  --fall-tint: 180, 45, 41;
+  --long-text: #146e98;
+  --short-text: #b03a6e;
+  --warn-text: #8a5300;
+  --run-ok: #3e9b74;
+  --run-bad: #d9605a;
+  --run-idle: #8e939c;
+  --ema: #5b6fd8;
+  --dots: rgba(20, 21, 24, .18);
+  --inverse: #141518;
+  --inverse-text: #f2f0ea;
+
+  /* The same in every theme, each with one meaning. */
+  --accent: #2f5bff;
+  --long: #4fb8e0;
+  --short: #e68bb0;
+  --warn: #e3c14b;
+  --lavender: #cbb8f0;
+  --on-colour: #141518;
+  --on-accent: #ffffff;
+  --bar: #141518;
+  --bar-line: #3a3c42;
+  --bar-text: #f7f3ea;
+  --bar-muted: #a9acb4;
+
+  --font-ui: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  --page-max-width: 1344px;
+}
+.th-lime {
+  --hero: #b2efd6;
+  --glow-warm: rgba(255, 214, 84, .8);
+  --glow-cool: rgba(255, 232, 130, .75);
+  --glow-soft: rgba(255, 255, 255, .6);
+  --hero-muted: #42513a;
+  --page: #fff7d6;
+  --line: #d6e4b4;
+  --line-strong: #7f9160;
+  --muted: #4c5933;
+}
+.th-dark {
+  color-scheme: dark;
+  --hero: #15171c;
+  --glow-warm: rgba(230, 139, 176, .3);
+  --glow-cool: rgba(47, 91, 255, .5);
+  --glow-soft: rgba(79, 184, 224, .16);
+  --hero-muted: #b4b6bd;
+  --hero-line: rgba(242, 240, 234, .16);
+  --hero-line-strong: rgba(242, 240, 234, .38);
+  --hero-card: rgba(14, 15, 17, .5);
+  --page: #1a1c22;
+  --card: #22252c;
+  --hover: #2d2a3a;
+  --line: #363a44;
+  --line-strong: #757b89;
+  --ink: #f2f0ea;
+  --muted: #a4a9b4;
+  --rise: #5fd9a0;
+  --fall: #ff8077;
+  --rise-deep: #8cebc0;
+  --fall-deep: #ffb3ad;
+  --rise-tint: 95, 217, 160;
+  --fall-tint: 255, 128, 119;
+  --long-text: #7fd0ee;
+  --short-text: #f2a6c6;
+  --warn-text: #e3c14b;
   --run-ok: #4fa37e;
   --run-bad: #e0736c;
-  --line: #304057;
-  --line-strong: #435873;
-  --font-ui: Inter, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-ui);
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --data-accent: #8eddf3;
-  --ai-accent: #c5b4ff;
-  --page-max-width: 1200px;
-  --shadow-sm: 0 2px 4px rgba(8, 9, 10, .03);
-  --shadow-card: 0 2px 4px rgba(8, 9, 10, .05);
-  --radius-tag: 4px;
-  --radius-card: 16px;
-  --radius-large: 24px;
+  --ema: #8c9cff;
+  --dots: rgba(242, 240, 234, .14);
+  --inverse: #0e0f12;
 }

@@ -1687,6 +1687,19 @@ async function loadData() {
   }
 }
 
+// How much of the page is above the bottom edge of the screen.
+function showReadShare() {
+  const beyond = document.documentElement.scrollHeight - window.innerHeight;
+  const share = beyond > 1 ? Math.min(1, Math.max(0, window.scrollY / beyond)) : 1;
+  document.querySelector("#read-share").textContent = `${Math.round(share * 100)}%`;
+  document.querySelector("#read-line").style.transform = `scaleX(${share})`;
+}
+
+function openMenu(open) {
+  document.querySelector(".site-header").classList.toggle("menu-open", open);
+  document.querySelector("#menu-button").setAttribute("aria-expanded", String(open));
+}
+
 const titles = {
   overview: "總覽",
   plans: "交易方案",
@@ -1712,11 +1725,15 @@ function viewFromLocation() {
 function activateView(view, { updateHistory = false } = {}) {
   const target = document.querySelector(`#view-${view}`);
   if (!target) return;
-  const isOverview = view === "overview";
-  document.body.classList.toggle("subview-active", !isOverview);
   const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
   const group = subNav?.dataset.group ?? view;
   document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
+  document.querySelectorAll(".nav-marks i").forEach(mark => {
+    mark.classList.toggle("active", mark.dataset.group === group);
+  });
+  pageGroup = group;
+  showPageTime();
+  openMenu(false);
   markCutTabs();
   document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
     const isSection = item.classList.contains("nav-item");
@@ -1736,6 +1753,7 @@ function activateView(view, { updateHistory = false } = {}) {
     window.history.pushState({ view }, "", targetUrl);
   }
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  showReadShare();
   if (view === "backtests" && window.location.hash === "#backtests-evidence") {
     const evidence = document.querySelector("#backtests-evidence");
     evidence?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -1764,11 +1782,24 @@ document.querySelectorAll(".table-wrap").forEach((wrap, index) => {
 });
 
 // The right edge of a tab bar fades while more tabs lie beyond it.
-const markCutTabs = () => document.querySelectorAll(".nav-list, .sub-nav").forEach(bar =>
+const markCutTabs = () => document.querySelectorAll(".sub-nav").forEach(bar =>
   bar.classList.toggle("is-cut", bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4));
-document.querySelectorAll(".nav-list, .sub-nav").forEach(bar =>
+document.querySelectorAll(".sub-nav").forEach(bar =>
   bar.addEventListener("scroll", markCutTabs, { passive: true }));
 window.addEventListener("resize", markCutTabs);
+window.addEventListener("scroll", showReadShare, { passive: true });
+new ResizeObserver(showReadShare).observe(document.body);
+
+document.querySelector("#menu-button").addEventListener("click", event => {
+  event.stopPropagation();
+  openMenu(event.currentTarget.getAttribute("aria-expanded") !== "true");
+});
+document.addEventListener("click", () => openMenu(false));
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || document.querySelector("#menu-button").getAttribute("aria-expanded") !== "true") return;
+  openMenu(false);
+  document.querySelector("#menu-button").focus();
+});
 
 window.addEventListener("popstate", () => activateView(viewFromLocation()));
 window.addEventListener("hashchange", () => activateView(viewFromLocation()));

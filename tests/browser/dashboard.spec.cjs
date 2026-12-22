@@ -17,6 +17,8 @@ const VIEWS = [
 ];
 
 async function openView(page, view) {
+  const menu = page.locator("#menu-button");
+  if (await menu.isVisible()) await menu.click();
   await page.locator(".nav-item", { hasText: Object.fromEntries(VIEWS)[view] }).click();
   const tab = page.locator(`.sub-nav-item[data-view="${view}"]`);
   if (await tab.count()) await tab.click();
@@ -61,7 +63,7 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
   await expect(skipLink).toBeFocused();
 
   await expect(page).toHaveTitle(/Qookey Crypto Autopilot/);
-  await expect(page.locator(".paper-pill")).toContainText("PAPER 模擬");
+  await expect(page.locator(".paper-pill")).toContainText("PAPER 模擬交易");
   await expect(page.locator("#refresh-button")).toBeEnabled();
   await expect(page.locator("#snapshot-label")).not.toHaveText("狀態快照暫時無法讀取");
   await expect(page.locator("#pipeline-list")).not.toBeEmpty();
@@ -689,11 +691,12 @@ test("cloud paper readiness clears stale success when dashboard fetch fails", as
 test("the running account comes first and System navigation works by keyboard", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL, { waitUntil: "networkidle" });
-  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   const equity = await page.locator("#view-overview .home-account").boundingBox();
   expect(equity).not.toBeNull();
   expect(equity.y + equity.height).toBeLessThanOrEqual(844);
 
+  await page.locator("#menu-button").focus();
+  await page.keyboard.press("Enter");
   await page.locator(".nav-item", { hasText: "系統" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#system$/);
@@ -712,7 +715,7 @@ test("the running account comes first and System navigation works by keyboard", 
   expect(new URL(page.url()).hash).toBe("");
 });
 
-test("VNext dark surfaces preserve readable contrast and contain every view on narrow phones", async ({ page, baseURL }) => {
+test("surfaces preserve readable contrast and contain every view on narrow phones", async ({ page, baseURL }) => {
   // A pull request build has no run records, so the job list needs a report here.
   const runs = { ...require("../../web/data/cloud-runs.json"), observedAtUtc: new Date().toISOString() };
   await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: runs }));

@@ -39,6 +39,14 @@ const HOME_STRATEGY_TONES = {
 const homeTime = value => formatTradeTime(value).replace(/^\d{4}\//, "");
 const homeRunState = state => (Object.hasOwn(HOME_RUN_STATES, state) ? HOME_RUN_STATES[state] : ["無法核對", "idle"]);
 
+// The time beside the page name. Each section of the menu shows the time of its own records.
+const PAGE_TIMES = {};
+let pageGroup = "overview";
+function showPageTime(text, ...groups) {
+  for (const group of groups) PAGE_TIMES[group] = text;
+  document.getElementById("page-time").textContent = PAGE_TIMES[pageGroup] ?? "讀取中";
+}
+
 function homeNode(name, className, ...children) {
   const element = document.createElement(name);
   if (className) element.className = className;
@@ -185,6 +193,8 @@ function renderHomeJobs(report) {
   if (!cloudRunReportIsSafe(report)) {
     status.textContent = "雲端執行紀錄暫時無法核對。";
     value.textContent = "—";
+    document.getElementById("bar-jobs").textContent = "—";
+    showPageTime("無法核對", "overview", "strategy", "system");
     summary.textContent = "無法核對";
     renderHomeAlert([]);
     list.replaceChildren(homeNode("li", "", "暫時無法核對排程紀錄，請稍後重新整理。"));
@@ -221,7 +231,10 @@ function renderHomeJobs(report) {
   const old = Date.now() - Date.parse(report.observedAtUtc) > 30 * 60 * 60 * 1000;
   const troubles = [counts.danger ? `${counts.danger} 項失敗` : "", counts.pending ? `${counts.pending} 項比預期晚` : ""]
     .filter(Boolean).join("，");
-  value.replaceChildren(`${jobs.length - counts.danger - counts.pending} / ${jobs.length}`,
+  const share = `${jobs.length - counts.danger - counts.pending} / ${jobs.length}`;
+  document.getElementById("bar-jobs").textContent = `${share} 正常`;
+  showPageTime(`${homeTime(report.observedAtUtc)} 更新`, "overview", "strategy", "system");
+  value.replaceChildren(share,
     homeNode("small", "", "項排程正常"));
   summary.textContent = troubles || `${jobs.length} 項都正常`;
   status.textContent = `${troubles ? `${troubles}。` : "沒有失敗或延遲。"}${old ? "這是較舊的紀錄，" : ""}${
