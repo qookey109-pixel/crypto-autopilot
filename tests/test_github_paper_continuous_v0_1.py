@@ -246,8 +246,7 @@ class AuthorityTests(unittest.TestCase):
                          {"status": "DISABLED", "provider_requests": 0, "remote_writes": 0})
 
     def test_approved_workflow_can_only_write_the_paper_branch_from_one_job(self) -> None:
-        # The account runs. The market context waits for the owner's approval.
-        self.assertEqual(paper.load_scope(), (True, False))
+        self.assertEqual(paper.load_scope(), (True, True))
         workflow = (ROOT / paper.WORKFLOW).read_text(encoding="utf-8")
         self.assertIn('- cron: "37 */2 * * *"', workflow)
         self.assertIn("\npermissions: {}\n", workflow)
@@ -270,9 +269,9 @@ class AuthorityTests(unittest.TestCase):
             path.write_text(json.dumps(
                 {**shipped, "execution_enabled": False,
                  "status": "PREPARED_OWNER_APPROVAL_REQUIRED"}))
-            self.assertEqual(paper.load_scope(path), (False, False))
-            path.write_text(json.dumps({**shipped, "market_context_enabled": True}))
-            self.assertEqual(paper.load_scope(path), (True, True))
+            self.assertEqual(paper.load_scope(path), (False, True))
+            path.write_text(json.dumps({**shipped, "market_context_enabled": False}))
+            self.assertEqual(paper.load_scope(path), (True, False))
 
     def test_only_protected_main_schedule_or_owner_can_run(self) -> None:
         self.assertEqual(paper.authorize("observe", self.ENV, "a" * 40)["trigger"], "schedule")

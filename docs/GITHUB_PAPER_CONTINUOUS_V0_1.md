@@ -45,16 +45,17 @@ account, only a failed GitHub run.
 
 ## Limits
 
-- Twelve cycles per UTC day, so at most 96 public requests per day.
+- Twelve cycles per UTC day, so at most 96 regular public requests per day. The
+  daily market context below adds its own.
 - 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
-## Daily market context (off)
+## Daily market context
 
-Every report says `REGIME_UNAVAILABLE` because the runner reads no market-wide
-data. `daily_market_context_v0_1.py` can supply it. It is connected but switched
-off, and it makes no request while it is off. To start it, set
-`market_context_enabled` to `true` in one reviewed pull request.
+`daily_market_context_v0_1.py` gives one decision per day the state of the whole
+market. The owner approved it on December 22. All other reports still say
+`REGIME_UNAVAILABLE`. To stop it, set `market_context_enabled` to `false` in one
+reviewed pull request. The account then continues without these requests.
 
 **Source.** [Coin Metrics Community data](https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data)
 needs no key or account. Its license, CC BY-NC 4.0, allows public storage with

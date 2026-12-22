@@ -2,7 +2,7 @@
   "schema": "github-paper-continuous-v0.1",
   "status": "OWNER_APPROVED",
   "execution_enabled": true,
-  "market_context_enabled": false,
+  "market_context_enabled": true,
   "branch": "paper-continuous-v0-1",
   "provider": "PIONEX_PUBLIC",
   "strategy_registry": "config/cloud_paper_strategy_registry_v0_1.json",
