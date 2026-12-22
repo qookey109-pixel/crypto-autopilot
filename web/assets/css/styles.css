@@ -501,7 +501,9 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .picker-row strong { font-weight: 600; }
 .plan-picker h3 + .plan-list { margin-top: 12px; }
 .plan-detail .run-strip { margin: 10px 0 0; }
-.plan-columns + .panel { margin-top: 20px; }
+.plan-columns + .panel, .panel + .plan-columns { margin-top: 20px; }
+.plan-picker > .panel-intro { margin: 6px 0 12px; }
+.plan-detail > .line-chart { margin-top: 14px; }
 #system .plan-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .plan-detail > .badge, .plan-detail-header .badge { font-size: 16px; }
 .panel-intro > a { margin-left: 8px; }
@@ -746,7 +748,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-legend .ema50 { border-top-style: dashed; }
 @media (min-width: 901px) {
   /* A short detail stays beside a long list. */
-  #system-job, #strategy-detail { position: sticky; top: 96px; }
+  #system-job, #strategy-detail, #account-market { position: sticky; top: 96px; }
 }
 @media (max-width: 900px) {
   .plan-columns { grid-template-columns: minmax(0, 1fr); }

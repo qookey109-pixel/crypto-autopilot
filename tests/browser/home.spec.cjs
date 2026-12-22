@@ -142,6 +142,40 @@ test("the system page explains one job at a time, trouble first", async ({ page 
   await expect(page.locator("#cloud-run-list")).toContainText("Job ");
 });
 
+test("the risk page states the limits in plain words and drops them when a gate changes", async ({ page }) => {
+  await page.goto("./#gates");
+  const gates = page.locator("#plain-gates .gate");
+  await expect(gates.first()).toContainText("真實下單");
+  await expect(gates.first().locator(".badge")).toHaveText("停用");
+  await expect(page.locator("#all-gates")).toBeHidden();
+  await page.locator("#view-gates > details > summary").click();
+  await expect(page.locator("#all-gates")).toBeVisible();
+  // A tag shows words. Its code stays in the title.
+  await expect(page.locator("#all-gates .badge", { hasText: /[A-Z]_[A-Z]/ })).toHaveCount(0);
+
+  await page.route("**/data/dashboard.json", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.gates.find(gate => gate.name === "策略自動晉升").status = "REVIEW_REQUIRED";
+    await route.fulfill({ response, json: data });
+  });
+  await page.locator("#refresh-button").click();
+  const changed = gates.filter({ hasText: "策略自動晉升" });
+  await expect(changed.locator(".badge")).toHaveText("需要審查");
+  await expect(changed).not.toContainText("再由人決定");
+});
+
+test("the data page counts the pairs and names those that need a review", async ({ page }) => {
+  await page.goto("./#data-health");
+  const rows = page.locator("#market-table tr");
+  await expect(rows.first()).toContainText("已就緒");
+  const review = rows.filter({ hasText: "需要審查" });
+  await expect(page.locator("#market-summary"))
+    .toContainText(`${await rows.count()} 個交易對，${await rows.count() - await review.count()} 個已就緒`);
+  await page.locator("#view-data-health > details > summary").click();
+  await expect(page.locator("#alternative-assets-note")).toContainText("已過，沒有新的排程");
+});
+
 test("the tab bar fades at the right edge only while more tabs are hidden", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("./#strategy");

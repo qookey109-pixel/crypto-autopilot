@@ -215,6 +215,7 @@ each page keeps its own address, such as `#positions`.
 - System: every scheduled job in plain words, the ones that need attention first,
   and the verified data and model facts. Codes, run ids and history records wait
   in one closed section, 技術細節. Data Health and Risk & Gates have their own tabs.
+  Each starts with a plain summary and keeps the original records in a closed section.
 
 A tag has a coloured dot only when its state means something for the reader: red
 for a failure, yellow for waiting, green for good. All other states are grey words.
