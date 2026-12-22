@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_strategy_feedback_v0_1 as runner  # noqa: E402
 import test_market_state_selection_v0_1 as market_state_path  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
+import test_research_traders_v0_1 as trader_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
@@ -873,6 +874,66 @@ class PaperFeedbackTests(unittest.TestCase):
                 self.assertEqual(record["strategies"]["s"]["closed_trades"], len(results))
 
 
+def trader_days(count: int, r: float, *, trader: str = "breakout-4h") -> list[dict]:
+    """Days in which one trader closes ten trades and the others none."""
+
+    config, net = trader_path.CONFIG, 50 * r
+    trade = {"netPnlUsd": net, "feesUsd": 1.0, "r": r, "exitReason": "target"}
+    return [{
+        "schema": feedback.TRADER_DAY, "closesAtMs": trader_path.START + day * trader_path.DAY,
+        "traders": {row["id"]: {
+            "candidateId": row["candidate_id"], "equityUsd": 10_000 + net * 10 * day,
+            "closed": [trade] * 10 if row["id"] == trader else []} for row in config["traders"]},
+    } for day in range(1, count + 1)]
+
+
+class ResearchTraderFeedbackTests(unittest.TestCase):
+    def record(self, days: list[dict], history=None) -> dict:
+        return feedback.trader_record(days, commit=SHA, config=trader_path.CONFIG,
+                                      policy=PAPER_POLICY, history=history or {})
+
+    def test_a_trader_is_judged_only_after_the_existing_minimum_of_trades(self) -> None:
+        for count, r, code in ((2, -1.0, "SAMPLE_TOO_SMALL"), (3, -1.0, "LOSES_AFTER_COSTS"),
+                               (3, 1.0, "PROFITABLE_SO_FAR")):
+            record = self.record(trader_days(count, r))
+            codes = {f["strategy_id"]: f["code"] for f in record["findings"]}
+            self.assertEqual(len(codes), 16)
+            self.assertEqual(codes.pop("breakout-4h"), f"RESEARCH_PAPER_{code}")
+            self.assertEqual(set(codes.values()), {"RESEARCH_PAPER_SAMPLE_TOO_SMALL"})
+            # A good result here is no step towards registration.
+            self.assertFalse(any(record["authority"].values()))
+            self.assertNotIn("change_requests", record)
+
+    def test_the_watched_days_count_as_used_data(self) -> None:
+        older, latest = (self.record(trader_days(n, 1.0)) for n in (1, 3))
+        summary = feedback.summarize([older, latest])
+        (used,) = summary["development_data"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"], len(used["symbols"])),
+                         ("2026-12-23T00:00:00Z", "2026-12-26T00:00:00Z", 20))
+        self.assertEqual(summary["research_traders"], latest)
+        self.assertEqual((summary["outcomes"], summary["trials_spent"]), ({}, {}))
+
+    def test_earlier_results_are_shown_once_for_each_data_set(self) -> None:
+        name = next(row["candidate_id"] for row in trader_path.CONFIG["traders"]
+                    if row["id"] == "breakout-4h")
+        families = report({"breakout": family_result("breakout", lambda c: FLAT)},
+                          plan=FAMILIES_PLAN)
+        coins, repeated = coin_report({}), reversal_report({})
+        history = feedback.yearly_results([families, coins, repeated])
+        row = self.record(trader_days(1, 1.0), history)["traders"]["breakout-4h"]
+        self.assertEqual([item["plan"] for item in row["history"]], [FAMILIES_PLAN, COIN_PLAN])
+        self.assertEqual(row["history"][0]["return_pct_by_year"], FLAT)
+        self.assertEqual(row["candidate_id"], name)
+
+    def test_a_gap_or_another_candidate_is_rejected(self) -> None:
+        with self.assertRaisesRegex(feedback.FeedbackError, "gap"):
+            self.record(trader_days(3, 1.0)[1:])
+        days = trader_days(2, 1.0)
+        days[1]["traders"]["breakout-4h"]["candidateId"] = "another"
+        with self.assertRaisesRegex(feedback.FeedbackError, "changed its candidate"):
+            self.record(days)
+
+
 class RunnerTests(unittest.TestCase):
     """Whole runs with the real Paper ledger code and a real Git remote."""
 
@@ -890,7 +951,7 @@ class RunnerTests(unittest.TestCase):
             family_result("trend_following", like_the_first_run), run_id=run_id)
         self.bodies[run_id] = json.dumps(value).encode()
 
-    def feedback_run(self, registry=paper_path.runner.REGISTRY) -> dict:
+    def feedback_run(self, registry=paper_path.runner.REGISTRY, settings=SETTINGS) -> dict:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name).resolve()
@@ -898,7 +959,7 @@ class RunnerTests(unittest.TestCase):
             self.remote, self.folder,
             evaluations=[runner.Evaluation(name, SHA) for name in self.bodies],
             download=lambda item: self.bodies[item.run_id], read_at=lambda sha: runner.load,
-            registry=registry, settings=SETTINGS)
+            registry=registry, settings=settings)
 
     def files(self) -> set[str]:
         root = self.folder / "feedback"
@@ -979,6 +1040,28 @@ class RunnerTests(unittest.TestCase):
         self.assertRegex(problem, "strategy ledger synthetic-breakout-[0-9a-f]{12}: .*BROKEN")
         self.assertEqual(result["summary"]["paper"]["findings"],
                          [{"code": "PAPER_SAMPLE_TOO_SMALL", "strategy_id": paper_path.STRATEGY}])
+
+
+    def test_research_traders_are_recorded_when_a_conclusion_changes(self) -> None:
+        state = self.work()
+        state.mkdir()
+        config = state / "config.json"
+        config.write_text(json.dumps(trader_path.small_config()))
+        settings = {**SETTINGS, "sources": {
+            **SETTINGS["sources"], "research_traders": str(config)}}
+
+        def result_after(days: int) -> dict:
+            now = trader_path.START + days * trader_path.DAY + trader_path.STEP
+            trader_path.go(state, now, Path(self.remote))
+            return self.feedback_run(settings=settings)
+
+        first = result_after(1)
+        self.assertEqual((first["added"], first["problems"]), (["traders-2026-12-23"], []))
+        source = first["summary"]["research_traders"]["source"]
+        self.assertEqual((source["kind"], source["days"]), ("RESEARCH_TRADERS", 1))
+        self.assertIsNone(first["summary"]["paper"])
+        # A second day with too few trades teaches nothing new.
+        self.assertEqual(result_after(2)["added"], [])
 
 
 class ScopeTests(unittest.TestCase):

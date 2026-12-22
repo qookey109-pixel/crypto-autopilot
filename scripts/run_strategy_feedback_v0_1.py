@@ -13,7 +13,7 @@ import os
 import re
 import subprocess
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -72,12 +72,13 @@ def remote_head(remote: str, ref: str) -> str | None:
 
 
 def read_records(root: Path) -> list[dict[str, Any]]:
-    """Every record, oldest first. Evaluations sort by run and Paper by slot."""
+    """Every record, oldest first. Each kind has its own number that only grows."""
 
     records = [json.loads(p.read_text(encoding="utf-8")) for p in root.glob("feedback/*.json")]
     require(all(r["schema"] == feedback.RECORD for r in records), "Unexpected feedback record")
     return sorted(records, key=lambda r: (
-        r["source"]["kind"], int(r["source"].get("run_id") or r["source"]["slot"]),
+        r["source"]["kind"], int(next(r["source"][k] for k in ("run_id", "slot", "days")
+                                      if k in r["source"])),
         feedback.label(r) if "family" in r else ""))
 
 
@@ -165,16 +166,40 @@ def record_paper(root: Path, paper: Path, commit: str, registry: Mapping[str, An
             ledgers[name] = chain[-1], closed_trades(own, chain)
         except ERRORS as error:  # One broken ledger must not hide the others.
             problems.append(f"strategy ledger {name}: {type(error).__name__}: {error}")
-    policy = load(settings["diagnosis"]["paper_policy"])["paper_performance_audit"]
     record = feedback.paper_record(
         reports, closed_trades(store, reports), commit=commit, ledgers=ledgers,
         registered={name: entry["implementation_sha256"]
                     for name, entry in validate_strategy_registry(registry).items()},
-        policy=policy)
-    known = [r for r in read_records(root) if r["source"]["kind"] == "PAPER_ACCOUNT"]
+        policy=paper_policy(settings))
+    return record_change(root, record, f"paper-{record['source']['slot']}")
+
+
+def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, Any],
+                   settings: Mapping[str, Any]) -> list[str]:
+    """Add a record only when the conclusion about a research trader has changed."""
+
+    names = sorted(branch.glob("days/*.json"))
+    if not names:
+        return []
+    def read(paths: Iterable[Path]) -> list[dict[str, Any]]:
+        return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+
+    reports = sorted(read(root.glob("evidence/*.json")), key=lambda r: int(r["run"]["run_id"]))
+    record = feedback.trader_record(
+        read(names), commit=commit, config=config, policy=paper_policy(settings),
+        history=feedback.yearly_results(reports))
+    return record_change(root, record, f"traders-{names[-1].stem}")
+
+
+def paper_policy(settings: Mapping[str, Any]) -> dict[str, Any]:
+    return load(settings["diagnosis"]["paper_policy"])["paper_performance_audit"]
+
+
+def record_change(root: Path, record: Mapping[str, Any], name: str) -> list[str]:
+    kind = record["source"]["kind"]
+    known = [r for r in read_records(root) if r["source"]["kind"] == kind]
     if known and feedback.same_findings(known[-1], record):
         return []
-    name = f"paper-{record['source']['slot']}"
     (root / "feedback").mkdir(exist_ok=True)
     with (root / f"feedback/{name}.json").open("x", encoding="utf-8") as output:
         output.write(dump(record))
@@ -211,7 +236,6 @@ def run(
     read_at: ReadAt, registry: Mapping[str, Any], settings: Mapping[str, Any],
 ) -> dict[str, Any]:
     branch, ref = settings["branch"], "refs/heads/" + settings["branch"]
-    paper_branch = settings["sources"]["paper_branch"]
     root = work / "feedback"
     parent = remote_head(remote, ref)
     if parent is None:
@@ -233,13 +257,20 @@ def run(
         except ERRORS as error:
             problems.append(f"evaluation {item.run_id}: {type(error).__name__}: {error}")
     added += record_proposals(root, settings)
-    try:
-        head = remote_head(remote, "refs/heads/" + paper_branch)
-        if head is not None:
-            clone(remote, paper_branch, work / "paper", head)
-            added += record_paper(root, work / "paper", head, registry, settings, problems)
-    except ERRORS as error:
-        problems.append(f"simulated account: {type(error).__name__}: {error}")
+    traders = load(settings["sources"]["research_traders"])
+    for name, source, record in (
+        ("simulated account", settings["sources"]["paper_branch"], lambda path, head: record_paper(
+            root, path, head, registry, settings, problems)),
+        ("research traders", traders["branch"], lambda path, head: record_traders(
+            root, path, head, traders, settings)),
+    ):
+        try:
+            head = remote_head(remote, "refs/heads/" + source)
+            if head is not None:
+                clone(remote, source, work / source, head)
+                added += record(work / source, head)
+        except ERRORS as error:
+            problems.append(f"{name}: {type(error).__name__}: {error}")
 
     commit = parent
     if added:

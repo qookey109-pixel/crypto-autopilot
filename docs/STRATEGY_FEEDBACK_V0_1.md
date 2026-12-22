@@ -16,7 +16,7 @@
 分支內容：
 
 - `evidence/`：原始驗證報告，逐位元組保存。GitHub 上的報告檔 90 天後會過期。
-- `feedback/`：每個策略族一份回饋紀錄，模擬帳戶另有紀錄。
+- `feedback/`：每個策略族一份回饋紀錄，模擬帳戶與研究區交易員另有紀錄。
 - `closed/`：已經結束的組合，含策略族、持有時間、資料區間與報告雜湊。
 - `proposals/`：交給[策略產生器](STRATEGY_GENERATION_V0_1.md)的提案，讓相關想法排到下一批最前面。
 
@@ -117,6 +117,16 @@
 
 不到 30 筆已結束交易時不下結論。策略的帳本因虧損達到上限而停止進場時，標示為 `LEDGER_DRAWDOWN_STOP`，不等滿 30 筆就列入 `owner_review`。績效不佳會列入 `owner_review`，由擁有者決定是否停用策略，系統不會自行停用。帳戶結論沒有改變時不新增紀錄。
 
+## 研究區交易員
+
+[研究區](RESEARCH_TRADERS_V0_1.md)讓 16 個未通過驗證的策略用虛擬資金交易，2026-12-23 08:00（台北時間）開始。讀法在第一筆交易之前就固定：
+
+- 直接讀取它每天保存的紀錄，不重算交易，也不讀取行情。
+- 每個交易員用和模擬帳戶相同的門檻。不到 30 筆已結束交易時不下結論，之後標示為 `RESEARCH_PAPER_LOSES_AFTER_COSTS` 或 `RESEARCH_PAPER_PROFITABLE_SO_FAR`。任一交易員的結論改變時才新增紀錄。
+- `history` 並列同一組參數先前每次驗證的各年報酬，可以看出歷史表現有沒有延續。
+- 看過的日子列為用過的資料。之後根據這些結果設計的版本，要用其他資料驗證。
+- 只供研究參考，不提修改建議，不列入 `owner_review`，也不能讓策略合格。16 個交易員同時比較，總會有人靠運氣領先。
+
 ## 第一筆真實輸入
 
 [趨勢追蹤驗證](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482)的 24 個候選全部不合格。
@@ -194,7 +204,7 @@ git clone --depth 1 --branch strategy-feedback-v0-1 https://github.com/qookey109
 python scripts/run_strategy_feedback_v0_1.py summary --records records
 ```
 
-輸出包含已結束的組合、待測試的建議、已用過的資料、試驗次數、重複出現的失敗原因和最新的模擬帳戶結論。
+輸出包含已結束的組合、待測試的建議、已用過的資料、試驗次數、重複出現的失敗原因，以及模擬帳戶與研究區交易員的最新結論。
 
 ## 停用
 
