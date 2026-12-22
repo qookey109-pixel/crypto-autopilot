@@ -36,7 +36,7 @@ from crypto_autopilot.technical import _ema, _true_ranges, _wilder
 
 STEP_MS = 15 * 60_000
 DAY_MS = 24 * 60 * 60_000
-INTERVAL_BARS = {"15m": 1, "1h": 4, "4h": 16}
+INTERVAL_BARS = {"15m": 1, "1h": 4, "4h": 16, "1d": 96}
 
 
 class TrendEvaluationError(ValueError):
@@ -45,22 +45,31 @@ class TrendEvaluationError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class SymbolSeries:
-    """Contiguous closed 15M candles that start at a UTC day, plus funding."""
+    """Contiguous closed candles that start at a UTC day, plus funding."""
 
     symbol: str
     candles: tuple[Candle, ...]
     funding: tuple[FundingPoint, ...]
+    step_ms: int = STEP_MS
 
     def __post_init__(self) -> None:
         if not self.candles:
             raise TrendEvaluationError("candles are required")
         first = self.candles[0].time_ms
-        if first % DAY_MS or len(self.candles) % (DAY_MS // STEP_MS):
+        if first % DAY_MS or len(self.candles) % (DAY_MS // self.step_ms):
             raise TrendEvaluationError("candles must cover whole UTC days")
-        if any(c.time_ms != first + i * STEP_MS for i, c in enumerate(self.candles)):
+        if any(c.time_ms != first + i * self.step_ms for i, c in enumerate(self.candles)):
             raise TrendEvaluationError("candles must be contiguous")
         if any(point.symbol != self.symbol for point in self.funding):
             raise TrendEvaluationError("funding belongs to another symbol")
+
+    def bars_in(self, interval: str) -> int:
+        """Return how many of these candles make one bar of the interval."""
+
+        bars, rest = divmod(INTERVAL_BARS[interval] * STEP_MS, self.step_ms)
+        if bars < 1 or rest:
+            raise TrendEvaluationError(f"candles are too coarse for {interval} bars")
+        return bars
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,7 +121,7 @@ def build_plans(
 ) -> tuple[LongTradePlan, ...]:
     """Turn one candidate into plans that use closed bars only."""
 
-    bars = INTERVAL_BARS[rules["horizon_intervals"][candidate.horizon]]
+    bars = series.bars_in(rules["horizon_intervals"][candidate.horizon])
     parameters = dict(candidate.parameters)
     confirm = int(parameters["confirmation_bars"])
     candles = aggregate(series.candles, bars)
@@ -137,8 +146,8 @@ def build_plans(
             LongTradePlan(
                 plan_id=f"{candidate.candidate_id}:{series.symbol}:{candles[i].time_ms}",
                 symbol=series.symbol,
-                # The last 15M bar inside the signal bar. Entry is the next open.
-                signal_time_ms=candles[i].time_ms + (bars - 1) * STEP_MS,
+                # The last candle inside the signal bar. Entry is the next open.
+                signal_time_ms=candles[i].time_ms + (bars - 1) * series.step_ms,
                 stop_price=stop,
                 target_price=closes[i] + target_multiple * volatility,
             )
@@ -207,13 +216,13 @@ def run_window(
 ) -> WindowResult:
     """Run one window from fresh capital. No position crosses its end."""
 
-    first = (start_ms - series.candles[0].time_ms) // STEP_MS
-    last = (end_ms - series.candles[0].time_ms) // STEP_MS
+    first = (start_ms - series.candles[0].time_ms) // series.step_ms
+    last = (end_ms - series.candles[0].time_ms) // series.step_ms
     if first < 0 or last > len(series.candles) or first >= last:
         raise TrendEvaluationError("window is outside the supplied candles")
     candles = series.candles[first:last]
     funding = tuple(p for p in series.funding if start_ms <= p.time_ms < end_ms)
-    active = [p for p in plans if start_ms <= p.signal_time_ms < end_ms - STEP_MS]
+    active = [p for p in plans if start_ms <= p.signal_time_ms < end_ms - series.step_ms]
     config = BacktestConfig(
         taker_fee_bps=float(cost["fee"]),
         slippage_bps=float(cost["slippage"]),
@@ -227,7 +236,12 @@ def run_window(
         config=config,
     )
     returns, exposure = _daily_path(
-        candles, funding, result.trades, config.initial_equity_usd, config.taker_fee_bps
+        candles,
+        funding,
+        result.trades,
+        config.initial_equity_usd,
+        config.taker_fee_bps,
+        series.step_ms,
     )
     return WindowResult(
         return_pct=result.metrics.return_pct,
@@ -547,15 +561,17 @@ def evaluate(
 
 
 def _until(series: SymbolSeries, end_ms: int) -> SymbolSeries:
-    size = (end_ms - series.candles[0].time_ms) // STEP_MS
+    size = (end_ms - series.candles[0].time_ms) // series.step_ms
     cut = bisect_left([p.time_ms for p in series.funding], end_ms)
-    return SymbolSeries(series.symbol, series.candles[:size], series.funding[:cut])
+    return SymbolSeries(
+        series.symbol, series.candles[:size], series.funding[:cut], series.step_ms
+    )
 
 
 def _market_returns(series: SymbolSeries, start_ms: int, end_ms: int) -> tuple[float, ...]:
-    per_day = DAY_MS // STEP_MS
-    first = (start_ms - series.candles[0].time_ms) // STEP_MS
-    last = (end_ms - series.candles[0].time_ms) // STEP_MS
+    per_day = DAY_MS // series.step_ms
+    first = (start_ms - series.candles[0].time_ms) // series.step_ms
+    last = (end_ms - series.candles[0].time_ms) // series.step_ms
     closes = [series.candles[i].close for i in range(first + per_day - 1, last, per_day)]
     opening = series.candles[first].open
     return tuple(b / a - 1 for a, b in zip([opening, *closes], closes))
