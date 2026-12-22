@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 from urllib.error import HTTPError
 
-from crypto_autopilot.backtest import FundingPoint
+from crypto_autopilot.backtest import FundingPoint, _validate_candles
 from crypto_autopilot.features.market import FundingRateObservation
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
@@ -300,6 +300,7 @@ class SourceTests(unittest.TestCase):
         "end_exclusive_utc": "2026-08-01T00:00:00Z",
         "source_interval": "4H",
         "maximum_requests": 40,
+        "maximum_candle_range_error": 0.005,
         "symbols": ["X_USDT_PERP"],
     }
 
@@ -338,6 +339,32 @@ class SourceTests(unittest.TestCase):
         kept = sources.without_unknown_funding(rows, funding)
         hours = [(c.time_ms - START) // 3_600_000 for c in kept]
         self.assertEqual(hours, [0, 4, 8, 12, 16, 20, 72, 76, 80, 84])
+
+    def test_a_small_range_error_is_widened_and_a_large_one_removed(self) -> None:
+        rows = [
+            Candle(0, 5.971, 5.97, 5.79, 5.803, 1.0),
+            Candle(STEP, 0.9485, 0.9562, 0.9486, 0.9536, 1.0),
+            Candle(2 * STEP, 1.0, 1.1, 0.9, 1.0, 1.0),
+            Candle(3 * STEP, 1.2, 1.1, 0.9, 1.0, 1.0),
+            Candle(4 * STEP, 1.0, 1.1, 0.0, 1.0, 1.0),
+            Candle(5 * STEP, 1.0, math.nan, 0.9, 1.0, 1.0),
+        ]
+        kept, repaired, removed = sources.with_valid_range(rows, 0.005)
+        self.assertEqual([(c.high, c.low) for c in kept], [(5.971, 5.79), (0.9562, 0.9485), (1.1, 0.9)])
+        self.assertEqual([(c.open, c.close) for c in kept], [(c.open, c.close) for c in rows[:3]])
+        self.assertEqual((repaired, removed), (2, 3))
+
+    def test_a_faulty_provider_candle_is_counted_in_the_source_receipt(self) -> None:
+        client = _Client(shared.utc_ms("2024-01-01T08:00:00Z"), HOLDOUT)
+        read = client.get_klines
+        wrong = shared.utc_ms("2025-01-01T00:00:00Z")
+        client.get_klines = lambda *a, **k: [
+            replace(c, open=1.001) if c.time_ms == wrong else c for c in read(*a, **k)
+        ]
+        (series,), (receipt,), _ = sources.load_pionex(client, self.DATA)
+        _validate_candles(series.candles, series.symbol)
+        self.assertEqual(receipt["candles_range_repaired"], 1)
+        self.assertEqual(receipt["candles_removed_as_invalid"], 0)
 
     def test_too_many_missing_delisted_months_stop_the_run(self) -> None:
         check = {

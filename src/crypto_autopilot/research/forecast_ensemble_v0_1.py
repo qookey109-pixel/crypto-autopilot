@@ -1,4 +1,4 @@
-"""Decide on synthetic data whether averaging forecasters is worth doing.
+"""Decide whether averaging forecasters is worth doing.
 
 Members are chosen on the first half of the series and judged on the other half, so
 the choice never sees the scores that judge it. Weights are equal and never tuned.
@@ -44,7 +44,7 @@ def _errors(scores: dict[str, list[dict]], horizon: int, part: slice) -> tuple[f
 
 def evaluate_ensemble(
     models: dict[str, list[Reply]], series: list[Series], *, window: int,
-    horizons: tuple[int, ...], interval_ms: int,
+    horizons: tuple[int, ...], interval_ms: int, origin_step: int = 1, scope: str = SCOPE,
 ) -> dict:
     """Compare an equal-weight average with the best single model at each horizon."""
     counts = {process: sum(s[0] == process for s in series) for process, _, _ in series}
@@ -52,7 +52,8 @@ def evaluate_ensemble(
     if len(models) < 2 or len(set(counts.values())) != 1 or per_process < 4 or per_process % 2:
         raise ValueError("expected two models and an even number of series per process")
     choose, judge = slice(0, per_process // 2), slice(per_process // 2, None)
-    options = {"window": window, "horizons": horizons, "interval_ms": interval_ms}
+    options = {"window": window, "horizons": horizons, "interval_ms": interval_ms,
+               "origin_step": origin_step}
     scores = {name: score_series(replies, series, **options)
               for name, replies in models.items()}
     cache: dict[tuple[str, ...], dict[str, list[dict]]] = {}
@@ -80,6 +81,6 @@ def evaluate_ensemble(
                     "judged_series": len(single_series),
                     "decision": "STUDY_ENSEMBLE_FURTHER" if better else "KEEP_BEST_SINGLE"}
         decisions[str(horizon)] = row
-    return {"schema": "forecast-ensemble-result-v0.1", "scope": SCOPE, "weights": "EQUAL",
+    return {"schema": "forecast-ensemble-result-v0.1", "scope": scope, "weights": "EQUAL",
             "error_unit": "MAE_DIVIDED_BY_LAST_CLOSE_MAE", "promotion_authorized": False,
             "horizons": decisions}

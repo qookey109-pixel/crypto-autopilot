@@ -78,7 +78,9 @@ class BoundaryTests(unittest.TestCase):
                 names = ([node.module or ""] if isinstance(node, ast.ImportFrom) else
                          [a.name for a in node.names] if isinstance(node, ast.Import) else [])
                 self.assertFalse(any("forecast_model_trial" in n for n in names)
-                                 and path.name != "forecast_ensemble_v0_1.py", path)
+                                 and path.name not in (
+                                     "forecast_ensemble_v0_1.py",
+                                     "forecast_history_trial_v0_1.py"), path)
 
     def test_weights_are_pinned(self) -> None:
         config = json.loads((ROOT / "config/forecast_model_trial_v0_1.json").read_text())

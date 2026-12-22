@@ -107,16 +107,17 @@ def _group(scored: list[_Scored], failed: int, not_due: int) -> dict:
 def evaluate_bands(
     samples: tuple[Sample, ...], forecaster: Forecaster, *,
     interval_ms: int, window: int, horizons: tuple[int, ...], as_of_ms: int,
-    regimes: tuple[str, ...],
+    regimes: tuple[str, ...], origin_step: int = 1,
 ) -> dict:
     """Score every published origin by horizon and by the regime known at that origin.
 
     A target counts only once it is published at ``as_of_ms``. An invalid or
     missing row is a failure of that forecast. An incomplete reply stops the run.
+    ``origin_step`` skips origins so that long horizons need not overlap.
     """
     rows = _validated_rows(samples, interval_ms)
     if (type(window) is not int or not 2 <= window <= 512 or not window < len(rows) <= 2048
-            or type(as_of_ms) is not int):
+            or type(as_of_ms) is not int or type(origin_step) is not int or origin_step < 1):
         raise ValueError("invalid evaluation bounds")
     if (type(horizons) is not tuple or not horizons
             or any(type(h) is not int or not 1 <= h <= MAX_HORIZON for h in horizons)
@@ -134,7 +135,8 @@ def evaluate_bands(
     not_due: Counter[tuple[int, str]] = Counter()
     reasons: Counter[str] = Counter()
     labels = set()
-    for origin in range(window - 1, published):
+    origins = range(window - 1, published, origin_step)
+    for origin in origins:
         history = tuple(row[2] for row in rows[origin - window + 1:origin + 1])
         replies = forecaster(history, horizons)
         if type(replies) is not tuple or len(replies) != len(horizons):
@@ -164,7 +166,7 @@ def evaluate_bands(
         "window": window,
         "interval_ms": interval_ms,
         "as_of_ms": as_of_ms,
-        "origins": published - window + 1,
+        "origins": len(origins),
         "failure_reasons": dict(sorted(reasons.items())),
         "horizons": {
             horizon: {

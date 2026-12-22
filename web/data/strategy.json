@@ -137,15 +137,16 @@
       "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
       "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
+      "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 11,
-      "versionCount": 12,
+      "strategyCount": 12,
+      "versionCount": 13,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 7,
+        "REJECTED": 8,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -737,6 +738,94 @@
                   "medianPct": 2.812798551666667,
                   "highestPct": 6.55216175,
                   "profitableCount": 11
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "GENERATED_BATCH_1",
+        "name": "自動產生的策略（第一批）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "24 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
+          "runId": 51038746797
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2022-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -0.17180538999999997,
+          "winRatePct": null,
+          "maxDrawdownPct": 4.2370520312467015,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 206
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -15.833041406666666,
+                  "medianPct": -10.189129733333333,
+                  "highestPct": -0.06108102000000004,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -5.22126103,
+                  "medianPct": 0.41190066666666664,
+                  "highestPct": 15.091549883333334,
+                  "profitableCount": 6
+                },
+                {
+                  "lowestPct": -5.544673556666667,
+                  "medianPct": -2.5476671300000002,
+                  "highestPct": 2.1767816266666666,
+                  "profitableCount": 2
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -4.078746553333334,
+                  "medianPct": -1.0617125266666667,
+                  "highestPct": 3.6780484233333333,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -3.2716664266666666,
+                  "medianPct": 0.4898893500000001,
+                  "highestPct": 5.966470783333333,
+                  "profitableCount": 7
+                },
+                {
+                  "lowestPct": -2.7333292733333336,
+                  "medianPct": 2.3737974916666666,
+                  "highestPct": 7.268278936666666,
+                  "profitableCount": 8
                 }
               ]
             }

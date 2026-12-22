@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from http.client import HTTPException
 from typing import Any, Protocol
 from urllib.error import HTTPError
@@ -69,6 +71,33 @@ def without_unknown_funding(
         if known:
             kept.append(candle)
     return kept
+
+
+def with_valid_range(
+    candles: Sequence[Candle], maximum_error: float
+) -> tuple[list[Candle], int, int]:
+    """Repair a candle whose own open or close lies just outside its high and low.
+
+    A larger error or an impossible price removes the candle, which leaves a gap.
+    Returns the candles, the repaired count and the removed count.
+    """
+
+    kept, repaired, removed = [], 0, 0
+    for c in candles:
+        prices = (c.open, c.high, c.low, c.close)
+        valid = all(math.isfinite(v) for v in (*prices, c.volume))
+        if not valid or min(prices) <= 0 or c.volume < 0:
+            removed += 1
+            continue
+        high, low = max(prices), min(prices)
+        if (high, low) != (c.high, c.low):
+            if max(high / c.high, c.low / low) - 1 > maximum_error:
+                removed += 1
+                continue
+            repaired += 1
+            c = replace(c, high=high, low=low)
+        kept.append(c)
+    return kept, repaired, removed
 
 
 class _Reader:
@@ -141,14 +170,19 @@ def load_pionex(
             "funding_time_ms",
         )
         funding = [FundingPoint(symbol, r.funding_time_ms, r.funding_rate) for r in rates]
-        usable = without_unknown_funding(candles, funding)
+        valid, repaired, removed = with_valid_range(
+            candles, float(data["maximum_candle_range_error"])
+        )
+        usable = without_unknown_funding(valid, funding)
         parts = contiguous_series(symbol, usable, funding)
         series.extend(parts)
         sources.append(
             {
                 "symbol": symbol,
                 "candles": len(candles),
-                "candles_without_funding": len(candles) - len(usable),
+                "candles_range_repaired": repaired,
+                "candles_removed_as_invalid": removed,
+                "candles_without_funding": len(valid) - len(usable),
                 "funding_rows": len(funding),
                 "contiguous_parts": len(parts),
                 "first_time_ms": candles[0].time_ms if candles else None,
