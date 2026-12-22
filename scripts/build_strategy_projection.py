@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -242,6 +243,7 @@ def build_projection(
             },
         ],
         "qualification": build_qualification(),
+        "researchResources": build_research_resources(),
         "safetyBoundary": {
             "providerAccessAuthorized": False,
             "r2AccessAuthorized": False,
@@ -531,6 +533,67 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
             for direction_id, name, priority, mapped in RESEARCH_DIRECTIONS
         ],
         "records": records,
+    }
+
+
+
+RESOURCE_CONFIG = "config/strategy_research_resources_v0_1.json"
+ACCEPTED_LICENSES = ("MIT", "Apache-2.0")
+
+
+def classify_resource(resource: dict[str, Any]) -> tuple[str, str]:
+    """Hold a candidate until its version, license, cost and permissions are settled.
+
+    Listing a resource installs nothing and never admits a strategy.
+    """
+    if resource.get("intended_use") == "REFERENCE":
+        return "REFERENCE", "只參考方法，沒有安裝或連線"
+    open_items = []
+    commit = resource.get("observed_commit")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        open_items.append("版本未固定")
+    if resource.get("license") not in ACCEPTED_LICENSES:
+        open_items.append("授權未確認")
+    if resource.get("cost") != "ZERO_CONFIRMED":
+        open_items.append("尚未確認零額外費用")
+    permissions = resource.get("added_permissions")
+    if not isinstance(permissions, list):
+        open_items.append("所需權限未查核")
+    elif permissions:
+        open_items.append(f"需要額外權限：{'、'.join(permissions)}")
+    if resource.get("intended_use") != "CANDIDATE":
+        open_items.append("用途無法辨識")
+    if open_items:
+        return "ON_HOLD", "；".join(open_items)
+    return "READY_FOR_SYNTHETIC_TEST", "可進行隔離的合成測試，仍無 Paper 權限"
+
+
+def build_research_resources(source: dict[str, Any] | None = None) -> dict[str, Any]:
+    source = source or _load(ROOT / RESOURCE_CONFIG)
+    if source.get("authority") is not False:
+        raise RuntimeError("research resources must not carry authority")
+    items = []
+    for resource in source["resources"]:
+        state, reason = classify_resource(resource)
+        items.append(
+            {
+                "id": resource["id"],
+                "name": resource["name"],
+                "url": resource["url"],
+                "use": resource["use"],
+                "license": resource["license"],
+                "observedCommit": resource["observed_commit"],
+                "state": state,
+                "reason": reason,
+            }
+        )
+    return {
+        "schema": "qookey-strategy-research-resources-projection-v0.1",
+        "authority": False,
+        "source": RESOURCE_CONFIG,
+        "observedOn": source["observed_on"],
+        "hubUrl": source["hub_url"],
+        "items": items,
     }
 
 

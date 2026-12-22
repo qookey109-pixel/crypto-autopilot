@@ -125,6 +125,39 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "exactly one latest"):
             builder.summarize_qualification(records)
 
+    def test_candidate_resource_is_held_until_every_check_is_settled(self) -> None:
+        settled = {
+            "intended_use": "CANDIDATE", "license": "MIT", "observed_commit": "a" * 40,
+            "cost": "ZERO_CONFIRMED", "added_permissions": [],
+        }
+        self.assertEqual(builder.classify_resource(settled)[0], "READY_FOR_SYNTHETIC_TEST")
+        for change, reason in (
+            ({"added_permissions": ["network"]}, "需要額外權限：network"),
+            ({"added_permissions": None}, "所需權限未查核"),
+            ({"cost": "UNKNOWN"}, "尚未確認零額外費用"),
+            ({"license": None}, "授權未確認"),
+            ({"observed_commit": "main"}, "版本未固定"),
+            ({"intended_use": "ADMITTED"}, "用途無法辨識"),
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(
+                    builder.classify_resource({**settled, **change}), ("ON_HOLD", reason)
+                )
+
+    def test_resources_never_change_qualification_or_the_paper_runner(self) -> None:
+        projection = builder.build_research_resources()
+        self.assertIs(projection["authority"], False)
+        states = {item["id"]: item["state"] for item in projection["items"]}
+        self.assertEqual(len(states), 8)
+        for candidate in ("tradingagents", "kronos-mini", "timesfm-2-5"):
+            self.assertEqual(states[candidate], "ON_HOLD")
+        self.assertNotIn(builder.RESOURCE_CONFIG, builder.QUALIFICATION_SOURCES.values())
+        runner = (ROOT / "scripts/run_github_paper_continuous_v0_1.py").read_text(encoding="utf-8")
+        self.assertNotIn("strategy_research_resources", runner)
+        source = json.loads((ROOT / builder.RESOURCE_CONFIG).read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(RuntimeError, "must not carry authority"):
+            builder.build_research_resources({**source, "authority": True})
+
 
 if __name__ == "__main__":
     unittest.main()

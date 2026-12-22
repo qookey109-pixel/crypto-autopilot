@@ -1,0 +1,98 @@
+{
+  "schema": "crypto-autopilot-strategy-research-resources-v0.1",
+  "authority": false,
+  "observed_on": "2026-12-22",
+  "hub_url": "https://qookey109-pixel.github.io/ai-resource-hub/",
+  "resources": [
+    {
+      "id": "axisflow",
+      "name": "AxisFlow",
+      "url": "https://github.com/levinlive1984-design/AxisFlow",
+      "license": "MIT",
+      "observed_commit": "1b709e9a600f9a521fbba54404f0ca81626044d7",
+      "use": "行情時間戳、快取與圖表呈現",
+      "intended_use": "REFERENCE",
+      "cost": "NOT_APPLICABLE",
+      "added_permissions": []
+    },
+    {
+      "id": "find-skills",
+      "name": "Vercel Find Skills",
+      "url": "https://github.com/vercel-labs/skills",
+      "license": "MIT",
+      "observed_commit": "dbf465561a72fb70cb8e7d6ee3013e322eda05c4",
+      "use": "技能搜尋與安全審查流程",
+      "intended_use": "REFERENCE",
+      "cost": "NOT_APPLICABLE",
+      "added_permissions": []
+    },
+    {
+      "id": "tradingagents",
+      "name": "TradingAgents",
+      "url": "https://github.com/TauricResearch/TradingAgents",
+      "license": "Apache-2.0",
+      "observed_commit": "1d94c9c3a81567987d56b14b093f98fa995b71cd",
+      "use": "多角色研究與相反觀點",
+      "intended_use": "CANDIDATE",
+      "cost": "UNKNOWN",
+      "added_permissions": [
+        "模型與資料服務金鑰"
+      ]
+    },
+    {
+      "id": "openai-cookbook",
+      "name": "OpenAI Cookbook",
+      "url": "https://github.com/openai/openai-cookbook",
+      "license": "MIT",
+      "observed_commit": "4daef606756d479637819cfabd4fe913684fcadd",
+      "use": "結構化輸出與評估方法",
+      "intended_use": "REFERENCE",
+      "cost": "NOT_APPLICABLE",
+      "added_permissions": []
+    },
+    {
+      "id": "ai-resource-hub",
+      "name": "Qookey AI Resource Hub",
+      "url": "https://qookey109-pixel.github.io/ai-resource-hub/",
+      "license": null,
+      "observed_commit": "dca760bb5046216de1033e7fb9ff297004642a02",
+      "use": "跨專案共用資源入口",
+      "intended_use": "REFERENCE",
+      "cost": "NOT_APPLICABLE",
+      "added_permissions": []
+    },
+    {
+      "id": "kronos-mini",
+      "name": "Kronos mini",
+      "url": "https://github.com/shiyu-coder/Kronos",
+      "license": "MIT",
+      "observed_commit": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+      "use": "K 線路徑預測",
+      "intended_use": "CANDIDATE",
+      "cost": "UNKNOWN",
+      "added_permissions": []
+    },
+    {
+      "id": "timesfm-2-5",
+      "name": "Google TimesFM 2.5",
+      "url": "https://github.com/google-research/timesfm",
+      "license": "Apache-2.0",
+      "observed_commit": "ea457bd17a31c7df4d392ceef30bcb170ae1272a",
+      "use": "收盤價預測與區間校準",
+      "intended_use": "CANDIDATE",
+      "cost": "UNKNOWN",
+      "added_permissions": []
+    },
+    {
+      "id": "day-trader-skill",
+      "name": "Day Trader Skill",
+      "url": "https://github.com/jakeschincariol/day-trader-skill",
+      "license": "MIT",
+      "observed_commit": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "use": "歷史重播、預算與風險推演方法",
+      "intended_use": "REFERENCE",
+      "cost": "NOT_APPLICABLE",
+      "added_permissions": []
+    }
+  ]
+}

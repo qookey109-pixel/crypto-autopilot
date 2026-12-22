@@ -21,6 +21,35 @@ test("strategy research center shows recorded decisions and keeps gaps visible",
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+test("research resources stay separate from admission and link to the shared hub", async ({ page }) => {
+  await page.goto("./#strategy");
+  const center = page.locator("#strategy-research-center");
+  const items = page.locator("#strategy-research-resources li");
+  await expect(items).toHaveCount(8);
+  await expect(items.filter({ hasText: "TradingAgents" })).toContainText("暫停接入");
+  await expect(items.filter({ hasText: "Kronos mini" })).toContainText("尚未確認零額外費用");
+  await expect(items.filter({ hasText: "AxisFlow" })).toContainText("僅供參考");
+  await expect(center.getByRole("link", { name: "開啟共用資源庫" })).toHaveAttribute("href", "https://qookey109-pixel.github.io/ai-resource-hub/");
+  await expect(center.getByRole("link", { name: "查看每次決策" })).toHaveAttribute("href", /commits\/paper-continuous-v0-1$/);
+  await expect(page.locator("#strategy-paper-admission")).toHaveText("無已准入策略");
+});
+
+for (const [name, mutate] of [
+  ["missing resource data", data => { delete data.researchResources; }],
+  ["an unsafe resource link", data => { data.researchResources.items[0].url = "javascript:alert(1)"; }],
+  ["an unknown resource state", data => { data.researchResources.items[0].state = "ADMITTED"; }],
+]) {
+  test(`strategy research center hides resources on ${name}`, async ({ page }) => {
+    const data = clone();
+    mutate(data);
+    await route(page, { json: data });
+    await page.goto("./#strategy");
+    await expect(page.locator("#strategy-research-resources-status")).toContainText("無法取得或核對");
+    await expect(page.locator("#strategy-research-resources li")).toHaveCount(0);
+    await expect(page.locator("#strategy-qualification-records tr")).toHaveCount(sample.qualification.records.length);
+  });
+}
+
 test("strategy research center is readable and keyboard reachable on a 390px phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#strategy");

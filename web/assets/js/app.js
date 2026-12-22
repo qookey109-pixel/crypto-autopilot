@@ -573,6 +573,7 @@ function renderStrategy(projection) {
     `).join("");
   }
   renderStrategyResearch(projection.qualification, projection.generatedAtUtc);
+  renderResearchResources(projection.researchResources);
   const summary = projection.summary || {};
   const researchLayer = (projection.analysisLayers || []).find(layer => layer.id === "research_loop") || {};
   const status = String(researchLayer.status || "NOT_READY");
@@ -699,6 +700,43 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       <td>${metric(metrics.tradeCount)}</td>
       <td>${escapeHtml(metrics.provider)}<br><small>${escapeHtml(metrics.costs)}</small></td>
     </tr>`).join("") : '<tr><td colspan="8">未取得績效資料。</td></tr>';
+}
+
+const RESEARCH_RESOURCE_STATES = {
+  REFERENCE: ["僅供參考", "neutral"],
+  ON_HOLD: ["暫停接入", "pending"],
+  READY_FOR_SYNTHETIC_TEST: ["可做合成測試", "pass"]
+};
+
+function researchResourcesAreSafe(projection) {
+  return projection?.schema === "qookey-strategy-research-resources-projection-v0.1"
+    && projection.authority === false
+    && Array.isArray(projection.items)
+    && projection.items.length > 0
+    && projection.items.every(item =>
+      Object.hasOwn(RESEARCH_RESOURCE_STATES, item?.state)
+      && /^https:\/\/(github\.com|qookey109-pixel\.github\.io)\/[A-Za-z0-9_./-]*$/.test(String(item.url || ""))
+      && /^[0-9a-f]{40}$/.test(String(item.observedCommit || "")));
+}
+
+function renderResearchResources(projection) {
+  const status = document.querySelector("#strategy-research-resources-status");
+  const root = document.querySelector("#strategy-research-resources");
+  if (!status || !root) return;
+  if (!researchResourcesAreSafe(projection)) {
+    status.textContent = "無法取得或核對研究資源紀錄。";
+    root.replaceChildren();
+    return;
+  }
+  status.textContent = `版本與授權查核日期：${projection.observedOn}`;
+  root.innerHTML = projection.items.map(item => {
+    const [label, className] = RESEARCH_RESOURCE_STATES[item.state];
+    return `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(item.name)} ↗</strong></a>
+      <span class="badge ${className}">${escapeHtml(label)}</span>
+      <small>${escapeHtml(item.use)}</small>
+      <small>${escapeHtml(item.reason)}</small>
+      <small>授權 ${escapeHtml(item.license || "未標示")} · 版本 ${escapeHtml(item.observedCommit.slice(0, 7))}</small></li>`;
+  }).join("");
 }
 
 function upsertByName(items, additions) {

@@ -110,13 +110,14 @@
 
 <section class="panel" aria-labelledby="cloud-paper-checkpoint-heading">
         <h3 id="cloud-paper-checkpoint-heading">正式 PAPER 上線進度</h3>
-        <p><time datetime="2026-12-10">2026-12-10</time> 查核：正式帳本尚未接線，正式循環與定時排程尚未啟用。</p>
+        <p><time datetime="2026-12-22">2026-12-22</time> 更新：GitHub 模擬帳戶已啟用，排定每 2 小時記錄一次決策與依據。目前沒有合格策略，因此不交易。<a href="https://github.com/qookey109-pixel/crypto-autopilot/commits/paper-continuous-v0-1">查看每次決策</a></p>
+        <p>以下是 <time datetime="2026-12-10">2026-12-10</time> 對 Cloudflare 路線的查核。該路線的正式帳本、循環與排程都沒有啟用。</p>
         <ul>
           <li><strong>行情試跑：</strong>兩輪 Pionex 公開行情均因沒有合格策略而不交易，零真實下單。<a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48548369688">行情試跑紀錄</a></li>
           <li><strong>帳本恢復：</strong>隔離 D1 測試從新程序重播，新增寫入為零。正式帳戶續跑仍待驗證。<a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48513714620">隔離重播紀錄</a></li>
           <li><strong>共用額度：</strong>D1 和 R2 的可見用量在查核時低於專案上限。共用帳戶仍缺跨流程的額度預留與攔截證據。<a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/5969a5d07e31eaf322918d55aee05490280ab1f2/research/receipts/2026-12-10-cloud-paper-shared-quota-observation.json">共用額度查核</a></li>
         </ul>
-        <p>共用額度驗證通過後，才接正式帳本跑一輪 PAPER。確認新 runner 能接續帳戶、重播不增加寫入後，才啟用排程。</p>
+        <p>Cloudflare 路線要先通過共用額度驗證，才會另行評估是否啟用。</p>
       </section>
       <h3>歷史工程與用量查核</h3>
       <!-- CLOUD_PAPER_LOOP_PANEL_START -->
@@ -253,6 +254,12 @@
         <div class="table-wrap"><table><thead><tr><th>策略／版本</th><th>口徑與期間</th><th>報酬率</th><th>勝率</th><th>最大回撤</th><th>Sharpe</th><th>交易數</th><th>來源與成本</th></tr></thead><tbody id="strategy-qualification-metrics"><tr><td colspan="8">未取得績效資料。</td></tr></tbody></table></div>
         <h4>八大研究方向</h4>
         <ul class="strategy-qualification-directions" id="strategy-qualification-directions"></ul>
+        <h4>研究資源</h4>
+        <p class="panel-intro">收錄不代表已採用，也不會取得交易或 Paper 權限。<a href="https://qookey109-pixel.github.io/ai-resource-hub/" target="_blank" rel="noopener noreferrer">開啟共用資源庫 ↗</a></p>
+        <p id="strategy-research-resources-status" role="status">尚未取得研究資源紀錄。</p>
+        <ul class="strategy-qualification-directions" id="strategy-research-resources"></ul>
+        <h4>模擬帳戶的決策紀錄</h4>
+        <p class="panel-intro">模擬帳戶與上方的歷史研究分開保存。每次決策連同行情、大盤狀態與不交易的原因寫入帳本。<a href="https://github.com/qookey109-pixel/crypto-autopilot/commits/paper-continuous-v0-1" target="_blank" rel="noopener noreferrer">查看每次決策 ↗</a></p>
       </section>
       <article class="research-loop-summary panel" aria-labelledby="research-loop-title">
         <div class="panel-header"><div><p class="card-kicker">CURRENT RESEARCH LAYER</p><h3 id="research-loop-title">策略探索、Edge 驗證與 Paper 稽核共用一份版本化投影。</h3><p class="panel-intro">資料由 Repository 的版本化策略設定重建；raw template 不保存來源數、策略家族數或 lifecycle 判定。</p></div><span class="badge neutral" id="strategy-research-status">讀取 Repository projection</span></div>
