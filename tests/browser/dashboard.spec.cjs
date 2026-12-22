@@ -688,12 +688,12 @@ test("cloud paper readiness clears stale success when dashboard fetch fails", as
 });
 
 
-test("the running account comes first and System navigation works by keyboard", async ({ page, baseURL }) => {
+test("the state comes first and System navigation works by keyboard", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL, { waitUntil: "networkidle" });
-  const equity = await page.locator("#view-overview .home-account").boundingBox();
-  expect(equity).not.toBeNull();
-  expect(equity.y + equity.height).toBeLessThanOrEqual(844);
+  const facts = await page.locator(".opening-facts").boundingBox();
+  expect(facts).not.toBeNull();
+  expect(facts.y + facts.height).toBeLessThanOrEqual(844);
 
   await page.locator("#menu-button").focus();
   await page.keyboard.press("Enter");
@@ -732,7 +732,7 @@ test("surfaces preserve readable contrast and contain every view on narrow phone
         [...document.querySelectorAll("main .view.active *")].filter(el => {
           const box = el.getBoundingClientRect();
           return box.width > 0 && box.right > document.documentElement.clientWidth + 1 &&
-            !el.closest(".table-wrap");
+            !el.closest(".table-wrap, .coin-scroll");
         }).slice(0, 12).map(el => ({ tag: el.tagName, id: el.id, class: el.className,
           right: el.getBoundingClientRect().right }))) : [];
       expect.soft(overflow, `${view} at ${width}px: ${JSON.stringify(outliers)}`).toBeLessThanOrEqual(1);
@@ -746,7 +746,7 @@ test("surfaces preserve readable contrast and contain every view on narrow phone
     const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
     return [".external-research-links a", ".vnext-market-grid h4",
       ".vnext-market-grid p", ".cloud-paper-trace p", ".home-details > summary",
-      ".home-status", ".job-list small", ".run-legend", ".sub-nav-item"].map(selector => {
+      ".home-status", ".job-list li", ".block-bar h2", ".block-foot p", ".sub-nav-item"].map(selector => {
       const element = document.querySelector(selector);
       if (!element) return { selector, ratio: 0 };
       let parent = element;

@@ -10,11 +10,14 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v04"></script>
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v04" />
+  <script src="./assets/js/theme.js?v=pages-v05"></script>
+  <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v05" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
+  <svg class="patterns" aria-hidden="true"><defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" /></pattern></defs></svg>
   <div class="masthead">
     <header class="site-header">
       <div class="header-inner">
@@ -31,12 +34,26 @@
         <button class="menu-button" id="menu-button" type="button" aria-label="選單" aria-expanded="false" aria-controls="main-menu"><i></i></button>
       </div>
     </header>
-    <div class="hero">
+    <div class="ticker" id="ticker" tabindex="0" role="region" aria-label="成交額最高的幣種，1 天漲跌"><ul></ul></div>
+    <section class="hero" aria-labelledby="page-title">
       <div class="hero-rule">
         <h1 class="page-title" id="page-title">總覽</h1>
         <button class="page-time" id="refresh-button" type="button" title="重新整理資料"><i class="status-dot safe"></i><span id="page-time">讀取中</span><span class="sr-only">，按一下重新整理資料</span></button>
       </div>
-    </div>
+      <div class="opening" data-opening="overview">
+        <div class="opening-top">
+          <dl class="opening-facts">
+            <div><dt>大盤判斷</dt><dd data-account="regime-day">—</dd></div>
+            <div><dt>近 24 小時</dt><dd data-account="day-summary">—</dd></div>
+            <div><dt>排程</dt><dd id="home-jobs-share">—</dd></div>
+            <div><dt>健康檢查</dt><dd id="home-health">—</dd></div>
+          </dl>
+          <button class="main-button view-link" data-view="performance">看模擬帳戶 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="market-cells" id="market-cells"></div>
+        <p class="market-note" id="market-note">正在讀取大盤資料。</p>
+      </div>
+    </section>
   </div>
 
   <main id="top" tabindex="-1">
@@ -59,88 +76,67 @@
     </nav>
 
     <section class="view overview-content active" id="view-overview">
-      <h2 class="sr-only">目前運行狀況</h2>
-      <section class="home-alert" id="home-alert" aria-labelledby="home-alert-title" hidden>
-        <h3 id="home-alert-title"></h3>
-        <button class="text-action view-link" data-view="system">看運行紀錄 →</button>
-        <ul id="home-alert-list"></ul>
-      </section>
-      <div class="summary-cards">
-        <section class="panel summary-card home-account" aria-labelledby="paper-account-heading">
-          <h3 id="paper-account-heading">帳戶淨值<small>虛擬資金</small></h3>
-          <strong class="summary-value" data-account="equity">—</strong>
-          <p data-account="headline">正在讀取帳本。</p>
-          <button class="text-action view-link" data-view="performance">績效與持倉 →</button>
-        </section>
-        <section class="panel summary-card home-decisions" aria-labelledby="home-decisions-heading">
-          <h3 id="home-decisions-heading">近 24 小時決策</h3>
-          <strong class="summary-value" data-account="day-count">—</strong>
-          <p data-account="day-note">正在讀取帳本。</p>
-          <button class="text-action view-link" data-view="trades">每次決策 →</button>
-        </section>
-        <section class="panel summary-card home-system" aria-labelledby="home-system-heading">
-          <h3 id="home-system-heading">系統狀態</h3>
-          <strong class="summary-value" id="home-system-value">—</strong>
-          <p id="home-status" role="status">正在讀取雲端紀錄。</p>
-          <button class="text-action view-link" data-view="system">運行紀錄 →</button>
-        </section>
-      </div>
-      <section class="panel home-curve" id="home-curve" aria-labelledby="home-curve-heading" hidden>
-        <h3 id="home-curve-heading">帳戶淨值走勢</h3>
-        <p class="account-curve-note" hidden></p>
-        <div class="line-chart account-chart"></div>
-      </section>
-      <section class="panel live-market" id="live-market" aria-labelledby="live-market-heading">
-        <div class="panel-header">
-          <div><h3 id="live-market-heading">幣種行情</h3><p class="panel-intro">Pionex 成交價（USDT）。粗體是即時，細字是每小時的價格。</p></div>
-          <span class="badge neutral" role="status">連線中</span>
+      <section class="panel block" id="today" aria-labelledby="today-heading">
+        <div class="block-bar"><h2 id="today-heading">今日重點</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="today-columns">
+          <section class="today-account" aria-labelledby="paper-account-heading">
+            <h3 id="paper-account-heading">模擬帳戶</h3>
+            <strong class="summary-value" data-account="equity">—</strong>
+            <p data-account="headline">正在讀取帳本。</p>
+            <div class="day-line" id="home-day"></div>
+            <div class="today-strategies">
+              <p><span id="home-strategy-total">策略</span><span id="home-strategy-states">正在讀取</span></p>
+              <div class="state-bar" id="home-strategy-bar" hidden></div>
+            </div>
+          </section>
+          <section aria-labelledby="gainers-heading">
+            <h3 id="gainers-heading">今天漲最多<small>1 天，成交額前 50 個</small></h3>
+            <ul class="movers" id="gainers"></ul>
+          </section>
+          <section aria-labelledby="losers-heading">
+            <h3 id="losers-heading">今天跌最多<small>1 天，成交額前 50 個</small></h3>
+            <ul class="movers" id="losers"></ul>
+          </section>
         </div>
+      </section>
+      <section class="panel block live-market" id="live-market" aria-labelledby="live-market-heading">
+        <div class="block-bar"><h2 id="live-market-heading">行情<span id="live-market-share"></span></h2><span class="badge neutral" role="status">連線中</span><i class="block-marks" aria-hidden="true"></i></div>
         <div class="live-market-controls">
-          <label><span class="sr-only">搜尋幣種</span><input type="search" placeholder="搜尋幣種，例如 BTC" autocomplete="off" spellcheck="false" /></label>
-          <label><span class="sr-only">類別</span><select><option value="crypto">加密貨幣</option><option value="securities">股票與基金</option><option value="commodity">商品</option><option value="all">全部</option></select></label>
+          <div class="tabs" role="group" aria-label="行情分類">
+            <button type="button" data-kind="crypto" aria-pressed="true">全部加密貨幣</button>
+            <button type="button" data-kind="planned" aria-pressed="false">有方案的幣種</button>
+            <button type="button" data-kind="traditional" aria-pressed="false">股票與商品</button>
+          </div>
+          <label class="search-line"><span>搜尋</span><input type="search" placeholder="代號，例如 BTC" autocomplete="off" spellcheck="false" /></label>
         </div>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="live-market-heading">
+        <div class="coin-scroll" id="coin-scroll" tabindex="0" role="region" aria-label="行情清單">
           <table>
             <thead><tr>
               <th scope="col" data-sort="rank"><button type="button" aria-label="名次">#</button></th>
               <th scope="col" data-sort="id"><button type="button">幣種</button></th>
-              <th scope="col" data-sort="price"><button type="button">價格<span class="unit">（USDT）</span></button></th>
+              <th scope="col" data-sort="price"><button type="button">價格</button></th>
               <th scope="col" data-sort="hour"><button type="button">1 小時</button></th>
               <th scope="col" data-sort="fourHours"><button type="button">4 小時</button></th>
               <th scope="col" data-sort="day"><button type="button">1 天</button></th>
               <th scope="col" data-sort="week"><button type="button">1 週</button></th>
-              <th scope="col">近 7 日走勢</th>
+              <th scope="col">近 7 日</th>
             </tr></thead>
             <tbody></tbody>
           </table>
         </div>
-        <p class="panel-links"><button class="text-action live-market-all" type="button" hidden>顯示全部</button></p>
-        <p class="live-market-count"></p>
-        <p class="live-market-time">正在讀取幣種清單。</p>
+        <div class="block-foot">
+          <button class="text-action live-market-all" type="button" aria-controls="coin-scroll" hidden>顯示全部</button>
+          <p class="live-market-count"></p>
+          <p class="live-market-time">正在讀取幣種清單。</p>
+        </div>
       </section>
-      <details class="panel home-section" open>
-        <summary><h3>大盤走勢</h3><span id="home-market-regime">正在讀取帳本</span></summary>
-        <p class="panel-intro">模擬帳戶每天用這些資料判斷一次大盤狀態。</p>
-        <div class="chart-grid" id="home-market-charts"></div>
-        <p class="chart-source" id="home-market-source">正在讀取帳本。</p>
-      </details>
-      <div class="home-columns">
-        <details class="panel home-section" open>
-          <summary><h3>雲端排程</h3><span id="home-jobs-summary">正在讀取</span></summary>
-          <p class="panel-intro">每格是一次執行，最右邊最新。成功只代表流程跑完。</p>
-          <ul class="job-list" id="home-jobs"><li>正在讀取排程紀錄。</li></ul>
-          <p class="run-legend" id="home-jobs-legend"></p>
-        </details>
-        <details class="panel home-section" open>
-          <summary><h3>策略與模型研究</h3><span id="home-strategy-summary">正在讀取</span></summary>
-          <p class="panel-intro">研究結果不會直接影響模擬帳戶。</p>
-          <div class="state-bar" id="home-strategy-bar" hidden></div>
-          <dl class="state-counts" id="home-strategy-counts"></dl>
-          <p id="home-strategy-note">正在讀取策略資格。</p>
-          <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
-          <p class="panel-links"><button class="text-action view-link" data-view="strategy">策略清單與原因 →</button></p>
-        </details>
-      </div>
+      <section class="panel block" aria-labelledby="home-market-heading">
+        <div class="block-bar"><h2 id="home-market-heading">大盤走勢</h2><span id="home-market-regime">正在讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <div class="chart-grid" id="home-market-charts"></div>
+          <p class="chart-source" id="home-market-source">正在讀取帳本。</p>
+        </div>
+      </section>
     </section>
 
     <section class="view" id="view-plans" aria-labelledby="plans-heading">
@@ -178,6 +174,11 @@
         </section>
         <section class="panel plan-detail" id="system-job" aria-label="排程內容"><p>正在讀取雲端執行紀錄。</p></section>
       </div>
+      <section class="panel" aria-labelledby="research-runs-heading">
+        <h3 id="research-runs-heading">研究執行</h3>
+        <p class="panel-intro">沒有固定時間的研究工作，各列最近一次。結果不會直接影響模擬帳戶。</p>
+        <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
+      </section>
       <!-- DELIVERY_FACTS_START -->
       <section class="panel" aria-labelledby="system-facts-heading">
         <h3 id="system-facts-heading">資料與模型</h3>
@@ -649,13 +650,13 @@
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v04" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v04" defer></script>
-  <script src="./assets/js/home.js?v=pages-v04" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v04" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v04" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v04" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v04" defer></script>
-  <script src="./assets/js/app.js?v=pages-v04" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v05" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v05" defer></script>
+  <script src="./assets/js/home.js?v=pages-v05" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v05" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v05" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v05" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v05" defer></script>
+  <script src="./assets/js/app.js?v=pages-v05" defer></script>
 </body>
 </html>

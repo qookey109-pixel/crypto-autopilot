@@ -54,9 +54,22 @@ class DashboardThemeTests(unittest.TestCase):
             # The top of the page is a colour with glows, so its text has to work on each of them.
             for glow in ("glow-warm", "glow-cool", "glow-soft", "hero"):
                 below = over(colour[glow], colour["hero"])
-                for text in ("ink", "hero-muted"):
+                for text in ("ink", "hero-muted", "hero-warn"):
                     with self.subTest(theme=theme, text=text, below=glow):
                         self.assertGreaterEqual(contrast(colour[text], below), 4.5)
+                for text in ("rise-deep", "fall-deep"):
+                    with self.subTest(theme=theme, text=text, below=f"hero-card on {glow}"):
+                        self.assertGreaterEqual(contrast(colour[text], over(colour["hero-card"], below)), 4.5)
+
+    def test_a_change_is_readable_at_every_depth(self) -> None:
+        for theme, values in themes().items():
+            for side in ("rise", "fall"):
+                tint = tuple(float(part) for part in values[f"{side}-tint"].split(","))
+                for below in ("card", "hover"):
+                    for depth in (.1, .2, .3):
+                        with self.subTest(theme=theme, side=side, below=below, depth=depth):
+                            tag = over((*tint, depth), read(values[below]))
+                            self.assertGreaterEqual(contrast(read(values[f"{side}-deep"]), tag), 4.5)
 
     def test_marks_and_edges_of_controls_stand_out(self) -> None:
         for theme, values in themes().items():

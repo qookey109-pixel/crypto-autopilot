@@ -14,8 +14,8 @@ async function openPanel(page, { refuse = false } = {}) {
     coins: [
       ["PEPE", "PERP", 0.0000071234, 0.0000072, 21], ["BTC", "PERP", 45000, 45000, 4343915579.8],
       ["币安人生", "PERP", 0.7477, 0.7616, 361000], ["NEW", "SPOT", 2, null, 300],
-      ["NVDAX", "PERP", 170, 165, 9e6, "stock"],
-      ...Array.from({ length: 20 }, (_, index) => [`C${index}`, "PERP", 1, 1, 20 - index]),
+      ["NVDAX", "PERP", 170, 165, 9e6, "stock"], ["XAU", "PERP", 4000, 4100, 8e6, "commodity"],
+      ...Array.from({ length: 60 }, (_, index) => [`C${index}`, "PERP", 1, 1, 60 - index]),
     ].map(([id, market, price, open24h, amount24h, kind = "crypto"]) => ({
       id, symbol: `${id}_USDT${market === "PERP" ? "_PERP" : ""}`, market, class: kind, price, open24h, amount24h,
       ...(open24h === null ? { recent: [], weekEndMs: null, week: [] } : {
@@ -46,19 +46,21 @@ const cells = row => row.locator("td").allTextContents();
 
 test("shows live Pionex prices for the pairs on the screen and marks them old when the stream ends", async ({ page }) => {
   const { panel, relay, row } = await openPanel(page);
-  await expect(panel.locator("tbody tr")).toHaveCount(10);
+  await expect(panel.locator("tbody tr")).toHaveCount(50);
+  await expect(panel.locator("h2")).toHaveText("行情 · 50 / 64 個幣種");
+  const list = panel.getByRole("region", { name: "行情清單，可以往下滑看 50 個幣種" });
   await expect(panel.locator("tbody th").first()).toContainText("BTC");
   await expect(row("BTC")).toHaveClass("is-hourly");
-  expect(await cells(row("BTC"))).toEqual(["1", "45,000.00", "0.99%", "2.00%", "0.00%", "24.28%", ""]);
-  await expect(row("BTC").locator("td.fall")).toHaveText(["0.99%"]);
-  await expect(row("BTC").locator("td.rise")).toHaveText(["2.00%", "24.28%"]);
-  await expect(row("BTC").locator(".week-line path")).toHaveAttribute("d", /^M1\.0 30\.0(L[\d. ]+){43}$/);
-  await expect(row("币安人生").locator("td.fall").last()).toHaveText("1.83%");
+  expect(await cells(row("BTC"))).toEqual(["01", "45,000.00", "−0.99%", "+2.00%", "0.00%", "+24.28%", ""]);
+  await expect(row("BTC").locator(".change.fall")).toHaveText(["−0.99%"]);
+  await expect(row("BTC").locator(".change.rise")).toHaveText(["+2.00%", "+24.28%"]);
+  await expect(row("BTC").locator(".week-line.rise .line")).toHaveAttribute("d", /^M1\.0 30\.0(L[\d. ]+){43}$/);
+  await expect(row("币安人生").locator(".change.fall").last()).toHaveText("−1.83%");
   await expect(row("PEPE")).toContainText("0.0000071234");
-  await expect(panel.locator("tbody th").nth(2)).toHaveText("NNEW現貨");
+  await expect(row("NEW").locator("small", { hasText: "現貨" })).toBeVisible();
   expect((await cells(row("NEW"))).slice(2, 6)).toEqual(["—", "—", "—", "—"]);
   await expect(panel.locator(".live-market-count")).toHaveText(
-    "顯示 10／24 個，名次依 24 小時成交額。另有 43 個幣種在 Pionex 沒有報價，沒有列出。");
+    "粗體價格是即時成交，細字每小時更新。名次依 24 小時成交額。另有 43 個在 Pionex 沒有報價，沒有列出。");
   await expect(panel.locator(".live-market-time")).toHaveText("每小時價格是 12/22 16:59 的資料（台北）。");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
@@ -73,14 +75,28 @@ test("shows live Pionex prices for the pairs on the screen and marks them old wh
     await page.clock.runFor(1_000);
     await expect(row("BTC")).toContainText("45,531.24", { timeout: 200 });
   }).toPass();
-  await expect(row("BTC").locator("td").nth(4)).toHaveText("1.18%");
+  await expect(row("BTC").locator("td").nth(4)).toHaveText("+1.18%");
+  // The ticker follows the same trade.
+  await expect(page.locator("#ticker li").first()).toHaveText("BTC+1.18%");
+  // Only the rows inside the list are followed, not all 50.
+  expect(relay.followed.size).toBeLessThanOrEqual(15);
+  await list.focus();
+  await expect(list).toBeFocused();
+  await list.evaluate(element => { element.scrollTop = 1_400; });
+  await expect(panel.locator('th[data-sort="id"]')).toBeInViewport();
+  await expect(async () => {
+    await page.clock.runFor(1_000);
+    expect(relay.followed.has("BTC_USDT_PERP")).toBe(false);
+    expect(relay.followed.has("C22_USDT_PERP")).toBe(true);
+  }).toPass();
   await expect(row("BTC")).not.toHaveClass("is-hourly");
   await expect(panel.locator(".live-market-time")).toHaveText("最新成交 12/22 17:00:05，每小時價格是 12/22 16:59 的資料（台北）。");
 
-  await panel.getByRole("button", { name: "顯示全部 24 個" }).click();
-  await expect(panel.locator("tbody tr")).toHaveCount(24);
+  await panel.getByRole("button", { name: "顯示全部 64 個" }).click();
+  await expect(panel.locator("tbody tr")).toHaveCount(64);
   await panel.getByRole("searchbox").fill("c19");
-  await expect(panel.locator("tbody th .coin-name")).toHaveText(["CC19"]);
+  await expect(panel.locator("tbody th .coin-name > span:not(.coin-mark)")).toHaveText(["C19"]);
+  await row("C19").scrollIntoViewIfNeeded();
   await expect(async () => {
     await page.clock.runFor(1_000);
     expect([...relay.followed]).toEqual(["C19_USDT_PERP"]);
@@ -107,7 +123,8 @@ test("keeps the hourly prices when the relay never answers", async ({ page }) =>
   expect(relay.sockets.length).toBeLessThan(4);
 });
 
-test("sorts by any column, filters by kind and keeps the table usable on a phone", async ({ page }) => {
+test("sorts by any column and changes the kind of coins with the tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   const { panel, row } = await openPanel(page);
   const names = () => panel.locator("tbody tr").evaluateAll(rows => rows.map(item => item.dataset.symbol.split("_")[0]));
   const header = name => panel.locator(`th[data-sort="${name}"]`);
@@ -120,22 +137,85 @@ test("sorts by any column, filters by kind and keeps the table usable on a phone
   await expect(header("price")).toHaveAttribute("aria-sort", "descending");
   await expect(header("rank")).not.toHaveAttribute("aria-sort", /./);
   expect((await names()).slice(0, 2)).toEqual(["BTC", "NEW"]);
-  await expect(row("BTC").locator("td").first()).toHaveText("1");
+  await expect(row("BTC").locator("td").first()).toHaveText("01");
   await header("price").getByRole("button").press("Enter");
   expect((await names())[0]).toBe("PEPE");
   await header("day").getByRole("button").click();
-  await panel.getByRole("button", { name: "顯示全部 24 個" }).click();
+  await panel.getByRole("button", { name: "顯示全部 64 個" }).click();
   // A coin without a known change stays last in both directions.
   expect((await names()).at(-1)).toBe("NEW");
   await header("day").getByRole("button").click();
   expect((await names()).at(-1)).toBe("NEW");
 
-  await panel.getByRole("combobox", { name: "類別" }).selectOption("securities");
-  expect(await names()).toEqual(["NVDAX"]);
-  await panel.getByRole("combobox", { name: "類別" }).selectOption("all");
-  await expect(panel.locator("tbody tr")).toHaveCount(25);
-  const wrap = panel.locator(".table-wrap");
-  await wrap.evaluate(element => { element.scrollLeft = 9_999; });
-  await expect(row("BTC").locator(".week-line")).toBeInViewport();
-  await expect(row("BTC").locator(".coin-name")).toBeInViewport({ ratio: 0.9 });
+  const tab = name => panel.getByRole("button", { name, exact: true });
+  await expect(tab("全部加密貨幣")).toHaveAttribute("aria-pressed", "true");
+  await tab("股票與商品").click();
+  await expect(tab("股票與商品")).toHaveAttribute("aria-pressed", "true");
+  await expect(tab("全部加密貨幣")).toHaveAttribute("aria-pressed", "false");
+  expect((await names()).sort()).toEqual(["NVDAX", "XAU"]);
+  await expect(panel.locator("h2")).toHaveText("行情 · 2 / 2 個");
+  // A search looks at every coin, whatever the tab.
+  await panel.getByRole("searchbox").fill("pepe");
+  expect(await names()).toEqual(["PEPE"]);
+});
+
+test("lists the coins that have a plan and says so when the plans cannot be read", async ({ page }) => {
+  const wait = { status: "WAIT", reason: "NO_SETUP", bars: 499 };
+  const plan = (direction, stop, target) => ({ status: "PLAN", family: "BREAKOUT", direction, stop, target, bars: 499 });
+  const coin = (id, price, plans) => ({ id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price, open24h: price,
+    amount24h: 1, plans: { "1H": wait, "4H": wait, "1D": wait, "1W": wait, ...plans } });
+  let answer = { json: {
+    schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
+    generatedAtMs: START, pricesAtMs: START, regime: null, refresh: {}, run: {}, safetyBoundary: { realMoneyOrderAuthorized: false },
+    coins: [coin("BTC", 45_000, { "1D": plan("LONG", 44_000, 48_000) }),
+      // This plan is over, because the price has passed its stop.
+      coin("PEPE", 0.0000071234, { "4H": plan("LONG", 0.0000072, 0.000008) }), coin("C0", 1, {})],
+  } };
+  await page.route("**/data/coin-plans/index.json", route => route.fulfill(answer));
+  const { panel } = await openPanel(page);
+  const button = panel.getByRole("button", { name: "有方案的幣種" });
+  await button.click();
+  await expect(panel.locator("tbody tr")).toHaveCount(1);
+  await expect(panel.locator("tbody tr")).toHaveAttribute("data-symbol", "BTC_USDT_PERP");
+  await expect(panel.locator("h2")).toHaveText("行情 · 1 / 1 個幣種");
+
+  answer = { status: 503, body: "" };
+  await page.reload();
+  await button.click();
+  await expect(panel.locator(".live-market-count")).toHaveText("目前讀不到交易方案，稍後再試。");
+  await expect(panel.locator("tbody tr")).toHaveCount(0);
+});
+
+test("the ticker and the movers repeat the day change of the coins with the most turnover", async ({ page }) => {
+  await openPanel(page);
+  await expect(page.locator("#ticker li")).toHaveCount(12);
+  // The commodity and the stock have more turnover than most coins, but this list is about coins.
+  await expect(page.locator("#ticker")).not.toContainText("NVDAX");
+  await expect(page.locator("#gainers li")).toHaveText(["今天沒有上漲的幣種。"]);
+  await expect(page.locator("#losers li")).toHaveCount(2);
+  await expect(page.locator("#losers .change")).toHaveText(["−1.83%", "−1.06%"]);
+  // A larger change has a deeper colour behind it.
+  const depth = await page.locator("#losers .change").evaluateAll(tags => tags.map(tag => Number(tag.style.getPropertyValue("--depth"))));
+  expect(depth[0]).toBeGreaterThanOrEqual(depth[1]);
+  await page.goto("./#system");
+  await expect(page.locator("#ticker")).toBeVisible();
+});
+
+test("a phone lists name, price, change and line without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { panel, row } = await openPanel(page);
+  await expect(row("BTC").locator("th")).toContainText("45,000.00");
+  await expect(row("BTC").locator("td:visible")).toHaveText(["0.00%", ""]);
+  const list = panel.locator(".coin-scroll");
+  expect(await list.evaluate(element => [element.scrollWidth <= element.clientWidth, element.clientHeight])).toEqual([true, 520]);
+  for (const button of await panel.locator(".tabs button, .live-market-all").all()) {
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("says that the prices are missing when the list cannot be read", async ({ page }) => {
+  await page.route("**/data/coin-plans/market.json", route => route.fulfill({ status: 503, body: "" }));
+  await page.goto("./");
+  await expect(page.locator(".live-market-time")).toHaveText("目前讀不到幣種清單，稍後會再試。");
+  for (const list of ["#ticker li", "#gainers li", "#losers li"]) await expect(page.locator(list)).toHaveText("目前讀不到行情。");
 });

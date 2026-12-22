@@ -1,3 +1,9 @@
+/* The fonts come from this site. web/README.md says how the files were made. A character that
+   the Noto file does not hold falls back to a font of the system. */
+@font-face { font-family: Geist; src: url("../fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Noto Sans TC"; src: url("../fonts/noto-sans-tc.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
 /* Three themes: 晴黃 (default), 青檸 (.th-lime) and 暗色 (.th-dark). theme.js puts the class on
    the root element. tests/test_dashboard_themes.py checks the contrast of every pair in use. */
 :root {
@@ -7,6 +13,7 @@
   --glow-cool: rgba(104, 186, 255, .5);
   --glow-soft: rgba(255, 255, 255, .65);
   --hero-muted: #5a502c;
+  --hero-warn: #6b3f00;
   --hero-line: rgba(20, 21, 24, .16);
   --hero-line-strong: rgba(20, 21, 24, .38);
   --hero-card: rgba(255, 255, 255, .58);
@@ -47,8 +54,8 @@
   --bar-text: #f7f3ea;
   --bar-muted: #a9acb4;
 
-  --font-ui: Inter, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-ui: Geist, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "Geist Mono", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
   --ease: cubic-bezier(.2, .7, .1, 1);
   --page-max-width: 1344px;
 }
@@ -70,6 +77,7 @@
   --glow-cool: rgba(47, 91, 255, .5);
   --glow-soft: rgba(79, 184, 224, .16);
   --hero-muted: #b4b6bd;
+  --hero-warn: #e3c14b;
   --hero-line: rgba(242, 240, 234, .16);
   --hero-line-strong: rgba(242, 240, 234, .38);
   --hero-card: rgba(14, 15, 17, .5);
