@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from crypto_autopilot.features.regime import MarketRegimeSnapshot
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
 from crypto_autopilot.paper.cloud_market_v0_1 import (
     EARLIEST_CANDLE_MS, HOUR_MS, MarketInputRejected, analyze_capture,
@@ -43,7 +44,69 @@ class Client:
         return bars()
 
 
+class ManyCoins(Client):
+    """Thirty coins. C00 is the most traded one."""
+
+    names = [f"C{i:02}_USDT_PERP" for i in range(30)]
+
+    def __init__(self, **changed):
+        super().__init__()
+        self.changed = changed
+
+    def list_perpetual_symbols(self):
+        return self.names
+
+    def list_perpetual_tickers(self):
+        return [replace(super(ManyCoins, self).list_perpetual_tickers()[0], symbol=name,
+                        quote_amount=1_000_000 - i) for i, name in enumerate(self.names)]
+
+    def list_perpetual_book_tickers(self):
+        return [replace(super(ManyCoins, self).list_perpetual_book_tickers()[0], symbol=name)
+                for name in self.names]
+
+    def get_klines(self, symbol, interval, *, limit, end_time_ms):
+        self.calls.append(symbol)
+        return self.changed.get(symbol[:3], bars())
+
+
+REGIME = MarketRegimeSnapshot(
+    bar_time_ms=NOW - 24 * HOUR_MS, available_at_ms=NOW, btc_return=0.1, total3_return=0.2,
+    eth_btc_return=0.1, btc_dominance_delta_pct_points=-1.0, alt_breadth_above_ema20=0.9,
+    alt_breadth_positive_momentum=0.9, alt_expansion_votes=5, btc_concentration_votes=0,
+    broad_risk_off_votes=0, state="ALT_EXPANSION")
+
+
 class CloudMarketTests(unittest.TestCase):
+    def analyze(self, client, **options):
+        allowed = frozenset(name[:3] for name in client.names)
+        capture = capture_market(client, as_of_ms=NOW, allowed_base_assets=allowed,
+                                 before_request=lambda: None, target_size=20, **options)
+        return capture, analyze_capture(capture, allowed_base_assets=allowed, regime=REGIME)
+
+    def test_wide_capture_reads_the_strategy_coin_and_then_the_most_traded(self):
+        client = ManyCoins()
+        capture, report = self.analyze(client, first_symbols=frozenset({"C29_USDT_PERP"}))
+        read = [name for name in client.calls if name.endswith("_PERP")]
+        self.assertEqual(read, ["C29_USDT_PERP", *client.names[:19]])
+        self.assertEqual(capture.requests_attempted, 23)
+        self.assertEqual((report["market_status"], len(report["market_evidence"])),
+                         ("CAPTURED", 20))
+        # Every eligible coin is routed. The old limit of five would drop some.
+        eligible = {row["symbol"] for row in report["opportunities"]["evaluated"]
+                    if row["eligible"]}
+        self.assertGreater(len(eligible), 5)
+        self.assertEqual({route["symbol"] for route in report["routes"]}, eligible)
+
+    def test_recently_listed_coin_is_skipped_but_a_broken_one_needs_review(self):
+        _, report = self.analyze(ManyCoins(C03=bars()[-60:]))
+        self.assertEqual(report["market_status"], "CAPTURED")
+        self.assertEqual(report["rejected"], {"C03_USDT_PERP": "LISTED_RECENTLY"})
+        self.assertEqual(len(report["market_evidence"]), 19)
+        for broken in (bars()[-60:-1], bars()[-60:-30] + bars()[-29:], []):
+            with self.subTest(count=len(broken)):
+                _, report = self.analyze(ManyCoins(C03=broken))
+                self.assertEqual(report["market_status"], "REVIEW_REQUIRED")
+
     def test_exact_post_holdout_boundary(self):
         self.assertEqual(EARLIEST_CANDLE_MS,
                          int(datetime(2026, 9, 4, tzinfo=UTC).timestamp() * 1000))

@@ -36,6 +36,7 @@ def run_cloud_step(
     before_external: Callable[[], None],
     run_name: str = "cloud-paper-v0-1",
     scheduled_at_ms: int | None = None,
+    maximum_market_requests: int = 8,
 ) -> dict[str, object]:
     """One claimed slot, with exact prior-result chaining and immutable readback.
 
@@ -95,7 +96,7 @@ def run_cloud_step(
     before_external()
     market = dict(market_supplier())
     market_requests = market.get("provider_requests_performed")
-    if type(market_requests) is not int or not 0 <= market_requests <= 8:
+    if type(market_requests) is not int or not 0 <= market_requests <= maximum_market_requests:
         raise CloudLoopReviewRequired("MARKET_REQUEST_COUNT_UNKNOWN_OR_OVER_LIMIT")
     candidates = tuple(candidate_supplier(market, state))
     if not registrations and candidates:

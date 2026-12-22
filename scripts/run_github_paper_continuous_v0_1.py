@@ -24,6 +24,9 @@ from pathlib import Path
 from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
 
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
+from crypto_autopilot.exchanges.pionex_usdt_pairs import (
+    CONFIG as PAIRS, PairRules, load_pair_rules,
+)
 from crypto_autopilot.features.regime import MarketRegimeSnapshot
 from crypto_autopilot.paper import account_risk_v0_1 as account_risk
 from crypto_autopilot.paper.candle_gap_feed_v0_1 import CandleGapFeed
@@ -48,25 +51,28 @@ from crypto_autopilot.paper.qualified_entries_v0_1 import (
     QualifiedStrategy, load_qualified_strategies, propose_entries,
 )
 from crypto_autopilot.paper.shared_record_store_v0_1 import RECORD_KIND, SharedRecordStore
+from crypto_autopilot.universe import base_asset_from_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/github_paper_continuous_v0_1.json"
 REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
-UNIVERSE = "config/crypto_universe_v0_1.json"
 BREADTH = "config/market_regime_pionex_breadth_universe_v0_1.json"
 WORKFLOW = ".github/workflows/github-paper-continuous-v0-1.yml"
 BRANCH = "paper-continuous-v0-1"
 REF = "refs/heads/" + BRANCH
 MAIN = "refs/heads/main"
 DAY_MS = 86_400_000
-MAX_REQUESTS = 8
+# Of all Pionex USDT coins, a cycle reads candles for this many of the most traded.
+MAX_MARKETS = 20
+# Symbols, tickers and book tickers, then one candle window for each market.
+MAX_REQUESTS = 3 + MAX_MARKETS
 # One candle window for each of the 23 breadth markets.
 MAX_CONTEXT_REQUESTS = 23
 MAX_POSITIONS = 3
 # One order book and one candle window for each position.
 MAX_POSITION_REQUESTS = 2 * MAX_POSITIONS
 MAX_CYCLES_PER_DAY = 12
-MAX_BYTES = 52_428_800
+MAX_BYTES = 209_715_200
 START_MARGIN_MS = 120_000
 EQUITY_USD = 10_000
 STAGES = ("observe", "verify")
@@ -76,7 +82,7 @@ SCOPE = {
     "branch": BRANCH,
     "provider": "PIONEX_PUBLIC",
     "strategy_registry": REGISTRY,
-    "crypto_universe": UNIVERSE,
+    "pair_list": PAIRS,
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
     "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
@@ -261,11 +267,18 @@ class MarketSnapshot:
 
     def load(self) -> None:
         self.loaded = self._attempt(lambda: tuple(self._read(name) for name in (
-            "list_perpetual_symbols", "list_perpetual_tickers", "list_perpetual_book_tickers",
+            "list_perpetual_bases", "list_perpetual_tickers", "list_perpetual_book_tickers",
         ))) or ()
 
+    def coins(self, pairs: PairRules) -> frozenset[str]:
+        """Every coin that Pionex lists now against USDT, without stocks and the like."""
+        listed = self.loaded[0] if self.loaded else {}
+        bases = ((base_asset_from_symbol(symbol), asset) for symbol, asset in listed.items())
+        return frozenset(base for base, asset in bases if base and base not in pairs.exclude
+                         and pairs.classify(base, asset) == "crypto")
+
     def list_perpetual_symbols(self):
-        return self.loaded[0]
+        return sorted(self.loaded[0])
 
     def list_perpetual_tickers(self):
         return self.loaded[1]
@@ -276,20 +289,21 @@ class MarketSnapshot:
     def get_klines(self, *args: object, **kwargs: object):
         return self._read("get_klines", *args, **kwargs)
 
-    def _analyze(self, tick: int, allowed: frozenset[str],
+    def _analyze(self, tick: int, allowed: frozenset[str], strategy_symbols: frozenset[str],
                  regime: MarketRegimeSnapshot | None) -> dict[str, object]:
         capture = capture_market(self, as_of_ms=tick, allowed_base_assets=allowed,
-                                 before_request=lambda: None)
+                                 before_request=lambda: None, target_size=MAX_MARKETS,
+                                 first_symbols=strategy_symbols)
         if not capture.symbols:
             raise MarketInputRejected("NO_USABLE_MARKETS")
         self.capture = capture
         return analyze_capture(capture, allowed_base_assets=allowed, regime=regime)
 
-    def report(self, tick: int, allowed: frozenset[str],
+    def report(self, tick: int, allowed: frozenset[str], strategy_symbols: frozenset[str],
                regime: MarketRegimeSnapshot | None = None) -> dict[str, object]:
         report = None
         if self.failure is None:
-            report = self._attempt(lambda: self._analyze(tick, allowed, regime))
+            report = self._attempt(lambda: self._analyze(tick, allowed, strategy_symbols, regime))
         if report is None:
             report = {
                 "schema": "qookey-cloud-paper-market-report-v0.1",
@@ -315,15 +329,17 @@ def publish(root: Path, remote: str, parent: str | None, sequence: int, message:
 
 def run_cycle(
     remote: str, work: Path, *, client: object, registry: Mapping[str, object],
-    allowed: frozenset[str], provenance: Mapping[str, object],
+    pairs: PairRules, provenance: Mapping[str, object],
     clock: Callable[[], int] = clock_ms, sleep: Callable[[float], None] = time.sleep,
     daily_context: DailyContext | None = None,
     strategies: Sequence[QualifiedStrategy] = (),
     risk_policy: account_risk.AccountRiskPolicy | None = None,
 ) -> dict[str, object]:
-    registered = set(validate_strategy_registry(registry))
-    require({strategy.strategy_id for strategy in strategies} == registered,
+    registered = validate_strategy_registry(registry)
+    require({strategy.strategy_id for strategy in strategies} == set(registered),
             "STRATEGY_EXECUTION_REVIEW_REQUIRED")
+    strategy_symbols = frozenset(
+        symbol for entry in registered.values() for symbol in entry["symbols"])
     policy = risk_policy or account_risk.load_account_risk_policy(ROOT)
     require(policy.sizing.max_new_positions_per_day <= MAX_POSITIONS,
             "Position cap is below the daily position limit")
@@ -365,6 +381,7 @@ def run_cycle(
 
     snapshot = MarketSnapshot(client)
     snapshot.load()
+    allowed = snapshot.coins(pairs)
     tick = clock()
     slot = slot_id(scheduled_at(tick))
     recorded_equity = account_risk.recorded_equity(
@@ -373,7 +390,7 @@ def run_cycle(
     evidence = {
         **provenance, "woke_at_ms": woke,
         "strategy_registry_sha256": file_sha256(REGISTRY),
-        "crypto_universe_sha256": file_sha256(UNIVERSE),
+        "pair_list_sha256": file_sha256(PAIRS),
         "scope_sha256": file_sha256(CONFIG),
         "account_risk_sha256": file_sha256(account_risk.CONFIG),
         "slots_without_a_run": 0 if previous is None else int(slot) - int(previous) - 1,
@@ -410,9 +427,9 @@ def run_cycle(
         tick_ms=tick, scheduled_at_ms=scheduled_at(tick), previous_slot=previous,
         store=store, feed=feed,
         market_supplier=lambda: {
-            **snapshot.report(tick, allowed, regime), **context, "run_evidence": evidence},
+            **snapshot.report(tick, allowed, strategy_symbols, regime), **context, "run_evidence": evidence},
         candidate_supplier=select, strategy_registry=registry,
-        before_external=lambda: None, run_name=BRANCH,
+        before_external=lambda: None, run_name=BRANCH, maximum_market_requests=MAX_REQUESTS,
     )
     check_account(report, registered=bool(registered))
     sequence = report["coordinator"]["sequence"]
@@ -488,12 +505,11 @@ def main() -> None:
             require(sent < cap, "Request cap")
             sent += 1
 
-        universe = json.loads((ROOT / UNIVERSE).read_text(encoding="utf-8"))
         client = CloudPaperPionexPublicClient(before_send=before_send)
         result = run_cycle(
             REMOTE, work, client=client,
             registry=registry, strategies=load_qualified_strategies(registry, ROOT),
-            allowed=frozenset(universe["base_assets"]), provenance=provenance,
+            pairs=load_pair_rules(ROOT), provenance=provenance,
             daily_context=context_reader(client) if context_enabled else None,
         )
     print(json.dumps(result, sort_keys=True))

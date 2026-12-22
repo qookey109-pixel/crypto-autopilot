@@ -155,7 +155,7 @@ class RunnerContextTests(unittest.TestCase):
     def cycle(self, now: int, fetch=caps) -> dict:
         result = paper.run_cycle(
             self.remote, self.work(), client=ContextMarket(now), registry=runner.REGISTRY,
-            allowed=frozenset({"BTC"}), provenance=runner.PROVENANCE, clock=lambda: now,
+            pairs=runner.PAIRS, provenance=runner.PROVENANCE, clock=lambda: now,
             daily_context=lambda previous: read(now, previous, fetch=fetch),
         )
         return {**result, "report": self.report(result["commit"], result["slot"])}
@@ -191,7 +191,7 @@ class RunnerContextTests(unittest.TestCase):
 
         result = paper.run_cycle(
             self.remote, self.work(), client=ContextMarket(slot + 900_000),
-            registry=runner.REGISTRY, allowed=frozenset({"BTC"}), provenance=runner.PROVENANCE,
+            registry=runner.REGISTRY, pairs=runner.PAIRS, provenance=runner.PROVENANCE,
             clock=lambda: now[0], daily_context=slow,
             sleep=lambda seconds: now.__setitem__(0, now[0] + round(seconds * 1000)),
         )

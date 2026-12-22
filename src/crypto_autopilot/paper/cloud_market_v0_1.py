@@ -18,14 +18,17 @@ from crypto_autopilot.features.structure import (
     latest_market_structure_as_of,
 )
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker
-from crypto_autopilot.opportunity_engine import rank_daily_opportunities
+from crypto_autopilot.opportunity_engine import DailyOpportunityPolicy, rank_daily_opportunities
 from crypto_autopilot.paper.volume_window_v0_1 import build_volume_checked_series
 from crypto_autopilot.strategy_router import route_strategy_families
 from crypto_autopilot.technical import TechnicalSnapshot, latest_closed_snapshot
-from crypto_autopilot.universe import rank_perpetual_universe
+from crypto_autopilot.universe import UniverseCandidate, rank_perpetual_universe
 
 HOUR_MS = 3_600_000
 EARLIEST_CANDLE_MS = 1_788_480_000_000  # 2026-09-04T00:00:00Z
+MINIMUM_BARS = 200
+# A new coin is skipped until it has enough bars. That is not a data fault.
+LISTED_RECENTLY = "LISTED_RECENTLY"
 
 
 class MarketInputRejected(ValueError):
@@ -54,7 +57,7 @@ class MarketCapture:
 
 
 def validate_window(as_of_ms: int, count: int = 240) -> int:
-    if type(as_of_ms) is not int or type(count) is not int or not 200 <= count <= 240:
+    if type(as_of_ms) is not int or type(count) is not int or not MINIMUM_BARS <= count <= 240:
         raise MarketInputRejected("INVALID_CAPTURE_WINDOW")
     end = as_of_ms // HOUR_MS * HOUR_MS - 1
     if end - count * HOUR_MS + 1 < EARLIEST_CANDLE_MS:
@@ -68,7 +71,7 @@ def validated_candles(
     end = validate_window(as_of_ms, count)
     lower = end - count * HOUR_MS + 1
     source = tuple(candles)
-    if not 200 <= len(source) <= count:
+    if not MINIMUM_BARS <= len(source) <= count:
         raise MarketInputRejected("INSUFFICIENT_OR_EXCESS_BARS")
     if any(c.time_ms < lower or c.time_ms > end for c in source):
         raise MarketInputRejected("OUTSIDE_REQUESTED_WINDOW")
@@ -91,10 +94,20 @@ def validated_candles(
     return source
 
 
+def _listed_recently(candles: Sequence[Candle], end: int) -> bool:
+    """Too few bars, but every hour up to the last closed one is there."""
+    count = len(candles)
+    return 0 < count < MINIMUM_BARS and [c.time_ms for c in candles] == [
+        end + 1 - (count - i) * HOUR_MS for i in range(count)
+    ]
+
+
 def capture_market(
     client: PublicMarketClient, *, as_of_ms: int,
     allowed_base_assets: frozenset[str], before_request: Callable[[], None],
+    target_size: int = 5, first_symbols: frozenset[str] = frozenset(),
 ) -> MarketCapture:
+    """Read the first symbols, then the most traded ones up to the target size."""
     end = validate_window(as_of_ms)
     if not allowed_base_assets:
         raise MarketInputRejected("EMPTY_GOVERNED_CRYPTO_ALLOWLIST")
@@ -125,16 +138,25 @@ def capture_market(
         if all(math.isfinite(v) for v in (b.bid_price, b.ask_price))
         and 0 <= as_of_ms - b.timestamp_ms <= 60_000
     ]
-    universe = rank_perpetual_universe(
-        symbols, valid_tickers, valid_books, target_size=5,
-        allowed_base_assets=allowed_base_assets,
-    )
+
+    def ranked(group: list[str]) -> tuple[UniverseCandidate, ...]:
+        return rank_perpetual_universe(
+            group, valid_tickers, valid_books, target_size=target_size,
+            allowed_base_assets=allowed_base_assets,
+        )
+
+    universe = (
+        ranked([s for s in symbols if s in first_symbols])
+        + ranked([s for s in symbols if s not in first_symbols])
+    )[:target_size]
     candles: dict[str, tuple[Candle, ...]] = {}
     rejected: dict[str, str] = {}
     for item in universe:
         permit()
         try:
             rows = client.get_klines(item.symbol, "60M", limit=240, end_time_ms=end)
+            if _listed_recently(rows, end):
+                raise MarketInputRejected(LISTED_RECENTLY)
             candles[item.symbol] = validated_candles(rows, as_of_ms=as_of_ms)
         except MarketInputRejected as exc:
             rejected[item.symbol] = str(exc)
@@ -150,8 +172,10 @@ def analyze_capture(
     capture: MarketCapture, *, allowed_base_assets: frozenset[str],
     regime: MarketRegimeSnapshot | None = None,
 ) -> dict[str, object]:
+    # Every captured market is judged on its own. More markets never push one out.
+    size = max(1, len(capture.symbols))
     universe = rank_perpetual_universe(
-        capture.symbols, capture.tickers, capture.books, target_size=5,
+        capture.symbols, capture.tickers, capture.books, target_size=size,
         allowed_base_assets=allowed_base_assets,
     )
     technical: dict[str, TechnicalSnapshot] = {}
@@ -183,6 +207,7 @@ def analyze_capture(
         regime = None
     opportunities = rank_daily_opportunities(
         universe, technical, regime, as_of_ms=capture.as_of_ms,
+        policy=DailyOpportunityPolicy(maximum_candidates=size),
     )
     routes = [
         asdict(route_strategy_families(
@@ -252,7 +277,10 @@ def analyze_capture(
     return {
         "schema": "qookey-cloud-paper-market-report-v0.1",
         "provider": "PIONEX_PUBLIC", "as_of_ms": capture.as_of_ms,
-        "market_status": "REVIEW_REQUIRED" if capture.rejected else "CAPTURED",
+        "market_status": (
+            "REVIEW_REQUIRED" if set(capture.rejected.values()) - {LISTED_RECENTLY}
+            else "CAPTURED"
+        ),
         "opportunity_status": opportunities.status,
         "opportunities": asdict(opportunities), "routes": routes,
         "decision_trace": decision_trace,

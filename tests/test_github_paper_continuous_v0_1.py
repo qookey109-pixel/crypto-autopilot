@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_github_paper_continuous_v0_1 as paper  # noqa: E402
 
 from crypto_autopilot.models import BookTicker, Candle, MarketTicker  # noqa: E402
+from crypto_autopilot.exchanges.pionex_usdt_pairs import load_pair_rules  # noqa: E402
 from crypto_autopilot.paper.cloud_pionex_client_v0_1 import (  # noqa: E402
     CloudPaperTransportBlocked,
 )
@@ -25,6 +26,7 @@ HOUR_MS = 3_600_000
 START = int(datetime(2026, 12, 22, 8, 7, 5, tzinfo=UTC).timestamp() * 1000)
 SYMBOL = "BTC_USDT_PERP"
 REGISTRY = json.loads((ROOT / paper.REGISTRY).read_text(encoding="utf-8"))
+PAIRS = load_pair_rules(ROOT)
 PROVENANCE = {"main_sha": "a" * 40, "github_run_id": "1", "trigger": "schedule"}
 
 
@@ -34,8 +36,8 @@ class Market:
     def __init__(self, now: int) -> None:
         self.now = now
 
-    def list_perpetual_symbols(self):
-        return [SYMBOL]
+    def list_perpetual_bases(self):
+        return {SYMBOL: "BTC"}
 
     def list_perpetual_tickers(self):
         return [MarketTicker(symbol=SYMBOL, close=340, base_volume=1000,
@@ -75,7 +77,7 @@ class ContinuousPaperTests(unittest.TestCase):
 
         return paper.run_cycle(
             self.remote, self.work(), client=client or Market(now), registry=registry,
-            allowed=frozenset({"BTC"}), provenance=PROVENANCE, clock=lambda: now, sleep=no_sleep,
+            pairs=PAIRS, provenance=PROVENANCE, clock=lambda: now, sleep=no_sleep,
         )
 
     def head(self) -> str | None:
@@ -223,7 +225,7 @@ class ContinuousPaperTests(unittest.TestCase):
         now = [slot + 700_000]
         result = paper.run_cycle(
             self.remote, self.work(), client=Market(slot + 900_000), registry=REGISTRY,
-            allowed=frozenset({"BTC"}), provenance=PROVENANCE, clock=lambda: now[0],
+            pairs=PAIRS, provenance=PROVENANCE, clock=lambda: now[0],
             sleep=lambda seconds: now.__setitem__(0, now[0] + round(seconds * 1000)),
         )
         self.assertEqual(result["slot"], paper.slot_id(slot + 900_000))
