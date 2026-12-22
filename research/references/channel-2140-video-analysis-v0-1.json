@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-channel-video-analysis-v0.1",
+  "status": "UNVERIFIED_RESEARCH_CANDIDATE",
+  "strategy_name": "Falling trendline breakout with RSI divergence",
+  "summary": "After a decline, wait for a lower low that RSI does not confirm. Buy once price closes back above the falling line through the last two highs, with the low as the stop and the height of the decline as the target.",
+  "source_channel": "https://www.youtube.com/@yt2140",
+  "reading_method": {
+    "notebooklm_used": false,
+    "livestreams": "Sampled chart frames, about 4 to 16 per stream. The audio was not heard and the streams checked had no subtitles.",
+    "streams_2026": {"listed": 43, "read": 41, "unreadable": ["2026-02-07", "2026-02-21"]},
+    "older_streams": "Three teaching streams from 2021 to 2023, also by frames",
+    "videos_with_full_subtitles_read": ["Cn3M7wfXa6s", "zOBDaS-cIoQ"],
+    "period_shown_on_charts": "Up to 2026-12-12. Some charts include 2026-08-28 to 2026-09-03 as part of a longer picture. No candle data was read."
+  },
+  "timeframes": ["1D", "3D", "1W"],
+  "markets": ["BTC", "ETH", "large altcoins"],
+  "indicators": [
+    {"name": "Falling trendline on a log chart", "role": "entry"},
+    {"name": "RSI", "parameters": {"levels": [30, 70]}, "role": "divergence at the low"},
+    {"name": "Fibonacci levels", "parameters": {"levels": [0.382, 0.5, 0.618, 0.786, 1.0]}, "role": "pullback zones and targets"}
+  ],
+  "entry_rules": [
+    "Price makes a lower low while RSI makes a higher low.",
+    "Price breaks above the falling line or the neckline."
+  ],
+  "exit_rules": [
+    "Take profit at a Fibonacci extension of the earlier move, often 0.786 or 1.0, or at an equal percentage move."
+  ],
+  "risk_rules": [
+    "Hold as long as the earlier low holds.",
+    "In a 2022 example the stop is raised to the entry price and then under newer lows."
+  ],
+  "claimed_metrics": [],
+  "uncertainties": [
+    "The lines and swing points are drawn by eye. How he picks them was not stated in the frames.",
+    "Position size and the full spoken reasoning are unknown because the audio was not heard.",
+    "He uses 1D to 1W charts. The fixed version uses 4h charts, the longest interval the current evaluation supports.",
+    "No win rate or yearly return for this method was found in the material that was read."
+  ],
+  "evidence": [
+    {
+      "claim": "A 3D BTC chart lists a downtrend line, a neckline, bullish divergence and the 0.618 and 0.786 levels together.",
+      "source_locator": "https://www.youtube.com/watch?v=etEKdCCqfBs&t=7200s",
+      "confidence": "high"
+    },
+    {
+      "claim": "Price makes a lower low while RSI makes a higher low, then moves back above a long moving average.",
+      "source_locator": "https://www.youtube.com/watch?v=cFlivrT3sBM&t=9000s",
+      "confidence": "medium"
+    },
+    {
+      "claim": "The thumbnail compares falling wedges on the altcoin market value with rising RSI lows.",
+      "source_locator": "https://www.youtube.com/watch?v=fWI5Iua1540",
+      "confidence": "medium"
+    },
+    {
+      "claim": "A longer sideways period is linked to a larger move after it.",
+      "source_locator": "https://www.youtube.com/watch?v=Kis7TBvWkac&t=3000s",
+      "confidence": "medium"
+    },
+    {
+      "claim": "A trade example keeps the position while the earlier low holds and raises the stop as price rises.",
+      "source_locator": "https://www.youtube.com/watch?v=gd78FyjyY04&t=200s",
+      "confidence": "medium"
+    },
+    {
+      "claim": "The only complete BTC trade plan seen is a short: entry 75,719.90, stop 79,424, first target 62,909.86.",
+      "source_locator": "https://www.youtube.com/watch?v=lmTN1G3zvt4&t=1700s",
+      "confidence": "high"
+    },
+    {
+      "claim": "Counter-evidence: a rising-triangle target near 110,693 for BTC was not reached before BTC fell to about 60,000.",
+      "source_locator": "https://www.youtube.com/watch?v=wDLagIokqik",
+      "confidence": "medium"
+    }
+  ],
+  "other_methods_seen": [
+    {
+      "method": "Short after a failed breakout",
+      "source_locator": "https://www.youtube.com/watch?v=lmTN1G3zvt4&t=1700s",
+      "not_included_because": "The engine and the current authority are long-only."
+    },
+    {
+      "method": "Grid trading inside a fixed range",
+      "source_locator": "https://www.youtube.com/watch?v=Cn3M7wfXa6s&t=1220s",
+      "not_included_because": "The engine holds one position at a time. The project also forbids unlimited averaging down, so a grid would need a hard stop and its own review."
+    },
+    {
+      "method": "Raise the stop to the low of the ninth bar in a nine-count",
+      "source_locator": "https://www.youtube.com/watch?v=gd78FyjyY04&t=200s",
+      "not_included_because": "The engine has no trailing stop."
+    },
+    {
+      "method": "Buying and selling by halving and cycle dates",
+      "source_locator": "https://www.youtube.com/watch?v=etEKdCCqfBs",
+      "not_included_because": "There are only about four cycles, too few to test."
+    }
+  ]
+}

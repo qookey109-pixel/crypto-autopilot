@@ -1,0 +1,74 @@
+{
+  "schema": "qookey-trendline-reversal-research-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "RULES_FIXED_WAITING_FOR_A_DATA_PLAN",
+  "purpose": "Test the reversal method shown on the 2140 livestreams with fixed rules instead of hand-drawn lines.",
+  "source_analysis": "research/references/channel-2140-video-analysis-v0-1.json",
+  "known_when_written": [
+    "The trend, breakout and mean-reversion results on BTC, ETH and SOL were known. All 96 candidates were rejected, and only 4h candidates made money in every selection year.",
+    "The livestreams show 2026 charts up to 2026-12-12, so the choice of rules is not blind to 2026 prices.",
+    "The market-state and Fibonacci results were not known."
+  ],
+  "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+  "candidate_plan": "config/price_family_historical_evaluation_v0_2.json",
+  "horizons": ["SWING"],
+  "rules": {
+    "swing_point": "A high or low that is strictly beyond every bar within swing_bars on both sides. It counts only after the right-hand bars have closed.",
+    "falling_line": "A straight line on a log chart through the last two confirmed swing highs, the second lower than the first",
+    "lower_low": "The last confirmed swing low comes after the second swing high, is below the swing low before it, and no later bar has traded below it",
+    "divergence": "RSI14 is higher at the last swing low than at the one before it",
+    "minimum_leg_atr14_multiple": 3.0,
+    "minimum_leg": "From the last swing low to the first swing high of the line",
+    "signal": "First bar that closes above the falling line once the last swing low is confirmed. The swing-low bar itself must have closed at or below the line.",
+    "one_signal_per_line": true,
+    "stop": "The last confirmed swing low",
+    "target": "Signal close times (first swing high / last swing low) to the power of target_extension",
+    "entry_holding_and_risk": "SAME_AS_SHARED_PLAN"
+  },
+  "parameters": {
+    "swing_bars": [3, 5],
+    "target_extension": [0.786, 1.0]
+  },
+  "control_parameters": {
+    "swing_bars": [3, 5],
+    "target_extension": [0.786, 1.0]
+  },
+  "control_rule": "The same rules without the divergence condition. A control can never be selected.",
+  "candidate_count": {
+    "reversal": 4,
+    "control": 4
+  },
+  "synthetic_check": {
+    "prices": "160 invented one-year paths without any pattern, 60 percent yearly volatility",
+    "trades_per_symbol_and_year": {"3": 7.9, "5": 7.0},
+    "average_result_before_costs_r": {"lowest": -0.07, "highest": -0.05},
+    "meaning": "Trade counts show how many symbols a fair test needs. The result shows whether the calculation invents a profit."
+  },
+  "data_requirements": {
+    "minimum_symbols": 10,
+    "reason": "The frozen policy needs 30 trades per year. Three symbols give about 21 to 24, and 10 give about 70 to 79.",
+    "not_on": "The BTC, ETH and SOL plan alone",
+    "symbols_costs_and_periods": "TO_BE_FIXED_BY_THE_PLAN_FOR_ALL_PIONEX_SYMBOLS_BEFORE_ANY_RESULT"
+  },
+  "acceptance": {
+    "same_gates_as_shared_plan": true,
+    "divergence_adds_value_only_if": "The mean return of the four candidates is above the mean return of the four controls in every UPDATE year",
+    "best_possible_outcome": "STAGE_TWO_REVIEW",
+    "forward_data_required_after_a_pass": true,
+    "rerun_with_new_parameters": false
+  },
+  "authority": {
+    "execution_authorized": false,
+    "workflow_created": false,
+    "schedule_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
