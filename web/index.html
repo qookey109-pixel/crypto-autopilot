@@ -10,7 +10,7 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=overview-v03" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v01" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -24,7 +24,7 @@
         <button class="nav-item" data-view="strategy" data-group="strategy">策略研究</button>
         <button class="nav-item" data-view="system" data-group="system">系統</button>
       </nav>
-      <span class="sr-only" id="nav-scroll-hint">在較窄的畫面可左右滑動查看更多頁面。</span>
+      <span class="sr-only" id="nav-scroll-hint">右邊淡出時，往左滑還有更多頁面。</span>
       <div class="header-actions"><span class="paper-pill"><i class="status-dot safe"></i>PAPER 模擬<span class="sr-only">。只用虛擬資金模擬；真實交易目前停用。</span></span><button class="icon-button" id="refresh-button" aria-label="重新整理資料" title="重新整理資料">↻</button></div>
     </div>
   </header>
@@ -161,7 +161,25 @@
 
     <section class="view" id="view-system">
       <section id="system" class="system-region" aria-labelledby="system-heading" tabindex="-1">
-        <div class="system-heading"><h2 id="system-heading">系統與交付狀態</h2><p>工程檢查、來源執行與部署紀錄；不代表策略品質通過。</p></div>
+        <div class="system-heading"><h2 id="system-heading">系統狀態</h2><p id="system-summary" role="status">正在讀取雲端執行紀錄。</p></div>
+      <div class="plan-columns">
+        <section class="panel plan-picker" aria-labelledby="system-jobs-heading">
+          <h3 id="system-jobs-heading">雲端排程</h3>
+          <ul class="plan-list" id="system-jobs"></ul>
+        </section>
+        <section class="panel plan-detail" id="system-job" aria-label="排程內容"><p>正在讀取雲端執行紀錄。</p></section>
+      </div>
+      <!-- DELIVERY_FACTS_START -->
+      <section class="panel" aria-labelledby="system-facts-heading">
+        <h3 id="system-facts-heading">資料與模型</h3>
+        <p>正式網站發布時，會從已核實的紀錄填入這一區。</p>
+      </section>
+      <!-- DELIVERY_FACTS_END -->
+      </section>
+      <details class="home-details" id="system-technical">
+        <summary>技術細節</summary>
+        <div class="home-details-content">
+        <p class="muted">給開發用的代號、執行編號和歷史紀錄，保留原文。</p>
       <!-- DELIVERY_OVERVIEW_START -->
       <section class="panel readiness-summary" aria-labelledby="readiness-heading">
         <h3 id="readiness-heading">目前作業狀態</h3>
@@ -170,7 +188,6 @@
         <ul id="cloud-run-list" class="cloud-run-list" aria-live="polite"></ul>
       </section>
       <!-- DELIVERY_OVERVIEW_END -->
-      </section>
       <details class="home-details">
         <summary>研究明細與排程</summary>
         <div class="home-details-content">
@@ -341,8 +358,9 @@
       <!-- CLOUD_PAPER_LOOP_PANEL_END -->
         </div>
       </details>
+        </div>
+      </details>
     </section>
-
     <section class="view" id="view-data-health">
       <article class="panel alternative-assets-panel" aria-labelledby="alternative-assets-title">
         <div class="panel-header"><div><h3 id="alternative-assets-title">股票代幣、ETF 與金屬資料池</h3><p class="panel-intro">候選清單與 Crypto Core 100 分離；網站只顯示安全摘要，不公開 R2 原始目錄或歷史資料。</p></div><span class="badge neutral" id="alternative-assets-status">讀取 Repository projection</span></div>
@@ -362,23 +380,48 @@
     <section class="view" id="view-signals"><article class="panel"><div class="panel-header"><div><h3>最新候選訊號</h3></div><span class="badge neutral">唯讀 · 不自動下單</span></div><div class="table-wrap"><table><thead><tr><th>標的</th><th>分數</th><th>狀態</th><th>參考價</th><th>停損</th><th>目標</th></tr></thead><tbody id="paper-signal-table"><tr><td colspan="6">等待 Repository Paper projection</td></tr></tbody></table></div></article></section>
     <section class="view" id="view-strategy">
       <section class="panel strategy-research-center" id="strategy-research-center" aria-labelledby="strategy-research-center-title">
-        <div class="panel-header"><div><h3 id="strategy-research-center-title">策略研究中心</h3><p class="panel-intro">顯示每個策略目前的驗證結果與依據。研究、Shadow 與 Paper 分開判定；研究合格不代表可以進入模擬交易。</p></div><span class="badge neutral" id="strategy-paper-admission">未取得決策</span></div>
-        <p id="strategy-qualification-status" role="status">尚未取得策略資格資料。</p>
-        <dl class="strategy-qualification-summary" id="strategy-qualification-summary"></dl>
-        <h4>策略清單與判定原因</h4>
-        <div class="table-wrap"><table><thead><tr><th>策略／版本</th><th>研究</th><th>判定原因</th><th>Shadow</th><th>Paper</th><th>最後評估</th></tr></thead><tbody id="strategy-qualification-records"><tr><td colspan="6">未取得策略資格資料。</td></tr></tbody></table></div>
-        <h4>已保存的績效</h4>
-        <p class="panel-intro">各列的期間、口徑與成本不同，不能直接當作排名。這些是歷史研究結果，不是模擬帳戶績效。</p>
-        <div class="table-wrap"><table><thead><tr><th>策略／版本</th><th>口徑與期間</th><th>報酬率</th><th>勝率</th><th>最大回撤</th><th>Sharpe</th><th>交易數</th><th>來源與成本</th></tr></thead><tbody id="strategy-qualification-metrics"><tr><td colspan="8">未取得績效資料。</td></tr></tbody></table></div>
-        <h4>八大研究方向</h4>
+        <h3 id="strategy-research-center-title">策略研究中心</h3>
+        <p class="strategy-total" id="strategy-qualification-summary"></p>
+        <div class="state-bar" id="strategy-share" hidden></div>
+        <p id="strategy-paper-admission">未取得決策</p>
+        <p class="panel-intro" id="strategy-qualification-status" role="status">尚未取得策略資格資料。</p>
+      </section>
+      <div class="plan-columns">
+        <section class="panel plan-picker" aria-labelledby="strategy-list-heading">
+          <h3 id="strategy-list-heading">選擇策略</h3>
+          <ul class="plan-list" id="strategy-qualification-records"></ul>
+        </section>
+        <section class="panel plan-detail" id="strategy-detail" aria-label="策略內容"><p>尚未取得策略資格資料。</p></section>
+      </div>
+      <details class="home-details">
+        <summary>研究方向與參考資源</summary>
+        <div class="home-details-content">
+      <section class="panel" aria-labelledby="strategy-directions-heading">
+        <h3 id="strategy-directions-heading">八大研究方向</h3>
         <ul class="strategy-qualification-directions" id="strategy-qualification-directions"></ul>
-        <h4>研究資源</h4>
-        <p class="panel-intro">收錄不代表已採用，也不會取得交易或 Paper 權限。<a href="https://qookey109-pixel.github.io/ai-resource-hub/" target="_blank" rel="noopener noreferrer">開啟共用資源庫 ↗</a></p>
+      </section>
+      <section class="panel" id="strategy-resources" aria-labelledby="strategy-resources-heading">
+        <h3 id="strategy-resources-heading">研究資源</h3>
+        <p class="panel-intro">收錄不代表已採用，也不會取得交易權限。<a href="https://qookey109-pixel.github.io/ai-resource-hub/" target="_blank" rel="noopener noreferrer">開啟共用資源庫 ↗</a></p>
         <p id="strategy-research-resources-status" role="status">尚未取得研究資源紀錄。</p>
         <ul class="strategy-qualification-directions" id="strategy-research-resources"></ul>
-        <h4>模擬帳戶的決策紀錄</h4>
-        <p class="panel-intro">模擬帳戶與上方的歷史研究分開保存。每次決策連同行情、大盤狀態與不交易的原因寫入帳本。<a href="https://github.com/qookey109-pixel/crypto-autopilot/commits/paper-continuous-v0-1" target="_blank" rel="noopener noreferrer">查看每次決策 ↗</a></p>
       </section>
+      <section class="panel external-research-panel" aria-labelledby="external-research-heading">
+        <div class="panel-header">
+          <div><p class="card-kicker">RESEARCH REFERENCE / MANUAL ONLY</p><h3 id="external-research-heading">外部研究工具</h3></div>
+          <span class="badge neutral">獨立網站 · 不接帳戶</span>
+        </div>
+        <p>以下僅是公開研究與閱讀入口，不會將外部內容當成 Pionex 原生資料或直接改變策略資格。</p>
+        <ul class="external-research-links">
+          <li><a href="https://app.mmt.gg/" target="_blank" rel="noopener noreferrer">MMT 免費終端 ↗</a><span>人工查看 order flow／CVD／流動性；功能依免費方案而定。</span></li>
+          <li><a href="https://github.com/Edwardxlai/easyread" target="_blank" rel="noopener noreferrer">EasyRead ↗</a><span>資訊整理與可讀性參考。</span></li>
+          <li><a href="https://yaozi.yalgo.io" target="_blank" rel="noopener noreferrer">Yaozi ↗</a><span>外部市場研究比對；無自動資料串接。</span></li>
+          <li><a href="https://blog.cloudflare.com/clef-decision-models/" target="_blank" rel="noopener noreferrer">Cloudflare Clef ↗</a><span>決策模型研究文章；非正式策略權限。</span></li>
+        </ul>
+        <p class="muted">本區僅提供連結，不使用付費 API、擷取／重發布第三方資料、連接交易帳戶或送出訂單。</p>
+      </section>
+        </div>
+      </details>
       <details class="home-details">
         <summary>策略規則與參數</summary>
         <div class="home-details-content">
@@ -412,25 +455,6 @@
       <article class="panel strategy-score-panel"><div class="panel-header"><div><p class="card-kicker">OPPORTUNITY SCORE</p><h3>100 分候選訊號模型</h3></div><span class="badge neutral">最低進場分數 <strong id="strategy-min-score">—</strong></span></div><div class="strategy-score-list" id="strategy-score-list"></div></article>
       <div class="dashboard-grid two-one strategy-grid"><article class="panel"><div class="panel-header"><div><p class="card-kicker">RISK BOUNDARY</p><h3>風險限制</h3></div></div><div class="strategy-facts"><div><span>單筆風險</span><strong id="strategy-risk">—</strong></div><div><span>最大槓桿</span><strong id="strategy-leverage">—</strong></div><div><span>每日新倉上限</span><strong id="strategy-daily-trades">—</strong></div><div><span>每日停止線</span><strong id="strategy-daily-loss">—</strong></div></div></article><article class="panel"><div class="panel-header"><div><p class="card-kicker">EXIT RESEARCH</p><h3>出場假設</h3></div></div><div class="strategy-facts"><div><span>部分止盈</span><strong id="strategy-partial">—</strong></div><div><span>Runner</span><strong id="strategy-runner">—</strong></div><div><span>最大持有</span><strong id="strategy-holding">—</strong></div><div><span>停損依據</span><strong>結構失效＋ATR 緩衝</strong></div></div></article></div>
       <article class="strategy-safety panel"><div><p class="card-kicker">FAIL-CLOSED BOUNDARY</p><h3>研究展示，不是交易授權</h3><p>此頁只呈現 Repository 的版本化策略設定。真實訂單、交易計畫、強制交易配額、馬丁格爾與無限攤平仍維持關閉。</p></div></article>
-        </div>
-      </details>
-      <details class="home-details">
-        <summary>外部研究工具</summary>
-        <div class="home-details-content">
-      <section class="panel external-research-panel" aria-labelledby="external-research-heading">
-        <div class="panel-header">
-          <div><p class="card-kicker">RESEARCH REFERENCE / MANUAL ONLY</p><h3 id="external-research-heading">外部研究工具</h3></div>
-          <span class="badge neutral">獨立網站 · 不接帳戶</span>
-        </div>
-        <p>以下僅是公開研究與閱讀入口，不會將外部內容當成 Pionex 原生資料或直接改變策略資格。</p>
-        <ul class="external-research-links">
-          <li><a href="https://app.mmt.gg/" target="_blank" rel="noopener noreferrer">MMT 免費終端 ↗</a><span>人工查看 order flow／CVD／流動性；功能依免費方案而定。</span></li>
-          <li><a href="https://github.com/Edwardxlai/easyread" target="_blank" rel="noopener noreferrer">EasyRead ↗</a><span>資訊整理與可讀性參考。</span></li>
-          <li><a href="https://yaozi.yalgo.io" target="_blank" rel="noopener noreferrer">Yaozi ↗</a><span>外部市場研究比對；無自動資料串接。</span></li>
-          <li><a href="https://blog.cloudflare.com/clef-decision-models/" target="_blank" rel="noopener noreferrer">Cloudflare Clef ↗</a><span>決策模型研究文章；非正式策略權限。</span></li>
-        </ul>
-        <p class="muted">本區僅提供連結，不使用付費 API、擷取／重發布第三方資料、連接交易帳戶或送出訂單。</p>
-      </section>
         </div>
       </details>
     </section>
@@ -502,13 +526,9 @@
       </details>
     </section>
     <section class="view" id="view-backtests">
-      <article class="panel">
-        <div class="panel-header"><div><h3>歷史回測的每年報酬</h3><p class="panel-intro" id="yearly-results-status">讀取中。</p></div><span class="badge neutral">與模擬帳戶分開</span></div>
-        <div id="yearly-results"></div>
-      </article>
       <article class="panel evidence-panel">
         <div class="panel-header">
-          <div><h3>回測證據</h3><p class="panel-intro">查閱已保存的證據，不會啟動新的回測。研究結果不等於正式准入。</p></div>
+          <div><h3>回測證據</h3><p class="panel-intro">每個策略的回測績效和每年報酬圖在「策略」頁。這裡只查閱已保存的證據，研究結果不等於正式准入。</p></div>
           <span class="badge danger" id="backtests-state">未授權 · NOT_AUTHORIZED</span>
         </div>
         <nav class="backtest-shortcuts" aria-label="回測快速導覽">
@@ -588,13 +608,13 @@
     <section class="view" id="view-gates"><article class="panel"><div class="panel-header"><div><h3>全部專案安全閘門</h3></div><span class="badge danger">無真實交易路徑</span></div><div class="gate-grid" id="all-gates"></div></article></section>
     <footer class="site-footer"><p>這個網站只顯示雲端紀錄，不能下單。</p><span>只做模擬交易</span></footer>
   </main>
-  <script src="./assets/js/charts.js?v=overview-v03" defer></script>
-  <script src="./assets/js/paper-account.js?v=overview-v03" defer></script>
-  <script src="./assets/js/home.js?v=overview-v03" defer></script>
-  <script src="./assets/js/coin-plans.js?v=overview-v03" defer></script>
-  <script src="./assets/js/live-market.js?v=overview-v03" defer></script>
-  <script src="./assets/js/forecasts.js?v=overview-v03" defer></script>
-  <script src="./assets/js/research-traders.js?v=overview-v03" defer></script>
-  <script src="./assets/js/app.js?v=overview-v03" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v01" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v01" defer></script>
+  <script src="./assets/js/home.js?v=pages-v01" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v01" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v01" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v01" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v01" defer></script>
+  <script src="./assets/js/app.js?v=pages-v01" defer></script>
 </body>
 </html>

@@ -25,7 +25,7 @@ async function openView(page, view) {
 // Engineering and history records start collapsed on the System page.
 async function openRecords(page, baseURL) {
   await page.goto(new URL("#system", baseURL).href, { waitUntil: "networkidle" });
-  await page.locator("#view-system > details")
+  await page.locator("#view-system details.home-details")
     .evaluateAll(groups => groups.forEach(group => { group.open = true; }));
 }
 
@@ -697,7 +697,8 @@ test("the running account comes first and System navigation works by keyboard", 
   await page.locator(".nav-item", { hasText: "系統" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#system$/);
-  await expect(page.locator("#system #readiness-heading")).toBeVisible();
+  await expect(page.locator("#system #system-heading")).toBeVisible();
+  await expect(page.locator("#readiness-heading")).toBeHidden();
   const tab = page.locator('.sub-nav-item[data-view="data-health"]');
   await tab.focus();
   await page.keyboard.press("Enter");
@@ -720,7 +721,7 @@ test("VNext dark surfaces preserve readable contrast and contain every view on n
     await page.setViewportSize({ width, height: 900 });
     for (const [view] of VIEWS) {
       await openView(page, view);
-      await page.locator(`#view-${view} > details`)
+      await page.locator(`#view-${view} details.home-details`)
         .evaluateAll(groups => groups.forEach(group => { group.open = true; }));
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth - document.documentElement.clientWidth);

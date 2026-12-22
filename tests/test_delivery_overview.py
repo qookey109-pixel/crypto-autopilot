@@ -73,6 +73,21 @@ class DeliveryOverviewTests(unittest.TestCase):
         self.assertFalse(web_current["liveTradingAuthorized"])
         self.assertFalse(web_current["liveRealTradingAuthorized"])
 
+    def test_system_facts_are_plain_words_from_verified_state(self):
+        current = delivery.read_json(delivery.CURRENT_OPERATIONS)
+        panel = delivery.facts_panel(current)
+        self.assertIn("100 個幣種（Binance）已補齊", panel)
+        self.assertIn("品質不合格，沒有使用", panel)
+        self.assertIn("197 個市場的樣本已完成", panel)
+        self.assertIn("停用，只做模擬", panel)
+        self.assertIn(current["updated_date"], panel)
+        for code in ("REJECT", "PASS", "COMPLETE", "Run "):
+            self.assertNotIn(code, panel)
+        changed = json.loads(json.dumps(current))
+        changed["core100"]["model_quality_gate"]["status"] = "ACCEPT"
+        with self.assertRaises(ValueError):
+            delivery.facts_panel(changed)
+
     def test_current_operations_tamper_fails_closed(self) -> None:
         original = delivery.read_json
         for change in (
