@@ -3,6 +3,7 @@
 
 const HOME_JOBS = {
   "github-paper-continuous-v0-1.yml": ["模擬帳戶決策", "每 2 小時"],
+  "coin-plans-v0-1.yml": ["交易方案更新", "每小時"],
   "research-automation-health-v0-2.yml": ["排程健康檢查", "每 2 小時"],
   "prospective-shadow-collection-v0-1.yml": ["研究行情收集", "每 4 小時"],
   "research-signal-layer-v0-2.yml": ["研究訊號", "每日"],
