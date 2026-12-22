@@ -28,6 +28,7 @@ CLOUD_RUNS = ROOT / "data" / "cloud-runs.json"
 CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
 PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
 COIN_PLANS = ROOT / "data" / "coin-plans" / "index.json"
+COIN_MARKET = ROOT / "data" / "coin-plans" / "market.json"
 ZEC_COMPLETION_RECEIPT = Path("research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json")
 REQUIRED = (
     ROOT / "index.html",
@@ -55,6 +56,7 @@ REQUIRED = (
     CLOUD_PAPER_LOOP,
     PAPER_ACCOUNT,
     COIN_PLANS,
+    COIN_MARKET,
     ROOT / "_headers",
 )
 
@@ -311,6 +313,12 @@ def main() -> int:
     if coin_plans.get("authority") is not False or any(
             value is not False for value in coin_plans["safetyBoundary"].values()):
         raise RuntimeError("coin plans must remain display-only")
+
+    if json.loads(COIN_MARKET.read_text(encoding="utf-8")) != {
+            "schema": "qookey-coin-market-v0.1", "authority": False,
+            "mode": "RESEARCH_DISPLAY_ONLY", "status": "NOT_BUILT", "source": "PIONEX_PUBLIC",
+            "pricesAtMs": None, "withoutPrice": 0, "coins": []}:
+        raise RuntimeError("checked-in coin table fixture must not invent prices")
 
     paper_account = json.loads(PAPER_ACCOUNT.read_text(encoding="utf-8"))
     if paper_account.get("schema") != "qookey-paper-account-projection-v0.1":

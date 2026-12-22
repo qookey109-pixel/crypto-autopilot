@@ -27,6 +27,7 @@ from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
 )
 from crypto_autopilot.paper.shared_record_store_v0_1 import SharedRecordStore
 from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket, discover_coins, load_pair_rules
+from crypto_autopilot.research.coin_market_v0_1 import market_rows
 from crypto_autopilot.research.coin_plans_v0_1 import (
     PlanRules,
     coin_file_name,
@@ -40,6 +41,7 @@ from crypto_autopilot.research.coin_plans_v0_1 import (
 
 CONFIG = "config/coin_plan_view_v0_1.json"
 SCHEMA = "qookey-coin-plans-v0.1"
+MARKET_SCHEMA = "qookey-coin-market-v0.1"
 WORKERS = 4
 PAGE_BARS = 500
 WEEKLY_PAGES = 4
@@ -165,6 +167,15 @@ def load_state(state: Path) -> dict[str, dict]:
         return {}
 
 
+def load_market(state: Path) -> dict | None:
+    """Read the previous coin table. An unknown layout starts a new price history."""
+    try:
+        market = json.loads((state / "market.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return market if market.get("schema") == MARKET_SCHEMA else None
+
+
 def _write(path: Path, payload: Mapping[str, object]) -> None:
     path.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n",
@@ -281,7 +292,18 @@ def publish(
         "safetyBoundary": SAFETY_BOUNDARY,
     }
     _write(output / "index.json", index)
-    keep = {f"{row['file']}.json" for row in rows} | {"index.json"}
+    priced = market_rows(coins, stored, load_market(output), at_ms=prices_at_ms)
+    _write(output / "market.json", {
+        "schema": MARKET_SCHEMA,
+        "authority": False,
+        "mode": "RESEARCH_DISPLAY_ONLY",
+        "status": "READY",
+        "source": "PIONEX_PUBLIC",
+        "pricesAtMs": prices_at_ms,
+        "withoutPrice": len(coins) - len(priced),
+        "coins": priced,
+    })
+    keep = {f"{row['file']}.json" for row in rows} | {"index.json", "market.json"}
     for path in output.glob("*.json"):
         if path.name not in keep:
             path.unlink()
