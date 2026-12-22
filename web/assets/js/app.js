@@ -217,7 +217,7 @@ function formatTradeTime(value) {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).format(date);
 }
 
@@ -1547,8 +1547,19 @@ async function loadData() {
   if (refreshButton) refreshButton.disabled = true;
   // The account has its own source, so a failed research snapshot does not hide it.
   const paperAccount = loadPaperAccount();
+  // All files load at the same time. Each failure is handled below, where its file is used.
+  const files = Object.fromEntries([
+    "./data/dashboard.json", "./data/operational-status.json", "./data/paper-training.json",
+    "./data/research-evidence.json", "./data/strategy.json", "./data/research-calendar.json",
+    "./data/operations-schedule.json", "./data/history-progress.json", "./data/alternative-assets.json",
+    "./data/cloud-runs.json", "./data/cloud-paper-loop.json"
+  ].map(path => {
+    const file = fetchJson(path);
+    file.catch(() => {});
+    return [path, file];
+  }));
   try {
-    const data = await fetchJson("./data/dashboard.json");
+    const data = await files["./data/dashboard.json"];
     let operational = null;
     let paperTraining = null;
     let researchEvidence = null;
@@ -1557,30 +1568,30 @@ async function loadData() {
     let operationsSchedule = null;
     let historyProgress = null;
     try {
-      operational = await fetchJson("./data/operational-status.json");
+      operational = await files["./data/operational-status.json"];
     } catch (error) {
       console.warn("Operational status projection unavailable", error);
     }
     try {
-      paperTraining = await fetchJson("./data/paper-training.json");
+      paperTraining = await files["./data/paper-training.json"];
     } catch (error) {
       console.warn("Paper training projection unavailable", error);
     }
     try {
-      researchEvidence = await fetchJson("./data/research-evidence.json");
+      researchEvidence = await files["./data/research-evidence.json"];
       if (!researchEvidenceIsSafe(researchEvidence)) throw new Error("Research evidence contract rejected");
     } catch (error) {
       console.warn("Research evidence projection unavailable", error);
     }
     try {
-      strategy = await fetchJson("./data/strategy.json");
+      strategy = await files["./data/strategy.json"];
       renderStrategy(strategy);
     } catch (error) {
       console.warn("Strategy projection unavailable", error);
       renderStrategyResearch(null);
     }
     try {
-      const calendar = await fetchJson("./data/research-calendar.json");
+      const calendar = await files["./data/research-calendar.json"];
       if (calendar.authority !== false) throw new Error("Calendar projection must remain non-authoritative");
       researchCalendar = calendar;
       renderCalendar(calendar);
@@ -1589,21 +1600,21 @@ async function loadData() {
       renderCalendar(null);
     }
     try {
-      operationsSchedule = await fetchJson("./data/operations-schedule.json");
+      operationsSchedule = await files["./data/operations-schedule.json"];
       renderOperationsSchedule(operationsSchedule);
     } catch (error) {
       console.warn("Automation schedule projection unavailable", error);
       renderOperationsSchedule(null);
     }
     try {
-      const progress = await fetchJson("./data/history-progress.json");
+      const progress = await files["./data/history-progress.json"];
       if (!historyProgressIsSafe(progress)) throw new Error("History progress projection contract rejected");
       historyProgress = progress;
     } catch (error) {
       console.warn("History progress projection unavailable", error);
     }
     try {
-      const alternativeAssets = await fetchJson("./data/alternative-assets.json");
+      const alternativeAssets = await files["./data/alternative-assets.json"];
       renderAlternativeAssets(alternativeAssets);
     } catch (error) {
       console.warn("Alternative-assets projection unavailable", error);
@@ -1616,11 +1627,11 @@ async function loadData() {
     renderResearchEvidence(researchEvidence);
     renderHomeStrategy(strategy);
     let cloudRuns = null;
-    try { cloudRuns = await fetchJson("./data/cloud-runs.json"); }
+    try { cloudRuns = await files["./data/cloud-runs.json"]; }
     catch (error) { console.warn("Cloud run projection unavailable", error); }
     renderCloudRuns(cloudRuns);
     renderHomeJobs(cloudRuns);
-    try { renderCloudPaperLoop(await fetchJson("./data/cloud-paper-loop.json")); }
+    try { renderCloudPaperLoop(await files["./data/cloud-paper-loop.json"]); }
     catch { renderCloudPaperLoop(null); }
   } catch (error) {
     console.error("Dashboard snapshot load failed", error);
