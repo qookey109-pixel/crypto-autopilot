@@ -28,7 +28,7 @@ removed.
 `/v2/pionex/stream` is Pionex's own public stream. The overview page subscribes to
 the `TRADE` topic of the pairs on the screen, at most 40, and answers Pionex's `PING`
 with `PONG`. The [hourly coin list](../config/coin_plan_view_v0_1.json) supplies the
-other pairs, the price 24 hours ago and the turnover. If Pionex refuses the
+other pairs, the earlier prices and the turnover. If Pionex refuses the
 connection, the relay answers HTTP 503 with a fixed error code and the page keeps the
 hourly prices, marked as old.
 
