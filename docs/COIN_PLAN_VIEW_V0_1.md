@@ -49,6 +49,7 @@ GitHub 的排程在這個專案不準時。2026-09-04 至 09-12 有一個每 30 
 
 - 計時器只有專案擁有者能設定：[Settings → Environments](https://github.com/qookey109-pixel/crypto-autopilot/settings/environments) 的 `hourly-timer`，Wait timer 填 50 分鐘。
 - 還沒設定時，下一次更新會自己停下，改由 GitHub 排程接手，資料通常每 3 至 6 小時更新一次。
+- 每次更新後也會啟動[模擬帳戶](GITHUB_PAPER_CONTINUOUS_V0_1.md)，讓兩邊共用一個計時器。模擬帳戶每兩小時最多記錄一次，也不讀取這裡的方案。
 - 同一時間只留一個等待中的更新。中斷時由 GitHub 排程重新接上。
 - 要停止更新，停用 `Coin plans V0.1` workflow 即可。
 

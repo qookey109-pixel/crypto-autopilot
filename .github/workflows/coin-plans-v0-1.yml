@@ -89,10 +89,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+    # Each step runs even when another one fails, so one failed start does not end the chain.
     steps:
-      - name: Publish the new plans
-        if: needs.refresh.result == 'success'
-        run: gh workflow run dashboard-github-pages.yml --ref main
       - name: Ask for the next refresh
         run: |
           # One chain is enough. Another run that has not ended yet carries it on.
@@ -103,3 +101,10 @@ jobs:
             exit 0
           fi
           gh workflow run coin-plans-v0-1.yml --ref main -f asked_at="$(date +%s)"
+      # The same timer wakes the Paper account, which records at most one cycle in two hours.
+      - name: Start the Paper account
+        if: ${{ !cancelled() }}
+        run: gh workflow run github-paper-continuous-v0-1.yml --ref main
+      - name: Publish the new plans
+        if: ${{ !cancelled() && needs.refresh.result == 'success' }}
+        run: gh workflow run dashboard-github-pages.yml --ref main
