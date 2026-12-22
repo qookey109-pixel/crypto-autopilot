@@ -15,7 +15,7 @@ it, and its own rule against Cloudflare is unchanged.
 
 ## Why V0.1 was replaced
 
-V0.1 read the REST tickers. On 2026-12-22 Pionex answered all 18 checks of the
+V0.1 read the REST tickers. On 2026-12-22 Pionex answered all 20 checks of the
 deployed Worker with HTTP 429, from 09:41 to 09:50 UTC and again at 10:51. The same
 request worked from a GitHub-hosted machine. Pionex
 [limits each address](https://pionex-doc.gitbook.io/apidocs/restful/general/rate-limit)
