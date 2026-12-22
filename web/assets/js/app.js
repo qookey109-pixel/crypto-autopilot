@@ -622,6 +622,7 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
     directionsRoot.replaceChildren();
     recordsRoot.innerHTML = '<tr><td colspan="6">未取得策略資格資料。</td></tr>';
     metricsRoot.innerHTML = '<tr><td colspan="8">未取得績效資料。</td></tr>';
+    renderYearlyResults([]);
     return;
   }
 
@@ -674,6 +675,72 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       <td>${metric(metrics.tradeCount)}</td>
       <td>${escapeHtml(metrics.provider)}<br><small>${escapeHtml(metrics.costs)}</small></td>
     </tr>`).join("") : '<tr><td colspan="8">未取得績效資料。</td></tr>';
+  renderYearlyResults(records);
+}
+
+function renderYearlyResults(records) {
+  const root = document.querySelector("#yearly-results");
+  const shown = records.filter(record => record.yearlyResults);
+  document.querySelector("#yearly-results-status").textContent = shown.length
+    ? "線是所有候選的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，所以各年不能相加。"
+    : "未取得可以核對的歷史回測結果。";
+  root.replaceChildren();
+  const percent = value => {
+    const size = Math.abs(value).toFixed(1);
+    return `${size === "0.0" ? "" : value > 0 ? "+" : "−"}${size}%`;
+  };
+  const month = atMs => new Date(atMs).toISOString().slice(0, 7).replace("-", "/");
+  for (const { yearlyResults: { source, yearStarts, groups, selected, validationStart }, ...record } of shown) {
+    // The validation year was not used to choose the candidate, so it is the test that counts.
+    const chosen = selected ? [
+      ...selected.returnsPct.map((value, index) => ({ start: yearStarts[index], value, detail: "用來選擇的年度" })),
+      { start: validationStart, value: selected.validation.returnPct, detail: `驗證年度：${
+        selected.validation.symbols.map(row => `${row.symbol.replace(/USDT$/, "")} ${percent(row.returnPct)}`).join("，")}` }
+    ] : [];
+    const section = document.createElement("section");
+    section.className = "yearly-result";
+    section.innerHTML = `
+      <div class="panel-header">
+        <h4>${escapeHtml(record.name)} <small>${escapeHtml(record.version)}${record.latest ? "" : " · 舊版"}</small></h4>
+        ${qualificationBadge(record.research.state)}
+      </div>
+      <p>${escapeHtml(record.research.reason)}。</p>
+      <div class="chart-grid"></div>
+      <p class="chart-source">來源：${escapeHtml(record.metrics.provider)}，${escapeHtml(record.metrics.costs)}。評估日期 ${escapeHtml(record.research.evaluatedOn)}。<a href="https://github.com/qookey109-pixel/crypto-autopilot/blob/main/${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">查看報告 ↗</a></p>
+      <details><summary>看數字</summary><div class="table-wrap"><table>
+        <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的候選</th></tr></thead>
+        <tbody>${groups.flatMap(group => group.years.map((year, index) => `<tr>
+          <td>${escapeHtml(group.name)}</td><td>${escapeHtml(yearStarts[index])}</td>
+          <td>${percent(year.lowestPct)}</td><td>${percent(year.medianPct)}</td><td>${percent(year.highestPct)}</td>
+          <td>${year.profitableCount} / ${group.candidateCount}</td></tr>`)).join("")}${chosen.map(year => `<tr>
+          <td>${escapeHtml(selected.name)}</td><td>${escapeHtml(year.start)}</td>
+          <td colspan="4">${percent(year.value)}，${escapeHtml(year.detail)}</td></tr>`).join("")}</tbody>
+      </table></div></details>`;
+    root.append(section);
+    if (selected) {
+      appendLineChart(section.querySelector(".chart-grid"), selected.name, {
+        points: chosen.map(year => ({ atMs: Date.parse(year.start), value: year.value, year })),
+        label: `${record.name}，${selected.name}：每年報酬率，最後一年是驗證年度。可用左右方向鍵查看各年度。`,
+        reference: 0,
+        describe: ({ atMs, year }) => [percent(year.value), `${month(atMs)} 起一年，${year.detail}`],
+        axisTime: month
+      });
+    }
+    const scale = groups.flatMap(group => group.years.flatMap(year => [year.lowestPct, year.highestPct]));
+    for (const group of groups) {
+      appendLineChart(section.querySelector(".chart-grid"), group.name, {
+        points: group.years.map((year, index) => ({
+          atMs: Date.parse(yearStarts[index]), value: year.medianPct, band: [year.lowestPct, year.highestPct], year
+        })),
+        label: `${record.name}，${group.name}：每年報酬率。可用左右方向鍵查看各年度。`,
+        reference: 0,
+        scale,
+        describe: ({ atMs, year }) => [`中位數 ${percent(year.medianPct)}`,
+          `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 個候選中 ${year.profitableCount} 個獲利`],
+        axisTime: month
+      });
+    }
+  }
 }
 
 const RESEARCH_RESOURCE_STATES = {

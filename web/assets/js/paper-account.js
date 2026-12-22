@@ -290,17 +290,6 @@ const paperPrice = value => value.toLocaleString("en-US", {
 });
 const paperDay = value => formatTradeTime(value).slice(5, 10);
 
-function appendPaperChart(root, title, options) {
-  const chart = document.createElement("section");
-  const heading = document.createElement("h4");
-  heading.textContent = title;
-  const body = document.createElement("div");
-  body.className = "line-chart compact";
-  chart.append(heading, body);
-  root.append(chart);
-  renderLineChart(body, { divisions: 4, ...options });
-}
-
 function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   const daily = document.getElementById("home-market-charts");
   const source = document.getElementById("home-market-source");
@@ -319,7 +308,7 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
     ]) {
       const points = days.map(row => ({ atMs: Date.parse(`${row.day}T00:00:00Z`), value: row[key] / scale }));
       const first = points[0].value;
-      appendPaperChart(daily, title, {
+      appendLineChart(daily, title, {
         points,
         label: `${title}，${days[0].day} 到 ${days.at(-1).day}，從 ${format(first)} 到 ${format(points.at(-1).value)}`,
         describe: point => [format(point.value), `${paperDay(point.atMs)}　比 ${paperDay(points[0].atMs)} ${
@@ -339,7 +328,7 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   for (const { symbol, points } of marketHistory || []) {
     if (points.length < 2) continue;
     const name = symbol.replace(/_USDT_PERP$/, "");
-    appendPaperChart(decided, name, {
+    appendLineChart(decided, name, {
       points: points.map(point => ({ atMs: point.atMs, value: point.close, reference: point.ema20 })),
       label: `${name} 在最近 ${points.length} 次決策時的價格，從 ${paperPrice(points[0].close)} 到 ${paperPrice(points.at(-1).close)}`,
       describe: point => [`US$${paperPrice(point.value)}`,

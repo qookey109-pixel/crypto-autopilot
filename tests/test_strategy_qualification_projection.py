@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -64,6 +65,65 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         breakout = records[("BREAKOUT", "library-v0.1")]["research"]
         self.assertEqual(breakout["state"], "REJECTED")
         self.assertIn("3 個幣種中 3 個不合格", breakout["reason"])
+
+    def test_yearly_results_cover_every_candidate_of_the_saved_reports(self) -> None:
+        records = {(r["strategyId"], r["version"]): r for r in builder.build_qualification()["records"]}
+        self.assertIsNone(records[("MOMENTUM", "library-v0.1")]["yearlyResults"])
+        self.assertIsNone(records[("BITGET_MACD_ZEC", "v0.2")]["yearlyResults"])
+        expected = {
+            ("TREND_FOLLOWING", "library-v0.1"): (24, 3),
+            ("BREAKOUT", "library-v0.1"): (36, 3),
+            ("MEAN_REVERSION", "library-v0.1"): (36, 3),
+            ("ZEC_STRATEGY", "v0.3"): (16, 4),
+            ("ZEC_STRATEGY", "v0.4"): (6, 4),
+        }
+        for key, (candidates, years) in expected.items():
+            results = records[key]["yearlyResults"]
+            self.assertTrue((ROOT / results["source"]).is_file())
+            self.assertEqual(sum(group["candidateCount"] for group in results["groups"]), candidates)
+            self.assertEqual(len(results["yearStarts"]), years)
+            for group in results["groups"]:
+                self.assertEqual(len(group["years"]), years)
+                for year in group["years"]:
+                    self.assertLessEqual(year["lowestPct"], year["medianPct"])
+                    self.assertLessEqual(year["medianPct"], year["highestPct"])
+        swing = records[("TREND_FOLLOWING", "library-v0.1")]["yearlyResults"]["groups"][2]
+        leader = _sources()["trend_evaluation"]["families"]["TREND_FOLLOWING"]["diagnostic_leader"]
+        for value, year in zip(leader["fold_return_pct"], swing["years"], strict=True):
+            self.assertLessEqual(year["lowestPct"], value)
+            self.assertLessEqual(value, year["highestPct"])
+
+    def test_the_selected_candidate_is_followed_into_the_validation_year(self) -> None:
+        records = {r["strategyId"]: r["yearlyResults"] for r in builder.build_qualification()["records"]}
+        self.assertIsNone(records["TREND_FOLLOWING"]["selected"])
+        self.assertIsNone(records["MEAN_REVERSION"]["selected"])
+        family = _sources()["price_evaluation"]["families"]["BREAKOUT"]
+        selected = records["BREAKOUT"]["selected"]
+        self.assertEqual(selected["returnsPct"], family["diagnostic_leader"]["fold_return_pct"])
+        self.assertAlmostEqual(selected["validation"]["returnPct"], -3.8288, places=4)
+        self.assertEqual(
+            {row["symbol"]: row["returnPct"] for row in selected["validation"]["symbols"]},
+            {symbol: check["base_return_pct"] for symbol, check in family["validation"].items()},
+        )
+
+    def test_a_multi_family_report_is_read_and_a_changed_report_is_refused(self) -> None:
+        candidate = {"horizon": "SWING", "fold_return_pct": [1.0, -2.0]}
+        report = {"families": {"breakout": {"candidates": {"a": candidate}}}}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as file:
+            json.dump(report, file)
+            file.flush()
+            digest = hashlib.sha256(Path(file.name).read_bytes()).hexdigest()
+            receipt = {
+                "report": {"path": file.name, "sha256": digest},
+                "update_period": ["2022-08-01", "2024-08-01"],
+                "families": {"BREAKOUT": {"validation": None}},
+            }
+            results = builder._family_yearly_results(receipt, "BREAKOUT")
+            self.assertEqual(results["yearStarts"], ["2022-08-01", "2023-08-01"])
+            self.assertEqual([y["profitableCount"] for y in results["groups"][0]["years"]], [1, 0])
+            receipt["report"]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(RuntimeError, "does not match its receipt"):
+                builder._family_yearly_results(receipt, "BREAKOUT")
 
     def test_eight_directions_expose_library_gaps(self) -> None:
         directions = {d["id"]: d["libraryFamilies"] for d in builder.build_qualification()["directions"]}
