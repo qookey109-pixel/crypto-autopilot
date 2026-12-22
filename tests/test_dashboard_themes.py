@@ -29,6 +29,10 @@ def contrast(text: Colour, below: Colour) -> float:
     return (light + .05) / (dark + .05)
 
 
+def styles() -> str:
+    return "\n".join((CSS / name).read_text(encoding="utf-8") for name in ("styles.css", "motion.css"))
+
+
 def themes() -> dict[str, dict[str, str]]:
     text = (CSS / "variables.css").read_text(encoding="utf-8")
     blocks = {name: dict(re.findall(r"--([\w-]+): ([^;]+);", body))
@@ -80,16 +84,15 @@ class DashboardThemeTests(unittest.TestCase):
                     self.assertGreaterEqual(contrast(read(values[mark]), read(values["card"])), 3)
 
     def test_the_styles_take_their_colours_from_the_tokens(self) -> None:
-        styles = (CSS / "styles.css").read_text(encoding="utf-8")
         # The three theme buttons show the colours of the other themes. A mask needs any solid colour.
-        lines = [line for line in styles.splitlines()
+        lines = [line for line in styles().splitlines()
                  if not line.startswith(".theme-choice") and "mask-image" not in line]
         self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^v)][^)]*\)", "\n".join(lines)), [])
 
     def test_the_styles_use_only_known_tokens(self) -> None:
-        styles = (CSS / "styles.css").read_text(encoding="utf-8")
-        known = set(themes()[":root"]) | set(re.findall(r"--([\w-]+):", styles))
-        self.assertEqual(set(re.findall(r"var\(--([\w-]+)", styles)) - known, set())
+        text = styles()
+        known = set(themes()[":root"]) | set(re.findall(r"--([\w-]+):", text))
+        self.assertEqual(set(re.findall(r"var\(--([\w-]+)", text)) - known, set())
 
 
 if __name__ == "__main__":

@@ -239,6 +239,20 @@ blue for the main button and the selected item, cyan for long, magenta for short
 a warning. `tests/test_dashboard_themes.py` and `tests/browser/theme.spec.cjs` check that
 each text has a contrast of at least 4.5 to 1 in every theme on every page.
 
+## Movement
+
+`motion.js` and `motion.css` move the page: the texts at the top rise in turn, figures count
+up, lines are drawn, rows follow each other when a block first comes on the screen, and the
+ticker runs. Blocks, rows, links and buttons answer a mouse.
+
+The page is still when the system asks for less motion, or when the reader turns 「動態」 off in
+the bar at the bottom. The browser keeps that choice. No content waits out of sight for a
+movement, so the page is complete without the script. A figure always ends on exactly the text
+that the page shows without movement.
+
+The browser tests ask for less motion, so they read the page at rest. `motion.spec.cjs` turns
+the movement on and checks it, together with the switch and the system setting.
+
 
 ## Fonts
 

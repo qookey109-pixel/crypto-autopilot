@@ -188,7 +188,7 @@ test("lists the coins that have a plan and says so when the plans cannot be read
 
 test("the ticker and the movers repeat the day change of the coins with the most turnover", async ({ page }) => {
   await openPanel(page);
-  await expect(page.locator("#ticker li")).toHaveCount(12);
+  await expect(page.locator("#ticker li:visible")).toHaveCount(20);
   // The commodity and the stock have more turnover than most coins, but this list is about coins.
   await expect(page.locator("#ticker")).not.toContainText("NVDAX");
   await expect(page.locator("#gainers li")).toHaveText(["今天沒有上漲的幣種。"]);

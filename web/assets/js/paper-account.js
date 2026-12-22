@@ -302,12 +302,13 @@ function renderPaperDay(recent) {
   line.setAttribute("aria-label", rows.length
     ? `近 24 小時 ${rows.length} 次決策：${[...rows].reverse().map(label).join("、")}` : "近 24 小時沒有決策紀錄");
   let labelled = Infinity;
-  line.replaceChildren(...rows.flatMap(row => {
+  line.replaceChildren(...rows.flatMap((row, index) => {
     // The clock of the reader can be a little behind the clock of the ledger.
     const place = Math.min(100, 100 - ((now - row.decidedAtMs) / PAPER_DAY_MS) * 100);
     const dot = homeNode("i", `day-dot ${{ NO_TRADE: "idle", COMMITTED: "traded" }[row.state] ?? "review"}`);
     dot.title = label(row);
     dot.style.left = `${place}%`;
+    dot.style.setProperty("--turn", rows.length - 1 - index);
     if (labelled - place < PAPER_DAY_LABEL_GAP) return [dot];
     labelled = place;
     const text = homeNode("span", "", time(row));
@@ -420,8 +421,10 @@ function renderPaperMarketCells(days, attribution) {
     const share = key === "share" ? last.btcDominancePct : Math.min(100, Math.abs(change) / PAPER_CELL_FULL_PCT * 100);
     const bar = homeNode("i", "cell-bar", homeNode("i", ""));
     bar.firstChild.style.width = `${share}%`;
+    const figure = homeNode("strong", "", value);
+    figure.dataset.count = "";
     return homeNode("div", `market-cell ${key}`,
-      homeNode("span", "", name), homeNode("strong", "", value),
+      homeNode("span", "", name), figure,
       homeNode("small", change < 0 ? "fall" : "rise", key === "share"
         ? `${change < 0 ? "−" : "+"}${Math.abs(change).toFixed(1)} 個百分點` : paperPercent(change, { signed: true })),
       bar);

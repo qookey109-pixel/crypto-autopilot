@@ -1,0 +1,85 @@
+/* Movement. Every rule needs .moving on the root element. motion.js sets it unless the system
+   asks for less motion or the reader turned 動態 off. It also puts .enter for a few seconds on
+   a part of the page that comes on the screen. */
+
+/* The top of the page: a line is drawn, then the texts rise one after the other. */
+.moving .hero.enter .hero-rule { animation: draw-rule .9s var(--ease) backwards; }
+.moving .hero.enter :is(.opening-title b, .opening-title span, .opening-text, .opening-status, .opening-facts > div, .opening-list > div, .main-button, .market-cells, .market-note, .plan-periods, .state-bar) { animation: rise .95s calc(var(--step) * 110ms) var(--ease) backwards; }
+.hero { --step: 0; }
+.opening-title span { --step: 1; }
+.opening-text { --step: 2; }
+.opening-status { --step: 3; }
+.opening-facts > :nth-child(2) { --step: 1; }
+.opening-facts > :nth-child(3) { --step: 2; }
+.opening-facts > :nth-child(4) { --step: 3; }
+.opening-list > :nth-child(1) { --step: 2; }
+.opening-list > :nth-child(2) { --step: 3; }
+.opening-list > :nth-child(3), .opening .main-button, .market-cells { --step: 4; }
+.opening-list > :nth-child(4), .opening .plan-periods, .opening > .state-bar { --step: 5; }
+.market-cells + .market-note { --step: 5; }
+.plan-periods + .market-note { --step: 6; }
+
+/* A page or a block fades in, and its rows follow each other. */
+.moving .view.enter, .moving .block.enter { animation: fade-up .5s var(--ease) backwards; }
+.moving .enter :is(tr, li, .gate) { animation: fade-up .5s calc(var(--row) * 50ms) var(--ease) backwards; }
+:is(tr, li, .gate, .run-cell, .plan-share i) { --row: 11; }
+:is(tr, li, .gate, .run-cell, .plan-share i):nth-child(1) { --row: 0; }
+:is(tr, li, .gate, .run-cell, .plan-share i):nth-child(2) { --row: 1; }
+:is(tr, li, .gate, .run-cell, .plan-share i):nth-child(3) { --row: 2; }
+:is(tr, li, .gate, .run-cell):nth-child(4) { --row: 3; }
+:is(tr, li, .gate, .run-cell):nth-child(5) { --row: 4; }
+:is(tr, li, .gate, .run-cell):nth-child(6) { --row: 5; }
+:is(tr, li, .gate, .run-cell):nth-child(7) { --row: 6; }
+:is(tr, li, .gate, .run-cell):nth-child(8) { --row: 7; }
+:is(tr, li, .gate, .run-cell):nth-child(9) { --row: 8; }
+:is(tr, li, .gate, .run-cell):nth-child(10) { --row: 9; }
+:is(tr, li, .gate, .run-cell):nth-child(11) { --row: 10; }
+
+/* Lines are drawn from left to right, then the dots below them appear. Bars grow. */
+.moving .enter :is(.week-line, .line-chart-plot svg, .plan-chart-plot svg) { animation: draw 1.4s .3s cubic-bezier(.4, 0, .2, 1) backwards; }
+.moving .enter :is(.line-chart-area, .line-chart-mark) { animation: appear .8s 1.3s ease backwards; }
+.moving .enter :is(.state-bar .run-cell, .plan-share i) { transform-origin: left; animation: grow 1s calc(var(--row) * 90ms + 400ms) var(--ease) backwards; }
+.moving .enter .cell-bar i { transform-origin: left; animation: grow 1s .8s var(--ease) backwards; }
+
+/* The decisions of the day light up in turn, the oldest first. */
+.day-dot { --turn: 0; }
+.moving .enter .day-dot { animation: ping 1.4s calc(var(--turn) * 120ms + 500ms) ease-out backwards; }
+.moving .page-time .status-dot { animation: pulse 1.8s ease-in-out infinite; }
+
+/* The ticker holds its coins twice, so its end meets its start. It waits for a mouse or a key. */
+html:not(.moving) .ticker [aria-hidden] { display: none; }
+.moving .ticker:has([aria-hidden]) { overflow: hidden; }
+.moving .ticker:has([aria-hidden]) ul { padding: 0; animation: ticker 64s linear infinite; }
+.moving .ticker:is(:hover, :focus) ul { animation-play-state: paused; }
+
+@keyframes draw-rule { from { background-size: 0 1px; } }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes draw { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes ping { from { opacity: 0; box-shadow: 0 0 0 0 var(--accent); } 30% { opacity: 1; } to { box-shadow: 0 0 0 12px transparent; } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* What a mouse touches answers. */
+@media (hover: hover) {
+  .moving .block { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+  .moving .block:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--lavender); }
+  .moving :is(td, tbody th, .plan-row, .movers li) { transition: background-color .25s ease, box-shadow .3s var(--ease); }
+  .moving .main-button, .moving .main-button span { transition: transform .25s var(--ease), box-shadow .25s ease; }
+  .moving .main-button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -6px var(--accent); }
+  .moving .main-button:hover span { transform: translateX(4px); }
+  .moving .plan-period { transition: transform .3s var(--ease), border-color .3s ease; }
+  .moving .plan-period:hover { transform: translateY(-2px); }
+  .moving .block a { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
+  .moving .block a:hover { color: var(--on-colour); background-size: 100% 100%; }
+}
+
+/* The cross that follows a mouse over the top of the page. */
+.mouse-cross { position: absolute; inset: 0; display: none; overflow: hidden; opacity: 0; pointer-events: none; }
+.mouse-cross i { position: absolute; top: -17px; left: -17px; width: 34px; height: 34px; transform: translate(-34px, -34px); background: linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; }
+@media (hover: hover) and (pointer: fine) {
+  .moving .mouse-cross { display: block; transition: opacity .25s ease; }
+  .moving .masthead:hover .mouse-cross { opacity: .85; }
+}
