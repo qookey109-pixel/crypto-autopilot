@@ -14,6 +14,7 @@ on:
           - market-state-v0-1
           - fibonacci-pullback-v0-1
           - pionex-all-coin-v0-1
+          - generated-batch-1-v0-1
 
 permissions:
   contents: read

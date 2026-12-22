@@ -101,8 +101,9 @@ The strategy registry is empty, so every decision is still `NO_TRADE` or
 `REVIEW_REQUIRED`. The path behind it is connected and tested with a made-up
 strategy that exists only in the test file. Once a strategy is registered:
 
-1. `load_qualified_strategies` binds the registry entry to its reviewed code and
-   its qualification receipt. A changed file or a missing receipt stops the run.
+1. `load_qualified_strategies` binds the registry entry to its reviewed code, its
+   qualification receipt and its passed [Shadow review](STRATEGY_SHADOW_VALIDATION_V0_1.md).
+   A changed file or a missing receipt stops the run.
 2. The existing router must match the strategy's family, market and regime. The
    strategy then names a stop, a target and the maximum holding time it was tested
    with, or gives no signal.
@@ -112,7 +113,7 @@ strategy that exists only in the test file. Once a strategy is registered:
    on the entry. The next cycles manage the exit.
 
 Registering a strategy is the owner's decision. It takes one reviewed pull request
-with the entry rule, the registry entry and the receipt. Nothing here promotes one.
+with the entry rule, the registry entry and both receipts. Nothing here promotes one.
 
 New entries need the daily market context, so they are possible in one cycle per
 day. Open positions are managed in every cycle, also without market data for new

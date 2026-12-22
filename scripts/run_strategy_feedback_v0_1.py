@@ -32,7 +32,7 @@ CONFIG = "config/strategy_feedback_v0_1.json"
 REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
 PAPER_WORKFLOW = "GitHub Paper continuous account V0.1"
 README = "Research feedback records. Append-only. No strategy, order or account is changed here.\n"
-PATHS = re.compile(r"README\.md|(evidence|feedback|closed)/[a-z0-9_-]+\.json")
+PATHS = re.compile(r"README\.md|(evidence|feedback|closed|proposals)/[a-z0-9_-]+\.json")
 ERRORS = (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError)
 
 
@@ -76,7 +76,11 @@ def read_records(root: Path) -> list[dict[str, Any]]:
     require(all(r["schema"] == feedback.RECORD for r in records), "Unexpected feedback record")
     return sorted(records, key=lambda r: (
         r["source"]["kind"], int(r["source"].get("run_id") or r["source"]["slot"]),
-        r.get("family", "")))
+        r.get("family", ""), r.get("idea", "")))
+
+
+def file_name(item: Evaluation, record: Mapping[str, Any]) -> str:
+    return f"{item.run_id}-{feedback.label(record).lower().replace('/', '-')}"
 
 
 def record_evaluation(root: Path, item: Evaluation, body: bytes, read_at: ReadAt,
@@ -90,15 +94,30 @@ def record_evaluation(root: Path, item: Evaluation, body: bytes, read_at: ReadAt
     # Write only after the whole report has been explained.
     files = {f"evidence/evaluation-{item.run_id}.json": body}
     for record in records:
-        name = f"{item.run_id}-{record['family']}"
-        files[f"feedback/evaluation-{name}.json"] = dump(record).encode()
+        files[f"feedback/evaluation-{file_name(item, record)}.json"] = dump(record).encode()
         for closed in record["closed_combinations"]:
-            files[f"closed/{name}-{closed['horizon'].lower()}.json"] = dump(closed).encode()
+            name = f"{file_name(item, record)}-{closed['horizon'].lower()}"
+            files[f"closed/{name}.json"] = dump(closed).encode()
     for path, content in files.items():
         (root / path).parent.mkdir(exist_ok=True)
         with (root / path).open("xb") as output:
             output.write(content)
-    return [f"evaluation-{item.run_id}-{r['family']}" for r in records]
+    return [f"evaluation-{file_name(item, record)}" for record in records]
+
+
+def record_proposals(root: Path, settings: Mapping[str, Any]) -> list[str]:
+    """Hand each open request to the strategy generator once."""
+
+    added = []
+    (root / "proposals").mkdir(exist_ok=True)
+    for item in feedback.proposals(
+        read_records(root), settings["proposals"], f"https://github.com/{REPO}/actions/runs/"
+    ):
+        path = root / f"proposals/{item['proposal_id']}.json"
+        if not path.exists():
+            path.write_text(dump(item), encoding="utf-8")
+            added.append(f"proposal-{item['proposal_id']}")
+    return added
 
 
 def closed_trades(store: LocalPaperRunStore, reports: Sequence[Mapping]) -> list[dict[str, Any]]:
@@ -201,6 +220,7 @@ def run(
             added += record_evaluation(root, item, body, read_at, settings)
         except ERRORS as error:
             problems.append(f"evaluation {item.run_id}: {type(error).__name__}: {error}")
+    added += record_proposals(root, settings)
     try:
         head = remote_head(remote, "refs/heads/" + paper_branch)
         if head is not None:

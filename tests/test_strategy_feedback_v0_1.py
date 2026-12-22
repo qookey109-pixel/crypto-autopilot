@@ -18,6 +18,7 @@ import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
+from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
 from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
 
@@ -118,6 +119,37 @@ def state_report(returns=(-3.0, 1.0), *, single=0.5, percentile=40.0, choice="so
             "validation_opened": all(gates.values()), "validation": validation,
             "outcome": "FORWARD_SHADOW_REVIEW" if passed else "REJECT",
             "run": {"run_id": "4", "main_sha": SHA, "plan": STATE_PLAN}}
+
+
+def read_batch_plan(path: str) -> dict:
+    if path != "batch-plan":
+        return runner.load(path)
+    return {"shared_plan": TREND_PLAN, "generated_batch": {
+        "batch": 1, "config": SETTINGS["proposals"]["generator"],
+        "ledger": "research/generated_strategies/ledger-v0-1.json"}}
+
+
+def batch_report(returns: dict[str, list[float]], validation=None) -> dict:
+    """The recorded batch 1. Ideas without returns lose every year."""
+
+    batch = read_batch_plan("batch-plan")["generated_batch"]
+    ledger = runner.load(batch["ledger"])
+    ideas = {}
+    for key, members_ in generator.submitted_candidates(
+            ledger, runner.load(batch["config"]), 1).items():
+        result = family_result(key, lambda c, key=key: returns.get(key, LOSING),
+                               candidates=members_, validation=validation or {})
+        ideas[key] = {name: result[name] for name in ("candidates", "selection")}
+    winners = [(min(returns[key]), result["selection"]["selected_candidate_id"])
+               for key, result in ideas.items() if result["selection"]["selected_candidate_id"]]
+    passed = winners and all(c["passed"] for c in validation.values())
+    return {"schema": feedback.BATCH_REPORT, "ideas": ideas,
+            "batch_sha256": ledger["batches"][0]["batch_sha256"],
+            "idea_winner_ids": [name for _, name in winners],
+            "selected_candidate_id": max(winners)[1] if winners else None,
+            "validation_opened": bool(winners), "validation": validation if winners else None,
+            "outcome": "FORWARD_SHADOW_REVIEW" if passed else "REJECT",
+            "run": {"run_id": "6", "main_sha": SHA, "plan": "batch-plan"}}
 
 
 def explain(value: dict, *, earlier=(), read=runner.load) -> list[dict]:
@@ -324,6 +356,66 @@ class MarketStateFeedbackTests(unittest.TestCase):
         self.assertEqual(record["evidence_not_recorded"], [])
 
 
+class GeneratedBatchFeedbackTests(unittest.TestCase):
+    FIRST, SECOND = "momentum/long_trend/SWING/quick", "range_bounce/none/SWING/quick"
+
+    def explain(self, value: dict) -> dict[str, dict]:
+        return {r["idea"]: r for r in explain(value, read=read_batch_plan)}
+
+    def test_only_the_opened_winner_is_judged_by_validation(self) -> None:
+        returns = {self.FIRST: [5.0, 6.0, 7.0], self.SECOND: [3.0, 6.0, 7.0]}
+        records = self.explain(batch_report(returns, {"BTCUSDT": check("REJECT", -1.0)}))
+        first, second = records.pop(self.FIRST), records.pop(self.SECOND)
+        self.assertEqual(first["family"], "momentum/long_trend/quick")
+        self.assertEqual([(c["family"], c["horizon"], c["reason"])
+                          for c in first["closed_combinations"]],
+                         [("momentum/long_trend/quick", "SWING", "VALIDATION_FAILED")])
+        self.assertEqual((second["outcome"], second["findings"][-1]["code"]),
+                         ("WINNER_NOT_OPENED", "WINNER_NOT_OPENED"))
+        self.assertEqual(second["failed_gates"], [])
+        self.assertEqual((second["closed_combinations"], second["change_requests"]), ([], []))
+        self.assertEqual(len(records), 4)
+        for record in (first, second, *records.values()):
+            # The year was opened once, so it is spent for every idea of the batch.
+            self.assertEqual([row["role"] for row in record["data_used"]], ["DEVELOPMENT"] * 2)
+        for record in records.values():
+            self.assertEqual(record["closed_combinations"][0]["reason"],
+                             "EVERY_CANDIDATE_LOSES_EVERY_YEAR")
+
+    def test_a_batch_without_a_winner_opens_nothing(self) -> None:
+        records = self.explain(batch_report({}))
+        self.assertEqual({r["outcome"] for r in records.values()}, {"REJECT"})
+        self.assertEqual({r["data_used"][1]["role"] for r in records.values()},
+                         {"NOT_OPENED_BY_A_RECORDED_RUN"})
+        self.assertEqual(feedback.summarize(list(records.values()))["trials_spent"], 24)
+        self.assertEqual(len(feedback.summarize(list(records.values()))["outcomes"]), 6)
+
+    def test_another_winner_or_another_batch_is_rejected(self) -> None:
+        returns = {self.FIRST: [5.0, 6.0, 7.0], self.SECOND: [3.0, 6.0, 7.0]}
+        value = batch_report(returns, {"BTCUSDT": check("PASS", 1.0)})
+        self.assertEqual(self.explain(value)[self.FIRST]["outcome"], "FORWARD_SHADOW_REVIEW")
+        [other] = set(value["idea_winner_ids"]) - {value["selected_candidate_id"]}
+        for change in ({"selected_candidate_id": other}, {"batch_sha256": "0" * 64},
+                       {"validation_opened": False}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.explain({**value, **change})
+
+    def test_each_idea_gets_its_own_files_and_the_generator_reads_them(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            runner.record_evaluation(root, runner.Evaluation("6", SHA),
+                                     json.dumps(batch_report({})).encode(),
+                                     lambda sha: read_batch_plan, SETTINGS)
+            names = [str(p.relative_to(root)) for p in root.rglob("*.json")]
+            self.assertEqual(len(names), 1 + 6 + 6)
+            self.assertTrue(all(runner.PATHS.fullmatch(name) for name in names), names)
+            closed = [json.loads(p.read_text()) for p in root.glob("closed/*.json")]
+        config = runner.load(SETTINGS["proposals"]["generator"])
+        for shut, drawn in (((), True), (closed, False)):
+            ideas = {idea.key for idea, _ in generator.draw_ideas(config, set(), (), shut)}
+            self.assertEqual(self.FIRST in ideas, drawn)
+
+
 class PaperFeedbackTests(unittest.TestCase):
     def record(self, results=(), registered=()) -> dict:
         latest = {
@@ -403,6 +495,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(closed["report_sha256"], sha256_bytes(kept))
         self.assertEqual(first["summary"]["paper"]["findings"][0]["code"], "NO_QUALIFIED_STRATEGY")
 
+        [request] = first["summary"]["open_requests"]
+        proposal = json.loads((self.folder / "feedback/proposals"
+                               / f"{request['request_id']}.json").read_text())
+        self.assertEqual(proposal["evidence"]["report_sha256"], sha256_bytes(kept))
+
         # Another cash decision and the same evaluation teach nothing new.
         self.cycle(2, registered=False)
         again = self.feedback_run()
@@ -414,7 +511,7 @@ class RunnerTests(unittest.TestCase):
         self.finish("2")
         self.bodies["3"] = None
         result = self.feedback_run()
-        self.assertEqual(result["added"], ["evaluation-2-trend_following"])
+        self.assertEqual(result["added"][0], "evaluation-2-trend_following")
         self.assertEqual([p.split(":")[0] for p in result["problems"]],
                          ["evaluation 1", "evaluation 3"])
         self.assertNotIn("evidence/evaluation-1.json", self.files())
@@ -457,6 +554,24 @@ class ScopeTests(unittest.TestCase):
             title = (workflows / name).read_text(encoding="utf-8").splitlines()[0]
             self.assertIn(f'- "{title.removeprefix("name: ")}"', text)
         self.assertIn(runner.PAPER_WORKFLOW, text)
+
+    def test_the_generator_accepts_every_proposal_and_puts_it_first(self) -> None:
+        settings = SETTINGS["proposals"]
+        config = runner.load(settings["generator"])
+        rule = SETTINGS["change_requests"]["WEAKNESS_CONFINED_TO_ONE_YEAR"]
+        self.assertEqual(set(settings[rule["rule"]]), set(rule["setting_by_family"]))
+        for family in rule["setting_by_family"]:
+            value = report(family_result("trend_following", like_the_first_run))
+            [record] = explain(value)
+            record["change_requests"][0]["parent"]["family"] = family
+            [proposal] = feedback.proposals([record], settings, "https://example.test/")
+            with self.subTest(family=family):
+                idea = generator.proposed_idea(config, proposal)
+                self.assertEqual(idea.horizon, "SWING")
+                drawn = generator.draw_ideas(
+                    config, set(), [proposal], record["closed_combinations"])
+                self.assertEqual(drawn[0], (idea, proposal["proposal_id"]))
+                self.assertEqual(len(drawn), config["limits"]["ideas_drawn_per_batch"])
 
     def test_requests_come_from_existing_definitions(self) -> None:
         rules = [v for v in SETTINGS["change_requests"].values() if isinstance(v, dict)]

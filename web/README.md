@@ -204,6 +204,12 @@ each page keeps its own address, such as `#positions`.
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision
 - Strategy research: strategy qualification, signals, and backtest evidence
+  with charts of the yearly returns. A line is the median return of all tested
+  candidates, the shaded area runs from the worst to the best, and a table
+  repeats the numbers. A selected candidate gets its own line into the year
+  that tested it.
+  `build_strategy_projection.py` reads them from the saved evaluation reports as
+  `yearlyResults`. They are never mixed with the Paper account.
 - System: run records, Data Health, and Risk & Gates. Engineering and history
   records are collapsed here.
 

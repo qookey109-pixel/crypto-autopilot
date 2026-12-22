@@ -19,6 +19,7 @@ from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     pullback_candidates,
 )
 from crypto_autopilot.research.market_state_selection_v0_1 import SELECTOR_ID
+from crypto_autopilot.research.strategy_generator_v0_1 import Idea, submitted_candidates
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
     _neighbors,
     select_candidate,
@@ -31,6 +32,7 @@ TREND_REPORT = "qookey-trend-family-historical-evaluation-report-v0.1"
 FAMILIES_REPORT = "qookey-price-family-historical-evaluation-report-v0.2"
 PULLBACK_REPORT = "qookey-fibonacci-pullback-evaluation-report-v0.1"
 SELECTION_REPORT = "qookey-market-state-selection-report-v0.1"
+BATCH_REPORT = "qookey-generated-batch-evaluation-report-v0.1"
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
 CLOSING = {
@@ -381,13 +383,15 @@ def _explain_method(
 
 def _explain_family(
     family: str, result: Mapping[str, Any], candidates: Sequence[StrategyCandidate],
-    shared: Mapping[str, Any], policy: Mapping[str, Any], settings: Mapping[str, Any],
+    shared: Mapping[str, Any], policy: Mapping[str, Any], settings: Mapping[str, Any], *,
+    may_open: bool = True,
 ) -> dict[str, Any]:
     rows, selection, diagnosis = result["candidates"], result["selection"], settings["diagnosis"]
     # The verdict must follow from the recorded numbers before it is explained.
     if select_candidate(candidates, rows, policy) != selection:
         raise FeedbackError("the recorded selection does not follow from its numbers")
-    if result["validation_opened"] != (selection["selected_candidate_id"] is not None):
+    if result["validation_opened"] != (
+            may_open and selection["selected_candidate_id"] is not None):
         raise FeedbackError("validation was opened without one frozen candidate")
     horizons = _horizons(rows, selection["eligible_candidate_ids"])
     gates, findings = _selection_gates(
@@ -413,6 +417,8 @@ def _explain(
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
     if schema == PULLBACK_REPORT:
         return [_explain_pullback(report, plan, shared, policy, settings)]
+    if schema == BATCH_REPORT:
+        return _explain_batch(report, plan, shared, policy, settings, read)
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
@@ -448,6 +454,46 @@ def _explain_pullback(
     return {**output, "trials": rows}
 
 
+def _explain_batch(
+    report: Mapping[str, Any], plan: Mapping[str, Any], shared: Mapping[str, Any],
+    policy: Mapping[str, Any], settings: Mapping[str, Any], read: Read,
+) -> list[dict[str, Any]]:
+    """Explain each generated idea. Only one winner of the batch opens validation."""
+
+    batch, ideas = plan["generated_batch"], report["ideas"]
+    ledger, number = read(batch["ledger"]), batch["batch"]
+    submitted = submitted_candidates(ledger, read(batch["config"]), number)
+    if (report["batch_sha256"] != ledger["batches"][number - 1]["batch_sha256"]
+            or set(ideas) != set(submitted)):
+        raise FeedbackError("the evaluated ideas differ from the recorded batch")
+    winners = {idea: result["candidates"][name]["worst_fold_return_pct"]
+               for idea, result in ideas.items()
+               if (name := result["selection"]["selected_candidate_id"]) is not None}
+    best = max(winners, default=None, key=lambda idea: (
+        winners[idea], ideas[idea]["selection"]["selected_candidate_id"]))
+    chosen = ideas[best]["selection"]["selected_candidate_id"] if best else None
+    if (report["selected_candidate_id"], report["validation_opened"]) != (chosen, bool(best)):
+        raise FeedbackError("the opened candidate is not the best winner of the batch")
+    output = []
+    for key, result in ideas.items():
+        idea, opened = Idea(*key.split("/")), key == best
+        waiting = key in winners and not opened
+        outcome = report["outcome"] if opened else "WINNER_NOT_OPENED" if waiting else "REJECT"
+        item = _explain_family(
+            idea.family, {**result, "validation_opened": opened, "outcome": outcome,
+                          "validation": report["validation"] if opened else None},
+            submitted[key], shared, policy, settings, may_open=not waiting)
+        if waiting:
+            # Neither passed nor failed. Another idea used the only validation of the batch.
+            item["findings"].append({
+                "code": "WINNER_NOT_OPENED", "horizon": idea.horizon,
+                "measured": {"worst_year_return_pct": round(winners[key], 4),
+                             "opened_idea": best,
+                             "opened_worst_year_return_pct": round(winners[best], 4)}})
+        output.append({**item, "extra": {"idea": key}})
+    return output
+
+
 def evaluation_records(
     report: Mapping[str, Any], *, report_sha256: str, read: Read,
     settings: Mapping[str, Any], earlier: Sequence[Mapping[str, Any]] = (),
@@ -465,7 +511,9 @@ def evaluation_records(
         passed = all(gate["passed"] for gate in gates)
         if passed == (result["outcome"] == "REJECT"):
             raise FeedbackError("the recorded outcome does not follow from its gates")
-        data_used = _data_used(shared, result["validation_opened"], [*earlier, *records])
+        # A batch opens the year once, and then it is spent for all of its ideas.
+        opened = report.get("validation_opened", result["validation_opened"])
+        data_used = _data_used(shared, opened, [*earlier, *records])
         window = {k: data_used[0][k] for k in
                   ("provider", "symbols", "start_utc", "end_exclusive_utc")}
         closed = {f["horizon"]: f["code"] for f in findings if f["code"] in CLOSING}
@@ -560,6 +608,12 @@ def paper_record(
     }
 
 
+def label(record: Mapping[str, Any]) -> str:
+    """Two generated ideas can share a family and differ in their holding period."""
+
+    return record.get("idea", record["family"])
+
+
 def same_findings(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
     return left["findings"] == right["findings"]
 
@@ -574,11 +628,11 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     for record in evaluations:
         for finding in record["findings"]:
             seen.setdefault(finding["code"], set()).add(
-                f"{record['source']['run_id']}:{record['family']}")
+                f"{record['source']['run_id']}:{label(record)}")
     used = {sha256_json({k: v for k, v in row.items() if k != "role"}): row
             for r in evaluations for row in r["data_used"] if row["role"] == "DEVELOPMENT"}
     return {
-        "outcomes": {f"{r['source']['run_id']}:{r['family']}": r["outcome"] for r in evaluations},
+        "outcomes": {f"{r['source']['run_id']}:{label(r)}": r["outcome"] for r in evaluations},
         "closed_combinations": [c for r in evaluations for c in r["closed_combinations"]],
         "open_requests": [q for r in evaluations for q in r["change_requests"]
                           if q["request_id"] not in tested],
@@ -590,6 +644,33 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                               if len(where) > 1},
         "paper": paper[-1] if paper else None,
     }
+
+
+def proposals(
+    records: Sequence[Mapping[str, Any]], settings: Mapping[str, Any], runs_url: str
+) -> list[dict[str, Any]]:
+    """Name the closest idea in the generator's fixed list for each open request."""
+
+    runs = {r["source"]["report_sha256"]: r["source"]["run_id"]
+            for r in records if r["source"]["kind"] == "EVALUATION"}
+    output = []
+    for request in summarize(records)["open_requests"]:
+        parent = request["parent"]
+        idea = settings.get(request["change"]["rule"], {}).get(parent["family"])
+        if idea is None:
+            continue
+        output.append({
+            "schema": settings["schema"],
+            "proposal_id": request["request_id"],
+            "evidence": {"report_sha256": parent["report_sha256"],
+                         "run_url": runs_url + runs[parent["report_sha256"]],
+                         "partition": request["partition"]},
+            "parent_candidate_ids": parent["candidate_ids"],
+            "failure_reasons": request["because"],
+            "hypothesis": {**idea, "horizon": parent["horizon"]},
+            "meaning": settings["meaning"],
+        })
+    return output
 
 
 def _no_authority() -> dict[str, bool]:

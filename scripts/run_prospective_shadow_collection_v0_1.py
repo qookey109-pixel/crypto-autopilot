@@ -19,7 +19,7 @@ from crypto_autopilot.research.prospective_shadow_collector_v0_1 import (
 
 ROOT = Path(__file__).resolve().parents[1]
 EXECUTION_CONFIG = ROOT / "config/prospective_shadow_collection_execution_v0_1.json"
-RUNTIME_CONFIG = ROOT / "config/prospective_shadow_collection_runtime_v0_1.json"
+RUNTIME_CONFIG = ROOT / "config/prospective_shadow_collection_runtime_v0_2.json"
 UNIVERSE_CONFIG = ROOT / "config/pionex_research_universe_v0_1.json"
 ALTERNATIVE_REGISTRY = ROOT / "config/pionex_alternative_assets_v0_1.json"
 CONTEXT_CONFIG = ROOT / "config/context_forward_capture_v0_1.json"
@@ -103,7 +103,7 @@ def _parse_utc(value: str) -> int:
 
 
 def _require_runtime_boundary(runtime: dict[str, object], now_ms: int) -> None:
-    if runtime.get("schema") != "qookey-prospective-shadow-collection-runtime-v0.1":
+    if runtime.get("schema") != "qookey-prospective-shadow-collection-runtime-v0.2":
         raise CollectionBlocked("unexpected runtime schema")
     if runtime.get("status") != "IMPLEMENTATION_BOUND_TO_AUTHORITY":
         raise CollectionBlocked("runtime implementation is not bound")
