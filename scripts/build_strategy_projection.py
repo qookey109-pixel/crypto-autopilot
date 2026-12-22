@@ -298,6 +298,7 @@ QUALIFICATION_SOURCES = {
     "trendline_break_years": (
         "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-completion.json"
     ),
+    "hedged_funding": "research/receipts/2026-12-22-hedged-funding-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -318,14 +319,16 @@ TESTED_FAMILIES = (
     "PIONEX_ALL_COIN",
     "TRENDLINE_REVERSAL",
 )
-# Fixed versions that ran once on earlier years. Nothing was selected in these runs.
+# Fixed versions that ran once. Nothing was selected in these runs.
 FIXED_VERSION_EVALUATIONS = {
     "daily_breakout_years": "日線突破（2020 到 2023 年）",
     "trendline_break_years": "日線趨勢線突破（2020 到 2023 年）",
+    "hedged_funding": "買現貨並放空合約，賺取資金費率",
 }
 VERSION_NAMES = {
     "EVERY_SIGNAL": "每個訊號都做",
     "ONLY_WHILE_BITCOIN_RISES": "只在比特幣上漲時做",
+    "HEDGED_FUNDING": "資金費率夠高時才持有",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
@@ -455,9 +458,19 @@ def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
     if not returns or not all(returns):
         return "PENDING_VERIFICATION", "評估結果缺失或不完整"
     if result.get("outcome") == "REJECT":
-        best = max(returns, key=lambda years: sum(value > 0 for value in years))
+        best_version = max(
+            versions, key=lambda version: sum(value > 0 for value in version["year_return_pct"])
+        )
+        best = best_version["year_return_pct"]
         if min(best) > 0:
-            return "REJECTED", f"{len(best)} 年都有獲利，但沒有通過其他檢查，無法排除只是運氣"
+            failed = best_version.get("failed_checks") or []
+            if "mean_return_is_significant" in failed:
+                missed = "無法排除只是運氣"
+            elif "better_than_always_hedged" in failed:
+                missed = "賺得比一直持有同樣的部位還少"
+            else:
+                missed = "沒有通過其他檢查"
+            return "REJECTED", f"{len(best)} 年都有獲利，但{missed}"
         return (
             "REJECTED",
             f"{len(versions)} 個固定版本都不合格，最好的版本 {len(best)} 年中有 "
@@ -709,6 +722,9 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     )
     worst = min(range(len(best["year_return_pct"])), key=best["year_return_pct"].__getitem__)
     start, end = receipt["update_period"]
+    yearly = report["setting_year_return_pct"]
+    if len(result["versions"]) == 1 and name not in yearly:
+        yearly = {name: yearly}  # A report about one version lists its settings directly.
     return _qualification_record(
         receipt["strategy"],
         FIXED_VERSION_EVALUATIONS[key],
@@ -735,7 +751,7 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
             "yearStarts": [f"{year}{start[4:]}" for year in range(int(start[:4]), int(end[:4]))],
             "groups": [
                 _yearly_group(f"長線（日 K 線）：{VERSION_NAMES[version]}", list(rows.values()))
-                for version, rows in report["setting_year_return_pct"].items()
+                for version, rows in yearly.items()
             ],
         },
     )

@@ -294,7 +294,7 @@ class TrendFamilyRunnerTests(unittest.TestCase):
             ):
                 content = script.fetch_published("https://example.test")
                 self.assertEqual((content, opened.call_count), expected)
-        for answers in ([http(403)], [ConnectionResetError()] * 3):
+        for answers in ([http(403)], [ConnectionResetError()] * 5):
             with (
                 mock.patch.object(script, "urlopen", side_effect=answers) as opened,
                 mock.patch.object(script.time, "sleep"),
