@@ -1,0 +1,53 @@
+name: Forecast model trial V0.1
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/forecast-model-trial-v0-1.yml
+      - config/forecast_model_trial_v0_1.json
+      - requirements/forecast-model-trial.txt
+      - scripts/run_forecast_model_trial_v0_1.py
+      - src/crypto_autopilot/research/forecast_model_trial_v0_1.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forecast-model-trial-v0-1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [kronos-mini, timesfm-2.5]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install the isolated trial environment
+        run: |
+          python -m pip install -r requirements/forecast-model-trial.txt
+          python -m pip freeze
+      - name: Fetch pinned Kronos code
+        if: ${{ matrix.model == 'kronos-mini' }}
+        run: |
+          revision="$(jq -r '.models["kronos-mini"].code.revision' config/forecast_model_trial_v0_1.json)"
+          git init -q "$RUNNER_TEMP/kronos-code"
+          git -C "$RUNNER_TEMP/kronos-code" fetch -q --depth 1 https://github.com/shiyu-coder/Kronos "$revision"
+          git -C "$RUNNER_TEMP/kronos-code" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/kronos-code" rev-parse HEAD)" = "$revision"
+      - name: Run the synthetic trial
+        env:
+          PYTHONPATH: src
+          MODEL: ${{ matrix.model }}
+        run: |
+          python scripts/run_forecast_model_trial_v0_1.py --model "$MODEL" \
+            --work-dir "$RUNNER_TEMP/weights" --code-dir "$RUNNER_TEMP/kronos-code"

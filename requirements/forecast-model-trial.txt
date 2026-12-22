@@ -1,0 +1,11 @@
+# Isolated trial environment. Never install these in the shared CI or Paper jobs.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+torch==2.9.1+cpu
+numpy==2.2.6
+pandas==2.2.2
+einops==0.8.1
+huggingface_hub==0.33.1
+safetensors==0.6.2
+tqdm==4.67.1
+timesfm==3.0.2

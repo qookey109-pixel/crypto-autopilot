@@ -1,0 +1,187 @@
+"""Run one pinned forecaster on synthetic candles inside a disposable GitHub runner."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import resource
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+from crypto_autopilot.research.forecast_bands_v0_1 import Candle
+from crypto_autopilot.research.forecast_model_trial_v0_1 import (
+    last_close,
+    point_row,
+    run_trial,
+    window_mean,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config" / "forecast_model_trial_v0_1.json"
+FILES = ("config.json", "model.safetensors")
+
+
+def check_metadata(spec: dict, limit: int) -> list[dict]:
+    """Read the public model pages first. Stop on a changed license, gate or size."""
+    found, total = [], 0
+    for item in spec["weights"]:
+        url = (f"https://huggingface.co/api/models/{item['repository']}"
+               f"/revision/{item['revision']}?blobs=true")
+        with urllib.request.urlopen(url, timeout=60) as response:
+            page = json.load(response)
+        sizes = {f["rfilename"]: f["size"] for f in page["siblings"] if f["rfilename"] in FILES}
+        license_name = (page.get("cardData") or {}).get("license")
+        if page["sha"] != item["revision"] or page["gated"] or page["private"]:
+            raise SystemExit(f"{item['repository']}: revision or access changed")
+        if license_name != spec["license"]:
+            raise SystemExit(f"{item['repository']}: license is {license_name!r}")
+        if "model.safetensors" not in sizes:
+            raise SystemExit(f"{item['repository']}: weights file missing")
+        total += sum(sizes.values())
+        found.append({"repository": item["repository"], "revision": page["sha"],
+                      "license": license_name, "file_bytes": sizes})
+    if total > limit:
+        raise SystemExit(f"download of {total} bytes exceeds the limit")
+    return found
+
+
+def download(spec: dict, target: Path) -> dict[str, Path]:
+    from huggingface_hub import snapshot_download
+
+    folders = {}
+    for item in spec["weights"]:
+        folder = Path(snapshot_download(
+            item["repository"], revision=item["revision"], allow_patterns=list(FILES),
+            local_dir=target / item["role"], token=False))
+        with (folder / "model.safetensors").open("rb") as handle:
+            digest = hashlib.file_digest(handle, "sha256").hexdigest()
+        if digest != item["sha256"]:
+            raise SystemExit(f"{item['repository']}: weights digest mismatch")
+        folders[item["role"]] = folder
+    return folders
+
+
+def kronos(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path):
+    sys.path.insert(0, str(code))
+    import pandas as pd
+    import torch
+    from model import Kronos, KronosPredictor, KronosTokenizer
+
+    torch.manual_seed(settings["seed"])
+    tokenizer = KronosTokenizer.from_pretrained(str(folders["tokenizer"])).eval()
+    model = Kronos.from_pretrained(str(folders["model"])).eval()
+    predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
+
+    def times(first: int, count: int):
+        start = synthetic["start_ms"] + first * synthetic["interval_ms"]
+        return pd.Series(pd.to_datetime(
+            [start + i * synthetic["interval_ms"] for i in range(count)], unit="ms"))
+
+    def predict(contexts, horizons):
+        steps, replies = max(horizons), []
+        for at in range(0, len(contexts), settings["batch"]):
+            batch = contexts[at:at + settings["batch"]]
+            frames = [pd.DataFrame([{
+                "open": c.open, "high": c.high, "low": c.low, "close": c.close,
+                "volume": c.volume,
+                "amount": c.volume * (c.open + c.high + c.low + c.close) / 4,
+            } for c in candles]) for _, candles in batch]
+            outputs = predictor.predict_batch(
+                frames, [times(o - len(c) + 1, len(c)) for o, c in batch],
+                [times(o + 1, steps) for o, _ in batch], pred_len=steps,
+                T=settings["temperature"], top_p=settings["top_p"],
+                sample_count=settings["sample_count"], verbose=False)
+            for frame in outputs:
+                path = tuple(Candle(float(r.open), float(r.high), float(r.low), float(r.close))
+                             for r in frame.itertuples())
+                replies.append((tuple(point_row(path[h - 1].close) for h in horizons), path))
+            print(f"kronos {len(replies)}/{len(contexts)}", flush=True)
+        return replies
+
+    return predict, False
+
+
+def timesfm(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path | None):
+    import numpy as np
+    import timesfm as package
+
+    model = package.TimesFM_2p5_200M_torch(torch_compile=False)
+    model.load_checkpoint(str(folders["model"]), torch_compile=False)
+    model.compile(package.ForecastConfig(
+        max_context=synthetic["window"], max_horizon=max(synthetic["horizons"]),
+        normalize_inputs=True, per_core_batch_size=settings["batch"],
+        use_continuous_quantile_head=True, force_flip_invariance=True,
+        infer_is_positive=True, fix_quantile_crossing=True))
+
+    def predict(contexts, horizons):
+        _, rows = model.forecast(max(horizons), [
+            np.array([c.close for c in candles], dtype=np.float32) for _, candles in contexts])
+        if rows.shape != (len(contexts), max(horizons), 10):
+            raise SystemExit(f"unexpected TimesFM output shape {rows.shape}")
+        return [(tuple(tuple(float(v) for v in row[h - 1]) for h in horizons), None)
+                for row in rows]
+
+    return predict, True
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True, choices=("kronos-mini", "timesfm-2.5"))
+    parser.add_argument("--work-dir", type=Path, required=True)
+    parser.add_argument("--code-dir", type=Path)
+    args = parser.parse_args()
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    if config["status"] != "OWNER_APPROVED" or config["scope"] != "SYNTHETIC_RESEARCH_ONLY":
+        raise SystemExit("trial is not approved")
+    spec, synthetic = config["models"][args.model], config["synthetic"]
+
+    metadata = check_metadata(spec, config["max_download_bytes"])
+    folders = download(spec, args.work_dir)
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    started = time.monotonic()
+    build = kronos if args.model == "kronos-mini" else timesfm
+    predict, has_bands = build(folders, spec["settings"], synthetic, args.code_dir)
+    loaded = time.monotonic()
+    spent = []
+
+    def timed(contexts, horizons):
+        begin = time.monotonic()
+        replies = predict(contexts, horizons)
+        spent.append(time.monotonic() - begin)
+        return replies
+
+    result = run_trial(
+        {args.model: (timed, has_bands), "last-close": (last_close, True),
+         "window-mean": (window_mean, False)},
+        processes=tuple(synthetic["processes"]), seeds=synthetic["seeds"],
+        rows=synthetic["rows"], window=synthetic["window"],
+        horizons=tuple(synthetic["horizons"]), interval_ms=synthetic["interval_ms"])
+    result |= {
+        "config_sha256": hashlib.sha256(CONFIG.read_bytes()).hexdigest(),
+        "weights": metadata,
+        "resources": {
+            "cpu_count": os.cpu_count(),
+            "load_seconds": loaded - started,
+            "forecast_seconds": spent[0],
+            "seconds_per_forecast": spent[0] / result["forecasts_per_model"],
+            "peak_memory_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+        },
+    }
+
+    def rounded(value):
+        if isinstance(value, dict):
+            return {k: rounded(v) for k, v in value.items()}
+        if isinstance(value, float) and math.isfinite(value):
+            return float(f"{value:.5g}")
+        return value
+
+    print("RESULT " + json.dumps(rounded(result), separators=(",", ":"), allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

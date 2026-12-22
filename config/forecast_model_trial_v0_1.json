@@ -1,0 +1,54 @@
+{
+  "schema": "forecast-model-trial-v0.1",
+  "status": "OWNER_APPROVED",
+  "approval": "Q approved downloading Kronos mini and TimesFM 2.5 and installing their packages on free GitHub-hosted runners on 2026-12-22.",
+  "scope": "SYNTHETIC_RESEARCH_ONLY",
+  "monthly_budget_usd": 0,
+  "max_download_bytes": 1000000000,
+  "synthetic": {
+    "processes": ["random_walk", "mean_reverting", "daily_cycle"],
+    "seeds": 16,
+    "rows": 288,
+    "window": 256,
+    "horizons": [1, 6, 24],
+    "interval_ms": 3600000,
+    "start_ms": 1704067200000
+  },
+  "models": {
+    "kronos-mini": {
+      "license": "mit",
+      "code": {
+        "repository": "https://github.com/shiyu-coder/Kronos",
+        "revision": "67b630e67f6a18c9e9be918d9b4337c960db1e9a"
+      },
+      "weights": [
+        {
+          "role": "model",
+          "repository": "NeoQuasar/Kronos-mini",
+          "revision": "f4e68697d9d5aed55cef5c96aabc3376bcad9f81",
+          "sha256": "a7d5f37e2e9fbd9891f7d7d4f72574512dd1f704fee14223e0a8cd0fbf54197c"
+        },
+        {
+          "role": "tokenizer",
+          "repository": "NeoQuasar/Kronos-Tokenizer-2k",
+          "revision": "26966d0035065a0cae0ebad7af8ece35bc1fb51c",
+          "sha256": "b97ec46b3b72160509e289183eaf7bdf5f0dac5bb9b49522f6d46638a99a8717"
+        }
+      ],
+      "settings": {"batch": 32, "sample_count": 5, "temperature": 1.0, "top_p": 0.9, "seed": 20261222}
+    },
+    "timesfm-2.5": {
+      "license": "apache-2.0",
+      "weights": [
+        {
+          "role": "model",
+          "repository": "google/timesfm-2.5-200m-pytorch",
+          "revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+          "sha256": "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8"
+        }
+      ],
+      "settings": {"batch": 32}
+    }
+  },
+  "deny": ["market_data", "holdout", "training", "secrets", "ledger_write", "strategy_registration", "promotion", "paper_import", "orders", "artifact_upload", "schedule"]
+}
