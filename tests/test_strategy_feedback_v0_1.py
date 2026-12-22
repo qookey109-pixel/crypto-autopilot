@@ -27,6 +27,9 @@ from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coi
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
+from crypto_autopilot.research import (  # noqa: E402
+    trendline_break_earlier_years_v0_1 as trendline_break,
+)
 from crypto_autopilot.research import trendline_reversal_v0_1 as reversal  # noqa: E402
 from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
 
@@ -37,6 +40,7 @@ COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
 REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 COIN_BATCH_PLAN = "config/generated_pionex_batch_1_evaluation_v0_1.json"
 EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
+BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -207,12 +211,13 @@ def channel_report(returns: dict[str, list[float]], **values) -> dict:
             "run": {"run_id": "11", "main_sha": SHA, "plan": CHANNEL_PLAN}}
 
 
-def earlier_years_report(**changes) -> dict:
-    """Two fixed versions. `changes` gives new figures for the version of that name."""
+def earlier_years_report(path: str = EARLIER_PLAN, *, alpha: float = 0.025, **changes) -> dict:
+    """Fixed versions. `changes` gives new figures for the version of that name."""
 
-    plan = runner.load(EARLIER_PLAN)
-    settings = {c.candidate_id: dict(c.parameters) for c in earlier.members(
-        plan, runner.load(plan["trial_registry"]["registry_config"]))}
+    plan = runner.load_plan(path)
+    members = (trendline_break.members(plan) if path == BREAK_PLAN else earlier.members(
+        plan, runner.load(plan["trial_registry"]["registry_config"])))
+    settings = {c.candidate_id: dict(c.parameters) for c in members}
     versions = {}
     for name in plan["strategy"]["versions"]:
         row = {"worst": 1.0, "trades": 40.0, "coins": 90, "share": 0.6, "trimmed": 1.0,
@@ -222,8 +227,8 @@ def earlier_years_report(**changes) -> dict:
              "most_coins_profit", "profit_without_best_coins", "profit_after_stress_costs",
              "mean_return_is_significant", "timing_is_significant"),
             (row["worst"] > 0, row["trades"] >= 30, row["coins"] >= 30, row["share"] >= 0.55,
-             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= 0.025,
-             row["timing"] <= 0.025)))
+             row["trimmed"] > 0, row["stress"] > 0, row["chance"] <= alpha,
+             row["timing"] <= alpha)))
         versions[name] = {
             "outcome": "FORWARD_SHADOW_REVIEW" if all(checks.values()) else "REJECT",
             "checks": checks, "year_return_pct": [3.0, row["worst"], 2.0],
@@ -238,11 +243,13 @@ def earlier_years_report(**changes) -> dict:
             "by_coin": {"BTCUSDT": {"trades": 5.0, "net_result_usd": 9.0}},
         }
     outcomes = {v["outcome"] for v in versions.values()}
-    return {"schema": feedback.EARLIER_YEARS_REPORT, "settings": settings, "versions": versions,
+    schema = (feedback.TRENDLINE_BREAK_REPORT if path == BREAK_PLAN
+              else feedback.EARLIER_YEARS_REPORT)
+    return {"schema": schema, "settings": settings, "versions": versions,
             "setting_year_return_pct": {
                 name: {key: [1.0, 2.0, 3.0] for key in settings} for name in versions},
             "outcome": "REJECT" if outcomes == {"REJECT"} else "FORWARD_SHADOW_REVIEW",
-            "run": {"run_id": "11", "main_sha": SHA, "plan": EARLIER_PLAN}}
+            "run": {"run_id": "11", "main_sha": SHA, "plan": path}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -690,6 +697,10 @@ class CoinBatchFeedbackTests(unittest.TestCase):
             coin_batch_report({**others, self.LEADER: [3.0, 4.0]}))}
         self.assertEqual(len(records), 6)
         self.assertEqual(records[self.LEADER]["outcome"], "FORWARD_SHADOW_REVIEW")
+        # The plan names its own policy, and the shared plan names the older one.
+        [source] = {g["threshold_source"] for g in records[self.LEADER]["gates"]
+                    if g["gate"] == "OVERFITTING_CHECKS"}
+        self.assertEqual(source, runner.load_plan(COIN_BATCH_PLAN)["decision"]["edge_policy"])
         self.assertEqual({len(r["trials"]) for r in records.values()}, {104})
         self.assertFalse(any(r["change_requests"] for r in records.values()))
         summary = feedback.summarize([*explain(reversal_report({})), *records.values()])
@@ -783,6 +794,22 @@ class EarlierYearsFeedbackTests(unittest.TestCase):
                          ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z", 192))
         self.assertEqual(records[0]["horizons"]["POSITION"]["settings_with_profit_every_year"], 12)
         self.assertNotIn("by_symbol", records[0]["evidence_not_recorded"])
+
+    def test_a_later_version_on_the_same_years_has_a_stricter_test(self) -> None:
+        strict = 0.05 / 3
+        for chance, codes in ((0.02, ["PROFIT_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"]),
+                              (0.01, [])):
+            [record] = explain(earlier_years_report(
+                BREAK_PLAN, alpha=strict, EVERY_SIGNAL={"chance": chance}))
+            self.assertEqual([f["code"] for f in record["findings"]], codes)
+            gate = next(g for g in record["gates"] if g["gate"] == "MEAN_RETURN_IS_SIGNIFICANT")
+            self.assertAlmostEqual(gate["threshold"]["maximum_p_value"], strict)
+        self.assertEqual(record["trials"], ["trendline_reversal_control:POSITION:EVERY_SIGNAL"])
+        self.assertEqual(record["horizons"]["POSITION"]["settings"], 4)
+        both = feedback.summarize([*explain(earlier_years_report()), record])
+        self.assertEqual(both["trials_spent"], {"binance_usdm": 3})
+        # The same years are listed once.
+        self.assertEqual(len(both["development_data"]), 1)
 
     def test_a_verdict_that_does_not_follow_from_the_report_is_rejected(self) -> None:
         def checks(value):
