@@ -246,7 +246,7 @@ class AuthorityTests(unittest.TestCase):
                          {"status": "DISABLED", "provider_requests": 0, "remote_writes": 0})
 
     def test_approved_workflow_can_only_write_the_paper_branch_from_one_job(self) -> None:
-        # The account runs. The market context stays off until its provider agrees.
+        # The account runs. The market context waits for the owner's approval.
         self.assertEqual(paper.load_scope(), (True, False))
         workflow = (ROOT / paper.WORKFLOW).read_text(encoding="utf-8")
         self.assertIn('- cron: "37 */2 * * *"', workflow)
@@ -262,9 +262,8 @@ class AuthorityTests(unittest.TestCase):
             path = Path(folder) / "scope.json"
             for change in ({"max_provider_requests_per_cycle": 9}, {"deny": []},
                            {"extra": True}, {"execution_enabled": 1},
-                           {"execution_enabled": False}, {"market_context": None},
-                           {"market_context": {**paper.CONTEXT_OFF, "enabled": True}},
-                           {"max_context_requests_per_cycle": {"pionex": 26, "coinpaprika": 2}}):
+                           {"execution_enabled": False}, {"market_context_enabled": None},
+                           {"max_context_requests_per_cycle": {"pionex": 24, "coinmetrics": 1}}):
                 path.write_text(json.dumps({**shipped, **change}))
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     paper.load_scope(path)
@@ -272,7 +271,7 @@ class AuthorityTests(unittest.TestCase):
                 {**shipped, "execution_enabled": False,
                  "status": "PREPARED_OWNER_APPROVAL_REQUIRED"}))
             self.assertEqual(paper.load_scope(path), (False, False))
-            path.write_text(json.dumps({**shipped, "market_context": paper.CONTEXT_ON}))
+            path.write_text(json.dumps({**shipped, "market_context_enabled": True}))
             self.assertEqual(paper.load_scope(path), (True, True))
 
     def test_only_protected_main_schedule_or_owner_can_run(self) -> None:

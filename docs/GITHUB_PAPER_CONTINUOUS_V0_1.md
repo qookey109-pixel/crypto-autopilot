@@ -53,32 +53,36 @@ account, only a failed GitHub run.
 
 Every report says `REGIME_UNAVAILABLE` because the runner reads no market-wide
 data. `daily_market_context_v0_1.py` can supply it. It is connected but switched
-off, and the runner makes no CoinPaprika request while it is off.
+off, and it makes no request while it is off. To start it, set
+`market_context_enabled` to `true` in one reviewed pull request.
 
-The regime rules need 21 evenly spaced observations. From October 6 to December
-22 the longest unbroken 4H run that GitHub's wake-ups allowed was 3, against 63
-for daily observations. The runner therefore uses the 1D grid:
+**Source.** [Coin Metrics Community data](https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data)
+needs no key or account. Its license, CC BY-NC 4.0, allows public storage with
+attribution for non-commercial use, so the values can stay in this public ledger.
+Any commercial use needs a new source decision. The documentation names
+`api.coinmetrics.io` as the root, but that host asked for a key on December 22.
+The runner uses `community-api.coinmetrics.io`, which answered without one.
 
-- The first wake-up in the first 12 hours of a UTC day records that day: BTC and
-  ETH from their last closed 60M bar, TOTAL3 and BTC dominance from CoinPaprika.
-- Breadth uses 40 closed 1D bars of each of the 23 fixed markets. One missing
-  bar means no regime that day.
-- A missed day restarts the count. Nothing is filled in or carried over, so the
-  first regime needs 21 days in a row.
-- A regime older than one hour is still rejected. It is therefore available in
-  one cycle per day, the one that records the day.
-- A failure is stored with a fixed reason code and the cycle still records its
-  decision. The next wake-up may try again until noon UTC.
+**What it reads.** One request returns the last 21 closed days of 42 coins. TOTAL3
+is the sum of the 40 largest coins after BTC and ETH on December 21, without
+wrapped or staked versions of another coin. The list is fixed in the code. It is
+an approximation of the whole market, and the regime rules only use its change
+over 20 days. Breadth uses 40 closed Pionex 1D bars of each of the 23 fixed markets.
 
-This adds at most 25 Pionex and 2 CoinPaprika requests to a cycle. They are
-counted in `daily_context.requests`, apart from `provider_requests`.
+**When it counts.** The first cycle in the first 12 hours of a UTC day reads the
+day that just closed. The regime counts as known from that read, and one older than
+an hour is still rejected. It is therefore available in one cycle per day.
 
-**Why it is off:** [CoinPaprika's FAQ](https://docs.coinpaprika.com/faq) says that
-only its Enterprise plan allows data to be redistributed or shared. The comparison
-needs the values of the last 21 days, and this ledger is public. The switch is
-`market_context` in the configuration. It accepts `enabled: true` only together
-with `public_storage: CONFIRMED_BY_PROVIDER`. Set both in one reviewed pull request
-that quotes CoinPaprika's written answer.
+**If something is missing.** One missing coin, day or bar means no regime. The report
+stores a fixed reason code, the cycle still records its decision, and the next
+wake-up may try again until noon UTC. Nothing is filled in.
+
+The 21-day window is an indicator lookback, like the candles the runner already
+reads. It is not a backfill: no past slot or decision is added or changed. Each
+report that uses a regime stores the 21 days, the response hash and the result.
+
+This adds at most 23 Pionex requests and 1 Coin Metrics request to a cycle. They
+are not part of `provider_requests`, which counts the eight regular ones.
 
 ## What it does not do
 

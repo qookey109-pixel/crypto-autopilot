@@ -18,7 +18,6 @@ from functools import partial
 from pathlib import Path
 
 from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
-from run_prospective_shadow_collection_v0_1 import RequestBudget
 
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
 from crypto_autopilot.features.regime import MarketRegimeSnapshot
@@ -46,16 +45,14 @@ CONFIG = "config/github_paper_continuous_v0_1.json"
 REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
 UNIVERSE = "config/crypto_universe_v0_1.json"
 BREADTH = "config/market_regime_pionex_breadth_universe_v0_1.json"
-CONTEXT_CONTRACT = "config/context_forward_capture_v0_1.json"
-CONTEXT_LINEAGE = "config/context_source_lineage_v0_1.json"
 WORKFLOW = ".github/workflows/github-paper-continuous-v0-1.yml"
 BRANCH = "paper-continuous-v0-1"
 REF = "refs/heads/" + BRANCH
 MAIN = "refs/heads/main"
 DAY_MS = 86_400_000
 MAX_REQUESTS = 8
-# Two BTC and ETH reference bars and 23 breadth markets.
-MAX_CONTEXT_REQUESTS = 25
+# One candle window for each of the 23 breadth markets.
+MAX_CONTEXT_REQUESTS = 23
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 52_428_800
 START_MARGIN_MS = 120_000
@@ -70,7 +67,7 @@ SCOPE = {
     "crypto_universe": UNIVERSE,
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
-    "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinpaprika": 2},
+    "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
     "max_cycles_per_utc_day": MAX_CYCLES_PER_DAY,
     "max_tracked_bytes": MAX_BYTES,
     "initial_virtual_equity_usd": EQUITY_USD,
@@ -82,10 +79,6 @@ SCOPE = {
         "promotion", "source_switch",
     ],
 }
-# CoinPaprika lets only its Enterprise plan share data, and this ledger is public.
-# The switch therefore needs a recorded confirmation that this use is allowed.
-CONTEXT_OFF = {"enabled": False, "public_storage": "NOT_CONFIRMED"}
-CONTEXT_ON = {"enabled": True, "public_storage": "CONFIRMED_BY_PROVIDER"}
 # One committed slot adds exactly these immutable objects. Genesis adds the run
 # header, the opening state and the README as well.
 SLOT_OBJECTS = Counter({
@@ -96,7 +89,7 @@ GENESIS_OBJECTS = SLOT_OBJECTS + Counter({"live-run": 1, "live-state": 1, "READM
 LEDGER_PATH = re.compile(r"ledger/([a-z-]+)/[A-Za-z0-9._-]+\.json")
 MARKET_ERRORS = (PionexAPIError, ValueError, TypeError, KeyError, OverflowError)
 DailyContext = Callable[
-    [list[Mapping[str, object]]], tuple[dict[str, object], MarketRegimeSnapshot | None]]
+    [Mapping[str, object]], tuple[dict[str, object], MarketRegimeSnapshot | None]]
 
 
 def require(ok: object, reason: str) -> None:
@@ -125,13 +118,12 @@ def load_scope(path: Path = ROOT / CONFIG) -> tuple[bool, bool]:
     config = json.loads(path.read_text(encoding="utf-8"))
     enabled = config.pop("execution_enabled", None)
     status = config.pop("status", None)
-    context = config.pop("market_context", None)
-    require(context in (CONTEXT_OFF, CONTEXT_ON), "Market context needs provider confirmation")
+    context = config.pop("market_context_enabled", None)
     require(config == SCOPE, "Paper scope changed without a runner review")
-    require(type(enabled) is bool, "Paper switch must be boolean")
+    require(type(enabled) is type(context) is bool, "Paper switches must be boolean")
     require(status == ("OWNER_APPROVED" if enabled else "PREPARED_OWNER_APPROVAL_REQUIRED"),
             "Paper status does not match its switch")
-    return enabled, context == CONTEXT_ON
+    return enabled, context
 
 
 def authorize(stage: str, env: Mapping[str, str], checkout_sha: str) -> dict[str, str]:
@@ -333,8 +325,7 @@ def run_cycle(
     regime = None
     if daily_context is not None:
         past = committed_report(store, previous)["market"] if previous else {}
-        stored = past.get("daily_context", {}).get("observations", [])
-        context["daily_context"], regime = daily_context(stored)
+        context["daily_context"], regime = daily_context(past.get("daily_context", {}))
         # A slow provider must not push the decision past its start limit.
         delay = wait_ms(clock())
         if delay:
@@ -411,18 +402,10 @@ def verify_cycle(
     return {"status": "REMOTE_ACCOUNT_VERIFIED", "commit": expected, **describe(report)}
 
 
-def context_reader(
-    client: object, *, fetch: Callable[[str], bytes] | None = None,
-    clock: Callable[[], int] = clock_ms,
-) -> DailyContext:
+def context_reader(client: object, clock: Callable[[], int] = clock_ms) -> partial:
     breadth = json.loads((ROOT / BREADTH).read_text(encoding="utf-8"))
-    return partial(
-        update_daily_context, clock=clock, get_klines=client.get_klines,
-        fetch=fetch or RequestBudget().fetch_coinpaprika,
-        contract=json.loads((ROOT / CONTEXT_CONTRACT).read_text(encoding="utf-8")),
-        lineage=(ROOT / CONTEXT_LINEAGE).read_bytes(),
-        members=breadth["membership"]["instruments"],
-    )
+    return partial(update_daily_context, clock=clock, get_klines=client.get_klines,
+                   members=breadth["membership"]["instruments"])
 
 
 def main() -> None:

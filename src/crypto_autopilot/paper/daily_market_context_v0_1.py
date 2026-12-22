@@ -1,20 +1,27 @@
-"""One market-context observation per UTC day. The Paper runner keeps this off.
+"""Daily market regime from Coin Metrics Community data. The Paper runner keeps this off.
 
-The regime rules need 21 evenly spaced observations. GitHub wakes the runner too
-irregularly for 4H bars, so this uses the supported 1D grid: the first wake-up in
-the first 12 hours of a UTC day records that day. Its values belong to one moment:
-the CoinPaprika market totals and the last closed Pionex 60M bar of BTC and ETH.
-Breadth comes from closed 1D bars of the fixed 23-market universe.
+One keyless request returns the last 21 closed days for a fixed list of coins:
+BTC and ETH prices, plus market caps for TOTAL3 and BTC dominance. Breadth comes
+from closed Pionex 1D bars of the fixed 23-market universe. The existing regime
+rules then compare the newest day with the day 20 bars earlier.
 
-A missed day restarts the count. Nothing is filled in, carried over or back-dated.
+The window is an indicator lookback, like the candles of any other indicator. All
+of it counts as known only from the moment it was read. Missing data gives no
+regime. Nothing is filled in, and no past decision is changed.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, astuple
+from datetime import UTC, datetime
+from http.client import HTTPException
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from crypto_autopilot.features.regime import (
     MarketRegimeObservation,
@@ -25,22 +32,55 @@ from crypto_autopilot.features.regime import (
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.candle_gap_feed_v0_1 import checked_candles
 from crypto_autopilot.paper.cloud_market_v0_1 import EARLIEST_CANDLE_MS, HOUR_MS
-from crypto_autopilot.providers.context_forward_capture import (
-    ETH_TICKER_URL,
-    GLOBAL_URL,
-    build_context_forward_snapshot,
-)
 
 DAY_MS = 86_400_000
-DAYS_NEEDED = 21
+REGIME_DAYS = 21
 BREADTH_BARS = 40
-LATEST_CAPTURE_MS = 12 * HOUR_MS
-REFERENCES = ("BTC_USDT_PERP", "ETH_USDT_PERP")
-ATTRIBUTION = "Powered by CoinPaprika (https://coinpaprika.com)"
+LATEST_READ_MS = 12 * HOUR_MS
+MAX_BYTES = 1_048_576
+# The 40 largest coins after BTC and ETH on 2026-12-21, without wrapped or staked
+# versions of another coin. The list is fixed: a missing coin gives no regime.
+BASKET = tuple(
+    "usdt usdc bnb xrp sol trx hype zec leo usds doge xmr link usde ada dai xlm bch ltc cc "
+    "rlusd xaut near uni usdg avax pyusd usdy sui gram hbar usd1 tao_bittensor shib "
+    "u_unitedstables cro qnt ena okb pepe".split()
+)
+ASSETS = ("btc", "eth", *BASKET)
+ENDPOINT = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
+ATTRIBUTION = ("Coin Metrics Community data, CC BY-NC 4.0 "
+               "(https://creativecommons.org/licenses/by-nc/4.0/). TOTAL3 and BTC dominance "
+               "are sums over a fixed list of coins.")
 FIXED_CODE = re.compile(r"[A-Z][A-Z0-9_]+")
 CONTEXT_ERRORS = (RuntimeError, ValueError, TypeError, KeyError, OverflowError)
 
 Klines = Callable[..., Sequence[Candle]]
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+def day_name(day_ms: int) -> str:
+    return datetime.fromtimestamp(day_ms / 1000, UTC).strftime("%Y-%m-%d")
+
+
+def fetch_market_caps(first_ms: int, last_ms: int) -> bytes:
+    """One public GET without key, retry or redirect."""
+    query = urlencode({
+        "assets": ",".join(ASSETS), "metrics": "PriceUSD,CapMrktEstUSD", "frequency": "1d",
+        "start_time": day_name(first_ms), "end_time": day_name(last_ms), "page_size": 1000,
+    }, safe=",")
+    request = Request(f"{ENDPOINT}?{query}", headers={
+        "Accept": "application/json", "User-Agent": "public-data-reader/0.1"})
+    try:
+        with build_opener(_NoRedirect).open(request, timeout=20) as response:
+            body = response.read(MAX_BYTES + 1)
+    except (URLError, HTTPException, OSError):
+        raise RuntimeError("COINMETRICS_REQUEST_FAILED") from None
+    if len(body) > MAX_BYTES:
+        raise RuntimeError("COINMETRICS_RESPONSE_TOO_LARGE")
+    return body
 
 
 def _reason(error: Exception) -> str:
@@ -48,105 +88,76 @@ def _reason(error: Exception) -> str:
     return str(error) if FIXED_CODE.fullmatch(str(error)) else "CONTEXT_DATA_INVALID"
 
 
-def _observe(
-    today: int, *, clock: Callable[[], int], get_klines: Klines, fetch: Callable[[str], bytes],
-    contract: Mapping[str, object], lineage: bytes,
-) -> dict[str, object]:
-    bar_ms = clock() // HOUR_MS * HOUR_MS - HOUR_MS
-    closes = [
-        checked_candles(
-            get_klines(symbol, "60M", limit=1, end_time_ms=bar_ms + HOUR_MS - 1),
-            first_ms=bar_ms, width=HOUR_MS, count=1,
-        )[0].close
-        for symbol in REFERENCES
-    ]
-    totals, eth = fetch(GLOBAL_URL), fetch(ETH_TICKER_URL)
-    # The existing contract rejects stale, future, mismatched or negative values.
-    snapshot = build_context_forward_snapshot(
-        config=contract, source_lineage_bytes=lineage, global_payload=totals,
-        eth_payload=eth, capture_timestamp_ms=clock(),
-    )
-    return {
-        "day_ms": today, "available_at_ms": snapshot.capture_timestamp_ms,
-        "price_bar_ms": bar_ms, "btc_close": closes[0], "eth_close": closes[1],
-        "total3_value": snapshot.total3_value,
-        "btc_dominance_pct": snapshot.btc_dominance_pct,
-        "provider_time_ms": min(snapshot.global_provider_timestamp_ms,
-                                snapshot.eth_provider_timestamp_ms),
-        "payload_sha256": [snapshot.global_raw_payload_sha256, snapshot.eth_raw_payload_sha256],
-    }
+def market_days(body: bytes, days: Sequence[int]) -> list[dict[str, object]]:
+    values = {(row["asset"], row["time"]): (float(row["PriceUSD"]), float(row["CapMrktEstUSD"]))
+              for row in json.loads(body)["data"]}
+    names = {day: day_name(day) + "T00:00:00.000000000Z" for day in days}
+    if values.keys() != {(asset, name) for asset in ASSETS for name in names.values()}:
+        raise ValueError("COINMETRICS_DAYS_INCOMPLETE")
+    if not all(math.isfinite(value) and value > 0 for pair in values.values() for value in pair):
+        raise ValueError("COINMETRICS_VALUE_INVALID")
+    rows = []
+    for day, name in names.items():
+        btc, eth = values["btc", name], values["eth", name]
+        total3 = math.fsum(values[coin, name][1] for coin in BASKET)
+        rows.append({
+            "day": day_name(day), "btc_close": btc[0], "eth_close": eth[0],
+            "total3_value": total3,
+            "btc_dominance_pct": 100 * btc[1] / (btc[1] + eth[1] + total3),
+        })
+    return rows
 
 
-def _regime(
-    rows: Sequence[Mapping[str, object]], today: int, *, get_klines: Klines,
-    members: Sequence[str],
-) -> tuple[MarketRegimeSnapshot, str]:
-    first = today - BREADTH_BARS * DAY_MS
+def breadth_bars(day: int, get_klines: Klines, members: Sequence[str]) -> dict[str, tuple]:
+    first = day - (BREADTH_BARS - 1) * DAY_MS
     if first < EARLIEST_CANDLE_MS:
         raise ValueError("HOLDOUT_OR_PRE_AUTHORITY_WINDOW")
-    markets = {
+    return {
         symbol: checked_candles(
-            get_klines(symbol, "1D", limit=BREADTH_BARS, end_time_ms=today - 1),
+            get_klines(symbol, "1D", limit=BREADTH_BARS, end_time_ms=day + DAY_MS - 1),
             first_ms=first, width=DAY_MS, count=BREADTH_BARS,
         )
         for symbol in members
     }
-    breadth = build_alt_breadth_series(markets, "1D", excluded_symbols=REFERENCES)
-    observations = [
-        MarketRegimeObservation(
-            time_ms=row["day_ms"], available_at_ms=row["available_at_ms"],
-            btc_close=row["btc_close"], eth_close=row["eth_close"],
-            total3_value=row["total3_value"], btc_dominance_pct=row["btc_dominance_pct"],
-            alt_breadth_above_ema20=bars.above_ema20_ratio,
-            alt_breadth_positive_momentum=bars.positive_momentum_ratio,
-        )
-        for row, bars in zip(rows, breadth[-DAYS_NEEDED:], strict=True)
-    ]
-    regime = build_market_regime_series(observations, "1D")[-1]
-    encoded = json.dumps({symbol: [astuple(bar) for bar in bars]
-                          for symbol, bars in sorted(markets.items())}).encode()
-    return regime, hashlib.sha256(encoded).hexdigest()
 
 
 def update_daily_context(
-    history: Sequence[Mapping[str, object]], *, clock: Callable[[], int], get_klines: Klines,
-    fetch: Callable[[str], bytes], contract: Mapping[str, object], lineage: bytes,
-    members: Sequence[str],
+    previous: Mapping[str, object], *, clock: Callable[[], int], get_klines: Klines,
+    members: Sequence[str], fetch: Callable[[int, int], bytes] = fetch_market_caps,
 ) -> tuple[dict[str, object], MarketRegimeSnapshot | None]:
-    """Return the record to store and today's regime, when the evidence supports one."""
-    rows = [dict(row) for row in history]
+    """Return the record to store, and the regime in the one cycle that first reads a day."""
     now = clock()
     today = now // DAY_MS * DAY_MS
-    requests = {"pionex": 0, "coinpaprika": 0}
-
-    def klines(*args: object, **kwargs: object) -> Sequence[Candle]:
-        requests["pionex"] += 1
-        return get_klines(*args, **kwargs)
-
-    def macro(url: str) -> bytes:
-        requests["coinpaprika"] += 1
-        return fetch(url)
-
-    def record(status: str, **extra: object) -> dict[str, object]:
-        return {"status": status, "observations": rows, "days_needed": DAYS_NEEDED,
-                "requests": requests, "attribution": ATTRIBUTION, **extra}
-
-    if rows and rows[-1]["day_ms"] >= today:
-        return record("ALREADY_OBSERVED_TODAY"), None
-    if now - today > LATEST_CAPTURE_MS:
-        return record("TOO_LATE_TODAY"), None
+    day = today - DAY_MS
+    last = previous.get("last_regime_day")
+    if last == day_name(day):
+        return {"status": "ALREADY_USED_TODAY", "last_regime_day": last}, None
+    if now - today > LATEST_READ_MS:
+        return {"status": "TOO_LATE_TODAY", "last_regime_day": last}, None
+    days = [day - (REGIME_DAYS - 1 - i) * DAY_MS for i in range(REGIME_DAYS)]
     try:
-        row = _observe(today, clock=clock, get_klines=klines, fetch=macro,
-                       contract=contract, lineage=lineage)
+        body = fetch(days[0], day)
+        rows = market_days(body, days)
+        bars = breadth_bars(day, get_klines, members)
+        breadth = build_alt_breadth_series(bars, "1D")[-REGIME_DAYS:]
+        known = clock()
+        regime = build_market_regime_series([
+            MarketRegimeObservation(
+                time_ms=time_ms, available_at_ms=known, btc_close=row["btc_close"],
+                eth_close=row["eth_close"], total3_value=row["total3_value"],
+                btc_dominance_pct=row["btc_dominance_pct"],
+                alt_breadth_above_ema20=ratio.above_ema20_ratio,
+                alt_breadth_positive_momentum=ratio.positive_momentum_ratio,
+            )
+            for time_ms, row, ratio in zip(days, rows, breadth, strict=True)
+        ], "1D")[-1]
     except CONTEXT_ERRORS as error:
-        return record("CAPTURE_FAILED", reason=_reason(error)), None
-    if rows and rows[-1]["day_ms"] != today - DAY_MS:
-        rows = []
-    rows = [*rows, row][-DAYS_NEEDED:]
-    if len(rows) < DAYS_NEEDED:
-        return record("COLLECTING"), None
-    try:
-        regime, breadth_sha256 = _regime(rows, today, get_klines=klines, members=members)
-    except CONTEXT_ERRORS as error:
-        return record("BREADTH_FAILED", reason=_reason(error)), None
-    return record("READY", regime=asdict(regime), breadth_sha256=breadth_sha256), regime
+        return {"status": "FAILED", "reason": _reason(error), "last_regime_day": last}, None
+    encoded = json.dumps({symbol: [astuple(bar) for bar in bars[symbol]]
+                          for symbol in sorted(bars)}).encode()
+    return {
+        "status": "READY", "last_regime_day": day_name(day), "regime": asdict(regime),
+        "days": rows, "coins": list(ASSETS), "attribution": ATTRIBUTION,
+        "response_sha256": hashlib.sha256(body).hexdigest(),
+        "breadth_sha256": hashlib.sha256(encoded).hexdigest(),
+    }, regime

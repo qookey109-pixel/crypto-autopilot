@@ -1,11 +1,13 @@
-"""The once-per-day market context with synthetic providers. No network access."""
+"""The daily market context with synthetic providers. No network access."""
 from __future__ import annotations
 
+import io
 import json
 import sys
 import unittest
-from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -14,156 +16,133 @@ import run_github_paper_continuous_v0_1 as paper  # noqa: E402
 import test_github_paper_continuous_v0_1 as runner  # noqa: E402
 
 from crypto_autopilot.models import Candle  # noqa: E402
-from crypto_autopilot.providers.context_forward_capture import GLOBAL_URL  # noqa: E402
+from crypto_autopilot.paper import daily_market_context_v0_1 as daily  # noqa: E402
 
 HOUR_MS = 3_600_000
 DAY_MS = 24 * HOUR_MS
 START = runner.START
+YESTERDAY = "2026-12-21"
 
 
 class ContextMarket(runner.Market):
-    """BTC, ETH and 23 other markets that rise every day."""
+    """The runner's market plus 1D bars that rise every day."""
 
     def __init__(self, now: int) -> None:
         super().__init__(now)
         self.daily_reads: list[tuple[str, int]] = []
 
     def get_klines(self, symbol, interval, *, limit, end_time_ms):
-        if interval == "1D":
-            self.daily_reads.append((symbol, end_time_ms))
-            first = end_time_ms + 1 - limit * DAY_MS
-            return [Candle(time_ms=first + i * DAY_MS, open=100 + i, high=102 + i, low=99 + i,
-                           close=101 + i, volume=1000) for i in range(limit)]
-        if limit == 1:
-            day = (end_time_ms - START) / DAY_MS + 100
-            price = 100 + day if symbol.startswith("BTC") else 10 + day
-            return [Candle(time_ms=end_time_ms + 1 - HOUR_MS, open=price, high=price,
-                           low=price, close=price, volume=1000)]
-        return super().get_klines(symbol, interval, limit=limit, end_time_ms=end_time_ms)
-
-
-def provider(now: int, *, age_ms: int = 60_000):
-    """CoinPaprika totals: TOTAL3 rises and BTC dominance falls every day."""
-    day = (now - START) / DAY_MS
-    updated = (now - age_ms) // 1000
-
-    def fetch(url: str) -> bytes:
-        if url == GLOBAL_URL:
-            return json.dumps({
-                "market_cap_usd": 3e12 * (1 + day / 100), "last_updated": updated,
-                "bitcoin_dominance_percentage": 50 - day / 10,
-            }).encode()
-        return json.dumps({
-            "id": "eth-ethereum", "symbol": "ETH", "quotes": {"USD": {"market_cap": 4e11}},
-            "last_updated": datetime.fromtimestamp(updated, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        }).encode()
-
-    return fetch
-
-
-def denied(*args: object, **kwargs: object):
-    raise AssertionError("No provider access expected")
+        if interval != "1D":
+            return super().get_klines(symbol, interval, limit=limit, end_time_ms=end_time_ms)
+        self.daily_reads.append((symbol, end_time_ms))
+        first = end_time_ms + 1 - limit * DAY_MS
+        return [Candle(time_ms=first + i * DAY_MS, open=100 + i, high=102 + i, low=99 + i,
+                       close=101 + i, volume=1000) for i in range(limit)]
 
 
 class DeniedMarket:
-    get_klines = staticmethod(denied)
+    @staticmethod
+    def get_klines(*args: object, **kwargs: object):
+        raise AssertionError("No provider access expected")
 
 
-def observe(rows, now: int, *, market: object | None = None, fetch=None):
-    read = paper.context_reader(market or ContextMarket(now), fetch=fetch or provider(now),
-                                clock=lambda: now)
-    return read(rows)
+def denied(first_ms: int, last_ms: int) -> bytes:
+    raise AssertionError("No provider access expected")
 
 
-def collect(days: int, *, last: int = START) -> list[dict]:
-    rows: list[dict] = []
-    for day in range(days):
-        record, _ = observe(rows, last - (days - 1 - day) * DAY_MS)
-        rows = record["observations"]
-    return rows
+def caps(first_ms: int, last_ms: int, change=lambda rows: rows) -> bytes:
+    """Coins rise 2% a day, BTC 1% and ETH 2% of their first value."""
+    rows = []
+    for i, day in enumerate(range(first_ms, last_ms + 1, DAY_MS)):
+        for asset in daily.ASSETS:
+            growth = 1 + i / 100 if asset == "btc" else 1 + i / 50
+            rows.append({"asset": asset, "time": daily.day_name(day) + "T00:00:00.000000000Z",
+                         "PriceUSD": str(100 * growth),
+                         "CapMrktEstUSD": str((4e12 if asset == "btc" else 1e11) * growth)})
+    return json.dumps({"data": change(rows)}).encode()
+
+
+def read(now: int, previous: dict | None = None, *, market: object | None = None, fetch=caps):
+    context = paper.context_reader(market or ContextMarket(now), clock=lambda: now)
+    return context(previous or {}, fetch=fetch)
 
 
 class DailyContextTests(unittest.TestCase):
-    def test_regime_starts_on_the_twenty_first_day_in_a_row(self) -> None:
-        rows = collect(20, last=START - DAY_MS)
-        self.assertEqual(len(rows), 20)
-        self.assertEqual(rows[-1]["available_at_ms"], START - DAY_MS)
+    def test_one_read_gives_the_regime_and_its_evidence(self) -> None:
         market = ContextMarket(START)
-        record, regime = observe(rows, START, market=market)
-        self.assertEqual(record["status"], "READY")
-        self.assertEqual(regime.state, "ALT_EXPANSION")
+        record, regime = read(START, market=market)
+        self.assertEqual((record["status"], regime.state), ("READY", "ALT_EXPANSION"))
         self.assertEqual(regime.available_at_ms, START)
-        self.assertEqual(record["requests"], {"pionex": 25, "coinpaprika": 2})
         self.assertEqual(record["regime"]["state"], regime.state)
+        days = record["days"]
+        self.assertEqual((len(days), days[0]["day"], days[-1]["day"]),
+                         (21, "2026-12-01", YESTERDAY))
+        self.assertEqual(days[0]["total3_value"], 4e12)
+        self.assertAlmostEqual(days[0]["btc_dominance_pct"], 100 * 4 / 8.1)
+        self.assertAlmostEqual(regime.btc_return, 0.2)
+        self.assertIn("CC BY-NC 4.0", record["attribution"])
         # Breadth reads the fixed 23 markets and only days that have closed.
         self.assertEqual(len({symbol for symbol, _ in market.daily_reads}), 23)
         self.assertEqual({end for _, end in market.daily_reads}, {START // DAY_MS * DAY_MS - 1})
 
-        following, regime = observe(record["observations"], START + DAY_MS)
-        self.assertEqual((following["status"], len(following["observations"])), ("READY", 21))
-        self.assertEqual(following["observations"][0], record["observations"][1])
-        self.assertTrue(regime.ready)
-
-    def test_collecting_days_read_only_four_public_endpoints(self) -> None:
-        record, regime = observe([], START)
-        self.assertEqual((record["status"], regime), ("COLLECTING", None))
-        self.assertEqual(record["requests"], {"pionex": 2, "coinpaprika": 2})
-        self.assertIn("CoinPaprika", record["attribution"])
-
-    def test_one_observation_per_day_and_none_after_noon(self) -> None:
-        rows = collect(2)
+    def test_each_day_is_used_once_and_only_before_noon(self) -> None:
+        used = {"last_regime_day": YESTERDAY}
         noon = START // DAY_MS * DAY_MS + 12 * HOUR_MS
-        for stored, now, status in (
-            (rows, START + HOUR_MS, "ALREADY_OBSERVED_TODAY"),
-            (rows, noon + DAY_MS + 1, "TOO_LATE_TODAY"),
-        ):
+        for now, previous, status in ((START, used, "ALREADY_USED_TODAY"),
+                                      (noon + 1, {}, "TOO_LATE_TODAY")):
             with self.subTest(status=status):
-                record, regime = observe(stored, now, market=DeniedMarket(), fetch=denied)
+                record, regime = read(now, previous, market=DeniedMarket(), fetch=denied)
                 self.assertEqual((record["status"], regime), (status, None))
-                self.assertEqual(record["observations"], rows)
-        self.assertEqual(observe(rows, noon + DAY_MS)[0]["status"], "COLLECTING")
+        self.assertEqual(read(noon)[0]["status"], "READY")
+        self.assertEqual(read(START + DAY_MS, used)[0]["last_regime_day"], "2026-12-22")
 
-    def test_missed_day_restarts_the_count(self) -> None:
-        rows = collect(20, last=START - 2 * DAY_MS)
-        record, regime = observe(rows, START)
-        self.assertEqual((record["status"], regime), ("COLLECTING", None))
-        self.assertEqual([row["day_ms"] for row in record["observations"]],
-                         [START // DAY_MS * DAY_MS])
+    def test_incomplete_or_invalid_data_gives_no_regime(self) -> None:
+        def changed(change):
+            return lambda first, last: caps(first, last, change)
 
-    def test_bad_provider_data_adds_no_observation(self) -> None:
-        def leaky(url: str) -> bytes:
-            raise ValueError("private provider text")
+        def fails(error: Exception):
+            def fetch(first_ms: int, last_ms: int) -> bytes:
+                raise error
+            return fetch
 
-        def blocked(url: str) -> bytes:
-            raise RuntimeError("COINPAPRIKA_REQUEST_FAILED")
-
-        class Gap(ContextMarket):
-            def get_klines(self, *args, **kwargs):
-                return []
-
-        rows = collect(3, last=START - DAY_MS)
-        for case, changes, reason in (
-            ("stale", {"fetch": provider(START, age_ms=3 * HOUR_MS)}, "CONTEXT_DATA_INVALID"),
-            ("text", {"fetch": leaky}, "CONTEXT_DATA_INVALID"),
-            ("blocked", {"fetch": blocked}, "COINPAPRIKA_REQUEST_FAILED"),
-            ("no candle", {"market": Gap(START)}, "CANDLES_INCOMPLETE"),
-        ):
-            with self.subTest(case=case):
-                record, regime = observe(rows, START, **changes)
-                self.assertEqual((record["status"], record["reason"], regime),
-                                 ("CAPTURE_FAILED", reason, None))
-                self.assertEqual(record["observations"], rows)
-
-    def test_one_incomplete_breadth_market_gives_no_regime(self) -> None:
         class Gap(ContextMarket):
             def get_klines(self, symbol, interval, **kwargs):
                 bars = super().get_klines(symbol, interval, **kwargs)
                 return bars[1:] if symbol == "XRP_USDT_PERP" else bars
 
-        record, regime = observe(collect(20, last=START - DAY_MS), START, market=Gap(START))
-        self.assertEqual((record["status"], record["reason"], regime),
-                         ("BREADTH_FAILED", "CANDLES_INCOMPLETE", None))
-        self.assertEqual(len(record["observations"]), 21)
+        previous = {"last_regime_day": "2026-12-20"}
+        for case, changes, reason in (
+            ("one coin short", {"fetch": changed(lambda rows: rows[:-1])},
+             "COINMETRICS_DAYS_INCOMPLETE"),
+            ("zero cap", {"fetch": changed(lambda rows: [*rows[:-1],
+                                                         {**rows[-1], "CapMrktEstUSD": "0"}])},
+             "COINMETRICS_VALUE_INVALID"),
+            ("field missing", {"fetch": changed(lambda rows: [{"asset": "btc"}])},
+             "CONTEXT_DATA_INVALID"),
+            ("provider text", {"fetch": fails(ValueError("private provider text"))},
+             "CONTEXT_DATA_INVALID"),
+            ("down", {"fetch": fails(RuntimeError("COINMETRICS_REQUEST_FAILED"))},
+             "COINMETRICS_REQUEST_FAILED"),
+            ("one candle short", {"market": Gap(START)}, "CANDLES_INCOMPLETE"),
+        ):
+            with self.subTest(case=case):
+                record, regime = read(START, previous, **changes)
+                self.assertIsNone(regime)
+                self.assertEqual(record, {"status": "FAILED", "reason": reason, **previous})
+
+    def test_request_is_one_public_get_without_credentials(self) -> None:
+        with patch.object(daily, "build_opener") as opener:
+            opener.return_value.open.return_value = io.BytesIO(b"{}")
+            self.assertEqual(daily.fetch_market_caps(START - 20 * DAY_MS, START), b"{}")
+            request = opener.return_value.open.call_args.args[0]
+            opener.return_value.open.side_effect = URLError("private network text")
+            with self.assertRaisesRegex(RuntimeError, "^COINMETRICS_REQUEST_FAILED$"):
+                daily.fetch_market_caps(START, START)
+        self.assertEqual(request.get_method(), "GET")
+        self.assertTrue(request.full_url.startswith(daily.ENDPOINT + "?assets=btc,eth,usdt,"))
+        self.assertIn("&start_time=2026-12-02&end_time=2026-12-22&", request.full_url)
+        self.assertEqual({name.lower() for name in request.headers}, {"accept", "user-agent"})
+        self.assertEqual(len(set(daily.ASSETS)), 42)
 
 
 class RunnerContextTests(unittest.TestCase):
@@ -173,46 +152,42 @@ class RunnerContextTests(unittest.TestCase):
     work = runner.ContinuousPaperTests.work
     report = runner.ContinuousPaperTests.report
 
-    def context_cycle(self, now: int, read) -> dict:
+    def cycle(self, now: int, fetch=caps) -> dict:
         result = paper.run_cycle(
             self.remote, self.work(), client=ContextMarket(now), registry=runner.REGISTRY,
             allowed=frozenset({"BTC"}), provenance=runner.PROVENANCE, clock=lambda: now,
-            daily_context=read,
+            daily_context=lambda previous: read(now, previous, fetch=fetch),
         )
         return {**result, "report": self.report(result["commit"], result["slot"])}
 
-    def test_ledger_carries_the_window_and_the_regime_reaches_the_decision(self) -> None:
-        rows = collect(20, last=START - DAY_MS)
-        first = self.context_cycle(START, lambda stored: observe(stored or rows, START))
+    def test_regime_reaches_the_decision_once_and_stays_in_the_ledger(self) -> None:
+        first = self.cycle(START)
         self.assertEqual((first["decision"], first["market_context"]), ("NO_TRADE", "READY"))
         self.assertNotIn("REGIME_UNAVAILABLE", first["report"]["reason_codes"])
         self.assertIn("NO_ELIGIBLE_STRATEGY", first["report"]["reason_codes"])
         self.assertEqual(first["provider_requests"], 4)
+        self.assertEqual(len(first["report"]["market"]["daily_context"]["days"]), 21)
 
-        # The next cycle reads the window from the ledger. An old regime is not reused.
-        later = START + 2 * HOUR_MS
-        second = self.context_cycle(later, lambda stored: observe(stored, later))
-        self.assertEqual(second["market_context"], "ALREADY_OBSERVED_TODAY")
-        self.assertEqual(second["report"]["market"]["daily_context"]["observations"],
-                         first["report"]["market"]["daily_context"]["observations"])
+        second = self.cycle(START + 2 * HOUR_MS, denied)
+        self.assertEqual(second["market_context"], "ALREADY_USED_TODAY")
         self.assertIn("REGIME_UNAVAILABLE", second["report"]["reason_codes"])
 
-    def test_context_failure_still_records_the_decision(self) -> None:
-        def blocked(url: str) -> bytes:
-            raise RuntimeError("COINPAPRIKA_REQUEST_FAILED")
+    def test_failure_is_recorded_and_the_next_cycle_may_read_again(self) -> None:
+        def down(first_ms: int, last_ms: int) -> bytes:
+            raise RuntimeError("COINMETRICS_REQUEST_FAILED")
 
-        result = self.context_cycle(START, lambda stored: observe(stored, START, fetch=blocked))
-        self.assertEqual((result["decision"], result["market_context"]),
-                         ("NO_TRADE", "CAPTURE_FAILED"))
-        self.assertIn("REGIME_UNAVAILABLE", result["report"]["reason_codes"])
+        failed = self.cycle(START, down)
+        self.assertEqual((failed["decision"], failed["market_context"]), ("NO_TRADE", "FAILED"))
+        self.assertIn("REGIME_UNAVAILABLE", failed["report"]["reason_codes"])
+        self.assertEqual(self.cycle(START + 2 * HOUR_MS)["market_context"], "READY")
 
     def test_slow_context_waits_for_the_next_slot(self) -> None:
         slot = paper.scheduled_at(START)
         now = [slot]
 
-        def slow(stored):
+        def slow(previous):
             now[0] += 700_000
-            return observe(stored, now[0])
+            return read(now[0], previous)
 
         result = paper.run_cycle(
             self.remote, self.work(), client=ContextMarket(slot + 900_000),
