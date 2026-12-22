@@ -203,6 +203,33 @@ def workflow_script(step: str, end: str) -> str:
         workflow.split(step, 1)[1].split("        run: |\n", 1)[1].split(end, 1)[0])
 
 
+@pytest.mark.parametrize(("others", "asks"), [
+    ([], True),
+    ([(4, "completed"), (6, "completed")], True),
+    ([(4, "in_progress")], True),   # both end together: the newer run asks
+    ([(6, "in_progress")], False),  # and the older one leaves it to the newer
+    ([(4, "queued")], True),
+    ([(4, "waiting")], False),      # on the timer, so it asks when its own turn comes
+])
+def test_exactly_one_of_two_runs_asks_for_the_next_refresh(
+    tmp_path: Path, others: list[tuple[int, str]], asks: bool,
+) -> None:
+    runs = [{"id": 5, "status": "in_progress"}] + [
+        {"id": number, "status": status} for number, status in others]
+    (tmp_path / "runs").write_text(json.dumps({"workflow_runs": runs}), encoding="utf-8")
+    (tmp_path / "gh").write_text(
+        '#!/bin/bash\nif [[ "$1" == api ]]; then jq "$4" runs; else echo "$@" > asked; fi\n',
+        encoding="utf-8")
+    (tmp_path / "gh").chmod(0o755)
+    subprocess.run(
+        ["bash", "-e", "-c", workflow_script("      - name: Ask for the next refresh\n",
+                                             "      - name:")],
+        cwd=tmp_path, check=True, capture_output=True, text=True,
+        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}",
+             "GH_REPO": "owner/repo", "GITHUB_RUN_ID": "5"})
+    assert (tmp_path / "asked").exists() is asks
+
+
 def test_dashboard_waits_until_the_paper_run_has_ended(tmp_path: Path) -> None:
     script = workflow_script("      - name: Start the Paper account and wait for it\n",
                              "      - name:")
