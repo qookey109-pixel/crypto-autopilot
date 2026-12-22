@@ -1,0 +1,27 @@
+{
+  "schema": "refresh-timer-v0.1",
+  "status": "PREPARED_WAITING_FOR_OWNER_TOKEN",
+  "prepared_on": "2026-12-22",
+  "purpose": "Start the hourly coin refresh when its chain of runs has stopped",
+  "runtime": "CLOUDFLARE_WORKERS_FREE",
+  "worker": "workers/refresh-timer",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "workflow": "coin-plans-v0-1.yml",
+  "ref": "main",
+  "secret": {
+    "name": "GITHUB_ACTIONS_TOKEN",
+    "held_by": "CLOUDFLARE_WORKER_SECRET",
+    "created_by": "OWNER_ONLY",
+    "repository_access": "THIS_REPOSITORY_ONLY",
+    "permissions": { "actions": "write" }
+  },
+  "limits": {
+    "cron_triggers": 1,
+    "runs_per_day": 144,
+    "github_requests_per_run": 2,
+    "workers_free_cron_triggers_per_account": 5,
+    "project_cron_triggers": 4
+  },
+  "monthly_budget_usd": 0,
+  "deny": ["orders", "private_api", "storage", "public_address", "other_workflows", "paid_plan", "strategy_promotion"]
+}
