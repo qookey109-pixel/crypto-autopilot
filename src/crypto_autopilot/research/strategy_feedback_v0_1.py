@@ -16,6 +16,7 @@ from typing import Any
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
+from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
     compare_levels,
@@ -53,6 +54,7 @@ REVERSAL_REPORT = "qookey-trendline-reversal-evaluation-report-v0.1"
 COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
 EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
+TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -445,7 +447,12 @@ def _explain(
 ) -> list[dict[str, Any]]:
     schema = report.get("schema")
     if schema == EARLIER_YEARS_REPORT:
-        return _explain_fixed_versions(report, plan, read)
+        registry_config = read(plan["trial_registry"]["registry_config"])
+        return _explain_fixed_versions(
+            report, plan, earlier_years.members(plan, registry_config), read)
+    if schema == TRENDLINE_BREAK_REPORT:
+        full = load_plan(report["run"]["plan"], read)
+        return _explain_fixed_versions(report, full, trendline_break.members(full), read)
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
@@ -566,8 +573,10 @@ def _version_gates(
 ) -> list[dict[str, Any]]:
     """Restate every check of one fixed version with its measured value."""
 
-    rule, edge = plan["gates"], plan["decision"]["edge_policy"]
-    alpha = edge_policy["policy"]["alpha"] / len(plan["strategy"]["versions"])
+    rule, edge, strategy = plan["gates"], plan["decision"]["edge_policy"], plan["strategy"]
+    # A later plan on the same years also counts the versions that were tested before it.
+    alpha = edge_policy["policy"]["alpha"] / strategy.get(
+        "versions_on_these_years", len(strategy["versions"]))
     worst, trades = min(version["year_return_pct"]), min(version["year_trades_per_setting"])
     coins, share = version["breadth"]["coins_judged"], version["breadth"]["share"]
     trimmed = version["total_return_without_best_coins_pct"]
@@ -607,7 +616,8 @@ def _version_gates(
 
 
 def _explain_fixed_versions(
-    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+    report: Mapping[str, Any], plan: Mapping[str, Any], members: Sequence[StrategyCandidate],
+    read: Read,
 ) -> list[dict[str, Any]]:
     """Explain versions that were fixed before the run. Nothing was selected.
 
@@ -616,8 +626,7 @@ def _explain_fixed_versions(
 
     strategy, versions = plan["strategy"], report["versions"]
     family, horizon = strategy["family"], strategy["horizon"]
-    settings = {c.candidate_id: dict(c.parameters) for c in earlier_years.members(
-        plan, read(plan["trial_registry"]["registry_config"]))}
+    settings = {c.candidate_id: dict(c.parameters) for c in members}
     returns = report["setting_year_return_pct"]
     if (report["settings"] != settings or set(versions) != set(strategy["versions"])
             or any(set(returns.get(name, ())) != set(settings) for name in versions)):
