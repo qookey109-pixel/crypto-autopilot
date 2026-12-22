@@ -12,7 +12,7 @@
   "maximum_trials": 240,
   "allocations": [
     {"name": "registered_all_coin", "trials": 64, "source": "config/pionex_all_coin_evaluation_plan_v0_1.json"},
-    {"name": "trendline_reversal", "trials": 8, "source": "config/trendline_reversal_research_plan_v0_1.json"},
+    {"name": "trendline_reversal", "trials": 16, "source": "config/trendline_reversal_evaluation_plan_v0_1.json"},
     {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_2.json"}
   ],
   "rules": {

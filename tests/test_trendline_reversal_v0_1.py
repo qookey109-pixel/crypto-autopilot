@@ -9,12 +9,14 @@ import unittest
 from pathlib import Path
 
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
 from crypto_autopilot.research import trendline_reversal_v0_1 as reversal
 
 ROOT = Path(__file__).resolve().parents[1]
 START = shared.utc_ms("2024-01-01T00:00:00Z")
 PLAN = "config/trendline_reversal_research_plan_v0_1.json"
+RUN = "trendline-reversal-v0-1"
 
 
 def _load(path: str) -> dict:
@@ -43,6 +45,19 @@ def _noise(days: int) -> shared.SymbolSeries:
         level += rng.gauss(0, 0.004)
         closes.append(100 * math.exp(level))
     return _series(closes)
+
+
+def _days(seed: int, days: int = 400) -> shared.SymbolSeries:
+    """4H candles, as the all-coin plan supplies them."""
+
+    rng, price, candles = random.Random(seed), 100.0, []
+    for i in range(days * 6):
+        before, price = price, price * math.exp(rng.gauss(0, 0.02))
+        # Wicks differ in length, because equal highs or lows are no swing points.
+        high = max(before, price) * (1 + 0.008 * rng.random())
+        low = min(before, price) * (1 - 0.008 * rng.random())
+        candles.append(Candle(START + i * panel.STEP_MS, before, high, low, price, 1_000.0))
+    return shared.SymbolSeries(f"C{seed}", tuple(candles), (), panel.STEP_MS)
 
 
 def _steps(start: float, *moves: tuple[float, int]) -> list[float]:
@@ -140,6 +155,29 @@ class TrendlineReversalTests(unittest.TestCase):
                 self.assertTrue(all(time >= early.candles[-1].time_ms for time in later))
         self.assertGreater(seen, 0)
 
+    def test_4h_candles_give_the_same_4h_plans_and_whole_day_signals(self) -> None:
+        series = _noise(120)
+        coarse = shared.SymbolSeries(
+            series.symbol, shared.aggregate(series.candles, 16), (), panel.STEP_MS
+        )
+        rules = {**self.rules, "horizon_intervals": {"SWING": "4h", "POSITION": "1d"}}
+        candidate = next(c for c in self.candidates if c.family == reversal.CONTROL)
+        fine, same = (reversal.build_plans(s, candidate, rules) for s in (series, coarse))
+        self.assertTrue(fine)
+        self.assertEqual(
+            [(p.plan_id, p.stop_price, p.target_price) for p in fine],
+            [(p.plan_id, p.stop_price, p.target_price) for p in same],
+        )
+        # Both signals end at the same moment: the close of the 4H bar.
+        self.assertEqual(
+            [p.signal_time_ms + shared.STEP_MS for p in fine],
+            [p.signal_time_ms + panel.STEP_MS for p in same],
+        )
+        daily = dataclasses.replace(candidate, horizon="POSITION")
+        found = [p for n in range(20) for p in reversal.build_plans(_days(n), daily, rules)]
+        self.assertTrue(found)
+        self.assertEqual({(p.signal_time_ms + panel.STEP_MS) % shared.DAY_MS for p in found}, {0})
+
     def test_every_candidate_has_a_control_and_two_neighbors(self) -> None:
         groups = {
             family: [c for c in self.candidates if c.family == family]
@@ -179,6 +217,94 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(analysis["claimed_metrics"], [])
         for item in analysis["evidence"]:
             self.assertTrue(item["source_locator"].startswith("https://www.youtube.com/watch?v="))
+
+
+class AllCoinRunTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.script = _script("run_trend_family_evaluation_v0_1")
+        cls.path, evaluate = cls.script.PLANS[RUN]
+        assert evaluate is reversal.evaluate
+        cls.plan = cls.script.load_plan(cls.path)
+        cls.shared = _load(cls.plan["shared_plan"])
+
+    def _evaluate(self, coins: int = 2, days: int = 420):
+        plan, series = self.plan, []
+        start = shared.utc_ms("2023-01-01T00:00:00Z") - START
+        for n, symbol in enumerate(plan["data"]["symbols"][:coins]):
+            item = _days(n, days)
+            moved = (
+                dataclasses.replace(c, time_ms=c.time_ms + start, volume=1e6) for c in item.candles
+            )
+            series.append(shared.SymbolSeries(symbol, tuple(moved), (), panel.STEP_MS))
+        return reversal.evaluate(
+            series=series,
+            load_delisted=lambda: [],
+            proposal=plan,
+            registry_config=_load("config/strategy_research_loop_v0_1.json"),
+            selection_policy=_load(plan["selection"]["policy"]),
+            edge_policy=_load(plan["decision"]["edge_policy"]),
+            strategy_config=_load(plan["rules"]["risk_config"]),
+        )
+
+    def test_the_rules_are_those_of_the_strategy_plan(self) -> None:
+        strategy, own = _load(self.plan["strategy_plan"]), _load(self.path)
+        for name in ("parameters", "control_parameters"):
+            self.assertEqual(own[name], strategy[name])
+        for name, value in own["rules"].items():
+            self.assertEqual(value, strategy["rules"][name])
+
+    def test_data_costs_and_gates_come_from_the_all_coin_plan(self) -> None:
+        names = ("data", "partitions", "eligibility", "costs_bps_per_side", "breadth_gate")
+        for name in (*names, "delisted_check", "selection", "decision", "trial_registry"):
+            self.assertEqual(self.plan[name], self.shared[name])
+        for name, value in self.shared["rules"].items():
+            self.assertEqual(self.plan["rules"][name], value)
+
+    def test_every_trial_on_this_history_is_counted(self) -> None:
+        count = self.plan["candidate_count"]
+        own = reversal.reversal_candidates(self.plan)
+        self.assertEqual(len({c.candidate_id for c in own}), count["reversal"] + count["control"])
+        self.assertEqual({c.horizon for c in own}, set(self.plan["horizons"]))
+        self.assertEqual(count["earlier_plan"], self.shared["candidate_count"])
+        self.assertEqual(count["earlier_plan"] + len(own), count["trials_including_earlier_plan"])
+        self.assertLessEqual(
+            count["trials_including_earlier_plan"], self.shared["trial_budget"]["maximum_trials"]
+        )
+
+    def test_controls_and_earlier_families_are_never_selected(self) -> None:
+        report = self._evaluate()
+        self.assertEqual(report["trial_count"], 80)
+        self.assertEqual(set(report["comparison"]), {"SWING", "POSITION"})
+        for name, group in report["groups"].items():
+            compared = group["selection"]["status"] == "COMPARISON_ONLY"
+            self.assertEqual(compared, not name.startswith("trendline_reversal:"))
+            if name.startswith(reversal.REVERSAL):
+                self.assertGreater(max(c["total_trades"] for c in group["candidates"].values()), 0)
+        self.assertEqual(report["schema"], "qookey-trendline-reversal-evaluation-report-v0.1")
+        self.assertFalse(any(report["authority"].values()))
+
+    def test_divergence_must_help_in_every_year(self) -> None:
+        def groups(returns):
+            return {
+                f"{family}:SWING": {"candidates": {"a": {"fold_return_pct": values}}}
+                for family, values in ((reversal.REVERSAL, returns), (reversal.CONTROL, [1.0, 1.0]))
+            }
+
+        better = reversal.compare_with_controls(groups([2.0, 1.5]), "SWING")
+        mixed = reversal.compare_with_controls(groups([9.0, 0.5]), "SWING")
+        self.assertTrue(better["divergence_adds_value"])
+        self.assertFalse(mixed["divergence_adds_value"])
+
+    def test_the_receipt_approves_one_paper_free_run(self) -> None:
+        allowed = {"execution_authorized", "provider_access_authorized", "workflow_created"}
+        granted = {name for name, value in self.plan["authority"].items() if value}
+        self.assertEqual(granted, allowed)
+        receipt = _load(self.plan["authority_receipt"])
+        self.assertEqual((receipt["plan"], receipt["maximum_results"]), (self.path, 1))
+        self.assertIn("real_money_order", receipt["not_authorized"])
+        workflow = (ROOT / receipt["workflow"]).read_text(encoding="utf-8")
+        self.assertIn(f"- {RUN}\n", workflow)
 
 
 if __name__ == "__main__":
