@@ -122,9 +122,12 @@ def load_plan(
         if name in plan:
             plan = {**plan, name: read(plan[name])}
             rules = {**rules, **plan[name]["rules"]}
+    taken = {name: shared[name] for name in keep}
+    if "edge_policy" in plan:
+        taken["decision"] = {**shared["decision"], "edge_policy": plan["edge_policy"]}
     return {
         **plan,
-        **{name: shared[name] for name in keep},
+        **taken,
         "trial_registry": candidates["trial_registry"],
         "rules": rules,
     }

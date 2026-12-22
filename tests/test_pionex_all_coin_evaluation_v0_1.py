@@ -66,6 +66,22 @@ def _coin(symbol: str, days: int, seed: int, start: int = START) -> shared.Symbo
     return series
 
 
+def _wave(symbol: str, days: int, seed: int) -> shared.SymbolSeries:
+    """A coin that rises 20 days and then falls 20 days, so a breakout strategy earns a lot."""
+
+    rng, price, rows = random.Random(seed), 100.0, []
+    for i in range(days * 6):
+        before = price
+        price *= math.exp((0.005 if i % 240 < 120 else -0.0047) + rng.gauss(0, 0.008))
+        high, low = max(before, price) * 1.004, min(before, price) * 0.996
+        rows.append(
+            Candle(START + i * STEP, before, high, low, price, 1_000.0 * (1 + i % 7 / 10))
+        )
+    funding = [FundingPoint(symbol, START + i * 2 * STEP, 0.0001) for i in range(days * 3)]
+    (series,) = panel.contiguous_series(symbol, rows, funding)
+    return series
+
+
 class PanelRuleTests(unittest.TestCase):
     def test_a_gap_splits_a_coin_and_is_never_filled(self) -> None:
         rows = _candles(4, 1)
@@ -215,6 +231,43 @@ class PanelEvaluationTests(unittest.TestCase):
         self.assertEqual(evidence.provider, "pionex_public_futures")
         self.assertEqual(len(evidence.validation_returns), 365)
         self.assertEqual(policy.alpha, 0.05)
+
+    def test_a_clearly_good_strategy_passes_every_real_check(self) -> None:
+        # 731 days do not divide into 8 equal blocks. An unequal block once rejected any strategy.
+        days = (shared.utc_ms("2026-08-01T00:00:00Z") - START) // DAY
+        series = [_wave(s, days, i) for i, s in enumerate(self.plan["data"]["symbols"][:3])]
+        trials = tuple(
+            c for c in self.candidates if (c.family, c.horizon) == ("breakout", "SWING")
+        )[:5]
+        frozen = {"selected_candidate_id": trials[0].candidate_id, "status": "CANDIDATE_FROZEN"}
+        policy = _load("config/strategy_edge_validation_v0_2.json")
+        quick = {
+            **policy,
+            "policy": {**policy["policy"], "bootstrap_samples": 99, "permutation_samples": 99},
+        }
+        with (
+            mock.patch.dict(self.policies, {"edge_policy": quick}),
+            mock.patch.object(panel, "panel_candidates", return_value=trials),
+            mock.patch.object(shared, "select_candidate", return_value=frozen),
+            mock.patch.object(panel, "_screen", return_value={"passed": True}),
+            mock.patch.object(
+                panel, "validate_strategy_edge", wraps=panel.validate_strategy_edge
+            ) as edge,
+        ):
+            group = self._evaluate(series, lambda: [])["groups"]["breakout:SWING"]
+        self.assertEqual(len(edge.call_args.args[0].update_returns_matrix), 728)
+        result = group["validation"]["edge"]
+        self.assertEqual(result["reasons"], ["all_frozen_edge_gates_pass"])
+        self.assertEqual(result["schema"], "qookey-strategy-edge-validation-report-v0.2")
+        self.assertEqual(group["outcome"], "FORWARD_SHADOW_REVIEW")
+
+    def test_a_trial_that_rests_for_half_of_the_days_stops_the_run(self) -> None:
+        # Column b trades in 4 of 8 blocks, so one half of the blocks shows no return at all.
+        rows = [(0.01, 0.01 if day < 40 else 0.0) for day in range(80)]
+        with self.assertRaisesRegex(panel.AllCoinEvaluationError, "b rests in half"):
+            panel._require_active_trials(rows, ("a", "b"), 8)
+        rows[-1] = (0.01, 0.01)
+        panel._require_active_trials(rows, ("a", "b"), 8)
 
     def test_without_a_leader_no_delisted_coin_is_read(self) -> None:
         series = [_coin(self.plan["data"]["symbols"][0], 300, 9)]

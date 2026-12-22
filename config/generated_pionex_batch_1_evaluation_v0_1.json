@@ -11,6 +11,7 @@
   ],
   "shared_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
   "candidate_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "edge_policy": "config/strategy_edge_validation_v0_2.json",
   "earlier_trendline_plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
   "generated_batch": {
     "batch": 1,

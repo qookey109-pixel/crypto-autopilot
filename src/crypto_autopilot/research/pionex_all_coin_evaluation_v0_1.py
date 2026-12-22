@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
+from crypto_autopilot import strategy_edge_validation_v0_2 as edge_v0_2
 from crypto_autopilot.backtest import FundingPoint, LongTradePlan
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
@@ -394,6 +395,22 @@ def _screen(
     }
 
 
+def _require_active_trials(
+    matrix: Sequence[Sequence[float]], ids: Sequence[str], blocks: int
+) -> None:
+    """Stop before the validation year opens when the overfitting check cannot read a trial.
+
+    It compares halves of the blocks. A trial that rests for a whole half has no Sharpe ratio,
+    and the check then rejects every strategy.
+    """
+
+    size = len(matrix) // blocks
+    for i, name in enumerate(ids):
+        active = sum(any(row[i] for row in matrix[b * size : (b + 1) * size]) for b in range(blocks))
+        if active <= blocks // 2:
+            raise AllCoinEvaluationError(f"{name} rests in half of the UPDATE days")
+
+
 def _validate(
     candidate: StrategyCandidate,
     runner: _Runner,
@@ -422,6 +439,8 @@ def _validate(
             "alpha": float(edge_policy["policy"]["alpha"]) / opened,
         },
     }
+    corrected = edge_policy["schema_version"] == edge_v0_2.SCHEMA
+    limits = (edge_v0_2.policy_from_dict if corrected else policy_from_dict)(policy)
     edge = validate_strategy_edge(
         StrategyEdgeInput(
             provider=proposal["data"]["provider"],
@@ -438,8 +457,10 @@ def _validate(
             partition_integrity_passed=shared.utc_ms(parts["update_end_exclusive_utc"]) <= start,
             evaluation_integrity_sha256=sha256_json(dict(parts)),
         ),
-        policy_from_dict(policy),
+        limits,
     )
+    if corrected:
+        edge = edge_v0_2.replace_luck_hurdle(edge, observations=len(matrix), policy=limits)
     coins = _coin_results([windows])
     breadth = _breadth(coins, gate["minimum_trades_per_judged_coin"])
     checks = {
@@ -544,6 +565,12 @@ def evaluate(
     opened = {n: c for n, c in leaders.items() if groups[n]["screen"]["passed"]}
     ids = tuple(c.candidate_id for c in candidates)
     matrix = tuple(zip(*(daily[i] for i in ids)))
+    # The overfitting check compares equal blocks of days. The oldest days that do not fill a
+    # block are left out, because it rejects every strategy when a block is incomplete.
+    blocks = int(edge_policy["policy"]["cscv_partitions"])
+    matrix = matrix[len(matrix) % blocks :]
+    if opened:
+        _require_active_trials(matrix, ids, blocks)
     for name, candidate in opened.items():
         checks = _validate(
             candidate,
