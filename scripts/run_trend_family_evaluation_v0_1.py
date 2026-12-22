@@ -25,6 +25,7 @@ from crypto_autopilot.binance_funding import (
 )
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import (
+    fibonacci_pullback_evaluation_v0_1,
     market_state_selection_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
@@ -43,6 +44,10 @@ PLANS = {
         "config/market_state_strategy_selection_plan_v0_1.json",
         market_state_selection_v0_1.evaluate,
     ),
+    "fibonacci-pullback-v0-1": (
+        "config/fibonacci_pullback_research_plan_v0_1.json",
+        fibonacci_pullback_evaluation_v0_1.evaluate,
+    ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
@@ -59,7 +64,7 @@ def _load(path: str) -> dict[str, Any]:
 def load_plan(path: str) -> dict[str, Any]:
     """Return a plan. A later plan takes data, periods and costs from the shared one.
 
-    A plan that tests no new candidates takes them from its candidate plan.
+    Its candidate plan supplies the earlier trials and the rules to repeat them.
     """
 
     plan = _load(path)
@@ -72,7 +77,7 @@ def load_plan(path: str) -> dict[str, Any]:
         **plan,
         **{name: shared[name] for name in keep},
         "trial_registry": candidates["trial_registry"],
-        "rules": {**shared["rules"], **candidates["rules"]},
+        "rules": {**shared["rules"], **candidates["rules"], **plan.get("rules", {})},
     }
 
 

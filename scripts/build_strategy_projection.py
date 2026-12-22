@@ -275,9 +275,12 @@ QUALIFICATION_SOURCES = {
     "trend_evaluation": (
         "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json"
     ),
+    "price_evaluation": (
+        "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json"
+    ),
 }
 # Completed historical evaluations. A family uses the last receipt that names it.
-FAMILY_EVALUATIONS = ("trend_evaluation",)
+FAMILY_EVALUATIONS = ("trend_evaluation", "price_evaluation")
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -365,7 +368,12 @@ def classify_family_evaluation(result: dict[str, Any]) -> tuple[str, str]:
     if outcome == "REJECT" and status == "ISOLATED_PEAK_REJECTED":
         return "REJECTED", f"{total} 個候選中 {profitable} 個每年獲利，但最佳候選的相鄰參數不穩定"
     if outcome == "REJECT" and status == "CANDIDATE_FROZEN":
-        return "REJECTED", "選出的候選沒有通過驗證年度的檢查"
+        checks = result.get("validation") or {}
+        failed = sum(check.get("passed") is not True for check in checks.values())
+        return (
+            "REJECTED",
+            f"選出的候選在驗證年度未過關，{len(checks)} 個幣種中 {failed} 個不合格",
+        )
     if outcome == "STAGE_TWO_REVIEW" and status == "CANDIDATE_FROZEN":
         return "IN_RESEARCH", "通過第一階段歷史驗證，尚待分市場環境驗證與人工審查"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
