@@ -11,8 +11,9 @@ function chartTicks(low, high, divisions) {
 }
 
 // points: [{ atMs, value, reference?, band? }], oldest first, at least two.
-// reference: a level drawn as a dashed line. A reference on each point draws a dashed series.
-// band: [low, high] on each point, drawn as a shaded area behind the line.
+// reference: a level drawn as a dashed line. References on points draw a dashed series.
+// band: [low, high] on points, drawn as a shaded area behind the line.
+// A dashed series or a band may cover only one unbroken part of the points.
 // scale: [low, high] values that the axis must include, for charts that are compared.
 // describe(point) returns the bold and the plain part of the text above the chart.
 function renderLineChart(root, { points, label, describe, axisTime, reference = null, scale = [], note = "", divisions = 6 }) {
@@ -40,7 +41,7 @@ function renderLineChart(root, { points, label, describe, axisTime, reference = 
   const duration = points.at(-1).atMs - start || 1;
   const x = point => ((point.atMs - start) / duration) * 100;
   const y = value => ((high - value) / (high - low)) * 100;
-  const path = key => points.map((point, index) =>
+  const path = (key, row = points) => row.map((point, index) =>
     `${index ? "L" : "M"}${x(point).toFixed(3)} ${y(point[key]).toFixed(3)}`).join(" ");
 
   const plot = node("div", "line-chart-plot");
@@ -58,13 +59,15 @@ function renderLineChart(root, { points, label, describe, axisTime, reference = 
     plot.append(text);
   }
   if (reference !== null) svg.append(shape("path", { class: "reference", d: `M0 ${y(reference)} H100` }));
-  if (points.every(point => Number.isFinite(point.reference))) {
-    svg.append(shape("path", { class: "reference", d: path("reference") }));
+  const referenced = points.filter(point => Number.isFinite(point.reference));
+  if (referenced.length > 1) {
+    svg.append(shape("path", { class: "reference", d: path("reference", referenced) }));
   }
-  if (points.every(point => point.band)) {
+  const banded = points.filter(point => point.band);
+  if (banded.length > 1) {
     const edge = (row, side) => row.map(point => `${x(point).toFixed(3)} ${y(point.band[side]).toFixed(3)}`);
     svg.append(shape("path", {
-      class: "band", d: `M${[...edge(points, 1), ...edge([...points].reverse(), 0)].join(" L")} Z`
+      class: "band", d: `M${[...edge(banded, 1), ...edge([...banded].reverse(), 0)].join(" L")} Z`
     }));
   }
   svg.append(shape("path", { class: "line", d: path("value") }));

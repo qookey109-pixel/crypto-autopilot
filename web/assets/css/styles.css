@@ -615,6 +615,11 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .compact .line-chart-plot { height: 120px; }
 .compact .line-chart-plot, .compact .line-chart-axis { margin-left: 48px; }
 .compact .line-chart-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.forecast-example-title { margin: 32px 0 4px; font-size: 18px; }
+.forecast-charts { margin-top: 20px; }
+.forecast-charts .line-chart-plot { height: 220px; }
+.forecast-charts .line-chart-note { margin-left: 0; }
+#forecast-source a { margin-left: 8px; }
 .chart-source { margin: 16px 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 
 /* The plan that fits each coin now, by period. */
