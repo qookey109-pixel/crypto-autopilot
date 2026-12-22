@@ -309,7 +309,7 @@ def evaluation_records(
                 "plan": run["plan"], "report_sha256": report_sha256},
             "family": family,
             "outcome": result["outcome"],
-            "failed_gates": [g["gate"] for g in gates if not g["passed"]],
+            "failed_gates": list(dict.fromkeys(g["gate"] for g in gates if not g["passed"])),
             "gates": gates,
             "horizons": horizons,
             "findings": findings,

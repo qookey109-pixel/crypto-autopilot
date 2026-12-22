@@ -124,7 +124,8 @@ class EvaluationFeedbackTests(unittest.TestCase):
         def returns(candidate):
             return [3.0, 3.0, 3.0] if candidate.horizon == "SWING" else FLAT
 
-        checks = {"BTCUSDT": check("PASS", 1.0), "ETHUSDT": check("REJECT", -2.0)}
+        checks = {"BTCUSDT": check("PASS", 1.0), "ETHUSDT": check("REJECT", -2.0),
+                  "SOLUSDT": check("REJECT", -1.0)}
         [record] = explain(report(family_result("trend_following", returns, validation=checks)))
         self.assertEqual(record["failed_gates"],
                          ["OVERFITTING_CHECKS", "PROFIT_AFTER_STRESS_COSTS"])
