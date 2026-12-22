@@ -1,0 +1,386 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "change_requests": [],
+  "closed_combinations": [
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2022-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ]
+      },
+      "family": "breakout",
+      "horizon": "SWING",
+      "reason": "VALIDATION_FAILED",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    }
+  ],
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 2.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 5.0
+    }
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2022-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    },
+    {
+      "end_exclusive_utc": "2026-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2025-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    }
+  ],
+  "evidence_not_recorded": [
+    "cost_breakdown",
+    "by_symbol",
+    "exit_reasons",
+    "by_market_state"
+  ],
+  "failed_gates": [
+    "OVERFITTING_CHECKS",
+    "PROFIT_AFTER_STRESS_COSTS"
+  ],
+  "family": "breakout",
+  "findings": [
+    {
+      "code": "NO_ELIGIBLE_CANDIDATE",
+      "horizon": "INTRADAY",
+      "measured": {
+        "best_worst_year_return_pct": -34.9969,
+        "candidates": 12,
+        "candidates_weakest_in_that_year": 9,
+        "eligible": 0,
+        "losing_every_year": 11,
+        "median_return_pct_by_year": [
+          -38.0256,
+          -35.3233,
+          -46.9121
+        ],
+        "median_trades_per_year": 1263.5,
+        "median_worst_year_return_pct": -50.1743,
+        "weakest_year": 3
+      }
+    },
+    {
+      "code": "NO_ELIGIBLE_CANDIDATE",
+      "horizon": "MULTIDAY",
+      "measured": {
+        "best_worst_year_return_pct": -1.8113,
+        "candidates": 12,
+        "candidates_weakest_in_that_year": 10,
+        "eligible": 0,
+        "losing_every_year": 5,
+        "median_return_pct_by_year": [
+          -7.9085,
+          -0.8865,
+          -0.6313
+        ],
+        "median_trades_per_year": 349.0,
+        "median_worst_year_return_pct": -9.8692,
+        "weakest_year": 1
+      }
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "horizon": "SWING",
+      "measured": {
+        "base_return_pct": -10.0808,
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "validation_sharpe_below_minimum",
+          "oos_sharpe_retention_below_minimum",
+          "signal_alignment_permutation_not_significant"
+        ],
+        "stress_return_pct": -12.2068,
+        "symbol": "BTCUSDT"
+      }
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "horizon": "SWING",
+      "measured": {
+        "base_return_pct": 1.1753,
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "signal_alignment_permutation_not_significant"
+        ],
+        "stress_return_pct": -0.3333,
+        "symbol": "ETHUSDT"
+      }
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "horizon": "SWING",
+      "measured": {
+        "base_return_pct": -2.5811,
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "validation_sharpe_below_minimum",
+          "oos_sharpe_retention_below_minimum"
+        ],
+        "stress_return_pct": -3.8823,
+        "symbol": "SOLUSDT"
+      }
+    }
+  ],
+  "gates": [
+    {
+      "gate": "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR",
+      "measured": {
+        "candidates_passing": 10,
+        "candidates_tested": 36
+      },
+      "passed": true,
+      "threshold": {
+        "minimum_trades_per_year": 30,
+        "worst_year_return_pct_above": 0
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    },
+    {
+      "gate": "NEIGHBOURING_PARAMETERS_HOLD_UP",
+      "measured": {
+        "neighbours_holding_up": 2,
+        "neighbours_tested": 3
+      },
+      "passed": true,
+      "threshold": {
+        "minimum_neighbours": 2,
+        "neighbour_worst_year_return_pct_at_least": 3.7812
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    },
+    {
+      "gate": "OVERFITTING_CHECKS",
+      "measured": {
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "validation_sharpe_below_minimum",
+          "oos_sharpe_retention_below_minimum",
+          "signal_alignment_permutation_not_significant"
+        ],
+        "verdict": "REJECT"
+      },
+      "passed": false,
+      "symbol": "BTCUSDT",
+      "threshold": "ALL_CHECKS_PASS",
+      "threshold_source": "config/strategy_edge_validation_v0_1.json"
+    },
+    {
+      "gate": "PROFIT_AFTER_STRESS_COSTS",
+      "measured": {
+        "return_pct": -12.2068
+      },
+      "passed": false,
+      "symbol": "BTCUSDT",
+      "threshold": {
+        "return_pct_above": 0
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "OVERFITTING_CHECKS",
+      "measured": {
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "signal_alignment_permutation_not_significant"
+        ],
+        "verdict": "REJECT"
+      },
+      "passed": false,
+      "symbol": "ETHUSDT",
+      "threshold": "ALL_CHECKS_PASS",
+      "threshold_source": "config/strategy_edge_validation_v0_1.json"
+    },
+    {
+      "gate": "PROFIT_AFTER_STRESS_COSTS",
+      "measured": {
+        "return_pct": -0.3333
+      },
+      "passed": false,
+      "symbol": "ETHUSDT",
+      "threshold": {
+        "return_pct_above": 0
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "OVERFITTING_CHECKS",
+      "measured": {
+        "reasons": [
+          "stationary_bootstrap_not_significant",
+          "deflated_sharpe_below_probability_gate",
+          "selected_candidate_fails_romano_wolf",
+          "global_superior_predictive_ability_not_significant",
+          "validation_sharpe_below_minimum",
+          "oos_sharpe_retention_below_minimum"
+        ],
+        "verdict": "REJECT"
+      },
+      "passed": false,
+      "symbol": "SOLUSDT",
+      "threshold": "ALL_CHECKS_PASS",
+      "threshold_source": "config/strategy_edge_validation_v0_1.json"
+    },
+    {
+      "gate": "PROFIT_AFTER_STRESS_COSTS",
+      "measured": {
+        "return_pct": -3.8823
+      },
+      "passed": false,
+      "symbol": "SOLUSDT",
+      "threshold": {
+        "return_pct_above": 0
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    }
+  ],
+  "horizons": {
+    "INTRADAY": {
+      "best_worst_year_return_pct": -34.9969,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 9,
+      "eligible": 0,
+      "losing_every_year": 11,
+      "median_return_pct_by_year": [
+        -38.0256,
+        -35.3233,
+        -46.9121
+      ],
+      "median_trades_per_year": 1263.5,
+      "median_worst_year_return_pct": -50.1743,
+      "weakest_year": 3
+    },
+    "MULTIDAY": {
+      "best_worst_year_return_pct": -1.8113,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 10,
+      "eligible": 0,
+      "losing_every_year": 5,
+      "median_return_pct_by_year": [
+        -7.9085,
+        -0.8865,
+        -0.6313
+      ],
+      "median_trades_per_year": 349.0,
+      "median_worst_year_return_pct": -9.8692,
+      "weakest_year": 1
+    },
+    "SWING": {
+      "best_worst_year_return_pct": 5.0416,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 6,
+      "eligible": 10,
+      "losing_every_year": 0,
+      "median_return_pct_by_year": [
+        4.2867,
+        9.7869,
+        4.5512
+      ],
+      "median_trades_per_year": 95.0,
+      "median_worst_year_return_pct": 2.3633,
+      "weakest_year": 3
+    }
+  },
+  "limits": [
+    "Candidates of one holding period share most rules, so their agreement is weak evidence.",
+    "A finding describes a pattern. It does not prove the cause.",
+    "A version shaped by this record needs other data to qualify."
+  ],
+  "outcome": "REJECT",
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "kind": "EVALUATION",
+    "main_sha": "a8d9348609d8802dd77286a3bd01464a61fb6b3e",
+    "plan": "config/price_family_historical_evaluation_v0_2.json",
+    "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+    "run_id": "51015490101"
+  },
+  "tested_requests": [],
+  "trials": [
+    "sr-v0-1-0061-dfd097a757e5",
+    "sr-v0-1-0062-77a99413174c",
+    "sr-v0-1-0063-8da266ed918d",
+    "sr-v0-1-0064-08b00c9fbb64",
+    "sr-v0-1-0065-95c416001343",
+    "sr-v0-1-0066-12190ab8ce8f",
+    "sr-v0-1-0067-bd2cac8ac01c",
+    "sr-v0-1-0068-929ecde92ecc",
+    "sr-v0-1-0069-bb3485204467",
+    "sr-v0-1-0070-7a9ba04ea91d",
+    "sr-v0-1-0071-d20043ed2713",
+    "sr-v0-1-0072-2996e703801b",
+    "sr-v0-1-0073-87592d57caae",
+    "sr-v0-1-0074-122a448667cb",
+    "sr-v0-1-0075-65032c1f0c8c",
+    "sr-v0-1-0076-c238f5877703",
+    "sr-v0-1-0077-a93828e3cc6e",
+    "sr-v0-1-0078-646518508e6d",
+    "sr-v0-1-0079-e7d6338bd289",
+    "sr-v0-1-0080-db342e6b888e",
+    "sr-v0-1-0081-8da2c551b23b",
+    "sr-v0-1-0082-af93a12c8302",
+    "sr-v0-1-0083-20c107b5453b",
+    "sr-v0-1-0084-11ad77267f1d",
+    "sr-v0-1-0085-0a789f027ec4",
+    "sr-v0-1-0086-b1f895127c15",
+    "sr-v0-1-0087-462618ba7e58",
+    "sr-v0-1-0088-17db34acfa09",
+    "sr-v0-1-0089-1c1330abcab9",
+    "sr-v0-1-0090-78a250614bee",
+    "sr-v0-1-0091-0908b2f44881",
+    "sr-v0-1-0092-dbf7b43afb03",
+    "sr-v0-1-0093-12c523e53722",
+    "sr-v0-1-0094-4a4ec4b5f968",
+    "sr-v0-1-0095-164f67612ad1",
+    "sr-v0-1-0096-ef75c3b94bfd"
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "change_requests": [],
+  "closed_combinations": [
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2022-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ]
+      },
+      "family": "mean_reversion",
+      "horizon": "INTRADAY",
+      "reason": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    },
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2022-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ]
+      },
+      "family": "mean_reversion",
+      "horizon": "MULTIDAY",
+      "reason": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    },
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2022-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ]
+      },
+      "family": "mean_reversion",
+      "horizon": "SWING",
+      "reason": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    }
+  ],
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 2.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 5.0
+    }
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2022-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    },
+    {
+      "end_exclusive_utc": "2026-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2025-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    }
+  ],
+  "evidence_not_recorded": [
+    "cost_breakdown",
+    "by_symbol",
+    "exit_reasons",
+    "by_market_state"
+  ],
+  "failed_gates": [
+    "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR"
+  ],
+  "family": "mean_reversion",
+  "findings": [
+    {
+      "code": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "horizon": "INTRADAY",
+      "measured": {
+        "best_worst_year_return_pct": -42.6145,
+        "candidates": 12,
+        "candidates_weakest_in_that_year": 6,
+        "eligible": 0,
+        "losing_every_year": 12,
+        "median_return_pct_by_year": [
+          -62.3885,
+          -62.6772,
+          -64.9436
+        ],
+        "median_trades_per_year": 1941.0,
+        "median_worst_year_return_pct": -65.0359,
+        "weakest_year": 3
+      }
+    },
+    {
+      "code": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "horizon": "MULTIDAY",
+      "measured": {
+        "best_worst_year_return_pct": -12.57,
+        "candidates": 12,
+        "candidates_weakest_in_that_year": 7,
+        "eligible": 0,
+        "losing_every_year": 12,
+        "median_return_pct_by_year": [
+          -21.7084,
+          -19.1832,
+          -13.8293
+        ],
+        "median_trades_per_year": 531.0,
+        "median_worst_year_return_pct": -21.7084,
+        "weakest_year": 1
+      }
+    },
+    {
+      "code": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "horizon": "SWING",
+      "measured": {
+        "best_worst_year_return_pct": -4.4234,
+        "candidates": 12,
+        "candidates_weakest_in_that_year": 6,
+        "eligible": 0,
+        "losing_every_year": 12,
+        "median_return_pct_by_year": [
+          -4.346,
+          -4.3614,
+          -2.8233
+        ],
+        "median_trades_per_year": 108.0,
+        "median_worst_year_return_pct": -5.6144,
+        "weakest_year": 1
+      }
+    }
+  ],
+  "gates": [
+    {
+      "gate": "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR",
+      "measured": {
+        "candidates_passing": 0,
+        "candidates_tested": 36
+      },
+      "passed": false,
+      "threshold": {
+        "minimum_trades_per_year": 30,
+        "worst_year_return_pct_above": 0
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    }
+  ],
+  "horizons": {
+    "INTRADAY": {
+      "best_worst_year_return_pct": -42.6145,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 6,
+      "eligible": 0,
+      "losing_every_year": 12,
+      "median_return_pct_by_year": [
+        -62.3885,
+        -62.6772,
+        -64.9436
+      ],
+      "median_trades_per_year": 1941.0,
+      "median_worst_year_return_pct": -65.0359,
+      "weakest_year": 3
+    },
+    "MULTIDAY": {
+      "best_worst_year_return_pct": -12.57,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 7,
+      "eligible": 0,
+      "losing_every_year": 12,
+      "median_return_pct_by_year": [
+        -21.7084,
+        -19.1832,
+        -13.8293
+      ],
+      "median_trades_per_year": 531.0,
+      "median_worst_year_return_pct": -21.7084,
+      "weakest_year": 1
+    },
+    "SWING": {
+      "best_worst_year_return_pct": -4.4234,
+      "candidates": 12,
+      "candidates_weakest_in_that_year": 6,
+      "eligible": 0,
+      "losing_every_year": 12,
+      "median_return_pct_by_year": [
+        -4.346,
+        -4.3614,
+        -2.8233
+      ],
+      "median_trades_per_year": 108.0,
+      "median_worst_year_return_pct": -5.6144,
+      "weakest_year": 1
+    }
+  },
+  "limits": [
+    "Candidates of one holding period share most rules, so their agreement is weak evidence.",
+    "A finding describes a pattern. It does not prove the cause.",
+    "A version shaped by this record needs other data to qualify."
+  ],
+  "outcome": "REJECT",
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "kind": "EVALUATION",
+    "main_sha": "a8d9348609d8802dd77286a3bd01464a61fb6b3e",
+    "plan": "config/price_family_historical_evaluation_v0_2.json",
+    "report_sha256": "4f73b473de23d8ef81d91f9e4731400960b11be9bbd3634367c1996873672cc1",
+    "run_id": "51015490101"
+  },
+  "tested_requests": [],
+  "trials": [
+    "sr-v0-1-0025-99dff27878d4",
+    "sr-v0-1-0026-bc9561a4bc2c",
+    "sr-v0-1-0027-bc3d28ce630d",
+    "sr-v0-1-0028-3c9cc575626b",
+    "sr-v0-1-0029-8a20e253b778",
+    "sr-v0-1-0030-b6e5e8694c3e",
+    "sr-v0-1-0031-45e3d3c2c5bf",
+    "sr-v0-1-0032-089445727ee8",
+    "sr-v0-1-0033-7cb21bd327d6",
+    "sr-v0-1-0034-6f85993638bf",
+    "sr-v0-1-0035-61a7abb987fc",
+    "sr-v0-1-0036-ffbe066a1e08",
+    "sr-v0-1-0037-8a9adafed168",
+    "sr-v0-1-0038-f84837dbde80",
+    "sr-v0-1-0039-0390d3d78c98",
+    "sr-v0-1-0040-04c5fd0045b8",
+    "sr-v0-1-0041-bfe3493265af",
+    "sr-v0-1-0042-554ed08fa4f5",
+    "sr-v0-1-0043-a4fafc43fd1f",
+    "sr-v0-1-0044-6512f9dcd6a0",
+    "sr-v0-1-0045-3693fb93ae80",
+    "sr-v0-1-0046-d03dc9757320",
+    "sr-v0-1-0047-eccc5e4a7082",
+    "sr-v0-1-0048-9e1498785076",
+    "sr-v0-1-0049-e6eaa13974e3",
+    "sr-v0-1-0050-6b12d5904fb9",
+    "sr-v0-1-0051-9ad9b2fa8a36",
+    "sr-v0-1-0052-f2b5c2aae6b0",
+    "sr-v0-1-0053-edffbd3fccad",
+    "sr-v0-1-0054-71b8a4a7c16e",
+    "sr-v0-1-0055-9544e84e94c2",
+    "sr-v0-1-0056-f1f35af66130",
+    "sr-v0-1-0057-9f370cb733cb",
+    "sr-v0-1-0058-6094439a6428",
+    "sr-v0-1-0059-ca8cfe39f2ee",
+    "sr-v0-1-0060-76c14352d1d0"
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "change_requests": [
+    {
+      "because": [
+        "ISOLATED_PEAK",
+        "WEAKNESS_CONFINED_TO_ONE_YEAR"
+      ],
+      "change": {
+        "definition": "UP is EMA20 > EMA50 > EMA200 on closed 4h bars with an EMA20 slope of at least trend_slope_atr_floor ATR14. RANGE is neither that nor its mirror image. Block new entries in every other state. Exits stay unchanged.",
+        "rule": "MARKET_STATE_GATE",
+        "setting": "UP",
+        "source": "config/strategy_router_v0_1.json"
+      },
+      "grid": "KEEP_THE_FULL_REGISTERED_GRID_OF_THE_HOLDING_PERIOD",
+      "parent": {
+        "candidate_ids": [
+          "sr-v0-1-0017-86c691f587f4",
+          "sr-v0-1-0018-474677767444",
+          "sr-v0-1-0019-07a06f2e29ff",
+          "sr-v0-1-0020-42f1bc197121",
+          "sr-v0-1-0021-e10ec762bb8d",
+          "sr-v0-1-0022-893592ed8cb5",
+          "sr-v0-1-0023-18282b82e7a4",
+          "sr-v0-1-0024-6729110eeb0a"
+        ],
+        "family": "trend_following",
+        "horizon": "SWING",
+        "report_sha256": "5b534de75ad3825110f66187ec2f7699f4e707ac13c4a2f708d2c08595db73e4"
+      },
+      "partition": "UPDATE_ONLY",
+      "request_id": "fr-v0-1-b94cbecdfe80",
+      "status": "PROPOSED_NOT_EXECUTED",
+      "trials_if_tested": 8
+    }
+  ],
+  "closed_combinations": [
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2022-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ]
+      },
+      "family": "trend_following",
+      "horizon": "INTRADAY",
+      "reason": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "5b534de75ad3825110f66187ec2f7699f4e707ac13c4a2f708d2c08595db73e4",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    }
+  ],
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 2.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 5.0
+    }
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2022-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    },
+    {
+      "end_exclusive_utc": "2026-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "NOT_OPENED_BY_A_RECORDED_RUN",
+      "start_utc": "2025-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ]
+    }
+  ],
+  "evidence_not_recorded": [
+    "cost_breakdown",
+    "by_symbol",
+    "exit_reasons",
+    "by_market_state"
+  ],
+  "failed_gates": [
+    "NEIGHBOURING_PARAMETERS_HOLD_UP"
+  ],
+  "family": "trend_following",
+  "findings": [
+    {
+      "code": "ISOLATED_PEAK",
+      "horizon": "SWING",
+      "measured": {
+        "leader": "sr-v0-1-0021-e10ec762bb8d",
+        "neighbours": [
+          {
+            "candidate_id": "sr-v0-1-0017-86c691f587f4",
+            "changed": {
+              "confirmation_bars": 1
+            },
+            "eligible": true,
+            "holds_up": false,
+            "return_pct_by_year": [
+              4.6039,
+              1.2124,
+              3.006
+            ]
+          },
+          {
+            "candidate_id": "sr-v0-1-0022-893592ed8cb5",
+            "changed": {
+              "slow_window": 100
+            },
+            "eligible": false,
+            "holds_up": false,
+            "return_pct_by_year": [
+              -1.7761,
+              2.9453,
+              2.6098
+            ]
+          },
+          {
+            "candidate_id": "sr-v0-1-0023-18282b82e7a4",
+            "changed": {
+              "fast_window": 20
+            },
+            "eligible": false,
+            "holds_up": false,
+            "return_pct_by_year": [
+              -1.2988,
+              2.0196,
+              3.209
+            ]
+          }
+        ],
+        "parameters": {
+          "confirmation_bars": 2,
+          "fast_window": 10,
+          "slow_window": 50
+        },
+        "return_pct_by_year": [
+          4.0151,
+          3.3308,
+          3.7496
+        ]
+      }
+    },
+    {
+      "code": "EVERY_CANDIDATE_LOSES_EVERY_YEAR",
+      "horizon": "INTRADAY",
+      "measured": {
+        "best_worst_year_return_pct": -23.474,
+        "candidates": 8,
+        "candidates_weakest_in_that_year": 5,
+        "eligible": 0,
+        "losing_every_year": 8,
+        "median_return_pct_by_year": [
+          -25.6145,
+          -23.5571,
+          -26.835
+        ],
+        "median_trades_per_year": 858.0,
+        "median_worst_year_return_pct": -27.9646,
+        "weakest_year": 1
+      }
+    },
+    {
+      "code": "NO_ELIGIBLE_CANDIDATE",
+      "horizon": "MULTIDAY",
+      "measured": {
+        "best_worst_year_return_pct": -1.8992,
+        "candidates": 8,
+        "candidates_weakest_in_that_year": 6,
+        "eligible": 0,
+        "losing_every_year": 1,
+        "median_return_pct_by_year": [
+          -5.3995,
+          1.9945,
+          -0.6019
+        ],
+        "median_trades_per_year": 208.5,
+        "median_worst_year_return_pct": -5.8247,
+        "weakest_year": 1
+      }
+    },
+    {
+      "code": "WEAKNESS_CONFINED_TO_ONE_YEAR",
+      "horizon": "SWING",
+      "measured": {
+        "best_worst_year_return_pct": 3.3308,
+        "candidates": 8,
+        "candidates_weakest_in_that_year": 6,
+        "eligible": 5,
+        "losing_every_year": 0,
+        "median_return_pct_by_year": [
+          0.3095,
+          3.0633,
+          2.5147
+        ],
+        "median_trades_per_year": 48.5,
+        "median_worst_year_return_pct": 0.3095,
+        "weakest_year": 1
+      }
+    }
+  ],
+  "gates": [
+    {
+      "gate": "ENOUGH_TRADES_AND_PROFIT_IN_EVERY_YEAR",
+      "measured": {
+        "candidates_passing": 5,
+        "candidates_tested": 24
+      },
+      "passed": true,
+      "threshold": {
+        "minimum_trades_per_year": 30,
+        "worst_year_return_pct_above": 0
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    },
+    {
+      "gate": "NEIGHBOURING_PARAMETERS_HOLD_UP",
+      "measured": {
+        "neighbours_holding_up": 0,
+        "neighbours_tested": 3
+      },
+      "passed": false,
+      "threshold": {
+        "minimum_neighbours": 2,
+        "neighbour_worst_year_return_pct_at_least": 2.4981
+      },
+      "threshold_source": "config/zec_strategy_v0_3_selection_policy_v0_1.json"
+    }
+  ],
+  "horizons": {
+    "INTRADAY": {
+      "best_worst_year_return_pct": -23.474,
+      "candidates": 8,
+      "candidates_weakest_in_that_year": 5,
+      "eligible": 0,
+      "losing_every_year": 8,
+      "median_return_pct_by_year": [
+        -25.6145,
+        -23.5571,
+        -26.835
+      ],
+      "median_trades_per_year": 858.0,
+      "median_worst_year_return_pct": -27.9646,
+      "weakest_year": 1
+    },
+    "MULTIDAY": {
+      "best_worst_year_return_pct": -1.8992,
+      "candidates": 8,
+      "candidates_weakest_in_that_year": 6,
+      "eligible": 0,
+      "losing_every_year": 1,
+      "median_return_pct_by_year": [
+        -5.3995,
+        1.9945,
+        -0.6019
+      ],
+      "median_trades_per_year": 208.5,
+      "median_worst_year_return_pct": -5.8247,
+      "weakest_year": 1
+    },
+    "SWING": {
+      "best_worst_year_return_pct": 3.3308,
+      "candidates": 8,
+      "candidates_weakest_in_that_year": 6,
+      "eligible": 5,
+      "losing_every_year": 0,
+      "median_return_pct_by_year": [
+        0.3095,
+        3.0633,
+        2.5147
+      ],
+      "median_trades_per_year": 48.5,
+      "median_worst_year_return_pct": 0.3095,
+      "weakest_year": 1
+    }
+  },
+  "limits": [
+    "Candidates of one holding period share most rules, so their agreement is weak evidence.",
+    "A finding describes a pattern. It does not prove the cause.",
+    "A version shaped by this record needs other data to qualify."
+  ],
+  "outcome": "REJECT",
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "kind": "EVALUATION",
+    "main_sha": "a8d9348609d8802dd77286a3bd01464a61fb6b3e",
+    "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+    "report_sha256": "5b534de75ad3825110f66187ec2f7699f4e707ac13c4a2f708d2c08595db73e4",
+    "run_id": "51014757482"
+  },
+  "tested_requests": [],
+  "trials": [
+    "sr-v0-1-0001-ce77e9f745e9",
+    "sr-v0-1-0002-8df5c6569672",
+    "sr-v0-1-0003-11d2aa43aec3",
+    "sr-v0-1-0004-208745ba65a8",
+    "sr-v0-1-0005-757d65fe7ca0",
+    "sr-v0-1-0006-c3d4951cb3af",
+    "sr-v0-1-0007-1aae5bc35334",
+    "sr-v0-1-0008-2d5f13f6d54a",
+    "sr-v0-1-0009-15e3313949f8",
+    "sr-v0-1-0010-0f08e9573d20",
+    "sr-v0-1-0011-e828c501e4d2",
+    "sr-v0-1-0012-0930f0d81b2b",
+    "sr-v0-1-0013-195eb2fcbd9a",
+    "sr-v0-1-0014-06261edeeae4",
+    "sr-v0-1-0015-ad01c16850bf",
+    "sr-v0-1-0016-799698dcd74e",
+    "sr-v0-1-0017-86c691f587f4",
+    "sr-v0-1-0018-474677767444",
+    "sr-v0-1-0019-07a06f2e29ff",
+    "sr-v0-1-0020-42f1bc197121",
+    "sr-v0-1-0021-e10ec762bb8d",
+    "sr-v0-1-0022-893592ed8cb5",
+    "sr-v0-1-0023-18282b82e7a4",
+    "sr-v0-1-0024-6729110eeb0a"
+  ]
+}

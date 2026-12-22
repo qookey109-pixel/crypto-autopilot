@@ -1,0 +1,42 @@
+{
+  "account": {
+    "closed_position_count": 0,
+    "equity_usd": 10000.0,
+    "open_position_count": 0
+  },
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "decision_reasons": {
+    "NO_ELIGIBLE_STRATEGY": 2,
+    "REGIME_UNAVAILABLE": 1
+  },
+  "decisions": {
+    "NO_TRADE": 2
+  },
+  "findings": [
+    {
+      "code": "NO_QUALIFIED_STRATEGY",
+      "strategy_id": null
+    }
+  ],
+  "owner_review": [],
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "commit": "6dd275c85c9bc84830b51f190ffc43b6b8bab264",
+    "kind": "PAPER_ACCOUNT",
+    "slot": "1997695"
+  },
+  "strategies": {},
+  "thresholds": {
+    "minimum_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "minimum_trades": 30
+  }
+}

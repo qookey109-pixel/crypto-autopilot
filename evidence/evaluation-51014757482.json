@@ -1,0 +1,1810 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "candidates": {
+    "sr-v0-1-0001-ce77e9f745e9": {
+      "fold_return_pct": [
+        -41.63702051333333,
+        -34.95635097666667,
+        -30.55858908666667
+      ],
+      "fold_trades": [
+        1118,
+        1143,
+        1150
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -34.95635097666667,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 7,
+        "position_overlap": 788,
+        "required_leverage_exceeds_cap": 158
+      },
+      "total_trades": 3411,
+      "worst_fold_drawdown_pct": 42.872637017768426,
+      "worst_fold_return_pct": -41.63702051333333
+    },
+    "sr-v0-1-0002-8df5c6569672": {
+      "fold_return_pct": [
+        -25.889996686666667,
+        -23.374998923333333,
+        -28.936195586666667
+      ],
+      "fold_trades": [
+        786,
+        820,
+        862
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -25.889996686666667,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 6,
+        "position_overlap": 406,
+        "required_leverage_exceeds_cap": 130
+      },
+      "total_trades": 2468,
+      "worst_fold_drawdown_pct": 31.36840722087144,
+      "worst_fold_return_pct": -28.936195586666667
+    },
+    "sr-v0-1-0003-11d2aa43aec3": {
+      "fold_return_pct": [
+        -26.414908276666665,
+        -23.739170150000003,
+        -32.850448803333336
+      ],
+      "fold_trades": [
+        865,
+        909,
+        921
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -26.414908276666665,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 3,
+        "position_overlap": 279,
+        "required_leverage_exceeds_cap": 137
+      },
+      "total_trades": 2695,
+      "worst_fold_drawdown_pct": 32.59476447453958,
+      "worst_fold_return_pct": -32.850448803333336
+    },
+    "sr-v0-1-0004-208745ba65a8": {
+      "fold_return_pct": [
+        -24.922482016666663,
+        -16.917334193333335,
+        -19.10811119
+      ],
+      "fold_trades": [
+        624,
+        660,
+        682
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -19.10811119,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 152,
+        "required_leverage_exceeds_cap": 86
+      },
+      "total_trades": 1966,
+      "worst_fold_drawdown_pct": 27.67523293926848,
+      "worst_fold_return_pct": -24.922482016666663
+    },
+    "sr-v0-1-0005-757d65fe7ca0": {
+      "fold_return_pct": [
+        -40.37816099,
+        -28.12575283,
+        -36.47913346333333
+      ],
+      "fold_trades": [
+        1085,
+        1098,
+        1132
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -36.47913346333333,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 10,
+        "position_overlap": 654,
+        "required_leverage_exceeds_cap": 153
+      },
+      "total_trades": 3315,
+      "worst_fold_drawdown_pct": 41.55505098223146,
+      "worst_fold_return_pct": -40.37816099
+    },
+    "sr-v0-1-0006-c3d4951cb3af": {
+      "fold_return_pct": [
+        -23.47399233666667,
+        -17.980674113333333,
+        -20.968503286666664
+      ],
+      "fold_trades": [
+        769,
+        789,
+        841
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -20.968503286666664,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 3,
+        "position_overlap": 365,
+        "required_leverage_exceeds_cap": 113
+      },
+      "total_trades": 2399,
+      "worst_fold_drawdown_pct": 28.478982662136865,
+      "worst_fold_return_pct": -23.47399233666667
+    },
+    "sr-v0-1-0007-1aae5bc35334": {
+      "fold_return_pct": [
+        -22.948607416666665,
+        -26.993097653333336,
+        -24.733716296666667
+      ],
+      "fold_trades": [
+        854,
+        905,
+        903
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -24.733716296666667,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "daily_loss_gate": 2,
+        "position_overlap": 237,
+        "required_leverage_exceeds_cap": 122
+      },
+      "total_trades": 2662,
+      "worst_fold_drawdown_pct": 28.977236133170337,
+      "worst_fold_return_pct": -26.993097653333336
+    },
+    "sr-v0-1-0008-2d5f13f6d54a": {
+      "fold_return_pct": [
+        -25.33895682666667,
+        -22.10551237333333,
+        -13.919181036666666
+      ],
+      "fold_trades": [
+        619,
+        656,
+        669
+      ],
+      "horizon": "INTRADAY",
+      "median_fold_return_pct": -22.10551237333333,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 114,
+        "required_leverage_exceeds_cap": 83
+      },
+      "total_trades": 1944,
+      "worst_fold_drawdown_pct": 27.148731631107726,
+      "worst_fold_return_pct": -25.33895682666667
+    },
+    "sr-v0-1-0009-15e3313949f8": {
+      "fold_return_pct": [
+        -9.325522206666667,
+        -2.4875180633333334,
+        2.5314856433333333
+      ],
+      "fold_trades": [
+        270,
+        262,
+        251
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -2.4875180633333334,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 281
+      },
+      "total_trades": 783,
+      "worst_fold_drawdown_pct": 11.925381349056819,
+      "worst_fold_return_pct": -9.325522206666667
+    },
+    "sr-v0-1-0010-0f08e9573d20": {
+      "fold_return_pct": [
+        -5.944520523333334,
+        5.911728490000001,
+        0.11327532333333301
+      ],
+      "fold_trades": [
+        192,
+        176,
+        209
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": 0.11327532333333301,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 124,
+        "required_leverage_exceeds_cap": 1
+      },
+      "total_trades": 577,
+      "worst_fold_drawdown_pct": 8.816361421656971,
+      "worst_fold_return_pct": -5.944520523333334
+    },
+    "sr-v0-1-0011-e828c501e4d2": {
+      "fold_return_pct": [
+        -5.704866893333334,
+        2.793464333333333,
+        -1.31701943
+      ],
+      "fold_trades": [
+        215,
+        211,
+        219
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -1.31701943,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 108
+      },
+      "total_trades": 645,
+      "worst_fold_drawdown_pct": 8.936194404269937,
+      "worst_fold_return_pct": -5.704866893333334
+    },
+    "sr-v0-1-0012-0930f0d81b2b": {
+      "fold_return_pct": [
+        -4.608777886666666,
+        2.439252256666667,
+        0.7914965333333331
+      ],
+      "fold_trades": [
+        159,
+        139,
+        173
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": 0.7914965333333331,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 41
+      },
+      "total_trades": 471,
+      "worst_fold_drawdown_pct": 8.428260790702147,
+      "worst_fold_return_pct": -4.608777886666666
+    },
+    "sr-v0-1-0013-195eb2fcbd9a": {
+      "fold_return_pct": [
+        -5.09411992,
+        -2.90798487,
+        3.71258886
+      ],
+      "fold_trades": [
+        256,
+        263,
+        248
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -2.90798487,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 241
+      },
+      "total_trades": 767,
+      "worst_fold_drawdown_pct": 10.358865726284606,
+      "worst_fold_return_pct": -5.09411992
+    },
+    "sr-v0-1-0014-06261edeeae4": {
+      "fold_return_pct": [
+        -0.7843855833333334,
+        -1.8991846900000002,
+        -1.835878986666667
+      ],
+      "fold_trades": [
+        184,
+        172,
+        207
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -1.835878986666667,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 104
+      },
+      "total_trades": 563,
+      "worst_fold_drawdown_pct": 9.154508118597704,
+      "worst_fold_return_pct": -1.8991846900000002
+    },
+    "sr-v0-1-0015-ad01c16850bf": {
+      "fold_return_pct": [
+        -7.799085546666666,
+        2.3234466866666663,
+        -2.024427906666667
+      ],
+      "fold_trades": [
+        216,
+        208,
+        215
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -2.024427906666667,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 93
+      },
+      "total_trades": 639,
+      "worst_fold_drawdown_pct": 9.327439649352275,
+      "worst_fold_return_pct": -7.799085546666666
+    },
+    "sr-v0-1-0016-799698dcd74e": {
+      "fold_return_pct": [
+        -4.979281899999999,
+        1.6656450099999998,
+        -6.3730847766666665
+      ],
+      "fold_trades": [
+        158,
+        135,
+        169
+      ],
+      "horizon": "MULTIDAY",
+      "median_fold_return_pct": -4.979281899999999,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 35
+      },
+      "total_trades": 462,
+      "worst_fold_drawdown_pct": 10.689797557493474,
+      "worst_fold_return_pct": -6.3730847766666665
+    },
+    "sr-v0-1-0017-86c691f587f4": {
+      "fold_return_pct": [
+        4.603882643333334,
+        1.2124445966666666,
+        3.006033523333333
+      ],
+      "fold_trades": [
+        57,
+        64,
+        72
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 3.006033523333333,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 63
+      },
+      "total_trades": 193,
+      "worst_fold_drawdown_pct": 5.284894642434235,
+      "worst_fold_return_pct": 1.2124445966666666
+    },
+    "sr-v0-1-0018-474677767444": {
+      "fold_return_pct": [
+        -0.10986300666666672,
+        3.18131514,
+        0.6666317099999999
+      ],
+      "fold_trades": [
+        46,
+        41,
+        47
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 0.6666317099999999,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 25
+      },
+      "total_trades": 134,
+      "worst_fold_drawdown_pct": 4.423669834283972,
+      "worst_fold_return_pct": -0.10986300666666672
+    },
+    "sr-v0-1-0019-07a06f2e29ff": {
+      "fold_return_pct": [
+        0.13303772000000003,
+        0.9969622300000002,
+        2.41948972
+      ],
+      "fold_trades": [
+        51,
+        50,
+        53
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 0.9969622300000002,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 32
+      },
+      "total_trades": 154,
+      "worst_fold_drawdown_pct": 4.003198280943677,
+      "worst_fold_return_pct": 0.13303772000000003
+    },
+    "sr-v0-1-0020-42f1bc197121": {
+      "fold_return_pct": [
+        0.4859727166666667,
+        3.49316749,
+        1.0572093933333333
+      ],
+      "fold_trades": [
+        39,
+        35,
+        37
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 1.0572093933333333,
+      "parameters": {
+        "confirmation_bars": 1,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 10
+      },
+      "total_trades": 111,
+      "worst_fold_drawdown_pct": 3.6337749693245547,
+      "worst_fold_return_pct": 0.4859727166666667
+    },
+    "sr-v0-1-0021-e10ec762bb8d": {
+      "fold_return_pct": [
+        4.015133613333333,
+        3.3307694599999995,
+        3.7495950733333334
+      ],
+      "fold_trades": [
+        56,
+        58,
+        68
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 3.7495950733333334,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 64
+      },
+      "total_trades": 182,
+      "worst_fold_drawdown_pct": 4.91129416106304,
+      "worst_fold_return_pct": 3.3307694599999995
+    },
+    "sr-v0-1-0022-893592ed8cb5": {
+      "fold_return_pct": [
+        -1.77606482,
+        2.9452561733333336,
+        2.60983458
+      ],
+      "fold_trades": [
+        45,
+        39,
+        44
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.60983458,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 10,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 21
+      },
+      "total_trades": 128,
+      "worst_fold_drawdown_pct": 4.105024680807889,
+      "worst_fold_return_pct": -1.77606482
+    },
+    "sr-v0-1-0023-18282b82e7a4": {
+      "fold_return_pct": [
+        -1.2987947933333333,
+        2.0196458866666664,
+        3.2090411600000004
+      ],
+      "fold_trades": [
+        52,
+        50,
+        54
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 2.0196458866666664,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 50
+      },
+      "rejected_plans": {
+        "position_overlap": 21
+      },
+      "total_trades": 156,
+      "worst_fold_drawdown_pct": 4.434660025176019,
+      "worst_fold_return_pct": -1.2987947933333333
+    },
+    "sr-v0-1-0024-6729110eeb0a": {
+      "fold_return_pct": [
+        0.5240233533333335,
+        3.833822486666667,
+        1.0601353066666666
+      ],
+      "fold_trades": [
+        38,
+        37,
+        34
+      ],
+      "horizon": "SWING",
+      "median_fold_return_pct": 1.0601353066666666,
+      "parameters": {
+        "confirmation_bars": 2,
+        "fast_window": 20,
+        "slow_window": 100
+      },
+      "rejected_plans": {
+        "position_overlap": 7
+      },
+      "total_trades": 109,
+      "worst_fold_drawdown_pct": 3.0716260945135687,
+      "worst_fold_return_pct": 0.5240233533333335
+    }
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "run": {
+    "main_sha": "a8d9348609d8802dd77286a3bd01464a61fb6b3e",
+    "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+    "provider_requests": 576,
+    "run_id": "51014757482",
+    "sources": [
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "517e241a31c2062c50ca9861eb832fa9b3505b0ae67350135d5a74d812228eab",
+        "funding_rows": 93,
+        "funding_sha256": "6f4f0c6c84c05694b4b4a5c085776730fd4059723eecd98ee6ffeb3fde4da811",
+        "period": "2022-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "776bd8021ee4b7dd8dd6530bd8b0d4f4a3287df2a72810f5dcb26e35714c8903",
+        "funding_rows": 90,
+        "funding_sha256": "d62cd4e13009de37add446dc4f63ead4c56dcc4955a1e60f6726bcadc5a68fa9",
+        "period": "2022-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "bff25dbfad92e9c551ab77b6411e29462dbde298636144041a775330a126cd1b",
+        "funding_rows": 93,
+        "funding_sha256": "ad9efed10d4ca1567b865d7a158790977cec1b925395634217069df6696c8bc9",
+        "period": "2022-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "7f74daa2a5f1631e5b60d0dd035dfb60c0d8e5f0105820484fde8b8914d07986",
+        "funding_rows": 90,
+        "funding_sha256": "8febe5bec1a029e993bbf27490761f8c47c32849bf7dd13441b2b2f6ec1ffb51",
+        "period": "2022-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "acf8b92a5cea478f7c32ab863b977836f629d4ff3373d20bb2b15673b57b87ae",
+        "funding_rows": 93,
+        "funding_sha256": "4218c78331bcc4dbeb5768fa112242a880971c1f2cfd1d3f32aaa26ca34069af",
+        "period": "2022-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7d9c643f940a65eaae7f8618a5f997ada493076a5f91b02bdd77b559d2ab2514",
+        "funding_rows": 93,
+        "funding_sha256": "05e3df32f28d0d50f4c5a280adee9368b4a66fc68c6ddca1b3277087ac0d19f5",
+        "period": "2023-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "3d2bf498800e0526d9e7503d8f20f7dbd4fd1908e90570053a7ec5803b31118e",
+        "funding_rows": 84,
+        "funding_sha256": "5227accd9aaa59f71f5e682abffb58be5f99573ed208ab968b1704c81ac11345",
+        "period": "2023-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "843bdaf3f134e74e6f0efecf46dbd92952c61b9d57c6ce8b556392d81526ec48",
+        "funding_rows": 93,
+        "funding_sha256": "ab022adff9b853d2f33cf80154e77c770f57c3392f0bbc36564b2e2cdbd0e872",
+        "period": "2023-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "4a9416010259d5219c25ba8d29eac0928ecf6876fc4d6cc751228110e97f5138",
+        "funding_rows": 90,
+        "funding_sha256": "2931039d26818edc65d4faefba84945fd1ba52989dd58fb127dc3cd7a12c7fbf",
+        "period": "2023-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f584af353ef1a3bef7f45aa17d8826c622d04a2a817fe0c6289e37b933959b54",
+        "funding_rows": 93,
+        "funding_sha256": "5d026fece46df86293054c8c56c2c8de575d30161b82979b11831831217a246e",
+        "period": "2023-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "8fb734f8a60a161b2f17b5458ed3659017a61d2a5dd24d2d810243ce1f621032",
+        "funding_rows": 90,
+        "funding_sha256": "3ffdde6f1dc9c3c065d77ae43f3ba64d19d4cb76512d4bc1d541933d4fb2e6f7",
+        "period": "2023-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c8df4ff96d804f2f57e51049bf94c11bf8bfa2f9333c0af29ab8f2504471966d",
+        "funding_rows": 93,
+        "funding_sha256": "0304baed9fd407293a8a8040b30a1b68bd344803b630d33530375b421733a930",
+        "period": "2023-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8ba91ecc5bf5573c3840a2f22f4b0b6d307fc659a9e11df3c3a6e7bcf332150f",
+        "funding_rows": 93,
+        "funding_sha256": "516a8f50631c6ede6a9642f6d1590b6a22c33ba09935501d2ace8dc1396501fd",
+        "period": "2023-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f1f628bb4b1976ba632150bf999fde302ddcfc8899ff369a5119bdd5dba1e0d5",
+        "funding_rows": 90,
+        "funding_sha256": "3fd9df6fd1eef33cf5fe625c27012359bc6d64a68c109305d7b44a0354f533c2",
+        "period": "2023-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "bf3f1b7d22b67155373cbc0334ec44c34c8861bf2127ccd432698d95aa31ead6",
+        "funding_rows": 93,
+        "funding_sha256": "03105cc140150bffca834bcccbddc6cfee245e079d2df1759653243bd6e92448",
+        "period": "2023-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e70b84bec57cc0a76f9066cf5277b8c2ea3f4f4f03771f478a350160fa81b564",
+        "funding_rows": 90,
+        "funding_sha256": "8015d2997f8d5e757ff3707ee87800ca30a74da0129daa747b64117f07bcc186",
+        "period": "2023-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f6b191e620d269d229dee0c5b9abfb6e9610bd0a8e6718d2a96e0e820a013bb0",
+        "funding_rows": 93,
+        "funding_sha256": "8f02fdd2a2da261bbf13ab301c74bdb57fae005f19d5088e9ece5f8824c1a2a7",
+        "period": "2023-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "76953983fcd4cc35ac181c4a1c69d28cbb4ef8b983021aac84a111ea4e82ef69",
+        "funding_rows": 93,
+        "funding_sha256": "3e0d30870672aa8f0f937881056e3cfd55913ae5c780cd50b33f2763aa0ba58e",
+        "period": "2024-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "f6a9399826f593aa23746d920e595e9705addd1154d4ec53fcf7a2564755e67b",
+        "funding_rows": 87,
+        "funding_sha256": "daf1e4901e3d6436d82ad60f90d007eb5300be8047cfef121007203a7212cde6",
+        "period": "2024-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0f7dbdf7859f36d41c1444065409b2c9c4d66f5b3008647436fbc1b7a0d9f080",
+        "funding_rows": 93,
+        "funding_sha256": "711dcaf2a341aedfd06447b4117b540f60adb0784c5e64a313c718e4cf092bc3",
+        "period": "2024-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e1e52aa89d7004e4b93af4cfa5d8f03826881604bf2a990fd2f6979ed754c7ff",
+        "funding_rows": 90,
+        "funding_sha256": "6d220b8e2815362a11d294d35dbca28568370d8295351937eceec10f2b359b85",
+        "period": "2024-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "180775c3969d5e1a4f80dab6d62639945db50ed26b7fb240e66cc384d572295b",
+        "funding_rows": 93,
+        "funding_sha256": "aef8c5fdce1493fd570b5829a72f2f17c7e459483390f25544d16c2a30be592e",
+        "period": "2024-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "ff353ea993bd5db2ac704c7ab30b0f706216208da92089875daed06177b7a805",
+        "funding_rows": 90,
+        "funding_sha256": "43fc4473820d1fb4fe340d1b1951a87555f6841aa352e684fa95d6adffce04c6",
+        "period": "2024-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "13cdc84f34becfaaaa9736896a0a0c92fa64bb20e84492569a1c1bb401634095",
+        "funding_rows": 93,
+        "funding_sha256": "acab0593c1452660ce74a6c239fb215c1192b0a9c6e8c1689e6495de40a0174b",
+        "period": "2024-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7db2001bc9958a0f42748ab56319a067be0610eb3f69ae7360251f9c54b933e1",
+        "funding_rows": 93,
+        "funding_sha256": "7003d29a43dd5f9357f838da8766834954939e22c1d80af682d9f33984f67b71",
+        "period": "2024-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "ccc54f637eb90c3dd2bb190b3bfa40340c3812917726d203b5a9c94b8d27c727",
+        "funding_rows": 90,
+        "funding_sha256": "6ef23b02392b481ef9c3855434bf3644289fb6e228b4f7d9a0dfc6d3cdff1116",
+        "period": "2024-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "64c3283e3e1020fb99916e908ec129c7ed2829319889db87319f3b48c72f6217",
+        "funding_rows": 93,
+        "funding_sha256": "26db65ac8020d80ece35df79c254c5f7e24427529bcceeb2972748c4fe2d2707",
+        "period": "2024-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e54cdf3523373e2011ca133f12ee18ed54cf0e5a1a59426a9746fd2c39313a54",
+        "funding_rows": 90,
+        "funding_sha256": "e1b19cccfe2cdcba48b022790789b7b01edd86c075f39bc152e44c267d43bd51",
+        "period": "2024-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "717d3e617fdc6f5c486c16d2f2c0e3e0929fd9158f75827bc603c003ad709544",
+        "funding_rows": 93,
+        "funding_sha256": "069409f525ebf6370ee1c7defe475167de4b97284c5ac8e68768652968cd3dc9",
+        "period": "2024-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0867b0b8e22069621de45df42cc49a8df1b8217cf777529b1df6d43253927588",
+        "funding_rows": 93,
+        "funding_sha256": "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e",
+        "period": "2025-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "44280cf80923ec6ee42e28e4606723b2f36909eab5c334ee5aee132ff989f12b",
+        "funding_rows": 84,
+        "funding_sha256": "e918b90fb33df3a3317feea13807a892047f1ec86eeac100bdb7b3dd83285d46",
+        "period": "2025-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "aea345f1561a16710812658f2d435f0e02de5fc25d7ba8ad821526d67b2ab229",
+        "funding_rows": 93,
+        "funding_sha256": "a3b95cfb315641fbfddc61eb32adf2a2588afb7a3973a61f464aca007ad43e3f",
+        "period": "2025-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "6a5166823a9e80e25f520a8e7e26f34550c975e26bd1c5bb95a20d530b89bfa5",
+        "funding_rows": 90,
+        "funding_sha256": "01dbb7bd0135f98bd63bdde6b943cde1accc1770cabf92f68a1ec0653ced3888",
+        "period": "2025-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "303a174c2d15248fe00342ac2b01bec41bb4e11c4a5d26d480e2a382808bc020",
+        "funding_rows": 93,
+        "funding_sha256": "e7355e2775b88009c984db1783bb8ed6b5f24ede2b52bb764151b5722d6a5e42",
+        "period": "2025-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "4c980922647b630dbf146cb80934776930f8b4a9b419967710ecb8ce398e036d",
+        "funding_rows": 90,
+        "funding_sha256": "a1f4a40953740fa83ee9ad97776ff8325d1958654a67f1325614071a983819d4",
+        "period": "2025-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "dd5bb32a02e5a3dc93717530abe572f41e1bc50b920daad6e226bb6024e52b51",
+        "funding_rows": 93,
+        "funding_sha256": "b097dff828f6e43fece23db0d3cb98042a9d7bc19693b8cbfd051d88eb973b7b",
+        "period": "2025-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8965932ae4008e4f1f8ec1ed344f11fbd1f743b44679dacfab665f05414aced",
+        "funding_rows": 93,
+        "funding_sha256": "1180129860b6e196e8d70bb9719e81573aa6b4acb423ba5ee7f82f10c836f7ab",
+        "period": "2025-08",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "fcfe6d1c17890b82788b13707bbdc99694361f701a49f15347c8f0e85e55fd1f",
+        "funding_rows": 90,
+        "funding_sha256": "21dc6570fc6bffad0e7b5f9e99211b82ad07c95ab4f18c3a2daa3b95ec98344c",
+        "period": "2025-09",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "14f11249137327f5ecadfaceab1eea9ba87f819298af645998fc9bd2cde02b77",
+        "funding_rows": 93,
+        "funding_sha256": "9ecdedab6344fc4cdb154763266b8e09627a71c3cc5574cf868158b541c259c2",
+        "period": "2025-10",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "66c714d54807c313814d0aef6ee2ef21e07e311605b47c23ae32978c721a4b23",
+        "funding_rows": 90,
+        "funding_sha256": "23735400405627d610123e3a43db3e98ae7addb93459cd670e65a7659a5f081b",
+        "period": "2025-11",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d497e319364b0c13a0cd59e0192568ea1542e8f430844046189a8cf534895805",
+        "funding_rows": 93,
+        "funding_sha256": "35318b789f020b0e04c9043112480743855554e52e1d188437cbdaa67246d51d",
+        "period": "2025-12",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "065fc8cf21f51ad6bd043fa670ba2dbc8c6030efd5dff63d5d4a9d99e0b88d0b",
+        "funding_rows": 93,
+        "funding_sha256": "fcdc796484f395830d418588a34a26baed8849dbef0ff2b56173247e493ff51f",
+        "period": "2026-01",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "983c066f0cf0171466e89d7596433f5ac717ea8c805fe5b650a83b3176cd92c1",
+        "funding_rows": 84,
+        "funding_sha256": "80df1dd669dc1e3afc360c9da8b9a949a127fce088eedbf5bf708bd37b0a1f58",
+        "period": "2026-02",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "ea25e84ddffdcc8b7ba68fb47363daee6a9ef53941f152c9ebf6d4e165d32bf8",
+        "funding_rows": 93,
+        "funding_sha256": "5c069d5e9597a44fd0e213395082e59ff223fb99c9eab3a2a5a2a5622ba7867c",
+        "period": "2026-03",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "0bc151133aa47be76f535539e25c04970bd6d0afd54e532951638dc8330fcc58",
+        "funding_rows": 90,
+        "funding_sha256": "51cdeb4de7d5ef1d4eece80b6115e391bdf7a2d0803bf9ad8371ab23340b22d3",
+        "period": "2026-04",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "1c0a865f62ddca9890f5d7bbe901b7261a3818785594d960f5fce36ee7ce81f5",
+        "funding_rows": 93,
+        "funding_sha256": "445b65fd6b17bfcfb5e4d035db29fad34f729fa078f0449024db42621be84e6e",
+        "period": "2026-05",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "54369ae74f8122e0d3c8152807f78ec3ced435a8b0ab59c5efcea2cbad878857",
+        "funding_rows": 90,
+        "funding_sha256": "cff97ce688329592bccbbf5873b5c7021649e093f5f5806e332c5b4fb7fd6a00",
+        "period": "2026-06",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "10df439d8404a31fc55ed91fe0169b79db3fa3e7a8c83bc2eb704004eadea1c2",
+        "funding_rows": 93,
+        "funding_sha256": "e36fcc66f493d7d9ec348c852fc22e9f318c79cf7adae17398a3994ae0adc41e",
+        "period": "2026-07",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6a9e64b652806493ec753eec55780cad6420e8fd0daf007778641368d1d4ccc9",
+        "funding_rows": 93,
+        "funding_sha256": "a2680549de5e087566f4d323b3a812c2b9863528c6bc49b0e551cb42c381bb4d",
+        "period": "2022-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e3c24622eff11720bd241a37a09eee904424d5f095bed163803faaec1f8094b5",
+        "funding_rows": 90,
+        "funding_sha256": "816e4de946d9f854cc457c86ca396b9cb49b46e80cf44941b59b9ad2124f2ef8",
+        "period": "2022-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8406a50b9db5e1b2c2753e8496372f9199193041c698aea959faf40e7786fcba",
+        "funding_rows": 93,
+        "funding_sha256": "e434c29eb544cc57ff574e38685535bb7d04703aee54bc5d52f53cea372810e6",
+        "period": "2022-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "353bbe11f3aa0dbcd0772c78232e2ec104b02d105ea4173e1f619eed943b5971",
+        "funding_rows": 90,
+        "funding_sha256": "4f4e52f176f69e99353959d287874a4d4a135b5bb4ea85514dd5a3e65958b2d7",
+        "period": "2022-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d311ac52d3a542b126e1b6574498609c32c5f0adf566d9f6a5b69c0b72f5a059",
+        "funding_rows": 93,
+        "funding_sha256": "8cd0e885d63b85ee602d80eaae956f9ee3e0e25db264eb5c74026a9ae0d71f4e",
+        "period": "2022-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4b94b8078f553d56986966a816ab1888b57f1c4ac4be9385aa8eb4a0f5d0b5bf",
+        "funding_rows": 93,
+        "funding_sha256": "5647d5978092d220eb14e11c7854d86815d0eb6204197e37b4808cc599e986f3",
+        "period": "2023-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "181f161c13de3e1918f987845d0d7a3e698634d98e5ca83d2a46baaa8602feba",
+        "funding_rows": 84,
+        "funding_sha256": "7da37820c15fb08600ae668551d0b724326b8f71d761582990721059280a221b",
+        "period": "2023-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "1402dfca8c6b948335ab7500cae23093e734a112c11474fab8f10bc93bdc07e9",
+        "funding_rows": 93,
+        "funding_sha256": "5110b60cbbc5f26048ce02575c26444ea2ed497baed9a5609e118359e1ca3b51",
+        "period": "2023-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "55fc2dcc0749ab4b21d12aa9f8d08148a148dc520fc0cf430409189ade9d26c1",
+        "funding_rows": 90,
+        "funding_sha256": "fa3a3cf7c3b8285687ae8c8014eed8bc58ad3ceb33ccb62ff4298048213c0e6c",
+        "period": "2023-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3b28964792ad73c04a2c95a40704b426b1ebb2d90e215531406d7b029f6b5c3c",
+        "funding_rows": 93,
+        "funding_sha256": "bf890ea68d979942ed296b058390eb98b0b495547fee2117d3b76d5e7f629b24",
+        "period": "2023-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "14cf1b27bb9325e34df4dd0cb2d2b05ae63a6d5706dbf5e0cb6b8f7e92e4cbe9",
+        "funding_rows": 90,
+        "funding_sha256": "b3ddac1309f9a684f4e811776a6c09fb2239bb8d1ae0ff4bd342a1c32a5e171f",
+        "period": "2023-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "7a9c96acb0a88270fd79f7ac5b154ba34467d33c600bec63438bbefaf13e1660",
+        "funding_rows": 93,
+        "funding_sha256": "82577976d8acd886fda84179ee38c9e7ef445732c3b6a062d6ffd2a9e3cc30bf",
+        "period": "2023-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8e1882d9bf4ca6755794b20e8631fe2f030a05e252d0c94d14d4f0638aa33bf",
+        "funding_rows": 93,
+        "funding_sha256": "cf749429c366cef3302a804b3e702937e5f1a77aeddc5b628dca7da547a8935a",
+        "period": "2023-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "a4f6804bd2edb66ff385d70a029a52447e68f31d94cccc803aafe34bb537d8ce",
+        "funding_rows": 90,
+        "funding_sha256": "41ac7eb67a46d14d97daec4c37e8229df5ac6b165639ad4b2c54bc7374930341",
+        "period": "2023-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "ecd769121c93962daf9cd5ebfc251e44466db72cf9e1487ce343888056dfadd4",
+        "funding_rows": 93,
+        "funding_sha256": "ccaf4474f0dc94adedd4330c14995f338186caa2cc9fd0d2e2c55f74cf263a5c",
+        "period": "2023-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "cd0ddd41ffd597a7c886cc84406c7e12d8de1d1a330680e9f47fe50f474f46ec",
+        "funding_rows": 90,
+        "funding_sha256": "153ec1450eb5d999ce253e2c7ca2e81b79a523ff52dd18b14faefab8212b999b",
+        "period": "2023-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8df8f98f81eda3ffc0a3514d9b643c0701c433fb2ee2241dac4e04abe6d312c1",
+        "funding_rows": 93,
+        "funding_sha256": "91bdf41566cebb86c6f0e3646b0037de9c22e14ee2f592c5722c7e4a19c91119",
+        "period": "2023-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "297428b35c676c697975fb7e9e9d3ca4c00f89ac7796df5560854822764b0d1c",
+        "funding_rows": 93,
+        "funding_sha256": "5a71469b0b363886df904e784dddefc484dd943334b1fb7454713ce4ed715a4b",
+        "period": "2024-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "ace924d4afcd55ee43df9ed33423196099ffa83df6043c1310a110df0b3752d5",
+        "funding_rows": 87,
+        "funding_sha256": "915fad950c48935f3875d88992b8d78290bc8a6fada44408e3ed14aef9a56670",
+        "period": "2024-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9f3b2fc59cc0e30fe2baf0d27dd1f561672f1daf9575b0e7b24fab22e0231734",
+        "funding_rows": 93,
+        "funding_sha256": "e9c1d0f3e7e3b493277c7f826afb223482d56bdc7611144d398ac10e47307907",
+        "period": "2024-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e9c10a021e622dd6728b6114dab2c3549e3d52d7d75ca9aea4530cf8e1313413",
+        "funding_rows": 90,
+        "funding_sha256": "b54c9f05af116ccd921b32b25960ae26954c4983992d44f2390bf1de08b2c724",
+        "period": "2024-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b29d1019e7c8e01eaf9ef096b7e85932918ec652e7b67afeee86e877de6453e6",
+        "funding_rows": 93,
+        "funding_sha256": "8350ab4d61b12ec61539611e30809039f54814213bc4c937609360b1ff28b5e0",
+        "period": "2024-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "8185a2fec997ba390b15af9c10bfcd1373c9e2cea18eec0e1a24f2380e99de36",
+        "funding_rows": 90,
+        "funding_sha256": "def13f4a478c28b0111fb24c57f95fcee80e71982ed74f12e465d20d328e2275",
+        "period": "2024-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c2fded10ec36eddc4e87df6850c87d7e0d2d8b21992eb6ab693ee7913e3dd426",
+        "funding_rows": 93,
+        "funding_sha256": "9d236281ab6430250ad2b472cbbf03812a40aed42e73c8339fc6be55a2417a82",
+        "period": "2024-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9dbda411a4624f5546de5f42c7f49fdc50e91878d59fcd1f0cf331cb42f8a3d8",
+        "funding_rows": 93,
+        "funding_sha256": "e17684bc761924eb5e1912c52cfa997eddeb99da303e68e28f6f37369f672b9d",
+        "period": "2024-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "57e07af5a0862da969e4b69e8ea0f9d303a7fb691e3b75280ed4e919aa09001a",
+        "funding_rows": 90,
+        "funding_sha256": "ffb6e7441053137cb7ca81cc83bcdd996612f7dbb15aa2e168a7ee521f8cbbca",
+        "period": "2024-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "43e59e7052b1851de4718a041695d437b7d1839382db260002c5c184823dbf95",
+        "funding_rows": 93,
+        "funding_sha256": "2124978c335473a5d9c0f0e9f238193d56c21ac7e250e065a36e9d1201beb049",
+        "period": "2024-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f44d3cbcc68e41841d473bcd04394b3479fa0ebbe7390395294f1fd177f1420c",
+        "funding_rows": 90,
+        "funding_sha256": "636a4c7c86445c2774b4eae8598c480fcbc57de7dde5d40f6937c7fac510797c",
+        "period": "2024-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "9a6a745d78d3820463c93eb39e8d566f399cd6632facc5331333d8820c1ee16c",
+        "funding_rows": 93,
+        "funding_sha256": "11a0847e8aacb32eeb725611fda4fe6a8419c03eb0c16e14dfc3b9287e78ecc9",
+        "period": "2024-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "e4583eaeb9f60a36f51edc0c420c5dae46ada08a95a2e187cc37a6d4ca01da2c",
+        "funding_rows": 93,
+        "funding_sha256": "88c95b99d2784a7baac529fe578563d7e05038a1b8a498b2f59bf81b216fee20",
+        "period": "2025-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "0ffea7062a8ddcce2cc352a37f0329cdb172cab2128da90f00d4e4faa276e70b",
+        "funding_rows": 84,
+        "funding_sha256": "9e116dd6754484a19ecc41ced40b8dfa7f62c33d41cdc3317336b1e1f043767f",
+        "period": "2025-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b85a8fdf1e969d04b4035672b2f3e04e42dfbadf2697e103f1ce8556c9df33ba",
+        "funding_rows": 93,
+        "funding_sha256": "62464a8bfb7ba515628acb76d3e2172d33b88805faa2e701a22537c51a17d139",
+        "period": "2025-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e0425f5d963857b2a66ed2a5a8da635182633a33d8388c723fe9e255ae9e783a",
+        "funding_rows": 90,
+        "funding_sha256": "7db62cb5e9f32397dacabb3d571b96397024bda3810bde0799c90f61cb773679",
+        "period": "2025-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "08a8b62945c67b1c6cb7852290865421033e6b629585d222d0120927938b3c0e",
+        "funding_rows": 93,
+        "funding_sha256": "996aff38f046b50510301532ac5cbdca115afca971c49cb548f50e5d70e18d99",
+        "period": "2025-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "9cf0b46281a62106d755ca9ee79b91b456dd71fad45f9e63d967f1e59fe44955",
+        "funding_rows": 90,
+        "funding_sha256": "ae7ca242249ca3df06d1222a0c264fe83b18c4b2c19fe656e864f7d081d5e198",
+        "period": "2025-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "474a1539ea3341ecd1225144d447a0e465a5bdf104a773d1466b2a69b9b285a9",
+        "funding_rows": 93,
+        "funding_sha256": "5f2d840c5669ca946529c33f6df32433c5d0cd973eb4adfd40459270c460e7f8",
+        "period": "2025-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "22be96c56c387830ba231b125faef3d5dca790d5bba400be1c7943e76828859f",
+        "funding_rows": 93,
+        "funding_sha256": "c3fca21c71afb4962e89f8e3d84afe5832019ed8f570ee7c7c299f2436a28b62",
+        "period": "2025-08",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "a13d3ec67f1d3a3a0f64958c0ebf44408f586c0763b98ad61d5a053b38e4140b",
+        "funding_rows": 90,
+        "funding_sha256": "2fa09df245aadc73cf43f837a72c3009fcd7d10c8c4e3db48b2d1021c331841a",
+        "period": "2025-09",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "791ea1d15568f9654251e133166b5811ed9dd2a870d0430a1f770ae1d4be9634",
+        "funding_rows": 93,
+        "funding_sha256": "1ae86c5fb1f15d8792906b746cc7598ebe7e6e7194b74501db79c874e37d7e14",
+        "period": "2025-10",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "c990b42346cfa801272495c3eab589298df0f53df7bf503b64c6407c8148e87e",
+        "funding_rows": 90,
+        "funding_sha256": "a3a8abb219373ec1e02e8d1a47015665d180d6130cfe1df71d2fa8fc9de59e59",
+        "period": "2025-11",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "976ec3149859d3dfcb1fad77e61765fa54e515b16191c0acc068c68a8410f344",
+        "funding_rows": 93,
+        "funding_sha256": "ef9e84f53a5fa07702958c8700077c8be0a90ec8b3e25110f5611109c3c0090c",
+        "period": "2025-12",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "447a9db9356fac7d162cf485d5ac4488a587dc053ac0a59f35f24cae84e6403d",
+        "funding_rows": 93,
+        "funding_sha256": "830cf7797ea6ecdc554ac2d9047a141df1a6a544f4ea58e7028227930462b139",
+        "period": "2026-01",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "71de116aeb4643bad5eba4537673f1b1aea22f33064780bf6fa636429f63415a",
+        "funding_rows": 84,
+        "funding_sha256": "e445f00c81a7fa8361d99b3660f24b4f58e5d952fe301d70bbc72c319bc01a77",
+        "period": "2026-02",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "8070870b512ab7c312329a7fc1a45217fc7aff5ed7bbb4f805d96caf7c99fd5d",
+        "funding_rows": 93,
+        "funding_sha256": "9f5625846c503a1e94fcdecd2deb37dc8852e341add353fa48c2b9a0cc70df6a",
+        "period": "2026-03",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d9974b77eb5b1b37c1b6b82f064a4edbb8c0b2a0531fbee487e3a34e519da6be",
+        "funding_rows": 90,
+        "funding_sha256": "86160f455478a8b262d96d1516f583355e6e0cec7beeb5784e69dda76f599e98",
+        "period": "2026-04",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3db40bf90a856aa0977bcac53c46750c174b58c9e0a438ea9803948e81d42260",
+        "funding_rows": 93,
+        "funding_sha256": "ff926ad3fc48493c26c85af16620b19c695cc1854faa1e7f0ea2ab9fdafc2084",
+        "period": "2026-05",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d4d7c7087b6813c219c39c1cfcb7b3f5c493551b94d33a8d7c6ee0b7201f010a",
+        "funding_rows": 90,
+        "funding_sha256": "cc6fb028a811bc423b711f6b89de067bf92a2eda61303e1ce0b219b5d3210e47",
+        "period": "2026-06",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6d35d18663150fc242eec9fb2f4d3ed220081c849994020f728e93556f7a9f50",
+        "funding_rows": 93,
+        "funding_sha256": "ece7f6c64d0e45fbd64929dec40bae525fe365381046e367de5ca0827bc623d3",
+        "period": "2026-07",
+        "symbol": "ETHUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4a0340d12ec92bc21957e83a52df97e10bf74f3a8b125e017dff18a45364446c",
+        "funding_rows": 93,
+        "funding_sha256": "1604d1993d0c6a7e37e2ff81a6944d7b5c0e81475e3fe475bdbdf0deaff4d847",
+        "period": "2022-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "33cd2afdb10152a5a55809fbbc131067b358feddbdfb9a65ab709b39e8fa0daf",
+        "funding_rows": 90,
+        "funding_sha256": "673b50b2daec4a34da7d8a8095995ddbafa6f66bf8c2d499ba48f8050cf68565",
+        "period": "2022-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "24132af49dd06a5c169fb975ed524f693cc64cb71d79fb88261ef3abfe9b20a2",
+        "funding_rows": 93,
+        "funding_sha256": "d0436ed57e674ae3c00eeff3aa46f6e65c596892b80e5b6e8183d487c6ef3168",
+        "period": "2022-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "23525dc1ac2fc5914e60a329b2ab89789d4d2f84624c04c449dc85c3b7d7ed05",
+        "funding_rows": 165,
+        "funding_sha256": "73fbada102584d8e19cb9594f04471f589ff37404b0cf64c0bd7cb4ac4d4a157",
+        "period": "2022-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "53f2c92d1b4ac1a57414f71e5d531767abdc6bc9bee2a5bb564be31281bc3d3b",
+        "funding_rows": 93,
+        "funding_sha256": "b9b8d803d985679959d21a55d08b14db331cf961442f8446eb18d723ea154567",
+        "period": "2022-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "c4d60c90a36a3648396985c7ec4cfb866abe5c1f684679d2824c40b893c39245",
+        "funding_rows": 93,
+        "funding_sha256": "12a401fc459341834a0d3c2f207d55e7aced058b62838f296028885ee2e52612",
+        "period": "2023-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "de258fcf7798066d19e5bbab2b8faa9d6bef1b894f88d373e5de40f213b7db8c",
+        "funding_rows": 84,
+        "funding_sha256": "1173c36ad296e152ed9f954ce49fd65b7ffd8a03f270906a1e816fdbb7929f57",
+        "period": "2023-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "862bf0706b86e22e3858b571642ac8c8e0b045948d08f623f6b2b8f4b4fc1335",
+        "funding_rows": 93,
+        "funding_sha256": "6a950dfbe4e75ce7e28a174d1432fed82fe08964053c618bec2be70f83ae6b61",
+        "period": "2023-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e35934cdd903c2c686175719fa78991de2bd8e5649111ce75a923409c8de5583",
+        "funding_rows": 90,
+        "funding_sha256": "88d1b03da4cd68774d846d5a9b7a9ba3d165a7b03855cad84a181820a2f7b297",
+        "period": "2023-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "0538d1a3e9c7c38254874bd4f974e392fa0e369f41614fe7fefb05f240b26e7e",
+        "funding_rows": 93,
+        "funding_sha256": "b644431236540c0fa4573e96b9357077755d53440427fb2419e68272ea653137",
+        "period": "2023-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "f0ea4a081b6648c2495cebc705081dee20ceebb217e18fe3b6dae3a2b2a308c1",
+        "funding_rows": 90,
+        "funding_sha256": "63de6ffcbab1fec0b83807efde188fdafb06d4ed0f947c4df86d757f894d88c9",
+        "period": "2023-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "5d2551f132f081192614548766b6d0d3567bc5090769669a870cf3aa4fb16e90",
+        "funding_rows": 93,
+        "funding_sha256": "7323f1cf79a8dfeb78dd7bd8cd2940a7db00ee023739430435b1cc25cecadcae",
+        "period": "2023-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "d66b0de833d742925f40ae4bc422890ff61d45da6a29581623c84c6601acc20c",
+        "funding_rows": 93,
+        "funding_sha256": "87ce0395cf9d1fa9ea4849b4811d366c1867d4159f3c1a2b4a3e0656972be2a0",
+        "period": "2023-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "c77b930acf0e251fc09681e4fbd3fbddd9905052feb885b4479df4ad1be47ee7",
+        "funding_rows": 90,
+        "funding_sha256": "7a8c1135aa165e9399a274acf1f330bbf6bae594266582fc1cfc91b950f73e75",
+        "period": "2023-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "04b46012450cd337fd3dab6074e777673550340985d68e56ac488244f534d0fb",
+        "funding_rows": 93,
+        "funding_sha256": "a56852237de6b69483565853858901ce7e4c611d3950d485a064bf90069958ba",
+        "period": "2023-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "35540a230761ad740fdfaca15e691f19c9f256d0c1b207bbe869e3e4add6a8e9",
+        "funding_rows": 90,
+        "funding_sha256": "1cbd9c6b802cdf035ba408c03e82aab678c2a994c2c6860386a4226ba104e252",
+        "period": "2023-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "974345ee6c620457780c7484093c8c6cfbd4719dd4adbd865d8f15e42d075977",
+        "funding_rows": 93,
+        "funding_sha256": "debe51eb20a3b7d6093baec3b609e7a9f746c64635cfa77aa761e88e84454902",
+        "period": "2023-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "93338ae73500eb5296101354a6a306e1c98f3d77535cacf8811a203e410ce967",
+        "funding_rows": 93,
+        "funding_sha256": "6b514b6c2bb67ff04df97d747efb9c6e4bb1bb27e889f1dc51a42ab1419a3d24",
+        "period": "2024-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2784,
+        "candle_sha256": "3c589dc46ed697d8695d98991c6d7521b67fed58c588057108f17a46e9abc7ef",
+        "funding_rows": 87,
+        "funding_sha256": "7ccaf8d60ddf07e03eba0589ec4f75abfc2a842217722aaefe996ee1bc095706",
+        "period": "2024-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "f7156c0a96d91566705134a2efff6b6bed78c4082a22e95155877e57a598a7b4",
+        "funding_rows": 93,
+        "funding_sha256": "ff3041b6119af926fc55fc722332240037f1aee9b3a2db25f9cb801ba8e2992c",
+        "period": "2024-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "140a36b2000e2c8075899732a913cf278d54dbf7b76f4e718cad8d4ef7b80833",
+        "funding_rows": 90,
+        "funding_sha256": "591e7c4993e59b60966213efd938f48420cd9b63db815240ffc070ec40470e53",
+        "period": "2024-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "50cba4c9efa42c6a7d6433fff16891deb7a9a060619dfea035d684e938196490",
+        "funding_rows": 93,
+        "funding_sha256": "cdd788722e8b85fd6c9d992e7c1c767be87afc91db5b8c07751f898b373cbf29",
+        "period": "2024-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "9d89c9b5fe192581c69d4723cdd2fe261154148baa18aad93377fde9651e40bc",
+        "funding_rows": 90,
+        "funding_sha256": "8da6c97d67718422a5df9a0d50e37849521fb54de87cbb3b3397e441439dfcc9",
+        "period": "2024-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "fe44729bd1084a2b97e24d6701343d661a920bd7432f316cd667ad9c33dc6b7a",
+        "funding_rows": 93,
+        "funding_sha256": "2585a0db933c70b62c87cac509de42ac09b98d370238c0d8c68249a20bd2b9a3",
+        "period": "2024-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b7286cb0b61a4c47b6e3c4fc45eb45e3e4d58ab11c67d83cbdd32c174d0960cc",
+        "funding_rows": 93,
+        "funding_sha256": "ef076200aab768d33f71449957f6cd9c96c0da696708a5f561b97e7a0995e8d2",
+        "period": "2024-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "94de2dd44cedea23c87604040d44da533f7a91e59c1652ceafdee42858a64c7b",
+        "funding_rows": 90,
+        "funding_sha256": "7666e4d3e6ea6dd28011c508cf01421007521e98e96ea551f809836441b43ca0",
+        "period": "2024-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "5e9102c8cd8a46de8c0d7bf90aceeb408b49409e9223b9d8ff72a192854110c7",
+        "funding_rows": 93,
+        "funding_sha256": "dbece64e8c5bc69c487cc03c00f6a4d4da2cad9152c73860386fcdc7d2ec9d05",
+        "period": "2024-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "123cd9a0f8a256cb6f0f2d3bb3815af32098161650e880093c3b26c714945477",
+        "funding_rows": 90,
+        "funding_sha256": "f53a9b637d695a251200e48929a573b4bf04cc2d99d5a3a09fe7bdca622918aa",
+        "period": "2024-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6cb51a600d4b1e04eee859e2e51c93d410f3a9947a80b62cc16c4931395e0fbf",
+        "funding_rows": 93,
+        "funding_sha256": "bae83020ac2ccfa6dd8d1362d373a92b4d5a7e396cef52e78dc2e7d81e63f621",
+        "period": "2024-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "6a759ce4216c49dded5107bae6c65293cd7fddb6c18010f7f408d5aed2b98ce3",
+        "funding_rows": 93,
+        "funding_sha256": "314888152c16bc2d846f9aaa9ea3ebeec7c67d235ef2671f1a5e6fe0a8b4dbf2",
+        "period": "2025-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "039762b522b365b8d6a3fcbc24e32978a3e165056cb43930bc19f9c792372588",
+        "funding_rows": 84,
+        "funding_sha256": "eeade74c1ca2a6dc9d78ba0d7a1ff145c323be72cfa2c09fcef9edab88baef9f",
+        "period": "2025-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "64f4d457dcd2976ade3a1c07770bcf5cd85156b47b6e2a776e54e04ddeabf91a",
+        "funding_rows": 93,
+        "funding_sha256": "3f77a33779c946da6f3082d14fb9a5497e7e4a4e3fff4d68967e6ddf96cf99ea",
+        "period": "2025-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "31fcad7d766e2cc96fc751427184e4d9f8f1adff220e3bc4095a64fc38ef5b71",
+        "funding_rows": 90,
+        "funding_sha256": "6cd3fb27bae9313e15734d7214f4a83dc37a7a199cfc12c23f7777a5e27f7fd7",
+        "period": "2025-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "524f840632d2f6b2f5d4907c4dbd79b00a9a92d3499df2543350897e3bbad04e",
+        "funding_rows": 93,
+        "funding_sha256": "eb03fd0d0b31eef9ee05544ea8dcce097a807d3475f67d0a5f0859c487c5f5c3",
+        "period": "2025-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "53ec6585320f925110a83bf1db6bf17797a837679539691c95414bdeae011888",
+        "funding_rows": 90,
+        "funding_sha256": "4ccee0a6fd67cb775be49d124b9eb038f26acd09426fcb9aaf9d3de74cf3a24e",
+        "period": "2025-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "de55e5a6546cfc453ed787e86dc8a5475aa92eff5538853eb2472df64047f548",
+        "funding_rows": 93,
+        "funding_sha256": "66ce38d1a8bc4bdd53af29d8ea5c72493ed48fe9894ee5e9ff4600ccec864c4f",
+        "period": "2025-07",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "3af93f5bcf67fa6dc6d2644b6fa71227c89a823c34d064aa9388b0f7b80e659c",
+        "funding_rows": 93,
+        "funding_sha256": "fe9efc3abe1e4be2a2fa9a4008e6957856387f6783a06b97cac3ee271746915f",
+        "period": "2025-08",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "e6707deab30b895d3b4f3961bc97320cdc846cc864fe8390c231f62b17ba2754",
+        "funding_rows": 90,
+        "funding_sha256": "f953315124d20dab98ba710d108103fb4cf054d1535787fd76d35d6b9c18e534",
+        "period": "2025-09",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "40ee1f37bd08566f21dd2d1e1d4d25f5b44681935c10f3f6f2b2096f6f4ad739",
+        "funding_rows": 93,
+        "funding_sha256": "d80c5be7660a950ad673a0e82488877c6ca0eb81f084d4c844320f892ad2c020",
+        "period": "2025-10",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "71aa48e6374b4798bedf077a7f238417d89092d092f9469afc78ab327ff09d50",
+        "funding_rows": 90,
+        "funding_sha256": "5134fdf4319d629473f8cff1e66dc74180844ae2846ab41a8128466ab3682c2f",
+        "period": "2025-11",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b8e8ab5a4978839027bcc8a869236565cddd0ddf17d3e5ef3c20e0674e28a594",
+        "funding_rows": 93,
+        "funding_sha256": "01db13c460b0190736e1da019c7fcd7ea0abbf3b047e16d3aa8a9e9acec3101f",
+        "period": "2025-12",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "4b8776dad2aaa78d3b65d9ea2f9633ee684619ae82df4dfaee82d47d97916127",
+        "funding_rows": 93,
+        "funding_sha256": "c53be79aae38a1f35e94880f106df4eceab57bfa74a0b5fc5852fdfabf57ab8e",
+        "period": "2026-01",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2688,
+        "candle_sha256": "c722dfb99c8188214ec0e385f727d9d62cedca394ff85b621621fc72fa762c22",
+        "funding_rows": 84,
+        "funding_sha256": "84cb9bcf44ba1364b37db876e7c852aa1b831371556b610e2387115addec9d5f",
+        "period": "2026-02",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "220843dfa95a260eb7592cc31e55e708f0a597943f70a9f91f48efaba10a2bef",
+        "funding_rows": 93,
+        "funding_sha256": "75cfaea075d97779a577c3744ea63e3d83704f281806fb5f76f2d3e0f089fd2c",
+        "period": "2026-03",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "d53aca5418e2bf2b375a66a57607984a3fca1fb190d6c7544645e394cdbd7868",
+        "funding_rows": 90,
+        "funding_sha256": "951a280e98b6d20fe4be25bf2b71f3cda1c07c7583a88cb874151e2b1fe941f1",
+        "period": "2026-04",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "b047cecfb3b3c2448c252740a91b9135c5e152d911887d29231af8e0d54f8174",
+        "funding_rows": 93,
+        "funding_sha256": "c13066e5f7c5d161dbebd488cbeaab1205688c6dc7f9fafcc8f94296f2c1e47b",
+        "period": "2026-05",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2880,
+        "candle_sha256": "141d6d45369c1a423fb844fc9ebc8f1c8753c892b9fa6a2810b1f68440ff8679",
+        "funding_rows": 90,
+        "funding_sha256": "8d32fa3153d54c58667650e8b2c65e489b3a433b775052a93208bf60541a40d3",
+        "period": "2026-06",
+        "symbol": "SOLUSDT"
+      },
+      {
+        "candle_rows": 2976,
+        "candle_sha256": "393c30e6d60456e94f019297b21c86b30d2a90ecf8e16d585ddf88fd7030735f",
+        "funding_rows": 93,
+        "funding_sha256": "13f655eaa29865b16acc7bd97be74e212bc4c2139fc2f9ead4d150852c2a9ebb",
+        "period": "2026-07",
+        "symbol": "SOLUSDT"
+      }
+    ]
+  },
+  "schema": "qookey-trend-family-historical-evaluation-report-v0.1",
+  "selection": {
+    "diagnostic_leader_id": "sr-v0-1-0021-e10ec762bb8d",
+    "eligible_candidate_ids": [
+      "sr-v0-1-0021-e10ec762bb8d",
+      "sr-v0-1-0017-86c691f587f4",
+      "sr-v0-1-0024-6729110eeb0a",
+      "sr-v0-1-0020-42f1bc197121",
+      "sr-v0-1-0019-07a06f2e29ff"
+    ],
+    "selected_candidate_id": null,
+    "stable_neighbor_ids": [],
+    "status": "ISOLATED_PEAK_REJECTED"
+  },
+  "validation": null,
+  "validation_opened": false
+}
