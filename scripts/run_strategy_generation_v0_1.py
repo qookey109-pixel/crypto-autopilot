@@ -84,7 +84,12 @@ def closed_on_this_history(config: dict[str, Any], closed: list[Any]) -> list[An
     """A family that failed on other prices stays open here."""
 
     provider = _load(config["trial_budget"])["data"]["provider"]
-    return [item for item in closed if item["data_window"]["provider"] == provider]
+    kept = []
+    for item in closed:
+        window = {k: v for k, v in item["data_window"].items() if k != "symbols"}
+        if window["provider"] == provider:
+            kept.append({**item, "data_window": window})  # The budget names the coins.
+    return kept
 
 
 def next_ledger(

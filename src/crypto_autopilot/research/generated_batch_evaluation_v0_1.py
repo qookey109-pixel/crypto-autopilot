@@ -7,7 +7,7 @@ batch opens the validation year. On all Pionex coins the all-coin evaluation dec
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from crypto_autopilot.backtest import LongTradePlan
@@ -145,6 +145,7 @@ def evaluate_all_coins(
     proposal: Mapping[str, Any],
     registry_config: Mapping[str, Any],
     edge_policy: Mapping[str, Any],
+    strategies: Callable[..., panel.Strategies] = all_coin_strategies,
     **inputs: Any,
 ) -> dict[str, Any]:
     batch = proposal["generated_batch"]
@@ -155,7 +156,7 @@ def evaluate_all_coins(
         proposal=proposal,
         registry_config=registry_config,
         edge_policy={**edge_policy, "policy": {**edge_policy["policy"], "alpha": alpha}},
-        strategies=all_coin_strategies(proposal, registry_config),
+        strategies=strategies(proposal, registry_config),
         **inputs,
     )
     return {
