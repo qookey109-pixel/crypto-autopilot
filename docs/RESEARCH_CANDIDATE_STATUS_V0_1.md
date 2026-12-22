@@ -107,10 +107,24 @@ calls no service and touches no account.
 | Missing volume read as zero | Missing volume stays missing and is listed. |
 
 The baseline repeats the last close. Its band comes from past moves of the same length.
-Generated paths are scenarios and are never reported as a probability interval. Existing
-[sizing](../tests/test_risk_position_sizing_v0_1.py) and
-[portfolio](../tests/test_portfolio_admission_v0_1.py) tests cover risk rejections at and
-beyond the limits.
+Generated paths are scenarios and are never reported as a probability interval.
+
+### Stress comparison
+
+[stress_comparison_v0_1.py](../src/crypto_autopilot/research/stress_comparison_v0_1.py)
+runs one synthetic trade through the existing
+[fill simulation](PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) four times: baseline, higher
+slippage, lower liquidity and a market data outage. Each row keeps the result after costs,
+the largest drawdown, the filled share and the reason for any rejection or failure. Set
+every stress value before the comparison.
+
+- A trade is rejected if its first bar is missing.
+- If the price crosses the stop during an outage and the next visible price is above it, the
+  result is unknown. No profit, loss or drawdown is shown.
+- The rows repeat one trade, so they count as one market sample.
+
+The [tests](../tests/test_stress_comparison_v0_1.py) also check the existing sizing contract
+inside, at and beyond its limits and with missing values. Nothing writes to the Paper ledger.
 
 ### What a model trial would need
 
