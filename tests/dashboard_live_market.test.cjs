@@ -133,7 +133,7 @@ test("closes the connection when nothing is shown, but not for a short look away
   client.watch([]);
   live(31_000);
   assert.equal(last().closed, true);
-  assert.equal(status, "PAUSED");
+  assert.equal(status, "WAITING");
   tick(600_000);
   assert.equal(sockets.length, 1);
   client.watch(["BTC_USDT_PERP"]);
@@ -195,18 +195,50 @@ test("does not connect offline and stops completely", () => {
   assert.equal(status, null);
 });
 
+const HOUR = 3_600_000;
+const coin = {
+  id: "BTC", symbol: "BTC_USDT_PERP", market: "PERP", class: "crypto", price: 110, open24h: 100, amount24h: 5,
+  recent: [[(START - 4 * HOUR) / 60_000, 91], [(START - HOUR) / 60_000, 104]],
+  weekEndMs: START, week: [...Array.from({ length: 42 }, (_, place) => 50 + place), 110],
+};
+const table = {
+  schema: "qookey-coin-market-v0.1", authority: false, status: "READY", source: "PIONEX_PUBLIC", pricesAtMs: START,
+  withoutPrice: 43, coins: [coin, { ...coin, id: "NEW", symbol: "NEW_USDT", market: "SPOT", open24h: null, amount24h: 9,
+    recent: [], week: [], weekEndMs: null }, { ...coin, id: "GONE", price: null }, { id: "X" }],
+};
+
 test("reads only the published coin list", () => {
   const { readList } = globalThis.QookeyLiveMarket;
-  const coin = { id: "BTC", symbol: "BTC_USDT_PERP", market: "PERP", price: 110, open24h: 100, amount24h: 5 };
-  const index = {
-    schema: "qookey-coin-plans-v0.1", authority: false, status: "READY", source: "PIONEX_PUBLIC", pricesAtMs: START,
-    coins: [coin, { ...coin, id: "NEW", symbol: "NEW_USDT", market: "SPOT", open24h: null, amount24h: 9 }, { id: "X" }],
-  };
-  assert.deepEqual(readList(index), { atMs: START, coins: [
-    { id: "NEW", symbol: "NEW_USDT", spot: true, price: 110, open: null, turnover: 9 },
-    { id: "BTC", symbol: "BTC_USDT_PERP", spot: false, price: 110, open: 100, turnover: 5 },
-  ] });
+  const list = readList(table);
+  assert.deepEqual(list.coins.map(({ id, spot, turnover }) => [id, spot, turnover]), [["NEW", true, 9], ["BTC", false, 5]]);
+  assert.deepEqual([list.atMs, list.withoutPrice], [START, 43]);
   for (const change of [{ status: "NOT_BUILT" }, { authority: true }, { source: "OTHER" }, { pricesAtMs: null },
-    { coins: [] }, { schema: "x" }]) assert.equal(readList({ ...index, ...change }), null);
+    { coins: [] }, { schema: "x" }]) assert.equal(readList({ ...table, ...change }), null);
   assert.equal(readList(null), null);
+});
+
+test("compares a price only with one from about the right time before it", () => {
+  const { readList, changes } = globalThis.QookeyLiveMarket;
+  const [fresh, known] = readList(table).coins;
+  const round = values => Object.fromEntries(Object.entries(values).map(([name, value]) =>
+    [name, value === null ? null : Number(value.toFixed(2))]));
+  assert.deepEqual(round(changes(known, 110, START, START)), { hour: 5.77, fourHours: 20.88, day: 10, week: 120 });
+  assert.deepEqual(changes(fresh, 110, START, START), { hour: null, fourHours: null, day: null, week: null });
+  // A live price is newer than the list, so the price of an hour before it moves along.
+  assert.equal(round(changes(known, 110, START + HOUR / 3, START)).hour, 5.77);
+  assert.equal(round(changes(known, 121, START + HOUR, START)).hour, 10);
+  assert.equal(changes(known, 121, START + 2 * HOUR, START).hour, null);
+  assert.equal(changes(known, 121, START + 5 * HOUR, START).day, null);
+});
+
+test("ships every coin logo it names, and no other", () => {
+  const source = fs.readFileSync("web/assets/js/live-market.js", "utf8");
+  const named = source.match(/ICONS = new Set\(`([^`]+)`/)[1].trim().split(/\s+/);
+  const files = fs.readdirSync("web/assets/icons/coins").filter(name => name.endsWith(".svg"));
+  assert.deepEqual(files.sort(), named.map(name => `${name}.svg`).sort());
+  for (const name of files) {
+    const svg = fs.readFileSync(`web/assets/icons/coins/${name}`, "utf8");
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+    assert.doesNotMatch(svg, /<script|<foreignObject|<image|\son\w+=|href="(?!#)/i);
+  }
 });

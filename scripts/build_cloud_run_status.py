@@ -15,6 +15,11 @@ from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
+from crypto_autopilot.research.automation_health import (
+    WorkflowExpectation,
+    expectation_from_config,
+    is_automatic_run,
+)
 from crypto_autopilot.research.paper_pilot_status import WORKFLOW, pilot_slots
 
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
@@ -45,6 +50,8 @@ RESEARCH_RUNS = (
      "runTitle": None},
 )
 RECENT_RUN_LIMIT = 12
+RUNS_PER_PAGE = 20
+FAILED_STATES = {"WORKFLOW_FAILED", "TIMED_OUT"}
 
 
 def _load(path: Path) -> dict:
@@ -52,6 +59,12 @@ def _load(path: Path) -> dict:
     if not isinstance(payload, dict):
         raise RuntimeError(f"expected JSON object: {path}")
     return payload
+
+
+def load_expectations() -> dict[str, WorkflowExpectation]:
+    """Return which runs of each monitored workflow count as automatic."""
+    return {row["workflow"]: expectation_from_config(row)
+            for row in _load(HEALTH_POLICY)["workflows"]}
 
 
 def load_monitor_definitions() -> list[dict]:
@@ -169,12 +182,19 @@ def run_state(run: dict) -> str:
     return "UNVERIFIED"
 
 
-def automatic_runs(runs: list[dict], workflow: str) -> list[dict]:
-    """Scheduled runs of this workflow on main, newest first."""
+def automatic_runs(
+    runs: list[dict], workflow: str, expectation: WorkflowExpectation | None = None,
+) -> list[dict]:
+    """Runs of this workflow on main that no person started, newest first.
+
+    A run that waits for the hourly timer has not started, so it is not listed yet.
+    """
     candidates = [
         run for run in runs
         if run.get("head_branch") == "main"
-        and run.get("event") == "schedule"
+        and (is_automatic_run(expectation, run) if expectation
+             else run.get("event") == "schedule")
+        and run.get("status") != "waiting"
         and run.get("path") == f".github/workflows/{workflow}"
         and run.get("head_repository", {}).get("full_name") == REPOSITORY
         and type(run.get("id")) is int
@@ -183,19 +203,46 @@ def automatic_runs(runs: list[dict], workflow: str) -> list[dict]:
     return sorted(candidates, key=lambda row: row["id"], reverse=True)
 
 
-def project_recent_runs(runs: list[dict], workflow: str) -> list[dict]:
+def project_recent_runs(
+    runs: list[dict], workflow: str, expectation: WorkflowExpectation | None = None,
+) -> list[dict]:
     return [
         {
             "runId": run["id"],
             "state": run_state(run),
             "startedAtUtc": run.get("run_started_at") or run.get("created_at"),
         }
-        for run in automatic_runs(runs, workflow)[:RECENT_RUN_LIMIT]
+        for run in automatic_runs(runs, workflow, expectation)[:RECENT_RUN_LIMIT]
     ]
 
 
-def project_run(runs: list[dict], workflow: str) -> dict:
-    candidates = automatic_runs(runs, workflow)
+def failure_streak(
+    runs: list[dict], workflow: str, expectation: WorkflowExpectation | None = None,
+) -> dict | None:
+    """Count the automatic runs that failed since the last one that succeeded."""
+    ended = [run for run in automatic_runs(runs, workflow, expectation)
+             if run_state(run) in FAILED_STATES | {"WORKFLOW_SUCCESS"}]
+    failed = []
+    for run in ended:
+        if run_state(run) not in FAILED_STATES:
+            break
+        failed.append(run)
+    if not failed:
+        return None
+    return {
+        "count": len(failed),
+        "sinceUtc": failed[-1].get("run_started_at") or failed[-1].get("created_at"),
+        "latestUtc": failed[0].get("run_started_at") or failed[0].get("created_at"),
+        # Without a success on the page, still older runs may have failed too.
+        "mayBeLonger": len(failed) == len(ended) and len(runs) >= RUNS_PER_PAGE,
+        "laterManualSuccessUtc": None,
+    }
+
+
+def project_run(
+    runs: list[dict], workflow: str, expectation: WorkflowExpectation | None = None,
+) -> dict:
+    candidates = automatic_runs(runs, workflow, expectation)
     if not candidates:
         return {
             "state": "UNVERIFIED",
@@ -330,19 +377,37 @@ def schedule_window_state(definition: dict, *, now: datetime) -> str:
 def collect(fetch_json, *, now: datetime | None = None) -> dict:
     observed = now or datetime.now(timezone.utc)
     definitions = load_monitor_definitions()
+    expectations = load_expectations()
     items: list[dict] = []
+
+    def history_of(workflow: str, event: str) -> list[dict]:
+        return fetch_json(
+            f"{API}/actions/workflows/{workflow}/runs"
+            f"?branch=main&event={event}&per_page={RUNS_PER_PAGE}")["workflow_runs"]
+
+    def manual_success_after(workflow: str, failed_utc: str | None) -> str | None:
+        """A repaired job stays red until its next schedule, so say that it works again."""
+        try:
+            run = project_diagnostic_run(history_of(workflow, "workflow_dispatch"), workflow)
+        except Exception:
+            return None
+        created, failed = _parse_utc(run["createdAtUtc"]), _parse_utc(failed_utc)
+        if run["state"] != "WORKFLOW_SUCCESS" or created is None or failed is None:
+            return None
+        return run["createdAtUtc"] if created > failed else None
+
     for definition in definitions:
         workflow = definition["workflow"]
+        expectation = expectations[workflow]
         history = None
         recent: list[dict] = []
+        streak = None
         try:
-            payload = fetch_json(
-                f"{API}/actions/workflows/{workflow}/runs"
-                "?branch=main&event=schedule&per_page=20"
-            )
-            history = payload["workflow_runs"]
-            latest = project_run(history, workflow)
-            recent = project_recent_runs(history, workflow)
+            history = [run for event in expectation.fetch_events
+                       for run in history_of(workflow, event)]
+            latest = project_run(history, workflow, expectation)
+            recent = project_recent_runs(history, workflow, expectation)
+            streak = failure_streak(history, workflow, expectation)
         except Exception:
             latest = {
                 "state": "QUERY_FAILED",
@@ -356,6 +421,9 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
         item["latestAutomaticRun"] = latest
         item["recentAutomaticRuns"] = recent
         item["freshnessState"] = freshness_state(item, latest, now=observed)
+        if streak and item["freshnessState"] != "EXPIRED_WINDOW":
+            streak["laterManualSuccessUtc"] = manual_success_after(workflow, streak["latestUtc"])
+        item["failureStreak"] = streak
         item["businessResult"] = {
             "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
             "reason": "WORKFLOW_CONCLUSION_IS_NOT_BUSINESS_RESULT",

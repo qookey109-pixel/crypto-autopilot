@@ -4,14 +4,11 @@
 // The account decides every two hours. Later than this means a run was missed.
 const PAPER_ACCOUNT_LATE_MS = 5 * 60 * 60 * 1000;
 
-// Two days of decisions.
-const PAPER_STRIP_LENGTH = 24;
-
-// Label, badge class and tone in the decision strip.
+// Label and badge class.
 const PAPER_DECISIONS = {
-  NO_TRADE: ["不交易", "neutral", "idle"],
-  REVIEW_REQUIRED: ["需要檢查", "pending", "bad"],
-  COMMITTED: ["模擬交易中", "pass", "ok"]
+  NO_TRADE: ["不交易", "neutral"],
+  REVIEW_REQUIRED: ["需要檢查", "pending"],
+  COMMITTED: ["模擬交易中", "pass"]
 };
 const PAPER_REASONS = {
   NO_ELIGIBLE_STRATEGY: "還沒有通過驗證的策略",
@@ -93,10 +90,26 @@ function paperAccountIsSafe(projection) {
     && Number.isInteger(decisions.total);
 }
 
-function paperDecisionReason(decision) {
-  const reasons = decision.reasonCodes.map(code => paperLabel(PAPER_REASONS, code));
+// The account judges the market once a day (UTC), and only that decision holds the result.
+function paperDayRegime(decision, decisions) {
+  const day = value => new Date(value).toISOString().slice(0, 10);
+  return decisions.recent.find(row => row.regime !== null && row.decidedAtMs <= decision.decidedAtMs
+    && day(row.decidedAtMs) === day(decision.decidedAtMs)) ?? null;
+}
+
+function paperDecisionReason(decision, decisions) {
+  const judged = paperDayRegime(decision, decisions);
+  const reasons = decision.reasonCodes.map(code => (code === "REGIME_UNAVAILABLE" && judged
+    ? `大盤狀態一天判斷一次，已在 ${formatTradeTime(judged.decidedAtMs).slice(-5)} 判斷過`
+    : paperLabel(PAPER_REASONS, code)));
   const failure = decision.marketFailure ? `（${decision.marketFailure}）` : "";
   return `${reasons.join("；")}${failure}`;
+}
+
+function paperRegimeOf(decision, decisions) {
+  if (decision.regime !== null) return paperLabel(PAPER_REGIMES, decision.regime);
+  const judged = paperDayRegime(decision, decisions);
+  return judged ? `沿用當天判斷：${paperLabel(PAPER_REGIMES, judged.regime)}` : "未取得";
 }
 
 function paperMarketResult(row) {
@@ -146,12 +159,11 @@ function renderPaperAccountUnavailable(projection) {
     [...document.querySelectorAll("[data-account]")]
       .map(element => [element.dataset.account, "—"])
       .filter(([key]) => key !== "badge")));
-  setPaperFields({ latest: reason });
+  setPaperFields({ latest: reason, headline: reason, "day-note": reason });
+  document.getElementById("home-curve").hidden = true;
   document.getElementById("home-paper-observed").textContent = "最近模擬決策：時間未提供";
   document.getElementById("account-decision-summary").textContent = reason;
-  document.getElementById("home-decision-strip").replaceChildren();
-  document.getElementById("home-decision-legend").replaceChildren();
-  document.getElementById("home-market-regime").textContent = "大盤狀態：未取得";
+  document.getElementById("home-market-regime").textContent = "無法核對";
   document.getElementById("home-market-source").textContent = reason;
   document.getElementById("account-market-note").textContent = reason;
   for (const id of ["home-market-charts", "account-market-charts"]) {
@@ -184,7 +196,17 @@ function renderPaperAccount(projection) {
   else setPaperBadge("沒有持倉", "neutral");
 
   const [decision] = PAPER_DECISIONS[latest.state] || [latest.state];
+  const lastDay = decisions.recent.filter(row => Date.now() - row.decidedAtMs < 24 * 60 * 60 * 1000);
+  const waiting = latest.reasonCodes.includes("NO_ELIGIBLE_STRATEGY")
+    ? paperLabel(PAPER_REASONS, "NO_ELIGIBLE_STRATEGY") : paperDecisionReason(latest, decisions);
+  document.getElementById("home-curve").hidden = !performance.hasTraded;
   setPaperFields({
+    headline: performance.hasTraded
+      ? `${paperUsd(performance.totalPnlUsd, { signed: true })}，報酬率 ${paperPercent(performance.returnPct, { signed: true })}。持倉 ${positions.length} 筆。`
+      : `還沒有交易，維持起始的 ${paperUsd(account.initialEquityUsd)}。`,
+    "day-count": `${lastDay.length} 次`,
+    "day-note": `${late ? "超過 5 小時沒有新紀錄，排程可能延遲。" : ""}最近一次 ${
+      formatTradeTime(latest.decidedAtMs).slice(5)}，${decision}：${waiting}。`,
     equity: paperUsd(account.equityUsd),
     initial: `起始 ${paperUsd(account.initialEquityUsd)}`,
     cash: paperUsd(account.cashUsd),
@@ -200,7 +222,7 @@ function renderPaperAccount(projection) {
     drawdown: performance.hasTraded ? paperPercent(performance.maxDrawdownPct) : noTrades,
     "profit-factor": performance.profitFactor !== null ? number(performance.profitFactor, 2)
       : closed ? "沒有虧損交易" : noTrades,
-    latest: `最近一次決策：${formatTrustedTime(latest.decidedAtMs)}，${decision}。原因：${paperDecisionReason(latest)}。${
+    latest: `最近一次決策：${formatTrustedTime(latest.decidedAtMs)}，${decision}。原因：${paperDecisionReason(latest, decisions)}。${
       late ? "之後超過 5 小時沒有新紀錄，排程可能延遲。" : ""}`
   });
   document.getElementById("home-paper-observed").textContent =
@@ -237,8 +259,8 @@ function renderPaperAccount(projection) {
       : "—";
     return [
       time(row.decidedAtMs), `<span class="badge ${className}">${escapeHtml(label)}</span>`,
-      escapeHtml(paperDecisionReason(row)),
-      row.regime === null ? "未取得" : escapeHtml(paperLabel(PAPER_REGIMES, row.regime)),
+      escapeHtml(paperDecisionReason(row, decisions)),
+      escapeHtml(paperRegimeOf(row, decisions)),
       paperUsd(row.equityUsd), number(row.openPositionCount, 0), run
     ];
   }), "還沒有決策紀錄。");
@@ -249,14 +271,6 @@ function renderPaperAccount(projection) {
       ? (row.close >= row.ema20 ? "在均線上方" : "在均線下方") : "—",
     escapeHtml(paperMarketResult(row))
   ]), "這次決策沒有取得可用的市場資料。");
-
-  const strip = decisions.recent.slice(0, PAPER_STRIP_LENGTH).reverse().map(row => {
-    const [label, , tone] = PAPER_DECISIONS[row.state] || [row.state, "", "idle"];
-    return { tone, label: `${formatTrustedTime(row.decidedAtMs)}　${label}`, name: label };
-  });
-  renderRunStrip(document.getElementById("home-decision-strip"), strip,
-    `最近 ${strip.length} 次決策，每次內容列在模擬交易頁`);
-  renderRunLegend(document.getElementById("home-decision-legend"), strip.map(cell => [cell.name, cell.tone]));
 
   document.querySelectorAll(".account-chart").forEach(root => renderPaperAccountCurve(projection, root));
   renderPaperMarketCharts(projection);
@@ -284,6 +298,17 @@ function renderPaperAccountCurve({ account, performance, equity }, root) {
   });
 }
 
+// The licence asks for the source and a link. An unknown text stays as the ledger has it.
+function paperAttribution(text) {
+  const url = "https://creativecommons.org/licenses/by-nc/4.0/";
+  if (text !== `Coin Metrics Community data, CC BY-NC 4.0 (${url}). TOTAL3 and BTC dominance are sums over a fixed list of coins.`) {
+    return [text];
+  }
+  const licence = homeNode("a", "", "CC BY-NC 4.0 授權");
+  Object.assign(licence, { href: url, target: "_blank", rel: "noopener noreferrer" });
+  return ["Coin Metrics 社群資料（", licence, "）。山寨幣總市值和 BTC 市占率由固定的幣種清單加總。"];
+}
+
 // Prices keep about five significant digits, so BTC and DOGE both stay readable.
 const paperPrice = value => value.toLocaleString("en-US", {
   maximumFractionDigits: Math.max(0, 5 - Math.ceil(Math.log10(value)))
@@ -296,7 +321,8 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   const regime = document.getElementById("home-market-regime");
   daily.replaceChildren();
   const judged = decisions.recent.find(row => row.regime !== null);
-  regime.textContent = judged ? `大盤狀態：${paperLabel(PAPER_REGIMES, judged.regime)}` : "大盤狀態：未取得";
+  regime.textContent = judged
+    ? `${paperLabel(PAPER_REGIMES, judged.regime)}（${paperDay(judged.decidedAtMs)} 判斷）` : "還沒有大盤狀態";
   const days = marketContext?.days || [];
   if (days.length > 1) {
     const change = (first, value) => paperPercent((value / first - 1) * 100, { signed: true });
@@ -318,7 +344,7 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
         axisTime: paperDay
       });
     }
-    source.textContent = `每日收盤（UTC）。資料來源：${marketContext.attribution}`;
+    source.replaceChildren("每日收盤（UTC）。資料來源：", ...paperAttribution(marketContext.attribution));
   } else {
     source.textContent = "帳本裡還沒有每日大盤資料。";
   }

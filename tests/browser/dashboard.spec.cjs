@@ -61,7 +61,7 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
   await expect(skipLink).toBeFocused();
 
   await expect(page).toHaveTitle(/Qookey Crypto Autopilot/);
-  await expect(page.locator(".paper-pill")).toContainText("PAPER / LIVE-PAPER");
+  await expect(page.locator(".paper-pill")).toContainText("PAPER 模擬");
   await expect(page.locator("#refresh-button")).toBeEnabled();
   await expect(page.locator("#snapshot-label")).not.toHaveText("狀態快照暫時無法讀取");
   await expect(page.locator("#pipeline-list")).not.toBeEmpty();
@@ -690,7 +690,7 @@ test("the running account comes first and System navigation works by keyboard", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
-  const equity = await page.locator("#view-overview .home-equity").boundingBox();
+  const equity = await page.locator("#view-overview .home-account").boundingBox();
   expect(equity).not.toBeNull();
   expect(equity.y + equity.height).toBeLessThanOrEqual(844);
 
