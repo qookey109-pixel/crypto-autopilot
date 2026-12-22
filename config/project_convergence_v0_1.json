@@ -252,6 +252,7 @@
       "zec-v0-3-development-execution-v0-1.yml",
       "zec-v0-4-development-execution-v0-1.yml",
       "trend-family-evaluation-v0-1.yml",
+      "strategy-generation-v0-1.yml",
       "strategy-feedback-v0-1.yml"
     ],
     "post_cutoff_manual_fail_closed": [
