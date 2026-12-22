@@ -62,13 +62,17 @@ const period = (page, name) => page.locator("#plan-periods button", { hasText: n
 test("each coin shows its plan, levels and the failed validation behind it", async ({ page }) => {
   await open(page);
   await expect(page.locator("#page-title")).toHaveText("交易方案");
-  await expect(page.locator("#view-plans .badge").first()).toHaveText("研究中，未通過驗證");
+  const opening = page.locator('[data-opening="plans"]');
+  await expect(opening.getByRole("heading")).toHaveText("每個幣種，現在最符合的方案。");
+  await expect(opening.locator(".opening-list dd")).toHaveText([
+    "4 個 USDT 幣種", "1 個", "研究中，未通過驗證", "BTC、ETH"]);
   const panel = page.locator("#plan-detail");
-  await expect(panel).toContainText("BTC／USDT");
-  await expect(panel.locator(".plan-now")).toHaveText("4H　▲ 做多 · 突破");
+  await expect(panel).toContainText("BTC / USDT");
+  await expect(page.locator("#plan-detail-heading")).toHaveText("BTC 的方案");
+  await expect(panel.locator(".plan-now")).toHaveText("4H · ▲ 做多 · 突破");
   await expect(panel.locator(".plan-figures")).toContainText("95-5.00%");
   await expect(panel.locator(".plan-figures")).toContainText("110+10.0%");
-  await expect(panel.locator(".plan-verdict")).toContainText("歷史驗證不合格（2026-12-22）：驗證年度未過關");
+  await expect(panel.locator(".plan-judgement")).toContainText("歷史驗證不合格（2026-12-22）：驗證年度未過關");
   await expect(panel).toContainText("同時符合：動能");
   await expect(panel.locator("rect.body")).toHaveCount(90);
   await expect(panel.locator(".plan-level")).toHaveText(["目標 110", "進場 100", "停損 95"]);
@@ -86,12 +90,13 @@ test("the period switch changes the list, the counts and the open coin", async (
   await expect(period(page, "1D")).toHaveAttribute("aria-pressed", "true");
   // The price has already passed this stop, so the plan is over and is not counted.
   await expect(row(page, "BTC")).toContainText("做空 · 趨勢追蹤（已結束）");
-  await expect(page.locator("#plan-detail .plan-alert")).toContainText("現價已越過停損，這個方案已結束");
+  await expect(page.locator("#plan-detail .plan-judgement")).toContainText("現價已越過停損，這個方案已結束");
   await expect(page.locator("#plan-detail")).toContainText("做空從未驗證過");
   await expect(period(page, "1D")).toContainText("空 0");
   await period(page, "1H").click();
   await expect(page.locator("#plan-detail")).toContainText("目前沒有符合任何策略的條件");
   await expect(page.locator("#plan-detail")).toContainText("收盤突破 104 或跌破 92");
+  await expect(page.locator("#plan-detail .plan-level")).toHaveText(["突破 104", "跌破 92"]);
   await period(page, "1W").click();
   await expect(page.locator("#plan-detail")).toContainText("目前只有 120 根");
 });
@@ -102,14 +107,13 @@ test("coins can be filtered and searched, and a missing market is named", async 
   await page.locator("#plan-only").check();
   await expect(page.locator("#plan-list .plan-row")).toHaveCount(2);
   await page.locator("#plan-only").uncheck();
-  await page.locator("#plan-filter").selectOption("securities");
+  await page.getByRole("button", { name: "股票與商品", exact: true }).click();
   await expect(page.locator("#plan-list .plan-row")).toHaveCount(1);
   // A search looks at every class.
   await page.locator("#plan-search").fill("quiet");
   await expect(page.locator("#plan-list .plan-row")).toHaveCount(1);
   await row(page, "QUIET").click();
   await expect(page.locator("#plan-detail")).toContainText("目前沒有提供 K 線");
-  await expect(page.locator("#plan-status")).toContainText("其中 1 個 Pionex 沒有提供 K 線");
   await page.locator("#plan-search").fill("zzz");
   await expect(page.locator("#plan-count")).toHaveText("找不到符合的幣種。");
 });
@@ -133,11 +137,11 @@ test("the page opens on a period that has plans until one is chosen", async ({ p
   ];
   await open(page, { ...INDEX, coins });
   await expect(period(page, "1D")).toHaveAttribute("aria-pressed", "true");
-  await page.locator("#plan-filter").selectOption("securities");
+  await page.getByRole("button", { name: "股票與商品", exact: true }).click();
   await expect(period(page, "1H")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#plan-status")).toContainText("1H 有 1 個幣種因市場狀態資料過期");
   await period(page, "4H").click();
-  await page.locator("#plan-filter").selectOption("crypto");
+  await page.locator("#plan-filter").getByRole("button", { name: "加密貨幣" }).click();
   await expect(period(page, "4H")).toHaveAttribute("aria-pressed", "true");
 });
 

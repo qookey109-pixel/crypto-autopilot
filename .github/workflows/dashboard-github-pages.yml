@@ -188,6 +188,7 @@ jobs:
 
       - name: Validate dashboard JavaScript and paper empty states
         run: |
+          node --check web/assets/js/theme.js
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
           node --check web/assets/js/coin-plans.js
@@ -451,6 +452,7 @@ jobs:
           schema = json.loads(Path('_site/data/research-evidence.schema.json').read_text(encoding='utf-8'))
           assert schema['properties']['authority']['const'] is False
           assert Path('_site/assets/css/styles.css').is_file()
+          assert Path('_site/assets/js/theme.js').is_file()
           assert Path('_site/assets/js/app.js').is_file()
           assert Path('_site/assets/js/paper-account.js').is_file()
           assert Path('_site/assets/js/home.js').is_file()
@@ -466,6 +468,8 @@ jobs:
           assert Path('_site/assets/js/coin-plans.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
+          for font in ('geist', 'geist-mono', 'noto-sans-tc'):
+              assert Path(f'_site/assets/fonts/{font}.woff2').is_file()
 
           security = data['securityBoundary']
           assert security['containsSecrets'] is False

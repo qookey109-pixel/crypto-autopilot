@@ -118,7 +118,8 @@ decision with the ledger's own reader. If one check fails, the view says so and
 shows no number. It reads no market data and writes nothing back.
 
 Win rate, profit factor and drawdown stay empty until the account has traded.
-Until then the curve is flat, and the text above it says why. Equity is known only
+Until then the curve is flat, and the text above it says why. A hollow dot on the curve is
+a decision without a trade. A table without rows shows one sentence instead. Equity is known only
 at decision times, so the drawdown and the curve miss moves in between. The
 checked-in file is an empty fixture with status `NOT_BUILT`.
 
@@ -151,11 +152,9 @@ must remain provider-separated from Pionex evidence.
 
 ## Interface direction
 
-The V0.5 visual shell follows a Mintlify-inspired documentation-product rhythm:
-a white canvas, universal Inter typography, one Mint Green functional accent,
-square 4px controls, restrained 16px cards and a full-bleed teal hero. A
-floating research-product mockup bridges the hero and the austere evidence
-sections below it.
+The look follows the design that Q handed over on 2026-12-22: three themes, a coloured
+opening on every page, square blocks with a thin dark border and a name bar, and one
+status bar at the bottom of the screen.
 
 The original generated cloud-garden artwork at
 `web/assets/images/cloud-garden-v4.jpg` is decorative only and has no authority
@@ -196,13 +195,17 @@ publishes only the fail-closed empty fixture.
 
 ## Views
 
-The main menu has four sections. The pages of a section are tabs inside it, and
-each page keeps its own address, such as `#positions`.
+The main menu has five sections. The pages of a section are tabs inside it, and
+each page keeps its own address, such as `#positions`. A phone opens the menu with one
+button. The time beside the page name is the time of that section's own records, and
+pressing it reads them again.
 
-- Overview: the simulated account, the scheduled jobs, and strategy and model
-  research
+- Overview: four state figures, the market, the simulated account, the coins that
+  moved most and the coin table
+- Trading plans: the plan that fits each coin on 1H, 4H, 1D and 1W. See the section below
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
-  every decision
+  every decision. The coloured part above the three tabs is the same for all of them:
+  the equity, the result so far, the win rate and the largest drawdown
 - Strategy research: one line and one bar for all strategies, then a list on the
   left and the chosen strategy on the right with its reason, saved figures and
   yearly returns. Signals, backtest evidence and forecasts have their own tabs.
@@ -212,13 +215,43 @@ each page keeps its own address, such as `#positions`.
   that tested it.
   `build_strategy_projection.py` reads them from the saved evaluation reports as
   `yearlyResults`. They are never mixed with the Paper account.
-- System: every scheduled job in plain words, the ones that need attention first,
-  and the verified data and model facts. Codes, run ids and history records wait
+- System: every scheduled job in plain words, the ones that need attention first, the
+  latest run of each research task that has no schedule, and the verified data and
+  model facts. Codes, run ids and history records wait
   in one closed section, 技術細節. Data Health and Risk & Gates have their own tabs.
   Each starts with a plain summary and keeps the original records in a closed section.
 
 A tag has a coloured dot only when its state means something for the reader: red
 for a failure, yellow for waiting, green for good. All other states are grey words.
+
+## Themes
+
+The reader picks one of three themes in the bar at the bottom of the screen: 晴黃, 青檸 and
+暗色. `theme.js` keeps the choice in the browser and changes the other open tabs with it. A
+first visit follows the system: 暗色 in dark mode, otherwise 晴黃. The script loads before
+the styles, so no other theme shows first.
+
+`variables.css` holds every colour. Some colours keep one meaning in all themes: electric
+blue for the main button and the selected item, cyan for long, magenta for short, yellow for
+a warning. `tests/test_dashboard_themes.py` and `tests/browser/theme.spec.cjs` check that
+each text has a contrast of at least 4.5 to 1 in every theme on every page.
+
+
+## Fonts
+
+The site serves its own copies of three open fonts, because it loads nothing from other
+sites: Geist and Geist Mono for Latin letters and numbers, Noto Sans TC for Chinese. The
+licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,053
+characters that the site and the repository used on 2026-12-22, which keeps it at 300 KB. A
+character that it does not hold shows in a font of the system. To add characters, collect
+them in `characters.txt` and make the file again from the
+[Google Fonts source](https://github.com/google/fonts/tree/main/ofl/notosanstc):
+
+```bash
+fonttools varLib.instancer NotoSansTC.ttf wght=300:700 -o tc.ttf
+pyftsubset tc.ttf --text-file=characters.txt --flavor=woff2 \
+  --layout-features='*' --output-file=web/assets/fonts/noto-sans-tc.woff2
+```
 
 ## Deployment shape
 
@@ -245,21 +278,38 @@ The dashboard contains no real-money order action, no private exchange execution
 
 ## Overview
 
-The overview answers what is running now and how it is going. It starts with a red
-bar for every job whose last runs all failed, then the account value, the decisions
-of the last 24 hours and the number of healthy jobs. It reads these projections and
-adds no result of its own:
+The overview answers what is running now and how it is going. The coloured part shows
+the market state, the decisions of the last 24 hours, the number of healthy jobs and
+the result of the health check. The health check watches the other jobs, so it fails as
+long as one of them has trouble. Below it stand four market figures: the last daily close
+against the first one in the ledger. The page reads these projections and adds no
+result of its own:
 
-- `paper-account.json` for the account and its decisions. The equity curve appears
-  with the first trade. Until then one line says that nothing was traded.
-- `coin-plans/market.json` for the coin table: the hourly price, the prices behind
-  the 1 hour, 4 hour, 1 day and 1 week change, and the 7-day line. The
-  [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live prices for the rows on the
-  screen. Coins without a price at Pionex are only counted.
-- `cloud-runs.json` for the last 12 automatic runs of each job, how many failed in a
-  row, and the latest run of each research task that has no schedule
-- `strategy.json` for the number of strategies in each research state. Shadow
-  and Paper counts stay separate and are never added to the research states.
+- `paper-account.json` for the account, its decisions and the daily market closes. A
+  hollow dot is a decision without a trade.
+- `coin-plans/market.json` for the ticker, the coins that moved most and the coin
+  table: the hourly price, the prices behind the 1 hour, 4 hour, 1 day and 1 week change,
+  and the 7-day line. The list shows the 50 coins with the most turnover, and one
+  button shows the others. The [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live
+  prices for the rows on the screen only. Coins without a price at Pionex are only counted.
+- `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
+  when that tab is opened.
+- `cloud-runs.json` for the scheduled jobs. The System page shows the last 12
+  automatic runs of each job and how many failed in a row.
+- `strategy.json` for the number of strategies in each research state. The Strategy page
+  shows the Shadow and Paper counts apart from them.
+
+## Trading plans
+
+The page reads `coin-plans/index.json` and one small file for the chosen coin. The four
+period cards count how many coins of the chosen class lean long or short. A coin row colours
+the periods that have a plan and adds ▲ or ▼, so colour is not the only sign. The dark box
+says what the plan is worth: the failed or missing validation of its strategy, or the two
+prices that would have to break first. The candlestick chart draws those prices as dashed
+lines, and the entry, stop and target of a plan. On a phone the chosen coin stands above the
+list. Nothing on this page reaches the simulated account.
+
+## Coin logos
 
 Coin logos are local files, because the page loads nothing from other sites. Their
 sources and licences are in `web/assets/icons/coins/LICENSE.txt`. A coin gets a logo
@@ -273,7 +323,7 @@ Refresh reloads these same-origin projections. It does not query GitHub or R2.
 The page shows the time of the last check, because a run that started after it is
 not visible until the next Pages build.
 
-The layout follows the chart and dark-mode guidance of
+The charts follow the guidance of
 [Hallmark](https://github.com/Nutlope/hallmark) and Emil Kowalski's
 [UI cheatsheet](https://github.com/emilkowalski/skills), both MIT. No code, font
 or library from them is included.

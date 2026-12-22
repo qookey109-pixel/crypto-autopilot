@@ -171,7 +171,7 @@ def fetch(url: str) -> bytes:
     """Read one public file. A lost connection or a busy server is tried again."""
 
     request = Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"})
-    for wait in (5, 30, None):
+    for wait in (5, 30, 120, 300, None):
         try:
             with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
                 return response.read()

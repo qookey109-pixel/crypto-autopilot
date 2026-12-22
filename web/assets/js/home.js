@@ -26,7 +26,6 @@ const HOME_LATE = "比預期晚";
 const HOME_ALERT_NOTES = {
   "research-automation-health-v0-2.yml": "它負責監看其他排程，有任何一項異常就會回報失敗。"
 };
-const HOME_TONE_ORDER = ["ok", "active", "idle", "bad"];
 const HOME_TONE_BADGES = { ok: "pass", bad: "danger", active: "neutral", idle: "neutral" };
 const HOME_STRATEGY_TONES = {
   RESEARCH_QUALIFIED: "ok",
@@ -38,6 +37,14 @@ const HOME_STRATEGY_TONES = {
 // Month, day and Taipei time. The year is dropped because these runs are recent.
 const homeTime = value => formatTradeTime(value).replace(/^\d{4}\//, "");
 const homeRunState = state => (Object.hasOwn(HOME_RUN_STATES, state) ? HOME_RUN_STATES[state] : ["無法核對", "idle"]);
+
+// The time beside the page name. Each section of the menu shows the time of its own records.
+const PAGE_TIMES = {};
+let pageGroup = "overview";
+function showPageTime(text, ...groups) {
+  for (const group of groups) PAGE_TIMES[group] = text;
+  document.getElementById("page-time").textContent = PAGE_TIMES[pageGroup] ?? "讀取中";
+}
 
 function homeNode(name, className, ...children) {
   const element = document.createElement(name);
@@ -89,13 +96,6 @@ function homeLink(text, url) {
   return link;
 }
 
-function renderRunLegend(root, entries) {
-  const seen = new Map(entries.map(([label, tone]) => [label, tone]).sort(([, left], [, right]) =>
-    HOME_TONE_ORDER.indexOf(left) - HOME_TONE_ORDER.indexOf(right)));
-  root.replaceChildren(...[...seen].map(([label, tone]) =>
-    homeNode("span", "", homeNode("i", `run-cell ${tone}`), label)));
-}
-
 function homeJobStatus(item) {
   const latest = item.latestAutomaticRun?.state;
   const streak = item.failureStreak?.count ?? 0;
@@ -110,19 +110,6 @@ function homeJobStatus(item) {
 
 const HOME_RUN_URL = /^https:\/\/github\.com\/qookey109-pixel\/crypto-autopilot\/actions\/runs\/\d+$/;
 const homeJobName = item => HOME_JOBS[item.workflow]?.[0] ?? String(item.title);
-
-// The red bar on top: every job whose last runs all failed, and since when.
-function renderHomeAlert(jobs) {
-  const failing = jobs.filter(item => (item.failureStreak?.count ?? 0) >= HOME_ALERT_STREAK);
-  const day = value => homeTime(value).slice(0, 5);
-  document.getElementById("home-alert").hidden = !failing.length;
-  document.getElementById("home-alert-title").textContent = `${failing.length} 項雲端排程連續失敗`;
-  document.getElementById("home-alert-list").replaceChildren(...failing.map(item => {
-    const { count, sinceUtc, mayBeLonger } = item.failureStreak;
-    return homeNode("li", "", homeNode("strong", "", homeJobName(item)),
-      `：${mayBeLonger ? "至少" : ""}連續 ${count} 次，從 ${day(sinceUtc)} 起。`, homeAlertNote(item));
-  }));
-}
 
 const homeAlertNote = ({ workflow, failureStreak }) => `${HOME_ALERT_NOTES[workflow] ?? ""}${
   failureStreak?.laterManualSuccessUtc
@@ -174,21 +161,23 @@ function renderSystemJobs(jobs) {
     });
 }
 
+const HOME_HEALTH_JOB = "research-automation-health-v0-2.yml";
+
+function setHomeFigure(id, text, warn = false) {
+  const element = document.getElementById(id);
+  element.textContent = text;
+  element.classList.toggle("warn", warn);
+}
+
 function renderHomeJobs(report) {
-  const status = document.getElementById("home-status");
-  const list = document.getElementById("home-jobs");
   const research = document.getElementById("home-research-runs");
-  const legend = document.getElementById("home-jobs-legend");
-  const summary = document.getElementById("home-jobs-summary");
-  const value = document.getElementById("home-system-value");
-  legend.replaceChildren();
+  const summary = document.getElementById("system-summary");
   if (!cloudRunReportIsSafe(report)) {
-    status.textContent = "雲端執行紀錄暫時無法核對。";
-    value.textContent = "—";
-    summary.textContent = "無法核對";
-    renderHomeAlert([]);
-    list.replaceChildren(homeNode("li", "", "暫時無法核對排程紀錄，請稍後重新整理。"));
-    document.getElementById("system-summary").textContent = "暫時無法核對雲端執行紀錄。";
+    setHomeFigure("home-jobs-share", "無法核對", true);
+    setHomeFigure("home-health", "無法核對", true);
+    document.getElementById("bar-jobs").textContent = "—";
+    showPageTime("無法核對", "overview", "strategy", "system");
+    summary.textContent = "暫時無法核對雲端執行紀錄。";
     document.getElementById("system-jobs").replaceChildren();
     document.getElementById("system-job").replaceChildren(homeNode("p", "", "請稍後重新整理。"));
     research.replaceChildren(homeNode("li", "", "暫時無法核對研究執行紀錄。"));
@@ -200,34 +189,24 @@ function renderHomeJobs(report) {
   const jobs = report.items
     .filter(item => item.freshnessState !== "EXPIRED_WINDOW")
     .sort((left, right) => rank(left) - rank(right));
-  renderHomeAlert(jobs);
-  const shown = [];
   const counts = { danger: 0, pending: 0 };
-  list.replaceChildren(...jobs.map(item => {
-    const [name, cadence] = [homeJobName(item), HOME_JOBS[item.workflow]?.[1] ?? ""];
-    const [label, className] = homeJobStatus(item);
-    if (className === "danger" || label === HOME_LATE) counts[className] += 1;
-    const strip = homeRunStrip(item);
-    shown.push(...(item.recentAutomaticRuns || []).map(run => homeRunState(run.state)));
-    const latest = item.latestAutomaticRun?.evidenceTimeUtc;
-    return homeNode("li", "",
-      homeNode("span", "job-name", homeNode("strong", "", name),
-        homeNode("small", "", [cadence, latest ? `最近 ${homeTime(latest)}` : ""].filter(Boolean).join("，"))),
-      strip,
-      homeNode("span", `badge ${className}`, label));
-  }));
-  renderRunLegend(legend, shown);
+  for (const item of jobs) {
+    const [label, tone] = homeJobStatus(item);
+    if (tone === "danger" || label === HOME_LATE) counts[tone] += 1;
+  }
+  const good = jobs.length - counts.danger - counts.pending;
+  setHomeFigure("home-jobs-share", `${good} / ${jobs.length} 正常`, good < jobs.length);
+  const health = jobs.find(item => item.workflow === HOME_HEALTH_JOB);
+  const [healthLabel, healthTone] = health ? homeJobStatus(health) : ["沒有紀錄", "pending"];
+  setHomeFigure("home-health", healthLabel, ["danger", "pending"].includes(healthTone));
+  document.getElementById("bar-jobs").textContent = `${good} / ${jobs.length} 正常`;
+  showPageTime(`${homeTime(report.observedAtUtc)} 更新`, "overview", "strategy", "system");
 
   const old = Date.now() - Date.parse(report.observedAtUtc) > 30 * 60 * 60 * 1000;
   const troubles = [counts.danger ? `${counts.danger} 項失敗` : "", counts.pending ? `${counts.pending} 項比預期晚` : ""]
     .filter(Boolean).join("，");
-  value.replaceChildren(`${jobs.length - counts.danger - counts.pending} / ${jobs.length}`,
-    homeNode("small", "", "項排程正常"));
-  summary.textContent = troubles || `${jobs.length} 項都正常`;
-  status.textContent = `${troubles ? `${troubles}。` : "沒有失敗或延遲。"}${old ? "這是較舊的紀錄，" : ""}${
-    homeTime(report.observedAtUtc)} 核對。`;
-  document.getElementById("system-summary").textContent = `${jobs.length} 項排程，${
-    jobs.length - counts.danger - counts.pending} 項正常。${status.textContent}`;
+  summary.textContent = `${jobs.length} 項排程，${good} 項正常。${troubles ? `${troubles}。` : "沒有失敗或延遲。"}${
+    old ? "這是較舊的紀錄，" : ""}${homeTime(report.observedAtUtc)} 核對。`;
   renderSystemJobs(jobs);
 
   const runs = Array.isArray(report.researchRuns) ? report.researchRuns : [];
@@ -267,25 +246,9 @@ function renderStrategyShare(bar, qualification) {
 }
 
 function renderHomeStrategy(strategy) {
-  const counts = document.getElementById("home-strategy-counts");
-  const note = document.getElementById("home-strategy-note");
-  const summary = document.getElementById("home-strategy-summary");
   const share = renderStrategyShare(document.getElementById("home-strategy-bar"), strategy?.qualification);
-  counts.replaceChildren();
-  if (!share) {
-    note.textContent = "暫時無法核對策略資格。";
-    summary.textContent = "無法核對";
-    return;
-  }
-  const { shadowPassedCount, paperAdmittedCount } = strategy.qualification.summary;
-  counts.replaceChildren(...share.present.map(({ label, tone, count }) => homeNode("div", "",
-    homeNode("dt", "", homeNode("i", `run-cell ${tone}`), label), homeNode("dd", "", String(count)))));
-  summary.textContent = share.text;
-  note.textContent = `另計：影子觀察（Shadow）通過 ${shadowPassedCount} 個，獲准進入模擬帳戶 ${paperAdmittedCount} 個。${
-    paperAdmittedCount ? "" : "沒有獲准的策略時，帳戶只記錄決策，不交易。"}`;
-}
-
-// A phone starts with the one-line summaries. A tap opens a section.
-if (window.matchMedia("(max-width: 760px)").matches) {
-  for (const section of document.querySelectorAll(".home-section")) section.open = false;
+  document.getElementById("home-strategy-total").textContent =
+    share ? `${strategy.qualification.summary.strategyCount} 個策略` : "策略";
+  document.getElementById("home-strategy-states").textContent =
+    share ? share.present.map(({ label, count }) => `${count} ${label}`).join(" · ") : "暫時無法核對";
 }

@@ -1,0 +1,3506 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "coverage": {
+    "coins_with_candles": 140,
+    "coins_with_spot_candles": 144,
+    "eligible_by_year": [
+      {
+        "distinct_coins": 107,
+        "first_month": 16,
+        "last_month": 79,
+        "median_month": 65
+      },
+      {
+        "distinct_coins": 131,
+        "first_month": 74,
+        "last_month": 89,
+        "median_month": 86
+      }
+    ]
+  },
+  "outcome": "REJECT",
+  "provider": "pionex_public_futures",
+  "result": {
+    "alpha_used": 0.025,
+    "always_hedged_total_return_pct": 6.305801171428849,
+    "annualized_sharpe": 7.430056385056743,
+    "average_exposure": 0.19476586219928274,
+    "best_coins": [
+      "RATS_USDT_PERP",
+      "KAS_USDT_PERP",
+      "PEPE_USDT_PERP",
+      "OP_USDT_PERP",
+      "FIL_USDT_PERP"
+    ],
+    "bootstrap": {
+      "mean_block_length": 10.0,
+      "method": "stationary_bootstrap_one_sided_mean",
+      "observed_mean_excess_return": 6.850735710258489e-05,
+      "p_value": 0.001,
+      "samples": 999
+    },
+    "breadth": {
+      "coins_judged": 111,
+      "coins_with_profit": 107,
+      "share": 0.963963963963964
+    },
+    "by_coin": {
+      "AAVE_USDT_PERP": {
+        "net_result_usd": 409.1028540926341,
+        "trades": 6.125
+      },
+      "ADA_USDT_PERP": {
+        "net_result_usd": 689.6652181013283,
+        "trades": 4.25
+      },
+      "ALGO_USDT_PERP": {
+        "net_result_usd": 345.0962534591229,
+        "trades": 3.25
+      },
+      "ALT_USDT_PERP": {
+        "net_result_usd": 72.33529080847403,
+        "trades": 3.875
+      },
+      "APE_USDT_PERP": {
+        "net_result_usd": 485.6003072802226,
+        "trades": 4.875
+      },
+      "API3_USDT_PERP": {
+        "net_result_usd": 222.65914370731926,
+        "trades": 1.0
+      },
+      "APT_USDT_PERP": {
+        "net_result_usd": 254.04987042185223,
+        "trades": 3.375
+      },
+      "ARB_USDT_PERP": {
+        "net_result_usd": 795.1094108013361,
+        "trades": 4.375
+      },
+      "ARKM_USDT_PERP": {
+        "net_result_usd": 661.9382565737285,
+        "trades": 4.375
+      },
+      "AR_USDT_PERP": {
+        "net_result_usd": 519.0514844103926,
+        "trades": 3.375
+      },
+      "ATH_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "ATOM_USDT_PERP": {
+        "net_result_usd": 325.8438755566278,
+        "trades": 5.875
+      },
+      "AVAX_USDT_PERP": {
+        "net_result_usd": 555.2852767930217,
+        "trades": 5.0
+      },
+      "AXL_USDT_PERP": {
+        "net_result_usd": 162.44150026644985,
+        "trades": 3.75
+      },
+      "AXS_USDT_PERP": {
+        "net_result_usd": 10.290522285756069,
+        "trades": 2.25
+      },
+      "BAT_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "BCH_USDT_PERP": {
+        "net_result_usd": 68.56949034164849,
+        "trades": 3.375
+      },
+      "BEAMX_USDT_PERP": {
+        "net_result_usd": 77.15231810689473,
+        "trades": 3.5
+      },
+      "BICO_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "BLUR_USDT_PERP": {
+        "net_result_usd": 33.47112925270859,
+        "trades": 3.75
+      },
+      "BNB_USDT_PERP": {
+        "net_result_usd": 105.20267690348629,
+        "trades": 5.625
+      },
+      "BOME_USDT_PERP": {
+        "net_result_usd": 145.46969536199393,
+        "trades": 5.125
+      },
+      "BONK_USDT_PERP": {
+        "net_result_usd": 107.00510029364142,
+        "trades": 4.625
+      },
+      "BTC_USDT_PERP": {
+        "net_result_usd": 647.9208870381401,
+        "trades": 4.125
+      },
+      "CAKE_USDT_PERP": {
+        "net_result_usd": 415.14491417520895,
+        "trades": 4.0
+      },
+      "CHZ_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "CKB_USDT_PERP": {
+        "net_result_usd": 372.2879528968257,
+        "trades": 2.5
+      },
+      "COMP_USDT_PERP": {
+        "net_result_usd": 272.75879269441856,
+        "trades": 3.75
+      },
+      "COTI_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "CRO_USDT_PERP": {
+        "net_result_usd": 264.0184211348183,
+        "trades": 2.25
+      },
+      "CRV_USDT_PERP": {
+        "net_result_usd": 199.02159183747563,
+        "trades": 4.0
+      },
+      "DASH_USDT_PERP": {
+        "net_result_usd": 18.3591623073176,
+        "trades": 1.0
+      },
+      "DOGE_USDT_PERP": {
+        "net_result_usd": 615.4818433159602,
+        "trades": 5.0
+      },
+      "DOT_USDT_PERP": {
+        "net_result_usd": 433.98896427460295,
+        "trades": 4.625
+      },
+      "DUSK_USDT_PERP": {
+        "net_result_usd": 229.5174088826255,
+        "trades": 1.75
+      },
+      "EDU_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "EGLD_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "ENA_USDT_PERP": {
+        "net_result_usd": -71.9483291924013,
+        "trades": 3.5
+      },
+      "ENS_USDT_PERP": {
+        "net_result_usd": 454.00130723101853,
+        "trades": 4.125
+      },
+      "ETC_USDT_PERP": {
+        "net_result_usd": 681.6681994350892,
+        "trades": 4.125
+      },
+      "ETHFI_USDT_PERP": {
+        "net_result_usd": 84.7741385986576,
+        "trades": 4.0
+      },
+      "ETH_USDT_PERP": {
+        "net_result_usd": 678.62506913428,
+        "trades": 4.25
+      },
+      "FARTCOIN_USDT_PERP": {
+        "net_result_usd": 181.52321132966847,
+        "trades": 1.25
+      },
+      "FET_USDT_PERP": {
+        "net_result_usd": 492.03335480303866,
+        "trades": 2.375
+      },
+      "FIL_USDT_PERP": {
+        "net_result_usd": 880.1272939605203,
+        "trades": 3.0
+      },
+      "FLOKI_USDT_PERP": {
+        "net_result_usd": 38.492699661936165,
+        "trades": 6.5
+      },
+      "GALA_USDT_PERP": {
+        "net_result_usd": 593.1344659778373,
+        "trades": 2.25
+      },
+      "GMX_USDT_PERP": {
+        "net_result_usd": 169.75375112212703,
+        "trades": 2.0
+      },
+      "GRT_USDT_PERP": {
+        "net_result_usd": 125.60684428466134,
+        "trades": 1.25
+      },
+      "HBAR_USDT_PERP": {
+        "net_result_usd": 150.8541429089576,
+        "trades": 3.375
+      },
+      "HYPE_USDT_PERP": {
+        "net_result_usd": 30.979888988024197,
+        "trades": 1.25
+      },
+      "ICP_USDT_PERP": {
+        "net_result_usd": 133.88567947796955,
+        "trades": 3.875
+      },
+      "IMX_USDT_PERP": {
+        "net_result_usd": 493.28809777590317,
+        "trades": 2.5
+      },
+      "INJ_USDT_PERP": {
+        "net_result_usd": 618.5517233351617,
+        "trades": 5.875
+      },
+      "IOTA_USDT_PERP": {
+        "net_result_usd": 358.64756252101307,
+        "trades": 2.375
+      },
+      "IO_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "JASMY_USDT_PERP": {
+        "net_result_usd": 135.0111365800315,
+        "trades": 2.5
+      },
+      "JTO_USDT_PERP": {
+        "net_result_usd": 211.0729947616104,
+        "trades": 5.125
+      },
+      "JUP_USDT_PERP": {
+        "net_result_usd": 0.1072169982183695,
+        "trades": 3.875
+      },
+      "KAITO_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "KAS_USDT_PERP": {
+        "net_result_usd": 1188.5092799511685,
+        "trades": 8.125
+      },
+      "KAVA_USDT_PERP": {
+        "net_result_usd": 186.61529626501647,
+        "trades": 3.75
+      },
+      "LDO_USDT_PERP": {
+        "net_result_usd": 500.4119104665888,
+        "trades": 3.625
+      },
+      "LINK_USDT_PERP": {
+        "net_result_usd": 654.0783834918141,
+        "trades": 5.25
+      },
+      "LPT_USDT_PERP": {
+        "net_result_usd": 272.57522471673116,
+        "trades": 3.875
+      },
+      "LSK_USDT_PERP": {
+        "net_result_usd": -0.8486879103528127,
+        "trades": 2.5
+      },
+      "LTC_USDT_PERP": {
+        "net_result_usd": 772.2821092377077,
+        "trades": 4.75
+      },
+      "LUNC_USDT_PERP": {
+        "net_result_usd": 272.3363181440127,
+        "trades": 1.25
+      },
+      "MAGIC_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "MANA_USDT_PERP": {
+        "net_result_usd": 89.5488222324355,
+        "trades": 2.0
+      },
+      "MEME_USDT_PERP": {
+        "net_result_usd": 447.47418612014417,
+        "trades": 5.125
+      },
+      "METIS_USDT_PERP": {
+        "net_result_usd": 102.81460476899835,
+        "trades": 1.125
+      },
+      "NEAR_USDT_PERP": {
+        "net_result_usd": 560.7881401062025,
+        "trades": 5.0
+      },
+      "NEO_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "NMR_USDT_PERP": {
+        "net_result_usd": 325.5603954339472,
+        "trades": 1.0
+      },
+      "OGN_USDT_PERP": {
+        "net_result_usd": 166.45553165585514,
+        "trades": 1.0
+      },
+      "ONDO_USDT_PERP": {
+        "net_result_usd": 168.04396320475615,
+        "trades": 4.625
+      },
+      "ONT_USDT_PERP": {
+        "net_result_usd": -1.2650871240150288,
+        "trades": 0.25
+      },
+      "OP_USDT_PERP": {
+        "net_result_usd": 890.122581137303,
+        "trades": 5.125
+      },
+      "ORDI_USDT_PERP": {
+        "net_result_usd": 664.8034011051863,
+        "trades": 4.625
+      },
+      "PAXG_USDT_PERP": {
+        "net_result_usd": 0.6686974364588592,
+        "trades": 0.5
+      },
+      "PENDLE_USDT_PERP": {
+        "net_result_usd": 591.5395539487625,
+        "trades": 4.75
+      },
+      "PENGU_USDT_PERP": {
+        "net_result_usd": -8.230395647993179,
+        "trades": 0.5
+      },
+      "PEOPLE_USDT_PERP": {
+        "net_result_usd": 310.13896418141536,
+        "trades": 3.875
+      },
+      "PEPE_USDT_PERP": {
+        "net_result_usd": 1015.2719445796913,
+        "trades": 8.5
+      },
+      "PI_USDT_PERP": {
+        "net_result_usd": -14.121453003747808,
+        "trades": 1.25
+      },
+      "POLYX_USDT_PERP": {
+        "net_result_usd": 23.131940163384364,
+        "trades": 2.5
+      },
+      "POL_USDT_PERP": {
+        "net_result_usd": 10.854783497113885,
+        "trades": 1.0
+      },
+      "PORTAL_USDT_PERP": {
+        "net_result_usd": 136.96582843683106,
+        "trades": 2.0
+      },
+      "POWR_USDT_PERP": {
+        "net_result_usd": 141.61887678592922,
+        "trades": 1.5
+      },
+      "PYTH_USDT_PERP": {
+        "net_result_usd": 281.41858157409035,
+        "trades": 6.5
+      },
+      "QTUM_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "RATS_USDT_PERP": {
+        "net_result_usd": 1235.7101840212683,
+        "trades": 4.5
+      },
+      "RSR_USDT_PERP": {
+        "net_result_usd": 75.12629590286832,
+        "trades": 2.625
+      },
+      "RUNE_USDT_PERP": {
+        "net_result_usd": 634.8453721168548,
+        "trades": 4.75
+      },
+      "SAGA_USDT_PERP": {
+        "net_result_usd": 145.99271737575665,
+        "trades": 1.5
+      },
+      "SAND_USDT_PERP": {
+        "net_result_usd": 657.403530168795,
+        "trades": 3.5
+      },
+      "SEI_USDT_PERP": {
+        "net_result_usd": 489.3940425720119,
+        "trades": 5.0
+      },
+      "SHIB_USDT_PERP": {
+        "net_result_usd": 519.6540911872211,
+        "trades": 6.25
+      },
+      "SKL_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "SNX_USDT_PERP": {
+        "net_result_usd": 443.16957464666496,
+        "trades": 2.0
+      },
+      "SOL_USDT_PERP": {
+        "net_result_usd": 611.5075545820854,
+        "trades": 5.125
+      },
+      "STRK_USDT_PERP": {
+        "net_result_usd": 133.34877258593252,
+        "trades": 3.875
+      },
+      "STX_USDT_PERP": {
+        "net_result_usd": 783.9398266586246,
+        "trades": 5.625
+      },
+      "SUI_USDT_PERP": {
+        "net_result_usd": 562.8401949032126,
+        "trades": 5.25
+      },
+      "SUPER_USDT_PERP": {
+        "net_result_usd": 339.0505160723136,
+        "trades": 2.75
+      },
+      "SUSHI_USDT_PERP": {
+        "net_result_usd": 489.9356254014879,
+        "trades": 2.5
+      },
+      "S_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "TAO_USDT_PERP": {
+        "net_result_usd": 215.45087093556708,
+        "trades": 2.625
+      },
+      "THETA_USDT_PERP": {
+        "net_result_usd": 90.10712724358253,
+        "trades": 4.0
+      },
+      "TIA_USDT_PERP": {
+        "net_result_usd": 467.19230147039616,
+        "trades": 4.5
+      },
+      "TNSR_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "TRB_USDT_PERP": {
+        "net_result_usd": 741.0110524453063,
+        "trades": 2.25
+      },
+      "TRUMP_USDT_PERP": {
+        "net_result_usd": -13.08504436263529,
+        "trades": 0.5
+      },
+      "TRX_USDT_PERP": {
+        "net_result_usd": 100.43135692534648,
+        "trades": 9.0
+      },
+      "TURBO_USDT_PERP": {
+        "net_result_usd": 87.73028629790217,
+        "trades": 3.75
+      },
+      "TWT_USDT_PERP": {
+        "net_result_usd": 333.9662066677214,
+        "trades": 2.875
+      },
+      "UNI_USDT_PERP": {
+        "net_result_usd": 224.6694247740336,
+        "trades": 4.25
+      },
+      "USDC_USDT_PERP": {
+        "net_result_usd": 0.0,
+        "trades": 0.0
+      },
+      "USTC_USDT_PERP": {
+        "net_result_usd": 340.1000895797125,
+        "trades": 2.75
+      },
+      "USUAL_USDT_PERP": {
+        "net_result_usd": -17.11398529821227,
+        "trades": 0.25
+      },
+      "VET_USDT_PERP": {
+        "net_result_usd": 136.30170862420616,
+        "trades": 3.25
+      },
+      "WIF_USDT_PERP": {
+        "net_result_usd": 213.7409617934295,
+        "trades": 4.375
+      },
+      "WLD_USDT_PERP": {
+        "net_result_usd": 659.0525463766717,
+        "trades": 5.625
+      },
+      "W_USDT_PERP": {
+        "net_result_usd": -12.085194157544839,
+        "trades": 1.0
+      },
+      "XLM_USDT_PERP": {
+        "net_result_usd": 407.1446202195785,
+        "trades": 4.125
+      },
+      "XRP_USDT_PERP": {
+        "net_result_usd": 671.4046120258175,
+        "trades": 3.875
+      },
+      "XTZ_USDT_PERP": {
+        "net_result_usd": 3.6725561223235057,
+        "trades": 1.625
+      },
+      "XVG_USDT_PERP": {
+        "net_result_usd": -1.6254572297533714,
+        "trades": 0.25
+      },
+      "YFI_USDT_PERP": {
+        "net_result_usd": 483.37037915204905,
+        "trades": 1.625
+      },
+      "YGG_USDT_PERP": {
+        "net_result_usd": 539.8966824106749,
+        "trades": 2.875
+      },
+      "ZEC_USDT_PERP": {
+        "net_result_usd": 13.672383924936048,
+        "trades": 0.5
+      },
+      "ZEN_USDT_PERP": {
+        "net_result_usd": 227.40598951203944,
+        "trades": 3.875
+      },
+      "ZRX_USDT_PERP": {
+        "net_result_usd": 47.51566526199576,
+        "trades": 1.25
+      }
+    },
+    "checks": {
+      "better_than_always_hedged": false,
+      "enough_coins": true,
+      "enough_trades_in_every_year": true,
+      "mean_return_is_significant": true,
+      "most_coins_profit": true,
+      "profit_after_stress_costs": true,
+      "profit_exceeds_drawdown": true,
+      "profit_in_every_year": true,
+      "profit_without_best_coins": true
+    },
+    "daily_drawdown_pct": 0.1370161071743814,
+    "outcome": "REJECT",
+    "result_parts": {
+      "costs_usd": 13199.902941147475,
+      "funding_usd": 51089.28397828854,
+      "liquidations": 0.25,
+      "price_gap_usd": 896.0581597939641
+    },
+    "total_return_pct": 5.134031590719346,
+    "total_return_with_stress_costs_pct": 2.73920869646731,
+    "total_return_without_best_coins_pct": 4.671363821137375,
+    "year_return_pct": [
+      4.228768856579657,
+      0.8685344210342061
+    ],
+    "year_trades_per_setting": [
+      161.0,
+      245.25
+    ]
+  },
+  "run": {
+    "main_sha": "2d3fb2730373a48175e0a0eaf114743472cf0cb1",
+    "plan": "config/hedged_funding_plan_v0_1.json",
+    "provider_requests": 3327,
+    "run_id": "51111314237",
+    "sources": [
+      {
+        "candles": 4410,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1690502400000,
+        "funding_rows": 2204,
+        "rows_sha256": "61edacc92dc63c63eb66384116348b4d979a63e33dfc66a0c3a42c9103760f6e",
+        "symbol": "AAVE_USDT_PERP"
+      },
+      {
+        "candles": 5357,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1676865600000,
+        "funding_rows": 2678,
+        "rows_sha256": "8e23611420d4b61b5700ad79949549aebd7d9bb49ee602289399cab06cc67006",
+        "symbol": "ADA_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "AERO_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "39fa1035e0c57300595913b4e0cf1db72e365e0bb14b825a63f987987d36fe61",
+        "symbol": "ALGO_USDT_PERP"
+      },
+      {
+        "candles": 3316,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1706256000000,
+        "funding_rows": 3315,
+        "rows_sha256": "d8a6f296622911e0d183a80b1a2f13b7ad55269ca0462b868d5ea2b5a8011777",
+        "symbol": "ALT_USDT_PERP"
+      },
+      {
+        "candles": 4458,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689811200000,
+        "funding_rows": 2228,
+        "rows_sha256": "309ec2881b1abd891dee408aa53d9d4b95d3117456b3eefcb09d83e7096da556",
+        "symbol": "APE_USDT_PERP"
+      },
+      {
+        "candles": 4204,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1693468800000,
+        "funding_rows": 4031,
+        "rows_sha256": "a50c12eac275a01a400cb072c1f00a0bfe07d29af7a76f8ec712d3e632f65369",
+        "symbol": "API3_USDT_PERP"
+      },
+      {
+        "candles": 5273,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1678075200000,
+        "funding_rows": 2636,
+        "rows_sha256": "fde1e77153c84aba77aeb2878ea137f0ff064aad75670610f70f735fd394bc95",
+        "symbol": "APT_USDT_PERP"
+      },
+      {
+        "candles": 5165,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1679630400000,
+        "funding_rows": 2582,
+        "rows_sha256": "b897bc6bad64858f972d445108bdc4b798b6ceaaff07269110d134da611e4f11",
+        "symbol": "ARB_USDT_PERP"
+      },
+      {
+        "candles": 4168,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1693987200000,
+        "funding_rows": 2083,
+        "rows_sha256": "1bed4fea254d32ad68b83ec03ae337e9215e58b563fea8d5e8482c3b49369b84",
+        "symbol": "ARKM_USDT_PERP"
+      },
+      {
+        "candles": 4073,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1695355200000,
+        "funding_rows": 2036,
+        "rows_sha256": "6469814310fcf238a7bb91aa03c6bc6e0bea1e365e95bad47a1e4bc4e11cdf62",
+        "symbol": "AR_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "ASTER_USDT_PERP"
+      },
+      {
+        "candles": 1768,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1728547200000,
+        "funding_rows": 1218,
+        "rows_sha256": "bf63cf45014d142b3596ac5b9709c2226d23c69e71f0572224ee0d2dfaf9112a",
+        "symbol": "ATH_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "bd7d18f8d10f7b8c92b0233423512ff6575c1aca7b71481ddb5d28a03d906809",
+        "symbol": "ATOM_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "6b9e521e1b54018956e3c2113289721048b07d8b1f47cb39d926d772c2853cca",
+        "symbol": "AVAX_USDT_PERP"
+      },
+      {
+        "candles": 3544,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1702972800000,
+        "funding_rows": 4002,
+        "rows_sha256": "8f1408c3aee09670ff0147246afb01a1b6f0c9de98d0a3d0040f669057c4dc04",
+        "symbol": "AXL_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "acba48bc6e0925751d959323db7ec187bd721048fb19e3355e820ce30ea5e72e",
+        "symbol": "AXS_USDT_PERP"
+      },
+      {
+        "candles": 388,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1748419200000,
+        "funding_rows": 387,
+        "rows_sha256": "108240693a439fef418e79d4d86d0d9f28c19316eb9a471c9fa2ac99bbb69ffb",
+        "symbol": "A_USDT_PERP"
+      },
+      {
+        "candles": 3749,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700020800000,
+        "funding_rows": 1874,
+        "rows_sha256": "05919a697b974a99af84f026043a7f2c5b98fbe975eb85a8b39123fe7c4873b2",
+        "symbol": "BAT_USDT_PERP"
+      },
+      {
+        "candles": 4577,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1688097600000,
+        "funding_rows": 2288,
+        "rows_sha256": "3df5438e930189bfe71901e2eff67b480082652d0f8a162ede265cc485841879",
+        "symbol": "BCH_USDT_PERP"
+      },
+      {
+        "candles": 3582,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1702425600000,
+        "funding_rows": 3581,
+        "rows_sha256": "0416c7eaafc0389ba63bd34f1b655c02133155f26d33e3de0f9919c153f90574",
+        "symbol": "BEAMX_USDT_PERP"
+      },
+      {
+        "candles": 2811,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1713528000000,
+        "funding_rows": 1405,
+        "rows_sha256": "2cfb06d37cb53d98b11eb7707520dfb2b88c3b723bb32e102bc7aff3839b7734",
+        "symbol": "BICO_USDT_PERP"
+      },
+      {
+        "candles": 4953,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1682683200000,
+        "funding_rows": 2476,
+        "rows_sha256": "201e3da6e3cf0230cbaf2b987c06ef7443ed77b5bff90870c74d6adf1496bf8e",
+        "symbol": "BLUR_USDT_PERP"
+      },
+      {
+        "candles": 5357,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1676865600000,
+        "funding_rows": 2678,
+        "rows_sha256": "6a834048a2ee35afae89f46e91983f5b3fe885e3f9cafd94c43f7f59b60fd6e5",
+        "symbol": "BNB_USDT_PERP"
+      },
+      {
+        "candles": 3017,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1710561600000,
+        "funding_rows": 3015,
+        "rows_sha256": "0f72aa8324933634cf44656b435e5f3a53ff5a847833366a20fbae278d9e149d",
+        "symbol": "BOME_USDT_PERP"
+      },
+      {
+        "candles": 3705,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700654400000,
+        "funding_rows": 2260,
+        "rows_sha256": "d04944db4c565100eac3a3b47bb4f770210400769038017a241cca025ab3dc48",
+        "symbol": "BONK_USDT_PERP"
+      },
+      {
+        "candles": 5604,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 2,
+        "contiguous_parts": 1,
+        "first_time_ms": 1673308800000,
+        "funding_rows": 2803,
+        "rows_sha256": "239689020a3bdcf8203cd2ab9c2c1ea6f7b24e44d70488775496297674c97e69",
+        "symbol": "BTC_USDT_PERP"
+      },
+      {
+        "candles": 3798,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1699315200000,
+        "funding_rows": 3797,
+        "rows_sha256": "cb838def5d0ad9a8558cee1994315d4a43b30407988ac38f69dad21431795d05",
+        "symbol": "CAKE_USDT_PERP"
+      },
+      {
+        "candles": 4326,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691712000000,
+        "funding_rows": 2162,
+        "rows_sha256": "3b96be787ef1adac403f8029c2c82d3e09e63fdee503c808f1fc0802c6f2a2b5",
+        "symbol": "CHZ_USDT_PERP"
+      },
+      {
+        "candles": 4294,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1692172800000,
+        "funding_rows": 2146,
+        "rows_sha256": "e82e79d9994f0220051d9dc06f14d1309a06b45276c0dc51a01bf7ea425cbe47",
+        "symbol": "CKB_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "COAI_USDT_PERP"
+      },
+      {
+        "candles": 4542,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1688601600000,
+        "funding_rows": 2270,
+        "rows_sha256": "9b33ecd735a874a43a33fa1d33331a834954a5b3b0d7cc44154ca74515fe46b4",
+        "symbol": "COMP_USDT_PERP"
+      },
+      {
+        "candles": 3126,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1708992000000,
+        "funding_rows": 1562,
+        "rows_sha256": "e83b16fb22d5fd0ed084e5f9b09b02badc805cf70a15995d68e257769d2a2c44",
+        "symbol": "COTI_USDT_PERP"
+      },
+      {
+        "candles": 3737,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700193600000,
+        "funding_rows": 1868,
+        "rows_sha256": "89db93eeeb813ac1c68be6002ab14ac3d2817482e49f91a00e22c8893afdab21",
+        "symbol": "CRO_USDT_PERP"
+      },
+      {
+        "candles": 4458,
+        "candles_range_repaired": 6,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689811200000,
+        "funding_rows": 2228,
+        "rows_sha256": "7aaf8c7319531c6e0a0b96cbca076f227f9460bf97a6afeb0355e7d7f97ab1f4",
+        "symbol": "CRV_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 873,
+        "rows_sha256": "6590e79561af551e46a29b74060ccea3a267314013e7c13e296817b4f2f5bc1f",
+        "symbol": "CVX_USDT_PERP"
+      },
+      {
+        "candles": 2056,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1724400000000,
+        "funding_rows": 1027,
+        "rows_sha256": "b7e3b52553167db8f138eea01cc342d3c2c85cc24cbe1809f05d54ac407d01d2",
+        "symbol": "DASH_USDT_PERP"
+      },
+      {
+        "candles": 3046,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1710144000000,
+        "funding_rows": 3045,
+        "rows_sha256": "a114da3856a163cc7aae744534261a988bc7c24bbbce57e0ca7e7511edeb4e8b",
+        "symbol": "DODO_USDT_PERP"
+      },
+      {
+        "candles": 5357,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1676865600000,
+        "funding_rows": 2678,
+        "rows_sha256": "349add1b5b117746b2a55221b1c120b716a1f5a20d0f30e48cd180dd80ee1059",
+        "symbol": "DOGE_USDT_PERP"
+      },
+      {
+        "candles": 5009,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1681876800000,
+        "funding_rows": 2504,
+        "rows_sha256": "3eace8c9b0241df4ea1c0986f6922eea0a1b3cbc527f29b462aca385f7f99100",
+        "symbol": "DOT_USDT_PERP"
+      },
+      {
+        "candles": 3749,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700020800000,
+        "funding_rows": 1874,
+        "rows_sha256": "3967f432abce783293d1dce436cf98e3419b0ff624f24fc52a2042beb8c18361",
+        "symbol": "DUSK_USDT_PERP"
+      },
+      {
+        "candles": 4073,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1695355200000,
+        "funding_rows": 2036,
+        "rows_sha256": "221f5131ccaa562131288812a1f8f0287a0777a3381081bb3a615cbc35bd7ba4",
+        "symbol": "EDU_USDT_PERP"
+      },
+      {
+        "candles": 3910,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1697702400000,
+        "funding_rows": 1954,
+        "rows_sha256": "3ebbaa493582b69e455f5085a4fb6300522f0d7ae6e12efd0998f7f1de33b604",
+        "symbol": "EGLD_USDT_PERP"
+      },
+      {
+        "candles": 2904,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1712188800000,
+        "funding_rows": 2903,
+        "rows_sha256": "b38cac75a76c492fffa820933ff2f93464a4c1b0f34c7699740868672ffda33b",
+        "symbol": "ENA_USDT_PERP"
+      },
+      {
+        "candles": 4458,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689811200000,
+        "funding_rows": 2228,
+        "rows_sha256": "a5fc53d49032ee0d2f3b616e4fb23909a298247c9b6f60b36f9f3369dbeef206",
+        "symbol": "ENS_USDT_PERP"
+      },
+      {
+        "candles": 4512,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689033600000,
+        "funding_rows": 2255,
+        "rows_sha256": "d033ce6ac9af2f182f1a42fbbf289256008953be100e07d9fbcd729823ac045a",
+        "symbol": "ETC_USDT_PERP"
+      },
+      {
+        "candles": 3000,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1710806400000,
+        "funding_rows": 2999,
+        "rows_sha256": "3c1c43ecc99af06a0cb2bc8c9244eff3ca40443f7889d2cb4271b1b078f9c095",
+        "symbol": "ETHFI_USDT_PERP"
+      },
+      {
+        "candles": 5631,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 1,
+        "contiguous_parts": 1,
+        "first_time_ms": 1672920000000,
+        "funding_rows": 2816,
+        "rows_sha256": "55a62bd31b68cb2c4f3555e7cc00774508ab993b5930a1ebf882bdf3c01594ce",
+        "symbol": "ETH_USDT_PERP"
+      },
+      {
+        "candles": 1155,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1737374400000,
+        "funding_rows": 1154,
+        "rows_sha256": "d04bd5e55b63968ba1783308a82f6486e96a9a4b7a1fdedb20f098abc2f6c096",
+        "symbol": "FARTCOIN_USDT_PERP"
+      },
+      {
+        "candles": 3670,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 14,
+        "contiguous_parts": 2,
+        "first_time_ms": 1693987200000,
+        "funding_rows": 1828,
+        "rows_sha256": "06f618635150e3622f3ce9ecdef45984e5c77f77abb36cfc36919e14aafca1e4",
+        "symbol": "FET_USDT_PERP"
+      },
+      {
+        "candles": 5273,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1678075200000,
+        "funding_rows": 2636,
+        "rows_sha256": "5dfeaef65fb802647f8a8f04b908b5a81b1c27879bc2edeba6aba20ea6eeece6",
+        "symbol": "FIL_USDT_PERP"
+      },
+      {
+        "candles": 3880,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698134400000,
+        "funding_rows": 1939,
+        "rows_sha256": "6df0a88578e1ef252c05f5a2d17d20972dc09dbd7e3954652097e139ceafd1e1",
+        "symbol": "FLOKI_USDT_PERP"
+      },
+      {
+        "candles": 4800,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1684886400000,
+        "funding_rows": 2399,
+        "rows_sha256": "0d024e08c1089467068d2bd053c1574b75c1e0751276d6322ad9ac130f49370e",
+        "symbol": "GALA_USDT_PERP"
+      },
+      {
+        "candles": 4596,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1687824000000,
+        "funding_rows": 2297,
+        "rows_sha256": "ccd0230e2da8d55dfa37cc547d09ad440c77e89e3642445e181ad633eac24f61",
+        "symbol": "GMX_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "ec43fe4e256492fe5a6e44352b366f0c0480670c921e4c0eaea8081c7fe8de55",
+        "symbol": "GRT_USDT_PERP"
+      },
+      {
+        "candles": 4294,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1692172800000,
+        "funding_rows": 2146,
+        "rows_sha256": "04b3d27fa3f9af8f73192fa1d068dc39de3b0b492f3b0abf3533877044d1b3ad",
+        "symbol": "HBAR_USDT_PERP"
+      },
+      {
+        "candles": 881,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1741320000000,
+        "funding_rows": 547,
+        "rows_sha256": "034235ef9698bf8d70e476ef799c4b504e26046550ae62f7b322e53c1957e3ae",
+        "symbol": "HYPE_USDT_PERP"
+      },
+      {
+        "candles": 3448,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1704355200000,
+        "funding_rows": 3649,
+        "rows_sha256": "a95cc35decbb8eccfd3ef9cf51933f05e7ceb774fbc1ce3e0c9b2035a44f9b69",
+        "symbol": "ICP_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 4116,
+        "rows_sha256": "3f3f4906805bc7fbf9b0eed866293102ae67a38e2e985010c33ae45b44f26b16",
+        "symbol": "IMX_USDT_PERP"
+      },
+      {
+        "candles": 4961,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1682568000000,
+        "funding_rows": 2480,
+        "rows_sha256": "57d822a1e6eb54f0ac8de99dbdf509fe80041dda9360cfcfac982603873c5f05",
+        "symbol": "INJ_USDT_PERP"
+      },
+      {
+        "candles": 1437,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1733313600000,
+        "funding_rows": 718,
+        "rows_sha256": "13584af95aad1ad727078e2b03538a71cd11474acb5c86955d70640159b68c0a",
+        "symbol": "IOST_USDT_PERP"
+      },
+      {
+        "candles": 4326,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691712000000,
+        "funding_rows": 2162,
+        "rows_sha256": "2f5363e2d38736eb2fbb859f12663ff5bc5169adb481e07b6525289a0cd62e8b",
+        "symbol": "IOTA_USDT_PERP"
+      },
+      {
+        "candles": 2482,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1718265600000,
+        "funding_rows": 2482,
+        "rows_sha256": "8d6f34734c645b0dc4bb9c50ea8324b2cb6f03b34c298bf16b8fd6807add6871",
+        "symbol": "IO_USDT_PERP"
+      },
+      {
+        "candles": 3874,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698220800000,
+        "funding_rows": 1936,
+        "rows_sha256": "79394ff7a28a478b369a06bef9dcf1d25ca5a740b4dcbce8ae8612a807d2c562",
+        "symbol": "JASMY_USDT_PERP"
+      },
+      {
+        "candles": 3610,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1702022400000,
+        "funding_rows": 3609,
+        "rows_sha256": "1b7d962da07abb57c82705569013533e5c4ae6ee40454af23191d446e1fd9979",
+        "symbol": "JTO_USDT_PERP"
+      },
+      {
+        "candles": 3281,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1706760000000,
+        "funding_rows": 3280,
+        "rows_sha256": "17c40f59e248acc9f16c39f3f65f180296cbdc0a2182a86537bbd323e43210d3",
+        "symbol": "JUP_USDT_PERP"
+      },
+      {
+        "candles": 965,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1740110400000,
+        "funding_rows": 964,
+        "rows_sha256": "ba302645a838df803a96262c507ae793c7cb91f45ba66b3c5f01affd971b4dd2",
+        "symbol": "KAITO_USDT_PERP"
+      },
+      {
+        "candles": 3737,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700193600000,
+        "funding_rows": 3736,
+        "rows_sha256": "9844b06451e68e5e53fc78839b6a4db2dc137ebdf7743154c692c5e8df25f4fb",
+        "symbol": "KAS_USDT_PERP"
+      },
+      {
+        "candles": 4787,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685073600000,
+        "funding_rows": 2393,
+        "rows_sha256": "b38dd6b54f0b3d1517db91dbce08d0284e5b4780a3f4b26f0ebd2dae00753840",
+        "symbol": "KAVA_USDT_PERP"
+      },
+      {
+        "candles": 5135,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1680062400000,
+        "funding_rows": 2567,
+        "rows_sha256": "4806fc1a2f0b9021ec2063ab61b722e7d5abed685b757699dd7c09d5cb4d2af6",
+        "symbol": "LDO_USDT_PERP"
+      },
+      {
+        "candles": 4800,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1684886400000,
+        "funding_rows": 2399,
+        "rows_sha256": "eb681d407cb50ad482e7092cb5a8a8b8fc0602f2b098e1a6003a1268ddba78d1",
+        "symbol": "LINK_USDT_PERP"
+      },
+      {
+        "candles": 4306,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1692000000000,
+        "funding_rows": 4992,
+        "rows_sha256": "aaeee327de66465c27c2b85addb683f0306f254c4abde7214dcd2e503dc63c73",
+        "symbol": "LPT_USDT_PERP"
+      },
+      {
+        "candles": 3316,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1706256000000,
+        "funding_rows": 3315,
+        "rows_sha256": "3289ed75a5cb96bcaea95fd450ce2b0e495844b9f8ef37cd8ba2d7d50edccf43",
+        "symbol": "LSK_USDT_PERP"
+      },
+      {
+        "candles": 5357,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1676865600000,
+        "funding_rows": 2678,
+        "rows_sha256": "08e7fe50a506f8ef8aa764e559e9280caffdd5b1dfd4a5f61ef1493418170565",
+        "symbol": "LTC_USDT_PERP"
+      },
+      {
+        "candles": 3737,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700193600000,
+        "funding_rows": 1868,
+        "rows_sha256": "81e1c6cedb22457ffea1820cf4b555df8b3491837cb7f2c459abadb2df1f5f8c",
+        "symbol": "LUNC_USDT_PERP"
+      },
+      {
+        "candles": 4073,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1695355200000,
+        "funding_rows": 2340,
+        "rows_sha256": "8c3a8aef959807e55062ed30df2595a2896ab47d2747d542490fbb02ab7a7330",
+        "symbol": "MAGIC_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "ad1749db91300a287a57350c773eccbda3dc0a38db42f1b4f3b795e914b833ba",
+        "symbol": "MANA_USDT_PERP"
+      },
+      {
+        "candles": 3819,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1699012800000,
+        "funding_rows": 3818,
+        "rows_sha256": "ba3bd4429ac37f59fd3119a586e70ec3edc0ad8bb24a2a787c0d74a6fc22f07b",
+        "symbol": "MEME_USDT_PERP"
+      },
+      {
+        "candles": 3371,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1705464000000,
+        "funding_rows": 2509,
+        "rows_sha256": "1d4cb9949818a83393a8ab628279852f97d963cefd6a1cae410a39113b4cd365",
+        "symbol": "METIS_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "NAORIS_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "04dcfa1f8d3192f1db992d7048044d0663dc9128a00624867b11c14d9797923a",
+        "symbol": "NEAR_USDT_PERP"
+      },
+      {
+        "candles": 3844,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698652800000,
+        "funding_rows": 1921,
+        "rows_sha256": "931cf4226a8c6dafa7bd6347549e3447b5892b32509d946098cd6b5c9d53a816",
+        "symbol": "NEO_USDT_PERP"
+      },
+      {
+        "candles": 4168,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1693987200000,
+        "funding_rows": 4013,
+        "rows_sha256": "7d66d782db14edd4099108dfcf0cd1a9f8176e5f0c80f046e402dd8fc986e2ae",
+        "symbol": "NMR_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "72ce0c8b6daeb8bb6f681c5dbd9941417d0fce889f0d624e4a7d0bd42ae07388",
+        "symbol": "OGN_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "OKB_USDT_PERP"
+      },
+      {
+        "candles": 3341,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1705896000000,
+        "funding_rows": 3340,
+        "rows_sha256": "cbfb09f27ddff4e8efa1d37f79384f5deca32d000248323f8ec06f6a5e30e488",
+        "symbol": "ONDO_USDT_PERP"
+      },
+      {
+        "candles": 3789,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1699444800000,
+        "funding_rows": 1894,
+        "rows_sha256": "260c9f1f78d6824a78dcad531e2a89539ef259cc52deb59f3842aa51a8ee4874",
+        "symbol": "ONT_USDT_PERP"
+      },
+      {
+        "candles": 5273,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1678075200000,
+        "funding_rows": 2636,
+        "rows_sha256": "2b35ee167e7e0ff687b1a3d40a84ae0493bbff456cb78a91793b749038fbd49b",
+        "symbol": "OP_USDT_PERP"
+      },
+      {
+        "candles": 3874,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698220800000,
+        "funding_rows": 3833,
+        "rows_sha256": "0281882253928f2b17e79ecd750127b56162fd8a25c3c5284b70b101bead97b6",
+        "symbol": "ORDI_USDT_PERP"
+      },
+      {
+        "candles": 759,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1743076800000,
+        "funding_rows": 758,
+        "rows_sha256": "0453c6368bf2d7994ccc908da54aa07f7b89974fe5d13573193454b783df4501",
+        "symbol": "PAXG_USDT_PERP"
+      },
+      {
+        "candles": 4073,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1695355200000,
+        "funding_rows": 2036,
+        "rows_sha256": "2328a007a7807f276099e1312591bc7f9dd65ecc3545a3e72fdf0e6017ed6c91",
+        "symbol": "PENDLE_USDT_PERP"
+      },
+      {
+        "candles": 1313,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1735099200000,
+        "funding_rows": 1313,
+        "rows_sha256": "24156a019fa2ba49bbed891dc4e0dac078ee38d97ce7522d53af58c957744f41",
+        "symbol": "PENGU_USDT_PERP"
+      },
+      {
+        "candles": 3749,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700020800000,
+        "funding_rows": 1874,
+        "rows_sha256": "7ebb2332f433755dfd88ebf93fc1cbf3059c21c8b8a7ab80c74ff156b932ca9e",
+        "symbol": "PEOPLE_USDT_PERP"
+      },
+      {
+        "candles": 4907,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1683345600000,
+        "funding_rows": 2453,
+        "rows_sha256": "0376153dfe51fed207f418d91b9d706e6e28d004f439191c62a8dfdffdda8438",
+        "symbol": "PEPE_USDT_PERP"
+      },
+      {
+        "candles": 1276,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1735632000000,
+        "funding_rows": 1275,
+        "rows_sha256": "810048b186d9f8f5d3819798431b5cd498ccf156bfaa511375fa79810ea047a5",
+        "symbol": "PHA_USDT_PERP"
+      },
+      {
+        "candles": 970,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1740038400000,
+        "funding_rows": 969,
+        "rows_sha256": "b29dec805da51fb483f43bafed0005dfdfcac0664cbf7cc37b4e8b1676689276",
+        "symbol": "PI_USDT_PERP"
+      },
+      {
+        "candles": 3874,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698220800000,
+        "funding_rows": 3873,
+        "rows_sha256": "e95a20903563179889f8ce931d0d495a6b3cc0d1f56071f8292e2fc51cb963f8",
+        "symbol": "POLYX_USDT_PERP"
+      },
+      {
+        "candles": 1925,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1726286400000,
+        "funding_rows": 1924,
+        "rows_sha256": "e0113cb22758991cc3a95e7a33b76c8c32b6024a7b05210a2550cbd8a7eb5809",
+        "symbol": "POL_USDT_PERP"
+      },
+      {
+        "candles": 3107,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1709265600000,
+        "funding_rows": 3106,
+        "rows_sha256": "d13bacb18f0ce5797f0d589fdeb040af5da7e91cf726cfa7d30698ff25c1bfd8",
+        "symbol": "PORTAL_USDT_PERP"
+      },
+      {
+        "candles": 3864,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698364800000,
+        "funding_rows": 3861,
+        "rows_sha256": "88f61ed9e53c8db25f2afbbae8d84015cdf7f06d8f417d75d23e785e99b4ee21",
+        "symbol": "POWR_USDT_PERP"
+      },
+      {
+        "candles": 3712,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700553600000,
+        "funding_rows": 3707,
+        "rows_sha256": "eafb146b65f8cc2888b7fb040473dacc581d2ffd3fc8d1600aec331608b32f30",
+        "symbol": "PYTH_USDT_PERP"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 0,
+        "first_time_ms": null,
+        "funding_rows": 0,
+        "rows_sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+        "symbol": "QNT_USDT_PERP"
+      },
+      {
+        "candles": 3844,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698652800000,
+        "funding_rows": 1921,
+        "rows_sha256": "b4b8fa1000f76967dbddb9cd11cc4c7dcc6cabe0bc69c80d7f660cdeca2e0593",
+        "symbol": "QTUM_USDT_PERP"
+      },
+      {
+        "candles": 3582,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1702425600000,
+        "funding_rows": 3520,
+        "rows_sha256": "0a3dfd867d19fb7d2cb833a5d7375420cec3fa1559d46463267b8923f4b5c900",
+        "symbol": "RATS_USDT_PERP"
+      },
+      {
+        "candles": 444,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1747612800000,
+        "funding_rows": 443,
+        "rows_sha256": "ec5e8a7296ee433d0ad348ba301d42d062e7c565e8f9ce1c82beaa0e0959f64f",
+        "symbol": "RAY_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "f58f4e6d18fdccc45f5da74ca758fbd646f5bbfa724e41ca33bb3112005d3311",
+        "symbol": "RSR_USDT_PERP"
+      },
+      {
+        "candles": 4306,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1692000000000,
+        "funding_rows": 2152,
+        "rows_sha256": "3c5ea01a827e60c55dadf6a978419c9967c38acfeee164eb5841f39f5edaf00e",
+        "symbol": "RUNE_USDT_PERP"
+      },
+      {
+        "candles": 2865,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1712750400000,
+        "funding_rows": 2864,
+        "rows_sha256": "d57ca46e9c9497ed4a0a1185da3b065398d2a8cea04bad8954d8af445cd896ae",
+        "symbol": "SAGA_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "1d4e0a2a53c82a2698d38adbe71202af966c0e5931bbc0a059ff591f5111f349",
+        "symbol": "SAND_USDT_PERP"
+      },
+      {
+        "candles": 4290,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1692230400000,
+        "funding_rows": 2144,
+        "rows_sha256": "038733c88d680a69eea21d312f2d6fdaebacdd538b1d551a00372a11eb305c6c",
+        "symbol": "SEI_USDT_PERP"
+      },
+      {
+        "candles": 4348,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691395200000,
+        "funding_rows": 2173,
+        "rows_sha256": "86ea0fb8d256b374b9c39bd065c0a5512717866887aaa22bf876a682c2f3e0d6",
+        "symbol": "SHIB_USDT_PERP"
+      },
+      {
+        "candles": 2963,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1711339200000,
+        "funding_rows": 1481,
+        "rows_sha256": "a128aa7d202b58f05d769149af44171586fa394fe941edb20c1d58e2cd3ae80e",
+        "symbol": "SKL_USDT_PERP"
+      },
+      {
+        "candles": 4410,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1690502400000,
+        "funding_rows": 2204,
+        "rows_sha256": "d76a10d873f6df33496ce26f1e8120253dc7828364b140bd53d187511f4fa57a",
+        "symbol": "SNX_USDT_PERP"
+      },
+      {
+        "candles": 5273,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1678075200000,
+        "funding_rows": 2636,
+        "rows_sha256": "3a4ff1385338dfc8d55503f927486a34f62e5b36a10c44798f267d69ac3fa924",
+        "symbol": "SOL_USDT_PERP"
+      },
+      {
+        "candles": 3160,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1708502400000,
+        "funding_rows": 3159,
+        "rows_sha256": "2b2ea6b6f91a34ff04a19621d32ab23d367df522aec922ca6d92a9b793d50679",
+        "symbol": "STRK_USDT_PERP"
+      },
+      {
+        "candles": 4596,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1687824000000,
+        "funding_rows": 2297,
+        "rows_sha256": "ee83a951cfb1430f6cf6c7534b35a85c2d7ee0362935527f39710709b79d247a",
+        "symbol": "STX_USDT_PERP"
+      },
+      {
+        "candles": 4919,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1683172800000,
+        "funding_rows": 2459,
+        "rows_sha256": "13144ca6dc167e9251998ea5b3cbbe1be716be5bb7d76452a8a6b54524217978",
+        "symbol": "SUI_USDT_PERP"
+      },
+      {
+        "candles": 3675,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1701086400000,
+        "funding_rows": 3674,
+        "rows_sha256": "89a364eaa40aca1ff0523345eec337b67d9b14dd4bfc8363cbff43d40fad7f64",
+        "symbol": "SUPER_USDT_PERP"
+      },
+      {
+        "candles": 4410,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1690502400000,
+        "funding_rows": 2204,
+        "rows_sha256": "708c5584b7638aedbbc3b811654d9fe11657addcadf5c8bc162c44ad0b86c00a",
+        "symbol": "SUSHI_USDT_PERP"
+      },
+      {
+        "candles": 1173,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1737115200000,
+        "funding_rows": 1173,
+        "rows_sha256": "a94eebce1aaa93cdc6b2692878adf3d434ec834c250cae2602b6e5955764745a",
+        "symbol": "S_USDT_PERP"
+      },
+      {
+        "candles": 2711,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1714968000000,
+        "funding_rows": 2710,
+        "rows_sha256": "241c361149c0377203b263c99459c0880eadd771cb483e9c60ceac097a2fe20f",
+        "symbol": "TAO_USDT_PERP"
+      },
+      {
+        "candles": 4961,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1682568000000,
+        "funding_rows": 2480,
+        "rows_sha256": "7c968a73842d7c1ff959ebd52d2c121de21ce6a87ec53d5074f54ca279d39b30",
+        "symbol": "THETA_USDT_PERP"
+      },
+      {
+        "candles": 3834,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698796800000,
+        "funding_rows": 3833,
+        "rows_sha256": "4561cee133007884975515336be95d0af74691a79070828cd15c7b9dc385439c",
+        "symbol": "TIA_USDT_PERP"
+      },
+      {
+        "candles": 2788,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1713859200000,
+        "funding_rows": 2787,
+        "rows_sha256": "0701a8a669f2827ae9b314145186ad051d04c97ab01a1bfbd3e5bab63fca1cb2",
+        "symbol": "TNSR_USDT_PERP"
+      },
+      {
+        "candles": 4216,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1693296000000,
+        "funding_rows": 4043,
+        "rows_sha256": "7ea40208e69b2cab22031349a7d517d60c18ed95ee5e82bf3b2c629650e39651",
+        "symbol": "TRB_USDT_PERP"
+      },
+      {
+        "candles": 1167,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1737201600000,
+        "funding_rows": 1166,
+        "rows_sha256": "b751747f7c4972cac4c774507389551516fe13d019c4abcc13b221b549ae1a12",
+        "symbol": "TRUMP_USDT_PERP"
+      },
+      {
+        "candles": 4373,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691035200000,
+        "funding_rows": 2186,
+        "rows_sha256": "c5e7a1ab1298384c6affd70cdb75c99972c01fec7277c6f3a9fd5c7406d48aab",
+        "symbol": "TRX_USDT_PERP"
+      },
+      {
+        "candles": 2544,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1717372800000,
+        "funding_rows": 2543,
+        "rows_sha256": "579558b8cfe1ee96499a05f89f78c80834a722222f9ba3d33303f865b827fce2",
+        "symbol": "TURBO_USDT_PERP"
+      },
+      {
+        "candles": 3798,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1699315200000,
+        "funding_rows": 3797,
+        "rows_sha256": "e2b4284063f5f96a412bd176d95bbc109fa1d1fa7a015db4ddd2cf2c061888b6",
+        "symbol": "TWT_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "9fcb19c9a87c2905cbade822446a2093913bcbe38b073864c6ffc634e48e4654",
+        "symbol": "UNI_USDT_PERP"
+      },
+      {
+        "candles": 4512,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689033600000,
+        "funding_rows": 2255,
+        "rows_sha256": "9623da58263763d2586bdf8f1190bbafaae75983f89b3f01c13cd4115483e525",
+        "symbol": "USDC_USDT_PERP"
+      },
+      {
+        "candles": 3675,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1701086400000,
+        "funding_rows": 3674,
+        "rows_sha256": "58ebdbd8d58ca20e92a3ca09b01c2ed2a6565329ba59612e5fd2a7eeb57d3873",
+        "symbol": "USTC_USDT_PERP"
+      },
+      {
+        "candles": 1348,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1734595200000,
+        "funding_rows": 1347,
+        "rows_sha256": "514af9eb181ff43c59cd653e5e6f0c965907a267bb353afe06bdcf4f5afe5678",
+        "symbol": "USUAL_USDT_PERP"
+      },
+      {
+        "candles": 3574,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1702540800000,
+        "funding_rows": 1786,
+        "rows_sha256": "2b548bca005b971ec76c0c17f36a23ee8fe63130899aaed5a9e2dd084e0173db",
+        "symbol": "VET_USDT_PERP"
+      },
+      {
+        "candles": 3358,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1705651200000,
+        "funding_rows": 3357,
+        "rows_sha256": "69206bce21d864ef6e759f3728d8d8f8570589e9dc52ab4e9abc728d1e0c4e48",
+        "symbol": "WIF_USDT_PERP"
+      },
+      {
+        "candles": 4431,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1690200000000,
+        "funding_rows": 2215,
+        "rows_sha256": "f0dc585a6768cc8c84a7fbffe35da40858249d9309d1afa5312b8e89517fc058",
+        "symbol": "WLD_USDT_PERP"
+      },
+      {
+        "candles": 2904,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1712188800000,
+        "funding_rows": 2903,
+        "rows_sha256": "527382edd69a90a6e79e36e8842f49832a35592b9ca4282f03a8333f11dd68a0",
+        "symbol": "W_USDT_PERP"
+      },
+      {
+        "candles": 633,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1744891200000,
+        "funding_rows": 632,
+        "rows_sha256": "b7024069fce0666a243a05b6ff363d6d54a22cc8f621ab9c2df453e1000c469d",
+        "symbol": "XAUT_USDT_PERP"
+      },
+      {
+        "candles": 4752,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1685577600000,
+        "funding_rows": 2375,
+        "rows_sha256": "d1a4300ca420020df993494134dce5c38324e7759b46e10848aa95fbfcaad4ec",
+        "symbol": "XLM_USDT_PERP"
+      },
+      {
+        "candles": 5357,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1676865600000,
+        "funding_rows": 2678,
+        "rows_sha256": "1f8c64f8e94f8672cccd9ae2c3ba8fdea8f36d5fdde3cd1a51f504d008fc872a",
+        "symbol": "XRP_USDT_PERP"
+      },
+      {
+        "candles": 3819,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1699012800000,
+        "funding_rows": 1983,
+        "rows_sha256": "6dda7d28f1a5a4599a25bd5ce1378545f91b44caf46324afd6d441704fa6bffa",
+        "symbol": "XTZ_USDT_PERP"
+      },
+      {
+        "candles": 3874,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1698220800000,
+        "funding_rows": 1936,
+        "rows_sha256": "efe251570f7a34010e354b101505d12f62bac0af91f622eb767681059f55ef7d",
+        "symbol": "XVG_USDT_PERP"
+      },
+      {
+        "candles": 4512,
+        "candles_range_repaired": 5,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1689033600000,
+        "funding_rows": 2255,
+        "rows_sha256": "71ce1cd0e938e054cf58ddd84d01ef57d3cdcec15be6df354222d5245d10690f",
+        "symbol": "YFI_USDT_PERP"
+      },
+      {
+        "candles": 4348,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1691395200000,
+        "funding_rows": 4119,
+        "rows_sha256": "a39264cc72c392f6006ac4dec5bf78d5528ab4dff7434629610c1fe1d10245a3",
+        "symbol": "YGG_USDT_PERP"
+      },
+      {
+        "candles": 2076,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1724112000000,
+        "funding_rows": 1037,
+        "rows_sha256": "fbe75e65802cb13098c3742bd700db68dae77aff6b8c09d0aca37141c4134f8e",
+        "symbol": "ZEC_USDT_PERP"
+      },
+      {
+        "candles": 3737,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1700193600000,
+        "funding_rows": 1868,
+        "rows_sha256": "aba10713c04ed558f2976dc970ea4a960cc3583e2a942061da9b66313e1fbce9",
+        "symbol": "ZEN_USDT_PERP"
+      },
+      {
+        "candles": 3918,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "candles_without_funding": 0,
+        "contiguous_parts": 1,
+        "first_time_ms": 1697587200000,
+        "funding_rows": 1958,
+        "rows_sha256": "392a340b331722e3f9a84128091bfb2ee407c4c5028636b7b4ae97615bffc98c",
+        "symbol": "ZRX_USDT_PERP"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 8,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "67dd9433e184496bcd69cbf22d0d44bfaa0fb8ea8c8109cdf3c3bb674c3b8db3",
+        "symbol": "AAVE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "7808380f79dbee38a295439282660fc927f933fbcd3eba0260526875e42d9a4d",
+        "symbol": "ADA_USDT"
+      },
+      {
+        "candles": 1145,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1737518400000,
+        "rows_sha256": "fcc8601f422bd8d2a8bc6ca24d30b07f0bc5729c7a3d262fb21c83b72f4a4e97",
+        "symbol": "AERO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 9,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "9d6a5073942f5d9873e6b8dc8fabc5d9a958a21684848f29b450aea1d91d6bd5",
+        "symbol": "ALGO_USDT"
+      },
+      {
+        "candles": 3300,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1706486400000,
+        "rows_sha256": "58acc20c51080d592c995ec500de2c560b32ec3d353bd917b85e2e72dc140358",
+        "symbol": "ALT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 11,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "01504c696f7b6f7e51a10bfac714b70f43be93309d4b83ac5fe7875ebe530e3d",
+        "symbol": "APE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 18,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "aeb618f6d3f82c887050251587d456dc935b717180811db1cd90186bc6b5f6b9",
+        "symbol": "API3_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 23,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "bec609dca6667475e542a3c6e61c213b7ed4ce204840effa6be608e4ece6ea16",
+        "symbol": "APT_USDT"
+      },
+      {
+        "candles": 5169,
+        "candles_range_repaired": 10,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1679572800000,
+        "rows_sha256": "b6c4abff18f838ae50de53035ef560a3b84c2f13b58168110fe175450fcbd5d5",
+        "symbol": "ARB_USDT"
+      },
+      {
+        "candles": 4467,
+        "candles_range_repaired": 7,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1689681600000,
+        "rows_sha256": "3b221dc5a030c8119a07ffcd684b4e65dde46ae0fa4ee552b370f418ccfc0784",
+        "symbol": "ARKM_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 5,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "59e4ca882a65fbfe56e146ef7ca95c46c51bd2b4290a3c8884c4c375e69e5b4d",
+        "symbol": "AR_USDT"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": null,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "symbol": "ASTER_USDT"
+      },
+      {
+        "candles": 2140,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1723190400000,
+        "rows_sha256": "b9496d12dcbc79553577ca8ad06097f3261c3e2855f93642916e21f292db2f70",
+        "symbol": "ATH_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 8,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "fcca4cd8068fe044bafdb6a73e5f73104ffcafe57681dfe5e75842ecdc65d17b",
+        "symbol": "ATOM_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 6,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "91798d3420509de617108771bb1f6eba71e12d3e3c58fb19506d4c7492f54a91",
+        "symbol": "AVAX_USDT"
+      },
+      {
+        "candles": 3082,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1709625600000,
+        "rows_sha256": "fc9b07521631aae28d5d35a913cdee2d1973440cb67789003975d0818f2fb528",
+        "symbol": "AXL_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 16,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "d52e7ae3f16326db623da5ab781e2fc90072b976d8376681bc9a57956e46fb7a",
+        "symbol": "AXS_USDT"
+      },
+      {
+        "candles": 388,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1748419200000,
+        "rows_sha256": "867eef0fe051b3d89854c0679b42f98527fc86d71a8c200b09eb368426c14266",
+        "symbol": "A_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 9,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "3bfb02537c10bddebe61bd1309391663599193cac72794c0482b9b678b7ff77f",
+        "symbol": "BAT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 6,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "8a76d9f8e056d2e1f2ad5cf1afad0a6a19ce3179dfb41b9c10064e06067a7a27",
+        "symbol": "BCH_USDT"
+      },
+      {
+        "candles": 3754,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1699948800000,
+        "rows_sha256": "3cc212e6248a4f46bdd95318da5991181c9bd07fc9cbf8eeb13e35c6b79968fe",
+        "symbol": "BEAMX_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 28,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "decacce4b5de4467324494d30f2214095221988f1a859e2c14d516bfdf731fdb",
+        "symbol": "BICO_USDT"
+      },
+      {
+        "candles": 5390,
+        "candles_range_repaired": 25,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1676390400000,
+        "rows_sha256": "3a47c13e6cfea9178418b8b8720c6fe1fbeec3eac660590f4c8cb753c3d56681",
+        "symbol": "BLUR_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "37df2f75a61b800247a3982ad5afe2991c1f1d1a779948c9261f98f0363c82ea",
+        "symbol": "BNB_USDT"
+      },
+      {
+        "candles": 3023,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1710475200000,
+        "rows_sha256": "fc13cc4ff7871d251916a0e41e0ce7c05eb9f6f1f51ec8c61188c499188ba6d7",
+        "symbol": "BOME_USDT"
+      },
+      {
+        "candles": 3568,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1702627200000,
+        "rows_sha256": "9380c720ad3e666ef73a6b7d249ced2d9c5a9bba84f73a6ef05ed67120b68875",
+        "symbol": "BONK_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "1f2a8eef70720ed4025fd120fe1ad81554b63d90f97599457158fc762305a81a",
+        "symbol": "BTC_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "0b12c30cb34960e51dc5e6fb47959c0de6d5891675d4072d7f2a9e594bffdce1",
+        "symbol": "CAKE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 9,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "a6bbe8a1cbbed32f276f6b1602df1e2d41785a1cd0bec9b29a7ae707107be6c0",
+        "symbol": "CHZ_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 17,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "866f5b1106fba613d11ebd729b3eb19a932ec7ba80ef59159ee3fba549638bca",
+        "symbol": "CKB_USDT"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": null,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "symbol": "COAI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 17,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "da766684360c3c0ef10cd90e2657af2e6ef019c5ca4c1ec233d455e6c6a1b265",
+        "symbol": "COMP_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 9,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "9858bef88427dc7153c766432e33fdedc14af02cd86d56a2a116ec2d996b18c9",
+        "symbol": "COTI_USDT"
+      },
+      {
+        "candles": 4700,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "a40cd6b116f7d711618c8acfb600479d8f19976dc3e458ec66c050be0778eeb8",
+        "symbol": "CRO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "09814a49b82f46cfda9da2e5f828337630a1d89b72885fc4edd522d551525b11",
+        "symbol": "CRV_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 15,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "3c003a34afd6062d4362f624619373db1a8e57f93fdfc3e696d3faf81ab30425",
+        "symbol": "CVX_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 22,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "162b549b6add2816d5ea14004585fedf4ab664b88e0027d2a4335010f83a9e30",
+        "symbol": "DASH_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "316b879c0749ba6b373f21e28fec904ad44528b5f85757a7c1b93472962eeba3",
+        "symbol": "DODO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "a53e55e07dbfd385110f552544e4d6f78757101ea56b43020f016f070afabe63",
+        "symbol": "DOGE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "97caf3e8b8270c428f8fac35402922100eea132989c39de24044797f8c253fe1",
+        "symbol": "DOT_USDT"
+      },
+      {
+        "candles": 5386,
+        "candles_range_repaired": 20,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1676448000000,
+        "rows_sha256": "06a0e4812e383ed42c637fed9ad317b639e1189f24c5571d26db3a9e98dfac47",
+        "symbol": "DUSK_USDT"
+      },
+      {
+        "candles": 4953,
+        "candles_range_repaired": 21,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1682683200000,
+        "rows_sha256": "000682379513ccbfd84ea578b08a4a24ee637be51411689bf28798b5b020c236",
+        "symbol": "EDU_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 12,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "2eaad733f48a7115b64304a99301d4a02c937ee8600b7ac2532411a649d71e7d",
+        "symbol": "EGLD_USDT"
+      },
+      {
+        "candles": 2914,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1712044800000,
+        "rows_sha256": "f7831888aa48002c16e78be1c6fe8b51e9e387c59e9c3e3aff67372a65a3790a",
+        "symbol": "ENA_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "99b2ed19bfc96c632212f339ac142f0c66ca34b19d3e8296a3e50efce67aa253",
+        "symbol": "ENS_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 9,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "50a0106ae55a2a6a20b0a835ad61c9c637c01cff8d8acca64c19c69a32b01637",
+        "symbol": "ETC_USDT"
+      },
+      {
+        "candles": 3003,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1710763200000,
+        "rows_sha256": "8a524883485e88b85995d84a877d5784fc9e17ec430abacc8fef1316f60a4514",
+        "symbol": "ETHFI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "995a9adcdc288d24e422db8296c3b709ebe712304869501582c2bf522f12784c",
+        "symbol": "ETH_USDT"
+      },
+      {
+        "candles": 1344,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1734652800000,
+        "rows_sha256": "37cdd2a47e0653b2af82cb49d05e661a2acb0e02ef4ece5532005b0449ce3a7d",
+        "symbol": "FARTCOIN_USDT"
+      },
+      {
+        "candles": 5527,
+        "candles_range_repaired": 11,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "f62331f8d231747dce3a6e6dfead5a37d355f4a1279c724a3cc41f788cc58f2a",
+        "symbol": "FET_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 20,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "672f7edbdd336cf15a3079f3729b0cf7ce06382a76bcbdaf7e5e6fc0b39cef72",
+        "symbol": "FIL_USDT"
+      },
+      {
+        "candles": 4847,
+        "candles_range_repaired": 14,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1684209600000,
+        "rows_sha256": "0034fbd806407f5a46e7903f0ac244a0939e803deeae9c2d4bac94c7fbe0cab5",
+        "symbol": "FLOKI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 8,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "1b80f7dde6bc7a744ffda8d630af227cf1ff237050f34353000273731b88230d",
+        "symbol": "GALA_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 81,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "4be95ae355de64a609b3b8bffd2f36b9b958aa7efee304055be0400fb356747e",
+        "symbol": "GMX_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 26,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "1ff5572050d1a3ba553a8a171e46c4c68856279d322e0bb17351bec3e80ccf47",
+        "symbol": "GRT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "6dba546ce1e6708c9df2d7d76f8541e6a19e9745012fcfe701b77fc1485a4f15",
+        "symbol": "HBAR_USDT"
+      },
+      {
+        "candles": 1192,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1736841600000,
+        "rows_sha256": "037d4d13c5f7ef5b5d02b933ad9ea2e1a3c6ca864b8ac62f9de81500d32a437b",
+        "symbol": "HYPE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "b0d501f93aa0af815b3fb9d795a2b11755d69deed9b9520b7cd94e877278a351",
+        "symbol": "ICP_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 7,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "084984e70814d5091fb2185256815d2af33e53512b088d28f6b2b06763bc9c80",
+        "symbol": "IMX_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 10,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "53286c81423c436958918abb710b6c869e91f9c56f49af55eb51097f0b97c2cc",
+        "symbol": "INJ_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 18,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "ea38fbd5cca70337a0a0e20d8790cee6cbe3c638df1b8449f09b79128c445f19",
+        "symbol": "IOST_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 13,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "5a0e3973cb4d0e4e9677cd16228a97b381d465de8ef6d38185b5510e4b9a21e3",
+        "symbol": "IOTA_USDT"
+      },
+      {
+        "candles": 2484,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1718236800000,
+        "rows_sha256": "bb4af4a67fa4a6c44bbf767198d47874852015c30cfbee8090957c3adf5be975",
+        "symbol": "IO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 3,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "1965afb2c3e8e75d8dcb3fe914af341f638610e246554e2f9abedfc30cd89c9c",
+        "symbol": "JASMY_USDT"
+      },
+      {
+        "candles": 3614,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1701964800000,
+        "rows_sha256": "99726c6ff536d2e7754b38c3babe0681afdac45d4317f4c489ed7e21a4c35c56",
+        "symbol": "JTO_USDT"
+      },
+      {
+        "candles": 3282,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1706745600000,
+        "rows_sha256": "2f698a23104b8c009950d61a2f16df196f15d96b1d614de3bbc8059398a75a6b",
+        "symbol": "JUP_USDT"
+      },
+      {
+        "candles": 969,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1740052800000,
+        "rows_sha256": "04670627ff9c477dbea8188ac11f74a33da2e8ba7bfb45fa24de43278e9b5f0f",
+        "symbol": "KAITO_USDT"
+      },
+      {
+        "candles": 3426,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1704672000000,
+        "rows_sha256": "af19dea2a1a057279bb2ad2109071166d515cadc881c2d38f86f98c2e4b2bf70",
+        "symbol": "KAS_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 26,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "d73bd249ff4d6cae1c8781b768be3c150560b70c3b4a84b3744c3c3c29781f0f",
+        "symbol": "KAVA_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 7,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "307e7e0cca7955ebcfa165ce972485612c45732dd431b2806bdd90ceea46e707",
+        "symbol": "LDO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "b0d458ec7a74335ac0d23fffd4ff684a3a3bcce27e6f27c2cfa27ca80701d0c5",
+        "symbol": "LINK_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 7,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "7a78f883ccce3fc5dcd8b96361fb44499661cf549ed02b671c87c4fbd3b0e945",
+        "symbol": "LPT_USDT"
+      },
+      {
+        "candles": 3082,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1709625600000,
+        "rows_sha256": "84234041b0d9b54ef0d7436e366809b4d730c3943d0789137dd573a77994c601",
+        "symbol": "LSK_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "53fadd6effa75afef8d1c1d83fff75de5ec1ed9b2267c38f59004a713a6a06bd",
+        "symbol": "LTC_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 56,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "b0ffc470ef5f4f8116ff44a7affb958702fd1c3fc035c314fcf53dd32f9facc2",
+        "symbol": "LUNC_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 40,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "72334971bf984a4b337ecb56d702b7603a8db1ec017d0ba4e84c7961fb9ba360",
+        "symbol": "MAGIC_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "89c36ec34e3e6f0a1e0627a100d6e3b4b5bf1a67e9d7b6df1d3f4363f76144b3",
+        "symbol": "MANA_USDT"
+      },
+      {
+        "candles": 3820,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1698998400000,
+        "rows_sha256": "f80ba98b09795233ad04278752aacc577c63e1392852eda2539ec0ef0af3a838",
+        "symbol": "MEME_USDT"
+      },
+      {
+        "candles": 3406,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1704960000000,
+        "rows_sha256": "bd30fa51a9c55dc2d89bec6d3e07112a5a53d6ad7b1a1156890538b6fded2bdc",
+        "symbol": "METIS_USDT"
+      },
+      {
+        "candles": 0,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": null,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "symbol": "NAORIS_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "ba9f1642961d6d17de98ee77352c19c020e11edfa62fff9500d656ec6f5e59e0",
+        "symbol": "NEAR_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "8ceef6d313c5bf94769070e30a7080c5ab1148fe5b2a9431ee2c6e67a07196a8",
+        "symbol": "NEO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 41,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "56720f06100de033f2dfe72716d50a163535a04465326872dae2d0d444f8acff",
+        "symbol": "NMR_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 33,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "506b4cf90d80dbede8fe1b903fae8e6edfcef899d946e7761d6378458d1a66cc",
+        "symbol": "OGN_USDT"
+      },
+      {
+        "candles": 4206,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1693440000000,
+        "rows_sha256": "a607046b1ce70cf7f0ff709c6753a0088365ae249bc2f5a9ef52ecc897109302",
+        "symbol": "OKB_USDT"
+      },
+      {
+        "candles": 2962,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1711353600000,
+        "rows_sha256": "4da511e36565087f2dd347ef57845df228c7b56770bba9809f9ef941fa094c27",
+        "symbol": "ONDO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 14,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "8258dd361a34928d9248e067b4ed25e086997797f9d41f930e1a545af72fffdf",
+        "symbol": "ONT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 41,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "63e2037098866d5f1c5c7e03327d0aeeabc15298f2edcd1428a869262e6b7855",
+        "symbol": "OP_USDT"
+      },
+      {
+        "candles": 4821,
+        "candles_range_repaired": 5,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1684584000000,
+        "rows_sha256": "b46baff6350dfec82d815c1f101e3bbda0e943a8873d132cc495276948fc93c2",
+        "symbol": "ORDI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 39,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "cddc71ea8bf02b75bb7d9552951cab5ed03f6411c494cb643f463cb5fc51dfb6",
+        "symbol": "PAXG_USDT"
+      },
+      {
+        "candles": 4558,
+        "candles_range_repaired": 8,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1688371200000,
+        "rows_sha256": "e7fe3276ebc8578925041ca4730baf31c246d56536ed8b099ddeaa9b0bdcd6c9",
+        "symbol": "PENDLE_USDT"
+      },
+      {
+        "candles": 1359,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1734436800000,
+        "rows_sha256": "9ec09aa138544c22da281ab2c50bafc7846ab1e50beac3c9d1a373400b6b2b47",
+        "symbol": "PENGU_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 4,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "fa2c2661e4872a45ff2c12d2114d7b3044adc368c974025ed2cdb4fefa70aae6",
+        "symbol": "PEOPLE_USDT"
+      },
+      {
+        "candles": 4923,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1683115200000,
+        "rows_sha256": "bab9d2c446e68d4942722c13e8636729693b2fda7f9f81cdc8477a98dee804e6",
+        "symbol": "PEPE_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 17,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "841a8802c7e8a76f560dfb1f3c812a96e0320a6f8901ce81278fda45bc647c47",
+        "symbol": "PHA_USDT"
+      },
+      {
+        "candles": 970,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1740038400000,
+        "rows_sha256": "fa86e7bd0dc95901448610c4241e7633bbc83b23a5a3936402aa799b9cab8b83",
+        "symbol": "PI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 130,
+        "candles_removed_as_invalid": 9,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "bba22b0c970812638823d4fc87d79f35d34eb89e3a1f5cba48a630f890baa42d",
+        "symbol": "POLYX_USDT"
+      },
+      {
+        "candles": 1925,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1726286400000,
+        "rows_sha256": "1b65fde62cd11a737ad6b396079b3a145f8d7e38af8c7d8d26e0879ff43c0094",
+        "symbol": "POL_USDT"
+      },
+      {
+        "candles": 3106,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1709280000000,
+        "rows_sha256": "36d9891a96001244f890d0e5ab9b25437c70f838e049ccf9e2a9482fccdae198",
+        "symbol": "PORTAL_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 39,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "c6be1fa34aea40bbc46e56acd3a6908372753af949a72c9e991a90d1d6f7b8de",
+        "symbol": "POWR_USDT"
+      },
+      {
+        "candles": 3568,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1702627200000,
+        "rows_sha256": "e0237285b55c686955c8ecc4b78621d163bb2351662b14d2f6634ee010eb674c",
+        "symbol": "PYTH_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "77d1cd628f580950a3d7c1801a944340e3bdde6ae2b0116395c25a4fab710840",
+        "symbol": "QNT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 12,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "3459a7812c46fc5888cd67b6318a0d97e4140b3fd23367242a86bd3a5a664aff",
+        "symbol": "QTUM_USDT"
+      },
+      {
+        "candles": 3744,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1700092800000,
+        "rows_sha256": "bf2e9cf050aab5f7ede41bd1164a6e2a51e857a166443d62fa2fc7869527142d",
+        "symbol": "RATS_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 3,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "6fff1c95b00cfe78221536373a6b1e13b44fb17013a565ef2d827ddd8ea98e8f",
+        "symbol": "RAY_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 26,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "7f14bbee95e79956e057bee25ffd62fa73f822c8fcd4e9e9842281916d558284",
+        "symbol": "RSR_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 4,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "6c423d99e42f86023f7360f96af11f0c43cd4f5cf9848e62debfb7e4c2c3098a",
+        "symbol": "RUNE_USDT"
+      },
+      {
+        "candles": 2866,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1712736000000,
+        "rows_sha256": "a86496782f35c7fdf04eb23f9e6b616ee35b01dc917e521e97690d09d84d2d11",
+        "symbol": "SAGA_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 7,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "a0c1bb97e7b9881fbeb010912ad7d69de9d58d4b4c7ccc03e26d6ca80e228b5f",
+        "symbol": "SAND_USDT"
+      },
+      {
+        "candles": 4299,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1692100800000,
+        "rows_sha256": "4b5f0dc80c0492916f61be2394c675349b16d379b4c9e245922edf73cbb2372a",
+        "symbol": "SEI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 2,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "e1067abf3731f25909bb08f91270b435c9d645119f1896004af2bdd107ff2cb2",
+        "symbol": "SHIB_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 20,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "f2d18a04764be84ec7420bbbfd1c80d727ac1948b523e7602d5df0bfc9feef4f",
+        "symbol": "SKL_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 63,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "f67018b2a74bbc30ef6e0fa1fac5f75ee24464b8da0e20819ece834807e05d85",
+        "symbol": "SNX_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "c8434c64f92172ee2f1fd71305914390b19152272b91fb19f1c1222fa598fb00",
+        "symbol": "SOL_USDT"
+      },
+      {
+        "candles": 3161,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1708488000000,
+        "rows_sha256": "73e71da7a781c91938b61bf82fcfb29d58cbe8314f2ade14d252828997ff3c97",
+        "symbol": "STRK_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 29,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "71ced786f69ef87e926067d83989dedfce8b27a515c6b3a5663783965ff1b735",
+        "symbol": "STX_USDT"
+      },
+      {
+        "candles": 4923,
+        "candles_range_repaired": 6,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1683115200000,
+        "rows_sha256": "0202c1406314e6379f18ada7a2e90236b6735accdce4bbdfd5cf39b2d4fe5069",
+        "symbol": "SUI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "2480b5d04b3f52d1804517ba57223c4aa4fec169595c14c0d0e3fdd618287d1c",
+        "symbol": "SUPER_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 10,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "31ed86e234b3ddfdd0729bc751aaaec388bb9283b84d915da733200f035ad9eb",
+        "symbol": "SUSHI_USDT"
+      },
+      {
+        "candles": 1174,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1737100800000,
+        "rows_sha256": "c5527676fb922f00f3c6883485f0ec193d3c35ca65015bfaa06d62aeb157a2b6",
+        "symbol": "S_USDT"
+      },
+      {
+        "candles": 3286,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1706688000000,
+        "rows_sha256": "2f106d4365a5026eee0839e8e199d72974ec9aacae9861e140e0ee1fb8660261",
+        "symbol": "TAO_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 23,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "4e2a151908b6e499295e1b47cb5321148ee36f70435b62a933e5667eeb4cee59",
+        "symbol": "THETA_USDT"
+      },
+      {
+        "candles": 3834,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1698796800000,
+        "rows_sha256": "fd8114512e397260eb5ab8526c1414ae8c16339cdb1d58b1acfcc0e787e1f7db",
+        "symbol": "TIA_USDT"
+      },
+      {
+        "candles": 2866,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1712736000000,
+        "rows_sha256": "98a917575ce38d3191952b4c9974cc4a9c158b2da2293e9e9eb4f0bd4f2b5473",
+        "symbol": "TNSR_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 66,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "03b154db518af029d83543f139c0748d3c6740feaf77738e0a1ecc1f10b48f7f",
+        "symbol": "TRB_USDT"
+      },
+      {
+        "candles": 1138,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1737619200000,
+        "rows_sha256": "7dd2aadfefe6094992fc62054f7adefa66a12e3bb7262d7356c25c07270ad2e7",
+        "symbol": "TRUMP_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "df3cfc7324820a756a95d5345088d7b34b1f56a040e30d1f524adc0ca6f64b8d",
+        "symbol": "TRX_USDT"
+      },
+      {
+        "candles": 4810,
+        "candles_range_repaired": 11,
+        "candles_removed_as_invalid": 2,
+        "first_time_ms": 1684742400000,
+        "rows_sha256": "6f6a1800af3e296952370aedcaecfde7a4960ea3debdb312160463c086d60959",
+        "symbol": "TURBO_USDT"
+      },
+      {
+        "candles": 4080,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1695254400000,
+        "rows_sha256": "a108dce6b0c9f266ceca17971c2fa7006eff9f891336f890ea51fff264267d59",
+        "symbol": "TWT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 10,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "e12ee763463a3a117e84a72bb8e5ba57f8f9ffa7ce9466c313528f8888ed31cf",
+        "symbol": "UNI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "096579c21f7f0dc7ea8fe9015728eb3f34877ae730b5bf9e24675b4df09d4699",
+        "symbol": "USDC_USDT"
+      },
+      {
+        "candles": 3706,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1700640000000,
+        "rows_sha256": "9e303a9e8819347d624d627d48b59c8c4a3ac3ff572a5de1a95326a80324fb1a",
+        "symbol": "USTC_USDT"
+      },
+      {
+        "candles": 1419,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1733472000000,
+        "rows_sha256": "81c9adc676174960f0de89d8f8381a4f25fa184a71ba0274854e73ca0e82335f",
+        "symbol": "USUAL_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 5,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "a32db6aca29bf38ca3c0e4032f8de56c9459771f1953b18cfc47f26018b920bf",
+        "symbol": "VET_USDT"
+      },
+      {
+        "candles": 3359,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1705636800000,
+        "rows_sha256": "fd376c1bfdeb5c36757c8e683c2d8dcf6dcc974d42aca811dc006faf257a7585",
+        "symbol": "WIF_USDT"
+      },
+      {
+        "candles": 4432,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1690185600000,
+        "rows_sha256": "fdb4490f3ccbbb7ccde188fd428ebb0f9249942b0283f6e0b3dfd481851edbda",
+        "symbol": "WLD_USDT"
+      },
+      {
+        "candles": 2866,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1712736000000,
+        "rows_sha256": "ca1ca22a2df537d733ebe206a9405e4c26db3e38d91e61fb926a6a0f67e5869f",
+        "symbol": "W_USDT"
+      },
+      {
+        "candles": 2015,
+        "candles_range_repaired": 0,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1724990400000,
+        "rows_sha256": "75fbfad39bfc180cd8f52193a3b08a6e787d72a74fa1a0e3ff40d7259bf36c57",
+        "symbol": "XAUT_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 8,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "843b97312a97cba2111970a0cc2918d6ada61faca6ec3101555a38d2026f7d22",
+        "symbol": "XLM_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 1,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "5e717d5e3987a72deb2d549193477ba7e88e4378ddf8697cfb4ffdc933e867f3",
+        "symbol": "XRP_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 21,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "8e502577c18f1a6886d6bdd1dab1551886c3a1ce8e00ce00d7d661b46bdf9706",
+        "symbol": "XTZ_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 66,
+        "candles_removed_as_invalid": 27,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "8778f63b8910bc7de71eaaa5b51cf18b9cea345d7510572f9381dbc7285000e9",
+        "symbol": "XVG_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 37,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "fdc769b74cd82d5f5b99316951d7c4c8c780b5fe7f3a2016375d8a28d71fac8a",
+        "symbol": "YFI_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 10,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "888ee07dc6a1fa955ed711917577ec8954c73b88ada3678be95e6183e8d2d8d9",
+        "symbol": "YGG_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 13,
+        "candles_removed_as_invalid": 1,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "1b054d2faa9c683cf8b2d441a27d3c0d19ebd6878c30339d344bc117558b452f",
+        "symbol": "ZEC_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 21,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "c5e169b200c47ca6ca0ec5d4f67614bc0bd5a3f9ae62cbccd1eee74791dbf774",
+        "symbol": "ZEN_USDT"
+      },
+      {
+        "candles": 5658,
+        "candles_range_repaired": 11,
+        "candles_removed_as_invalid": 0,
+        "first_time_ms": 1672531200000,
+        "rows_sha256": "ef397be8611ee3c5614c104fe8aa60cbc3f33e4bf1a39e6f70022b3fec2e1c7f",
+        "symbol": "ZRX_USDT"
+      }
+    ]
+  },
+  "schema": "qookey-hedged-funding-report-v0.1",
+  "setting_year_return_pct": {
+    "hf-0a2098a6d6a0": [
+      3.5800645894352945,
+      0.8439283766254579
+    ],
+    "hf-1b1f9b225456": [
+      4.248883643064483,
+      0.2808291519424966
+    ],
+    "hf-441edeccfbd3": [
+      5.19632676948516,
+      1.358594887967901
+    ],
+    "hf-49d7c565d105": [
+      4.852428483902749,
+      0.7209020930070364
+    ],
+    "hf-5a149aaed869": [
+      3.804966673331034,
+      1.2053310213103074
+    ],
+    "hf-8139720d560b": [
+      3.416073961471233,
+      0.7828714349240817
+    ],
+    "hf-8c1ed328f38c": [
+      4.0188978936698705,
+      0.8858346358218583
+    ],
+    "hf-ba19e95bf6ae": [
+      4.725406887333672,
+      0.8733865217766645
+    ]
+  },
+  "settings": {
+    "hf-0a2098a6d6a0": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "hf-1b1f9b225456": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "hf-441edeccfbd3": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "hf-49d7c565d105": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "hf-5a149aaed869": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "hf-8139720d560b": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    },
+    "hf-8c1ed328f38c": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "hf-ba19e95bf6ae": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    }
+  }
+}

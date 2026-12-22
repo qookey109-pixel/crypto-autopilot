@@ -5,32 +5,89 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' wss://qookey-pionex-relay.q-oo109.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0b1320" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#ffe27a" />
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v03" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
+  <script src="./assets/js/theme.js?v=pages-v06"></script>
+  <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v06" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand view-link" href="./" data-view="overview" aria-label="回到 Qookey 總覽"><span class="brand-mark">Q</span><span class="brand-copy"><strong>Qookey</strong><small>RESEARCH SPACE</small></span></a>
-      <nav class="nav-list" aria-label="主選單" aria-describedby="nav-scroll-hint">
-        <button class="nav-item active" data-view="overview" data-group="overview" aria-current="page">總覽</button>
-        <button class="nav-item" data-view="plans" data-group="plans">交易方案</button>
-        <button class="nav-item" data-view="performance" data-group="account">模擬帳戶</button>
-        <button class="nav-item" data-view="strategy" data-group="strategy">策略研究</button>
-        <button class="nav-item" data-view="system" data-group="system">系統</button>
-      </nav>
-      <span class="sr-only" id="nav-scroll-hint">右邊淡出時，往左滑還有更多頁面。</span>
-      <div class="header-actions"><span class="paper-pill"><i class="status-dot safe"></i>PAPER 模擬<span class="sr-only">。只用虛擬資金模擬；真實交易目前停用。</span></span><button class="icon-button" id="refresh-button" aria-label="重新整理資料" title="重新整理資料">↻</button></div>
-    </div>
-  </header>
+  <svg class="patterns" aria-hidden="true"><defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" /></pattern></defs></svg>
+  <div class="masthead">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="nav-marks" aria-hidden="true"><i data-group="overview"></i><i data-group="plans"></i><i data-group="account"></i><i data-group="strategy"></i><i data-group="system"></i></div>
+        <a class="brand view-link" href="./" data-view="overview" aria-label="回到 Qookey 總覽">Qookey<small>研究空間</small></a>
+        <nav class="nav-list" id="main-menu" aria-label="主選單">
+          <button class="nav-item active" data-view="overview" data-group="overview" aria-current="page">總覽</button>
+          <button class="nav-item" data-view="plans" data-group="plans">交易方案</button>
+          <button class="nav-item" data-view="performance" data-group="account">模擬帳戶</button>
+          <button class="nav-item" data-view="strategy" data-group="strategy">策略研究</button>
+          <button class="nav-item" data-view="system" data-group="system">系統</button>
+        </nav>
+        <span class="paper-pill"><i class="status-dot safe"></i>PAPER 模擬交易<span class="sr-only">。只用虛擬資金模擬；真實交易目前停用。</span></span>
+        <button class="menu-button" id="menu-button" type="button" aria-label="選單" aria-expanded="false" aria-controls="main-menu"><i></i></button>
+      </div>
+    </header>
+    <div class="ticker" id="ticker" tabindex="0" role="region" aria-label="成交額最高的幣種，1 天漲跌"><ul></ul></div>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-rule">
+        <h1 class="page-title" id="page-title">總覽</h1>
+        <button class="page-time" id="refresh-button" type="button" title="重新整理資料"><i class="status-dot safe"></i><span id="page-time">讀取中</span><span class="sr-only">，按一下重新整理資料</span></button>
+      </div>
+      <div class="opening" data-opening="overview">
+        <div class="opening-top">
+          <dl class="opening-facts">
+            <div><dt>大盤判斷</dt><dd data-account="regime-day">—</dd></div>
+            <div><dt>近 24 小時</dt><dd data-account="day-summary">—</dd></div>
+            <div><dt>排程</dt><dd id="home-jobs-share">—</dd></div>
+            <div><dt>健康檢查</dt><dd id="home-health">—</dd></div>
+          </dl>
+          <button class="main-button view-link" data-view="performance">看模擬帳戶 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="market-cells" id="market-cells"></div>
+        <p class="market-note" id="market-note">正在讀取大盤資料。</p>
+      </div>
+      <div class="opening" data-opening="plans" hidden>
+        <div class="opening-lead">
+          <div>
+            <h2 class="opening-title" id="plans-heading">每個幣種，<span>現在最符合的方案。</span></h2>
+            <p class="opening-text">依最近一根收盤 K 線，列出每個幣種符合的策略類型和價位。這些策略都還沒通過驗證，只供參考，不會送進模擬帳戶，也不會下單。</p>
+            <p class="opening-status" id="plan-status" role="status">正在讀取方案。</p>
+          </div>
+          <dl class="opening-list">
+            <div><dt>幣種</dt><dd id="plan-total">—</dd></div>
+            <div><dt>沒有 K 線</dt><dd id="plan-missing">—</dd></div>
+            <div><dt>狀態</dt><dd class="warn">研究中，未通過驗證</dd></div>
+            <div><dt>有方案</dt><dd id="plan-examples">—</dd></div>
+          </dl>
+        </div>
+        <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
+        <p class="market-note" id="plan-periods-note" hidden>點一個週期切換。每個週期有多少幣種符合做多或做空：<i class="key long"></i>做多　<i class="key short"></i>做空</p>
+      </div>
+      <div class="opening" data-opening="account" hidden>
+        <div class="opening-lead">
+          <div>
+            <h2 class="opening-title"><b data-account="title">—</b><span data-account="subtitle">正在讀取帳本。</span></h2>
+            <p class="opening-text" data-account="story"></p>
+          </div>
+          <dl class="opening-list">
+            <div><dt>起始資金</dt><dd data-account="initial">—</dd></div>
+            <div><dt>累計損益</dt><dd data-account="pnl">—</dd></div>
+            <div><dt>勝率</dt><dd data-account="win-rate">—</dd></div>
+            <div><dt>最大回撤</dt><dd data-account="drawdown">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <main id="top" tabindex="-1">
-    <h1 class="page-title" id="page-title">總覽</h1>
     <nav class="sub-nav" data-group="account" aria-label="模擬帳戶頁面" hidden>
       <button class="sub-nav-item" data-view="performance">績效中心</button>
       <button class="sub-nav-item" data-view="positions">模擬持倉</button>
@@ -50,112 +107,89 @@
     </nav>
 
     <section class="view overview-content active" id="view-overview">
-      <h2 class="sr-only">目前運行狀況</h2>
-      <section class="home-alert" id="home-alert" aria-labelledby="home-alert-title" hidden>
-        <h3 id="home-alert-title"></h3>
-        <button class="text-action view-link" data-view="system">看運行紀錄 →</button>
-        <ul id="home-alert-list"></ul>
-      </section>
-      <div class="summary-cards">
-        <section class="panel summary-card home-account" aria-labelledby="paper-account-heading">
-          <h3 id="paper-account-heading">帳戶淨值<small>虛擬資金</small></h3>
-          <strong class="summary-value" data-account="equity">—</strong>
-          <p data-account="headline">正在讀取帳本。</p>
-          <button class="text-action view-link" data-view="performance">績效與持倉 →</button>
-        </section>
-        <section class="panel summary-card home-decisions" aria-labelledby="home-decisions-heading">
-          <h3 id="home-decisions-heading">近 24 小時決策</h3>
-          <strong class="summary-value" data-account="day-count">—</strong>
-          <p data-account="day-note">正在讀取帳本。</p>
-          <button class="text-action view-link" data-view="trades">每次決策 →</button>
-        </section>
-        <section class="panel summary-card home-system" aria-labelledby="home-system-heading">
-          <h3 id="home-system-heading">系統狀態</h3>
-          <strong class="summary-value" id="home-system-value">—</strong>
-          <p id="home-status" role="status">正在讀取雲端紀錄。</p>
-          <button class="text-action view-link" data-view="system">運行紀錄 →</button>
-        </section>
-      </div>
-      <section class="panel home-curve" id="home-curve" aria-labelledby="home-curve-heading" hidden>
-        <h3 id="home-curve-heading">帳戶淨值走勢</h3>
-        <p class="account-curve-note" hidden></p>
-        <div class="line-chart account-chart"></div>
-      </section>
-      <section class="panel live-market" id="live-market" aria-labelledby="live-market-heading">
-        <div class="panel-header">
-          <div><h3 id="live-market-heading">幣種行情</h3><p class="panel-intro">Pionex 成交價（USDT）。白色是即時，灰色是每小時的價格。</p></div>
-          <span class="badge neutral" role="status">連線中</span>
+      <section class="panel block" id="today" aria-labelledby="today-heading">
+        <div class="block-bar"><h2 id="today-heading">今日重點</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="today-columns">
+          <section class="today-account" aria-labelledby="paper-account-heading">
+            <h3 id="paper-account-heading">模擬帳戶</h3>
+            <strong class="summary-value" data-account="equity">—</strong>
+            <p data-account="headline">正在讀取帳本。</p>
+            <div class="day-line" id="home-day"></div>
+            <div class="today-strategies">
+              <p><span id="home-strategy-total">策略</span><span id="home-strategy-states">正在讀取</span></p>
+              <div class="state-bar" id="home-strategy-bar" hidden></div>
+            </div>
+          </section>
+          <section aria-labelledby="gainers-heading">
+            <h3 id="gainers-heading">今天漲最多<small>1 天，成交額前 50 個</small></h3>
+            <ul class="movers" id="gainers"></ul>
+          </section>
+          <section aria-labelledby="losers-heading">
+            <h3 id="losers-heading">今天跌最多<small>1 天，成交額前 50 個</small></h3>
+            <ul class="movers" id="losers"></ul>
+          </section>
         </div>
+      </section>
+      <section class="panel block live-market" id="live-market" aria-labelledby="live-market-heading">
+        <div class="block-bar"><h2 id="live-market-heading">行情<span id="live-market-share"></span></h2><span class="badge neutral" role="status">連線中</span><i class="block-marks" aria-hidden="true"></i></div>
         <div class="live-market-controls">
-          <label><span class="sr-only">搜尋幣種</span><input type="search" placeholder="搜尋幣種，例如 BTC" autocomplete="off" spellcheck="false" /></label>
-          <label><span class="sr-only">類別</span><select><option value="crypto">加密貨幣</option><option value="securities">股票與基金</option><option value="commodity">商品</option><option value="all">全部</option></select></label>
+          <div class="tabs" role="group" aria-label="行情分類">
+            <button type="button" data-kind="crypto" aria-pressed="true">全部加密貨幣</button>
+            <button type="button" data-kind="planned" aria-pressed="false">有方案的幣種</button>
+            <button type="button" data-kind="traditional" aria-pressed="false">股票與商品</button>
+          </div>
+          <label class="search-line"><span>搜尋</span><input type="search" placeholder="代號，例如 BTC" autocomplete="off" spellcheck="false" /></label>
         </div>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="live-market-heading">
+        <div class="coin-scroll" id="coin-scroll" tabindex="0" role="region" aria-label="行情清單">
           <table>
             <thead><tr>
               <th scope="col" data-sort="rank"><button type="button" aria-label="名次">#</button></th>
               <th scope="col" data-sort="id"><button type="button">幣種</button></th>
-              <th scope="col" data-sort="price"><button type="button">價格<span class="unit">（USDT）</span></button></th>
+              <th scope="col" data-sort="price"><button type="button">價格</button></th>
               <th scope="col" data-sort="hour"><button type="button">1 小時</button></th>
               <th scope="col" data-sort="fourHours"><button type="button">4 小時</button></th>
               <th scope="col" data-sort="day"><button type="button">1 天</button></th>
               <th scope="col" data-sort="week"><button type="button">1 週</button></th>
-              <th scope="col">近 7 日走勢</th>
+              <th scope="col">近 7 日</th>
             </tr></thead>
             <tbody></tbody>
           </table>
         </div>
-        <p class="panel-links"><button class="text-action live-market-all" type="button" hidden>顯示全部</button></p>
-        <p class="live-market-count"></p>
-        <p class="live-market-time">正在讀取幣種清單。</p>
+        <div class="block-foot">
+          <button class="text-action live-market-all" type="button" aria-controls="coin-scroll" hidden>顯示全部</button>
+          <p class="live-market-count"></p>
+          <p class="live-market-time">正在讀取幣種清單。</p>
+        </div>
       </section>
-      <details class="panel home-section" open>
-        <summary><h3>大盤走勢</h3><span id="home-market-regime">正在讀取帳本</span></summary>
-        <p class="panel-intro">模擬帳戶每天用這些資料判斷一次大盤狀態。</p>
-        <div class="chart-grid" id="home-market-charts"></div>
-        <p class="chart-source" id="home-market-source">正在讀取帳本。</p>
-      </details>
-      <div class="home-columns">
-        <details class="panel home-section" open>
-          <summary><h3>雲端排程</h3><span id="home-jobs-summary">正在讀取</span></summary>
-          <p class="panel-intro">每格是一次執行，最右邊最新。成功只代表流程跑完。</p>
-          <ul class="job-list" id="home-jobs"><li>正在讀取排程紀錄。</li></ul>
-          <p class="run-legend" id="home-jobs-legend"></p>
-        </details>
-        <details class="panel home-section" open>
-          <summary><h3>策略與模型研究</h3><span id="home-strategy-summary">正在讀取</span></summary>
-          <p class="panel-intro">研究結果不會直接影響模擬帳戶。</p>
-          <div class="state-bar" id="home-strategy-bar" hidden></div>
-          <dl class="state-counts" id="home-strategy-counts"></dl>
-          <p id="home-strategy-note">正在讀取策略資格。</p>
-          <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
-          <p class="panel-links"><button class="text-action view-link" data-view="strategy">策略清單與原因 →</button></p>
-        </details>
-      </div>
+      <section class="panel block" aria-labelledby="home-market-heading">
+        <div class="block-bar"><h2 id="home-market-heading">大盤走勢</h2><span id="home-market-regime">正在讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <div class="chart-grid" id="home-market-charts"></div>
+          <p class="chart-source" id="home-market-source">正在讀取帳本。</p>
+        </div>
+      </section>
     </section>
 
     <section class="view" id="view-plans" aria-labelledby="plans-heading">
-      <div class="plans-intro">
-        <div class="panel-header"><h2 id="plans-heading">每個幣種目前最符合的方案</h2><span class="badge pending">研究中，未通過驗證</span></div>
-        <p>依最近一根收盤 K 線，列出每個幣種符合的策略類型與價位。這些策略都還沒通過驗證，只供參考，不會送進模擬帳戶，也不會下單。</p>
-        <p id="plan-status" class="home-status" role="status">正在讀取方案。</p>
-      </div>
-      <div id="plan-body" hidden>
-        <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
-        <div class="plan-columns">
-          <section class="panel plan-picker" aria-labelledby="plan-picker-heading">
-            <h3 id="plan-picker-heading">選擇幣種</h3>
-            <div class="plan-controls">
-              <label>搜尋<input type="search" id="plan-search" placeholder="例如 SOL" autocomplete="off" spellcheck="false" /></label>
-              <label>類別<select id="plan-filter"><option value="crypto">加密貨幣</option><option value="securities">股票與基金</option><option value="commodity">商品</option><option value="all">全部</option></select></label>
-              <label class="plan-check"><input type="checkbox" id="plan-only" />只看有方案的幣種</label>
+      <div class="plan-columns" id="plan-body" hidden>
+        <section class="panel block plan-picker" aria-labelledby="plan-picker-heading">
+          <div class="block-bar"><h2 id="plan-picker-heading">選擇幣種</h2><i class="block-marks" aria-hidden="true"></i></div>
+          <div class="plan-controls">
+            <div class="tabs" role="group" aria-label="類別" id="plan-filter">
+              <button type="button" data-kind="crypto" aria-pressed="true">加密貨幣</button>
+              <button type="button" data-kind="traditional" aria-pressed="false">股票與商品</button>
             </div>
+            <label class="search-line"><span>搜尋</span><input type="search" id="plan-search" placeholder="例如 SOL" autocomplete="off" spellcheck="false" /></label>
+            <label class="plan-check"><input type="checkbox" id="plan-only" />只看有方案的幣種</label>
             <p id="plan-count" class="plan-count" role="status"></p>
-            <ul class="plan-list" id="plan-list"></ul>
-            <button class="text-action plan-more" id="plan-more" hidden>顯示更多</button>
-          </section>
-          <section class="panel plan-detail" id="plan-detail" aria-labelledby="plan-detail-heading"><h3 id="plan-detail-heading">正在讀取</h3></section>
-        </div>
+          </div>
+          <ul class="plan-list" id="plan-list"></ul>
+          <div class="block-foot"><button class="text-action plan-more" type="button" id="plan-more" hidden>顯示更多</button></div>
+        </section>
+        <section class="panel block plan-detail" aria-labelledby="plan-detail-heading">
+          <div class="block-bar"><h2 id="plan-detail-heading">正在讀取</h2><i class="block-marks" aria-hidden="true"></i></div>
+          <div class="block-body" id="plan-detail"></div>
+        </section>
       </div>
     </section>
 
@@ -169,6 +203,11 @@
         </section>
         <section class="panel plan-detail" id="system-job" aria-label="排程內容"><p>正在讀取雲端執行紀錄。</p></section>
       </div>
+      <section class="panel" aria-labelledby="research-runs-heading">
+        <h3 id="research-runs-heading">研究執行</h3>
+        <p class="panel-intro">沒有固定時間的研究工作，各列最近一次。結果不會直接影響模擬帳戶。</p>
+        <ul class="job-list" id="home-research-runs"><li>正在讀取研究執行紀錄。</li></ul>
+      </section>
       <!-- DELIVERY_FACTS_START -->
       <section class="panel" aria-labelledby="system-facts-heading">
         <h3 id="system-facts-heading">資料與模型</h3>
@@ -265,13 +304,13 @@
             <p>持倉 0　不交易</p>
             <p>委託簿資料距觀測 569 ms</p>
             <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
-              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
-              <rect width="113.8" height="8" rx="4" fill="#259b91"/>
+              <rect width="200" height="8" rx="4" class="bar-track"/>
+              <rect width="113.8" height="8" rx="4" class="bar-book"/>
             </svg>
             <p>成交資料距觀測 417 ms</p>
             <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
-              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
-              <rect width="83.4" height="8" rx="4" fill="#558ad8"/>
+              <rect width="200" height="8" rx="4" class="bar-track"/>
+              <rect width="83.4" height="8" rx="4" class="bar-trades"/>
             </svg>
             <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626/job/152184372163" target="_blank" rel="noopener noreferrer">第 1 輪遠端回讀已核對 ↗</a></p>
           </article>
@@ -281,13 +320,13 @@
             <p>持倉 0　不交易</p>
             <p>委託簿資料距觀測 880 ms</p>
             <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
-              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
-              <rect width="176" height="8" rx="4" fill="#259b91"/>
+              <rect width="200" height="8" rx="4" class="bar-track"/>
+              <rect width="176" height="8" rx="4" class="bar-book"/>
             </svg>
             <p>成交資料距觀測 190 ms</p>
             <svg viewBox="0 0 200 8" width="100%" height="10" aria-hidden="true">
-              <rect width="200" height="8" rx="4" fill="#8799ae" opacity=".24"/>
-              <rect width="38" height="8" rx="4" fill="#558ad8"/>
+              <rect width="200" height="8" rx="4" class="bar-track"/>
+              <rect width="38" height="8" rx="4" class="bar-trades"/>
             </svg>
             <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626/job/152184838971" target="_blank" rel="noopener noreferrer">第 2 輪遠端回讀已核對 ↗</a></p>
           </article>
@@ -464,31 +503,30 @@
       </details>
     </section>
     <section class="view" id="view-positions">
-      <article class="panel paper-account">
-        <div class="panel-header">
-          <div><h3>模擬持倉</h3><p class="panel-intro">虛擬資金的持倉，取自公開帳本。標記價是最近一次決策時的價格，不是即時報價。</p></div>
-          <span class="badge neutral" data-account="badge">讀取帳本</span>
+      <section class="panel block paper-account" aria-labelledby="account-positions-heading">
+        <div class="block-bar"><h2 id="account-positions-heading">模擬持倉</h2><span class="badge neutral" data-account="badge">讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <div class="table-wrap"><table><thead><tr><th>市場</th><th>方向</th><th>進場時間</th><th>進場均價</th><th>標記價</th><th>市值</th><th>未實現損益</th><th>停損</th><th>停利</th></tr></thead><tbody id="account-position-table"><tr><td colspan="9">正在讀取帳本；未提供資料時不推算持倉。</td></tr></tbody></table></div>
+          <p class="panel-intro">虛擬資金的持倉，取自公開帳本。標記價是最近一次決策時的價格，不是即時報價。</p>
         </div>
-        <p data-account="latest">正在讀取模擬帳戶。</p>
-        <div class="table-wrap"><table><thead><tr><th>市場</th><th>方向</th><th>進場時間</th><th>進場均價</th><th>標記價</th><th>市值</th><th>未實現損益</th><th>停損</th><th>停利</th></tr></thead><tbody id="account-position-table"><tr><td colspan="9">正在讀取帳本；未提供資料時不推算持倉。</td></tr></tbody></table></div>
-      </article>
+      </section>
     </section>
     <section class="view" id="view-trades">
-      <article class="panel paper-account">
-        <div class="panel-header">
-          <div><h3>已結束的模擬交易</h3><p class="panel-intro">損益已扣手續費與滑價，還沒有模擬資金費率和強制平倉。</p></div>
-          <span class="badge neutral" data-account="badge">讀取帳本</span>
+      <section class="panel block paper-account" aria-labelledby="account-trades-heading">
+        <div class="block-bar"><h2 id="account-trades-heading">模擬交易</h2><span class="badge neutral" data-account="badge">讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <div class="table-wrap"><table><thead><tr><th>市場</th><th>方向</th><th>進場時間</th><th>出場時間</th><th>進場均價</th><th>出場價</th><th>出場原因</th><th>手續費</th><th>淨損益</th></tr></thead><tbody id="account-trade-table"><tr><td colspan="9">正在讀取帳本。</td></tr></tbody></table></div>
+          <p class="panel-intro">只列已結束的交易。損益已扣手續費與滑價，還沒有模擬資金費率和強制平倉。</p>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>市場</th><th>方向</th><th>進場時間</th><th>出場時間</th><th>進場均價</th><th>出場價</th><th>出場原因</th><th>手續費</th><th>淨損益</th></tr></thead><tbody id="account-trade-table"><tr><td colspan="9">正在讀取帳本。</td></tr></tbody></table></div>
-      </article>
-      <article class="panel paper-account" aria-labelledby="account-decisions-heading">
-        <div class="panel-header">
-          <div><h3 id="account-decisions-heading">每次決策</h3><p class="panel-intro">帳戶每 2 小時決策一次，沒有執行的時段不會補做。</p></div>
+      </section>
+      <section class="panel block paper-account" aria-labelledby="account-decisions-heading">
+        <div class="block-bar"><h2 id="account-decisions-heading">每次決策</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <p id="account-decision-summary">正在讀取帳本。</p>
+          <div class="table-wrap"><table><thead><tr><th>時間（台北）</th><th>決定</th><th>原因</th><th>大盤狀態</th><th>帳戶淨值</th><th>持倉</th><th>紀錄</th></tr></thead><tbody id="account-decision-table"><tr><td colspan="7">正在讀取帳本。</td></tr></tbody></table></div>
+          <p class="panel-intro">帳戶每 2 小時決策一次，沒有執行的時段不會補做。<a href="https://github.com/qookey109-pixel/crypto-autopilot/commits/paper-continuous-v0-1" target="_blank" rel="noopener noreferrer">查看完整帳本 ↗</a></p>
         </div>
-        <p id="account-decision-summary">正在讀取帳本。</p>
-        <div class="table-wrap"><table><thead><tr><th>時間（台北）</th><th>決定</th><th>原因</th><th>大盤狀態</th><th>帳戶淨值</th><th>持倉</th><th>紀錄</th></tr></thead><tbody id="account-decision-table"><tr><td colspan="7">正在讀取帳本。</td></tr></tbody></table></div>
-        <p><a href="https://github.com/qookey109-pixel/crypto-autopilot/commits/paper-continuous-v0-1" target="_blank" rel="noopener noreferrer">查看完整帳本 ↗</a></p>
-      </article>
+      </section>
       <div class="plan-columns">
         <section class="panel plan-picker" aria-labelledby="account-markets-heading">
           <h3 id="account-markets-heading">決策時看到的市場</h3>
@@ -503,28 +541,27 @@
       </details>
     </section>
     <section class="view" id="view-performance">
-      <div class="metrics-row paper-account-metrics">
-        <article class="metric-card"><p class="card-kicker">帳戶淨值</p><strong data-account="equity">—</strong><span data-account="initial">起始資金讀取中</span></article>
-        <article class="metric-card"><p class="card-kicker">累計損益</p><strong data-account="pnl">—</strong><span data-account="return">報酬率讀取中</span></article>
-        <article class="metric-card"><p class="card-kicker">勝率</p><strong data-account="win-rate">—</strong><span data-account="closed-count">已結束交易讀取中</span></article>
-        <article class="metric-card"><p class="card-kicker">最大回撤</p><strong data-account="drawdown">—</strong><span>依每次決策時的淨值計算</span></article>
-      </div>
-      <article class="panel paper-account" aria-labelledby="account-curve-heading">
-        <div class="panel-header">
-          <div><h3 id="account-curve-heading">帳戶淨值曲線</h3><p class="panel-intro">淨值只在每次決策時記錄，兩次決策之間的漲跌不會出現在曲線上。</p></div>
-          <span class="badge neutral" data-account="badge">讀取帳本</span>
+      <section class="panel block paper-account" aria-labelledby="account-curve-heading">
+        <div class="block-bar"><h2 id="account-curve-heading">帳戶淨值曲線</h2><span class="badge neutral" data-account="badge">讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body">
+          <p class="account-curve-note">正在讀取帳本。</p>
+          <div class="line-chart account-chart" hidden></div>
         </div>
-        <p class="account-curve-note">正在讀取帳本。</p>
-        <div class="line-chart account-chart" hidden></div>
-        <dl class="paper-account-figures">
+        <dl class="figure-row">
           <div><dt>現金</dt><dd data-account="cash">—</dd></div>
           <div><dt>已實現損益</dt><dd data-account="realized">—</dd></div>
           <div><dt>未實現損益</dt><dd data-account="unrealized">—</dd></div>
           <div><dt>累計手續費</dt><dd data-account="fees">—</dd></div>
           <div><dt>獲利因子</dt><dd data-account="profit-factor">—</dd></div>
         </dl>
-        <p data-account="latest">正在讀取模擬帳戶。</p>
-      </article>
+      </section>
+      <section class="panel block paper-account" aria-labelledby="account-latest-heading">
+        <div class="block-bar"><h2 id="account-latest-heading">最近一次決策</h2><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-body latest-decision">
+          <strong class="dark-tag" data-account="latest-tag">—</strong>
+          <p data-account="latest">正在讀取模擬帳戶。</p>
+        </div>
+      </section>
       <details class="home-details">
         <summary>公開行情訓練的績效（尚未啟用，與模擬帳戶分開）</summary>
         <div class="home-details-content"><div class="metrics-row"><article class="metric-card"><p class="card-kicker">報酬率</p><strong id="paper-return">—</strong><span>成本後 Paper 報酬</span></article><article class="metric-card"><p class="card-kicker">勝率</p><strong id="paper-win-rate">—</strong><span>已結束模擬交易</span></article><article class="metric-card"><p class="card-kicker">獲利因子</p><strong id="paper-profit-factor">—</strong><span>無虧損時不定義</span></article><article class="metric-card"><p class="card-kicker">最大回撤</p><strong id="paper-drawdown">—</strong><span>Trade-close equity</span></article></div><article class="empty-state panel"><div class="empty-icon">∿</div><h3>公開資料 Paper Training</h3><p id="paper-performance-note">結果僅用於研究與前向訓練，不構成獲利或真實交易證明。</p></article></div>
@@ -620,15 +657,33 @@
         <div class="home-details-content"><article class="panel"><div class="gate-grid" id="all-gates"></div></article></div>
       </details>
     </section>
-    <footer class="site-footer"><p>這個網站只顯示雲端紀錄，不能下單。</p><span>只做模擬交易</span></footer>
   </main>
-  <script src="./assets/js/charts.js?v=pages-v03" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v03" defer></script>
-  <script src="./assets/js/home.js?v=pages-v03" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v03" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v03" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v03" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v03" defer></script>
-  <script src="./assets/js/app.js?v=pages-v03" defer></script>
+  <footer class="site-footer"><p>這個網站只顯示雲端紀錄，不能下單。</p><span>只做模擬交易</span></footer>
+  <section class="status-bar" aria-label="網站狀態和主題">
+    <i class="read-line" id="read-line"></i>
+    <div class="status-inner">
+      <div class="status-facts">
+        <strong>QOOKEY</strong>
+        <div><span>排程</span><b id="bar-jobs">—</b></div>
+        <div><span>最後決策</span><b data-account="last-time">—</b></div>
+        <div><span>大盤</span><b data-account="regime">—</b></div>
+        <div><span>已看</span><b id="read-share">0%</b></div>
+      </div>
+      <div class="theme-choice" role="group" aria-label="主題">
+        <span aria-hidden="true">主題</span>
+        <button type="button" data-theme="sun" aria-pressed="false"><i></i>晴黃</button>
+        <button type="button" data-theme="lime" aria-pressed="false"><i></i>青檸</button>
+        <button type="button" data-theme="dark" aria-pressed="false"><i></i>暗色</button>
+      </div>
+    </div>
+  </section>
+  <script src="./assets/js/charts.js?v=pages-v06" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v06" defer></script>
+  <script src="./assets/js/home.js?v=pages-v06" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v06" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v06" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v06" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v06" defer></script>
+  <script src="./assets/js/app.js?v=pages-v06" defer></script>
 </body>
 </html>

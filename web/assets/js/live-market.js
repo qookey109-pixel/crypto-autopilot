@@ -207,7 +207,11 @@
     };
   }
 
-  const SHORT_LIST = 10;
+  const SHORT_LIST = 50;
+  const TICKER_COINS = 12;
+  const MOVERS = 3;
+  // A change of this size has the deepest colour.
+  const DEEPEST_PCT = 25;
   const CHANGE_COLUMNS = ["hour", "fourHours", "day", "week"];
   const STATES = {
     CONNECTING: ["連線中", "neutral"],
@@ -240,12 +244,14 @@
       : { maximumSignificantDigits: 5 });
   }
 
-  function showChange(cell, value) {
+  // The sign carries the direction. The colour only repeats it, deeper for a larger change.
+  function showChange(tag, value) {
     const size = value === null ? "" : Math.abs(value).toFixed(2);
     const direction = value === null || Number(size) === 0 ? "" : value < 0 ? "fall" : "rise";
-    // The style adds an arrow, so the direction never depends on the colour alone.
-    cell.textContent = value === null ? "—" : `${size}%`;
-    cell.className = direction;
+    tag.textContent = value === null ? "—" : `${{ rise: "+", fall: "−" }[direction] ?? ""}${size}%`;
+    tag.className = `change ${direction}`;
+    const depth = Math.min(Math.abs(value ?? 0) / DEEPEST_PCT, 1);
+    tag.style.setProperty("--depth", (0.1 + depth * 0.2).toFixed(2));
   }
 
   function coinMark(id) {
@@ -263,23 +269,33 @@
   }
 
   // The column beside it says the same in a number.
-  function weekLine(coin) {
+  function weekLine(coin, change) {
     const values = [...coin.week, coin.price];
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 120 32");
-    svg.setAttribute("aria-hidden", "true");
+    const shape = (name, attributes) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+      return element;
+    };
+    const svg = shape("svg", { viewBox: "0 0 120 32", preserveAspectRatio: "none", "aria-hidden": "true" });
     if (values.length < 3) return svg;
     const low = Math.min(...values);
     const height = Math.max(...values) - low;
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", values.map((value, place) => {
+    const path = values.map((value, place) => {
       const x = (place / (values.length - 1)) * 118 + 1;
       const y = height ? 30 - ((value - low) / height) * 28 : 16;
       return `${place ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    }).join(""));
-    svg.setAttribute("class", `week-line ${coin.price < values[0] ? "fall" : "rise"}`);
-    svg.append(path);
+    }).join("");
+    svg.setAttribute("class", `week-line ${change === null ? "" : change < 0 ? "fall" : "rise"}`);
+    svg.append(shape("path", { class: "area", d: `${path}L119 32L1 32Z`, fill: "url(#dots)" }),
+      shape("path", { class: "line", d: path }));
     return svg;
+  }
+
+  // Coins with a plan in any period that has not ended. Read only when the reader asks for them.
+  async function plannedCoins() {
+    await loadCoinPlans();
+    return planView.index && new Set(planView.index.coins.filter(coin => Object.values(coin.plans)
+      .some(plan => ["long", "short"].includes(planState(plan, coin.price).tone))).map(coin => coin.symbol));
   }
 
   function mount(panel) {
@@ -287,15 +303,21 @@
     const body = panel.querySelector("tbody");
     const headers = [...panel.querySelectorAll("th[data-sort]")];
     const search = panel.querySelector("input");
-    const kinds = panel.querySelector("select");
+    const tabs = [...panel.querySelectorAll("[data-kind]")];
+    const scroller = panel.querySelector(".coin-scroll");
+    const share = document.getElementById("live-market-share");
     const all = panel.querySelector(".live-market-all");
     const count = panel.querySelector(".live-market-count");
     const updated = panel.querySelector(".live-market-time");
     const trades = new Map();
     const rows = new Map();
+    // The ticker and the movers show some coins of the table once more.
+    const copies = new Map();
     const visible = new Set();
     let list = null;
     let sort = { by: "rank", down: false };
+    let kind = "crypto";
+    let planned = null;
     let expanded = false;
     let newestMs = null;
     let watchTimer;
@@ -336,12 +358,41 @@
     }
 
     function fill(coin) {
-      const row = rows.get(coin.symbol);
       const state = now(coin);
-      const cells = row.querySelectorAll("td");
+      for (const tag of copies.get(coin.symbol) ?? []) showChange(tag, state.day);
+      const row = rows.get(coin.symbol);
+      if (!row) return;
       row.classList.toggle("is-hourly", !state.live);
-      cells[1].textContent = price(state.price);
-      CHANGE_COLUMNS.forEach((name, place) => showChange(cells[place + 2], state[name]));
+      for (const cell of row.querySelectorAll(".coin-price")) cell.textContent = price(state.price);
+      row.querySelectorAll(".change").forEach((tag, place) => showChange(tag, state[CHANGE_COLUMNS[place]]));
+    }
+
+    function copy(coin, ...parts) {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      const tag = document.createElement("span");
+      name.textContent = coin.id;
+      copies.set(coin.symbol, [...copies.get(coin.symbol) ?? [], tag]);
+      item.append(...parts, name, tag);
+      return item;
+    }
+
+    // The order of both lists follows the hourly prices, so nothing jumps while the page is read.
+    function drawCopies() {
+      copies.clear();
+      const top = list.coins.filter(coin => coin.kind === "crypto").slice(0, SHORT_LIST);
+      document.querySelector("#ticker ul").replaceChildren(...top.slice(0, TICKER_COINS).map(coin => copy(coin)));
+      const moved = top.map(coin => ({ coin, day: now(coin).day })).filter(({ day }) => day !== null)
+        .sort((left, right) => right.day - left.day);
+      const show = (id, picked, empty) => {
+        const none = document.createElement("li");
+        none.textContent = empty;
+        document.getElementById(id).replaceChildren(...picked.length
+          ? picked.map(({ coin }) => copy(coin, coinMark(coin.id))) : [none]);
+      };
+      show("gainers", moved.filter(({ day }) => day > 0).slice(0, MOVERS), "今天沒有上漲的幣種。");
+      show("losers", moved.filter(({ day }) => day < 0).slice(-MOVERS).reverse(), "今天沒有下跌的幣種。");
+      for (const coin of top) fill(coin);
     }
 
     const sight = new IntersectionObserver(entries => {
@@ -365,9 +416,11 @@
     }
 
     function draw() {
-      const ranked = list.coins.filter(coin => PLAN_FILTERS[kinds.value].includes(coin.kind));
-      const ranks = new Map(ranked.map((coin, place) => [coin, place + 1]));
       const wanted = search.value.trim().toUpperCase();
+      // A search covers every coin, whatever the tab.
+      const ranked = wanted ? list.coins : list.coins.filter(coin => (kind === "planned"
+        ? planned?.has(coin.symbol) : (kind === "crypto") === (coin.kind === "crypto")));
+      const ranks = new Map(ranked.map((coin, place) => [coin, place + 1]));
       const found = sorted(ranked.filter(coin => coin.id.toUpperCase().includes(wanted)));
       const shown = expanded ? found : found.slice(0, SHORT_LIST);
       sight.disconnect();
@@ -376,18 +429,30 @@
       body.replaceChildren(...shown.map(coin => {
         const row = document.createElement("tr");
         const cells = Array.from({ length: 7 }, () => document.createElement("td"));
-        cells[0].textContent = ranks.get(coin);
-        cells[6].append(weekLine(coin));
+        cells[0].textContent = String(ranks.get(coin)).padStart(2, "0");
+        cells[1].className = "coin-price";
+        for (const cell of cells.slice(2, 6)) {
+          const tag = document.createElement("span");
+          tag.className = "change";
+          cell.append(tag);
+        }
+        cells[6].append(weekLine(coin, now(coin).week));
         const name = document.createElement("th");
         name.scope = "row";
         const label = document.createElement("span");
         label.className = "coin-name";
-        label.append(coinMark(coin.id), coin.id);
+        const id = document.createElement("span");
+        id.textContent = coin.id;
+        label.append(coinMark(coin.id), id);
         if (coin.spot) {
           const tag = document.createElement("small");
           tag.textContent = "現貨";
-          label.append(tag);
+          id.append(tag);
         }
+        // A phone has no room for a price column, so the price stands under the name.
+        const below = document.createElement("small");
+        below.className = "coin-price";
+        label.append(below);
         name.append(label);
         row.dataset.symbol = coin.symbol;
         row.append(cells[0], name, ...cells.slice(1));
@@ -402,9 +467,13 @@
         if (active) header.setAttribute("aria-sort", sort.down ? "descending" : "ascending");
         else header.removeAttribute("aria-sort");
       }
-      count.textContent = !found.length ? "找不到這個幣種。"
-        : `顯示 ${shown.length}／${found.length} 個，名次依 24 小時成交額。`
-          + (list.withoutPrice ? `另有 ${list.withoutPrice} 個幣種在 Pionex 沒有報價，沒有列出。` : "");
+      const unit = wanted || kind === "traditional" ? "個" : "個幣種";
+      share.textContent = found.length ? ` · ${shown.length} / ${found.length} ${unit}` : "";
+      scroller.setAttribute("aria-label", `行情清單，可以往下滑看 ${shown.length} ${unit}`);
+      count.textContent = found.length
+        ? `粗體價格是即時成交，細字每小時更新。名次依 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
+        : wanted ? "找不到這個幣種。"
+          : kind === "planned" && !planned ? "目前讀不到交易方案，稍後再試。" : "目前沒有符合的幣種。";
       all.hidden = found.length <= SHORT_LIST;
       all.textContent = expanded ? `只看前 ${SHORT_LIST} 個` : `顯示全部 ${found.length} 個`;
       all.setAttribute("aria-expanded", String(expanded));
@@ -419,9 +488,18 @@
       if (next && next.atMs !== list?.atMs) {
         list = next;
         draw();
+        drawCopies();
       }
-      if (list) showTime();
-      else updated.textContent = "目前讀不到幣種清單，稍後會再試。";
+      if (list) {
+        showTime();
+        return;
+      }
+      updated.textContent = "目前讀不到幣種清單，稍後會再試。";
+      for (const target of document.querySelectorAll("#ticker ul, .movers")) {
+        const none = document.createElement("li");
+        none.textContent = "目前讀不到行情。";
+        target.replaceChildren(none);
+      }
     }
 
     for (const header of headers) {
@@ -434,20 +512,35 @@
       });
     }
     search.addEventListener("input", () => { if (list) draw(); });
-    kinds.addEventListener("change", () => { if (list) draw(); });
-    all.addEventListener("click", () => { expanded = !expanded; draw(); });
+    for (const tab of tabs) {
+      tab.addEventListener("click", async () => {
+        kind = tab.dataset.kind;
+        expanded = false;
+        search.value = "";
+        for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+        if (kind === "planned") planned = await plannedCoins();
+        if (!list || kind !== tab.dataset.kind) return;
+        draw();
+        scroller.scrollTop = 0;
+      });
+    }
+    all.addEventListener("click", () => {
+      expanded = !expanded;
+      draw();
+      if (!expanded) scroller.scrollTop = 0;
+    });
     setInterval(() => {
       if (!changed.size) return;
       const symbols = changed;
       changed = new Set();
-      for (const coin of list.coins) if (symbols.has(coin.symbol) && rows.has(coin.symbol)) fill(coin);
+      for (const coin of list.coins) if (symbols.has(coin.symbol)) fill(coin);
       showTime();
     }, 1_000);
     setInterval(() => { if (!document.hidden) load(); }, LIST_RELOAD_MS);
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");
