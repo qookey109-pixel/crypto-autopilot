@@ -62,11 +62,13 @@ error. It does not bill a free account for more. The project ceiling is
 
 Cloudflare builds the Worker from this public repository, so no Cloudflare key is
 stored in GitHub or given to an agent. The connection uses the root directory
-`workers/pionex-relay` and the default deploy command `npx wrangler deploy`. Two
-settings keep other work from starting a build:
+`workers/pionex-relay` and the default deploy command `npx wrangler deploy`. Settings
+under Build, read in Cloudflare on 2026-12-22:
 
-- Build watch path `workers/pionex-relay/*`
-- Preview builds off
+- Preview builds are off. While they were on, `npx wrangler preview` failed on every
+  pull request.
+- The build watch path is `*`, so every merge to `main` deploys the relay again and
+  open pages reconnect. `workers/pionex-relay/*` would limit this to relay changes.
 
 To stop the relay, delete the Worker `qookey-pionex-relay` in Cloudflare or turn off
 its `workers.dev` address. The simulated account keeps running.
