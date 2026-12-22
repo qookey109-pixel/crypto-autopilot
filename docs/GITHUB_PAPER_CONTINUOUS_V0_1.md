@@ -1,9 +1,9 @@
 # GitHub Paper continuous account V0.1
 
-CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0. Prepared, not active. The
-[scope](../config/github_paper_continuous_v0_1.json) ships with
-`execution_enabled: false`. No workflow runs this code, so merging it starts
-nothing.
+CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0. The owner approved the start on
+2026-12-22. The [workflow](../.github/workflows/github-paper-continuous-v0-1.yml)
+wakes at minute 37 of every second UTC hour, and the owner can start it by hand.
+The [scope](../config/github_paper_continuous_v0_1.json) holds the switch.
 
 This is the recurring successor to the
 [one-time acceptance](GITHUB_PAPER_MARKET_ONCE_V0_2.md). It reuses the existing
@@ -76,68 +76,9 @@ The recorded exit time is the wake-up that found it. The report keeps the time
 of the triggering candle, the candle hash and both levels. Funding and
 liquidation stay unmodeled, as in the existing lifecycle.
 
-## Activation
+## Stop
 
-Activation needs the owner's approval and one reviewed pull request that:
-
-1. adds the workflow below as `.github/workflows/github-paper-continuous-v0-1.yml`;
-2. sets `execution_enabled` to `true` and `status` to `OWNER_APPROVED`;
-3. updates the schedule inventories, health monitoring and their tests.
-
-Setting `execution_enabled` back to `false` stops all later cycles before any
-market or ledger access.
-
-```yaml
-name: GitHub Paper continuous account V0.1
-on:
-  schedule:
-    - cron: "37 */2 * * *"
-  workflow_dispatch:
-permissions: {}
-concurrency:
-  group: github-paper-continuous-v0-1
-  cancel-in-progress: false
-jobs:
-  observe:
-    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main' && github.run_attempt == 1
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    outputs:
-      commit: ${{ steps.paper.outputs.commit }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.13'
-      - run: python -m pip install -c requirements/ci-constraints.txt -e .
-      - name: Record one Paper slot
-        id: paper
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh auth setup-git
-          python scripts/run_github_paper_continuous_v0_1.py observe
-  verify:
-    needs: observe
-    if: needs.observe.outputs.commit != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.13'
-      - run: python -m pip install -c requirements/ci-constraints.txt -e .
-      - name: Verify the pushed account from a fresh clone
-        env:
-          EXPECTED: ${{ needs.observe.outputs.commit }}
-        run: python scripts/run_github_paper_continuous_v0_1.py verify
-```
+Set `execution_enabled` to `false` and `status` to
+`PREPARED_OWNER_APPROVAL_REQUIRED` in one reviewed pull request. Later cycles then
+stop before any market or ledger access. Disabling the workflow in GitHub Actions
+stops them at once. Recorded evidence stays unchanged.

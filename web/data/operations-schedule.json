@@ -4,7 +4,7 @@
   "timezone": "Asia/Taipei",
   "projectionGeneratedAtUtc": null,
   "summary": {
-    "scheduledJobCount": 9,
+    "scheduledJobCount": 10,
     "waitingAuthorityCount": 2,
     "plannedNotScheduledCount": 5,
     "core100HistoryStatus": "COMPLETE",
@@ -13,11 +13,11 @@
     "zecDevelopmentCompletedCells": 256,
     "core100HistoryScheduleRetired": true,
     "core100TrainingDedupeState": "ACTIVE_FINGERPRINT_NO_CHANGE",
-    "projectedScheduledJobCount": 9,
-    "repositoryScheduledWorkflowCount": 10,
-    "monitoredScheduledWorkflowCount": 10,
+    "projectedScheduledJobCount": 10,
+    "repositoryScheduledWorkflowCount": 11,
+    "monitoredScheduledWorkflowCount": 11,
     "scheduleInventoryConverged": true,
-    "currentEffectiveScheduledWorkflowCount": 9,
+    "currentEffectiveScheduledWorkflowCount": 10,
     "expiredFrozenCronDeclarationCount": 1
   },
   "sourceStatus": {
@@ -55,10 +55,10 @@
     },
     "scheduleInventory": {
       "state": "CONVERGED_WITH_EXPIRED_FROZEN_DECLARATION",
-      "repositoryScheduledWorkflowCount": 10,
-      "projectedScheduledJobCount": 9,
-      "monitoredScheduledWorkflowCount": 10,
-      "currentEffectiveScheduledWorkflowCount": 9,
+      "repositoryScheduledWorkflowCount": 11,
+      "projectedScheduledJobCount": 10,
+      "monitoredScheduledWorkflowCount": 11,
+      "currentEffectiveScheduledWorkflowCount": 10,
       "expiredFrozenCronDeclarationCount": 1,
       "expiredFrozenWorkflows": [
         "provider-equivalence-v0-12-successor-metadata-capture.yml"
@@ -425,6 +425,27 @@
       "active_from": "2026-12-13T02:32:00Z",
       "active_until": "2026-12-13T04:02:00Z",
       "freshness_seconds": 5400,
+      "freshness_source": "config/research_automation_health_v0_2.json"
+    },
+    {
+      "id": "github-paper-continuous-v0-1",
+      "title": "GitHub Paper 模擬帳戶",
+      "workflow": ".github/workflows/github-paper-continuous-v0-1.yml",
+      "trigger": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "expected_crons": [
+        "37 */2 * * *"
+      ],
+      "local_schedule": "每 2 小時 :37（GitHub 可能延遲）",
+      "dependency_ids": [],
+      "status": "ACTIVE_CASH_ONLY_NO_ELIGIBLE_STRATEGY",
+      "authority_link": "config/github_paper_continuous_v0_1.json",
+      "detail": "公開行情與虛擬現金帳本；每輪保存決策與依據，並由另一個 job 讀回。無合格策略不成交；延遲不補跑，不是真實交易。",
+      "active_from": "2026-12-22T08:00:00Z",
+      "active_until": null,
+      "freshness_seconds": 28800,
       "freshness_source": "config/research_automation_health_v0_2.json"
     }
   ],

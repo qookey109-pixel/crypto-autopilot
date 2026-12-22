@@ -154,6 +154,19 @@
       "allowed_conclusions": [
         "success"
       ]
+    },
+    {
+      "workflow": "github-paper-continuous-v0-1.yml",
+      "label": "Recurring GitHub Paper cash-only account",
+      "mode": "continuous",
+      "active_from_utc": "2026-12-22T08:00:00Z",
+      "max_age_seconds": 28800,
+      "allowed_events": [
+        "schedule"
+      ],
+      "allowed_conclusions": [
+        "success"
+      ]
     }
   ],
   "authority": {

@@ -1,13 +1,15 @@
 """Recurring Paper cycles against disposable Git remotes. No network access."""
 from __future__ import annotations
 
+import io
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -230,15 +232,26 @@ class AuthorityTests(unittest.TestCase):
         "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "123",
     }
 
-    def test_shipped_scope_is_disabled_and_has_no_side_effects(self) -> None:
-        self.assertFalse(paper.load_scope())
-        result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/run_github_paper_continuous_v0_1.py"), "observe"],
-            cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True,
-            timeout=60, check=True,
-        )
-        self.assertEqual(json.loads(result.stdout),
+    def test_switch_off_stops_before_any_access(self) -> None:
+        denied = AssertionError("No access expected")
+        with patch.object(paper, "load_scope", return_value=False), \
+                patch.object(paper, "git", side_effect=denied), \
+                patch.object(paper, "authorize", side_effect=denied), \
+                patch.object(sys, "argv", ["paper", "observe"]), \
+                redirect_stdout(io.StringIO()) as output:
+            paper.main()
+        self.assertEqual(json.loads(output.getvalue()),
                          {"status": "DISABLED", "provider_requests": 0, "remote_writes": 0})
+
+    def test_approved_workflow_can_only_write_the_paper_branch_from_one_job(self) -> None:
+        self.assertTrue(paper.load_scope())
+        workflow = (ROOT / paper.WORKFLOW).read_text(encoding="utf-8")
+        self.assertIn('- cron: "37 */2 * * *"', workflow)
+        self.assertIn("\npermissions: {}\n", workflow)
+        self.assertEqual(workflow.count("contents: write"), 1)
+        self.assertEqual(workflow.count("persist-credentials: false"), 2)
+        for denied in ("secrets.", "pull_request", "actions: write"):
+            self.assertNotIn(denied, workflow)
 
     def test_scope_cannot_be_widened_in_configuration(self) -> None:
         shipped = json.loads((ROOT / paper.CONFIG).read_text(encoding="utf-8"))
@@ -246,13 +259,14 @@ class AuthorityTests(unittest.TestCase):
             path = Path(folder) / "scope.json"
             for change in ({"max_provider_requests_per_cycle": 9}, {"deny": []},
                            {"extra": True}, {"execution_enabled": 1},
-                           {"execution_enabled": True}):
+                           {"execution_enabled": False}):
                 path.write_text(json.dumps({**shipped, **change}))
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     paper.load_scope(path)
             path.write_text(json.dumps(
-                {**shipped, "execution_enabled": True, "status": "OWNER_APPROVED"}))
-            self.assertTrue(paper.load_scope(path))
+                {**shipped, "execution_enabled": False,
+                 "status": "PREPARED_OWNER_APPROVAL_REQUIRED"}))
+            self.assertFalse(paper.load_scope(path))
 
     def test_only_protected_main_schedule_or_owner_can_run(self) -> None:
         self.assertEqual(paper.authorize("observe", self.ENV, "a" * 40)["trigger"], "schedule")
