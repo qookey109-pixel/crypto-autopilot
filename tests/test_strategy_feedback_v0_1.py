@@ -12,15 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import run_strategy_feedback_v0_1 as runner  # noqa: E402
+import test_market_state_selection_v0_1 as market_state_path  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
+from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
 from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
 
 TREND_PLAN = "config/trend_family_historical_evaluation_proposal_v0_1.json"
 FAMILIES_PLAN = "config/price_family_historical_evaluation_v0_2.json"
+PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
+STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
 POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
 PAPER_POLICY = runner.load("config/strategy_research_loop_v0_1.json")["paper_performance_audit"]
@@ -33,11 +37,12 @@ def members(family: str) -> list:
     return [c for c in REGISTRY.candidates if c.family == family]
 
 
-def family_result(family: str, returns, *, trades=(40, 40, 40), validation=None) -> dict:
+def family_result(family: str, returns, *, trades=(40, 40, 40), validation=None,
+                  candidates=None) -> dict:
     """A consistent result for one family. `returns` gives three yearly returns."""
 
-    rows = {}
-    for candidate in members(family):
+    rows, candidates = {}, candidates or members(family)
+    for candidate in candidates:
         years = list(returns(candidate))
         rows[candidate.candidate_id] = {
             "horizon": candidate.horizon, "parameters": dict(candidate.parameters),
@@ -45,7 +50,7 @@ def family_result(family: str, returns, *, trades=(40, 40, 40), validation=None)
             "median_fold_return_pct": sorted(years)[1], "worst_fold_drawdown_pct": 5.0,
             "fold_trades": list(trades), "total_trades": sum(trades), "rejected_plans": {},
         }
-    selection = trend.select_candidate(members(family), rows, POLICY)
+    selection = trend.select_candidate(candidates, rows, POLICY)
     opened = selection["selected_candidate_id"] is not None
     passed = opened and all(c["passed"] for c in validation.values())
     return {"candidates": rows, "selection": selection, "validation_opened": opened,
@@ -74,6 +79,45 @@ def check(verdict: str, stress: float) -> dict:
     passed = verdict == "PASS" and stress > 0
     return {"edge": {"verdict": verdict, "reasons": ["pbo_above_maximum"]},
             "base_return_pct": stress + 1, "stress_return_pct": stress, "passed": passed}
+
+
+def costs(before: float, after: float) -> dict:
+    return {"result_before_costs_usd": before, "net_result_usd": after}
+
+
+def pullback_report(fibonacci: list[float], ordinary: list[float]) -> dict:
+    tested = pullback.pullback_candidates(runner.load(PULLBACK_PLAN))
+    own, other = (
+        family_result(name, lambda c, years=years: years,
+                      candidates=[c for c in tested if c.family == name])
+        for name, years in ((pullback.FIBONACCI, fibonacci), (pullback.CONTROL, ordinary)))
+    rows = {**own["candidates"], **other["candidates"]}
+    return {**own, "schema": feedback.PULLBACK_REPORT, "candidates": rows,
+            "comparison": pullback.compare_levels(tested, rows),
+            "run": {"run_id": "5", "main_sha": SHA, "plan": PULLBACK_PLAN}}
+
+
+def state_report(returns=(-3.0, 1.0), *, single=0.5, percentile=40.0, choice="some-candidate",
+                 cost=lambda c: costs(-5.0, -9.0), up=(2.0, 2.0, 2.0), validation=None) -> dict:
+    """A result of the method that picks a strategy by market state."""
+
+    rows = {c.candidate_id: {
+        "family": c.family, "horizon": c.horizon, "parameters": dict(c.parameters),
+        "cost_breakdown": cost(c),
+        "by_market_state": {"UP": {"return_pct": list(up), "trades": [40, 40, 40]},
+                            "DOWN": {"return_pct": LOSING, "trades": [40, 40, 40]}},
+    } for c in REGISTRY.candidates if c.family in ("trend_following", "breakout")}
+    steps = [{"choice": {"UP": choice, "DOWN": None}, "return_pct": value,
+              "best_single_return_pct": single} for value in returns]
+    gates = {"beats_cash": sum(returns) > 0,
+             "beats_best_single_candidate": sum(returns) > single * len(returns),
+             "beats_shifted_labels": percentile >= 95}
+    passed = all(gates.values()) and all(c["passed"] for c in (validation or {}).values())
+    return {"schema": feedback.SELECTION_REPORT, "candidates": rows, "walk_forward": steps,
+            "shift_percentile": percentile, "gates": gates,
+            "validation_opened": all(gates.values()), "validation": validation,
+            "outcome": "FORWARD_SHADOW_REVIEW" if passed else "REJECT",
+            "run": {"run_id": "4", "main_sha": SHA, "plan": STATE_PLAN}}
 
 
 def explain(value: dict, *, earlier=(), read=runner.load) -> list[dict]:
@@ -187,6 +231,97 @@ class EvaluationFeedbackTests(unittest.TestCase):
         self.assertFalse(cheaper["tested_requests"][0]["comparable"])
         with self.assertRaisesRegex(ValueError, "unknown change request"):
             explain(value, earlier=[first], read=answering(["fr-v0-1-unknown"]))
+
+
+    def test_costs_are_blamed_only_when_they_were_measured(self) -> None:
+        for before, after, code in ((-5.0, -9.0, "NO_PROFIT_BEFORE_COSTS"),
+                                    (5.0, -1.0, "COSTS_LARGER_THAN_PROFIT"), (5.0, 1.0, None)):
+            value = report(family_result("trend_following", like_the_first_run))
+            for row in value["candidates"].values():
+                row["cost_breakdown"] = costs(before, after)
+            [record] = explain(value)
+            found = {f["horizon"]: f["code"] for f in record["findings"] if "COSTS" in f["code"]}
+            expected = dict.fromkeys(("INTRADAY", "MULTIDAY", "SWING"), code) if code else {}
+            with self.subTest(code=code):
+                self.assertEqual(found, expected)
+                self.assertNotIn("cost_breakdown", record["evidence_not_recorded"])
+
+    def test_fibonacci_levels_must_beat_ordinary_levels(self) -> None:
+        [record] = explain(pullback_report(LOSING, FLAT))
+        self.assertEqual(record["family"], pullback.FIBONACCI)
+        self.assertIn("LEVELS_NOT_BETTER_THAN_ORDINARY_ONES",
+                      [f["code"] for f in record["findings"]])
+        # The ordinary levels were tested as well, but only Fibonacci is closed.
+        self.assertEqual(len(record["trials"]), 42)
+        self.assertEqual({(c["family"], c["horizon"]) for c in record["closed_combinations"]},
+                         {(pullback.FIBONACCI, h) for h in ("INTRADAY", "MULTIDAY", "SWING")})
+        self.assertEqual(record["change_requests"], [])
+        [better] = explain(pullback_report(FLAT, LOSING))
+        self.assertNotIn("LEVELS_NOT_BETTER_THAN_ORDINARY_ONES",
+                         [f["code"] for f in better["findings"]])
+        changed = pullback_report(LOSING, FLAT)
+        changed["comparison"]["fibonacci_adds_value"] = True
+        with self.assertRaisesRegex(ValueError, "comparison"):
+            explain(changed)
+
+
+class MarketStateFeedbackTests(unittest.TestCase):
+    def codes(self, **values) -> list[str]:
+        [record] = explain(state_report(**values))
+        self.assertEqual(record["change_requests"], [])
+        self.assertEqual(len(record["closed_combinations"]), int(record["outcome"] == "REJECT"))
+        return [f["code"] for f in record["findings"]]
+
+    def test_each_failed_comparison_has_its_own_reason(self) -> None:
+        self.assertEqual(self.codes(), [
+            "SELECTION_LOSES_AFTER_COSTS", "SELECTION_NOT_BETTER_THAN_ONE_CANDIDATE",
+            "MARKET_STATE_ADDS_NOTHING"])
+        self.assertEqual(self.codes(returns=(3.0, 1.0)), ["MARKET_STATE_ADDS_NOTHING"])
+        self.assertEqual(self.codes(returns=(0.0, 0.0), choice=None),
+                         ["SELECTION_STAYED_IN_CASH"])
+        good = {"returns": (3.0, 1.0), "percentile": 95.0}
+        self.assertEqual(self.codes(**good, validation={"BTCUSDT": check("REJECT", -1.0)}),
+                         ["VALIDATION_FAILED"])
+        self.assertEqual(self.codes(**good, validation={"BTCUSDT": check("PASS", 1.0)}), [])
+
+    def test_gates_that_do_not_follow_from_the_numbers_are_rejected(self) -> None:
+        for change in ({"gates": dict.fromkeys(state_report()["gates"], True)},
+                       {"validation_opened": True}, {"outcome": "FORWARD_SHADOW_REVIEW"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                explain({**state_report(), **change})
+
+    def test_it_measures_earlier_families_and_the_open_request(self) -> None:
+        [first] = explain(report(family_result("trend_following", like_the_first_run)))
+
+        def cost(candidate):
+            return costs(5.0 if candidate.horizon == "INTRADAY" else -5.0, -9.0)
+
+        [record] = explain(state_report(cost=cost), earlier=[first])
+        self.assertEqual(
+            {f["horizon"]: f["code"] for f in record["earlier_families"]["trend_following"]},
+            {"INTRADAY": "COSTS_LARGER_THAN_PROFIT", "MULTIDAY": "NO_PROFIT_BEFORE_COSTS",
+             "SWING": "NO_PROFIT_BEFORE_COSTS"})
+        [evidence] = record["request_evidence"]
+        self.assertEqual((evidence["request_id"], evidence["state"]),
+                         (first["change_requests"][0]["request_id"], "UP"))
+        self.assertEqual(evidence["profitable_every_year_with_enough_trades"], 8)
+        [weak] = explain(state_report(up=(2.0, -1.0, 2.0)), earlier=[first])
+        self.assertEqual(
+            weak["request_evidence"][0]["profitable_every_year_with_enough_trades"], 0)
+        # An estimate on used data does not answer the request.
+        summary = feedback.summarize([first, record])
+        self.assertEqual(summary["open_requests"], first["change_requests"])
+        self.assertEqual(summary["request_evidence"], [evidence])
+        self.assertEqual(summary["trials_spent"], len(record["trials"]))
+
+    def test_a_report_of_the_real_evaluation_can_be_read(self) -> None:
+        case = market_state_path.MarketStateSelectionTests()
+        case.setUp()
+        value = case._evaluate(94.9, True)
+        value["run"] = {"run_id": "4", "main_sha": SHA, "plan": STATE_PLAN}
+        [record] = explain(json.loads(json.dumps(value)))
+        self.assertIn("BEATS_SHIFTED_LABELS", record["failed_gates"])
+        self.assertEqual(record["evidence_not_recorded"], [])
 
 
 class PaperFeedbackTests(unittest.TestCase):
