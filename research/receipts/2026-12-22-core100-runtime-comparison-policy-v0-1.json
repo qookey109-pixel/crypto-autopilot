@@ -1,0 +1,27 @@
+{
+  "schema": "qookey-core100-runtime-comparison-policy-receipt-v0.1",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "recorded_date": "2026-12-22",
+  "effective_only_after_main_merge": true,
+  "owner_request": "On 2026-12-22 the owner asked for the recommended next steps to be handled, including repairing the weekly health check. The owner's merge of this change is the authorization of this exact policy.",
+  "supersedes": {
+    "entrypoint": "scripts/train_binance_detailed_history_models_v0_4.py (comparison path; bootstrap already consumed)",
+    "workflow_blob_sha": "943cd028f0c9ab1765216efcdc1f969842db5820",
+    "preserved_workflow": "research/frozen/workflows/2026-09-25-binance-usdm-detailed-training-v0-1.yml"
+  },
+  "source_inventory": {
+    ".github/workflows/binance-usdm-detailed-training-v0-1.yml": "b14ffe22b2fe05d725bd80580727d4b819d18dd5",
+    "config/core100_runtime_comparison_policy_v0_1.json": "c38788cf217475c48a6f7e38346eb42e76c91668",
+    "research/receipts/2026-09-25-core100-training-fingerprint-v0-2-implementation.json": "af150f8f51d8ceee84e66aebea956d05144bcd9b",
+    "scripts/compare_core100_training_baseline_v0_5.py": "bf16e7efbb950d68ff73aebf939ed6fa80430c5f",
+    "src/crypto_autopilot/training/fingerprint_runtime_policy_v0_1.py": "480049974ccfe170a583ec7e454706bd2fab471b"
+  },
+  "effects_of_this_preparation": {
+    "r2_access_performed": false,
+    "training_performed": false,
+    "provider_requests_performed": 0,
+    "holdout_accessed": false,
+    "baseline_modified": false
+  }
+}

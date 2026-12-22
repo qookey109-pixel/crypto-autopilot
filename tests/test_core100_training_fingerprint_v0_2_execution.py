@@ -65,6 +65,30 @@ def runtime():
 
 
 def test_successor_pins_unchanged_parent_and_every_executable_blob():
+    # The live workflow moved to runtime policy V0.1; its V0.2 text is preserved
+    # and every other frozen source must still be byte-identical in place.
+    frozen_workflow = (
+        ROOT / "research/frozen/workflows/2026-09-25-binance-usdm-detailed-training-v0-1.yml"
+    ).read_bytes()
+    real_inventory = script._source_inventory
+
+    def inventory(root, paths):
+        found = real_inventory(root, paths)
+        if script.WORKFLOW_PATH in found:
+            found[script.WORKFLOW_PATH] = script._git_blob_sha(frozen_workflow)
+        return found
+
+    with pytest.raises(script.BootstrapBlocked, match="source inventory changed"):
+        script._validate_authority_and_implementation(
+            contract=contract(),
+            contract_sha256=json.loads(RECEIPT_PATH.read_text())["successor_contract_sha256"],
+            root=ROOT,
+        )
+    with patch.object(script, "_source_inventory", inventory):
+        _check_successor_pins()
+
+
+def _check_successor_pins():
     current = contract()
     parent = json.loads(PARENT_PATH.read_text())
     receipt = json.loads(RECEIPT_PATH.read_text())
