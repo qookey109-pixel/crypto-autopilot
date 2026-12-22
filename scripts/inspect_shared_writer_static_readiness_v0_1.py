@@ -23,10 +23,10 @@ REVIEWED_PATHS = {
         ("from crypto_autopilot.storage.r2 import R2Store", "store = R2Store("),
     ),
     ".github/workflows/binance-usdm-detailed-training-v0-1.yml": (
-        "scripts/train_binance_detailed_history_models_v0_4.py",
-        "scripts/train_binance_detailed_history_models_v0_4.py",
+        "scripts/compare_core100_training_baseline_v0_5.py",
+        "scripts/compare_core100_training_baseline_v0_5.py",
         ("R2_ACCESS_KEY_ID",),
-        ("training_v02.build_examples_from_r2(", "r2_writes_performed"),
+        ("v04.runner.create_store(", "v04._load_v02_latest(store)"),
     ),
     ".github/workflows/live-paper-run-coordinator-v0-1.yml": (
         "scripts/run_live_paper_coordinator_v0_1.py",

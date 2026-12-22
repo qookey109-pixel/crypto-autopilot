@@ -1,0 +1,326 @@
+{
+ "provenance": "Runtime manifests rebuilt on GitHub-hosted runners in probe run 51010923327 and authenticated only by reproducing the experiment_fingerprint printed in each run's log. No R2 read.",
+ "baseline": {
+  "run": 36110721415,
+  "experiment_fingerprint": "12ff384302785645144832115114a88f726bcc4ce51caa56497bec1209c76ed7",
+  "runtime_manifest": {
+   "cache_tag": "cpython-313",
+   "implementation": "cpython",
+   "machine": "x86_64",
+   "platform": "linux-x86_64",
+   "release": "6.17.0-1022-azure",
+   "system": "Linux",
+   "version": "3.13.15 (main, Aug  6 2026, 02:15:18) [GCC 13.3.0]",
+   "distribution_inventory_complete": true,
+   "install_tools_complete": true,
+   "isolated_environment": true,
+   "libc": [
+    "glibc",
+    "2.39"
+   ],
+   "distributions": [
+    {
+     "name": "boto3",
+     "version": "1.43.75"
+    },
+    {
+     "name": "botocore",
+     "version": "1.43.75"
+    },
+    {
+     "name": "jmespath",
+     "version": "1.1.0"
+    },
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "pyarrow",
+     "version": "21.0.0"
+    },
+    {
+     "name": "python-dateutil",
+     "version": "2.9.0.post0"
+    },
+    {
+     "name": "qookey-crypto-autopilot",
+     "version": "0.1.0"
+    },
+    {
+     "name": "s3transfer",
+     "version": "0.19.2"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    },
+    {
+     "name": "six",
+     "version": "1.17.0"
+    },
+    {
+     "name": "urllib3",
+     "version": "2.7.0"
+    }
+   ],
+   "install_tools": [
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    }
+   ],
+   "project_version": "0.1.0",
+   "runner_image": {
+    "os": "ubuntu24",
+    "version": "20260920.314.1"
+   }
+  }
+ },
+ "first_failure": {
+  "run": 37196295102,
+  "experiment_fingerprint": "6e014580e0b85135fc9f44b556e7773a81c200b29ad7dc3aa9555901b300fba6",
+  "runtime_manifest": {
+   "cache_tag": "cpython-313",
+   "implementation": "cpython",
+   "machine": "x86_64",
+   "platform": "linux-x86_64",
+   "release": "6.17.0-1022-azure",
+   "system": "Linux",
+   "version": "3.13.15 (main, Aug  6 2026, 02:15:18) [GCC 13.3.0]",
+   "distribution_inventory_complete": true,
+   "install_tools_complete": true,
+   "isolated_environment": true,
+   "libc": [
+    "glibc",
+    "2.39"
+   ],
+   "distributions": [
+    {
+     "name": "boto3",
+     "version": "1.43.75"
+    },
+    {
+     "name": "botocore",
+     "version": "1.43.75"
+    },
+    {
+     "name": "jmespath",
+     "version": "1.1.0"
+    },
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "pyarrow",
+     "version": "21.0.0"
+    },
+    {
+     "name": "python-dateutil",
+     "version": "2.9.0.post0"
+    },
+    {
+     "name": "qookey-crypto-autopilot",
+     "version": "0.1.0"
+    },
+    {
+     "name": "s3transfer",
+     "version": "0.19.2"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    },
+    {
+     "name": "six",
+     "version": "1.17.0"
+    },
+    {
+     "name": "urllib3",
+     "version": "2.7.0"
+    }
+   ],
+   "install_tools": [
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    }
+   ],
+   "project_version": "0.1.0",
+   "runner_image": {
+    "os": "ubuntu24",
+    "version": "20260927.320.1"
+   }
+  }
+ },
+ "latest_failure": {
+  "run": 50612699098,
+  "experiment_fingerprint": "7c8e3773b76289e60558491823f0854210e2fb30813f10c4510324391306dd01",
+  "runtime_manifest": {
+   "cache_tag": "cpython-313",
+   "implementation": "cpython",
+   "machine": "x86_64",
+   "platform": "linux-x86_64",
+   "release": "7.0.0-1024-azure",
+   "system": "Linux",
+   "version": "3.13.18 (main, Oct 26 2026, 14:19:33) [GCC 15.2.0]",
+   "distribution_inventory_complete": true,
+   "install_tools_complete": true,
+   "isolated_environment": true,
+   "libc": [
+    "glibc",
+    "2.43"
+   ],
+   "distributions": [
+    {
+     "name": "boto3",
+     "version": "1.43.75"
+    },
+    {
+     "name": "botocore",
+     "version": "1.43.75"
+    },
+    {
+     "name": "jmespath",
+     "version": "1.1.0"
+    },
+    {
+     "name": "pip",
+     "version": "26.2.2"
+    },
+    {
+     "name": "pyarrow",
+     "version": "21.0.0"
+    },
+    {
+     "name": "python-dateutil",
+     "version": "2.9.0.post0"
+    },
+    {
+     "name": "qookey-crypto-autopilot",
+     "version": "0.1.0"
+    },
+    {
+     "name": "s3transfer",
+     "version": "0.19.2"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    },
+    {
+     "name": "six",
+     "version": "1.17.0"
+    },
+    {
+     "name": "urllib3",
+     "version": "2.7.0"
+    }
+   ],
+   "install_tools": [
+    {
+     "name": "pip",
+     "version": "26.2.2"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    }
+   ],
+   "project_version": "0.1.0",
+   "runner_image": {
+    "os": "ubuntu26",
+    "version": "20261214.36.1"
+   }
+  }
+ },
+ "pinned_runner_probe": {
+  "run": 51010923327,
+  "runtime_manifest": {
+   "cache_tag": "cpython-313",
+   "implementation": "cpython",
+   "machine": "x86_64",
+   "platform": "linux-x86_64",
+   "release": "7.0.0-1018-aws",
+   "system": "Linux",
+   "version": "3.13.15 (main, Aug  6 2026, 02:15:18) [GCC 13.3.0]",
+   "distribution_inventory_complete": true,
+   "install_tools_complete": true,
+   "isolated_environment": true,
+   "libc": [
+    "glibc",
+    "2.39"
+   ],
+   "distributions": [
+    {
+     "name": "boto3",
+     "version": "1.43.75"
+    },
+    {
+     "name": "botocore",
+     "version": "1.43.75"
+    },
+    {
+     "name": "jmespath",
+     "version": "1.1.0"
+    },
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "pyarrow",
+     "version": "21.0.0"
+    },
+    {
+     "name": "python-dateutil",
+     "version": "2.9.0.post0"
+    },
+    {
+     "name": "qookey-crypto-autopilot",
+     "version": "0.1.0"
+    },
+    {
+     "name": "s3transfer",
+     "version": "0.19.2"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    },
+    {
+     "name": "six",
+     "version": "1.17.0"
+    },
+    {
+     "name": "urllib3",
+     "version": "2.7.0"
+    }
+   ],
+   "install_tools": [
+    {
+     "name": "pip",
+     "version": "26.2.1"
+    },
+    {
+     "name": "setuptools",
+     "version": "80.9.0"
+    }
+   ],
+   "project_version": "0.1.0",
+   "runner_image": {
+    "os": "ubuntu24",
+    "version": "20261129.29.1"
+   }
+  }
+ }
+}
