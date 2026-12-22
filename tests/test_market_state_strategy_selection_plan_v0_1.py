@@ -18,10 +18,15 @@ class FrozenResearchPlanTests(unittest.TestCase):
         self.shared = _load(self.states["shared_plan"])
 
     def test_a_frozen_plan_grants_nothing(self) -> None:
-        for plan in (self.states, self.pullback):
-            self.assertEqual(plan["status"], "RULES_FROZEN_NOT_IMPLEMENTED")
-            self.assertFalse(any(plan["authority"].values()))
-            self.assertEqual(set(plan["authority"]), set(self.shared["authority"]))
+        self.assertEqual(self.pullback["status"], "RULES_FROZEN_NOT_IMPLEMENTED")
+        self.assertFalse(any(self.pullback["authority"].values()))
+        self.assertEqual(set(self.pullback["authority"]), set(self.shared["authority"]))
+
+    def test_the_market_state_plan_grants_one_run(self) -> None:
+        receipt = _load(self.states["authority_receipt"])
+        self.assertEqual(receipt["maximum_results"], 1)
+        self.assertEqual(receipt["status"], self.states["status"])
+        self.assertEqual(self.states["authority"], self.shared["authority"])
 
     def test_every_choice_is_tested_on_later_data(self) -> None:
         steps = self.states["walk_forward"]
@@ -40,7 +45,7 @@ class FrozenResearchPlanTests(unittest.TestCase):
         families = _load(self.states["candidate_plan"])["trial_registry"][
             "candidate_count_by_family"
         ]
-        self.assertEqual(self.states["selection"]["candidate_count"], sum(families.values()))
+        self.assertEqual(self.states["selection_rule"]["candidate_count"], sum(families.values()))
 
     def test_fibonacci_levels_have_a_control_group(self) -> None:
         grid, count = self.pullback["parameters"], self.pullback["candidate_count"]
@@ -49,7 +54,7 @@ class FrozenResearchPlanTests(unittest.TestCase):
         self.assertEqual(count["control"], shapes * len(grid["control_retracements"]))
         self.assertEqual(
             count["trials_including_earlier_families"],
-            self.states["selection"]["candidate_count"] + count["fibonacci"] + count["control"],
+            self.states["selection_rule"]["candidate_count"] + count["fibonacci"] + count["control"],
         )
         self.assertFalse(set(grid["fibonacci_retracements"]) & set(grid["control_retracements"]))
 

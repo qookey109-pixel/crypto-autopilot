@@ -1,7 +1,8 @@
 {
   "schema": "qookey-market-state-strategy-selection-plan-v0.1",
   "status_date": "2026-12-22",
-  "status": "RULES_FROZEN_NOT_IMPLEMENTED",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-market-state-selection-v0-1-authority.json",
   "purpose": "Pick the strategy type that suits the current market state, or stay in cash, and validate that choice as one strategy.",
   "frozen_before": "The rules were written while the first trend-family result was still unread.",
   "shared_plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
@@ -19,13 +20,14 @@
     "confirmation_bars": 6,
     "before_ema200_exists": "CASH"
   },
-  "selection": {
+  "selection_rule": {
     "candidate_count": 96,
     "minimum_trades_per_state_and_learning_year": 30,
     "positive_in_every_learning_year": true,
     "rank_by": "Highest mean daily return on the learning days of that state",
     "no_qualifying_candidate": "CASH",
     "open_position_after_a_state_change": "Keeps its own stop, target and holding limit. Only new entries follow the new state.",
+    "one_position_per_symbol": true,
     "every_trade_pays_costs": true
   },
   "walk_forward": [
@@ -43,14 +45,19 @@
       "shifts": 1000,
       "minimum_percentile": 95
     },
+    "validation_year_opens_only_if": "The two earlier test years beat cash, the best single candidate and the shifted labels",
     "best_possible_outcome": "FORWARD_SHADOW_REVIEW"
   },
+  "added_after_the_trend_result": [
+    "one_position_per_symbol",
+    "validation_year_opens_only_if"
+  ],
   "known_limit": "The 2025-08 to 2026-07 year is also used by the single-family runs, so a pass needs new forward data before Paper use.",
   "authority": {
-    "execution_authorized": false,
-    "workflow_created": false,
+    "execution_authorized": true,
+    "workflow_created": true,
     "schedule_authorized": false,
-    "provider_access_authorized": false,
+    "provider_access_authorized": true,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
     "strategy_registration_authorized": false,
