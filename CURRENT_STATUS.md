@@ -4,6 +4,10 @@
 
 The weekly failures since October 4 began as a GitHub runner-image rotation and later also included real Python and glibc moves. [Runtime policy V0.1](docs/CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md) pins the baseline's OS family and Python patch and tolerates only the image build number and kernel release. Any other difference still fails. No natural run under this policy had completed when this note was written. Model quality remains `REJECT`, and no retraining or baseline change is authorized.
 
+## Strategy Shadow stage — 2026-12-22 Asia/Taipei
+
+A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before any Paper admission review. It replays the frozen entry rule for 60 days on the existing Shadow collection, with a manual workflow and no new schedule. A Paper registration must name a passed Shadow review. The Shadow registry is empty and only a synthetic strategy has been tested. The owner extended the collection window from 2027-01-04 to [2027-07-04T08:00:00Z](config/prospective_shadow_collection_runtime_v0_2.json), at the same frequency and US$0.
+
 ## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
 
 The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. No cycle had run when this note was written. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
