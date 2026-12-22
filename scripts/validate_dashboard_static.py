@@ -9,6 +9,8 @@ from typing import TypedDict
 ROOT = Path("web")
 APP_JS = ROOT / "assets" / "js" / "app.js"
 PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
+HOME_JS = ROOT / "assets" / "js" / "home.js"
+CHARTS_JS = ROOT / "assets" / "js" / "charts.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
 OPERATIONAL_STATUS = ROOT / "data" / "operational-status.json"
@@ -28,6 +30,8 @@ REQUIRED = (
     ROOT / "assets" / "css" / "variables.css",
     APP_JS,
     PAPER_ACCOUNT_JS,
+    HOME_JS,
+    CHARTS_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
     ROOT / "data" / "paper-training.json",
@@ -892,6 +896,7 @@ def main() -> int:
             raise RuntimeError(f"dashboard Traditional Chinese label missing: {label}")
     for view in (
         "overview",
+        "system",
         "data-health",
         "signals",
         "strategy",
@@ -1031,7 +1036,7 @@ def main() -> int:
                 "status": "PASS",
                 "stage": "DASHBOARD_ZH_HANT_STATIC_SAFETY_V0_13_EVIDENCE_PASS",
                 "required_files": len(REQUIRED),
-                "views": 9,
+                "views": 10,
                 "calendar_items": len(calendar_items),
                 "history_progress": f"{complete}/{history_progress['shardCount']}",
                 "history_source": history_progress["source"],

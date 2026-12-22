@@ -1,16 +1,31 @@
 const { test, expect } = require("@playwright/test");
 
-const EXPECTED_VIEWS = [
+// Each page and the section of the main menu that holds it.
+const VIEWS = [
   ["overview", "總覽"],
-  ["data-health", "資料健康度"],
-  ["signals", "交易訊號"],
-  ["strategy", "策略"],
-  ["positions", "模擬持倉"],
-  ["trades", "模擬交易"],
-  ["performance", "績效中心"],
-  ["backtests", "回測"],
-  ["gates", "風險與閘門"],
+  ["performance", "模擬帳戶"],
+  ["positions", "模擬帳戶"],
+  ["trades", "模擬帳戶"],
+  ["strategy", "策略研究"],
+  ["signals", "策略研究"],
+  ["backtests", "策略研究"],
+  ["system", "系統"],
+  ["data-health", "系統"],
+  ["gates", "系統"],
 ];
+
+async function openView(page, view) {
+  await page.locator(".nav-item", { hasText: Object.fromEntries(VIEWS)[view] }).click();
+  const tab = page.locator(`.sub-nav-item[data-view="${view}"]`);
+  if (await tab.count()) await tab.click();
+}
+
+// Engineering and history records start collapsed on the System page.
+async function openRecords(page, baseURL) {
+  await page.goto(new URL("#system", baseURL).href, { waitUntil: "networkidle" });
+  await page.locator("#view-system > details")
+    .evaluateAll(groups => groups.forEach(group => { group.open = true; }));
+}
 
 const SAFE_BOUNDARY = {
   providerReadsPerformed: false,
@@ -45,7 +60,6 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
 
   await expect(page).toHaveTitle(/Qookey Crypto Autopilot/);
   await expect(page.locator(".paper-pill")).toContainText("PAPER / LIVE-PAPER");
-  await expect(page.locator(".home-details").first()).toHaveAttribute("open", "");
   await expect(page.locator("#refresh-button")).toBeEnabled();
   await expect(page.locator("#snapshot-label")).not.toHaveText("狀態快照暫時無法讀取");
   await expect(page.locator("#pipeline-list")).not.toBeEmpty();
@@ -58,15 +72,14 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
   );
   await expect(page.locator("#readiness-heading")).not.toContainText("9/16");
 
-  for (const [view, title] of EXPECTED_VIEWS) {
-    const button = page.locator(`.nav-item[data-view="${view}"]`);
-    await button.scrollIntoViewIfNeeded();
-    await button.click();
+  for (const [view, title] of VIEWS) {
+    await openView(page, view);
     await expect(page.locator("#page-title")).toHaveText(title);
     await expect(page.locator(`#view-${view}`)).toBeVisible();
+    await expect(page.locator(".view.active")).toHaveCount(1);
   }
 
-  await page.locator('.nav-item[data-view="overview"]').click();
+  await openView(page, "overview");
   await page.locator("#refresh-button").click();
   await expect(page.locator("#refresh-button")).toBeEnabled();
   await expect(page.locator("#page-title")).toHaveText("總覽");
@@ -77,7 +90,7 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
 
 test("VNext market research is clearly non-live and fits a 390px phone", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await openRecords(page, baseURL);
   const panel = page.locator("#vnext-market-heading").locator("xpath=ancestor::section[1]");
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("十六批觀測需複核 · 非即時");
@@ -584,7 +597,7 @@ for (const [name, mutate] of [
   ["missing capacity", data => { delete data.budget.storage_capacity; }],
 ]) {
   test(`cloud paper rejects ${name} and clears evidence after refresh`, async ({ page, baseURL }) => {
-    await page.goto(baseURL, { waitUntil: "networkidle" });
+    await openRecords(page, baseURL);
     await expect(page.locator("#cloud-paper-evidence-run")).toBeVisible();
     const data = structuredClone(cloudPaperProjection);
     mutate(data);
@@ -639,7 +652,7 @@ for (const [name, mutate] of [
   ["unregistered future writer", data => { data.cloudPaperReadiness.future_writers_require_registration_before_first_write = false; }],
 ]) {
   test(`cloud paper readiness rejects ${name} on refresh`, async ({ page, baseURL }) => {
-    await page.goto(baseURL, { waitUntil: "networkidle" });
+    await openRecords(page, baseURL);
     await expect(page.locator("#cloud-paper-engineering-run")).toBeVisible();
     await page.route("**/data/dashboard.json", async route => {
       const response = await route.fetch();
@@ -658,7 +671,7 @@ for (const [name, mutate] of [
 }
 
 test("cloud paper readiness clears stale success when dashboard fetch fails", async ({ page, baseURL }) => {
-  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await openRecords(page, baseURL);
   await expect(page.locator("#cloud-paper-engineering-run")).toBeVisible();
   await page.route("**/data/dashboard.json", route => route.fulfill({
     status: 503, contentType: "application/json", body: "{}",
@@ -675,21 +688,24 @@ test("the running account comes first and System navigation works by keyboard", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
-  const figures = await page.locator("#view-overview .paper-account-figures").boundingBox();
-  expect(figures).not.toBeNull();
-  expect(figures.y + figures.height).toBeLessThanOrEqual(844);
-  for (const label of ["EasyRead", "Yaozi", "Cloudflare Clef"]) {
-    await expect(page.locator(".external-research-links a").filter({ hasText: label })).toBeVisible();
-  }
-  const shortcut = page.locator(".system-shortcut");
-  await shortcut.focus();
+  const equity = await page.locator("#view-overview .home-equity").boundingBox();
+  expect(equity).not.toBeNull();
+  expect(equity.y + equity.height).toBeLessThanOrEqual(844);
+
+  await page.locator(".nav-item", { hasText: "系統" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#system")).toBeFocused();
-  await expect(page.locator("#system #readiness-heading")).toBeVisible();
   await expect(page).toHaveURL(/#system$/);
+  await expect(page.locator("#system #readiness-heading")).toBeVisible();
+  const tab = page.locator('.sub-nav-item[data-view="data-health"]');
+  await tab.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#data-health$/);
+  await expect(tab).toHaveAttribute("aria-current", "page");
+  await page.goBack();
+  await expect(page.locator("#system")).toBeFocused();
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("#system")).toBeFocused();
-  await page.locator('.nav-item[data-view="overview"]').click();
+  await openView(page, "overview");
   expect(new URL(page.url()).hash).toBe("");
 });
 
@@ -697,10 +713,10 @@ test("VNext dark surfaces preserve readable contrast and contain every view on n
   await page.goto(baseURL, { waitUntil: "networkidle" });
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [view] of EXPECTED_VIEWS) {
-      const button = page.locator(`.nav-item[data-view="${view}"]`);
-      await button.scrollIntoViewIfNeeded();
-      await button.click();
+    for (const [view] of VIEWS) {
+      await openView(page, view);
+      await page.locator(`#view-${view} > details`)
+        .evaluateAll(groups => groups.forEach(group => { group.open = true; }));
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const outliers = overflow > 1 ? await page.evaluate(() =>
@@ -713,14 +729,15 @@ test("VNext dark surfaces preserve readable contrast and contain every view on n
       expect.soft(overflow, `${view} at ${width}px: ${JSON.stringify(outliers)}`).toBeLessThanOrEqual(1);
     }
   }
-  await page.locator('.nav-item[data-view="overview"]').click();
+  await openView(page, "overview");
   const results = await page.evaluate(() => {
     const luminance = rgb => rgb.map(v => v / 255).map(v =>
       v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
     ).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
     const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
     return [".external-research-links a", ".vnext-market-grid h4",
-      ".vnext-market-grid p", ".cloud-paper-trace p", ".home-details > summary"].map(selector => {
+      ".vnext-market-grid p", ".cloud-paper-trace p", ".home-details > summary",
+      ".home-status", ".job-list small", ".run-legend", ".sub-nav-item"].map(selector => {
       const element = document.querySelector(selector);
       if (!element) return { selector, ratio: 0 };
       let parent = element;
@@ -814,7 +831,7 @@ test("deployed Paper windows match the published GitHub snapshot after reload", 
 test("historical Paper readbacks match the receipt and remain separate on phones", async ({ page, baseURL }) => {
   const receipt = require("../../research/receipts/2026-12-15-github-paper-once-v0-2-completion.json");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await openRecords(page, baseURL);
   const panel = page.locator('section[aria-labelledby="once-paper-heading"]');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("一次性驗證已結束");

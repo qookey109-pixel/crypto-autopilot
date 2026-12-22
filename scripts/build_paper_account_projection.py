@@ -24,6 +24,7 @@ SCHEMA = "qookey-paper-account-projection-v0.1"
 BRANCH = "paper-continuous-v0-1"
 # Five days at one decision every two hours. Older ones stay in the ledger.
 RECENT_DECISIONS = 60
+CONTEXT_DAYS = 90
 SAFETY_BOUNDARY = {
     "providerReadsPerformed": False,
     "ledgerWritesPerformed": False,
@@ -51,6 +52,8 @@ def envelope(status: str, commit: str | None) -> dict[str, object]:
         "equity": [],
         "decisions": None,
         "latestMarkets": [],
+        "marketHistory": [],
+        "marketContext": None,
         "safetyBoundary": SAFETY_BOUNDARY,
     }
 
@@ -218,6 +221,42 @@ def project_markets(report: Mapping) -> list[dict[str, object]]:
     return rows
 
 
+def project_market_history(reports: Sequence[Mapping]) -> list[dict[str, object]]:
+    """Price and average at recent decisions, for the markets of the latest one.
+
+    Decisions within one hour read the same candle, which then counts once.
+    """
+    candles: dict[str, dict[int, dict[str, object]]] = {}
+    for report in reports[-RECENT_DECISIONS:]:
+        for row in project_markets(report):
+            if row["closedAtMs"] is not None:
+                candles.setdefault(row["symbol"], {})[row["closedAtMs"]] = {
+                    "atMs": row["closedAtMs"], "close": row["close"], "ema20": row["ema20"]}
+    return [
+        {"symbol": row["symbol"], "points": list(candles.get(row["symbol"], {}).values())}
+        for row in project_markets(reports[-1])
+    ]
+
+
+def project_market_context(reports: Sequence[Mapping]) -> dict[str, object] | None:
+    """Daily closes behind the market regime. A later report replaces the same day."""
+    contexts = [context for report in reports
+                if (context := report["market"].get("daily_context") or {}).get("days")]
+    if not contexts:
+        return None
+    days = {row["day"]: row for context in contexts for row in context["days"]}
+    return {
+        "attribution": contexts[-1]["attribution"],
+        "days": [{
+            "day": day,
+            "btcClose": days[day]["btc_close"],
+            "ethClose": days[day]["eth_close"],
+            "altMarketCapUsd": days[day]["total3_value"],
+            "btcDominancePct": days[day]["btc_dominance_pct"],
+        } for day in sorted(days)[-CONTEXT_DAYS:]],
+    }
+
+
 def build_projection(ledger: Path, commit: str) -> dict[str, object]:
     store = LocalPaperRunStore(ledger.resolve())
     reports = read_chain(store)
@@ -250,6 +289,8 @@ def build_projection(ledger: Path, commit: str) -> dict[str, object]:
             "recent": decisions[:-RECENT_DECISIONS - 1:-1],
         },
         "latestMarkets": project_markets(latest),
+        "marketHistory": project_market_history(reports),
+        "marketContext": project_market_context(reports),
     }
 
 
