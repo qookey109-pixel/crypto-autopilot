@@ -2,12 +2,17 @@
   "schema": "github-paper-continuous-v0.1",
   "status": "OWNER_APPROVED",
   "execution_enabled": true,
+  "market_context_enabled": true,
   "branch": "paper-continuous-v0-1",
   "provider": "PIONEX_PUBLIC",
   "strategy_registry": "config/cloud_paper_strategy_registry_v0_1.json",
   "crypto_universe": "config/crypto_universe_v0_1.json",
   "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
   "max_provider_requests_per_cycle": 8,
+  "max_context_requests_per_cycle": {
+    "pionex": 23,
+    "coinmetrics": 1
+  },
   "max_cycles_per_utc_day": 12,
   "max_tracked_bytes": 52428800,
   "initial_virtual_equity_usd": 10000,

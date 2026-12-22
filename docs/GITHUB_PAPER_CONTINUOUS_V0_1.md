@@ -45,9 +45,45 @@ account, only a failed GitHub run.
 
 ## Limits
 
-- Twelve cycles per UTC day, so at most 96 public requests per day.
+- Twelve cycles per UTC day, so at most 96 regular public requests per day. The
+  daily market context below adds its own.
 - 50 MiB of tracked evidence. The runner stops at the cap. It never deletes.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
+
+## Daily market context
+
+`daily_market_context_v0_1.py` gives one decision per day the state of the whole
+market. The owner approved it on December 22. All other reports still say
+`REGIME_UNAVAILABLE`. To stop it, set `market_context_enabled` to `false` in one
+reviewed pull request. The account then continues without these requests.
+
+**Source.** [Coin Metrics Community data](https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data)
+needs no key or account. Its license, CC BY-NC 4.0, allows public storage with
+attribution for non-commercial use, so the values can stay in this public ledger.
+Any commercial use needs a new source decision. The documentation names
+`api.coinmetrics.io` as the root, but that host asked for a key on December 22.
+The runner uses `community-api.coinmetrics.io`, which answered without one.
+
+**What it reads.** One request returns the last 21 closed days of 42 coins. TOTAL3
+is the sum of the 40 largest coins after BTC and ETH on December 21, without
+wrapped or staked versions of another coin. The list is fixed in the code. It is
+an approximation of the whole market, and the regime rules only use its change
+over 20 days. Breadth uses 40 closed Pionex 1D bars of each of the 23 fixed markets.
+
+**When it counts.** The first cycle in the first 12 hours of a UTC day reads the
+day that just closed. The regime counts as known from that read, and one older than
+an hour is still rejected. It is therefore available in one cycle per day.
+
+**If something is missing.** One missing coin, day or bar means no regime. The report
+stores a fixed reason code, the cycle still records its decision, and the next
+wake-up may try again until noon UTC. Nothing is filled in.
+
+The 21-day window is an indicator lookback, like the candles the runner already
+reads. It is not a backfill: no past slot or decision is added or changed. Each
+report that uses a regime stores the 21 days, the response hash and the result.
+
+This adds at most 23 Pionex requests and 1 Coin Metrics request to a cycle. They
+are not part of `provider_requests`, which counts the eight regular ones.
 
 ## What it does not do
 

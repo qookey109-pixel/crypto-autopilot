@@ -14,11 +14,13 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping
+from functools import partial
 from pathlib import Path
 
 from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_push, git
 
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
+from crypto_autopilot.features.regime import MarketRegimeSnapshot
 from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
     select_qualified_candidates, validate_strategy_registry,
 )
@@ -35,18 +37,22 @@ from crypto_autopilot.paper.cloud_pionex_client_v0_1 import (
 from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
     committed_report, latest_committed_slot,
 )
+from crypto_autopilot.paper.daily_market_context_v0_1 import update_daily_context
 from crypto_autopilot.paper.run_store_v0_1 import LocalPaperRunStore
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/github_paper_continuous_v0_1.json"
 REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
 UNIVERSE = "config/crypto_universe_v0_1.json"
+BREADTH = "config/market_regime_pionex_breadth_universe_v0_1.json"
 WORKFLOW = ".github/workflows/github-paper-continuous-v0-1.yml"
 BRANCH = "paper-continuous-v0-1"
 REF = "refs/heads/" + BRANCH
 MAIN = "refs/heads/main"
 DAY_MS = 86_400_000
 MAX_REQUESTS = 8
+# One candle window for each of the 23 breadth markets.
+MAX_CONTEXT_REQUESTS = 23
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 52_428_800
 START_MARGIN_MS = 120_000
@@ -61,6 +67,7 @@ SCOPE = {
     "crypto_universe": UNIVERSE,
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
+    "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
     "max_cycles_per_utc_day": MAX_CYCLES_PER_DAY,
     "max_tracked_bytes": MAX_BYTES,
     "initial_virtual_equity_usd": EQUITY_USD,
@@ -81,6 +88,8 @@ SLOT_OBJECTS = Counter({
 GENESIS_OBJECTS = SLOT_OBJECTS + Counter({"live-run": 1, "live-state": 1, "README.md": 1})
 LEDGER_PATH = re.compile(r"ledger/([a-z-]+)/[A-Za-z0-9._-]+\.json")
 MARKET_ERRORS = (PionexAPIError, ValueError, TypeError, KeyError, OverflowError)
+DailyContext = Callable[
+    [Mapping[str, object]], tuple[dict[str, object], MarketRegimeSnapshot | None]]
 
 
 def require(ok: object, reason: str) -> None:
@@ -104,16 +113,17 @@ def wait_ms(now: int) -> int:
     return SLOT_MS - elapsed
 
 
-def load_scope(path: Path = ROOT / CONFIG) -> bool:
-    """Only the reviewed switch and its status label can differ from the code."""
+def load_scope(path: Path = ROOT / CONFIG) -> tuple[bool, bool]:
+    """Return both switches. Nothing else can differ from the code."""
     config = json.loads(path.read_text(encoding="utf-8"))
     enabled = config.pop("execution_enabled", None)
     status = config.pop("status", None)
+    context = config.pop("market_context_enabled", None)
     require(config == SCOPE, "Paper scope changed without a runner review")
-    require(type(enabled) is bool, "Paper switch must be boolean")
+    require(type(enabled) is type(context) is bool, "Paper switches must be boolean")
     require(status == ("OWNER_APPROVED" if enabled else "PREPARED_OWNER_APPROVAL_REQUIRED"),
             "Paper status does not match its switch")
-    return enabled
+    return enabled, context
 
 
 def authorize(stage: str, env: Mapping[str, str], checkout_sha: str) -> dict[str, str]:
@@ -240,17 +250,19 @@ class MarketSnapshot:
     def get_klines(self, *args: object, **kwargs: object):
         return self._read("get_klines", *args, **kwargs)
 
-    def _analyze(self, tick: int, allowed: frozenset[str]) -> dict[str, object]:
+    def _analyze(self, tick: int, allowed: frozenset[str],
+                 regime: MarketRegimeSnapshot | None) -> dict[str, object]:
         capture = capture_market(self, as_of_ms=tick, allowed_base_assets=allowed,
                                  before_request=lambda: None)
         if not capture.symbols:
             raise MarketInputRejected("NO_USABLE_MARKETS")
-        return analyze_capture(capture, allowed_base_assets=allowed)
+        return analyze_capture(capture, allowed_base_assets=allowed, regime=regime)
 
-    def report(self, tick: int, allowed: frozenset[str]) -> dict[str, object]:
+    def report(self, tick: int, allowed: frozenset[str],
+               regime: MarketRegimeSnapshot | None = None) -> dict[str, object]:
         report = None
         if self.failure is None:
-            report = self._attempt(lambda: self._analyze(tick, allowed))
+            report = self._attempt(lambda: self._analyze(tick, allowed, regime))
         if report is None:
             report = {
                 "schema": "qookey-cloud-paper-market-report-v0.1",
@@ -278,6 +290,7 @@ def run_cycle(
     remote: str, work: Path, *, client: object, registry: Mapping[str, object],
     allowed: frozenset[str], provenance: Mapping[str, object],
     clock: Callable[[], int] = clock_ms, sleep: Callable[[float], None] = time.sleep,
+    daily_context: DailyContext | None = None,
 ) -> dict[str, object]:
     # Exits need a continuous trade tape, which irregular wake-ups cannot give.
     # A registered strategy therefore needs its own reviewed runner first.
@@ -307,11 +320,21 @@ def run_cycle(
     if today >= MAX_CYCLES_PER_DAY:
         return {"status": "DAILY_LIMIT_REACHED", "slot": slot_id(starting)}
 
+    previous = max(recorded, key=int, default=None)
+    context: dict[str, object] = {}
+    regime = None
+    if daily_context is not None:
+        past = committed_report(store, previous)["market"] if previous else {}
+        context["daily_context"], regime = daily_context(past.get("daily_context", {}))
+        # A slow provider must not push the decision past its start limit.
+        delay = wait_ms(clock())
+        if delay:
+            sleep(delay / 1000)
+
     snapshot = MarketSnapshot(client)
     snapshot.load()
     tick = clock()
     slot = slot_id(scheduled_at(tick))
-    previous = max(recorded, key=int, default=None)
     evidence = {
         **provenance, "woke_at_ms": woke,
         "strategy_registry_sha256": file_sha256(REGISTRY),
@@ -335,7 +358,8 @@ def run_cycle(
     report = run_cloud_step(
         tick_ms=tick, scheduled_at_ms=scheduled_at(tick), previous_slot=previous,
         store=store, feed=NoExecutionFeed(),
-        market_supplier=lambda: {**snapshot.report(tick, allowed), "run_evidence": evidence},
+        market_supplier=lambda: {
+            **snapshot.report(tick, allowed, regime), **context, "run_evidence": evidence},
         candidate_supplier=select, strategy_registry=registry,
         before_external=lambda: None, run_name=BRANCH,
     )
@@ -353,6 +377,7 @@ def describe(report: Mapping[str, object]) -> dict[str, object]:
         "market_failure": report["market"].get("market_failure_reason"),
         "slots_without_a_run": report["market"]["run_evidence"]["slots_without_a_run"],
         "provider_requests": report["operation_counts"]["provider_requests"],
+        "market_context": report["market"].get("daily_context", {}).get("status", "OFF"),
         "cash_usd": report["account"]["cash_usd"],
         "open_positions": report["account"]["open_position_count"],
     }
@@ -377,11 +402,18 @@ def verify_cycle(
     return {"status": "REMOTE_ACCOUNT_VERIFIED", "commit": expected, **describe(report)}
 
 
+def context_reader(client: object, clock: Callable[[], int] = clock_ms) -> partial:
+    breadth = json.loads((ROOT / BREADTH).read_text(encoding="utf-8"))
+    return partial(update_daily_context, clock=clock, get_klines=client.get_klines,
+                   members=breadth["membership"]["instruments"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=STAGES)
     stage = parser.parse_args().stage
-    if not load_scope():
+    enabled, context_enabled = load_scope()
+    if not enabled:
         print(json.dumps({"status": "DISABLED", "provider_requests": 0, "remote_writes": 0}))
         return
     checkout = git(ROOT, "rev-parse", "HEAD").stdout.strip()
@@ -394,14 +426,17 @@ def main() -> None:
 
         def before_send() -> None:
             nonlocal sent
-            require(sent < MAX_REQUESTS, "Request cap")
+            cap = MAX_REQUESTS + (MAX_CONTEXT_REQUESTS if context_enabled else 0)
+            require(sent < cap, "Request cap")
             sent += 1
 
         universe = json.loads((ROOT / UNIVERSE).read_text(encoding="utf-8"))
+        client = CloudPaperPionexPublicClient(before_send=before_send)
         result = run_cycle(
-            REMOTE, work, client=CloudPaperPionexPublicClient(before_send=before_send),
+            REMOTE, work, client=client,
             registry=json.loads((ROOT / REGISTRY).read_text(encoding="utf-8")),
             allowed=frozenset(universe["base_assets"]), provenance=provenance,
+            daily_context=context_reader(client) if context_enabled else None,
         )
     print(json.dumps(result, sort_keys=True))
     if result.get("decision") == "REVIEW_REQUIRED":
