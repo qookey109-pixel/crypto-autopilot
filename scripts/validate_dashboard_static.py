@@ -11,6 +11,7 @@ APP_JS = ROOT / "assets" / "js" / "app.js"
 PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 HOME_JS = ROOT / "assets" / "js" / "home.js"
 CHARTS_JS = ROOT / "assets" / "js" / "charts.js"
+COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
 OPERATIONAL_STATUS = ROOT / "data" / "operational-status.json"
@@ -23,6 +24,7 @@ HISTORY_PROGRESS = ROOT / "data" / "history-progress.json"
 CLOUD_RUNS = ROOT / "data" / "cloud-runs.json"
 CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
 PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
+COIN_PLANS = ROOT / "data" / "coin-plans" / "index.json"
 ZEC_COMPLETION_RECEIPT = Path("research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json")
 REQUIRED = (
     ROOT / "index.html",
@@ -32,6 +34,7 @@ REQUIRED = (
     PAPER_ACCOUNT_JS,
     HOME_JS,
     CHARTS_JS,
+    COIN_PLANS_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
     ROOT / "data" / "paper-training.json",
@@ -45,6 +48,7 @@ REQUIRED = (
     CLOUD_RUNS,
     CLOUD_PAPER_LOOP,
     PAPER_ACCOUNT,
+    COIN_PLANS,
     ROOT / "_headers",
 )
 
@@ -291,6 +295,16 @@ def main() -> int:
     for phrase in FORBIDDEN_RUNTIME_PHRASES:
         if phrase in combined:
             raise RuntimeError(f"dashboard contains forbidden live/concurrent execution phrase: {phrase}")
+
+    coin_plans = json.loads(COIN_PLANS.read_text(encoding="utf-8"))
+    if (coin_plans.get("schema"), coin_plans.get("mode")) != (
+            "qookey-coin-plans-v0.1", "RESEARCH_DISPLAY_ONLY"):
+        raise RuntimeError("coin plan projection contract changed")
+    if coin_plans.get("status") != "NOT_BUILT" or coin_plans.get("coins"):
+        raise RuntimeError("checked-in coin plan fixture must not invent plans")
+    if coin_plans.get("authority") is not False or any(
+            value is not False for value in coin_plans["safetyBoundary"].values()):
+        raise RuntimeError("coin plans must remain display-only")
 
     paper_account = json.loads(PAPER_ACCOUNT.read_text(encoding="utf-8"))
     if paper_account.get("schema") != "qookey-paper-account-projection-v0.1":
@@ -897,6 +911,7 @@ def main() -> int:
             raise RuntimeError(f"dashboard Traditional Chinese label missing: {label}")
     for view in (
         "overview",
+        "plans",
         "system",
         "data-health",
         "signals",
@@ -1037,7 +1052,7 @@ def main() -> int:
                 "status": "PASS",
                 "stage": "DASHBOARD_ZH_HANT_STATIC_SAFETY_V0_13_EVIDENCE_PASS",
                 "required_files": len(REQUIRED),
-                "views": 10,
+                "views": 11,
                 "calendar_items": len(calendar_items),
                 "history_progress": f"{complete}/{history_progress['shardCount']}",
                 "history_source": history_progress["source"],

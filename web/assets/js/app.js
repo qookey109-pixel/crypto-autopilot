@@ -1647,6 +1647,7 @@ async function loadData() {
 
 const titles = {
   overview: "總覽",
+  plans: "交易方案",
   "data-health": "資料健康度",
   signals: "交易訊號",
   strategy: "策略",
@@ -1695,6 +1696,7 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.scrollIntoView({ block: "start", behavior: "auto" });
     evidence?.focus({ preventScroll: true });
   }
+  if (view === "plans") loadCoinPlans();
   if (view === "system" && !updateHistory) {
     document.querySelector("#system")?.focus({ preventScroll: true });
   }
@@ -1716,6 +1718,9 @@ document.querySelectorAll(".table-wrap").forEach((wrap, index) => {
 
 window.addEventListener("popstate", () => activateView(viewFromLocation()));
 window.addEventListener("hashchange", () => activateView(viewFromLocation()));
-document.querySelector("#refresh-button").addEventListener("click", loadData);
+document.querySelector("#refresh-button").addEventListener("click", () => {
+  loadData();
+  if (viewFromLocation() === "plans") loadCoinPlans({ again: true });
+});
 activateView(viewFromLocation());
 loadData();

@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-strategy-family-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-22",
+  "repository_main_at_execution": "abcf8a6eda2219456c1da5ce1f9cd585e755be98",
+  "plan": "config/fibonacci_pullback_research_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51020434961,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-report.json",
+    "sha256": "e09ebf1a50061134bd41f1ba2c6e51b3e915b2c2509878149d2b2f418f2faa40",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT"
+    ],
+    "provider_requests": 576,
+    "candle_rows": 420768,
+    "funding_rows": 13224
+  },
+  "update_period": [
+    "2022-08-01",
+    "2025-08-01"
+  ],
+  "families": {
+    "FIBONACCI_PULLBACK": {
+      "outcome": "REJECT",
+      "candidate_count": 18,
+      "complete_matrix": true,
+      "candidates_with_positive_worst_year": 0,
+      "eligible_candidate_count": 0,
+      "selection_status": "NO_ELIGIBLE_CANDIDATE",
+      "selected_candidate_id": null,
+      "stable_neighbor_count": 0,
+      "validation_opened": false,
+      "diagnostic_leader": {
+        "candidate_id": "sr-v0-1-0013-102b4c1ad8fb",
+        "horizon": "SWING",
+        "parameters": {
+          "retracement": 0.382,
+          "swing_bars": 3
+        },
+        "fold_return_pct": [
+          4.249290356666667,
+          8.689140986666667,
+          -1.1519353700000001
+        ],
+        "worst_fold_return_pct": -1.1519353700000001,
+        "worst_fold_drawdown_pct": 5.683400933102933,
+        "fold_trades": [
+          72,
+          81,
+          76
+        ],
+        "total_trades": 229
+      },
+      "median_worst_year_return_pct_by_horizon": {
+        "INTRADAY": -53.05825157833334,
+        "MULTIDAY": -9.77568984,
+        "SWING": -1.7410085733333336
+      },
+      "comparison_with_ordinary_levels": {
+        "fibonacci_adds_value": false,
+        "mean_return_pct": {
+          "control_pullback": [
+            -21.360872845416665,
+            -9.858792631805555,
+            -12.501884686111111
+          ],
+          "fibonacci_pullback": [
+            -21.17886877296296,
+            -10.451527408518519,
+            -13.103266360370371
+          ]
+        }
+      }
+    }
+  },
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}

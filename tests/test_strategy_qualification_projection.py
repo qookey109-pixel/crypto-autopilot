@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 9)
-        self.assertEqual(projection["summary"]["versionCount"], 10)
+        self.assertEqual(projection["summary"]["strategyCount"], 11)
+        self.assertEqual(projection["summary"]["versionCount"], 12)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 5, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 7, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -186,8 +186,24 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
                     builder.classify_family_evaluation({**result, **change})[0], state
                 )
 
+    def test_the_market_state_result_names_every_missed_gate(self) -> None:
+        receipt = _sources()["selection_evaluation"]
+        state, reason = builder.classify_selection_receipt(receipt)
+        self.assertEqual(state, "REJECTED")
+        self.assertEqual(reason, "沒有贏過固定用同一個策略、沒有贏過隨機錯開的市場狀態")
+        gates = {name: True for name in receipt["result"]["gates"]}
+        for change, expected in (
+            ({"gates": gates}, "REJECTED"),
+            ({"gates": gates, "outcome": "FORWARD_SHADOW_REVIEW"}, "IN_RESEARCH"),
+            ({"outcome": "FORWARD_SHADOW_REVIEW"}, "PENDING_VERIFICATION"),
+            ({"gates": {}}, "PENDING_VERIFICATION"),
+        ):
+            with self.subTest(change=change):
+                changed = {"result": {**receipt["result"], **change}}
+                self.assertEqual(builder.classify_selection_receipt(changed)[0], expected)
+
     def test_a_completion_receipt_matches_its_saved_report(self) -> None:
-        for key in builder.FAMILY_EVALUATIONS:
+        for key in (*builder.FAMILY_EVALUATIONS, "selection_evaluation"):
             receipt = _sources()[key]
             data = (ROOT / receipt["report"]["path"]).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), receipt["report"]["sha256"])

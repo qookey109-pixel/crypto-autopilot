@@ -224,6 +224,27 @@ def panel_candidates(
     return candidates
 
 
+@dataclass(frozen=True, slots=True)
+class Strategies:
+    """Every trial of one plan and how to trade it.
+
+    A later plan lists the trials of earlier plans as well, so the overfitting
+    checks count them. Only the families in `selectable` can produce a leader.
+    """
+
+    trials: tuple[StrategyCandidate, ...]
+    selectable: frozenset[str]
+    build_plans: shared.PlanBuilder = price.build_plans
+    holding_minutes: shared.HoldingRule = price.holding_minutes
+
+
+def registered_strategies(
+    proposal: Mapping[str, Any], registry_config: Mapping[str, Any]
+) -> Strategies:
+    trials = panel_candidates(proposal, registry_config)
+    return Strategies(trials, frozenset(c.family for c in trials))
+
+
 def _coin_results(windows: Sequence[Sequence[CoinWindow]]) -> dict[str, dict[str, float]]:
     rows: dict[str, dict[str, float]] = {}
     for window in (w for fold in windows for w in fold):
@@ -246,14 +267,22 @@ def _breadth(coins: Mapping[str, Mapping[str, float]], minimum_trades: int) -> d
 class _Runner:
     """Run one candidate on one set of coins with the frozen rules."""
 
-    def __init__(self, coins: Sequence[Coin], proposal: Mapping[str, Any], risk: RiskConfig):
+    def __init__(
+        self,
+        coins: Sequence[Coin],
+        proposal: Mapping[str, Any],
+        risk: RiskConfig,
+        strategies: Strategies,
+    ):
         self.coins = tuple(coins)
         self.proposal = proposal
         self.risk = risk
+        self.strategies = strategies
 
     def plans(self, candidate: StrategyCandidate) -> list[tuple[LongTradePlan, ...]]:
         rules = self.proposal["rules"]
-        return [price.build_plans(coin.series, candidate, rules) for coin in self.coins]
+        build = self.strategies.build_plans
+        return [build(coin.series, candidate, rules) for coin in self.coins]
 
     def windows(
         self,
@@ -269,7 +298,9 @@ class _Runner:
             start_ms=start_ms,
             end_ms=end_ms,
             cost=self.proposal["costs_bps_per_side"][cost],
-            maximum_holding_minutes=price.holding_minutes(candidate, self.proposal["rules"]),
+            maximum_holding_minutes=self.strategies.holding_minutes(
+                candidate, self.proposal["rules"]
+            ),
             risk=self.risk,
         )
 
@@ -455,16 +486,18 @@ def evaluate(
     selection_policy: Mapping[str, Any],
     edge_policy: Mapping[str, Any],
     strategy_config: Mapping[str, Any],
+    strategies: Strategies | None = None,
 ) -> dict[str, Any]:
     if not {item.symbol for item in series} <= set(proposal["data"]["symbols"]):
         raise AllCoinEvaluationError("a coin is outside the plan")
     risk = shared.risk_from_config(strategy_config)
-    candidates = panel_candidates(proposal, registry_config)
+    strategies = strategies or registered_strategies(proposal, registry_config)
+    candidates = strategies.trials
     coins = eligible_coins(series, proposal["eligibility"])
     parts = proposal["partitions"]
     edges = [shared.utc_ms(v) for v in parts["update_fold_boundaries_utc"]]
     folds = tuple(zip(edges, edges[1:]))
-    update = _Runner(_until(coins, edges[-1]), proposal, risk)
+    update = _Runner(_until(coins, edges[-1]), proposal, risk, strategies)
 
     rows: dict[str, dict[str, Any]] = {}
     daily: dict[str, tuple[float, ...]] = {}
@@ -479,9 +512,11 @@ def evaluate(
     leaders: dict[str, StrategyCandidate] = {}
     for family, horizon in dict.fromkeys((c.family, c.horizon) for c in candidates):
         members = [c for c in candidates if (c.family, c.horizon) == (family, horizon)]
-        selection = shared.select_candidate(
-            members, {c.candidate_id: rows[c.candidate_id] for c in members}, selection_policy
-        )
+        selection: dict[str, Any] = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
+        if family in strategies.selectable:
+            selection = shared.select_candidate(
+                members, {c.candidate_id: rows[c.candidate_id] for c in members}, selection_policy
+            )
         name = f"{family}:{horizon}"
         groups[name] = {
             "candidates": {c.candidate_id: rows[c.candidate_id] for c in members},
@@ -497,7 +532,7 @@ def evaluate(
 
     # The delisted coins are only read when a leader needs the check.
     gone = eligible_coins(load_delisted(), proposal["eligibility"]) if leaders else ()
-    gone_update = _Runner(_until(gone, edges[-1]), proposal, risk)
+    gone_update = _Runner(_until(gone, edges[-1]), proposal, risk, strategies)
     for name, candidate in leaders.items():
         groups[name]["screen"] = _screen(
             candidate, update, gone_update, folds, proposal["breadth_gate"]
@@ -508,8 +543,8 @@ def evaluate(
     for name, candidate in opened.items():
         checks = _validate(
             candidate,
-            _Runner(coins, proposal, risk),
-            _Runner(gone, proposal, risk),
+            _Runner(coins, proposal, risk, strategies),
+            _Runner(gone, proposal, risk, strategies),
             matrix=matrix,
             ids=ids,
             opened=len(opened),

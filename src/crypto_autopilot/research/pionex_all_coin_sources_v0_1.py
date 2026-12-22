@@ -5,8 +5,9 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException
 from typing import Any, Protocol
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 
 from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.binance.vision import (
@@ -88,7 +89,7 @@ class _Reader:
             except HTTPError as error:
                 if wait is None or error.code not in (429, 500, 502, 503, 504):
                     raise
-            except (URLError, TimeoutError):
+            except (OSError, HTTPException):  # A lost or cut connection.
                 if wait is None:
                     raise
             self.sleep(wait)
