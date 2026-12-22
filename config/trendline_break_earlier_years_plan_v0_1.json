@@ -1,0 +1,62 @@
+{
+  "schema": "qookey-trendline-break-earlier-years-plan-v0.1",
+  "status_date": "2026-12-22",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-22-trendline-break-earlier-years-v0-1-authority.json",
+  "purpose": "Test once whether buying the daily close above a falling trendline, without the RSI condition of the 2140 method, also earned money in years that did not shape the idea.",
+  "shared_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "earlier_trendline_plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+  "taken_from_shared_plan": ["data", "partitions", "eligibility", "costs_bps_per_side", "gates", "decision"],
+  "known_when_written": [
+    "The idea comes from a result. In the trendline evaluation on Pionex (run 51049257673) this was the control group. Its four daily settings returned +0.69/+1.24, +1.40/+1.24, +0.99/-0.18 and +1.39/-0.14 percent in 2023-08 to 2024-07 and 2024-08 to 2025-07. The control group could not qualify there, and those two years cannot confirm it here.",
+    "The method with the RSI condition was rejected in the same run.",
+    "Daily breakouts are tested on the same earlier years with two versions (run 51101277730). That run had started but had no result when this plan was written, and its result was not looked at. It counts in the error allowance below.",
+    "The large market moves of 2020 to 2023 are public knowledge. The livestreams that gave the idea show charts of 2026, and one of 2022. No rule was adapted to these years."
+  ],
+  "strategy": {
+    "family": "trendline_reversal_control",
+    "horizon": "POSITION",
+    "settings": 4,
+    "combination": "Each of the four daily settings holds an equal share of the account. No setting is chosen, because only two of them made money in both Pionex years.",
+    "versions": ["EVERY_SIGNAL"],
+    "versions_on_these_years": 3
+  },
+  "error_allowance": "This version uses one third of the policy alpha, because it is the third one on these years. The two versions of the daily breakout plan already use one half each, which is all of the 5 percent. All three together therefore allow a false pass in up to 6.7 percent of cases, not 5.",
+  "not_another_version_of_daily_breakouts": {
+    "why_it_matters": "The shared plan ends daily breakouts on these years if they are rejected.",
+    "difference": "A breakout buys above the highest price of the last 20 or 55 days. This rule buys after a lower low, at a close above a line that falls. The close does not have to be above any recent high.",
+    "synthetic_check": "On 120 invented price series of 1000 days, 12 to 19 percent of these signals fell within 3 days of a signal of any of the 12 breakout settings. Chance alone gives 14 to 17 percent.",
+    "consequence": "This test runs once whatever the daily breakout result is. The project thread that runs the daily breakout test agreed before either thread had seen that result."
+  },
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2023-07, on daily bars",
+    "used_by_this_plan": 1,
+    "used_before": 2,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name both plans as known and count all three versions."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex, which needs forward data.",
+    "Coins move together, so 192 coins are far fewer than 192 independent tests.",
+    "The limits of the shared data apply here as well, among them the missing month in which FTT collapsed."
+  ],
+  "after_the_result": {
+    "pass": "Ask the owner whether this rule may enter Shadow. The closed Pionex year stays closed until then.",
+    "reject": "Close the daily trendline break for all coins. No other version is tested on these years."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

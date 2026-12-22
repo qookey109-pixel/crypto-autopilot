@@ -37,6 +37,7 @@ from crypto_autopilot.research import (
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
     trend_family_evaluation_v0_1,
+    trendline_break_earlier_years_v0_1,
     trendline_reversal_v0_1,
 )
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
@@ -81,6 +82,10 @@ PLANS = {
         "config/daily_breakout_earlier_years_plan_v0_1.json",
         daily_breakout_earlier_years_v0_1.evaluate,
     ),
+    "trendline-break-earlier-years-v0-1": (
+        "config/trendline_break_earlier_years_plan_v0_1.json",
+        trendline_break_earlier_years_v0_1.evaluate,
+    ),
 }
 APPROVED = "OWNER_APPROVED_ONE_RUN"
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
@@ -110,8 +115,9 @@ def load_plan(
         return plan
     shared = read(plan["shared_plan"])
     candidates = read(plan["candidate_plan"]) if "candidate_plan" in plan else plan
-    keep = ["data", "partitions", "costs_bps_per_side", "selection", "decision"]
-    keep += [name for name in ("eligibility", "breadth_gate", "delisted_check") if name in shared]
+    keep = ["data", "partitions", "costs_bps_per_side", "decision"]
+    optional = ("selection", "eligibility", "breadth_gate", "delisted_check", "gates")
+    keep += [name for name in optional if name in shared]
     rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
     if "generated_batch" in plan:
         batch = dict(plan["generated_batch"])
