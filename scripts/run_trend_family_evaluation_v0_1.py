@@ -168,13 +168,10 @@ def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> 
 
 
 def fetch(url: str) -> bytes:
-    """Read one public file. A lost connection or a busy server is tried again.
-
-    The waits add up to seven minutes, because one lost file ends a run of 45 minutes.
-    """
+    """Read one public file. A lost connection or a busy server is tried again."""
 
     request = Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"})
-    for wait in (5, 30, 90, 300, None):
+    for wait in (5, 30, None):
         try:
             with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
                 return response.read()

@@ -285,7 +285,6 @@ class TrendFamilyRunnerTests(unittest.TestCase):
         for answers, expected in (
             ([ConnectionResetError(), good], (b"file", 2)),
             ([cut, http(503), good], (b"file", 3)),
-            ([http(503)] * 4 + [good], (b"file", 5)),
             ([http(404)], (None, 1)),
         ):
             with (
@@ -295,7 +294,7 @@ class TrendFamilyRunnerTests(unittest.TestCase):
             ):
                 content = script.fetch_published("https://example.test")
                 self.assertEqual((content, opened.call_count), expected)
-        for answers in ([http(403)], [ConnectionResetError()] * 5):
+        for answers in ([http(403)], [ConnectionResetError()] * 3):
             with (
                 mock.patch.object(script, "urlopen", side_effect=answers) as opened,
                 mock.patch.object(script.time, "sleep"),
