@@ -61,6 +61,8 @@ WORKFLOW = ".github/workflows/github-paper-continuous-v0-1.yml"
 BRANCH = "paper-continuous-v0-1"
 REF = "refs/heads/" + BRANCH
 MAIN = "refs/heads/main"
+# Besides the schedule, the owner and a workflow of this repository can start a run.
+STARTERS = [REPO.split("/")[0], "github-actions[bot]"]
 DAY_MS = 86_400_000
 # Of all Pionex USDT coins, a cycle reads candles for this many of the most traded.
 MAX_MARKETS = 20
@@ -71,6 +73,7 @@ MAX_CONTEXT_REQUESTS = 23
 MAX_POSITIONS = 3
 # One order book and one candle window for each position.
 MAX_POSITION_REQUESTS = 2 * MAX_POSITIONS
+# The UTC day has this many equal windows. Each records at most one cycle.
 MAX_CYCLES_PER_DAY = 12
 MAX_BYTES = 209_715_200
 START_MARGIN_MS = 120_000
@@ -83,6 +86,7 @@ SCOPE = {
     "provider": "PIONEX_PUBLIC",
     "strategy_registry": REGISTRY,
     "pair_list": PAIRS,
+    "dispatch_starters": STARTERS,
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
     "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
@@ -158,7 +162,7 @@ def authorize(stage: str, env: Mapping[str, str], checkout_sha: str) -> dict[str
             "Protected main, first attempt only")
     event = env.get("GITHUB_EVENT_NAME")
     require(event == "schedule" or (event == "workflow_dispatch"
-            and env.get("GITHUB_ACTOR") == REPO.split("/")[0]), "Schedule or owner only")
+            and env.get("GITHUB_ACTOR") in STARTERS), "Unknown starter")
     sha = env.get("GITHUB_SHA", "")
     require(SHA.fullmatch(sha) and sha == checkout_sha, "Wrong checkout")
     run_id = env.get("GITHUB_RUN_ID", "")
@@ -363,10 +367,10 @@ def run_cycle(
     starting = scheduled_at(clock())
     if slot_id(starting) in recorded:
         return {"status": "SLOT_ALREADY_RECORDED", "slot": slot_id(starting)}
-    today = sum((int(slot) * SLOT_MS + SLOT_OFFSET_MS) // DAY_MS == starting // DAY_MS
-                for slot in recorded)
-    if today >= MAX_CYCLES_PER_DAY:
-        return {"status": "DAILY_LIMIT_REACHED", "slot": slot_id(starting)}
+    window_ms = DAY_MS // MAX_CYCLES_PER_DAY
+    if any((int(slot) * SLOT_MS + SLOT_OFFSET_MS) // window_ms == starting // window_ms
+           for slot in recorded):
+        return {"status": "WINDOW_ALREADY_RECORDED", "slot": slot_id(starting)}
 
     previous = max(recorded, key=int, default=None)
     context: dict[str, object] = {}

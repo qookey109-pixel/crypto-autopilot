@@ -2,7 +2,8 @@
 
 CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0. The owner approved the start on
 2026-12-22. The [workflow](../.github/workflows/github-paper-continuous-v0-1.yml)
-wakes at minute 37 of every second UTC hour, and the owner can start it by hand.
+wakes at minute 37 of every second UTC hour. The owner can start it by hand, and
+another workflow of this repository can start it with its own token.
 The [scope](../config/github_paper_continuous_v0_1.json) holds the switch.
 
 This is the recurring successor to the
@@ -25,6 +26,11 @@ GitHub delivered both December 13 events more than 14 hours late. A cron event
 therefore only wakes the runner and never names the slot. A late event records
 the slot that is current when it runs. Slots without a run stay missing. Their
 number is stored with the next decision. Nothing is backfilled.
+
+The UTC day has twelve windows of two hours, and each window records at most one
+cycle. A second wake-up in a window ends with `WINDOW_ALREADY_RECORDED` before any
+market request. A workflow that starts the account can therefore do so every hour
+and does not need to know when the last cycle ran.
 
 ## Market coverage
 

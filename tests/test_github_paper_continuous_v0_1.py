@@ -160,7 +160,7 @@ class ContinuousPaperTests(unittest.TestCase):
 
     def test_competing_writer_wins_once(self) -> None:
         self.cycle(START)
-        later = START + HOUR_MS
+        later = START + 2 * HOUR_MS
         case = self
 
         class Rival(Market):
@@ -188,11 +188,11 @@ class ContinuousPaperTests(unittest.TestCase):
             paper.verify_cycle(self.remote, self.work(), self.head(), registry=REGISTRY,
                                clock=lambda: START)
         with self.assertRaises(ValueError):
-            self.cycle(START + HOUR_MS)
+            self.cycle(START + 2 * HOUR_MS)
 
     def test_deleted_evidence_is_rejected(self) -> None:
         self.cycle(START)
-        second = self.cycle(START + HOUR_MS)
+        second = self.cycle(START + 2 * HOUR_MS)
         work = self.work()
         paper.clone(self.remote, work, second["commit"])
         paper.git(work, "rm", "README.md")
@@ -208,14 +208,13 @@ class ContinuousPaperTests(unittest.TestCase):
             self.cycle(START, DeniedMarket(), registry)
         self.assertIsNone(self.head())
 
-    def test_daily_limit_stops_before_provider_access(self) -> None:
-        original = paper.MAX_CYCLES_PER_DAY
-        self.addCleanup(setattr, paper, "MAX_CYCLES_PER_DAY", original)
-        paper.MAX_CYCLES_PER_DAY = 1
-        self.cycle(START)
-        blocked = self.cycle(START + HOUR_MS, DeniedMarket())
-        self.assertEqual(blocked["status"], "DAILY_LIMIT_REACHED")
-        self.assertEqual(self.cycle(START + 24 * HOUR_MS)["sequence"], 2)
+    def test_one_cycle_in_each_two_hour_window(self) -> None:
+        commit = self.cycle(START)["commit"]  # 08:07 UTC
+        blocked = self.cycle(START + 105 * 60_000, DeniedMarket())  # 09:52, the last slot
+        self.assertEqual(blocked["status"], "WINDOW_ALREADY_RECORDED")
+        self.assertNotIn("commit", blocked)
+        self.assertEqual(self.head(), commit)
+        self.assertEqual(self.cycle(START + 120 * 60_000)["sequence"], 2)
 
     def test_wake_up_too_late_for_a_slot_waits_for_the_next(self) -> None:
         slot = paper.scheduled_at(START)
@@ -279,15 +278,19 @@ class AuthorityTests(unittest.TestCase):
             path.write_text(json.dumps({**shipped, "market_context_enabled": False}))
             self.assertEqual(paper.load_scope(path), (True, False))
 
-    def test_only_protected_main_schedule_or_owner_can_run(self) -> None:
+    def test_only_known_starters_on_protected_main_can_run(self) -> None:
         self.assertEqual(paper.authorize("observe", self.ENV, "a" * 40)["trigger"], "schedule")
         owner = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_ACTOR": "qookey109-pixel"}
-        paper.authorize("observe", {**self.ENV, **owner}, "a" * 40)
+        workflow = {**owner, "GITHUB_ACTOR": "github-actions[bot]"}
+        for starter in (owner, workflow):
+            paper.authorize("observe", {**self.ENV, **starter}, "a" * 40)
         for change in (
             {"GITHUB_REF": "refs/heads/other"}, {"GITHUB_REF_PROTECTED": "false"},
             {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_JOB": "verify"},
             {"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_REPOSITORY": "fork/repo"},
             {**owner, "GITHUB_ACTOR": "someone"}, {"GITHUB_SHA": "b" * 40},
+            {**workflow, "GITHUB_REF": "refs/heads/other"},
+            {**workflow, "GITHUB_EVENT_NAME": "push"},
         ):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 paper.authorize("observe", {**self.ENV, **change}, "a" * 40)
