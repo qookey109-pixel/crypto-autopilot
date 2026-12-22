@@ -10,7 +10,7 @@ from __future__ import annotations
 import statistics
 from bisect import bisect_left
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -37,7 +37,6 @@ from crypto_autopilot.technical import _ema, _true_ranges, _wilder
 STEP_MS = 15 * 60_000
 DAY_MS = 24 * 60 * 60_000
 INTERVAL_BARS = {"15m": 1, "1h": 4, "4h": 16}
-AXES = ("confirmation_bars", "fast_window", "slow_window")
 
 
 class TrendEvaluationError(ValueError):
@@ -201,7 +200,7 @@ def run_window(
     start_ms: int,
     end_ms: int,
     cost: Mapping[str, float],
-    maximum_holding_hours: int,
+    maximum_holding_minutes: int,
     risk: RiskConfig,
 ) -> WindowResult:
     """Run one window from fresh capital. No position crosses its end."""
@@ -217,7 +216,7 @@ def run_window(
         taker_fee_bps=float(cost["fee"]),
         slippage_bps=float(cost["slippage"]),
         risk=risk,
-        max_holding_minutes=maximum_holding_hours * 60,
+        max_holding_minutes=maximum_holding_minutes,
     )
     result = run_long_backtest(
         candles_by_symbol={series.symbol: candles},
@@ -253,13 +252,13 @@ def _neighbors(
     """Candidates of the same horizon that differ on one parameter by one step."""
 
     current = dict(candidate.parameters)
-    values = {axis: sorted({dict(c.parameters)[axis] for c in candidates}) for axis in AXES}
+    values = {axis: sorted({dict(c.parameters)[axis] for c in candidates}) for axis in current}
     found = []
     for other in candidates:
         if other.horizon != candidate.horizon:
             continue
         parameters = dict(other.parameters)
-        changed = [axis for axis in AXES if parameters[axis] != current[axis]]
+        changed = [axis for axis in current if parameters[axis] != current[axis]]
         if len(changed) == 1:
             axis = values[changed[0]]
             step = axis.index(parameters[changed[0]]) - axis.index(current[changed[0]])
@@ -324,41 +323,47 @@ def select_candidate(
     }
 
 
-def evaluate(
-    *,
-    series: Sequence[SymbolSeries],
-    proposal: Mapping[str, Any],
-    registry_config: Mapping[str, Any],
-    selection_policy: Mapping[str, Any],
-    edge_policy: Mapping[str, Any],
-    strategy_config: Mapping[str, Any],
-) -> dict[str, Any]:
-    rules, parts = proposal["rules"], proposal["partitions"]
-    costs = proposal["costs_bps_per_side"]
-    if [s.symbol for s in series] != proposal["data"]["symbols"]:
-        raise TrendEvaluationError("symbols differ from the proposal")
-    folds = [utc_ms(v) for v in parts["update_fold_boundaries_utc"]]
-    validation = (
-        utc_ms(parts["validation_start_utc"]),
-        utc_ms(parts["validation_end_exclusive_utc"]),
-    )
+def holding_minutes(candidate: StrategyCandidate, rules: Mapping[str, Any]) -> int:
+    return int(rules["maximum_holding_hours"][candidate.horizon]) * 60
+
+
+PlanBuilder = Callable[
+    [SymbolSeries, StrategyCandidate, Mapping[str, Any]], tuple[LongTradePlan, ...]
+]
+HoldingRule = Callable[[StrategyCandidate, Mapping[str, Any]], int]
+DailyReturns = dict[tuple[str, str], tuple[float, ...]]
+
+
+def risk_from_config(strategy_config: Mapping[str, Any]) -> RiskConfig:
     limits = strategy_config["risk"]
-    risk = RiskConfig(
+    return RiskConfig(
         risk_fraction_per_trade=float(limits["risk_fraction_per_trade"]),
         max_leverage=float(limits["max_leverage"]),
         daily_loss_limit_r=float(limits["daily_loss_limit_r"]),
         max_new_trades_per_day=int(strategy_config["max_new_trades_per_day"]),
     )
-    candidates = trend_candidates(proposal, registry_config)
 
-    # Selection receives candles that end where the UPDATE period ends.
+
+def summarize_update(
+    *,
+    series: Sequence[SymbolSeries],
+    candidates: Sequence[StrategyCandidate],
+    proposal: Mapping[str, Any],
+    risk: RiskConfig,
+    plan_builder: PlanBuilder = build_plans,
+    holding: HoldingRule = holding_minutes,
+) -> tuple[dict[str, dict[str, Any]], DailyReturns]:
+    """Run every candidate on the UPDATE years. Later candles are cut off first."""
+
+    rules, cost = proposal["rules"], proposal["costs_bps_per_side"]["base"]
+    folds = [utc_ms(v) for v in proposal["partitions"]["update_fold_boundaries_utc"]]
     update = [_until(item, folds[-1]) for item in series]
     summaries: dict[str, dict[str, Any]] = {}
-    daily: dict[tuple[str, str], tuple[float, ...]] = {}
+    daily: DailyReturns = {}
     for candidate in candidates:
         rows = []
         for item in update:
-            plans = build_plans(item, candidate, rules)
+            plans = plan_builder(item, candidate, rules)
             rows.append(
                 [
                     run_window(
@@ -366,8 +371,8 @@ def evaluate(
                         plans,
                         start_ms=start,
                         end_ms=end,
-                        cost=costs["base"],
-                        maximum_holding_hours=rules["maximum_holding_hours"][candidate.horizon],
+                        cost=cost,
+                        maximum_holding_minutes=holding(candidate, rules),
                         risk=risk,
                     )
                     for start, end in zip(folds, folds[1:])
@@ -396,48 +401,52 @@ def evaluate(
                 sum((Counter(dict(w.rejected_plans)) for row in rows for w in row), Counter())
             ),
         }
+    return summaries, daily
 
-    selection = select_candidate(candidates, summaries, selection_policy)
-    report: dict[str, Any] = {
-        "schema": "qookey-trend-family-historical-evaluation-report-v0.1",
-        "provider": proposal["data"]["provider"],
-        "candidates": summaries,
-        "selection": selection,
-        "validation_opened": False,
-        "validation": None,
-        "outcome": "REJECT",
-        "authority": {name: False for name in proposal["authority"]},
-    }
-    selected_id = selection["selected_candidate_id"]
-    if selected_id is None:
-        return report
 
-    selected = next(c for c in candidates if c.candidate_id == selected_id)
-    ids = tuple(c.candidate_id for c in candidates)
+def validate_selected(
+    *,
+    series: Sequence[SymbolSeries],
+    selected: StrategyCandidate,
+    trials: Sequence[StrategyCandidate],
+    daily: DailyReturns,
+    proposal: Mapping[str, Any],
+    edge_policy: Mapping[str, Any],
+    risk: RiskConfig,
+    plan_builder: PlanBuilder = build_plans,
+    holding: HoldingRule = holding_minutes,
+) -> dict[str, Any]:
+    """Open the validation year for one frozen candidate and check every symbol."""
+
+    rules, parts = proposal["rules"], proposal["partitions"]
+    costs = proposal["costs_bps_per_side"]
+    update_end = utc_ms(parts["update_end_exclusive_utc"])
+    start = utc_ms(parts["validation_start_utc"])
+    end = utc_ms(parts["validation_end_exclusive_utc"])
+    ids = tuple(c.candidate_id for c in trials)
     registry = TrialRegistryEvidence(True, ids, sha256_json(list(ids)))
     policy = policy_from_dict(dict(edge_policy))
-    hours = rules["maximum_holding_hours"][selected.horizon]
     checks = {}
     for item in series:
-        plans = build_plans(item, selected, rules)
+        plans = plan_builder(item, selected, rules)
         base, stress = (
             run_window(
                 item,
                 plans,
-                start_ms=validation[0],
-                end_ms=validation[1],
+                start_ms=start,
+                end_ms=end,
                 cost=costs[name],
-                maximum_holding_hours=hours,
+                maximum_holding_minutes=holding(selected, rules),
                 risk=risk,
             )
             for name in ("base", "stress")
         )
         matrix = tuple(zip(*(daily[i, item.symbol] for i in ids)))
-        market = _market_returns(item, *validation)
+        market = _market_returns(item, start, end)
         edge = validate_strategy_edge(
             StrategyEdgeInput(
                 provider=proposal["data"]["provider"],
-                selected_candidate_id=selected_id,
+                selected_candidate_id=selected.candidate_id,
                 candidate_ids=ids,
                 update_returns_matrix=matrix,
                 update_benchmark_returns=(0.0,) * len(matrix),
@@ -447,7 +456,7 @@ def evaluate(
                 validation_positions=base.daily_exposure,
                 periods_per_year=proposal["decision"]["periods_per_year"],
                 trial_registry=registry,
-                partition_integrity_passed=folds[-1] <= validation[0],
+                partition_integrity_passed=update_end <= start,
                 evaluation_integrity_sha256=sha256_json(dict(parts)),
             ),
             policy,
@@ -464,9 +473,50 @@ def evaluate(
             "buy_and_hold_return_pct": (held - 1) * 100,
             "passed": edge["verdict"] == "PASS" and stress.return_pct > 0,
         }
+    return checks
+
+
+def evaluate(
+    *,
+    series: Sequence[SymbolSeries],
+    proposal: Mapping[str, Any],
+    registry_config: Mapping[str, Any],
+    selection_policy: Mapping[str, Any],
+    edge_policy: Mapping[str, Any],
+    strategy_config: Mapping[str, Any],
+) -> dict[str, Any]:
+    if [s.symbol for s in series] != proposal["data"]["symbols"]:
+        raise TrendEvaluationError("symbols differ from the proposal")
+    risk = risk_from_config(strategy_config)
+    candidates = trend_candidates(proposal, registry_config)
+    summaries, daily = summarize_update(
+        series=series, candidates=candidates, proposal=proposal, risk=risk
+    )
+    selection = select_candidate(candidates, summaries, selection_policy)
+    report: dict[str, Any] = {
+        "schema": "qookey-trend-family-historical-evaluation-report-v0.1",
+        "provider": proposal["data"]["provider"],
+        "candidates": summaries,
+        "selection": selection,
+        "validation_opened": False,
+        "validation": None,
+        "outcome": "REJECT",
+        "authority": {name: False for name in proposal["authority"]},
+    }
+    selected_id = selection["selected_candidate_id"]
+    if selected_id is None:
+        return report
     report["validation_opened"] = True
-    report["validation"] = checks
-    if all(check["passed"] for check in checks.values()):
+    report["validation"] = validate_selected(
+        series=series,
+        selected=next(c for c in candidates if c.candidate_id == selected_id),
+        trials=candidates,
+        daily=daily,
+        proposal=proposal,
+        edge_policy=edge_policy,
+        risk=risk,
+    )
+    if all(check["passed"] for check in report["validation"].values()):
         report["outcome"] = proposal["decision"]["best_possible_outcome"]
     return report
 

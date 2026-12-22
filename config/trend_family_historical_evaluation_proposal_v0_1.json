@@ -20,6 +20,8 @@
     "derived_intervals": ["1h", "4h"],
     "derived_bar_rule": "ONLY_COMPLETE_GROUPS_OF_CLOSED_15M_BARS",
     "funding": "PUBLISHED_MONTHLY_FUNDING_ARCHIVES",
+    "funding_timestamp_tolerance_ms": 50,
+    "funding_timestamp_tolerance_source": "config/binance_funding_coverage_v0_1.json",
     "start_utc": "2022-08-01T00:00:00Z",
     "end_exclusive_utc": "2026-08-01T00:00:00Z",
     "maximum_requests": 576,

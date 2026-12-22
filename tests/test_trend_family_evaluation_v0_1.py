@@ -60,7 +60,7 @@ class TrendFamilyEvaluationTests(unittest.TestCase):
             "start_ms": START,
             "end_ms": START + len(series.candles) * trend.STEP_MS,
             "cost": self.proposal["costs_bps_per_side"]["base"],
-            "maximum_holding_hours": 12,
+            "maximum_holding_minutes": 12 * 60,
             "risk": RiskConfig(),
             **changes,
         }
@@ -104,9 +104,9 @@ class TrendFamilyEvaluationTests(unittest.TestCase):
     def test_daily_returns_compound_to_the_engine_result(self) -> None:
         series = _series(60)
         for candidate in (self.candidates[0], self.candidates[-1]):
-            hours = self.proposal["rules"]["maximum_holding_hours"][candidate.horizon]
+            minutes = trend.holding_minutes(candidate, self.proposal["rules"])
             plans = trend.build_plans(series, candidate, self.proposal["rules"])
-            result = self._window(series, plans, maximum_holding_hours=hours)
+            result = self._window(series, plans, maximum_holding_minutes=minutes)
             self.assertGreater(result.trade_count, 0)
             self.assertEqual(len(result.daily_returns), 60)
             compounded = math.prod(1 + value for value in result.daily_returns) - 1
@@ -166,6 +166,7 @@ class TrendFamilyEvaluationTests(unittest.TestCase):
         ]
         proposal["partitions"].update(
             update_fold_boundaries_utc=stamps[:4],
+            update_end_exclusive_utc=stamps[3],
             validation_start_utc=stamps[3],
             validation_end_exclusive_utc=stamps[4],
         )
@@ -248,7 +249,7 @@ class TrendFamilyRunnerTests(unittest.TestCase):
         with (
             mock.patch.object(self.script, "urlopen") as urlopen,
             mock.patch.object(self.script, "_load", return_value=self._unapproved()),
-            mock.patch("sys.argv", ["run", "--output", "unused.json"]),
+            mock.patch("sys.argv", ["run", "--plan", "trend-v0-1", "--output", "unused.json"]),
             mock.patch.dict("os.environ", self.environment),
             self.assertRaises(self.script.NotAuthorizedError),
         ):

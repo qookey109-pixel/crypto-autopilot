@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the approved trend-family evaluation once on public Binance Vision files."""
+"""Run one approved strategy-family evaluation on public Binance Vision files."""
 
 from __future__ import annotations
 
@@ -13,20 +13,32 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from crypto_autopilot.backtest import FundingPoint
-from crypto_autopilot.binance.vision import BinanceVisionArchiveKey, ingest_kline_archive
+from crypto_autopilot.binance.vision import (
+    BinanceVisionArchiveKey,
+    BinanceVisionEvidenceError,
+    ingest_kline_archive,
+)
 from crypto_autopilot.binance_funding import (
+    BinanceFundingEvidenceError,
     BinanceVisionFundingArchiveKey,
     ingest_funding_archive,
 )
 from crypto_autopilot.lineage import sha256_bytes
-from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
-    SymbolSeries,
-    evaluate,
-    utc_ms,
+from crypto_autopilot.research import (
+    price_family_evaluation_v0_2,
+    trend_family_evaluation_v0_1,
 )
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL = "config/trend_family_historical_evaluation_proposal_v0_1.json"
+TREND_PLAN = "config/trend_family_historical_evaluation_proposal_v0_1.json"
+PLANS = {
+    "trend-v0-1": (TREND_PLAN, trend_family_evaluation_v0_1.evaluate),
+    "breakout-reversion-v0-2": (
+        "config/price_family_historical_evaluation_v0_2.json",
+        price_family_evaluation_v0_2.evaluate,
+    ),
+}
 APPROVED = "OWNER_APPROVED_ONE_RUN"
 REPOSITORY = "qookey109-pixel/crypto-autopilot"
 
@@ -37,6 +49,21 @@ class NotAuthorizedError(RuntimeError):
 
 def _load(path: str) -> dict[str, Any]:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def load_plan(path: str) -> dict[str, Any]:
+    """Return a plan. A later plan takes data, periods and costs from the shared one."""
+
+    plan = _load(path)
+    if "shared_plan" not in plan:
+        return plan
+    shared = _load(plan["shared_plan"])
+    keep = ("data", "partitions", "costs_bps_per_side", "selection", "decision")
+    return {
+        **plan,
+        **{name: shared[name] for name in keep},
+        "rules": {**shared["rules"], **plan["rules"]},
+    }
 
 
 def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> None:
@@ -90,22 +117,29 @@ def load_series(
         requests += 1
         return read(url)
 
-    series, sources = [], []
+    series, sources, rejected = [], [], []
     for symbol in data["symbols"]:
         candles, funding = [], []
         for period in months(data["start_utc"], data["end_exclusive_utc"]):
             key = BinanceVisionArchiveKey(
                 "klines", "monthly", symbol, data["source_interval"], period
             )
-            bars = ingest_kline_archive(
-                key, archive_bytes=bounded(key.url), checksum_payload=bounded(key.checksum_url)
-            )
             funding_key = BinanceVisionFundingArchiveKey(symbol, period)
-            rates = ingest_funding_archive(
-                funding_key,
-                archive_bytes=bounded(funding_key.url),
-                checksum_payload=bounded(funding_key.checksum_url),
-            )
+            try:
+                bars = ingest_kline_archive(
+                    key,
+                    archive_bytes=bounded(key.url),
+                    checksum_payload=bounded(key.checksum_url),
+                )
+                rates = ingest_funding_archive(
+                    funding_key,
+                    archive_bytes=bounded(funding_key.url),
+                    checksum_payload=bounded(funding_key.checksum_url),
+                    cadence_jitter_tolerance_ms=data["funding_timestamp_tolerance_ms"],
+                )
+            except (BinanceVisionEvidenceError, BinanceFundingEvidenceError) as error:
+                rejected.append(f"{symbol} {period}: {error}")
+                continue
             candles.extend(bars.candles)
             funding.extend(
                 FundingPoint(symbol, p.funding_time_ms, p.rate) for p in rates.observations
@@ -120,6 +154,8 @@ def load_series(
                     "funding_rows": rates.receipt.row_count,
                 }
             )
+        if rejected:
+            continue
         item = SymbolSeries(symbol, tuple(candles), tuple(funding))
         last = item.candles[-1].time_ms + 15 * 60_000
         if (item.candles[0].time_ms, last) != (
@@ -128,25 +164,32 @@ def load_series(
         ):
             raise RuntimeError("candles do not cover the frozen window")
         series.append(item)
+    if rejected:
+        # List every bad month at once. Nothing has been evaluated yet.
+        raise RuntimeError("source files failed their audit:\n" + "\n".join(rejected))
     return series, sources, requests
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--plan", choices=sorted(PLANS), required=True)
     parser.add_argument("--output", type=Path, required=True)
-    output = parser.parse_args().output
-    proposal = _load(PROPOSAL)
+    arguments = parser.parse_args()
+    output = arguments.output
+    path, evaluate = PLANS[arguments.plan]
+    proposal = load_plan(path)
     require_authority(proposal, dict(os.environ))
     series, sources, requests = load_series(proposal["data"], fetch)
     report = evaluate(
         series=series,
         proposal=proposal,
-        registry_config=_load(proposal["family"]["registry_config"]),
+        registry_config=_load(_load(TREND_PLAN)["family"]["registry_config"]),
         selection_policy=_load(proposal["selection"]["policy"]),
         edge_policy=_load(proposal["decision"]["edge_policy"]),
         strategy_config=_load(proposal["rules"]["risk_config"]),
     )
     report["run"] = {
+        "plan": path,
         "main_sha": os.environ["GITHUB_SHA"],
         "run_id": os.environ["GITHUB_RUN_ID"],
         "provider_requests": requests,
