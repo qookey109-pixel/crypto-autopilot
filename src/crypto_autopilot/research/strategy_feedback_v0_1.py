@@ -10,6 +10,7 @@ from __future__ import annotations
 import statistics
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from datetime import UTC, datetime
 from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
@@ -28,8 +29,10 @@ from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
 )
 from crypto_autopilot.research.strategy_generator_v0_1 import Idea, submitted_candidates
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
+    DAY_MS,
     _neighbors,
     select_candidate,
+    utc_ms,
 )
 from crypto_autopilot.research.trendline_reversal_v0_1 import (
     REVERSAL,
@@ -62,6 +65,8 @@ CHANCE = {
     "MEAN_RETURN_IS_SIGNIFICANT": "PROFIT_COULD_BE_CHANCE",
     "TIMING_IS_SIGNIFICANT": "TIMING_COULD_BE_CHANCE",
 }
+PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
+TRADER_DAY = "qookey-research-traders-day-v0.1"
 Rows = Mapping[str, Mapping[str, Any]]
 Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
 LoadPlan = Any  # Callable[[str, Read], dict]: builds the complete plan like the evaluation did.
@@ -912,8 +917,75 @@ def paper_record(
         # A losing strategy needs a person to review its registration.
         "owner_review": sorted({f["strategy_id"] for f in findings if f["code"] in
                                 {"PAPER_LOSES_AFTER_COSTS", "LEDGER_DRAWDOWN_STOP"}}),
-        "thresholds": {k: policy[k] for k in
-                       ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")},
+        "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
+        "authority": _no_authority(),
+    }
+
+
+def yearly_results(reports: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """What each candidate returned in every evaluation, oldest first."""
+
+    output: dict[str, list[dict[str, Any]]] = {}
+    for report in reports:
+        parts = [report, *(part for key in ("families", "ideas", "groups")
+                           for part in report.get(key, {}).values())]
+        for name, row in (item for part in parts for item in part.get("candidates", {}).items()):
+            years, known = row.get("fold_return_pct"), output.setdefault(name, [])
+            # Later reports repeat earlier candidates on the same data for comparison.
+            if years and all(years != other["return_pct_by_year"] for other in known):
+                known.append({"run_id": report["run"]["run_id"], "plan": report["run"]["plan"],
+                              "return_pct_by_year": years})
+    return output
+
+
+def trader_record(
+    days: Sequence[Mapping[str, Any]], *, commit: str, config: Mapping[str, Any],
+    policy: Mapping[str, Any], history: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> dict[str, Any]:
+    """Explain the virtual trades of strategies that did not pass validation.
+
+    `history` holds the yearly results of each candidate, so a reader can see whether they
+    continue. These trades qualify nothing and lead to no change request, because a rule
+    shaped by them would need other data.
+    """
+
+    start = utc_ms(config["start_utc"])
+    if any(day["schema"] != TRADER_DAY or day["closesAtMs"] != start + (i + 1) * DAY_MS
+           for i, day in enumerate(days)):
+        raise FeedbackError("the recorded days have a gap or another format")
+    traders, findings = {}, []
+    for entry in config["traders"]:
+        name, candidate = entry["id"], entry["candidate_id"]
+        rows = [day["traders"][name] for day in days]
+        if any(row["candidateId"] != candidate for row in rows):
+            raise FeedbackError("a research trader changed its candidate")
+        measured, code = _performance([
+            {"net_pnl_usd": t["netPnlUsd"], "fees_usd": t["feesUsd"], "r_multiple": t["r"],
+             "exit_reason": t["exitReason"]} for row in rows for t in row["closed"]], policy)
+        traders[name] = {
+            "candidate_id": candidate, "plan": entry["plan"],
+            "equity_usd": rows[-1]["equityUsd"], **measured,
+            "history": list(history.get(candidate, ()))}
+        findings.append({"code": f"RESEARCH_{code}", "strategy_id": name})
+    return {
+        "schema": RECORD,
+        "source": {"kind": "RESEARCH_TRADERS", "commit": commit, "days": len(days)},
+        "traders": traders,
+        "findings": findings,
+        "data_used": [{
+            "provider": "pionex_public_futures",
+            "symbols": [f"{coin}_USDT_PERP" for coin in config["coins"]],
+            "start_utc": config["start_utc"],
+            "end_exclusive_utc": datetime.fromtimestamp(
+                days[-1]["closesAtMs"] / 1000, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "role": "DEVELOPMENT"}],
+        "costs_bps_per_side": config["costs_bps_per_side"],
+        "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
+        "limits": [
+            f"With {len(traders)} traders some will lead by luck.",
+            "The coins move together, so the trades are not independent.",
+            "Every later day counts as used too, because the results are shown as they arrive.",
+        ],
         "authority": _no_authority(),
     }
 
@@ -933,6 +1005,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
     evaluations = [r for r in records if r["source"]["kind"] == "EVALUATION"]
     paper = [r for r in records if r["source"]["kind"] == "PAPER_ACCOUNT"]
+    traders = [r for r in records if r["source"]["kind"] == "RESEARCH_TRADERS"][-1:]
     tested = {t["request_id"] for r in evaluations for t in r["tested_requests"]}
     evidence = [e for r in evaluations for e in r.get("request_evidence", ())]
     # A median of exactly zero every year means that half of the versions never trade.
@@ -946,7 +1019,8 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             seen.setdefault(finding["code"], set()).add(
                 f"{record['source']['run_id']}:{label(record)}")
     used = {sha256_json({k: v for k, v in row.items() if k != "role"}): row
-            for r in evaluations for row in r["data_used"] if row["role"] == "DEVELOPMENT"}
+            for r in [*evaluations, *traders] for row in r["data_used"]
+            if row["role"] == "DEVELOPMENT"}
     return {
         "outcomes": {f"{r['source']['run_id']}:{label(r)}": r["outcome"] for r in evaluations},
         "closed_combinations": [c for r in evaluations for c in r["closed_combinations"]],
@@ -963,6 +1037,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "repeated_findings": {code: len(where) for code, where in sorted(seen.items())
                               if len(where) > 1},
         "paper": paper[-1] if paper else None,
+        "research_traders": traders[0] if traders else None,
     }
 
 

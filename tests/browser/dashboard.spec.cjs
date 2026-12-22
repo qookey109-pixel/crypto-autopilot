@@ -8,6 +8,7 @@ const VIEWS = [
   ["positions", "模擬帳戶"],
   ["trades", "模擬帳戶"],
   ["strategy", "策略研究"],
+  ["traders", "策略研究"],
   ["signals", "策略研究"],
   ["backtests", "策略研究"],
   ["system", "系統"],

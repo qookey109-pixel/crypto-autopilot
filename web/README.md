@@ -276,3 +276,9 @@ or library from them is included.
 `web/data/forecasts.json` is built by `scripts/build_forecast_projection.py` from the saved
 real-price comparison. Until that report exists, the page says that there is no result. The
 builder refuses synthetic or unfinished forecasts. The page is research display only.
+
+## Strategy comparison
+
+`web/data/research-traders.json` is empty in the repository. The Pages build replaces it with
+the newest view of `research-traders-v0-1.yml`. The strategies have not passed validation and
+the page never ranks them. See `docs/RESEARCH_TRADERS_V0_1.md`.

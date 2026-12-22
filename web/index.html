@@ -10,7 +10,7 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23075744'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b28f' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=overview-v02" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=overview-v03" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -38,6 +38,7 @@
     </nav>
     <nav class="sub-nav" data-group="strategy" aria-label="策略研究頁面" hidden>
       <button class="sub-nav-item" data-view="strategy">策略</button>
+      <button class="sub-nav-item" data-view="traders">策略比較</button>
       <button class="sub-nav-item" data-view="signals">交易訊號</button>
       <button class="sub-nav-item" data-view="backtests">回測</button>
       <button class="sub-nav-item" data-view="forecasts">預測</button>
@@ -530,6 +531,43 @@
         </section>
       </article>
     </section>
+    <section class="view" id="view-traders">
+      <article class="panel">
+        <div class="panel-header"><div><h3>各策略的模擬交易</h3><p class="panel-intro" id="trader-status" aria-live="polite">讀取中。</p></div><span class="badge danger">未通過驗證，只供研究</span></div>
+        <p>這些策略都還沒通過驗證，各自用虛擬資金交易。結果不會進入模擬帳戶，也不會下單。</p>
+        <div id="trader-result" hidden>
+          <div class="trader-horizons" id="trader-horizons" role="group" aria-label="選擇長短線">
+            <button class="text-action" type="button" data-horizon="ALL" aria-pressed="true">全部</button>
+            <button class="text-action" type="button" data-horizon="SHORT" aria-pressed="false">短線（24 小時內）</button>
+            <button class="text-action" type="button" data-horizon="SWING" aria-pressed="false">中線（7 天內）</button>
+            <button class="text-action" type="button" data-horizon="LONG" aria-pressed="false">長線（超過 7 天）</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>策略</th><th>類別</th><th>淨值</th><th>報酬率</th><th>最大回撤</th><th>已平倉</th><th>勝率</th><th>持倉</th></tr></thead>
+            <tbody id="trader-table"></tbody>
+          </table></div>
+          <p id="trader-benchmark"></p>
+          <p id="trader-overview"></p>
+          <p class="chart-source" id="trader-source"></p>
+          <section class="trader-detail" aria-labelledby="trader-name">
+            <h4 id="trader-name"></h4>
+            <p id="trader-summary"></p>
+            <div class="line-chart" id="trader-chart" hidden></div>
+            <h5>持倉中</h5>
+            <div class="table-wrap"><table>
+              <thead><tr><th>幣種</th><th>進場時間</th><th>進場價</th><th>目前價</th><th>部位</th><th>未實現損益</th></tr></thead>
+              <tbody id="trader-open-table"></tbody>
+            </table></div>
+            <h5>已平倉</h5>
+            <div class="table-wrap"><table>
+              <thead><tr><th>幣種</th><th>進場時間</th><th>出場時間</th><th>進場價</th><th>出場價</th><th>出場原因</th><th>淨損益</th></tr></thead>
+              <tbody id="trader-closed-table"></tbody>
+            </table></div>
+            <p class="chart-source" id="trader-closed-note"></p>
+          </section>
+        </div>
+      </article>
+    </section>
     <section class="view" id="view-forecasts">
       <article class="panel">
         <div class="panel-header"><div><h3>AI 模型能不能預測價格</h3><p class="panel-intro" id="forecast-status" aria-live="polite">讀取中。</p></div><span class="badge neutral">研究用，不影響模擬交易</span></div>
@@ -550,12 +588,13 @@
     <section class="view" id="view-gates"><article class="panel"><div class="panel-header"><div><h3>全部專案安全閘門</h3></div><span class="badge danger">無真實交易路徑</span></div><div class="gate-grid" id="all-gates"></div></article></section>
     <footer class="site-footer"><p>這個網站只顯示雲端紀錄，不能下單。</p><span>只做模擬交易</span></footer>
   </main>
-  <script src="./assets/js/charts.js?v=overview-v02" defer></script>
-  <script src="./assets/js/paper-account.js?v=overview-v02" defer></script>
-  <script src="./assets/js/home.js?v=overview-v02" defer></script>
-  <script src="./assets/js/coin-plans.js?v=overview-v02" defer></script>
-  <script src="./assets/js/live-market.js?v=overview-v02" defer></script>
-  <script src="./assets/js/forecasts.js?v=overview-v02" defer></script>
-  <script src="./assets/js/app.js?v=overview-v02" defer></script>
+  <script src="./assets/js/charts.js?v=overview-v03" defer></script>
+  <script src="./assets/js/paper-account.js?v=overview-v03" defer></script>
+  <script src="./assets/js/home.js?v=overview-v03" defer></script>
+  <script src="./assets/js/coin-plans.js?v=overview-v03" defer></script>
+  <script src="./assets/js/live-market.js?v=overview-v03" defer></script>
+  <script src="./assets/js/forecasts.js?v=overview-v03" defer></script>
+  <script src="./assets/js/research-traders.js?v=overview-v03" defer></script>
+  <script src="./assets/js/app.js?v=overview-v03" defer></script>
 </body>
 </html>
