@@ -1,0 +1,28 @@
+{
+  "schema": "qookey-coin-plan-view-authority-v0.1",
+  "status": "ACTIVE_DISPLAY_ONLY",
+  "approved_at_utc": "2026-12-22T09:20:50Z",
+  "approval": "The owner asked in the project chat for the trading plan that currently fits each coin, by 1H, 4H, 1D and 1W, for every Pionex USDT pair and within the free limits. The owner then answered a decision card and allowed the 1D and 1W plans to read the daily bars of 2026-08-28 through 2026-09-03, for display only.",
+  "config": "config/coin_plan_view_v0_1.json",
+  "pairs": "config/pionex_usdt_pairs_v0_1.json",
+  "workflow": ".github/workflows/coin-plans-v0-1.yml",
+  "reads": "PUBLIC_PIONEX_CATALOG_TICKERS_AND_KLINES",
+  "writes": "GITHUB_ACTIONS_CACHE_FOR_THE_DASHBOARD_BUILD_ONLY",
+  "new_timer": true,
+  "monthly_budget_usd": 0,
+  "frozen_week": {
+    "daily_bars": "DISPLAY_ONLY",
+    "bars_shorter_than_one_day": "NOT_READ",
+    "replacement_holdout_state": "FROZEN_UNOPENED"
+  },
+  "not_authorized": [
+    "holdout_evaluation",
+    "backtest_or_training_input",
+    "strategy_registration",
+    "promotion",
+    "paper_submission",
+    "private_provider_access",
+    "real_money_order",
+    "live_trading"
+  ]
+}

@@ -151,10 +151,10 @@ class CloudRunStatusTests(unittest.TestCase):
 
     def test_monitor_definitions_match_v0_5_health_and_effective_split(self):
         definitions = module.load_monitor_definitions()
-        self.assertEqual(len(definitions), 11)
+        self.assertEqual(len(definitions), 12)
         self.assertEqual(
             sum(row["lifecycleState"] == "CURRENT_EFFECTIVE" for row in definitions),
-            10,
+            11,
         )
         expired = [
             row for row in definitions
@@ -186,13 +186,13 @@ class CloudRunStatusTests(unittest.TestCase):
         self.assertEqual(result["schema"], "qookey-cloud-run-status-v0.2")
         self.assertFalse(result["authority"])
         self.assertEqual(result["mode"], "GITHUB_ACTIONS_METADATA_ONLY")
-        self.assertEqual(result["summary"]["repositoryCronDeclarationCount"], 11)
-        self.assertEqual(result["summary"]["monitoredCronDeclarationCount"], 11)
+        self.assertEqual(result["summary"]["repositoryCronDeclarationCount"], 12)
+        self.assertEqual(result["summary"]["monitoredCronDeclarationCount"], 12)
         self.assertEqual(result["summary"]["currentEffectiveScheduleCount"], 7)
         self.assertEqual(result["summary"]["expiredScheduleCount"], 1)
-        self.assertEqual(result["summary"]["pendingScheduleCount"], 3)
+        self.assertEqual(result["summary"]["pendingScheduleCount"], 4)
         self.assertEqual(result["summary"]["expiredFrozenCronDeclarationCount"], 1)
-        self.assertEqual(len(result["items"]), 11)
+        self.assertEqual(len(result["items"]), 12)
         current = next(
             row for row in result["items"]
             if row["lifecycleState"] == "CURRENT_EFFECTIVE"
@@ -215,20 +215,21 @@ class CloudRunStatusTests(unittest.TestCase):
             return {"workflow_runs": []}
 
         cases = [
-            (datetime(2026, 9, 30, 23, 59, 59, tzinfo=timezone.utc), 7, 1, 3),
-            (datetime(2026, 10, 1, 0, 0, 0, tzinfo=timezone.utc), 6, 2, 3),
-            (datetime(2026, 10, 1, 0, 0, 0, 1, tzinfo=timezone.utc), 6, 2, 3),
-            (datetime(2026, 12, 13, 2, 31, 59, tzinfo=timezone.utc), 7, 2, 2),
-            (datetime(2026, 12, 13, 2, 32, tzinfo=timezone.utc), 8, 2, 1),
-            (datetime(2026, 12, 13, 3, 15, tzinfo=timezone.utc), 8, 2, 1),
-            (datetime(2026, 12, 13, 4, 2, tzinfo=timezone.utc), 7, 3, 1),
-            (datetime(2026, 12, 22, 8, 0, tzinfo=timezone.utc), 8, 3, 0),
+            (datetime(2026, 9, 30, 23, 59, 59, tzinfo=timezone.utc), 7, 1, 4),
+            (datetime(2026, 10, 1, 0, 0, 0, tzinfo=timezone.utc), 6, 2, 4),
+            (datetime(2026, 10, 1, 0, 0, 0, 1, tzinfo=timezone.utc), 6, 2, 4),
+            (datetime(2026, 12, 13, 2, 31, 59, tzinfo=timezone.utc), 7, 2, 3),
+            (datetime(2026, 12, 13, 2, 32, tzinfo=timezone.utc), 8, 2, 2),
+            (datetime(2026, 12, 13, 3, 15, tzinfo=timezone.utc), 8, 2, 2),
+            (datetime(2026, 12, 13, 4, 2, tzinfo=timezone.utc), 7, 3, 2),
+            (datetime(2026, 12, 22, 8, 0, tzinfo=timezone.utc), 8, 3, 1),
+            (datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc), 9, 3, 0),
         ]
         for observed, effective, expired, pending in cases:
             with self.subTest(observed=observed.isoformat()):
                 result = module.collect(fetch, now=observed)
-                self.assertEqual(result["summary"]["repositoryCronDeclarationCount"], 11)
-                self.assertEqual(result["summary"]["monitoredCronDeclarationCount"], 11)
+                self.assertEqual(result["summary"]["repositoryCronDeclarationCount"], 12)
+                self.assertEqual(result["summary"]["monitoredCronDeclarationCount"], 12)
                 self.assertEqual(
                     result["summary"]["currentEffectiveScheduleCount"],
                     effective,
@@ -284,7 +285,7 @@ class CloudRunStatusTests(unittest.TestCase):
             fetch,
             now=datetime(2026, 9, 21, 5, 0, tzinfo=timezone.utc),
         )
-        self.assertEqual(len(calls), 16)
+        self.assertEqual(len(calls), 17)
         self.assertTrue(any("cloud-paper-billing-history-v0-1.yml" in call for call in calls))
         self.assertTrue(any("cloud-paper-billing-history-v0-2.yml" in call for call in calls))
         self.assertTrue(all(

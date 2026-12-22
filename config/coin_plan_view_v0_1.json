@@ -1,0 +1,50 @@
+{
+  "schema": "qookey-coin-plan-view-v0.1",
+  "status": "DISPLAY_ONLY",
+  "purpose": "Show, for every Pionex USDT coin, what the existing strategy router says at the latest closed 1H, 4H, 1D and 1W bar.",
+  "pairs": "config/pionex_usdt_pairs_v0_1.json",
+  "provider": "PIONEX_PUBLIC",
+  "periods": {
+    "1H": {"interval": "60M", "not_before_utc": "2026-09-04T00:00:00Z"},
+    "4H": {"interval": "4H", "not_before_utc": "2026-09-04T00:00:00Z"},
+    "1D": {"interval": "1D", "not_before_utc": null},
+    "1W": {"interval": "1W", "not_before_utc": null, "built_from": "1D"}
+  },
+  "daily_bars_in_frozen_week": {
+    "start_utc": "2026-08-28T00:00:00Z",
+    "end_utc": "2026-09-03T23:59:59.999Z",
+    "use": "DISPLAY_ONLY",
+    "approved_by_project_owner_on": "2026-12-22",
+    "receipt": "research/receipts/2026-12-22-coin-plan-view-v0-1-authority.json"
+  },
+  "refresh": {
+    "hourly_1h_coins": 200,
+    "other_1h_every_bars": 4,
+    "requests_per_second": 3.0,
+    "requests_per_run": 900,
+    "stop_after_consecutive_failures": 20,
+    "retry_missing_market_hours": 24
+  },
+  "rules": {
+    "minimum_closed_bars": 200,
+    "regime_max_age_hours": 48,
+    "stop_atr14_multiple": 2.5,
+    "target_r_multiple": 2.0,
+    "range_target": "BOLLINGER_MID_AT_SIGNAL_BAR",
+    "family_order": [
+      "BREAKOUT", "HIGH_VOLATILITY_TREND", "TREND_FOLLOWING", "MOMENTUM",
+      "LOW_VOLATILITY_RANGE", "MEAN_REVERSION"
+    ]
+  },
+  "budget_usd_per_month": 0,
+  "authority": {
+    "strategy_validation": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "training_or_backtest_input": false,
+    "source_switch": false,
+    "holdout_evaluation": false,
+    "private_provider_access": false,
+    "real_money_orders": false
+  }
+}

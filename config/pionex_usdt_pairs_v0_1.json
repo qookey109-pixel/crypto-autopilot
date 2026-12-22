@@ -1,0 +1,31 @@
+{
+  "schema": "qookey-pionex-usdt-pairs-v0.1",
+  "note": "Every live Pionex USDT pair is found from the public catalog. This file only holds what the catalog does not say. Add a coin to exclude to hide it everywhere. A new name that ends in X stays unclassified until it is listed under a class.",
+  "exclude": [],
+  "registry": "config/pionex_alternative_assets_v0_1.json",
+  "registry_classes": {
+    "us_equity_token": "stock",
+    "etf_or_fund_token": "fund",
+    "metal_or_other_asset": "commodity"
+  },
+  "classes": {
+    "crypto": [
+      "ARX", "AVAX", "BDX", "BEAMX", "CFX", "CVX", "DYDX", "FLUX", "GMX", "HTX", "IMX",
+      "INX", "IOTX", "MBOX", "MYX", "PIVX", "POLYX", "PUNDIX", "SLX", "SNX", "SPX",
+      "STRAX", "STX", "TRX", "ZRX"
+    ],
+    "stock": [
+      "3SITMX", "8SNDKX", "ALABX", "AMATX", "ANT", "ANTDX", "ANTHROPIC", "ANTOX", "ARMX",
+      "AXTIX", "BABAX", "BNCX", "BSPX", "CBRS", "CEGX", "CF", "CIFRX", "CRDOX", "CRMX",
+      "CSCOX", "CVXX", "CXMTX", "DELLX", "FUTUX", "GEVX", "GMEX", "GTLBX", "HPEX",
+      "HYUNDAI", "IBMX", "IONQX", "LNGX", "MOSX", "MRNAX", "NIOX", "NOWX", "NTRX", "ONX",
+      "OPENAI", "PANWX", "PENGX", "QNTX", "SHAZX", "SKHY", "SMCIX", "TSMX", "TTEX", "TTWOX",
+      "UNITREEX", "VSHX"
+    ],
+    "fund": [
+      "3SOXXX", "BITXX", "ETHUX", "EWZX", "KORUX", "NVDLX", "SOXSX", "SQQQX", "URNMX",
+      "XLPX", "XLVX"
+    ],
+    "commodity": ["BRENTOIL", "COPPER", "NATGAS", "PAXG", "WTI", "XAUT"]
+  }
+}

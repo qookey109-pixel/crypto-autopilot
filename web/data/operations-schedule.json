@@ -4,7 +4,7 @@
   "timezone": "Asia/Taipei",
   "projectionGeneratedAtUtc": null,
   "summary": {
-    "scheduledJobCount": 10,
+    "scheduledJobCount": 11,
     "waitingAuthorityCount": 2,
     "plannedNotScheduledCount": 5,
     "core100HistoryStatus": "COMPLETE",
@@ -13,11 +13,11 @@
     "zecDevelopmentCompletedCells": 256,
     "core100HistoryScheduleRetired": true,
     "core100TrainingDedupeState": "ACTIVE_FINGERPRINT_NO_CHANGE",
-    "projectedScheduledJobCount": 10,
-    "repositoryScheduledWorkflowCount": 11,
-    "monitoredScheduledWorkflowCount": 11,
+    "projectedScheduledJobCount": 11,
+    "repositoryScheduledWorkflowCount": 12,
+    "monitoredScheduledWorkflowCount": 12,
     "scheduleInventoryConverged": true,
-    "currentEffectiveScheduledWorkflowCount": 10,
+    "currentEffectiveScheduledWorkflowCount": 11,
     "expiredFrozenCronDeclarationCount": 1
   },
   "sourceStatus": {
@@ -55,10 +55,10 @@
     },
     "scheduleInventory": {
       "state": "CONVERGED_WITH_EXPIRED_FROZEN_DECLARATION",
-      "repositoryScheduledWorkflowCount": 11,
-      "projectedScheduledJobCount": 10,
-      "monitoredScheduledWorkflowCount": 11,
-      "currentEffectiveScheduledWorkflowCount": 10,
+      "repositoryScheduledWorkflowCount": 12,
+      "projectedScheduledJobCount": 11,
+      "monitoredScheduledWorkflowCount": 12,
+      "currentEffectiveScheduledWorkflowCount": 11,
       "expiredFrozenCronDeclarationCount": 1,
       "expiredFrozenWorkflows": [
         "provider-equivalence-v0-12-successor-metadata-capture.yml"
@@ -446,6 +446,27 @@
       "active_from": "2026-12-22T08:00:00Z",
       "active_until": null,
       "freshness_seconds": 28800,
+      "freshness_source": "config/research_automation_health_v0_2.json"
+    },
+    {
+      "id": "coin-plans-v0-1",
+      "title": "各幣種交易方案",
+      "workflow": ".github/workflows/coin-plans-v0-1.yml",
+      "trigger": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "expected_crons": [
+        "7 * * * *"
+      ],
+      "local_schedule": "每小時 :07（GitHub 可能延遲）",
+      "dependency_ids": [],
+      "status": "ACTIVE_DISPLAY_ONLY",
+      "authority_link": "config/coin_plan_view_v0_1.json",
+      "detail": "讀取 Pionex 公開 K 線，更新到期的幣種與週期；只供網站顯示，不進模擬帳戶，也不是已驗證的策略。",
+      "active_from": "2026-12-22T12:00:00Z",
+      "active_until": null,
+      "freshness_seconds": 21600,
       "freshness_source": "config/research_automation_health_v0_2.json"
     }
   ],
