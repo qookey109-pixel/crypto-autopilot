@@ -10,7 +10,7 @@ Shadow 位在「研究合格」與「Paper 准入審查」之間。它用策略�
 2. 沿用[既有的行情收集](PROSPECTIVE_SHADOW_COLLECTION_RUNTIME_V0_1.md)，不新增排程。只有收集當時的 `main` 已含有同一筆登記，那次行情才算數，所以規則一定早於資料。
 3. 手動啟動 [workflow](../.github/workflows/strategy-shadow-validation-v0-1.yml) 查看進度。觀察期未滿只顯示天數與資料缺口，不顯示績效，避免提早挑選結果。
 4. 觀察期滿後計算一次固定結果。重跑會得到相同結果。
-5. 擁有者審查後，把報告存成 `decision` 為 `SHADOW_PASSED` 的收據。模擬帳戶的登記必須附上這份收據，否則程式拒絕載入。Shadow 通過不等於 Paper 准入。
+5. 擁有者審查後，把報告存成 `decision` 為 `SHADOW_PASSED` 的收據。模擬帳戶的登記必須附上這份收據，否則程式拒絕載入。登記還要寫明測試時的 `maximum_holding_ms`，用來分成短線、波段或長線。Shadow 通過不等於 Paper 准入。
 
 ## 計算方式
 

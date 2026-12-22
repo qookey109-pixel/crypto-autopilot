@@ -14,6 +14,8 @@ The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOU
 
 The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
 
+Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md#a-ledger-for-each-strategy), tagged short, swing or long, so that strategies can be compared. The account stays the only place where they are combined, under its overall limits. Only synthetic strategies have been tested. With the empty registry there is no ledger and no added request.
+
 ## Strategy feedback — 2026-12-22 Asia/Taipei
 
 [Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.

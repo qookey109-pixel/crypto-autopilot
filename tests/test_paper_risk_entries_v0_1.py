@@ -113,7 +113,7 @@ def register(root: Path, strategy: str = STRATEGY, entry_rule=rule, shadow=None)
             "strategy_id": strategy, "strategy_family": FAMILY, "provider": "PIONEX_PUBLIC",
             "symbols": ["BTC_USDT_PERP", "ETH_USDT_PERP", "SOL_USDT_PERP"],
             "regimes": ["ALT_EXPANSION"], "implementation_sha256": code,
-            "model_dependency": "NONE",
+            "model_dependency": "NONE", "maximum_holding_ms": HOLDING_MS,
             "qualification": {
                 "state": "PAPER_ELIGIBLE", "paper_execution_authorized": True,
                 "receipt_path": name, "implementation_sha256": code,
@@ -286,7 +286,7 @@ class PaperPathTests(unittest.TestCase):
 
     def test_no_entry_without_context_or_signal(self) -> None:
         silent = replace(self.strategies[0], rule=lambda candles, ask: None)
-        late = replace(self.strategies[0], rule=lambda candles, ask: entries.EntryLevels(1, 2, None))
+        late = replace(self.strategies[0], rule=lambda candles, ask: entries.EntryLevels(1, 2, HOLDING_MS))
         for hours, strategy, reason in ((0, silent, "NO_ENTRY_SIGNAL"),
                                         (2, late, "PRICE_ALREADY_PAST_STOP_OR_TARGET")):
             self.strategies = (strategy,)
