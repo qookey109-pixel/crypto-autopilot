@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 11)
-        self.assertEqual(projection["summary"]["versionCount"], 12)
+        self.assertEqual(projection["summary"]["strategyCount"], 12)
+        self.assertEqual(projection["summary"]["versionCount"], 13)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 7, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 8, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)

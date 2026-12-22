@@ -283,14 +283,22 @@ QUALIFICATION_SOURCES = {
     "pullback_evaluation": (
         "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json"
     ),
+    "generated_evaluation": (
+        "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
 }
 # Completed historical evaluations. A family uses the last receipt that names it.
-FAMILY_EVALUATIONS = ("trend_evaluation", "price_evaluation", "pullback_evaluation")
+FAMILY_EVALUATIONS = (
+    "trend_evaluation",
+    "price_evaluation",
+    "pullback_evaluation",
+    "generated_evaluation",
+)
 # Tested ideas that are not part of the strategy library.
-TESTED_FAMILIES = ("FIBONACCI_PULLBACK",)
+TESTED_FAMILIES = ("FIBONACCI_PULLBACK", "GENERATED_BATCH_1")
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -299,6 +307,7 @@ FAMILY_NAMES = {
     "HIGH_VOLATILITY_TREND": "高波動趨勢",
     "LOW_VOLATILITY_RANGE": "低波動區間",
     "FIBONACCI_PULLBACK": "斐波那契拉回",
+    "GENERATED_BATCH_1": "自動產生的策略（第一批）",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
@@ -518,8 +527,13 @@ def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str,
     report = _load_report(source["path"], source["sha256"])
     if "families" in report:
         report = report["families"][family_id.lower()]
+    candidates = report.get("candidates") or {
+        candidate_id: candidate
+        for idea in report["ideas"].values()
+        for candidate_id, candidate in idea["candidates"].items()
+    }
     horizons: dict[str, list[list[float]]] = {}
-    for candidate in report["candidates"].values():
+    for candidate in candidates.values():
         horizons.setdefault(candidate["horizon"], []).append(candidate["fold_return_pct"])
     first, last = (int(day[:4]) for day in receipt["update_period"])
     return {
@@ -530,7 +544,7 @@ def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str,
             for horizon, name in HORIZON_NAMES.items()
             if horizon in horizons
         ],
-        "selected": _selected_candidate(receipt["families"][family_id], report["candidates"]),
+        "selected": _selected_candidate(receipt["families"][family_id], candidates),
         "validationStart": receipt["update_period"][1],
     }
 
