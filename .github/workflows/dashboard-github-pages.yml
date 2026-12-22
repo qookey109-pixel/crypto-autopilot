@@ -13,6 +13,7 @@ on:
       - "Research Automation Health V0.2"
       - "GitHub Paper public market pilot V0.1"
       - "GitHub Paper continuous account V0.1"
+      - "Coin plans V0.1"
       - "Trend Family Historical Evaluation V0.1"
       - "Research Signal Layer V0.2"
       - "Research Signal Quality V0.1"
@@ -190,6 +191,7 @@ jobs:
         run: |
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
+          node --check web/assets/js/coin-plans.js
           node --check web/assets/js/home.js
           node --check web/assets/js/charts.js
           node --check web/assets/js/current-operations.js
@@ -235,6 +237,25 @@ jobs:
             --checkout "${RUNNER_TEMP}/paper-ledger" \
             --output _site/data/paper-account.json
 
+      # Pull requests keep the empty checked-in page, so their tests never depend on the market.
+      - name: Read the newest coin plans
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: coin-plans
+          key: coin-plans-v0-1-newest
+          restore-keys: coin-plans-v0-1-
+
+      - name: Add the coin plans to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f coin-plans/index.json ]]; then
+            rm -r _site/data/coin-plans
+            cp -R coin-plans _site/data/coin-plans
+          else
+            echo "::warning::No coin plans are stored yet"
+          fi
+
       - name: Refresh cloud execution status from GitHub metadata only
         if: github.event_name != 'pull_request'
         env:
@@ -256,6 +277,7 @@ jobs:
           evidence = json.loads(Path('_site/data/research-evidence.json').read_text(encoding='utf-8'))
           strategy = json.loads(Path('_site/data/strategy.json').read_text(encoding='utf-8'))
           paper_account = json.loads(Path('_site/data/paper-account.json').read_text(encoding='utf-8'))
+          coin_plans = json.loads(Path('_site/data/coin-plans/index.json').read_text(encoding='utf-8'))
           alternative = json.loads(Path('_site/data/alternative-assets.json').read_text(encoding='utf-8'))
           current_web = json.loads(Path('_site/data/current-operations.json').read_text(encoding='utf-8'))
           automation_health = json.loads(Path('config/research_automation_health_v0_2.json').read_text(encoding='utf-8'))
@@ -385,6 +407,11 @@ jobs:
           assert paper_account['mode'] == 'PAPER_ONLY'
           assert paper_account['status'] in {'READY', 'UNVERIFIED'}
           assert all(value is False for value in paper_account['safetyBoundary'].values())
+          assert coin_plans['schema'] == 'qookey-coin-plans-v0.1'
+          assert coin_plans['authority'] is False
+          assert coin_plans['mode'] == 'RESEARCH_DISPLAY_ONLY'
+          assert coin_plans['status'] in {'READY', 'NOT_BUILT'}
+          assert all(value is False for value in coin_plans['safetyBoundary'].values())
           assert strategy['schema'] == 'qookey-dashboard-strategy-projection-v0.1'
           assert strategy['authority'] is False
           assert strategy['baseline']['mode'] == 'paper'
@@ -408,6 +435,7 @@ jobs:
           assert Path('_site/assets/js/paper-account.js').is_file()
           assert Path('_site/assets/js/home.js').is_file()
           assert Path('_site/assets/js/charts.js').is_file()
+          assert Path('_site/assets/js/coin-plans.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
 

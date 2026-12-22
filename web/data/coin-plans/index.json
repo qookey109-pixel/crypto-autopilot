@@ -1,0 +1,19 @@
+{
+  "schema": "qookey-coin-plans-v0.1",
+  "authority": false,
+  "mode": "RESEARCH_DISPLAY_ONLY",
+  "status": "NOT_BUILT",
+  "source": "PIONEX_PUBLIC",
+  "generatedAtMs": null,
+  "pricesAtMs": null,
+  "regime": null,
+  "coins": [],
+  "safetyBoundary": {
+    "strategyValidated": false,
+    "paperAccountInput": false,
+    "holdoutEvaluated": false,
+    "strategyPromotionAuthorized": false,
+    "realMoneyOrderAuthorized": false,
+    "liveTradingAuthorized": false
+  }
+}
