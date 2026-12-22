@@ -146,6 +146,13 @@ def _wait(reason: str) -> dict[str, object]:
     return {"status": "WAIT", "reason": reason}
 
 
+def regime_usable(
+    regime: MarketRegimeSnapshot | None, *, now_ms: int, rules: PlanRules,
+) -> bool:
+    return (regime is not None and regime.ready
+            and 0 <= now_ms - regime.available_at_ms <= rules.regime_max_age_ms)
+
+
 def _plan(
     technical: TechnicalSnapshot,
     structure: MarketStructureSnapshot,
@@ -160,8 +167,7 @@ def _plan(
     if spread_bps is None or quote_amount <= 0:
         return _wait("NO_ACTIVITY"), "UNAVAILABLE"
     if crypto:
-        if (regime is None or not regime.ready
-                or not 0 <= now_ms - regime.available_at_ms <= rules.regime_max_age_ms):
+        if not regime_usable(regime, now_ms=now_ms, rules=rules):
             return _wait("REGIME_UNAVAILABLE"), "UNAVAILABLE"
     else:
         # The regime describes the crypto market, so it says nothing about a stock token.
@@ -266,11 +272,13 @@ def due_periods(
     hourly_coins: int,
     other_hourly_bars: int,
     missing_retry_ms: int,
+    regime_ready: bool = False,
 ) -> list[tuple[str, str]]:
     """List (coin, period) reads that are due, the most overdue first.
 
     ``coins`` is ordered by turnover. The most traded coins get a new 1H plan every
-    hour, the others every few hours. Equal delays go to the more traded coin.
+    hour, the others every few hours. Equal delays go to the more traded coin. With
+    ``regime_ready``, plans that were held back for want of a market state come last.
     """
     due = []
     for rank, (base, stored) in enumerate(coins):
@@ -288,6 +296,8 @@ def due_periods(
             overdue = (expected - previous["checkedCloseMs"]) / step
             if overdue >= 1:
                 due.append((-overdue, rank, base, period))
+            elif regime_ready and previous.get("reason") == "REGIME_UNAVAILABLE":
+                due.append((0, rank, base, period))
     order = {period: index for index, period in enumerate(periods)}
     due.sort(key=lambda item: (item[0], item[1], order[item[3]]))
     return [(base, period) for _, _, base, period in due]
