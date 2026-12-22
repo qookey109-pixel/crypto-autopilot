@@ -75,6 +75,17 @@ class GeneratedPionexBatchTests(unittest.TestCase):
         for name, value in first["rules"].items():
             self.assertEqual(self.plan["rules"][name], value)
 
+    def test_the_plan_can_be_built_from_another_commit(self) -> None:
+        script, opened = _script(), []
+
+        def read(path: str) -> dict:
+            opened.append(path)
+            return _load(path)
+
+        with mock.patch.object(script, "_load", side_effect=AssertionError):
+            self.assertEqual(script.load_plan(self.path, read), self.plan)
+        self.assertEqual(len(set(opened)), 6)
+
     def test_the_plan_binds_the_recorded_batch(self) -> None:
         self.assertEqual([len(g) for g in batch.load_batch(self.plan).values()], [4] * 6)
         changed = copy.deepcopy(self.plan)

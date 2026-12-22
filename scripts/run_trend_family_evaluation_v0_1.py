@@ -85,28 +85,32 @@ def _load(path: str) -> dict[str, Any]:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def load_plan(path: str) -> dict[str, Any]:
+def load_plan(
+    path: str, read: Callable[[str], dict[str, Any]] | None = None
+) -> dict[str, Any]:
     """Return a plan. A later plan takes data, periods and costs from the shared one.
 
     Its candidate plan supplies the earlier trials and the rules to repeat them.
+    Pass `read` to build the plan from the files of another commit.
     """
 
-    plan = _load(path)
+    read = read or _load
+    plan = read(path)
     if "shared_plan" not in plan:
         return plan
-    shared = _load(plan["shared_plan"])
-    candidates = _load(plan["candidate_plan"]) if "candidate_plan" in plan else plan
+    shared = read(plan["shared_plan"])
+    candidates = read(plan["candidate_plan"]) if "candidate_plan" in plan else plan
     keep = ["data", "partitions", "costs_bps_per_side", "selection", "decision"]
     keep += [name for name in ("eligibility", "breadth_gate", "delisted_check") if name in shared]
     rules = {**shared["rules"], **candidates["rules"], **plan.get("rules", {})}
     if "generated_batch" in plan:
         batch = dict(plan["generated_batch"])
-        batch.update({name: _load(batch[name]) for name in ("config", "budget", "ledger")})
+        batch.update({name: read(batch[name]) for name in ("config", "budget", "ledger")})
         plan = {**plan, "generated_batch": batch}
         rules = {**rules, "exits": batch["config"]["parts"]["exits"]}
     for name in ("earlier_pullback_plan", "earlier_trendline_plan"):
         if name in plan:
-            plan = {**plan, name: _load(plan[name])}
+            plan = {**plan, name: read(plan[name])}
             rules = {**rules, **plan[name]["rules"]}
     return {
         **plan,
