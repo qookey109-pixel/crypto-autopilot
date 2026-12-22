@@ -19,6 +19,10 @@ SUPPORTED_REPORT_SCHEMAS = {
     "research-automation-health-v0.2",
 }
 
+# GitHub starts some schedules here hours late, so one scheduled workflow may start
+# another with the workflow token. Those runs are automatic; a person's are not.
+WORKFLOW_TOKEN_ACTOR = "github-actions[bot]"
+
 
 class ResearchAutomationHealthError(ValueError):
     """Raised when automation metadata or its monitoring authority is invalid."""
@@ -34,6 +38,14 @@ class WorkflowExpectation:
     active_until_utc: str | None = None
     allowed_conclusions: tuple[str, ...] = ("success",)
     allowed_events: tuple[str, ...] = ("schedule", "workflow_dispatch")
+    accept_workflow_started_runs: bool = False
+    reviewed_missed_runs: tuple[tuple[int, int], ...] = ()
+
+    @property
+    def fetch_events(self) -> tuple[str, ...]:
+        if self.accept_workflow_started_runs and "workflow_dispatch" not in self.allowed_events:
+            return (*self.allowed_events, "workflow_dispatch")
+        return self.allowed_events
 
 
 def parse_utc(value: str) -> datetime:
@@ -65,6 +77,22 @@ def expectation_from_config(payload: Mapping[str, Any]) -> WorkflowExpectation:
     )
     if not allowed_events:
         raise ResearchAutomationHealthError("allowed_events cannot be empty")
+    workflow_started = payload.get("accept_workflow_started_runs", False)
+    if not isinstance(workflow_started, bool):
+        raise ResearchAutomationHealthError("accept_workflow_started_runs must be a boolean")
+    reviewed = payload.get("reviewed_missed_runs", [])
+    if not isinstance(reviewed, list) or not all(
+        isinstance(row, Mapping)
+        and set(row) == {"slot_ms", "run_id", "evidence"}
+        and type(row["slot_ms"]) is int
+        and type(row["run_id"]) is int
+        and isinstance(row["evidence"], str)
+        and row["evidence"]
+        for row in reviewed
+    ):
+        raise ResearchAutomationHealthError("reviewed_missed_runs is invalid")
+    if reviewed and workflow != WORKFLOW:
+        raise ResearchAutomationHealthError("only the closed Paper pilot has reviewed misses")
     return WorkflowExpectation(
         workflow=workflow,
         label=label,
@@ -74,6 +102,22 @@ def expectation_from_config(payload: Mapping[str, Any]) -> WorkflowExpectation:
         active_until_utc=str(payload["active_until_utc"]) if payload.get("active_until_utc") else None,
         allowed_conclusions=allowed,
         allowed_events=allowed_events,
+        accept_workflow_started_runs=workflow_started,
+        reviewed_missed_runs=tuple((row["slot_ms"], row["run_id"]) for row in reviewed),
+    )
+
+
+def is_automatic_run(expectation: WorkflowExpectation, run: Mapping[str, Any]) -> bool:
+    """Accept allowed events, plus first attempts started by a workflow where configured."""
+
+    if str(run.get("event") or "") in expectation.allowed_events:
+        return True
+    if not expectation.accept_workflow_started_runs or run.get("event") != "workflow_dispatch":
+        return False
+    actors = [run.get("actor"), run.get("triggering_actor")]
+    return run.get("run_attempt") == 1 and all(
+        isinstance(actor, Mapping) and actor.get("login") == WORKFLOW_TOKEN_ACTOR
+        for actor in actors
     )
 
 
@@ -108,6 +152,15 @@ def evaluate_workflow(
         slots = pilot_slots(runs, now, fetch_jobs)
         alerts = [item["status"] for item in slots if item["status"] in ALERTS]
         status = next((item["status"] for item in slots if item["status"] != "VERIFIED"), "VERIFIED")
+        # The windows are over and cannot be rerun. Only these exact reviewed misses stop
+        # alerting; a missing, failed, duplicate or different run still does.
+        if alerts and all(
+            item["status"] == "MISSED"
+            and (item["slot_ms"], item["run_id"]) in expectation.reviewed_missed_runs
+            for item in slots
+        ):
+            return {**base, "status": "REVIEWED_MISS", "alert": False,
+                    "last_run": None, "pilot_slots": slots}
         return {**base, "status": alerts[0] if alerts else status, "alert": bool(alerts),
                 "last_run": None, "pilot_slots": slots}
     if active_from is not None and now < active_from:
@@ -118,10 +171,14 @@ def evaluate_workflow(
     eligible_runs = [
         run
         for run in runs
-        if str(run.get("event") or "") in expectation.allowed_events
+        if is_automatic_run(expectation, run)
         and (active_from is None or _run_time(run) >= active_from)
     ]
     ordered = sorted(eligible_runs, key=_run_time, reverse=True)
+    if expectation.accept_workflow_started_runs:
+        # The next run of a chain is always waiting. Judge the newest finished one, so a
+        # waiting run cannot hide a failure.
+        ordered = [run for run in ordered if run.get("status") == "completed"] or ordered
     if not ordered:
         grace_start = active_from or now
         elapsed = max(0.0, (now - grace_start).total_seconds())

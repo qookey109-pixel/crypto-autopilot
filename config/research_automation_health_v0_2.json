@@ -153,6 +153,18 @@
       ],
       "allowed_conclusions": [
         "success"
+      ],
+      "reviewed_missed_runs": [
+        {
+          "slot_ms": 1797129120000,
+          "run_id": 49134911366,
+          "evidence": "docs/GITHUB_PAPER_MARKET_PILOT_V0_1.md#delivery-evidence-2026-12-14"
+        },
+        {
+          "slot_ms": 1797132720000,
+          "run_id": 49145795349,
+          "evidence": "docs/GITHUB_PAPER_MARKET_PILOT_V0_1.md#delivery-evidence-2026-12-14"
+        }
       ]
     },
     {
@@ -166,7 +178,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "coin-plans-v0-1.yml",
@@ -179,7 +192,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     }
   ],
   "authority": {

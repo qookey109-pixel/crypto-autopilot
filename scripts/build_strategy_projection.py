@@ -289,6 +289,9 @@ QUALIFICATION_SOURCES = {
     "all_coin_evaluation": (
         "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json"
     ),
+    "trendline_evaluation": (
+        "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -300,9 +303,15 @@ FAMILY_EVALUATIONS = (
     "pullback_evaluation",
     "generated_evaluation",
     "all_coin_evaluation",
+    "trendline_evaluation",
 )
 # Tested ideas that are not part of the strategy library.
-TESTED_FAMILIES = ("FIBONACCI_PULLBACK", "GENERATED_BATCH_1", "PIONEX_ALL_COIN")
+TESTED_FAMILIES = (
+    "FIBONACCI_PULLBACK",
+    "GENERATED_BATCH_1",
+    "PIONEX_ALL_COIN",
+    "TRENDLINE_REVERSAL",
+)
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -313,6 +322,7 @@ FAMILY_NAMES = {
     "FIBONACCI_PULLBACK": "斐波那契拉回",
     "GENERATED_BATCH_1": "自動產生的策略（第一批）",
     "PIONEX_ALL_COIN": "全部 Pionex 幣種：趨勢、突破、均值回歸",
+    "TRENDLINE_REVERSAL": "趨勢線反轉（2140 影片）",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
@@ -536,10 +546,12 @@ def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str,
     candidates = report.get("candidates") or {
         candidate_id: candidate
         for part in (report.get("ideas") or report["groups"]).values()
+        # Later all-coin plans repeat earlier strategies, which already have their own record.
+        if part["selection"]["status"] != "COMPARISON_ONLY"
         for candidate_id, candidate in part["candidates"].items()
     }
-    # The all-coin report compares several families, so each group also names its family.
-    named = "groups" in report
+    # The first all-coin report compares several families, so each group also names its family.
+    named = "groups" in report and len({c["family"] for c in candidates.values()}) > 1
     groups: dict[str, list[list[float]]] = {}
     for candidate in sorted(candidates.values(), key=lambda c: list(HORIZON_NAMES).index(c["horizon"])):
         name = HORIZON_NAMES[candidate["horizon"]]
