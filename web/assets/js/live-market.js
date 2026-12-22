@@ -1,13 +1,11 @@
-// Live Pionex prices for display. Public WebSocket only: no key, account or order
-// message exists here, and nothing is written back to the simulated account.
+// Live Binance spot prices for display. Public market data only: no key, account or
+// order message exists here, and nothing reaches the simulated account on Pionex.
 (() => {
-  const ENDPOINT = "wss://ws.pionex.com/wsPub";
-  const TOPICS = ["TRADE", "INDEX"];
-  const SYMBOL = /^[A-Z0-9]{1,20}_USDT_PERP$/;
+  const ENDPOINT = "wss://data-stream.binance.vision/stream";
+  const SYMBOL = /^[A-Z0-9]{1,20}USDT$/;
   const MAX_SYMBOLS = 10;
-  const SEND_GAP_MS = 250; // Pionex accepts at most 5 messages per second.
   const STALE_MS = 30_000;
-  const SILENT_MS = 45_000; // Pionex sends a heartbeat every 15 seconds.
+  const SILENT_MS = 45_000;
   const HIDDEN_GRACE_MS = 30_000;
   const RETRY_MS = [2_000, 5_000, 15_000, 60_000, 300_000];
   const UNAVAILABLE_AFTER = 3;
@@ -16,36 +14,18 @@
     const parsed = typeof value === "string" && value.trim() ? Number(value) : NaN;
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   };
-  const finite = value => {
-    const parsed = typeof value === "string" && value.trim() ? Number(value) : NaN;
-    return Number.isFinite(parsed) ? parsed : null;
-  };
-  const time = value => (Number.isSafeInteger(value) && value > 0 ? value : null);
 
-  function applyTrades(market, rows) {
-    for (const row of rows) {
-      const price = positive(row?.price);
-      const at = time(row?.timestamp);
-      if (row?.symbol !== market.symbol || price === null || at === null) continue;
-      // Rows arrive newest first, so an equal time never replaces the first one.
-      if (at <= (market.lastTradeAtMs ?? 0)) continue;
-      market.lastPrice = price;
-      market.lastTradeAtMs = at;
-    }
-  }
-
-  function applyIndex(market, rows) {
-    for (const row of rows) {
-      const markPrice = positive(row?.markPrice);
-      const at = time(row?.updateTime);
-      if (row?.symbol !== market.symbol || markPrice === null || at === null) continue;
-      if (at < (market.markPriceAtMs ?? 0)) continue;
-      market.markPrice = markPrice;
-      market.markPriceAtMs = at;
-      market.indexPrice = positive(row.indexPrice);
-      market.nextFundingRate = finite(row.nextFundingRate);
-      market.nextFundingAtMs = time(row.nextFundingTime);
-    }
+  function applyTicker(market, row) {
+    const lastPrice = positive(row.c);
+    const openPrice = positive(row.o);
+    if (lastPrice === null || openPrice === null || !Number.isSafeInteger(row.E) || row.E <= 0) return false;
+    if (row.E < (market.eventAtMs ?? 0)) return false;
+    market.lastPrice = lastPrice;
+    market.change24hPct = (lastPrice / openPrice - 1) * 100;
+    market.high24h = positive(row.h);
+    market.low24h = positive(row.l);
+    market.eventAtMs = row.E;
+    return true;
   }
 
   function start({ symbols, onUpdate }) {
@@ -53,16 +33,15 @@
     if (!wanted.length || wanted.length > MAX_SYMBOLS || !wanted.every(s => SYMBOL.test(s))) {
       throw new Error("live market symbols are invalid");
     }
+    const url = `${ENDPOINT}?streams=${wanted.map(s => `${s.toLowerCase()}@miniTicker`).join("/")}`;
     const markets = new Map(wanted.map(symbol => [symbol, {
-      symbol, lastPrice: null, lastTradeAtMs: null, markPrice: null, markPriceAtMs: null,
-      indexPrice: null, nextFundingRate: null, nextFundingAtMs: null
+      symbol, lastPrice: null, change24hPct: null, high24h: null, low24h: null, eventAtMs: null
     }]));
     let socket = null;
-    let sendTimer;
     let retryTimer;
     let hiddenTimer;
     let failures = 0;
-    let lastFrameAt = 0;
+    let quietSince = 0;
     let receivedAtMs = null;
     let paused = false;
     let stopped = false;
@@ -77,7 +56,7 @@
 
     const publish = () => onUpdate({
       schema: "qookey-live-market-v0.1",
-      source: "PIONEX_PUBLIC_WEBSOCKET",
+      source: "BINANCE_SPOT_PUBLIC_WEBSOCKET",
       authority: false,
       status: status(),
       receivedAtMs,
@@ -85,7 +64,6 @@
     });
 
     function disconnect() {
-      clearInterval(sendTimer);
       clearTimeout(retryTimer);
       const closing = socket;
       socket = null;
@@ -99,36 +77,16 @@
       failures += 1;
     }
 
-    function subscribe(current) {
-      const queue = wanted.flatMap(symbol => TOPICS.map(topic => ({ op: "SUBSCRIBE", topic, symbol })));
-      sendTimer = setInterval(() => {
-        current.send(JSON.stringify(queue.shift()));
-        if (!queue.length) clearInterval(sendTimer);
-      }, SEND_GAP_MS);
-    }
-
-    function receive(current, raw) {
-      lastFrameAt = Date.now();
-      let message;
+    function receive(raw) {
+      let row;
       try {
-        message = JSON.parse(raw);
+        row = JSON.parse(raw)?.data;
       } catch {
         return;
       }
-      if (message?.op === "PING") {
-        current.send(JSON.stringify({ op: "PONG", timestamp: Date.now() }));
-        return;
-      }
-      if (message?.op === "CLOSE") {
-        retry();
-        return;
-      }
-      const market = markets.get(message?.symbol);
-      if (!market || !Array.isArray(message.data)) return;
-      if (message.topic === "TRADE") applyTrades(market, message.data);
-      else if (message.topic === "INDEX") applyIndex(market, message.data);
-      else return;
-      receivedAtMs = lastFrameAt;
+      const market = row?.e === "24hrMiniTicker" ? markets.get(row.s) : undefined;
+      if (!market || !applyTicker(market, row)) return;
+      receivedAtMs = quietSince = Date.now();
       failures = 0;
     }
 
@@ -137,16 +95,16 @@
       if (stopped || paused || !navigator.onLine) return;
       let current;
       try {
-        current = new WebSocket(ENDPOINT);
+        current = new WebSocket(url);
       } catch {
         retry();
         return;
       }
       socket = current;
-      lastFrameAt = Date.now();
+      quietSince = Date.now();
       // A replaced socket can still deliver events, so each one checks that it is current.
-      current.addEventListener("open", () => { if (socket === current) subscribe(current); });
-      current.addEventListener("message", event => { if (socket === current) receive(current, event.data); });
+      // The browser answers Binance's ping frames on its own.
+      current.addEventListener("message", event => { if (socket === current) receive(event.data); });
       current.addEventListener("close", () => { if (socket === current) retry(); });
     }
 
@@ -164,9 +122,9 @@
     function online() { connect(); publish(); }
     function offline() { disconnect(); publish(); }
 
-    // One tick a second keeps a busy market from redrawing the page on every trade.
+    // One tick a second keeps a busy market from redrawing the page on every message.
     const ticker = setInterval(() => {
-      if (socket && Date.now() - lastFrameAt >= SILENT_MS) retry();
+      if (socket && Date.now() - quietSince >= SILENT_MS) retry();
       if (!paused) publish();
     }, 1_000);
     document.addEventListener("visibilitychange", visibility);
@@ -189,5 +147,5 @@
     };
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start });
+  globalThis.QookeyLiveMarket = Object.freeze({ start });
 })();

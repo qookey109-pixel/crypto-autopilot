@@ -3,20 +3,20 @@
   "status": "OWNER_REQUESTED",
   "requested_on": "2026-12-22",
   "purpose": "Show live public prices in an open dashboard page",
-  "provider": "PIONEX_PUBLIC",
-  "endpoint": "wss://ws.pionex.com/wsPub",
-  "topics": ["TRADE", "INDEX"],
+  "provider": "BINANCE_SPOT_PUBLIC",
+  "endpoint": "wss://data-stream.binance.vision/stream",
+  "stream": "miniTicker",
   "limits": {
     "connections_per_page": 1,
-    "max_symbols": 10,
-    "max_messages_per_second": 5
+    "max_symbols": 10
   },
   "monthly_budget_usd": 0,
   "deny": [
     "private_api",
     "orders",
-    "paper_account_writes",
+    "paper_account_input",
     "strategy_input",
+    "relabel_as_pionex",
     "provider_fallback",
     "cloudflare"
   ]

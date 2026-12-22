@@ -4,8 +4,8 @@ const fs = require("node:fs");
 require("../web/assets/js/live-market.js");
 
 const scope = JSON.parse(fs.readFileSync("config/live_market_view_v0_1.json", "utf8"));
-const BTC = "BTC_USDT_PERP";
-const ETH = "ETH_USDT_PERP";
+const BTC = "BTCUSDT";
+const ETH = "ETHUSDT";
 const START = 1_800_000_000_000;
 
 class FakeSocket extends EventTarget {
@@ -23,9 +23,6 @@ class FakeSocket extends EventTarget {
   }
   close() {
     this.closed = true;
-  }
-  open() {
-    this.dispatchEvent(new Event("open"));
   }
   push(message) {
     const data = typeof message === "string" ? message : JSON.stringify(message);
@@ -45,12 +42,9 @@ const market = symbol => latest.markets.find(row => row.symbol === symbol);
 const tick = ms => {
   for (let left = ms; left > 0; left -= 250) mock.timers.tick(Math.min(left, 250));
 };
-const trade = (symbol, price, timestamp) => ({
-  topic: "TRADE", symbol, timestamp, data: [{ symbol, tradeId: "1", price, size: "1", side: "BUY", type: "NORMAL", timestamp }]
-});
-const index = (symbol, fields) => ({
-  topic: "INDEX", symbol, timestamp: START,
-  data: [{ symbol, indexPrice: "100", markPrice: "101", nextFundingRate: "-0.0001", nextFundingTime: START + 5000, updateTime: START, ...fields }]
+const ticker = (symbol, price, at, fields) => ({
+  stream: `${symbol.toLowerCase()}@miniTicker`,
+  data: { e: "24hrMiniTicker", E: at, s: symbol, c: price, o: "100", h: "300", l: "50", v: "1", q: "1", ...fields }
 });
 function start(symbols = [BTC, ETH]) {
   client = globalThis.QookeyLiveMarket.start({ symbols, onUpdate: snapshot => { latest = snapshot; } });
@@ -79,76 +73,65 @@ afterEach(() => {
   mock.timers.reset();
 });
 
-test("uses only the reviewed public endpoint and topics, within the message limit", () => {
+test("opens only the reviewed public stream and sends nothing", () => {
   start();
-  assert.equal(last().url, scope.endpoint);
-  assert.equal(globalThis.QookeyLiveMarket.ENDPOINT, scope.endpoint);
-  last().open();
-  tick(1_000);
-  assert.ok(last().sent.length <= scope.limits.max_messages_per_second);
+  assert.equal(last().url, `${scope.endpoint}?streams=btcusdt@${scope.stream}/ethusdt@${scope.stream}`);
+  last().push(ticker(BTC, "200", START));
   tick(5_000);
-  assert.deepEqual(last().sent, [BTC, ETH].flatMap(symbol =>
-    scope.topics.map(topic => ({ op: "SUBSCRIBE", topic, symbol }))));
+  assert.deepEqual(last().sent, []);
 });
 
 test("starts without prices and reports live values once they arrive", () => {
   start();
   assert.equal(latest.status, "CONNECTING");
   assert.equal(market(BTC).lastPrice, null);
-  last().open();
-  last().push(trade(BTC, "81234.5", START));
-  last().push(index(ETH));
+  last().push(ticker(BTC, "125", START));
   tick(1_000);
   assert.equal(latest.status, "LIVE");
   assert.equal(latest.authority, false);
-  assert.equal(market(BTC).lastPrice, 81234.5);
-  assert.equal(market(BTC).markPrice, null);
-  assert.equal(market(ETH).markPrice, 101);
-  assert.equal(market(ETH).nextFundingRate, -0.0001);
+  assert.deepEqual(market(BTC), {
+    symbol: BTC, lastPrice: 125, change24hPct: 25, high24h: 300, low24h: 50, eventAtMs: START
+  });
   assert.equal(market(ETH).lastPrice, null);
 });
 
-test("keeps the newest trade when rows are late or invalid", () => {
+test("keeps the newest price when messages are late or invalid", () => {
   start([BTC]);
-  last().open();
-  const batch = trade(BTC, "200", START + 20);
-  batch.data.push({ ...batch.data[0], price: "150", timestamp: START + 10 });
-  last().push(batch);
-  last().push(trade(BTC, "90", START));
-  for (const price of ["0", "-1", "", "abc", 300, null]) last().push(trade(BTC, price, START + 100));
-  last().push(trade("DOGE_USDT_PERP", "1", START + 100));
+  last().push(ticker(BTC, "200", START + 20));
+  last().push(ticker(BTC, "90", START));
+  for (const price of ["0", "-1", "", "abc", 300, null]) last().push(ticker(BTC, price, START + 100));
+  last().push(ticker(BTC, "300", START + 100, { o: "0" }));
+  last().push(ticker(BTC, "300", "later"));
+  last().push(ticker(BTC, "300", START + 100, { e: "trade" }));
+  last().push(ticker("DOGEUSDT", "1", START + 100));
   last().push("not json");
   last().push("null");
-  last().push({ topic: "TRADE", symbol: BTC, data: null });
+  last().push({ result: null, id: 1 });
   tick(1_000);
   assert.equal(market(BTC).lastPrice, 200);
   assert.equal(latest.markets.length, 1);
 });
 
-test("answers heartbeats and marks prices stale when no data follows", () => {
+test("marks prices stale when no data follows, and invalid data does not refresh them", () => {
   start([BTC]);
-  last().open();
-  last().push(trade(BTC, "200", START));
-  for (let i = 0; i < 3; i += 1) {
-    tick(15_000);
-    last().push({ op: "PING", timestamp: Date.now() });
-  }
-  assert.equal(last().sent.filter(message => message.op === "PONG").length, 3);
-  tick(1_000);
-  assert.equal(FakeSocket.all.length, 1);
+  last().push(ticker(BTC, "200", START));
+  tick(29_000);
+  assert.equal(latest.status, "LIVE");
+  last().push(ticker(BTC, "0", START + 29_000));
+  tick(2_000);
   assert.equal(latest.status, "STALE");
+  assert.equal(latest.receivedAtMs, START);
   assert.equal(market(BTC).lastPrice, 200);
 });
 
 test("replaces a silent connection and ignores the old one", () => {
   start([BTC]);
   const old = last();
-  old.open();
-  old.push(trade(BTC, "200", START));
+  old.push(ticker(BTC, "200", START));
   tick(50_000);
   assert.equal(old.closed, true);
   assert.equal(FakeSocket.all.length, 2);
-  old.push(trade(BTC, "999", START + 60_000));
+  old.push(ticker(BTC, "999", START + 60_000));
   tick(1_000);
   assert.equal(market(BTC).lastPrice, 200);
 });
@@ -164,21 +147,19 @@ test("backs off when refused and reports that the source is unavailable", () => 
     assert.equal(FakeSocket.all.length, attempts + 1);
   }
   assert.equal(latest.status, "UNAVAILABLE");
-  last().open();
-  last().push(trade(BTC, "200", START));
+  last().push(ticker(BTC, "200", START));
   tick(1_000);
   assert.equal(latest.status, "LIVE");
 });
 
 test("closes in the background and resumes when visible", () => {
   start([BTC]);
-  last().open();
   setHidden(true);
   tick(29_000);
   setHidden(false);
   tick(5_000);
   assert.equal(last().closed, false);
-  last().push({ op: "PING", timestamp: Date.now() });
+  last().push(ticker(BTC, "200", Date.now()));
   setHidden(true);
   tick(30_000);
   assert.equal(last().closed, true);
@@ -191,7 +172,6 @@ test("closes in the background and resumes when visible", () => {
 
 test("waits while offline and stops completely", () => {
   start([BTC]);
-  last().open();
   setOnline(false);
   assert.equal(latest.status, "OFFLINE");
   tick(600_000);
@@ -207,8 +187,8 @@ test("waits while offline and stops completely", () => {
   assert.equal(latest, null);
 });
 
-test("rejects symbols outside the USDT perpetual format", () => {
-  for (const symbols of [[], ["BTC_USDT"], ["btc_usdt_perp"], Array.from({ length: 11 }, (_, i) => `A${i}_USDT_PERP`)]) {
+test("rejects symbols outside the USDT spot format", () => {
+  for (const symbols of [[], ["BTC_USDT_PERP"], ["btcusdt"], ["BTCUSDT/ethusdt"], Array.from({ length: 11 }, (_, i) => `A${i}USDT`)]) {
     assert.throws(() => start(symbols));
   }
   assert.equal(FakeSocket.all.length, 0);
