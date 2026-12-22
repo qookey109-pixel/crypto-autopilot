@@ -259,6 +259,7 @@
       "v0-10-critical-path-freeze-guard.yml",
       "validate-v0-10-capture-window-operations.yml",
       "validate-v0-11-metadata-stability-evaluator.yml",
+      "forecast-history-trial-v0-1.yml",
       "forecast-model-trial-v0-1.yml",
       "zec-v0-3-development-execution-v0-1.yml",
       "zec-v0-4-development-execution-v0-1.yml",

@@ -46,7 +46,8 @@ def check_metadata(spec: dict, limit: int) -> list[dict]:
             raise SystemExit(f"{item['repository']}: weights file missing")
         total += sum(sizes.values())
         found.append({"repository": item["repository"], "revision": page["sha"],
-                      "license": license_name, "file_bytes": sizes})
+                      "license": license_name, "file_bytes": sizes,
+                      "last_modified": page.get("lastModified")})
     if total > limit:
         raise SystemExit(f"download of {total} bytes exceeds the limit")
     return found
@@ -77,7 +78,8 @@ def kronos(folders: dict[str, Path], settings: dict, synthetic: dict, code: Path
     torch.manual_seed(settings["seed"])
     tokenizer = KronosTokenizer.from_pretrained(str(folders["tokenizer"])).eval()
     model = Kronos.from_pretrained(str(folders["model"])).eval()
-    predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
+    predictor = KronosPredictor(model, tokenizer, device="cpu",
+                                max_context=max(512, synthetic["window"] + max(synthetic["horizons"])))
 
     def times(first: int, count: int):
         start = synthetic["start_ms"] + first * synthetic["interval_ms"]

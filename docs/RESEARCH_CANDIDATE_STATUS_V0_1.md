@@ -187,3 +187,19 @@ Synthetic prices lack the structure of real candles, which Kronos was trained on
 does not settle how either model does on real markets. Neighbouring forecasts overlap, so the
 receipt also counts how many independent series each model improved. Both candidates stay
 pending, and nothing here reaches the Paper account.
+
+## Real-price trial (approved 2026-12-22)
+
+[The plan](../config/forecast_history_trial_v0_1.json) was fixed before any result was seen.
+It allows [one run](../.github/workflows/forecast-history-trial-v0-1.yml) from `main`.
+
+- **Prices:** BTC, ETH and SOL hourly candles from Binance's public archive. The 588 starting
+  points are one day apart, from January to July 2026. The run stops if either model's
+  weights are newer than the first forecast.
+- **Comparison:** both models and the last close forecast 1, 6 and 24 hours from the same 512
+  past hours. Scores are listed by coin, distance and market state.
+- **To pass:** a model must improve on the last close for every coin, fail at most 5% of its
+  forecasts and reach t = 3.0 across 14 two-week blocks. TimesFM's range is tested the same
+  way against the range of past moves.
+- **After a pass:** review in Shadow on new data. A lower forecast error does not show that a
+  strategy would profit, and nothing here changes the Paper account.
