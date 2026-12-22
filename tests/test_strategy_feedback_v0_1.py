@@ -22,12 +22,14 @@ from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coi
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
+from crypto_autopilot.research import trendline_reversal_v0_1 as reversal  # noqa: E402
 from crypto_autopilot.strategy_research_loop import build_candidate_registry  # noqa: E402
 
 TREND_PLAN = "config/trend_family_historical_evaluation_proposal_v0_1.json"
 FAMILIES_PLAN = "config/price_family_historical_evaluation_v0_2.json"
 PULLBACK_PLAN = "config/fibonacci_pullback_research_plan_v0_1.json"
 COIN_PLAN = "config/pionex_all_coin_evaluation_plan_v0_1.json"
+REVERSAL_PLAN = "config/trendline_reversal_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
 POLICY = runner.load("config/zec_strategy_v0_3_selection_policy_v0_1.json")
@@ -126,16 +128,19 @@ def state_report(returns=(-3.0, 1.0), *, single=0.5, percentile=40.0, choice="so
 
 
 def coin_report(returns: dict[str, list[float]], *, share=0.6, gone=1.0, edge="PASS",
-                validation_share=0.6) -> dict:
-    """Six groups on all coins. Groups without returns lose in both years."""
+                validation_share=0.6, more=(), selectable=None) -> dict:
+    """Groups on all coins. Groups without returns lose in both years."""
 
     plan = runner.load(COIN_PLAN)
-    tested = all_coins.panel_candidates(plan, runner.load(plan["trial_registry"]["registry_config"]))
+    registry = runner.load(plan["trial_registry"]["registry_config"])
+    tested = [*all_coins.panel_candidates(plan, registry), *more]
     groups = {}
     for name in dict.fromkeys(f"{c.family}:{c.horizon}" for c in tested):
         result = family_result(name, lambda c, name=name: returns.get(name, LOSING[:2]),
                                candidates=[c for c in tested if f"{c.family}:{c.horizon}" == name],
                                validation={})
+        if selectable and name.split(":")[0] != selectable:
+            result["selection"] = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
         screen = validation = None
         if result["selection"]["selected_candidate_id"]:
             checks = {"enough_coins": True, "most_coins_profit": share >= 0.55,
@@ -156,6 +161,18 @@ def coin_report(returns: dict[str, list[float]], *, share=0.6, gone=1.0, edge="P
             "coverage": {"delisted_coins_read": 100 if any(
                 g["screen"] for g in groups.values()) else 0},
             "run": {"run_id": "8", "main_sha": SHA, "plan": COIN_PLAN}}
+
+
+def reversal_report(returns: dict[str, list[float]], **values) -> dict:
+    """The all-coin report with the reversal, its controls and the earlier trials."""
+
+    plan = runner.load(REVERSAL_PLAN)
+    value = coin_report(returns, more=reversal.reversal_candidates(plan),
+                        selectable=reversal.REVERSAL, **values)
+    return {**value, "schema": feedback.REVERSAL_REPORT,
+            "comparison": {h: reversal.compare_with_controls(value["groups"], h)
+                           for h in plan["horizons"]},
+            "run": {"run_id": "9", "main_sha": SHA, "plan": REVERSAL_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -544,6 +561,51 @@ class AllCoinFeedbackTests(unittest.TestCase):
             names = [str(p.relative_to(root)) for p in root.rglob("*.json")]
         self.assertEqual(len(names), 1 + 6 + 6)
         self.assertTrue(all(runner.PATHS.fullmatch(name) for name in names), names)
+
+
+class ReversalFeedbackTests(unittest.TestCase):
+    NAME, CONTROL = "trendline_reversal:SWING", "trendline_reversal_control:SWING"
+    # The earlier family and the control earn enough to win, but they are only compared.
+    OTHERS = {"breakout:SWING": [5.0, 6.0], CONTROL: [2.0, 5.0]}
+
+    def explain(self, own: list[float], **values) -> dict[str, dict]:
+        value = reversal_report({**self.OTHERS, self.NAME: own}, **values)
+        return {r["group"]: r for r in explain(value)}
+
+    def test_only_the_reversal_gets_records_but_every_trial_counts(self) -> None:
+        records = self.explain([3.0, 6.0])
+        self.assertEqual(set(records), {self.NAME, "trendline_reversal:POSITION"})
+        passed, lost = records[self.NAME], records["trendline_reversal:POSITION"]
+        self.assertEqual((passed["outcome"], passed["findings"]), ("FORWARD_SHADOW_REVIEW", []))
+        self.assertEqual([c["reason"] for c in lost["closed_combinations"]],
+                         ["EVERY_CANDIDATE_LOSES_EVERY_YEAR"])
+        self.assertEqual({len(r["trials"]) for r in records.values()}, {80})
+        self.assertEqual([r["change_requests"] for r in records.values()], [[], []])
+        # The earlier trials ran on the same history, so they are not counted twice.
+        summary = feedback.summarize([*explain(coin_report({})), *records.values()])
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 80})
+
+    def test_the_rsi_condition_must_help_in_both_years(self) -> None:
+        record = self.explain([9.0, 4.0], share=0.5)[self.NAME]
+        self.assertEqual([f["code"] for f in record["findings"]],
+                         ["LEADER_FAILS_THE_COIN_CHECKS", "RSI_CONDITION_ADDS_NOTHING"])
+        self.assertEqual(record["findings"][1]["measured"],
+                         {"trendline_reversal": [9.0, 4.0],
+                          "trendline_reversal_control": [2.0, 5.0]})
+        self.assertEqual(record["closed_combinations"], [])
+
+    def test_a_selected_control_or_a_changed_comparison_is_rejected(self) -> None:
+        def change(message, edit):
+            value = reversal_report({**self.OTHERS, self.NAME: [3.0, 6.0]})
+            edit(value)
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                explain(value)
+
+        change("only a comparison", lambda v: v["groups"][self.CONTROL].update(
+            outcome="FORWARD_SHADOW_REVIEW"))
+        change("comparison does not follow", lambda v: v["comparison"]["SWING"].update(
+            divergence_adds_value=False))
+        change("groups", lambda v: v["groups"][self.CONTROL]["candidates"].popitem())
 
 
 class PaperFeedbackTests(unittest.TestCase):
