@@ -16,7 +16,9 @@ from typing import Any
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
+from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
+from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
@@ -56,6 +58,7 @@ COIN_BATCH_REPORT = "qookey-generated-pionex-batch-evaluation-report-v0.1"
 CHANNEL_REPORT = "qookey-channel-2140-methods-evaluation-report-v0.1"
 EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
+IDEA_YEARS_REPORT = "qookey-generated-idea-earlier-years-report-v0.1"
 HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
@@ -460,6 +463,14 @@ def _explain(
     if schema == TRENDLINE_BREAK_REPORT:
         full = load_plan(report["run"]["plan"], read)
         return _explain_fixed_versions(report, full, trendline_break.members(full), read)
+    if schema == IDEA_YEARS_REPORT:
+        full = load_plan(report["run"]["plan"], read)
+        found = generated_idea.members(full)
+        if report["idea"] != full["strategy"]["idea"]:
+            raise FeedbackError("the evaluated idea differs from the plan")
+        # The Pionex batch recorded the idea under this family, so both use one name.
+        named = {**full, "strategy": {**full["strategy"], "family": found[0].family}}
+        return _explain_fixed_versions(report, named, found, read)
     if schema == HEDGED_REPORT:
         return _explain_hedged_funding(report, plan, read)
     policy = read(shared["selection"]["policy"])
@@ -493,8 +504,8 @@ def _explain(
                 "better_than_control", "METHOD_NOT_BETTER_THAN_ITS_CONTROL")
         if report["batch_sha256"] != plan["generated_batch"]["batch_sha256"]:
             raise FeedbackError("the evaluated ideas differ from the recorded batch")
-        return _explain_all_coins(
-            report, full, policy, settings, all_coin_strategies(full, registry_config))
+        build = later_batch.strategies if "earlier_plan" in plan else all_coin_strategies
+        return _explain_all_coins(report, full, policy, settings, build(full, registry_config))
     if schema == TREND_REPORT:
         results = {plan["family"]["registry_family"]: report}
     elif schema == FAMILIES_REPORT:
