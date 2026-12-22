@@ -167,6 +167,19 @@
       "allowed_conclusions": [
         "success"
       ]
+    },
+    {
+      "workflow": "coin-plans-v0-1.yml",
+      "label": "Hourly display-only coin plans",
+      "mode": "continuous",
+      "active_from_utc": "2026-12-22T12:00:00Z",
+      "max_age_seconds": 21600,
+      "allowed_events": [
+        "schedule"
+      ],
+      "allowed_conclusions": [
+        "success"
+      ]
     }
   ],
   "authority": {

@@ -105,6 +105,14 @@
       ],
       "scope": "RECURRING_PUBLIC_MARKET_CASH_ONLY_PAPER_ACCOUNT_NO_REAL_ORDERS",
       "lifecycle_state": "CURRENT_EFFECTIVE"
+    },
+    {
+      "workflow": "coin-plans-v0-1.yml",
+      "cron_utc": [
+        "7 * * * *"
+      ],
+      "scope": "PUBLIC_PIONEX_KLINES_FOR_DISPLAY_ONLY_COIN_PLANS_NO_PAPER_INPUT",
+      "lifecycle_state": "CURRENT_EFFECTIVE"
     }
   ],
   "waiting_not_automatically_unblocked": [
@@ -134,13 +142,13 @@
     "live_trading": false
   },
   "predecessor": "config/github_automatic_research_operations_v0_4.json",
-  "change_reason": "Preserve the expired V0.12 frozen declaration and inventory the separately authorized Prospective Shadow Collection V0.1 schedule. Include the separately versioned GitHub public-market cash-only pilot. Include the owner-approved recurring GitHub Paper cash-only account. Repository and Health track eleven cron declarations, ten subject to their respective windows and one expired/frozen. Inventory does not itself grant access.",
+  "change_reason": "Preserve the expired V0.12 frozen declaration and inventory the separately authorized Prospective Shadow Collection V0.1 schedule. Include the separately versioned GitHub public-market cash-only pilot. Include the owner-approved recurring GitHub Paper cash-only account and the hourly display-only coin plans. Repository and Health track twelve cron declarations, eleven subject to their respective windows and one expired/frozen. Inventory does not itself grant access.",
   "historical_schedule_appendix": "config/history_cadence_v0_1.json",
   "history_retirement": "config/core100_history_retirement_v0_1.json",
   "schedule_semantics": {
-    "repository_cron_declaration_count": 11,
-    "monitored_cron_declaration_count": 11,
-    "current_effective_schedule_count": 10,
+    "repository_cron_declaration_count": 12,
+    "monitored_cron_declaration_count": 12,
+    "current_effective_schedule_count": 11,
     "expired_frozen_cron_declaration_count": 1,
     "expired_frozen_workflow": "provider-equivalence-v0-12-successor-metadata-capture.yml",
     "workflow_file_mutation_required": false,

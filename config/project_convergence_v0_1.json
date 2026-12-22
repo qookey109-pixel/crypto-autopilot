@@ -152,6 +152,13 @@
           "37 */2 * * *"
         ],
         "scope": "RECURRING_PUBLIC_MARKET_CASH_ONLY_PAPER_ACCOUNT_NO_REAL_ORDERS"
+      },
+      {
+        "workflow": "coin-plans-v0-1.yml",
+        "cron_utc": [
+          "7 * * * *"
+        ],
+        "scope": "PUBLIC_PIONEX_KLINES_FOR_DISPLAY_ONLY_COIN_PLANS_NO_PAPER_INPUT"
       }
     ],
     "authorized_post_window": [
@@ -194,6 +201,7 @@
   ],
   "workflow_groups": {
     "current_execution_monitoring_or_release": [
+      "coin-plans-v0-1.yml",
       "github-paper-continuous-v0-1.yml",
       "github-paper-market-once-v0-2.yml",
       "github-paper-market-pilot-v0-1.yml",
