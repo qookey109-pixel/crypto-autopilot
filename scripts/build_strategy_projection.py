@@ -286,6 +286,9 @@ QUALIFICATION_SOURCES = {
     "generated_evaluation": (
         "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json"
     ),
+    "all_coin_evaluation": (
+        "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -296,9 +299,10 @@ FAMILY_EVALUATIONS = (
     "price_evaluation",
     "pullback_evaluation",
     "generated_evaluation",
+    "all_coin_evaluation",
 )
 # Tested ideas that are not part of the strategy library.
-TESTED_FAMILIES = ("FIBONACCI_PULLBACK", "GENERATED_BATCH_1")
+TESTED_FAMILIES = ("FIBONACCI_PULLBACK", "GENERATED_BATCH_1", "PIONEX_ALL_COIN")
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
     "BREAKOUT": "突破交易",
@@ -308,6 +312,7 @@ FAMILY_NAMES = {
     "LOW_VOLATILITY_RANGE": "低波動區間",
     "FIBONACCI_PULLBACK": "斐波那契拉回",
     "GENERATED_BATCH_1": "自動產生的策略（第一批）",
+    "PIONEX_ALL_COIN": "全部 Pionex 幣種：趨勢、突破、均值回歸",
 }
 # Research directions from the integration specification mapped to the existing library.
 RESEARCH_DIRECTIONS = (
@@ -475,6 +480,7 @@ HORIZON_NAMES = {
     "INTRADAY": "短線（15 分 K 線）",
     "MULTIDAY": "中線（1 小時 K 線）",
     "SWING": "長線（4 小時 K 線）",
+    "POSITION": "長線（日 K 線）",
 }
 
 
@@ -529,21 +535,22 @@ def _family_yearly_results(receipt: dict[str, Any], family_id: str) -> dict[str,
         report = report["families"][family_id.lower()]
     candidates = report.get("candidates") or {
         candidate_id: candidate
-        for idea in report["ideas"].values()
-        for candidate_id, candidate in idea["candidates"].items()
+        for part in (report.get("ideas") or report["groups"]).values()
+        for candidate_id, candidate in part["candidates"].items()
     }
-    horizons: dict[str, list[list[float]]] = {}
-    for candidate in candidates.values():
-        horizons.setdefault(candidate["horizon"], []).append(candidate["fold_return_pct"])
+    # The all-coin report compares several families, so each group also names its family.
+    named = "groups" in report
+    groups: dict[str, list[list[float]]] = {}
+    for candidate in sorted(candidates.values(), key=lambda c: list(HORIZON_NAMES).index(c["horizon"])):
+        name = HORIZON_NAMES[candidate["horizon"]]
+        if named:
+            name = f"{FAMILY_NAMES[candidate['family'].upper()]}：{name}"
+        groups.setdefault(name, []).append(candidate["fold_return_pct"])
     first, last = (int(day[:4]) for day in receipt["update_period"])
     return {
         "source": source["path"],
         "yearStarts": [f"{year}{receipt['update_period'][0][4:]}" for year in range(first, last)],
-        "groups": [
-            _yearly_group(name, horizons[horizon])
-            for horizon, name in HORIZON_NAMES.items()
-            if horizon in horizons
-        ],
+        "groups": [_yearly_group(name, returns) for name, returns in groups.items()],
         "selected": _selected_candidate(receipt["families"][family_id], candidates),
         "validationStart": receipt["update_period"][1],
     }

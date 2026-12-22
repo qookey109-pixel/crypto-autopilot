@@ -138,15 +138,16 @@
       "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
       "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
       "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 12,
-      "versionCount": 13,
+      "strategyCount": 13,
+      "versionCount": 14,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 8,
+        "REJECTED": 9,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -826,6 +827,153 @@
                   "medianPct": 2.3737974916666666,
                   "highestPct": 7.268278936666666,
                   "profitableCount": 8
+                }
+              ]
+            }
+          ],
+          "selected": null,
+          "validationStart": "2025-08-01"
+        }
+      },
+      {
+        "strategyId": "PIONEX_ALL_COIN",
+        "name": "全部 Pionex 幣種：趨勢、突破、均值回歸",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "64 個候選中 15 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-22",
+          "evidence": "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
+          "runId": 51041151205
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 0.896591782986178,
+          "winRatePct": null,
+          "maxDrawdownPct": 1.0250700548808722,
+          "sharpe": null,
+          "profitFactor": null,
+          "tradeCount": 924
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "突破交易：長線（4 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -5.09350919570487,
+                  "medianPct": -2.4642932176499652,
+                  "highestPct": -0.6037352763251569,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": 0.06879614521773103,
+                  "medianPct": 0.44870200896317547,
+                  "highestPct": 1.5857267165052313,
+                  "profitableCount": 12
+                }
+              ]
+            },
+            {
+              "name": "均值回歸：長線（4 小時 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -5.019291246496149,
+                  "medianPct": -3.077782917705246,
+                  "highestPct": -0.8717582602778107,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -9.135687950835392,
+                  "medianPct": -4.885682545916814,
+                  "highestPct": -2.7241560724302505,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "趨勢追蹤：長線（4 小時 K 線）",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": -1.5943246036618341,
+                  "medianPct": -0.25220730088491017,
+                  "highestPct": 0.17054287471520713,
+                  "profitableCount": 2
+                },
+                {
+                  "lowestPct": 1.2800434302203012,
+                  "medianPct": 1.573055970892312,
+                  "highestPct": 1.8630834470996671,
+                  "profitableCount": 8
+                }
+              ]
+            },
+            {
+              "name": "突破交易：長線（日 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": 0.37353790132235165,
+                  "medianPct": 0.972213842270131,
+                  "highestPct": 1.9671772672119836,
+                  "profitableCount": 12
+                },
+                {
+                  "lowestPct": -0.012785798412173754,
+                  "medianPct": 0.4946480278727017,
+                  "highestPct": 0.896591782986178,
+                  "profitableCount": 11
+                }
+              ]
+            },
+            {
+              "name": "均值回歸：長線（日 K 線）",
+              "candidateCount": 12,
+              "years": [
+                {
+                  "lowestPct": -0.9847238713924789,
+                  "medianPct": -0.601528992924466,
+                  "highestPct": -0.13530995772035315,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -1.137991250807746,
+                  "medianPct": -0.32144624285228574,
+                  "highestPct": 0.18099434138798554,
+                  "profitableCount": 2
+                }
+              ]
+            },
+            {
+              "name": "趨勢追蹤：長線（日 K 線）",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": 0.9950286456844815,
+                  "medianPct": 1.622966218041133,
+                  "highestPct": 1.9549009022602037,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": -0.38615557170679216,
+                  "medianPct": -0.07109782118032704,
+                  "highestPct": 0.0984156173973183,
+                  "profitableCount": 2
                 }
               ]
             }
