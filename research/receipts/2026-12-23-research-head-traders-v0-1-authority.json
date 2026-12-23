@@ -1,0 +1,38 @@
+{
+  "schema": "qookey-research-head-traders-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-23",
+  "owner_messages": [
+    {"at_utc": "2026-12-23T02:10:20Z", "text": "都是模擬 感覺就可以 大膽 試試看"},
+    {"at_utc": "2026-12-23T02:11:17Z", "text": "或是 你可以 多做幾個 交易分析師 去pk 或是有一個 交易員 頭 統籌 之類的"},
+    {"at_utc": "2026-12-23T02:12:00Z", "time_precision": "minute", "text": "因為我要找的就是 在我眼前這個狀況 這個幣種 這個時間區間 例如 一天線 適合用什麼 交易策略"},
+    {"at_utc": "2026-12-23T02:13:00Z", "time_precision": "minute", "text": "這我也是要 模擬交易做的事"}
+  ],
+  "owner_decision": {
+    "at_utc": "2026-12-23T08:14:26Z",
+    "question": "讓交易員主管讀保留週的日線，用來判斷一天線嗎？",
+    "chosen": "可以，只用來算均線和波動",
+    "scope": "Daily bars of 2026-08-28 through 2026-09-03 are earlier input for signals from 2026-12-24 on. They score no strategy, and shorter bars of that week stay unread."
+  },
+  "config": "config/research_head_traders_v0_1.json",
+  "module": "src/crypto_autopilot/research/research_head_trader_v0_1.py",
+  "runner": "scripts/run_research_traders_v0_1.py",
+  "workflow": ".github/workflows/research-traders-v0-1.yml",
+  "allows": [
+    "one_read_of_500_daily_and_240_four_hour_public_pionex_bars_per_coin",
+    "virtual_trades_outside_the_paper_account",
+    "their_days_in_the_append_only_branch_research_league_v0_1"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "strategy_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_evaluation",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

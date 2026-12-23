@@ -9,6 +9,10 @@ const TRADER_EXITS = {
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   max_holding_time: "到達持有時間上限", ranking: "強弱排名改變"
 };
+const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
+const TRADER_SITUATIONS = {
+  UP: "上漲", DOWN: "下跌", MIXED: "方向不明", ACTIVE: "波動放大", QUIET: "波動縮小"
+};
 // The analysts compete, so they are ranked. The fixed strategies keep their order.
 const TRADER_GROUPS = {
   LEAGUE: { file: "research-league.json", schema: "qookey-research-league-view-v0.1", noun: "分析師" },
@@ -26,7 +30,22 @@ const traderMoney = value =>
   `<span class="${value < 0 ? "cell-pending" : "cell-pass"}">${paperUsd(value, { signed: true })}</span>`;
 const traderTime = value => `<time>${escapeHtml(formatTradeTime(value))}</time>`;
 
+// A head trader keeps, for each trade, what it saw and which strategy it chose for that.
+function traderReason(trade) {
+  if (!trade.situation) return "";
+  const situation = trade.situation.split("_").map(part => TRADER_SITUATIONS[part]).join("、");
+  return `<small class="trader-reason">${TRADER_PERIODS[trade.timeFrame]}，${situation}<br>${escapeHtml(trade.strategyName)}（過去 ${number(trade.pastTrades, 0)} 筆，平均 ${number(trade.pastMeanR, 2)}R${trade.fits ? "" : "，未合格"}）</small>`;
+}
+
+function traderHeadNow(row) {
+  const periods = Object.values(row.coinsNow);
+  const total = periods.reduce((sum, item) => sum + Object.values(item).reduce((a, b) => a + b, 0), 0);
+  const usable = periods.reduce((sum, item) => sum + (item.STRATEGY || 0), 0);
+  return `先看每個幣在 1 小時、4 小時、1 天線的狀況，再從對照表選策略。目前 ${number(total, 0)} 組幣種和週期中，${number(usable, 0)} 組有策略可用。`;
+}
+
 function traderHolding(row, control) {
+  if (row.coinsNow) return traderHeadNow(row);
   if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
   if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
   return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
@@ -40,7 +59,7 @@ function traderWinRate(row, minimum) {
 
 function renderTraderDetail() {
   const { data, id } = traderView;
-  const row = [...data.traders, data.control].find(item => item?.id === id);
+  const row = [...data.traders, ...(data.headTraders || []), data.control].find(item => item?.id === id);
   const control = row === data.control;
   document.getElementById("trader-name").textContent = row.name;
   document.getElementById("trader-summary").textContent =
@@ -64,7 +83,7 @@ function renderTraderDetail() {
       note: `虛線是起始資金 ${paperUsd(data.initialEquityUsd)}。`
     });
   }
-  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${trade.side === "SHORT" ? "（做空）" : ""}`;
+  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${trade.side === "SHORT" ? "（做空）" : ""}${traderReason(trade)}`;
   setPaperRows("trader-open-table", row.open.map(trade => [
     coin(trade), traderTime(trade.enteredAtMs), number(trade.entryPrice, 6),
     number(trade.markPrice, 6), paperUsd(trade.notionalUsd), traderMoney(trade.netPnlUsd)
@@ -85,7 +104,7 @@ function renderTraderTable() {
   const rows = data.traders.filter(row => horizon === "ALL" || row.horizon === horizon);
   const ranks = new Map();
   if (data.control) {
-    rows.push(data.control);
+    rows.push(data.control, ...(data.headTraders || []));
     if (data.status === "READY") {
       const best = (one, other) => other.returnPct - one.returnPct;
       [...data.traders].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
@@ -96,7 +115,7 @@ function renderTraderTable() {
   document.getElementById("trader-table").innerHTML = rows.map(row => `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
       aria-pressed="${row.id === traderView.id}">${escapeHtml(row.name)}</button></th>
-    <td>${TRADER_HORIZONS[row.horizon] || "對照"}</td><td>${paperUsd(row.equityUsd)}</td>
+    <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-pending" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
       ? "<td>不適用</td><td>不適用</td><td>不適用</td>"
