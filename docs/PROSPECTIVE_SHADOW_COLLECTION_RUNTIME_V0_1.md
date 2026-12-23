@@ -11,7 +11,10 @@ This implementation is bound to the execution authority merged by PR #772.
 The workflow runs on the protected default branch only and is eligible for:
 
 - natural schedule: minute 17 every four hours;
-- manual workflow_dispatch.
+- manual workflow_dispatch;
+- since 2026-12-23, an automatic start by the hourly coin refresh when the newest
+  automatic collection is at least six hours old, see
+  [the receipt](../research/receipts/2026-12-23-shadow-collection-automatic-start-v0-1-authority.json).
 
 The runtime hard-stops outside its bounded window. The original 90-day window
 was due to end at 2027-01-04T08:00:00Z. On 2026-12-22 the owner extended it to

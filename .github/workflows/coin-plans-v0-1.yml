@@ -128,7 +128,7 @@ jobs:
       - name: Build the dashboard
         if: ${{ !cancelled() }}
         run: gh workflow run dashboard-github-pages.yml --ref main
-  # GitHub's schedule starts these checks hours late. Runs that this token starts count as
+  # GitHub's schedule starts these jobs hours late. Runs that this token starts count as
   # automatic; runs that a person starts do not. A failure here does not touch the chain.
   checks:
     needs: refresh

@@ -83,6 +83,24 @@ def replace_zip(item, report, **kw):
 
 
 class PureExistingShadowZipAuditTests(unittest.TestCase):
+    def test_workflow_started_run_passes_only_when_the_caller_accepts_it(self):
+        report = report_fixture(0)
+        report["github"]["event_name"] = "workflow_dispatch"
+        item = replace_zip(fixture(0), report)
+        bot = {"login": "github-actions[bot]"}
+        item[2].update(event="workflow_dispatch", actor=bot, triggering_actor=bot)
+        verify_existing_original_zip(*item, accept_workflow_started=True)
+        with self.assertRaisesRegex(OriginalZipReviewRequired, "GITHUB_RUN_IDENTITY"):
+            verify_existing_original_zip(*item)
+        for change, code in (
+            ({"triggering_actor": {"login": "a-person"}}, "GITHUB_RUN_IDENTITY"),
+            ({"event": "schedule"}, "EMBEDDED_RUN_PROVENANCE"),
+        ):
+            changed = copy.deepcopy(item)
+            changed[2].update(change)
+            with self.assertRaisesRegex(OriginalZipReviewRequired, code):
+                verify_existing_original_zip(*changed, accept_workflow_started=True)
+
     def test_valid_archive_and_two_consistent_natural_runs(self):
         item = fixture(0)
         report = verify_existing_original_zip(*item)

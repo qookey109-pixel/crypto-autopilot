@@ -19,7 +19,9 @@ import build_strategy_projection as projection  # noqa: E402
 import promote_shadow_passed_strategies_v0_1 as promote_script  # noqa: E402
 import run_strategy_shadow_validation_v0_1 as runner  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper  # noqa: E402
+from test_prospective_shadow_continuity_v0_1 import report_fixture  # noqa: E402
 from test_shadow_original_zip_audit_v0_1 import fixture as archive_fixture  # noqa: E402
+from test_shadow_original_zip_audit_v0_1 import replace_zip  # noqa: E402
 
 from crypto_autopilot.backtest import FundingPoint  # noqa: E402
 from crypto_autopilot.paper import qualified_entries_v0_1 as entries  # noqa: E402
@@ -372,11 +374,15 @@ class ShadowRunnerTests(ShadowCase):
     def api(self, count: int = 3):
         """Serve verified synthetic archives the way the GitHub API does."""
         items = [archive_fixture(index) for index in range(count)]
-        runs = [item[2] for item in items]
         for _, expected, _, artifact, _ in items:
             made = datetime.fromisoformat(expected["created_at_utc"].replace("Z", "+00:00"))
             artifact["created_at"] = (
                 made + timedelta(seconds=5)).isoformat().replace("+00:00", "Z")
+        return self.serve(items), items
+
+    @staticmethod
+    def serve(items):
+        runs = [item[2] for item in items]
 
         def call(path: str) -> bytes:
             if path.startswith("actions/workflows/"):
@@ -390,7 +396,7 @@ class ShadowRunnerTests(ShadowCase):
                     return json.dumps({"jobs": jobs}).encode()
             raise AssertionError(path)
 
-        return call, items
+        return call
 
     def run_once(self, call, strategies=(), history=lambda sha: {}) -> dict:
         return runner.evaluate(call, CONTRACT, strategies, history, no_funding, datetime.now(UTC))
@@ -415,6 +421,19 @@ class ShadowRunnerTests(ShadowCase):
         earlier = self.run_once(call, (self.load(),))
         self.assertEqual((earlier["archives_checked"], earlier["strategies"][0]["window"]),
                          (0, None))
+
+    def test_a_workflow_started_capture_counts_and_a_persons_does_not(self) -> None:
+        bot, person = {"login": "github-actions[bot]"}, {"login": "a-person"}
+        for actor, attempt, count in ((bot, 1, 3), (person, 1, 2), (bot, 2, 2)):
+            _, items = self.api()
+            report = report_fixture(1)
+            report["github"]["event_name"] = "workflow_dispatch"
+            items[1] = replace_zip(items[1], report)
+            items[1][2].update(event="workflow_dispatch", run_attempt=attempt,
+                               actor=actor, triggering_actor=actor)
+            result = self.run_once(self.serve(items))
+            self.assertEqual((result["archives_checked"], result["archives_rejected"]), (count, []))
+            self.assertEqual(result["continuity"]["report_count"], count)
 
     def test_only_hosted_main_may_run(self) -> None:
         main = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": runner.REPOSITORY,
