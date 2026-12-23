@@ -195,6 +195,18 @@ def _pick(rows: Mapping[str, tuple[str, float]]) -> str | None:
     return max(fitting, key=lambda key: (fitting[key], key), default=None)
 
 
+def closest(results: Mapping[str, Mapping[str, Any]]) -> str | None:
+    """Name what came closest to fitting: enough trades, a profit, and the fewest failed checks.
+
+    This describes a finished comparison. It never makes a strategy fit.
+    """
+    near = {
+        key: (-sum(not passed for passed in row["checks"].values()), row["low_r"], key)
+        for key, row in results.items() if row["status"] == "UNCERTAIN"
+    }
+    return max(near, key=lambda key: near[key], default=None)
+
+
 def learn_and_test(
     book: Book,
     trades: Mapping[str, Sequence[Trade]],
@@ -445,8 +457,12 @@ def build_table(
         names = plan["periods"][period]["strategies"]
         periods[period] = {
             **{name: row[name] for name in (
-                "provider", "learning_years", "coins", "bars_share", "rules", "situations",
-                "choice_check", "by_coin")},
+                "provider", "learning_years", "coins", "bars_share", "rules", "choice_check",
+                "by_coin")},
+            "situations": {
+                name: {**cell, "closest": closest(cell["results"])}
+                for name, cell in row["situations"].items()
+            },
             "strategies": {
                 key: {**value, "name": names[key]["name"], "direction": names[key]["direction"]}
                 for key, value in row["strategies"].items()

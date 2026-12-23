@@ -2076,6 +2076,12 @@
         "2022-08-01",
         "2025-08-01"
       ],
+      "situations": {
+        "source": "research/receipts/2026-12-23-strategy-fit-v0-1-completion.json",
+        "comparedCount": 18,
+        "withAFitCount": 0,
+        "strategyCount": 30
+      },
       "states": [
         {
           "state": "UP",

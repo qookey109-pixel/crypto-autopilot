@@ -70,6 +70,8 @@
   let cleared = null;
   let wanted = 0;
   let planShown = "";
+  // The own file of a coin says which strategy fits its situation. The list does not.
+  let details = { coin: null, periods: null };
 
   const saveSettings = () => write(SETTINGS_KEY, {
     period: state.period, shown: [...state.shown], numbers: state.numbers, log: state.log, magnet: state.magnet,
@@ -462,10 +464,11 @@
   // whose stop or target has been passed is only named.
   function showPlan(value) {
     const { coin, period } = state;
-    const plan = coin.plans[period];
+    const own = details.coin === coin ? details.periods?.[period] : null;
+    const plan = coin.plans[period] && { ...coin.plans[period], ...own };
     const live = plan?.status === "PLAN" && !planEnding(plan, value);
     const lines = live && state.planLines;
-    const now = [coin.id, period, index.generatedAtMs, live, lines].join();
+    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own)].join();
     if (now === planShown) return;
     planShown = now;
     element("chart-plan-lines").setAttribute("aria-pressed", String(state.planLines));
@@ -477,6 +480,7 @@
     element("chart-plan").replaceChildren(...(plan
       ? [planJudgement({ ...coin, price: value }, period, plan), ...planSummary(plan), homeNode("p", "", link)]
       : [homeNode("p", "", "三日線沒有交易方案，請選其他週期。")]));
+    element("chart-strategy-fit").replaceChildren(...globalThis.QookeyStrategyFit.brief(period, plan));
   }
 
   // The live price of the shared connection when there is one, otherwise the hourly price.
@@ -510,9 +514,10 @@
     element("chart-canvas").setAttribute("aria-label", `${coin.id} ${PERIODS[period].label} K 線圖`);
     window.history.replaceState(window.history.state, "", `#chart/${encodeURIComponent(coin.id)}`);
     globalThis.QookeyLiveMarket.follow("chart", [coin.symbol]);
-    let result = null;
-    try { result = await readBars(coin, period); } catch { /* The message below says so. */ }
+    // A failed read of the bars is null. The message below says so.
+    const [result, periods] = await Promise.all([readBars(coin, period).catch(() => null), readPlanPeriods(coin)]);
     if (request !== wanted) return;
+    details = { coin, periods };
     const bars = result?.bars ?? [];
     element("chart-body").removeAttribute("aria-busy");
     element("chart-empty").hidden = bars.length > 0;

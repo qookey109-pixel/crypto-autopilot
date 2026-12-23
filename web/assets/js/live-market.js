@@ -534,7 +534,8 @@
       count.textContent = found.length
         ? `粗體價格是即時成交，細字每小時更新。名次依 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
         : wanted ? "找不到這個幣種。"
-          : kind === "planned" && !planned ? "目前讀不到交易方案，稍後再試。" : "目前沒有符合的幣種。";
+          : kind !== "planned" ? "目前沒有符合的幣種。"
+            : planned ? "目前沒有幣種有合格的方案。" : "目前讀不到交易方案，稍後再試。";
       all.hidden = found.length <= SHORT_LIST;
       all.textContent = expanded ? `只看前 ${SHORT_LIST} 個` : `顯示全部 ${found.length} 個`;
       all.setAttribute("aria-expanded", String(expanded));

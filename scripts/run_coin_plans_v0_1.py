@@ -28,9 +28,11 @@ from crypto_autopilot.paper.cloud_report_reader_v0_3 import (
 from crypto_autopilot.paper.shared_record_store_v0_1 import SharedRecordStore
 from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket, discover_coins, load_pair_rules
 from crypto_autopilot.research.coin_market_v0_1 import market_rows
+from crypto_autopilot.research import strategy_fit_v0_1 as strategy_fit
 from crypto_autopilot.research.coin_plans_v0_1 import (
     PlanRules,
     chart_bars,
+    chart_candles,
     coin_file_name,
     due_periods,
     evaluate_period,
@@ -200,6 +202,51 @@ def _write(path: Path, payload: Mapping[str, object]) -> None:
         encoding="utf-8")
 
 
+def answers_from(table: Mapping):
+    """Return a function that says which strategy fits a coin. The table covers crypto only."""
+    strategies = {
+        period: strategy_fit.load_strategies(table, period) for period in table["periods"]}
+    no_table = {**table, "periods": {}}
+
+    def answer(coin: CoinMarket, period: str, candles: Sequence[Candle]) -> dict | None:
+        return strategy_fit.describe(
+            candles, period, table if coin.asset_class == "crypto" else no_table, coin.symbol,
+            strategies=strategies.get(period)) if candles else None
+
+    return answer
+
+
+def renew_answers(
+    *, config: Mapping, coins: Sequence[CoinMarket], stored: dict[str, dict], folder: Path,
+    table: Mapping,
+) -> int:
+    """Answer again from the stored bars after the strategy table has changed.
+
+    It sends no request. Bars that are not stored yet are read by a later refresh.
+    """
+    rules = PlanRules.from_config(config)
+    answer = answers_from(table)
+    renewed = 0
+    for coin in coins:
+        for period, plan in stored.get(coin.base, {}).items():
+            path = folder / bars_file_name(coin.base, period)
+            if (plan["status"] == "NO_DATA" or not path.exists()
+                    or plan.get("fit", {}).get("version") == table["version"]):
+                continue
+            candles = chart_candles(json.loads(path.read_text(encoding="utf-8")))
+            fit = answer(coin, period, candles)
+            if fit["reason"] in (strategy_fit.FITS, strategy_fit.NONE_FITS):
+                plan = {
+                    **evaluate_period(
+                        candles, config["periods"][period]["interval"], regime=None, crypto=True,
+                        quote_amount=coin.quote_amount_24h, spread_bps=coin.spread_bps,
+                        now_ms=plan["checkedCloseMs"], rules=rules, fit=fit),
+                    "checkedCloseMs": plan["checkedCloseMs"]}
+            stored[coin.base][period] = {**plan, "fit": fit}
+            renewed += 1
+    return renewed
+
+
 def refresh(
     *,
     config: Mapping,
@@ -208,6 +255,7 @@ def refresh(
     regime: MarketRegimeSnapshot | None,
     stored: dict[str, dict],
     charts: dict[str, dict | None],
+    table: Mapping,
     clock_ms,
 ) -> dict[str, object]:
     """Refresh the due periods in ``stored`` and ``charts`` and return what happened."""
@@ -238,6 +286,7 @@ def refresh(
         and stored[coin.base][period]["status"] != "NO_DATA"
         and bars_file_name(coin.base, period) not in charts
     ]
+    answer = answers_from(table)
 
     def update(item: tuple[str, str]) -> str:
         base, period = item
@@ -258,7 +307,7 @@ def refresh(
         result = evaluate_period(
             candles, interval, regime=regime, crypto=coin.asset_class == "crypto",
             quote_amount=coin.quote_amount_24h, spread_bps=coin.spread_bps,
-            now_ms=now_ms, rules=rules)
+            now_ms=now_ms, rules=rules, fit=answer(coin, period, candles))
         result["checkedCloseMs"] = last_close_ms(interval, now_ms)
         stored.setdefault(base, {})[period] = result
         if candles:
@@ -368,6 +417,7 @@ def main() -> None:
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / CONFIG).read_text(encoding="utf-8"))
+    table = json.loads((root / config["strategy_fit_table"]).read_text(encoding="utf-8"))
     limits = config["refresh"]
     client = PlanClient(
         request_limit=args.request_limit or limits["requests_per_run"],
@@ -387,7 +437,9 @@ def main() -> None:
     stored = load_state(args.state)
     charts = load_chart_names(args.state)
     run = refresh(config=config, client=client, coins=coins, regime=regime,
-                  stored=stored, charts=charts, clock_ms=clock_ms)
+                  stored=stored, charts=charts, table=table, clock_ms=clock_ms)
+    run["answeredAgain"] = renew_answers(
+        config=config, coins=coins, stored=stored, folder=args.state / BARS_FOLDER, table=table)
     index = publish(args.state, config=config, coins=coins, regime=regime,
                     stored=stored, charts=charts, run=run, prices_at_ms=prices_at_ms, now_ms=clock_ms())
     states = Counter(

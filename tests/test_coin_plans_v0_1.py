@@ -22,6 +22,7 @@ from crypto_autopilot.research.coin_plans_v0_1 import (
     due_periods,
     evaluate_period,
     last_close_ms,
+    summary,
     usable_candles,
     weekly_from_daily,
 )
@@ -34,6 +35,7 @@ RULES = PlanRules.from_config(CONFIG)
 HOUR = 3_600_000
 DAY = 24 * HOUR
 NOW = int(datetime(2026, 12, 22, 9, 10, tzinfo=UTC).timestamp() * 1000)
+TABLE = {"version": "v0.1", "periods": {}}
 REGIME = MarketRegimeSnapshot(NOW - DAY, NOW - HOUR, .0, .0, .0, .0, .5, .5, 1, 1, 1, "MIXED")
 
 
@@ -104,6 +106,42 @@ def test_quiet_market_waits_and_names_the_next_levels() -> None:
 def test_missing_evidence_never_becomes_a_plan(changes: dict, reason: str) -> None:
     result = evaluate(rising_breakout(), **changes)
     assert (result["status"], result["reason"]) == ("WAIT", reason)
+
+
+def test_a_compared_strategy_replaces_the_router() -> None:
+    def fit(strategy: str | None, *signals: dict) -> dict:
+        return {"reason": "FITS" if strategy else "NONE_FITS", "version": "v0.1",
+                "situation": "UP_ACTIVE", "strategy": strategy, "signals": list(signals)}
+
+    signal = {"strategy": "breakout", "direction": "LONG", "barsAgo": 3, "entry": 100.0,
+              "stop": 95.0, "target": 115.0, "chosenThen": True}
+    # The router has a plan here, but no compared strategy did well in this situation.
+    none = evaluate(rising_breakout(), fit=fit(None, signal))
+    assert (none["status"], none["reason"], "family" in none) == ("WAIT", "NONE_FITS", False)
+    assert none["facts"] and none["range"] and none["fit"]["signals"] == [signal]
+    for other in ((), ({**signal, "strategy": "x"},), ({**signal, "chosenThen": False},)):
+        waits = evaluate(rising_breakout(), fit=fit("breakout", *other))
+        assert (waits["reason"], waits["strategy"]) == ("NO_SIGNAL", "breakout")
+    plan = evaluate(rising_breakout(), fit=fit("breakout", signal))
+    assert {key: plan[key] for key in (
+        "status", "strategy", "direction", "entry", "stop", "target", "rewardRisk", "barsAgo",
+    )} == {"status": "PLAN", "strategy": "breakout", "direction": "LONG", "entry": 100.0,
+           "stop": 95.0, "target": 115.0, "rewardRisk": 3.0, "barsAgo": 3}
+    short = evaluate(rising_breakout(), fit=fit("fade", {
+        **signal, "strategy": "fade", "direction": "SHORT", "stop": 104.0, "target": 92.0}))
+    assert (short["direction"], short["rewardRisk"]) == ("SHORT", 2.0)
+    # Without a comparison the router's reading of the chart stays.
+    chart = evaluate(rising_breakout(), fit={
+        "reason": "NO_TABLE", "version": "v0.1", "situation": "UP_ACTIVE"})
+    assert (chart["status"], chart["family"]) == ("PLAN", "BREAKOUT")
+    assert summary(chart)["situation"] == "UP_ACTIVE"
+    # A plan nobody can fill stays out, and the present market state is not needed.
+    assert evaluate(rising_breakout(), spread_bps=31.0, fit=fit("breakout", signal))[
+        "reason"] == "SPREAD_TOO_WIDE"
+    assert evaluate(rising_breakout(), regime=None, fit=fit("breakout", signal))["status"] == "PLAN"
+    listed = summary(plan)
+    assert (listed["situation"], listed["strategy"]) == ("UP_ACTIVE", "breakout")
+    assert "fit" not in listed and "facts" not in listed
 
 
 def test_crypto_market_state_does_not_apply_to_a_stock_token() -> None:
@@ -288,9 +326,9 @@ def coin(base: str, spot_symbol: str | None = None) -> CoinMarket:
 
 
 def run(client: FakeClient, coins: list[CoinMarket], stored: dict,
-        charts: dict | None = None) -> dict:
+        charts: dict | None = None, table: dict = TABLE) -> dict:
     return runner.refresh(config=CONFIG, client=client, coins=coins, regime=REGIME,
-                          stored=stored, charts={} if charts is None else charts,
+                          stored=stored, charts={} if charts is None else charts, table=table,
                           clock_ms=lambda: NOW)
 
 
@@ -346,6 +384,46 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
         "BTC.json", "bars", "index.json", "market.json"]
     assert sorted(path.name for path in (tmp_path / "bars").iterdir()) == [
         "BTC-1D.json", "BTC-1H.json", "BTC-1W.json", "BTC-4H.json"]
+
+
+def test_a_new_strategy_table_answers_again_without_a_request(tmp_path: Path) -> None:
+    def answer(symbol, interval, limit, end_ms):
+        return series(flat(300), interval)
+
+    coins = [coin("BTC"), replace(coin("NVDAX"), asset_class="stock"), coin("NEW")]
+    stored: dict = {}
+    charts: dict = {}
+    result = run(FakeClient(answer), coins, stored, charts)
+    del charts["NEW-4H.json"]
+    runner.publish(tmp_path, config=CONFIG, coins=coins, regime=REGIME, stored=stored,
+                   charts=charts, run=result, prices_at_ms=NOW, now_ms=NOW)
+    before = runner.load_state(tmp_path)
+    # Three hundred days are too few for a weekly situation.
+    assert {period: plan["fit"]["reason"] for period, plan in before["BTC"].items()} == {
+        "1H": "NO_TABLE", "4H": "NO_TABLE", "1D": "NO_TABLE", "1W": "SHORT_HISTORY"}
+
+    shipped = json.loads((ROOT / CONFIG["strategy_fit_table"]).read_text(encoding="utf-8"))
+    newer = {**shipped, "version": "next"}
+    options = {"config": CONFIG, "coins": coins, "folder": tmp_path / runner.BARS_FOLDER,
+               "table": newer}
+    after = runner.load_state(tmp_path)
+    assert runner.renew_answers(stored=after, **options) == 11
+    assert runner.renew_answers(stored=after, **options) == 0
+    # The same bars read from Pionex give the same answer.
+    fresh: dict = {}
+    run(FakeClient(answer), coins, fresh, {}, newer)
+    for base, period in (("BTC", "1H"), ("BTC", "4H"), ("BTC", "1D"), ("NVDAX", "4H")):
+        renewed = after[base][period]
+        for key in ("status", "reason", "bars", "barCloseMs", "checkedCloseMs", "range"):
+            assert renewed.get(key) == fresh[base][period].get(key)
+        for key in ("reason", "situation", "version"):
+            assert renewed["fit"][key] == fresh[base][period]["fit"][key]
+    assert after["BTC"]["4H"]["reason"] == "NONE_FITS"
+    # What was never compared keeps its reading of the chart. Bars that are not stored wait.
+    for base, period in (("BTC", "1W"), ("NVDAX", "4H")):
+        assert {**after[base][period], "fit": None} == {**before[base][period], "fit": None}
+        assert after[base][period]["fit"] == {**before[base][period]["fit"], "version": "next"}
+    assert after["NEW"]["4H"] == before["NEW"]["4H"]
 
 
 def test_a_missing_chart_file_is_read_again_after_the_due_plans() -> None:

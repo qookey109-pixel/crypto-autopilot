@@ -1,0 +1,190 @@
+{
+  "schema": "qookey-strategy-fit-completion-v0.1",
+  "status": "COMPLETE_NOTHING_FITS",
+  "date": "2026-12-23",
+  "repository_main_at_execution": "3c8a0b36d6150dd0d641eb458884fb30f13017be",
+  "plan": "config/strategy_fit_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-23-strategy-fit-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/strategy-fit-v0-1.yml",
+    "run_id": 51275197931,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-23-strategy-fit-v0-1-report.json",
+    "sha256": "f719c6cb0851b33648842776631e6a63c4aaa7536fd0d25c9e1b5c649e621dad",
+    "copied_from": "run log"
+  },
+  "table": {
+    "path": "config/strategy_fit_table_v0_1.json",
+    "version": "v0.1",
+    "valid_from_utc": "2026-12-24T00:00:00Z"
+  },
+  "provider_requests": {
+    "BINANCE_BTC_ETH_SOL": 432,
+    "PIONEX_ALL_COINS": 2524
+  },
+  "coins": {
+    "1D": 175,
+    "1H": 3,
+    "4H": 175
+  },
+  "result": {
+    "situations_compared": 18,
+    "strategies_compared": 30,
+    "with_a_fit": 0,
+    "closest": {
+      "1D": {
+        "DOWN_ACTIVE": {
+          "strategy": "rsi-recovery",
+          "trades": 225,
+          "mean_r": 0.1047,
+          "low_r": -0.2607,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        },
+        "DOWN_QUIET": {
+          "strategy": "trendline-break",
+          "trades": 262,
+          "mean_r": 0.4512,
+          "low_r": -0.2225,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        },
+        "MIXED_ACTIVE": null,
+        "MIXED_QUIET": {
+          "strategy": "trend-following",
+          "trades": 104,
+          "mean_r": 0.1616,
+          "low_r": -0.333,
+          "failed_checks": [
+            "clear_of_chance",
+            "most_settings_profit"
+          ]
+        },
+        "UP_ACTIVE": {
+          "strategy": "breakout",
+          "trades": 124,
+          "mean_r": 0.0133,
+          "low_r": -0.2679,
+          "failed_checks": [
+            "clear_of_chance",
+            "most_settings_profit",
+            "profit_after_stress_costs",
+            "profit_every_year",
+            "profit_with_delisted_coins"
+          ]
+        },
+        "UP_QUIET": {
+          "strategy": "momentum-long-trend",
+          "trades": 129,
+          "mean_r": 0.1296,
+          "low_r": -0.066,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        }
+      },
+      "1H": {
+        "DOWN_ACTIVE": null,
+        "DOWN_QUIET": null,
+        "MIXED_ACTIVE": {
+          "strategy": "breakout",
+          "trades": 120,
+          "mean_r": 0.1394,
+          "low_r": -0.1005,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        },
+        "MIXED_QUIET": null,
+        "UP_ACTIVE": {
+          "strategy": "breakout",
+          "trades": 309,
+          "mean_r": 0.1811,
+          "low_r": 0.0235,
+          "failed_checks": [
+            "profit_every_year"
+          ]
+        },
+        "UP_QUIET": null
+      },
+      "4H": {
+        "DOWN_ACTIVE": {
+          "strategy": "trendline-break",
+          "trades": 745,
+          "mean_r": 0.192,
+          "low_r": -0.2109,
+          "failed_checks": [
+            "clear_of_chance",
+            "profit_every_year"
+          ]
+        },
+        "DOWN_QUIET": {
+          "strategy": "trendline-break",
+          "trades": 776,
+          "mean_r": 0.0882,
+          "low_r": -0.2115,
+          "failed_checks": [
+            "clear_of_chance",
+            "profit_every_year"
+          ]
+        },
+        "MIXED_ACTIVE": {
+          "strategy": "trend-following",
+          "trades": 526,
+          "mean_r": 0.201,
+          "low_r": -0.0775,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        },
+        "MIXED_QUIET": {
+          "strategy": "trendline-break",
+          "trades": 325,
+          "mean_r": 0.074,
+          "low_r": -0.2453,
+          "failed_checks": [
+            "clear_of_chance",
+            "profit_every_year"
+          ]
+        },
+        "UP_ACTIVE": {
+          "strategy": "volume-thrust",
+          "trades": 850,
+          "mean_r": 0.069,
+          "low_r": -0.1317,
+          "failed_checks": [
+            "clear_of_chance"
+          ]
+        },
+        "UP_QUIET": {
+          "strategy": "squeeze-release-active",
+          "trades": 112,
+          "mean_r": 0.3155,
+          "low_r": -0.45,
+          "failed_checks": [
+            "clear_of_chance",
+            "profit_every_year"
+          ]
+        }
+      }
+    },
+    "choice_check": "No strategy fitted a situation in the earlier years either, so there was no choice to test in the next year.",
+    "note": "The closest strategy was named after the result was known. It is a description and never a fit."
+  },
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "validation_year_accessed": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}

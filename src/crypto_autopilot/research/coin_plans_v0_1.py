@@ -1,8 +1,9 @@
-"""Say what the existing strategy router finds for one coin at its latest closed bar.
+"""Say which plan fits one coin at its latest closed bar.
 
-This is a display. The router's strategy families have not passed validation, so a
-plan here is a description of the current chart, never an order, a Paper input or
-evidence about a strategy.
+Where the finished strategies were compared per market situation, the plan comes from
+the strategy that fits the present one. Elsewhere it is what the strategy router finds,
+which was never tested. This is a display. No strategy has passed validation, so a plan
+here is never an order, a Paper input or evidence about a strategy.
 """
 from __future__ import annotations
 
@@ -207,6 +208,27 @@ def _plan(
     }, opportunity.bias
 
 
+def _fitting_plan(fit: Mapping) -> dict[str, object]:
+    """Return the running trade of the strategy that fits, or the reason for waiting."""
+    if fit["strategy"] is None:
+        return _wait("NONE_FITS")
+    signal = next((item for item in fit["signals"]
+                   if item["strategy"] == fit["strategy"] and item["chosenThen"]), None)
+    if signal is None:
+        return {**_wait("NO_SIGNAL"), "strategy": fit["strategy"]}
+    entry, stop, target = (signal[name] for name in ("entry", "stop", "target"))
+    return {
+        "status": "PLAN",
+        "strategy": signal["strategy"],
+        "direction": signal["direction"],
+        "entry": _significant(entry),
+        "stop": _significant(stop),
+        "target": _significant(target),
+        "rewardRisk": round((target - entry) / (entry - stop), 2),
+        "barsAgo": signal["barsAgo"],
+    }
+
+
 def evaluate_period(
     candles: Sequence[Candle],
     interval: str,
@@ -217,8 +239,13 @@ def evaluate_period(
     spread_bps: float | None,
     now_ms: int,
     rules: PlanRules,
+    fit: Mapping | None = None,
 ) -> dict[str, object]:
-    """Describe one coin and period from candles that ``usable_candles`` returned."""
+    """Describe one coin and period from candles that ``usable_candles`` returned.
+
+    ``fit`` is the answer of ``strategy_fit_v0_1.describe`` for the same candles. It
+    replaces the plan of the router, which stays in use where no comparison exists.
+    """
     if not candles:
         return {"status": "NO_DATA", "bars": 0, "barCloseMs": None}
     technical = build_technical_series(candles, interval)
@@ -233,12 +260,17 @@ def evaluate_period(
         result, bias = _plan(
             last, structure[-1], regime, crypto=crypto, quote_amount=quote_amount,
             spread_bps=spread_bps, now_ms=now_ms, rules=rules)
+        if (fit and fit["reason"] in ("FITS", "NONE_FITS")
+                and result.get("reason") not in ("NO_ACTIVITY", "SPREAD_TOO_WIDE")):
+            result = _fitting_plan(fit)
         recent = candles[-RANGE_BARS:]
         result["facts"] = _facts(last, structure[-1], bias)
         result["range"] = {
             "high": _significant(max(candle.high for candle in recent)),
             "low": _significant(min(candle.low for candle in recent)),
         }
+    if fit:
+        result["fit"] = fit
     result["bars"] = len(candles)
     result["barCloseMs"] = last.available_at_ms
     result["candles"] = [
@@ -264,9 +296,18 @@ def chart_bars(candles: Sequence[Candle], interval: str) -> dict[str, object]:
 
 def summary(period: Mapping[str, object]) -> dict[str, object]:
     """Keep what the coin list needs. The rest stays in the coin's own file."""
-    keys = ("status", "reason", "family", "direction", "entry", "stop", "target",
-            "rewardRisk", "bars", "barCloseMs", "checkedCloseMs")
-    return {key: period[key] for key in keys if key in period}
+    keys = ("status", "reason", "family", "strategy", "direction", "entry", "stop", "target",
+            "rewardRisk", "barsAgo", "bars", "barCloseMs", "checkedCloseMs")
+    output = {key: period[key] for key in keys if key in period}
+    if situation := period.get("fit", {}).get("situation"):
+        output["situation"] = situation
+    return output
+
+
+def chart_candles(chart: Mapping) -> tuple[Candle, ...]:
+    """Read back the bars that ``chart_bars`` stored."""
+    return tuple(
+        Candle(chart["startMs"] + i * chart["stepMs"], *bar) for i, bar in enumerate(chart["bars"]))
 
 
 def coin_file_name(base: str) -> str:

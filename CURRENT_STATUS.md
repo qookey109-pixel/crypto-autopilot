@@ -20,6 +20,10 @@ Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CO
 
 [Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
 
+## Which strategy fits the present situation — 2026-12-23 Asia/Taipei
+
+Q asked which strategy suits a coin and time frame in its present situation. [One comparison](docs/STRATEGY_FIT_V0_1.md) of 30 finished strategies in 6 situations on 1H, 4H and 1D found none that fits by the rule fixed beforehand. The website therefore says not to trade, names what came closest and shows every past result after costs. The table qualifies no strategy and feeds no Paper account.
+
 ## Research league — 2026-12-23 Asia/Taipei
 
 Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.

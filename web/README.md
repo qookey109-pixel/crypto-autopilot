@@ -332,12 +332,18 @@ sources. The page reads these projections and adds no result of its own:
 ## Trading plans
 
 The page reads `coin-plans/index.json` and one small file for the chosen coin. The four
-period cards count how many coins of the chosen class lean long or short. A coin row colours
-the periods that have a plan and adds ▲ or ▼, so colour is not the only sign. The dark box
-says what the plan is worth: the failed or missing validation of its strategy, or the two
-prices that would have to break first. The candlestick chart draws those prices as dashed
-lines, and the entry, stop and target of a plan. On a phone the chosen coin stands above the
-list. Nothing on this page reaches the simulated account.
+period cards count the coins of the chosen class whose averages stand in a rising or falling
+order. A coin row names the present situation and marks each period with ▲ or ▼, so colour is
+not the only sign. These marks are trends, not plans. The candlestick chart draws the entry,
+stop and target of a plan. On a phone the chosen coin stands above the list. Nothing on this
+page reaches the simulated account.
+
+For crypto on 1H, 4H and 1D the dark box names the situation of the coin, the tested strategy
+that fits it and what that strategy earned there after costs, or says that none fits.
+`strategy-fit.js` writes that sentence and the table of all strategies below the chart, from
+`strategy-fit.json` and the `fit` part of the coin's own file. Weekly bars and tokenized
+stocks, funds and commodities were never compared. There the box says so, and a shape of the
+chart counts as no plan.
 
 Prices are hourly until the page has a trade of the pair. The open coin and the rows on the
 screen then follow the live prices of the same relay connection as the overview:
@@ -363,6 +369,7 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
   `qookey-chart-lines`. They are never sent anywhere.
 - The plan of the chosen period stands beside the chart, and its entry, stop and target are
   drawn on it from the bar that gave it. A plan that has ended is not drawn. 3D has no plans.
+  Below it stand the five strategies that did best in the present situation of the coin.
 - The latest price follows the live relay as on the plans page.
 
 ## Coin logos
