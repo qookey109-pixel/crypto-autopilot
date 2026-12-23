@@ -248,7 +248,7 @@ test("a finger scrolls the page over the chart and moves the chart sideways", as
   test.skip(!isMobile, "touch only");
   await open(page);
   await ready(page);
-  await page.locator(".chart-stage").evaluate(stage => stage.scrollIntoView({ block: "start", behavior: "instant" }));
+  await page.locator(".chart-plot").evaluate(stage => stage.scrollIntoView({ block: "start", behavior: "instant" }));
   const box = await page.locator("#chart-canvas").boundingBox();
   const touch = await page.context().newCDPSession(page);
   const x = Math.round(box.x + box.width / 2);
@@ -356,7 +356,13 @@ test("the chart fills the screen on a computer and never widens the page", async
   await ready(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expect(page.locator(".hero")).toBeHidden();
-  if (isMobile) return;
+  if (isMobile) {
+    // The ranges stay within reach of the chart, above the long list.
+    const [tools, ranges, side] = await Promise.all(["#chart-tools", "#chart-ranges", "#chart-side"].map(name => page.locator(name).boundingBox()));
+    expect(ranges.y).toBeGreaterThanOrEqual(tools.y + tools.height);
+    expect(side.y).toBeGreaterThanOrEqual(ranges.y + ranges.height);
+    return;
+  }
   const [chart, bar] = await Promise.all(["#chart-panel", ".status-bar"].map(name => page.locator(name).boundingBox()));
   expect(Math.abs(chart.y + chart.height - bar.y)).toBeLessThan(2);
 });
