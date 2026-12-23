@@ -1,0 +1,28 @@
+{
+  "schema": "qookey-strategy-fit-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2026-12-23",
+  "approval": "The owner asked for it: \"因為我要找的就是 在我眼前這個狀況 這個幣種 這個時間區間 例如 一天線 適合用什麼 交易策略\". The owner also asked to mind trading frequency and each platform's rules. The standing instruction is to merge tested pull requests and move on without waiting. The owner has not commented on the plan's details.",
+  "plan": "config/strategy_fit_plan_v0_1.json",
+  "workflow": ".github/workflows/strategy-fit-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "use": "REFERENCE_ON_THE_WEBSITE_AND_IN_THE_RESEARCH_AREA",
+  "platform_limits_checked_on": "2026-12-23",
+  "platform_limits": {
+    "pionex": "10 requests per second and IP address (https://pionex-doc.gitbook.io/apidocs/restful/general/rate-limit). The run uses 3.",
+    "github_actions": "Standard runners are free in public repositories, a job may last 6 hours (https://docs.github.com/en/actions/reference/limits). The run stops after 2 hours.",
+    "pionex_futures_fee": "0.05 percent taker, 0.02 percent maker (https://intercom.help/pionex/en/articles/14994806-pionex-trading-fee-calculation-guide). Every trade pays the taker fee."
+  },
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "validation_year_access",
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "formal_paper_account_input",
+    "real_money_order",
+    "live_trading"
+  ]
+}

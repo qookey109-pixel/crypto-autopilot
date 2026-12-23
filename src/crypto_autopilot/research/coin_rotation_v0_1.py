@@ -127,18 +127,26 @@ class Market:
             for day in range(days.start - self.parts + 1, days.stop)
         }
 
-    def picks(self, day: int, lookback: int, share: float) -> tuple[int, ...]:
-        """The strongest coins at this day's open. Ties go to the first name."""
+    def ranked(self, day: int, lookback: int) -> tuple[int, ...]:
+        """All coins at this day's open, the strongest first. Ties go to the first name."""
 
-        ranked = [
+        rows = [
             (-score, self.lanes[i].symbol, i)
             for i in self.open[day]
             if (score := self.lanes[i].score(day, lookback)) is not None
         ]
-        if len(ranked) < int(self.rules["minimum_ranked_coins"]):
+        if len(rows) < int(self.rules["minimum_ranked_coins"]):
             return ()
-        count = max(int(self.rules["minimum_held_coins"]), round(share * len(ranked)))
-        return tuple(i for _, _, i in sorted(ranked)[:count])
+        return tuple(i for _, _, i in sorted(rows))
+
+    def count(self, ranked: Sequence[int], share: float) -> int:
+        return max(int(self.rules["minimum_held_coins"]), round(share * len(ranked)))
+
+    def picks(self, day: int, lookback: int, share: float) -> tuple[int, ...]:
+        """The strongest coins at this day's open."""
+
+        ranked = self.ranked(day, lookback)
+        return ranked[: self.count(ranked, share)]
 
     def _spread(self, picks: Callable[[int], Sequence[int]], rising: frozenset[int]) -> list[Weights]:
         """Each day replaces one part of the portfolio, so no weekday is chosen."""
@@ -179,7 +187,10 @@ class Result:
 
 
 def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, float]) -> Result:
-    """Trade to the target weights at every open and pay costs on the traded amount."""
+    """Trade to the target weights at every open and pay costs on the traded amount.
+
+    A negative weight is a short position.
+    """
 
     fee, slippage = float(cost["fee"]) / 10_000, float(cost["slippage"]) / 10_000
     rate = fee + slippage
@@ -205,11 +216,12 @@ def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, f
             raise CoinRotationError("simulated equity is not positive")
         held = {i: w * (1 + market.lanes[i].gain(day)) / (1 + total) for i, w in target.items()}
         daily.append(total)
-    if daily:  # The account is sold at the end.
-        daily[-1] -= sum(held.values()) * rate
-        turnover += sum(held.values())
+    if daily:  # Every position is closed at the end.
+        closed = sum(map(abs, held.values()))
+        daily[-1] -= closed * rate
+        turnover += closed
         for i, weight in held.items():
-            by_coin[market.lanes[i].symbol] -= weight * rate
+            by_coin[market.lanes[i].symbol] -= abs(weight) * rate
     parts = {
         "price": price,
         "funding": funding,

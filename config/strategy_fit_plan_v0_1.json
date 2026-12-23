@@ -1,0 +1,250 @@
+{
+  "schema": "qookey-strategy-fit-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-strategy-fit-v0-1-authority.json",
+  "purpose": "For each market situation and time frame, compare how the finished strategies did after costs, so that the website and the research traders can name the best fit or say that none fits.",
+  "known_before_this_plan": [
+    "Every strategy listed here was rejected in its own evaluation.",
+    "Choosing by market state was rejected on Binance BTC, ETH and SOL with three other states (config/market_state_strategy_selection_plan_v0_1.json). Shifted labels did better in 77 percent of the cases.",
+    "The yearly results of every strategy were known. Its results per situation were not."
+  ],
+  "situation": {
+    "bars": "Closed bars of the coin itself, on the chosen time frame",
+    "direction": {
+      "UP": "EMA20 > EMA50 > EMA200",
+      "DOWN": "EMA20 < EMA50 < EMA200",
+      "MIXED": "Any other order"
+    },
+    "movement": {
+      "ACTIVE": "ATR14 divided by the close is above its median over the previous 100 bars",
+      "QUIET": "Any other value"
+    },
+    "minimum_closed_bars": 200,
+    "why_not_the_earlier_states": "There RANGE covered 86 percent of the time and UP and DOWN rested on few trades."
+  },
+  "sources": {
+    "PIONEX_ALL_COINS": {
+      "plan": "config/generated_pionex_batch_2_evaluation_v0_1.json",
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "maximum_requests": 6000
+    },
+    "BINANCE_BTC_ETH_SOL": {
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "maximum_requests": 600
+    }
+  },
+  "strategy_rule": "One parameter set per idea and time frame: the one with the best worst year in the finished evaluations. Left out: grids, because they have no single entry, and the comparison versions, except the plain trendline break, which was later tested as a strategy of its own. Fibonacci pullbacks are left out because they were not better than ordinary ones.",
+  "periods": {
+    "1H": {
+      "source": "BINANCE_BTC_ETH_SOL",
+      "strategies": {
+        "trend-following": {
+          "name": "趨勢跟隨",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0014-06261edeeae4"
+        },
+        "breakout": {
+          "name": "突破",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0080-db342e6b888e"
+        },
+        "mean-reversion": {
+          "name": "均值回歸",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0042-554ed08fa4f5"
+        },
+        "squeeze-release-calm": {
+          "name": "壓縮後突破＋低波動",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-1-c89c40b2f2d00748"
+        },
+        "trend-pullback": {
+          "name": "趨勢拉回",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-1-5bea5b95fecb1433"
+        },
+        "volume-thrust-long-trend": {
+          "name": "放量上漲＋長期趨勢",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-1-b95f15ff712d5994"
+        }
+      }
+    },
+    "4H": {
+      "source": "PIONEX_ALL_COINS",
+      "strategies": {
+        "trend-following": {
+          "name": "趨勢跟隨",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0020-42f1bc197121"
+        },
+        "breakout": {
+          "name": "突破",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0095-164f67612ad1"
+        },
+        "mean-reversion": {
+          "name": "均值回歸",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0054-71b8a4a7c16e"
+        },
+        "trendline-2140": {
+          "name": "2140 趨勢線反轉",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0004-50ba92d470c8"
+        },
+        "trendline-break": {
+          "name": "趨勢線突破",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0008-7cf923637943"
+        },
+        "failed-breakout-short": {
+          "name": "2140 假突破做空",
+          "direction": "SHORT",
+          "candidate_id": "sr-v0-1-0001-2cc723c70499"
+        },
+        "macd-turn-long-trend": {
+          "name": "MACD 轉強＋長期趨勢",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-4df219f1776a3994"
+        },
+        "rsi-recovery-calm": {
+          "name": "RSI 回升＋低波動",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-00f383b737d6e331"
+        },
+        "squeeze-release-active": {
+          "name": "壓縮後突破＋高波動",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-ef1d4398d6008fbb"
+        },
+        "squeeze-release": {
+          "name": "壓縮後突破",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-bea341c1a3f86a6b"
+        },
+        "trend-pullback": {
+          "name": "趨勢拉回",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-5c6e0a9739ed0c77"
+        },
+        "volume-thrust": {
+          "name": "放量上漲",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-18e81b6c696d21ed"
+        }
+      }
+    },
+    "1D": {
+      "source": "PIONEX_ALL_COINS",
+      "strategies": {
+        "trend-following": {
+          "name": "趨勢跟隨",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0017-86c691f587f4-1d"
+        },
+        "breakout": {
+          "name": "突破",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0090-78a250614bee-1d"
+        },
+        "mean-reversion": {
+          "name": "均值回歸",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0060-76c14352d1d0-1d"
+        },
+        "trendline-2140": {
+          "name": "2140 趨勢線反轉",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0002-04278d531834-1d"
+        },
+        "trendline-break": {
+          "name": "趨勢線突破",
+          "direction": "LONG",
+          "candidate_id": "sr-v0-1-0006-be66addde5be-1d"
+        },
+        "failed-breakout-short": {
+          "name": "2140 假突破做空",
+          "direction": "SHORT",
+          "candidate_id": "sr-v0-1-0001-2cc723c70499-1d"
+        },
+        "macd-turn": {
+          "name": "MACD 轉強",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-fcef795094a16e48"
+        },
+        "rsi-recovery": {
+          "name": "RSI 回升",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-05a2b1ae745d505c"
+        },
+        "momentum-calm": {
+          "name": "動能＋低波動",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-f1ef4af1db5d8c75"
+        },
+        "momentum-long-trend": {
+          "name": "動能＋長期趨勢",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-8e2ba811c37db69d"
+        },
+        "range-bounce-quick": {
+          "name": "區間低點反彈＋高波動（快速出場）",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-32d22688bf18884a"
+        },
+        "range-bounce-wide": {
+          "name": "區間低點反彈＋高波動（寬停損）",
+          "direction": "LONG",
+          "candidate_id": "sg-v0-2-4802a3c3b0bde485"
+        }
+      }
+    }
+  },
+  "no_table": {
+    "1W": "No strategy was tested on weekly bars, and most coins have fewer than 200 weeks.",
+    "stocks_funds_commodities": "These tokens were in none of the evaluations."
+  },
+  "rule": {
+    "result_unit": "R after fees, slippage and funding. One R is the loss at the stop.",
+    "minimum_trades_per_year": 30,
+    "profit_in_every_year": true,
+    "standard_errors": 1.645,
+    "standard_error_samples": "Calendar weeks, because the coins move together",
+    "minimum_share_of_settings": 0.5,
+    "profit_after_stress_costs": true,
+    "profit_with_delisted_coins": "4H and 1D",
+    "choice": "The fitting strategy with the highest mean minus 1.645 standard errors. No fit means no strategy.",
+    "label_shifts": 200
+  },
+  "limits": [
+    "The table compares about 180 combinations without a correction for their number, so some fits will be luck.",
+    "The parameter sets were chosen on the same years, which flatters every result.",
+    "1H rests on three large coins of another exchange.",
+    "Entry is the next open. The live page shows the last close instead."
+  ],
+  "trial_budget": {
+    "new_parameter_sets": 0,
+    "choice_by_situation_counts_as": {
+      "config/strategy_trial_budget_pionex_v0_1.json": 2,
+      "config/strategy_trial_budget_v0_1.json": 1
+    }
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "validation_year_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

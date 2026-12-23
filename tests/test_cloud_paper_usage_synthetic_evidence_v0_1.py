@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 try:
     from scripts.cloud_paper_usage_synthetic_evidence_v0_1 import produce_evidence
@@ -44,6 +45,29 @@ class SyntheticUsageEvidenceTests(unittest.TestCase):
                 produce_evidence(output, run_id="not-a-run", source_sha="a" * 40)
             self.assertFalse(output.exists())
 
+    def test_only_the_triggers_of_the_ci_workflow_may_run_it(self):
+        from scripts import cloud_paper_usage_synthetic_evidence_v0_1 as script
+
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
+        triggers = workflow.read_text(encoding="utf-8").split("\non:\n", 1)[1].split("\npermissions:")[0]
+        environment = {
+            "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "qookey109-pixel/crypto-autopilot",
+            "GITHUB_RUN_ID": "101", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "a" * 40,
+        }
+        for event in ("push", "pull_request", "workflow_dispatch", "schedule"):
+            with (
+                self.subTest(event=event),
+                tempfile.TemporaryDirectory() as temp,
+                mock.patch.dict("os.environ", {**environment, "GITHUB_EVENT_NAME": event}),
+                mock.patch("sys.argv", ["x", "--synthetic-only", "--output", f"{temp}/evidence"]),
+                mock.patch("builtins.print"),
+            ):
+                if f"  {event}:" in triggers:
+                    script.main()
+                    self.assertTrue(Path(temp, "evidence/manifest.json").is_file())
+                else:
+                    with self.assertRaisesRegex(SystemExit, "GITHUB_CI_REQUIRED"):
+                        script.main()
 
     def test_artifact_readback_requires_identical_complete_file_set(self):
         import shutil

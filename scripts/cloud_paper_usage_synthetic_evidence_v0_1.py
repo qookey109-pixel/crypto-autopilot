@@ -164,7 +164,8 @@ def main():
     args = parser.parse_args()
     if (os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("GITHUB_REPOSITORY") != "qookey109-pixel/crypto-autopilot"
-            or os.environ.get("GITHUB_EVENT_NAME") not in ("pull_request", "push")):
+            or os.environ.get("GITHUB_EVENT_NAME")
+            not in ("pull_request", "push", "workflow_dispatch")):
         raise SystemExit("SYNTHETIC_EVIDENCE_GITHUB_CI_REQUIRED")
     run_id = f'github-{os.environ.get("GITHUB_RUN_ID", "")}-{os.environ.get("GITHUB_RUN_ATTEMPT", "")}'
     if args.verify_dir:
