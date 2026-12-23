@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { TABLE, NONE } = require("./strategy-fit.fixture.cjs");
 
 const HOUR = 3_600_000;
 const STEPS = { "1H": HOUR, "4H": 4 * HOUR, "1D": 24 * HOUR, "1W": 168 * HOUR };
@@ -21,11 +22,11 @@ const prices = Array.from({ length: 300 }, (_, index) => {
   return [open, Math.max(open, close) + 1, Math.min(open, close) - 1, close].map(value => Number(value.toFixed(2)));
 });
 
-async function open(page, address = "#chart/BTC") {
+async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
   await page.route("**/data/coin-plans/**", route => {
     const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/coin-plans/")[1]).replace(".json", "");
     if (name === "market") return route.fallback();
-    if (name === "index") return route.fulfill({ json: INDEX });
+    if (name === "index") return route.fulfill({ json: { ...INDEX, coins } });
     const [, file, period] = name.match(/^bars\/(.+)-(\w\w)$/) ?? [];
     if (file && file !== "NEW") {
       const step = STEPS[period];
@@ -38,8 +39,13 @@ async function open(page, address = "#chart/BTC") {
       const candles = prices.slice(0, 90).map((row, index) => [now - (90 - index) * 4 * HOUR, ...row]);
       return route.fulfill({ json: { schema: INDEX.schema, id: "NEW", periods: { "4H": { status: "SHORT_HISTORY", candles } } } });
     }
+    if (name === "FIT") {
+      const waits = { status: "WAIT", reason: "NONE_FITS", fit: NONE };
+      return route.fulfill({ json: { schema: INDEX.schema, id: "FIT", periods: { "4H": waits, "1W": { status: "SHORT_HISTORY", bars: 90 } } } });
+    }
     return route.fulfill({ status: 404, body: "" });
   });
+  await page.route("**/data/strategy-fit.json", route => route.fulfill({ json: TABLE }));
   await page.goto(`./${address}`);
 }
 const ready = page => expect(page.locator("#chart-source")).toContainText("收盤");
@@ -162,6 +168,60 @@ test("a coin without a chart file shows the bars of its plan, and says when ther
   await expect(page.locator("#chart-source")).toContainText("先顯示最近 90 根");
   await page.locator('[data-period="1W"]').click();
   await expect(page.locator("#chart-empty")).toHaveText("Pionex 沒有提供 NEW 的週線 K 線。");
+});
+
+test("the plan of the period stands beside the chart and its prices are drawn until it ends", async ({ page }) => {
+  const plan = { status: "PLAN", direction: "LONG", family: "BREAKOUT", strategy: "volume-thrust", entry: 101, stop: 90, target: 123, rewardRisk: 2, barCloseMs: now - 5 * 4 * HOUR };
+  await open(page, "#chart/BTC", [coin("BTC", { plans: { ...coin("BTC").plans, "4H": plan } }),
+    coin("ETH", { price: 124, plans: { ...coin("ETH").plans, "4H": plan } })]);
+  await ready(page);
+  const planDrawn = async () => (await indicators(page)).includes("plan");
+  const side = page.locator("#chart-plan");
+  await expect(side).toContainText("做多 · 放量上漲");
+  await expect(side).toContainText("123");
+  expect(await planDrawn()).toBe(true);
+  // The axis leaves room for the target, far above the candles.
+  const top = await page.evaluate(() => QookeyChart.chart.convertToPixel([{ value: 123 }], { paneId: "candle_pane" })[0].y);
+  expect(top).toBeGreaterThan(0);
+  const toggle = page.locator("#chart-plan-lines");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await planDrawn()).toBe(false);
+  await toggle.click();
+  expect(await planDrawn()).toBe(true);
+  await page.locator('[data-indicator="macd"]').click();
+  expect(await planDrawn()).toBe(true);
+  await page.locator('[data-period="1D"]').click();
+  await expect(side).toContainText("觀望");
+  expect(await planDrawn()).toBe(false);
+  await page.locator('[data-period="3D"]').click();
+  await expect(side).toContainText("三日線沒有交易方案");
+  await page.locator('[data-period="4H"]').click();
+  await expect(side).toContainText("做多 · 放量上漲");
+
+  await page.evaluate(() => { window.location.hash = "#chart/ETH"; });
+  await expect(side).toContainText("已結束");
+  expect(await planDrawn()).toBe(false);
+  await expect(toggle).toBeDisabled();
+});
+
+test("the chart says which strategy fits the situation of its coin", async ({ page }) => {
+  const plan = { status: "PLAN", direction: "LONG", family: "BREAKOUT", entry: 101, stop: 90, target: 123, rewardRisk: 2, barCloseMs: now - 4 * HOUR };
+  await open(page, "#chart/FIT", [coin("FIT"), coin("ETH", { plans: { ...coin("ETH").plans, "4H": plan } })]);
+  await ready(page);
+  const side = page.locator("#chart-plan");
+  const best = page.locator("#chart-strategy-fit");
+  await expect(side).toContainText("眼前狀況是空頭排列、波動比平常大。測試過的 3 個策略，在這種狀況下都不合格，先不要交易。");
+  await expect(best.locator("tbody tr")).toHaveText([/放量上漲900 筆\+0\.03R/, /假突破做空次數太少40 筆\+0\.20R/, /突破2,400 筆−0\.08R/]);
+  await expect(best).toContainText("這幾個都不合格");
+  await page.locator('#chart-periods [data-period="1W"]').click();
+  await expect(side).toContainText("目前只有 90 根");
+  await expect(best).toBeEmpty();
+  // The shape of the chart alone is not a tested strategy.
+  await page.evaluate(() => { window.location.hash = "#chart/ETH"; });
+  await page.locator('#chart-periods [data-period="4H"]').click();
+  await expect(side).toContainText("線圖偏多，未測試");
+  await expect(best).toBeEmpty();
 });
 
 test("broken saved settings and lines are ignored", async ({ page }) => {

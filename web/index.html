@@ -239,7 +239,7 @@
         <div class="chart-body" id="chart-body" hidden>
           <div class="chart-options">
             <form class="search-line" id="chart-coin-form"><label for="chart-coin">幣種</label><input id="chart-coin" list="chart-coins" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /><datalist id="chart-coins"></datalist></form>
-            <div class="tabs chart-scale"><button type="button" id="chart-log" aria-pressed="false">對數刻度</button></div>
+            <div class="tabs chart-scale"><button type="button" id="chart-log" aria-pressed="false">對數刻度</button><button type="button" id="chart-plan-lines" aria-pressed="false">方案價位</button></div>
             <div class="tabs" id="chart-periods" role="group" aria-label="週期"></div>
             <div class="tabs" id="chart-indicators" role="group" aria-label="指標"></div>
           </div>
@@ -261,6 +261,11 @@
               <p class="chart-empty" id="chart-empty" hidden></p>
               <p class="chart-message" id="chart-message" role="status"></p>
             </div>
+            <aside class="chart-side" aria-labelledby="chart-plan-heading">
+              <h3 id="chart-plan-heading">這個週期的方案</h3>
+              <div id="chart-plan"></div>
+              <div id="chart-strategy-fit"></div>
+            </aside>
           </div>
           <div class="chart-notes">
             <p>指標和畫線只用來看圖，不是買賣訊號，也不會影響模擬帳戶。</p>

@@ -59,7 +59,7 @@ globalThis.QookeyStrategyFit = (() => {
       || (right.mean_r ?? -99) - (left.mean_r ?? -99));
   }
 
-  // The answer for one coin and time frame, for the dark box of the plans page.
+  // The answer for one coin and time frame, for the dark box of the plans page and beside the chart.
   function sentence(period, plan) {
     const { fit } = plan;
     if (!fit?.situation) return "";
@@ -68,16 +68,16 @@ globalThis.QookeyStrategyFit = (() => {
     const row = table?.periods[period];
     if (!row) return "";
     const { closest, results } = row.situations[fit.situation];
-    const record = key => `過去 ${count(results[key].trades)} 筆交易，扣掉成本後平均每筆 ${signed(results[key].mean_r)}R`;
+    const past = key => `過去 ${count(results[key].trades)} 筆交易，扣掉成本後平均每筆 ${signed(results[key].mean_r)}R`;
     if (!fit.strategy) {
       return `${now}測試過的 ${Object.keys(results).length} 個策略，在這種狀況下都不合格，先不要交易。${closest
-        ? `最接近的是「${strategyName(closest)}」：${record(closest)}，但${failed(results[closest]).join("、")}。` : ""}`;
+        ? `最接近的是「${strategyName(closest)}」：${past(closest)}，但${failed(results[closest]).join("、")}。` : ""}`;
     }
-    const past = `${now}適合的是「${strategyName(fit.strategy)}」：${record(fit.strategy)}。`;
-    if (plan.status !== "PLAN") return `${past}現在還沒有進場訊號，先等。`;
+    const answer = `${now}適合的是「${strategyName(fit.strategy)}」：${past(fit.strategy)}。`;
+    if (plan.status !== "PLAN") return `${answer}現在還沒有進場訊號，先等。`;
     return plan.barsAgo
-      ? `${past}訊號出現在 ${plan.barsAgo} 根 K 線前，那時的進場價是 ${planPrice(plan.entry)}，現在才進場和測試的條件不同。`
-      : `${past}最新收盤的 K 線剛出現訊號。`;
+      ? `${answer}訊號出現在 ${plan.barsAgo} 根 K 線前，那時的進場價是 ${planPrice(plan.entry)}，現在才進場和測試的條件不同。`
+      : `${answer}最新收盤的 K 線剛出現訊號。`;
   }
 
   function signalText({ direction, barsAgo, entry, stop, target }) {
@@ -87,6 +87,25 @@ globalThis.QookeyStrategyFit = (() => {
 
   function head(...names) {
     return homeNode("thead", "", homeNode("tr", "", ...names.map(name => homeNode("th", "", name))));
+  }
+
+  const record = cell => [homeNode("td", "", `${count(cell.trades)} 筆`),
+    homeNode("td", cell.status === "TOO_FEW" ? "" : tone(cell.mean_r), cell.trades ? `${signed(cell.mean_r)}R` : "—")];
+
+  // The first lines of the comparison, for the narrow column beside the chart.
+  function brief(period, plan) {
+    const fit = plan?.fit;
+    const row = table?.periods[period];
+    if (!fit?.signals || !row) return [];
+    const rows = ranked(row, fit.situation).slice(0, 5);
+    return [
+      homeNode("h3", "", "這種狀況下的前 5 名"),
+      homeNode("table", "fit-table", head("策略", "過去交易", "平均每筆"),
+        homeNode("tbody", "", ...rows.map(([key, cell]) => homeNode("tr", key === fit.strategy ? "chosen" : "",
+          homeNode("td", "", row.strategies[key].name,
+            ...(cell.status === "TOO_FEW" ? [homeNode("small", "", VERDICTS.TOO_FEW)] : [])), ...record(cell))))),
+      homeNode("p", "", `已扣成本。${rows.some(([, cell]) => cell.status === "FIT") ? "" : "這幾個都不合格。"}1R 是停損時會虧的金額。`)
+    ];
   }
 
   // The comparison for one coin and time frame. Empty when there is nothing to compare.
@@ -105,8 +124,7 @@ globalThis.QookeyStrategyFit = (() => {
         return homeNode("tr", chosen ? "chosen" : "",
           homeNode("td", "", homeNode("strong", "", row.strategies[key].name),
             ...(signals[key] ? [homeNode("small", "", signalText(signals[key]))] : [])),
-          homeNode("td", "", `${count(cell.trades)} 筆`),
-          homeNode("td", cell.status === "TOO_FEW" ? "" : tone(cell.mean_r), cell.trades ? `${signed(cell.mean_r)}R` : "—"),
+          ...record(cell),
           homeNode("td", cell.status === "FIT" ? "long" : "", VERDICTS[cell.status] ?? "—",
             ...(key === closest ? [homeNode("small", "", "最接近")] : [])));
       })));
@@ -139,5 +157,5 @@ globalThis.QookeyStrategyFit = (() => {
     ];
   }
 
-  return Object.freeze({ load, panel, sentence, situationName, strategyName, coverage });
+  return Object.freeze({ load, panel, brief, sentence, situationName, strategyName, coverage });
 })();

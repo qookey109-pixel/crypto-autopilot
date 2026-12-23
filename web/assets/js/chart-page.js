@@ -59,7 +59,8 @@
     numbers: Object.fromEntries(Object.entries(INDICATORS).filter(([, item]) => item.numbers).map(([name, item]) =>
       [name, validNumbers(name, saved.numbers?.[name]) ? saved.numbers[name] : item.numbers])),
     log: saved.log === true,
-    magnet: saved.magnet === true
+    magnet: saved.magnet === true,
+    planLines: saved.planLines !== false
   };
   let index = null;
   let chart = null;
@@ -68,9 +69,13 @@
   let selected = null;
   let cleared = null;
   let wanted = 0;
+  let planShown = "";
+  // The own file of a coin says which strategy fits its situation. The list does not.
+  let details = { coin: null, periods: null };
 
   const saveSettings = () => write(SETTINGS_KEY, {
-    period: state.period, shown: [...state.shown], numbers: state.numbers, log: state.log, magnet: state.magnet
+    period: state.period, shown: [...state.shown], numbers: state.numbers, log: state.log, magnet: state.magnet,
+    planLines: state.planLines
   });
   const say = text => { element("chart-message").textContent = text; };
 
@@ -176,6 +181,50 @@
           ctx.fillText(String(Math.abs(count)), xAxis.convertToPixel(at),
             yAxis.convertToPixel(up ? bars[at].high : bars[at].low) + (up ? -4 : 4));
         }
+        return true;
+      }
+    });
+    // The entry, stop and target of the plan, from the bar that gave it. The three values are
+    // figures as well, so that the price axis always leaves room for them.
+    library.registerIndicator({
+      name: "qookey-plan", shortName: "方案", series: "price",
+      figures: ["entry", "stop", "target"].map(key => ({ key, type: "line" })),
+      calc: (bars, { extendData: plan }) => {
+        const start = planStart(bars, plan);
+        return bars.map((_, at) => (at < start ? {} : { entry: plan.entry, stop: plan.stop, target: plan.target }));
+      },
+      createTooltipDataSource: () => ({ name: "", calcParamsText: "", features: [], legends: [] }),
+      draw: ({ ctx, chart: owner, indicator: { extendData: plan }, bounding, xAxis, yAxis }) => {
+        const left = Math.max(xAxis.convertToPixel(planStart(owner.getDataList(), plan)), 0);
+        if (left >= bounding.width) return true;
+        const y = Object.fromEntries(["entry", "stop", "target"].map(key => [key, yAxis.convertToPixel(plan[key])]));
+        for (const [key, tint] of [["target", "--rise-tint"], ["stop", "--fall-tint"]]) {
+          ctx.fillStyle = `rgba(${colour(tint)}, .14)`;
+          ctx.fillRect(left, Math.min(y.entry, y[key]), bounding.width - left, Math.abs(y[key] - y.entry));
+        }
+        ctx.font = `12px ${colour("--font-mono")}`;
+        ctx.textAlign = "right";
+        for (const [key, label, tone] of [["target", "目標", "--rise"], ["entry", plan.strategy ? "進場" : "未驗證 進場", "--ink"], ["stop", "停損", "--fall"]]) {
+          ctx.strokeStyle = colour(tone);
+          ctx.lineWidth = 1.5;
+          // Dashed and named, unless a tested strategy gave the plan. The rest only fits the shape of the chart.
+          ctx.setLineDash(plan.strategy ? [] : [6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(left, y[key]);
+          ctx.lineTo(bounding.width, y[key]);
+          ctx.stroke();
+          // Away from the target or stop area it belongs to, on a plain ground over the candles.
+          const above = key === "entry" ? y.target > y.entry : y[key] < y.entry;
+          const text = `${label} ${price(plan[key])}`;
+          const width = ctx.measureText(text).width;
+          const top = y[key] + (above ? -17 : 2);
+          ctx.fillStyle = `${colour("--card")}cc`;
+          ctx.fillRect(bounding.width - width - 8, top, width + 6, 15);
+          ctx.fillStyle = colour(tone);
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, bounding.width - 5, top + 8);
+        }
+        ctx.setLineDash([]);
         return true;
       }
     });
@@ -399,10 +448,39 @@
       }, true);
       if (item.pane) chart.setPaneOptions({ id: `pane-${name}`, height: 92, minHeight: 60 });
     }
+    // The plan went with the others.
+    planShown = "";
+    showPrice();
   }
 
   function showScale() {
     chart.overrideYAxis({ paneId: "candle_pane", name: state.log ? "logarithm" : "normal" });
+  }
+
+  // The bar whose close gave the plan. An old plan can start before the first bar.
+  const planStart = (bars, plan) => Math.max(bars.findLastIndex(bar => bar.timestamp < plan.barCloseMs), 0);
+
+  // The plan of this coin and period, beside the chart and as three prices on it. A plan
+  // whose stop or target has been passed is only named.
+  function showPlan(value) {
+    const { coin, period } = state;
+    const own = details.coin === coin ? details.periods?.[period] : null;
+    const plan = coin.plans[period] && { ...coin.plans[period], ...own };
+    const live = plan?.status === "PLAN" && !planEnding(plan, value);
+    const lines = live && state.planLines;
+    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own)].join();
+    if (now === planShown) return;
+    planShown = now;
+    element("chart-plan-lines").setAttribute("aria-pressed", String(state.planLines));
+    element("chart-plan-lines").disabled = !live;
+    chart.removeIndicator({ name: "qookey-plan" });
+    if (lines) chart.createIndicator({ name: "qookey-plan", paneId: "candle_pane", extendData: plan }, true);
+    const link = homeNode("a", "", "看方案明細");
+    link.href = `#plans/${encodeURIComponent(coin.id)}`;
+    element("chart-plan").replaceChildren(...(plan
+      ? [planJudgement({ ...coin, price: value }, period, plan), ...planSummary(plan), homeNode("p", "", link)]
+      : [homeNode("p", "", "三日線沒有交易方案，請選其他週期。")]));
+    element("chart-strategy-fit").replaceChildren(...globalThis.QookeyStrategyFit.brief(period, plan));
   }
 
   // The live price of the shared connection when there is one, otherwise the hourly price.
@@ -415,6 +493,7 @@
     element("chart-price").textContent = known ? planPrice(value) : "—";
     element("chart-price-time").textContent = !known ? "目前沒有報價"
       : isLive ? "即時價格" : `${homeTime(index.pricesAtMs)} 的價格`;
+    showPlan(value);
     const bars = chart?.getDataList() ?? [];
     if (!known || !bars.length) return;
     const points = [{ timestamp: bars.at(-1).timestamp, value }];
@@ -435,9 +514,10 @@
     element("chart-canvas").setAttribute("aria-label", `${coin.id} ${PERIODS[period].label} K 線圖`);
     window.history.replaceState(window.history.state, "", `#chart/${encodeURIComponent(coin.id)}`);
     globalThis.QookeyLiveMarket.follow("chart", [coin.symbol]);
-    let result = null;
-    try { result = await readBars(coin, period); } catch { /* The message below says so. */ }
+    // A failed read of the bars is null. The message below says so.
+    const [result, periods] = await Promise.all([readBars(coin, period).catch(() => null), readPlanPeriods(coin)]);
     if (request !== wanted) return;
+    details = { coin, periods };
     const bars = result?.bars ?? [];
     element("chart-body").removeAttribute("aria-busy");
     element("chart-empty").hidden = bars.length > 0;
@@ -548,6 +628,11 @@
     });
     element("chart-delete").addEventListener("click", removeSelected);
     element("chart-clear").addEventListener("click", clearOrRestore);
+    element("chart-plan-lines").addEventListener("click", () => {
+      state.planLines = !state.planLines;
+      saveSettings();
+      showPrice();
+    });
     element("chart-log").addEventListener("click", () => {
       state.log = !state.log;
       saveSettings();

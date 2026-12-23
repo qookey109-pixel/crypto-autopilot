@@ -63,6 +63,7 @@ EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
 IDEA_YEARS_REPORT = "qookey-generated-idea-earlier-years-report-v0.1"
 HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
+FUNDING_PORTFOLIO_REPORT = "qookey-funding-portfolio-report-v0.1"
 ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
@@ -79,8 +80,9 @@ CHANCE = {
 }
 FIXED_VERSION_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
-    "total_return_pct", "always_hedged_total_return_pct", "annualized_sharpe",
-    "daily_drawdown_pct", "average_exposure", "result_parts",
+    "total_return_pct", "always_hedged_total_return_pct", "always_hedged_year_return_pct",
+    "dollar_interest_total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
+    "worst_day_pct", "average_exposure", "result_parts",
 )
 RANKING_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_return_with_delisted_coins_pct",
@@ -484,6 +486,9 @@ def _explain(
         return _explain_fixed_versions(report, named, found, read)
     if schema == HEDGED_REPORT:
         return _explain_hedged_funding(report, plan, read)
+    if schema == FUNDING_PORTFOLIO_REPORT:
+        return _explain_funding_portfolio(
+            report, load_plan(report["run"]["plan"], read), read)
     if schema in (ROTATION_REPORT, LONG_SHORT_REPORT):
         return _explain_ranking(report, load_plan(report["run"]["plan"], read), read)
     policy = read(shared["selection"]["policy"])
@@ -654,6 +659,11 @@ def _version_gates(
         rows["better_than_always_hedged"] = _gate(
             "BETTER_THAN_ALWAYS_HEDGED", total > control,
             {"return_pct_above": round(control, 4)}, {"return_pct": round(total, 4)})
+        if "dollar_interest_total_return_pct" in version:
+            idle = version["dollar_interest_total_return_pct"]
+            rows["better_than_dollar_interest"] = _gate(
+                "BETTER_THAN_DOLLAR_INTEREST", total > idle,
+                {"return_pct_above": round(idle, 4)}, {"return_pct": round(total, 4)})
         rows["profit_exceeds_drawdown"] = _gate(
             "PROFIT_EXCEEDS_DRAWDOWN", total > drawdown,
             {"return_pct_above": round(drawdown, 4)}, {"return_pct": round(total, 4)})
@@ -747,16 +757,17 @@ def _part_findings(
             for code, found in causes.items() if found]
 
 
-def _explain_hedged_funding(
-    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
-) -> list[dict[str, Any]]:
-    """Explain the one version that buys spot and shorts the perpetual."""
+def _explain_hedged(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read, name: str,
+    symbols: Sequence[str],
+) -> dict[str, Any]:
+    """Explain one version that buys spot and shorts the perpetual, whatever its account."""
 
-    result, horizon, name = report["result"], "POSITION", "HEDGED_FUNDING"
-    data, years = plan["data"], report["setting_year_return_pct"]
+    result, horizon = report["result"], "POSITION"
     [item] = _explain_fixed_versions(
-        {**report, "versions": {name: result}, "setting_year_return_pct": {name: years}},
-        {**plan, "data": {**data, "coins": [{"symbol": s} for s in data["symbols"]]},
+        {**report, "versions": {name: result},
+         "setting_year_return_pct": {name: report["setting_year_return_pct"]}},
+        {**plan, "data": {**plan["data"], "coins": [{"symbol": s} for s in symbols]},
          "strategy": {**plan["strategy"], "horizon": horizon, "versions": [name]}},
         hedged.settings(plan), read)
     parts = result["result_parts"]
@@ -768,6 +779,16 @@ def _explain_hedged_funding(
             "measured": {name: result["total_return_pct"],
                          hedged.ALWAYS: result["always_hedged_total_return_pct"]}})
     item["result"]["candidates"][name]["cost_breakdown"] = parts
+    return item
+
+
+def _explain_hedged_funding(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain the version in which every coin had an account of its own."""
+
+    data, horizon = plan["data"], "POSITION"
+    item = _explain_hedged(report, plan, read, "HEDGED_FUNDING", data["symbols"])
     [perpetual] = item["data_used"]
     return [{
         **item,
@@ -777,6 +798,27 @@ def _explain_hedged_funding(
         "trials": [*item["trials"], f"{hedged.ALWAYS}:{horizon}"],
         "extra": {**item["extra"], "group": f"{hedged.HEDGED}:{horizon}"},
     }]
+
+
+def _explain_funding_portfolio(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain the version whose one account goes to the coins with the highest funding."""
+
+    data, result, name = plan["data"], report["result"], "FUNDING_PORTFOLIO"
+    # The plan takes the gates of the first version, but not their share of the policy alpha.
+    gates = {k: v for k, v in plan["gates"].items() if k != "share_of_policy_alpha"}
+    symbols = [c["symbol"] for c in data["coins"]]
+    item = _explain_hedged(report, {**plan, "gates": gates}, read, name, symbols)
+    if not result["checks"]["better_than_dollar_interest"]:
+        item["findings"].append({
+            "code": "NOT_BETTER_THAN_IDLE_DOLLARS", "horizon": "POSITION",
+            "measured": {name: result["total_return_pct"],
+                         "dollar_interest": result["dollar_interest_total_return_pct"]}})
+    [perpetual] = item["data_used"]
+    pairs = [data["spot_pairs"].get(symbol, (symbol, 1))[0] for symbol in symbols]
+    return [{**item, "more_data": [
+        {**perpetual, "provider": data["spot_provider"], "symbols": pairs}]}]
 
 
 def _ranking_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: float) -> list:
@@ -1042,7 +1084,9 @@ def evaluation_records(
     run = report["run"]
     plan = read(run["plan"])
     shared = read(plan["shared_plan"]) if "shared_plan" in plan else plan
-    costs = shared["costs_bps_per_side"]
+    # A plan can take its costs from another plan than its data.
+    source = plan.get("sections_from", {}).get("costs_bps_per_side")
+    costs = (read(source) if source else shared)["costs_bps_per_side"]
     records = []
     for item in _explain(report, plan, shared, read, settings, earlier, load_plan):
         family, result, horizons = item["family"], item["result"], item["horizons"]

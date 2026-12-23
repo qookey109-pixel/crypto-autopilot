@@ -367,6 +367,9 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
   `technical.py`. They are for reading a chart. None of them is a validated signal.
 - Lines, periods and settings stay in the browser of the reader, under `qookey-chart` and
   `qookey-chart-lines`. They are never sent anywhere.
+- The plan of the chosen period stands beside the chart, and its entry, stop and target are
+  drawn on it from the bar that gave it. A plan that has ended is not drawn. 3D has no plans.
+  Below it stand the five strategies that did best in the present situation of the coin.
 - The latest price follows the live relay as on the plans page.
 
 ## Coin logos
