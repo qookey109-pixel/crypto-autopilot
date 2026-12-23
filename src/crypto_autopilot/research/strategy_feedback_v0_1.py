@@ -15,6 +15,7 @@ from typing import Any
 
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
+from crypto_autopilot.research import coin_rotation_v0_1 as rotation
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
 from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
@@ -60,6 +61,7 @@ EARLIER_YEARS_REPORT = "qookey-daily-breakout-earlier-years-report-v0.1"
 TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
 IDEA_YEARS_REPORT = "qookey-generated-idea-earlier-years-report-v0.1"
 HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
+ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -76,6 +78,11 @@ FIXED_VERSION_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
     "total_return_pct", "always_hedged_total_return_pct", "annualized_sharpe",
     "daily_drawdown_pct", "average_exposure", "result_parts",
+)
+ROTATION_FIGURES = (
+    "year_return_pct", "year_buy_and_hold_return_pct", "year_return_with_delisted_coins_pct",
+    "total_return_pct", "every_coin", "annualized_sharpe", "daily_drawdown_pct",
+    "average_exposure", "average_yearly_turnover", "result_parts_pct", "coins_held",
 )
 PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
 TRADER_DAY = "qookey-research-traders-day-v0.1"
@@ -473,6 +480,8 @@ def _explain(
         return _explain_fixed_versions(report, named, found, read)
     if schema == HEDGED_REPORT:
         return _explain_hedged_funding(report, plan, read)
+    if schema == ROTATION_REPORT:
+        return _explain_rotation(report, load_plan(report["run"]["plan"], read), read)
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
@@ -649,6 +658,18 @@ def _version_gates(
     return list(rows.values())
 
 
+def _follows_the_market(result: Mapping[str, Any], horizon: str) -> list[dict[str, Any]]:
+    """Name a rule that earned in each year when the coins rose and lost in each other year."""
+
+    years = result["year_return_pct"]
+    market = result.get("year_buy_and_hold_return_pct", years)
+    same = all((mine > 0) == (coins > 0) for mine, coins in zip(years, market, strict=True))
+    if market is years or not same or min(years) > 0 or max(years) <= 0:
+        return []
+    return [{"code": "PROFIT_ONLY_WHILE_THE_COINS_ROSE", "horizon": horizon,
+             "measured": {"year_return_pct": years, "year_buy_and_hold_return_pct": market}}]
+
+
 def _explain_fixed_versions(
     report: Mapping[str, Any], plan: Mapping[str, Any], members: Sequence[StrategyCandidate],
     read: Read,
@@ -687,6 +708,7 @@ def _explain_fixed_versions(
                 {"code": code, "horizon": horizon, "measured": gate["measured"]}
                 for gate in gates if not gate["passed"]
                 and (code := CHANCE.get(gate["gate"])) is not None]
+        findings += _follows_the_market(version, horizon)
         if rejected:
             # The plan closes the idea only when no version passed.
             findings.append({
@@ -708,6 +730,19 @@ def _explain_fixed_versions(
     return output
 
 
+def _part_findings(
+    parts: Mapping[str, float], before: float, costs: float, horizon: str
+) -> list[dict[str, Any]]:
+    """Tell a result without a profit before costs from one that the costs used up."""
+
+    causes = {
+        "NO_PROFIT_BEFORE_COSTS": before <= 0,
+        "COSTS_LARGER_THAN_PROFIT": 0 < before <= costs,
+    }
+    return [{"code": code, "horizon": horizon, "measured": dict(parts)}
+            for code, found in causes.items() if found]
+
+
 def _explain_hedged_funding(
     report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
 ) -> list[dict[str, Any]]:
@@ -721,13 +756,8 @@ def _explain_hedged_funding(
          "strategy": {**plan["strategy"], "horizon": horizon, "versions": [name]}},
         hedged.settings(plan), read)
     parts = result["result_parts"]
-    before = parts["funding_usd"] + parts["price_gap_usd"]
-    causes = {
-        "NO_PROFIT_BEFORE_COSTS": before <= 0,
-        "COSTS_LARGER_THAN_PROFIT": 0 < before <= parts["costs_usd"],
-    }
-    item["findings"] += [{"code": code, "horizon": horizon, "measured": dict(parts)}
-                         for code, found in causes.items() if found]
+    item["findings"] += _part_findings(
+        parts, parts["funding_usd"] + parts["price_gap_usd"], parts["costs_usd"], horizon)
     if not result["checks"]["better_than_always_hedged"]:
         item["findings"].append({
             "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": horizon,
@@ -742,6 +772,112 @@ def _explain_hedged_funding(
         # The control cannot pass, but its result is seen, so it counts as a trial too.
         "trials": [*item["trials"], f"{hedged.ALWAYS}:{horizon}"],
         "extra": {**item["extra"], "group": f"{hedged.HEDGED}:{horizon}"},
+    }]
+
+
+def _rotation_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: float) -> list:
+    """Restate every check of the rotation with its measured value."""
+
+    rule, edge, control = plan["gates"], plan["decision"]["edge_policy"], result["every_coin"]
+    worst, total = min(result["year_return_pct"]), result["total_return_pct"]
+    mixed = min(result["year_return_with_delisted_coins_pct"])
+    trimmed = result["total_return_without_best_coins_pct"]
+    stressed = result["total_return_with_stress_costs_pct"]
+    sharpe, other = result["annualized_sharpe"], control["annualized_sharpe"]
+    held, drawdown = result["coins_held"], result["daily_drawdown_pct"]
+    rows = {
+        "profit_in_every_year": _gate(
+            "PROFIT_IN_EVERY_YEAR", worst > 0,
+            {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(worst, 4)}),
+        "profit_with_delisted_coins_in_every_year": _gate(
+            "PROFIT_WITH_DELISTED_COINS", mixed > 0,
+            {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(mixed, 4)}),
+        "enough_coins": _gate(
+            "ENOUGH_COINS", held >= rule["minimum_held_coins_in_total"],
+            {"minimum_coins": rule["minimum_held_coins_in_total"]}, {"coins": held}),
+        "profit_without_best_coins": _gate(
+            "PROFIT_WITHOUT_THE_BEST_COINS", trimmed > 0,
+            {"return_pct_above": 0, "best_coins_removed": rule["best_coins_removed"]},
+            {"return_pct": round(trimmed, 4)}),
+        "profit_after_stress_costs": _gate(
+            "PROFIT_AFTER_STRESS_COSTS", stressed > 0,
+            {"return_pct_above": 0}, {"return_pct": round(stressed, 4)}),
+        "mean_return_is_significant": _gate(
+            "MEAN_RETURN_IS_SIGNIFICANT", result["bootstrap"]["p_value"] <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": result["bootstrap"]["p_value"]}, edge),
+        "ranking_is_significant": _gate(
+            "RANKING_IS_SIGNIFICANT", result["ranking"]["p_value"] <= alpha,
+            {"maximum_p_value": alpha}, {"p_value": result["ranking"]["p_value"]}, edge),
+        "better_than_every_coin": _gate(
+            "BETTER_THAN_EVERY_COIN",
+            total > control["total_return_pct"] and None not in (sharpe, other)
+            and sharpe > other,
+            {"return_pct_above": control["total_return_pct"], "annualized_sharpe_above": other},
+            {"return_pct": total, "annualized_sharpe": sharpe}),
+        "profit_exceeds_drawdown": _gate(
+            "PROFIT_EXCEEDS_DRAWDOWN", total > drawdown,
+            {"return_pct_above": round(drawdown, 4)}, {"return_pct": round(total, 4)}),
+    }
+    if {name: gate["passed"] for name, gate in rows.items()} != result["checks"]:
+        raise FeedbackError("the recorded checks do not follow from their numbers")
+    return list(rows.values())
+
+
+def _explain_rotation(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain one portfolio of the strongest coins. All settings share the account."""
+
+    result, family, horizon = report["result"], plan["strategy"]["family"], "POSITION"
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in rotation.settings(plan)}
+    years, rejected = report["setting_year_return_pct"], result["outcome"] == "REJECT"
+    if (report["settings"] != settings or set(years) != set(settings)
+            or report["outcome"] != result["outcome"]):
+        raise FeedbackError("the evaluated rotation differs from the plan")
+    alpha = (read(plan["decision"]["edge_policy"])["policy"]["alpha"]
+             * plan["gates"]["share_of_policy_alpha"])
+    gates = _rotation_gates(result, plan, alpha)
+    failed = [gate["gate"] for gate in gates if not gate["passed"]]
+    parts, control = result["result_parts_pct"], result["every_coin"]
+    findings = _follows_the_market(result, horizon) + _part_findings(
+        parts, parts["price"] + parts["funding"], -parts["fees"] - parts["slippage"], horizon)
+    if "MEAN_RETURN_IS_SIGNIFICANT" in failed and result["total_return_pct"] > 0:
+        findings.append({"code": "PROFIT_COULD_BE_CHANCE", "horizon": horizon,
+                         "measured": {"p_value": result["bootstrap"]["p_value"]}})
+    if "RANKING_IS_SIGNIFICANT" in failed:
+        findings.append({"code": "RANKING_NOT_BETTER_THAN_RANDOM_COINS", "horizon": horizon,
+                         "measured": {"p_value": result["ranking"]["p_value"]}})
+    if "BETTER_THAN_EVERY_COIN" in failed:
+        findings.append({
+            "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": horizon,
+            "measured": {name: {k: row[k] for k in ("total_return_pct", "annualized_sharpe")}
+                         for name, row in ((family, result), ("every_coin", control))}})
+    if rejected:
+        findings.append({"code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
+                         "measured": {"failed": failed}})
+    edges, data, gone = (
+        plan["partitions"]["update_fold_boundaries_utc"], plan["data"], plan["delisted_check"])
+    window = {"start_utc": edges[0], "end_exclusive_utc": edges[-1], "role": "DEVELOPMENT"}
+    return [{
+        "family": family, "gates": gates, "findings": findings, "candidates": (),
+        "horizons": {horizon: {
+            "settings": len(settings),
+            "settings_with_profit_every_year": sum(min(row) > 0 for row in years.values()),
+            "settings_losing_every_year": sum(max(row) < 0 for row in years.values()),
+            **{key: result[key] for key in ROTATION_FIGURES},
+        }},
+        "result": {
+            "outcome": result["outcome"], "validation_opened": False,
+            "candidates": {family: {"by_symbol": result["contribution_by_coin"],
+                                    "cost_breakdown": parts}}},
+        "data_used": [{"provider": data["provider"], "symbols": list(data["symbols"]), **window}],
+        "more_data": [{"provider": gone["provider"],
+                       "symbols": [c["symbol"] for c in gone["coins"]], **window}],
+        # The Pionex budget counts every setting whose return was calculated.
+        "trials": list(settings),
+        "extra": {"group": f"{family}:{horizon}",
+                  "plan_says_next": plan["after_the_result"]["reject" if rejected else "pass"]},
     }]
 
 
