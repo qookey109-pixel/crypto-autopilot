@@ -1,0 +1,115 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-23",
+  "strategy": "TREND_ENSEMBLE",
+  "repository_main_at_execution": "c38a017e794ff5389c137a8c3cb1e4260db183ab",
+  "plan": "config/trend_ensemble_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-23-trend-ensemble-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51346533395,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-23-trend-ensemble-v0-1-report.json",
+    "sha256": "2b2ed326034fd77bd787e370993681a99bd5eac41287016a736f79fbedff8304",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "relabeled_as_pionex": false,
+    "provider_requests": 19832,
+    "candles": 836268,
+    "coin_months": 4837,
+    "rows_sha256": "6778fb014e848f4d34156b3d29ed47e9b7f16681c97d93e171b842d435cb9cd3",
+    "missing_coin_months": 52
+  },
+  "coverage": {
+    "coins_per_day": {
+      "fewest": 19,
+      "median": 20,
+      "most": 20
+    },
+    "coins_with_candles": 192,
+    "splits_at_a_new_price_unit": 0
+  },
+  "update_period": [
+    "2020-08-01",
+    "2023-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 9,
+    "versions": {
+      "TREND_ENSEMBLE": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          15.417905235249197,
+          -2.4649756235855858,
+          -4.25509460023391
+        ],
+        "year_buy_and_hold_return_pct": [
+          230.76491298479667,
+          -57.11682020570264,
+          -36.64550340884733
+        ],
+        "total_return_pct": 7.782799382384309,
+        "total_return_with_stress_costs_pct": 6.2947079765230285,
+        "total_return_without_best_coins_pct": 6.052183941863132,
+        "best_coins": [
+          "BNBUSDT",
+          "ETHUSDT",
+          "BTCUSDT",
+          "ADAUSDT",
+          "XRPUSDT"
+        ],
+        "annualized_sharpe": 0.40182972769383674,
+        "daily_drawdown_pct": 10.967661037435061,
+        "worst_day_pct": -2.5783327813613615,
+        "always_held": {
+          "annualized_sharpe": 0.2506382969228884,
+          "daily_drawdown_pct": 32.34287949178839,
+          "total_return_pct": 9.293366464315156,
+          "year_return_pct": [
+            33.100942932595665,
+            -14.594784563386343,
+            -3.854651354116323
+          ]
+        },
+        "average_exposure": 0.06269488174930384,
+        "largest_exposure": 0.24047152105410188,
+        "average_yearly_turnover": 3.143934403699672,
+        "result_parts_pct": {
+          "fees": -0.4715901605549508,
+          "funding": -5.744459831218758,
+          "price": 14.875863247022162,
+          "slippage": -0.4715901605549508
+        },
+        "coins_held": 81,
+        "alpha_used": 0.0071428571428571435,
+        "bootstrap_p_value": 0.224,
+        "timing_p_value": 0.253,
+        "failed_checks": [
+          "mean_return_is_significant",
+          "profit_exceeds_drawdown",
+          "profit_in_every_year",
+          "timing_is_significant"
+        ],
+        "settings_with_profit_in_every_year": 0
+      }
+    }
+  },
+  "decision": "Trend following with a trailing stop on daily candles is closed on these years. The plan fixed this before the run, and no other version is tested on them.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
