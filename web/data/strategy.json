@@ -150,16 +150,17 @@
       "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
       "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
+      "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 25,
-      "versionCount": 26,
+      "strategyCount": 26,
+      "versionCount": 27,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 21,
+        "REJECTED": 22,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1912,6 +1913,68 @@
                   "medianPct": -0.02131711499094857,
                   "highestPct": 1.651735257082576,
                   "profitableCount": 4
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "FUNDING_RANK",
+        "name": "買費率最低的幣，放空費率最高的幣（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年中只有 2 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
+          "runId": 51355423893
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（看過去七天的費率，兩邊各三分之一）在最差一年的成績",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -2.7410199180927464,
+          "winRatePct": null,
+          "maxDrawdownPct": 13.853620451216997,
+          "sharpe": 1.598360036679884,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-funding-rank-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：看過去七天的費率，兩邊各三分之一",
+              "candidateCount": 1,
+              "years": [
+                {
+                  "lowestPct": 87.39672917052211,
+                  "medianPct": 87.39672917052211,
+                  "highestPct": 87.39672917052211,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": 1.6322004530126666,
+                  "medianPct": 1.6322004530126666,
+                  "highestPct": 1.6322004530126666,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -2.7410199180927464,
+                  "medianPct": -2.7410199180927464,
+                  "highestPct": -2.7410199180927464,
+                  "profitableCount": 0
                 }
               ]
             }
