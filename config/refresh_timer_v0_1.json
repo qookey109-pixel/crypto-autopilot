@@ -1,7 +1,7 @@
 {
   "schema": "refresh-timer-v0.1",
-  "status": "PREPARED_WAITING_FOR_OWNER_TOKEN",
-  "prepared_on": "2026-12-22",
+  "status": "OWNER_APPROVED",
+  "approved_on": "2026-12-22",
   "purpose": "Start the hourly coin refresh when its chain of runs has stopped",
   "runtime": "CLOUDFLARE_WORKERS_FREE",
   "worker": "workers/refresh-timer",
