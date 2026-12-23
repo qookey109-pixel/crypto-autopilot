@@ -152,16 +152,17 @@
       "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
       "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json",
+      "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 27,
-      "versionCount": 28,
+      "strategyCount": 28,
+      "versionCount": 29,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 23,
+        "REJECTED": 24,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -2052,6 +2053,82 @@
                   "medianPct": -24.369139456960088,
                   "highestPct": -24.369139456960088,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "NEW_LISTING_SHORT",
+        "name": "放空剛上市的幣，同時買進老幣（2020 到 2025 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "5 年中只有 4 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-24",
+          "evidence": "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
+          "runId": 51421558071
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（上市後放空 14 天，兩邊同樣金額）在最差一年的成績",
+          "period": "2020-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -7.340043350965331,
+          "winRatePct": null,
+          "maxDrawdownPct": 21.458153420824733,
+          "sharpe": 1.0636534472872476,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-24-new-listing-short-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：上市後放空 14 天，兩邊同樣金額",
+              "candidateCount": 1,
+              "years": [
+                {
+                  "lowestPct": 34.24596845257499,
+                  "medianPct": 34.24596845257499,
+                  "highestPct": 34.24596845257499,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": 12.571647550502686,
+                  "medianPct": 12.571647550502686,
+                  "highestPct": 12.571647550502686,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": 17.20224441774778,
+                  "medianPct": 17.20224441774778,
+                  "highestPct": 17.20224441774778,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -7.340043350965331,
+                  "medianPct": -7.340043350965331,
+                  "highestPct": -7.340043350965331,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": 75.28443372898252,
+                  "medianPct": 75.28443372898252,
+                  "highestPct": 75.28443372898252,
+                  "profitableCount": 1
                 }
               ]
             }
