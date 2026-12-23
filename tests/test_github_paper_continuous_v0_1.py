@@ -25,7 +25,8 @@ from crypto_autopilot.paper.cloud_pionex_client_v0_1 import (  # noqa: E402
 HOUR_MS = 3_600_000
 START = int(datetime(2026, 12, 22, 8, 7, 5, tzinfo=UTC).timestamp() * 1000)
 SYMBOL = "BTC_USDT_PERP"
-REGISTRY = json.loads((ROOT / paper.REGISTRY).read_text(encoding="utf-8"))
+REGISTRY = {**json.loads((ROOT / paper.REGISTRY).read_text(encoding="utf-8")),
+            "status": "EMPTY_NO_ELIGIBLE_STRATEGIES", "strategies": []}
 PAIRS = load_pair_rules(ROOT)
 PROVENANCE = {"main_sha": "a" * 40, "github_run_id": "1", "trigger": "schedule"}
 

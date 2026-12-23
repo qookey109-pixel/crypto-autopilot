@@ -56,7 +56,7 @@ from crypto_autopilot.universe import base_asset_from_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/github_paper_continuous_v0_1.json"
-REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
+REGISTRY = "config/paper_strategy_registry_v0_2.json"
 BREADTH = "config/market_regime_pionex_breadth_universe_v0_1.json"
 WORKFLOW = ".github/workflows/github-paper-continuous-v0-1.yml"
 BRANCH = "paper-continuous-v0-1"

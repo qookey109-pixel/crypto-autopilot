@@ -5,7 +5,7 @@
   "market_context_enabled": true,
   "branch": "paper-continuous-v0-1",
   "provider": "PIONEX_PUBLIC",
-  "strategy_registry": "config/cloud_paper_strategy_registry_v0_1.json",
+  "strategy_registry": "config/paper_strategy_registry_v0_2.json",
   "pair_list": "config/pionex_usdt_pairs_v0_1.json",
   "dispatch_starters": [
     "qookey109-pixel",

@@ -30,6 +30,7 @@ from crypto_autopilot.research.shadow_original_zip_audit_v0_1 import (
 )
 from crypto_autopilot.research.strategy_shadow_v0_1 import (
     CONTRACT,
+    PASSED,
     REGISTRY,
     Capture,
     ShadowStrategy,
@@ -55,7 +56,8 @@ def _load(path: str) -> dict[str, Any]:
 def require_authority(contract: Mapping[str, Any], environment: Mapping[str, str]) -> None:
     allowed = {
         "execution_authorized", "github_artifact_read_authorized",
-        "public_pionex_funding_read_authorized",
+        "public_pionex_funding_read_authorized", "automatic_start_authorized",
+        "strategy_registration_authorized",
     }
     if any(value is not (name in allowed) for name, value in contract["authority"].items()):
         raise RuntimeError("the Shadow contract does not grant exactly this run")
@@ -221,6 +223,9 @@ def main() -> None:
         ],
     }
     print(json.dumps(shown, indent=2, sort_keys=True))
+    passed = any(item["state"] == PASSED for item in report["strategies"])
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as result:
+        result.write(f"passed={str(passed).lower()}\n")
 
 
 if __name__ == "__main__":

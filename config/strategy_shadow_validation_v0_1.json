@@ -1,9 +1,10 @@
 {
   "schema": "qookey-strategy-shadow-validation-v0.1",
-  "status_date": "2026-12-22",
+  "status_date": "2026-12-23",
   "status": "ACTIVE_RESEARCH_ONLY",
-  "purpose": "Check a research-qualified strategy on market data captured after its registration, before any Paper admission review.",
+  "purpose": "Check a research-qualified strategy on market data captured after its registration. A pass registers it for the Paper account without a further approval.",
   "authority_receipt": "research/receipts/2026-12-22-strategy-shadow-validation-v0-1-authority.json",
+  "promotion_receipt": "research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json",
   "registry": "config/strategy_shadow_registry_v0_1.json",
   "workflow": ".github/workflows/strategy-shadow-validation-v0-1.yml",
   "source": {
@@ -42,16 +43,20 @@
     "minimum_annualized_sharpe_source": "config/strategy_edge_validation_v0_1.json",
     "return_after_stress_costs_must_be_positive": true,
     "periods_per_year": 365,
-    "best_possible_state": "READY_FOR_HUMAN_REVIEW"
+    "minimum_trades_per_year": 30,
+    "minimum_trades_per_year_source": "config/daily_breakout_earlier_years_plan_v0_1.json",
+    "minimum_trades_rule": "All symbols together need the same share of 30 trades as the window has of a year, which is 5 in 60 days. A person used to judge this number. Now it is a gate.",
+    "best_possible_state": "PASSED"
   },
   "authority": {
     "execution_authorized": true,
     "github_artifact_read_authorized": true,
     "public_pionex_funding_read_authorized": true,
+    "automatic_start_authorized": true,
     "schedule_authorized": false,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
-    "strategy_registration_authorized": false,
+    "strategy_registration_authorized": true,
     "model_promotion_authorized": false,
     "paper_submission_authorized": false,
     "real_money_order_authorized": false,

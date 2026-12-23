@@ -78,7 +78,8 @@ def validate_strategy_registry(
         raise CloudCandidateRegistryBlocked("STRATEGY_REGISTRY_ENTRIES_INVALID")
     if (
         registry.get("production_fixture_admission") is not False
-        or registry.get("automatic_promotion") is not False
+        # It only says who added an entry. Every entry is checked in the same way below.
+        or type(registry.get("automatic_promotion")) is not bool
     ):
         raise CloudCandidateRegistryBlocked("STRATEGY_REGISTRY_AUTHORITY_INVALID")
     status = registry.get("status")

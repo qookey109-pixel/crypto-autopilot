@@ -135,7 +135,7 @@ class CloudPaperRuntimeAssemblyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_runtime_composition(**inputs(), construction_enabled=1)
         values = inputs()
-        values["strategy_registry"]["automatic_promotion"] = True
+        values["strategy_registry"]["production_fixture_admission"] = True
         with patch(f"{MODULE}.os.environ.get") as environment:
             with self.assertRaisesRegex(CloudCandidateRegistryBlocked, "AUTHORITY_INVALID"):
                 build_runtime_composition(**values, construction_enabled=True)
