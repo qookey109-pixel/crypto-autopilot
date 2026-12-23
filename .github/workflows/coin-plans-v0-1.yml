@@ -128,3 +128,21 @@ jobs:
       - name: Build the dashboard
         if: ${{ !cancelled() }}
         run: gh workflow run dashboard-github-pages.yml --ref main
+  # GitHub's schedule starts these checks hours late. Runs that this token starts count as
+  # automatic; runs that a person starts do not. A failure here does not touch the chain.
+  checks:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Start the checks that are due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/start_due_checks_v0_1.py
