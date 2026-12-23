@@ -18,6 +18,7 @@ from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import coin_long_short_v0_1 as long_short
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation
+from crypto_autopilot.research import crash_rebound_v0_1 as crash_rebound
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
 from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
@@ -74,13 +75,14 @@ FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
 LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
 NEW_LISTING_REPORT = "qookey-new-listing-short-report-v0.1"
 ORDER_FLOW_REPORT = "qookey-order-flow-rank-report-v0.1"
+CRASH_REBOUND_REPORT = "qookey-crash-rebound-report-v0.1"
 LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
-# Accounts that rank coins, each with the module that names its settings.
-RANKED = {
+# Reports of one account that holds many coins, each with the module that names its settings.
+PORTFOLIOS = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
     LEARNED_RANK_REPORT: learned_rank, NEW_LISTING_REPORT: new_listing,
-    ORDER_FLOW_REPORT: order_flow,
+    ORDER_FLOW_REPORT: order_flow, CRASH_REBOUND_REPORT: crash_rebound,
 }
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
@@ -105,6 +107,8 @@ PORTFOLIO_FIGURES = (
     "total_return_pct", "every_coin", "always_held", "annualized_sharpe", "daily_drawdown_pct",
     "average_exposure", "largest_exposure", "average_yearly_turnover", "result_parts_pct", "coins_held",
     "worst_day_pct", "market_beta", "year_return_long_side_pct", "year_return_short_side_pct",
+    "year_trades", "half_hour_drawdown_pct", "largest_daily_exposure",
+    "share_of_days_without_a_position",
 )
 PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
 TRADER_DAY = "qookey-research-traders-day-v0.1"
@@ -505,7 +509,7 @@ def _explain(
     if schema == FUNDING_PORTFOLIO_REPORT:
         return _explain_funding_portfolio(
             report, load_plan(report["run"]["plan"], read), read)
-    if schema in (*RANKED, TREND_ENSEMBLE_REPORT):
+    if schema in (*PORTFOLIOS, TREND_ENSEMBLE_REPORT):
         return _explain_portfolio(report, load_plan(report["run"]["plan"], read), read)
     if schema == LATER_YEARS_REPORT:
         return _explain_later_years(report, plan, read)
@@ -873,7 +877,7 @@ def _portfolio_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: 
             "MEAN_RETURN_IS_SIGNIFICANT", result["bootstrap"]["p_value"] <= alpha,
             {"maximum_p_value": alpha}, {"p_value": result["bootstrap"]["p_value"]}, edge),
     }
-    for test in ("ranking", "timing"):
+    for test in ("ranking", "timing", "moment"):
         if test in result:
             chance = result[test]["p_value"]
             rows[f"{test}_is_significant"] = _gate(
@@ -946,7 +950,7 @@ def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[
     grid = plan["strategy"]["parameters"]
     if schema == TREND_ENSEMBLE_REPORT:
         return {f"trend-{days}d": {"lookback_days": days} for days in grid["lookback_days"]}
-    return {s.setting_id: {k: getattr(s, k) for k in grid} for s in RANKED[schema].settings(plan)}
+    return {s.setting_id: {k: getattr(s, k) for k in grid} for s in PORTFOLIOS[schema].settings(plan)}
 
 
 def _explain_portfolio(
@@ -959,6 +963,10 @@ def _explain_portfolio(
 
     result, strategy, horizon = report["result"], plan["strategy"], "POSITION"
     family, on_pionex = strategy["family"], report["schema"] == ROTATION_REPORT
+    if "always_held_sharpe" in result:
+        # The control has no Sharpe ratio when its value never changes. That counts as zero.
+        control = {"annualized_sharpe": result["always_held_sharpe"] or 0.0}
+        result = {**result, "always_held": control}
     settings = _portfolio_settings(report["schema"], plan)
     years, rejected = report["setting_year_return_pct"], result["outcome"] == "REJECT"
     if (report["settings"] != settings or set(years) != set(settings)
@@ -981,12 +989,16 @@ def _explain_portfolio(
     if "RANKING_IS_SIGNIFICANT" in failed:
         findings.append({"code": "RANKING_NOT_BETTER_THAN_RANDOM_COINS", "horizon": horizon,
                          "measured": {"p_value": result["ranking"]["p_value"]}})
+    if "MOMENT_IS_SIGNIFICANT" in failed:
+        findings.append({"code": "ENTRY_NOT_BETTER_THAN_RANDOM_MOMENTS", "horizon": horizon,
+                         "measured": {"p_value": result["moment"]["p_value"]}})
     for gate, control in (("BETTER_THAN_EVERY_COIN", "every_coin"),
                           ("BETTER_SHARPE_THAN_ALWAYS_HELD", "always_held")):
         if gate in failed:
             findings.append({
                 "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": horizon,
-                "measured": {name: {k: row[k] for k in ("total_return_pct", "annualized_sharpe")}
+                "measured": {name: {k: row[k] for k in ("total_return_pct", "annualized_sharpe")
+                                    if k in row}
                              for name, row in ((family, result), (control, result[control]))}})
     if "LITTLE_MARKET_RISK" in failed:
         findings.append({"code": "MARKET_RISK_NOT_REMOVED", "horizon": horizon,

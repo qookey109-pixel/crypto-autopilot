@@ -54,6 +54,7 @@ LEARNED_RANK_PLAN = "config/learned_rank_plan_v0_1.json"
 LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
 NEW_LISTING_PLAN = "config/new_listing_short_plan_v0_1.json"
 ORDER_FLOW_PLAN = "config/order_flow_rank_plan_v0_1.json"
+CRASH_REBOUND_PLAN = "config/crash_rebound_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -366,7 +367,7 @@ def long_short_report(
     plan = runner.load_plan(path)
     alpha = 0.05 / (versions or plan["strategy"]["versions_on_these_years"])
     settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
-                for s in feedback.RANKED[schema].settings(plan)}
+                for s in feedback.PORTFOLIOS[schema].settings(plan)}
     total = sum(years)
     checks = dict.fromkeys((
         "enough_coins", "profit_without_best_coins", "profit_after_stress_costs"), True) | {
@@ -481,6 +482,35 @@ def trend_ensemble_report(
     return {"schema": feedback.TREND_ENSEMBLE_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "17", "main_sha": SHA, "plan": TREND_ENSEMBLE_PLAN}}
+
+
+def crash_rebound_report(
+    *, years=(30.0, 10.0, 5.0, 4.0, 3.0), market=(500.0, -40.0, -30.0, 50.0, -30.0),
+    chance=0.001, moment=0.001, control=0.4, price=60.0,
+) -> dict:
+    """Coins bought after a sudden fall. Every other check passes."""
+
+    plan, alpha = runner.load_plan(CRASH_REBOUND_PLAN), 0.05 / 13
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in feedback.PORTFOLIOS[feedback.CRASH_REBOUND_REPORT].settings(plan)}
+    result = trend_ensemble_report(
+        years=years, market=market, chance=chance, control=control, price=price)["result"]
+    for name in ("always_held", "timing", "largest_exposure"):
+        del result[name]
+    checks = {k: v for k, v in result["checks"].items() if k != "timing_is_significant"} | {
+        "mean_return_is_significant": chance <= alpha, "moment_is_significant": moment <= alpha}
+    outcome = "PIONEX_CLOSED_YEAR_TEST" if all(checks.values()) else "REJECT"
+    result |= {
+        "outcome": outcome, "checks": checks, "always_held_sharpe": control,
+        "moment": {"observed_certainty": 3.0, "p_value": moment},
+        "half_hour_drawdown_pct": 19.0, "largest_daily_exposure": 0.9,
+        "share_of_days_without_a_position": 0.4,
+        "year_trades": [{"trades": 200, "average_result_pct": 1.5, "median_result_pct": 0.2,
+                         "share_with_profit": 0.52} for _ in years],
+    }
+    return {"schema": feedback.CRASH_REBOUND_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
+            "run": {"run_id": "22", "main_sha": SHA, "plan": CRASH_REBOUND_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -1539,6 +1569,42 @@ class TrendEnsembleFeedbackTests(unittest.TestCase):
         value["settings"].popitem()
         with self.assertRaisesRegex(feedback.FeedbackError, "differs from the plan"):
             explain(value)
+
+
+class CrashReboundFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        falls = {"years": (30.0, -5.0, 5.0, 4.0, 3.0)}
+        for change, failed, causes in (
+            # The limit is one thirteenth of the policy alpha, because twelve tests came before.
+            ({"chance": 0.004}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"moment": 0.004}, ["MOMENT_IS_SIGNIFICANT"],
+             ["ENTRY_NOT_BETTER_THAN_RANDOM_MOMENTS"]),
+            ({"control": 1.1}, ["BETTER_SHARPE_THAN_ALWAYS_HELD"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            ({**falls, "price": 10.0}, ["PROFIT_IN_EVERY_YEAR"], ["COSTS_LARGER_THAN_PROFIT"]),
+            ({**falls, "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"], ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(crash_rebound_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("crash_rebound", "POSITION"))
+                self.assertIn("Close the purchase after a sudden fall", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        value = crash_rebound_report()
+        [record] = explain(value)
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        figures = record["horizons"]["POSITION"]
+        self.assertEqual(figures["year_trades"], value["result"]["year_trades"])
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
 
 
 class PaperFeedbackTests(unittest.TestCase):
