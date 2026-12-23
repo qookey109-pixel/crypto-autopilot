@@ -27,4 +27,4 @@ The [entrypoint](../scripts/compare_core100_training_baseline_v0_5.py) only comp
 
 ## Acceptance
 
-Health clears after one natural Sunday run returns `NO_CHANGE`. A [manual dispatch on `main`](../research/receipts/2026-12-22-core100-manual-comparison-v0-1.json) runs the same read-only comparison, but Health counts only scheduled runs. A pass says the environment and inputs match the baseline. It does not change the model's `REJECT` status.
+Health clears after one automatic run returns `NO_CHANGE`: the Sunday schedule, or a [retry after a failure](../research/receipts/2026-12-23-core100-automatic-retry-v0-1.json) that another workflow starts at most once a day. A [manual dispatch on `main`](../research/receipts/2026-12-22-core100-manual-comparison-v0-1.json) runs the same read-only comparison, but Health does not count it. A pass says the environment and inputs match the baseline. It does not change the model's `REJECT` status.

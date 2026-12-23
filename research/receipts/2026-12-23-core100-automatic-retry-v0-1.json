@@ -1,0 +1,22 @@
+{
+  "schema": "qookey-core100-automatic-retry-receipt-v0.1",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "recorded_date": "2026-12-23",
+  "effective_only_after_main_merge": true,
+  "owner_request": "On 2026-12-23 the owner asked that Cloudflare also help, so that the checks need not wait for the December 27 schedule. The day before, the owner had asked for work to continue directly with less waiting.",
+  "extends": "research/receipts/2026-12-22-core100-manual-comparison-v0-1.json",
+  "change": "A scheduled workflow may start the read-only comparison on main with the workflow token when its newest automatic run failed and is at least 24 hours old. A first attempt started this way counts for Health. Runs started by a person, and reruns, do not.",
+  "limits": {
+    "minimum_hours_between_automatic_retries": 24,
+    "after_a_success": "weekly schedule only",
+    "comparison_rules_changed": false,
+    "r2_read_scope_changed": false,
+    "r2_write": false,
+    "training": false,
+    "provider_requests": false,
+    "holdout_access": false,
+    "model_promotion": false,
+    "real_trading": false
+  }
+}

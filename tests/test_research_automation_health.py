@@ -105,6 +105,22 @@ class ResearchAutomationHealthTests(unittest.TestCase):
                 self.assertEqual(row["status"], status)
                 self.assertEqual(row["alert"], status != "HEALTHY")
 
+        # Health must not read its own previous alert as a new failure.
+        health = expectation_from_config(_policy_row("research-automation-health-v0-2.yml"))
+        running = _chain_run(7, "2026-12-23T05:59:00Z", status="in_progress", conclusion=None)
+        row = evaluate_workflow(health, [failed, running], now=now)
+        self.assertEqual((row["status"], row["alert"]), ("IN_PROGRESS", False))
+        self.assertTrue(evaluate_workflow(health, [failed], now=now)["alert"])
+
+        # A failed comparison stays an alert until a later automatic run passes.
+        core100 = expectation_from_config(_policy_row("binance-usdm-detailed-training-v0-1.yml"))
+        for runs, status in (
+            ([failed, running], "FAILED"),
+            ([failed, manual], "FAILED"),
+            ([failed, _chain_run(8, "2026-12-23T05:40:00Z")], "HEALTHY_CONDITIONAL"),
+        ):
+            self.assertEqual(evaluate_workflow(core100, runs, now=now)["status"], status)
+
         strict = expectation_from_config(_policy_row("research-signal-layer-v0-2.yml"))
         self.assertEqual(strict.fetch_events, ("schedule",))
         self.assertEqual(evaluate_workflow(strict, [good], now=now)["status"], "STALE_NO_RUN")
