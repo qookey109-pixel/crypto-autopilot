@@ -279,6 +279,25 @@ jobs:
             echo "::warning::No research trader result is stored yet"
           fi
 
+      # The candles are in entries that start with research-league-market, so this prefix
+      # finds only results.
+      - name: Read the newest research league
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league
+          key: research-league-v0-1-newest
+          restore-keys: research-league-v0-1-
+
+      - name: Add the research league to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f research-league/view.json ]]; then
+            cp research-league/view.json _site/data/research-league.json
+          else
+            echo "::warning::No research league result is stored yet"
+          fi
+
       - name: Refresh cloud execution status from GitHub metadata only
         if: github.event_name != 'pull_request'
         env:
@@ -465,10 +484,11 @@ jobs:
           assert Path('_site/assets/js/forecasts.js').is_file()
           assert Path('_site/data/forecasts.json').is_file()
           assert Path('_site/assets/js/research-traders.js').is_file()
-          research_traders = json.loads(Path('_site/data/research-traders.json').read_text(encoding='utf-8'))
-          assert research_traders['schema'] == 'qookey-research-traders-view-v0.1'
-          assert research_traders['authority'] is False
-          assert not any(research_traders['safetyBoundary'].values())
+          for group in ('traders', 'league'):
+              view = json.loads(Path(f'_site/data/research-{group}.json').read_text(encoding='utf-8'))
+              assert view['schema'] == f'qookey-research-{group}-view-v0.1'
+              assert view['authority'] is False
+              assert not any(view['safetyBoundary'].values())
           assert Path('_site/assets/js/coin-plans.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()

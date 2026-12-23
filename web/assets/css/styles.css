@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v10");
-@import url("./motion.css?v=pages-v10");
+@import url("./variables.css?v=pages-v12");
+@import url("./motion.css?v=pages-v12");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -754,6 +754,8 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .forecast-charts .line-chart-note { margin-left: 0; }
 #forecast-source a { margin-left: 8px; }
 .trader-select { min-height: 44px; padding: 0; border: 0; color: var(--ink); background: transparent; cursor: pointer; font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+#trader-groups { margin-top: 14px; }
+.trader-rank { display: block; font-size: 13px; font-weight: 400; }
 #trader-horizons { margin: 18px 0; }
 #trader-benchmark { margin-top: 20px; }
 .trader-select[aria-pressed="true"] { font-weight: 700; text-decoration-thickness: 3px; }
