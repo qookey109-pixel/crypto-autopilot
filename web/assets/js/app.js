@@ -1720,8 +1720,17 @@ const titles = {
   gates: "風險與閘門"
 };
 
+// An address can name a coin after its view: #plans/BTC.
+function coinFromLocation() {
+  try {
+    return decodeURIComponent(window.location.hash.split("/")[1] ?? "");
+  } catch {
+    return "";
+  }
+}
+
 function viewFromLocation() {
-  const requested = window.location.hash.replace(/^#/, "");
+  const [requested] = window.location.hash.replace(/^#/, "").split("/");
   if (requested === "backtests-evidence") return "backtests";
   return Object.hasOwn(titles, requested) ? requested : "overview";
 }
@@ -1768,7 +1777,7 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.scrollIntoView({ block: "start", behavior: "auto" });
     evidence?.focus({ preventScroll: true });
   }
-  if (view === "plans") loadCoinPlans();
+  if (view === "plans") openCoinPlans(coinFromLocation());
   if (view === "forecasts") loadForecasts();
   if (view === "traders") loadResearchTraders();
   if (view === "system" && !updateHistory) {

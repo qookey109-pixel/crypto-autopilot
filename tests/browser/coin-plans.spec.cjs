@@ -90,7 +90,7 @@ test("the period switch changes the list, the counts and the open coin", async (
   await expect(period(page, "1D")).toHaveAttribute("aria-pressed", "true");
   // The price has already passed this stop, so the plan is over and is not counted.
   await expect(row(page, "BTC")).toContainText("做空 · 趨勢追蹤（已結束）");
-  await expect(page.locator("#plan-detail .plan-judgement")).toContainText("現價已越過停損，這個方案已結束");
+  await expect(page.locator("#plan-detail .plan-position")).toContainText("現價已越過停損，這個方案已結束");
   await expect(page.locator("#plan-detail")).toContainText("做空從未驗證過");
   await expect(period(page, "1D")).toContainText("空 0");
   await period(page, "1H").click();
@@ -159,4 +159,64 @@ test("plans fit narrow and wide screens", async ({ page }) => {
       document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px`).toBeLessThanOrEqual(1);
   }
+});
+
+test("the plan shows where the price stands and follows live trades", async ({ page }) => {
+  const followed = new Set();
+  let relay;
+  await page.routeWebSocket(/\.workers\.dev\/v2\/pionex\/stream$/, socket => {
+    relay = socket;
+    socket.onMessage(text => {
+      const { op, symbol } = JSON.parse(text);
+      if (op === "SUBSCRIBE") followed.add(symbol);
+    });
+  });
+  const trade = (symbol, price) => relay.send(JSON.stringify({ topic: "TRADE", symbol,
+    data: [{ symbol, tradeId: "1", price: String(price), size: "1", side: "BUY", timestamp: Date.now() }] }));
+  await open(page);
+  const panel = page.locator("#plan-detail");
+  const position = panel.locator(".plan-position p");
+  await expect(position).toHaveText("現價比進場價高 1.00%，還在進場價附近。");
+  await expect(panel.locator(".plan-coin small")).toHaveText(/^每小時更新 \d\d\/\d\d \d\d:\d\d$/);
+  await expect(row(page, "BTC").locator(".plan-row-state")).toHaveText("做多 · 突破 · 離進場 +1.00%");
+  await expect(row(page, "ETH").locator(".plan-row-state")).toHaveText("做空 · 趨勢追蹤 · 離進場 +1.00%");
+
+  // The open coin and the rows on the screen share the one connection of the site.
+  await position.scrollIntoViewIfNeeded();
+  await expect.poll(() => followed.has("BTC_USDT_PERP")).toBe(true);
+  expect(followed.has("NVDAX_USDT_PERP")).toBe(false);
+  trade("BTC_USDT_PERP", 106);
+  await expect(position).toHaveText("現價比進場價高 6.00%，往目標走了 60%。以現價計算，報酬／風險只剩 0.4 倍。");
+  await expect(panel.locator(".plan-coin strong")).toHaveText("106");
+  await expect(panel.locator(".plan-coin small")).toHaveText(/^即時成交 \d\d:\d\d:\d\d$/);
+  await expect(panel.locator(".plan-now-line")).toHaveText("現價 106");
+  await expect(row(page, "BTC")).toContainText("106+6.00%");
+  trade("BTC_USDT_PERP", 97);
+  await expect(position).toHaveText("現價比進場價低 3.00%，往停損走了 60%。");
+  await expect(period(page, "4H")).toContainText("多 1 · 空 1");
+  trade("BTC_USDT_PERP", 94);
+  await expect(position).toHaveText("現價已越過停損，這個方案已結束，不要追價。");
+  await expect(panel.locator(".plan-now")).toHaveText("4H · × 做多 · 突破（已結束）");
+  await expect(period(page, "4H")).toContainText("多 0 · 空 1");
+});
+
+test("an address opens the plan of one coin", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { window.location.hash = "#plans/NVDAX"; });
+  const heading = page.locator("#plan-detail-heading");
+  await expect(heading).toHaveText("NVDAX 的方案");
+  // The plan stands at the top of the screen, on a phone too.
+  await expect.poll(async () => Math.round((await heading.boundingBox()).y)).toBeLessThan(60);
+  await expect(row(page, "NVDAX")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#plan-filter [aria-pressed="true"]')).toHaveText("股票與商品");
+  await page.locator('#plan-filter [data-kind="crypto"]').click();
+  await row(page, "ETH").click();
+  await expect(page).toHaveURL(/#plans\/ETH$/);
+  await page.reload();
+  await expect(heading).toHaveText("ETH 的方案");
+  // A period without a plan gives way to one that has a plan for this coin.
+  await expect(page.locator("#plan-detail .plan-now")).toContainText("4H · ▼ 做空");
+  await page.evaluate(() => { window.location.hash = "#plans/NOPE%"; });
+  await expect(page.locator("#view-plans")).toBeVisible();
+  await expect(heading).toHaveText("ETH 的方案");
 });

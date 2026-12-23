@@ -291,6 +291,15 @@
     return svg;
   }
 
+  // The page of trading plans shows live prices too. One connection serves the whole site, so
+  // every other part names the pairs that it shows, and reads the last trade of each.
+  const trades = new Map();
+  const followed = new Map();
+  let follow = () => {};
+  const followPairs = (name, symbols) => { followed.set(name, [...symbols]); follow(); };
+  const livePrice = symbol => trades.get(symbol) ?? null;
+  const coinAddress = id => `#plans/${encodeURIComponent(id)}`;
+
   // Coins with a plan in any period that has not ended. Read only when the reader asks for them.
   async function plannedCoins() {
     await loadCoinPlans();
@@ -309,7 +318,6 @@
     const all = panel.querySelector(".live-market-all");
     const count = panel.querySelector(".live-market-count");
     const updated = panel.querySelector(".live-market-time");
-    const trades = new Map();
     const rows = new Map();
     // The ticker and the movers show some coins of the table once more.
     const copies = new Map();
@@ -417,7 +425,14 @@
         const none = document.createElement("li");
         none.textContent = empty;
         document.getElementById(id).replaceChildren(...picked.length
-          ? picked.map(({ coin }) => copy(coin, coinMark(coin.id))) : [none]);
+          ? picked.map(({ coin }) => {
+            const item = copy(coin, coinMark(coin.id));
+            const link = document.createElement("a");
+            link.href = coinAddress(coin.id);
+            link.append(...item.childNodes);
+            item.append(link);
+            return item;
+          }) : [none]);
       };
       show("gainers", moved.filter(({ day }) => day > 0).slice(0, MOVERS), "今天沒有上漲的幣種。");
       show("losers", moved.filter(({ day }) => day < 0).slice(-MOVERS).reverse(), "今天沒有下跌的幣種。");
@@ -433,13 +448,13 @@
     });
 
     // The rows on the screen come first when there is no room for every pair.
-    function follow() {
+    follow = () => {
       clearTimeout(watchTimer);
       watchTimer = setTimeout(() => {
         const top = overviewSeen && list ? list.coins.filter(coin => coin.kind === "crypto").slice(0, TICKER_COINS) : [];
-        stream.watch(new Set([...visible, ...top.map(coin => coin.symbol)]));
+        stream.watch(new Set([...visible, ...[...followed.values()].flat(), ...top.map(coin => coin.symbol)]));
       }, 300);
-    }
+    };
     new IntersectionObserver(([entry]) => {
       overviewSeen = entry.isIntersecting;
       follow();
@@ -480,8 +495,9 @@
         cells[6].append(weekLine(coin, now(coin).week));
         const name = document.createElement("th");
         name.scope = "row";
-        const label = document.createElement("span");
+        const label = document.createElement("a");
         label.className = "coin-name";
+        label.href = coinAddress(coin.id);
         const id = document.createElement("span");
         id.textContent = coin.id;
         label.append(coinMark(coin.id), id);
@@ -496,6 +512,10 @@
         label.append(below);
         name.append(label);
         row.dataset.symbol = coin.symbol;
+        // The whole row opens the plan of the coin, unless the reader is selecting text.
+        row.addEventListener("click", event => {
+          if (!event.target.closest("a") && window.getSelection().isCollapsed) label.click();
+        });
         row.append(cells[0], name, ...cells.slice(1));
         rows.set(coin.symbol, row);
         fill(coin);
@@ -576,15 +596,16 @@
       if (!changed.size) return;
       const symbols = changed;
       changed = new Set();
-      for (const coin of list.coins) if (symbols.has(coin.symbol)) fill(coin);
+      for (const coin of list?.coins ?? []) if (symbols.has(coin.symbol)) fill(coin);
       showTime();
       showOverview();
+      document.dispatchEvent(new CustomEvent("qookey-prices", { detail: symbols }));
     }, 1_000);
     setInterval(() => { if (!document.hidden) load(); }, LIST_RELOAD_MS);
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange, follow: followPairs, livePrice });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");

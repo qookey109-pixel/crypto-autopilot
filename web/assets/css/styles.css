@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v09");
-@import url("./motion.css?v=pages-v09");
+@import url("./variables.css?v=pages-v10");
+@import url("./motion.css?v=pages-v10");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -671,7 +671,9 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .today-strategies { margin-top: 10px; }
 .today-strategies p { margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
 .movers { margin: 8px 0 0; padding: 0; list-style: none; }
-.movers li { min-height: 52px; padding: 0 6px; display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.movers li { color: var(--muted); }
+.movers li, .movers a { min-height: 52px; display: flex; align-items: center; gap: 12px; }
+.movers a { width: 100%; padding: 0 6px; color: inherit; text-decoration: none; }
 .movers li + li { border-top: 1px solid var(--line); }
 .movers strong { margin-right: auto; color: var(--ink); font-weight: 600; }
 .movers li:hover { background: var(--hover); box-shadow: inset 4px 0 0 var(--lavender); }
@@ -806,7 +808,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-chip.short { color: var(--on-colour); background: var(--short); }
 .block-foot .plan-more { width: 100%; margin: 0; }
 .block-foot:has(> .plan-more[hidden]) { display: none; }
-.plan-detail { scroll-margin-top: 90px; }
+.plan-detail { scroll-margin-top: 16px; }
 .plan-detail-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 20px; }
 .plan-detail-price { margin: 4px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .plan-detail-price strong { color: var(--ink); font-size: 20px; }
@@ -817,6 +819,8 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-coin .change { margin-right: 8px; }
 .plan-coin h3 { font-size: 26px; font-weight: 600; line-height: 1.2; }
 .plan-coin p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.plan-coin > :last-child small { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.plan-coin small.live::before { content: ""; width: 7px; height: 7px; margin-right: 6px; display: inline-block; border-radius: 50%; background: var(--rise); }
 .plan-coin > :last-child strong { font-family: var(--font-mono); font-size: 28px; font-weight: 400; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .plan-judgement { margin-top: 20px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 8px 16px; color: var(--inverse-text); background: var(--inverse); }
 .plan-judgement p { min-width: 0; margin: 0; font-size: 16px; line-height: 1.7; }
@@ -824,6 +828,16 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-judgement .long { color: var(--long); }
 .plan-judgement .short { color: var(--short); }
 .plan-now { padding: 2px 10px; flex: 0 0 auto; border: 1px solid currentcolor; font-family: var(--font-mono); font-size: 14px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.plan-position { margin-top: 26px; }
+.plan-position:empty { display: none; }
+.plan-position p { margin: 14px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+/* The price between the stop and the target. The part before the entry is the risk. */
+.plan-track { --entry: 0%; --price: 0%; position: relative; height: 40px; }
+.plan-track i { position: absolute; top: 5px; height: 8px; }
+.plan-track .to-stop { left: 0; width: calc(var(--entry) - 1px); background: var(--warn); }
+.plan-track .to-target { left: calc(var(--entry) + 1px); right: 0; background: var(--run-ok); }
+.plan-track b { position: absolute; top: 0; left: var(--price); width: 18px; height: 18px; margin-left: -9px; border: 3px solid var(--card); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.plan-track span { position: absolute; top: 20px; white-space: nowrap; color: var(--muted); font-size: 14px; }
 .plan-alert { margin: 16px 0 0; padding: 10px 12px; border-left: 4px solid var(--warn-text); background: var(--page); }
 .plan-figures, .plan-facts { margin: 18px 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .plan-figures > div { min-width: 0; padding: 12px; border: 1px solid var(--line-strong); background: var(--page); }
@@ -854,6 +868,9 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-chart-plot .level.breakdown { stroke: var(--short-text); stroke-dasharray: 6 5; }
 .plan-chart-plot .level.stop { stroke: var(--warn-text); stroke-dasharray: 3 3; }
 .plan-level { position: absolute; left: 4px; padding: 0 6px; transform: translateY(-50%); border: 1px solid var(--ink); border-radius: 3px; color: var(--ink); background: var(--card); font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.plan-now-line { position: absolute; left: 0; right: 0; border-top: 1px dotted var(--ink); pointer-events: none; }
+.plan-now-line[hidden] { display: none; }
+.plan-now-line span { position: absolute; right: 4px; padding: 0 6px; transform: translateY(-50%); border-radius: 3px; color: var(--inverse-text); background: var(--inverse); font-size: 12px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .plan-level.target { border-color: var(--rise); }
 .plan-level.breakout { border-color: var(--long-text); color: var(--long-text); }
 .plan-level.breakdown { border-color: var(--short-text); color: var(--short-text); }
@@ -921,6 +938,8 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .live-market tbody .coin-price { color: var(--ink); font-weight: 600; }
 .live-market.is-old tbody .coin-price, .live-market .is-hourly .coin-price { font-weight: 400; }
 .coin-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+a.coin-name { text-decoration: none; }
+.live-market tbody tr { cursor: pointer; }
 .coin-name span > small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
 .coin-name > .coin-price { display: none; }
 .coin-mark { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: var(--line); font-size: 13px; font-weight: 600; }

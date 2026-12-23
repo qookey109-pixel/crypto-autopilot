@@ -51,6 +51,9 @@ const planChange = coin => {
   globalThis.QookeyLiveMarket.showChange(tag, known ? (coin.price / coin.open24h - 1) * 100 : null);
   return tag;
 };
+const planClock = new Intl.DateTimeFormat("zh-TW", {
+  timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
 const planTime = (value, period) => (period === "1D" || period === "1W"
   ? new Date(value).toISOString().slice(0, 10).replaceAll("-", "/") : homeTime(value));
 
@@ -69,6 +72,41 @@ function planEnding(plan, price) {
   if (sign * (price - plan.stop) <= 0) return "現價已越過停損";
   if (sign * (price - plan.target) >= 0) return "現價已到達目標";
   return null;
+}
+
+// How far the price has moved from the entry: 1 is the target, −1 is the stop.
+function planMoved(plan, price) {
+  const goal = price - plan.entry;
+  const level = Math.sign(goal) === Math.sign(plan.target - plan.entry) ? plan.target : plan.stop;
+  return level === plan.target ? goal / (level - plan.entry) : -goal / (level - plan.entry);
+}
+const PLAN_NEAR = 0.25;
+
+// Where the price stands now, as a bar from the stop to the target and one sentence.
+function planPosition(plan, price) {
+  if (plan.status !== "PLAN" || !Number.isFinite(price)) return [];
+  const place = value => Math.min(Math.max((value - plan.stop) / (plan.target - plan.stop), 0), 1) * 100;
+  const entry = place(plan.entry);
+  const bar = homeNode("div", "plan-track", homeNode("i", "to-stop"), homeNode("i", "to-target"), homeNode("b", ""),
+    ...[["停損", 0], ["進場", entry], ["目標", 100]].map(([name, left]) => {
+      const label = homeNode("span", "", name);
+      label.style.left = `${left}%`;
+      label.style.transform = `translateX(-${left}%)`;
+      return label;
+    }));
+  bar.setAttribute("aria-hidden", "true");
+  bar.style.setProperty("--entry", `${entry}%`);
+  bar.style.setProperty("--price", `${place(price)}%`);
+  const moved = planMoved(plan, price);
+  const share = `${Math.round(Math.abs(moved) * 100)}%`;
+  const away = Math.abs(price / plan.entry - 1) * 100;
+  const where = `現價比進場價${price < plan.entry ? "低" : "高"} ${away.toFixed(2)}%`;
+  const ratio = Math.abs(plan.target - price) / Math.abs(price - plan.stop);
+  const text = planEnding(plan, price) ? `${planEnding(plan, price)}，這個方案已結束，不要追價。`
+    : Math.abs(moved) <= PLAN_NEAR ? `${where}，還在進場價附近。`
+      : moved < 0 ? `${where}，往停損走了 ${share}。`
+        : `${where}，往目標走了 ${share}。以現價計算，報酬／風險只剩 ${ratio.toFixed(1)} 倍。`;
+  return [bar, homeNode("p", "", text)];
 }
 
 // A plan also has a mark, so colour is not the only sign of its direction.
@@ -105,16 +143,25 @@ function openPeriodWithPlans() {
     ["long", "short"].includes(planState(coin.plans[period], coin.price).tone))) || planView.period;
 }
 
-// The four period buttons also show how many coins lean each way.
-function renderPlanPeriods() {
+// How many coins lean each way, by period.
+function planCounts() {
   const coins = planView.index.coins.filter(coin => PLAN_FILTERS[planView.filter].includes(coin.class));
-  document.getElementById("plan-periods").replaceChildren(...Object.keys(PLAN_PERIODS).map(period => {
+  return Object.keys(PLAN_PERIODS).map(period => {
     const count = { long: 0, wait: 0, short: 0 };
     coins.forEach(coin => {
       const { tone } = planState(coin.plans[period], coin.price);
       if (tone === "ended") count.wait += 1;
       else if (tone in count) count[tone] += 1;
     });
+    return { period, count };
+  });
+}
+
+function renderPlanPeriods(counts = planCounts()) {
+  const root = document.getElementById("plan-periods");
+  const focused = [...root.children].indexOf(document.activeElement);
+  planView.counts = JSON.stringify(counts);
+  root.replaceChildren(...counts.map(({ period, count }) => {
     const bar = homeNode("span", "plan-share");
     Object.entries(count).filter(([tone, value]) => tone !== "wait" && value).forEach(([tone, value]) => {
       const part = homeNode("i", tone);
@@ -137,29 +184,40 @@ function renderPlanPeriods() {
     });
     return button;
   }));
+  root.children[focused]?.focus({ preventScroll: true });
+}
+
+// Everything in a row that changes with the price.
+function fillPlanRow(button, coin) {
+  const plan = coin.plans[planView.period];
+  const state = planState(plan, coin.price);
+  const chips = homeNode("span", "plan-chips", ...Object.keys(PLAN_PERIODS).map(period => {
+    const item = planState(coin.plans[period], coin.price);
+    const chip = homeNode("i", `plan-chip ${item.tone}`, `${period}${item.mark}`);
+    chip.title = `${period}：${item.text}`;
+    return chip;
+  }));
+  const away = state.mark && state.tone !== "ended" ? ` · 離進場 ${planPercent(coin.price, plan.entry)}` : "";
+  button.replaceChildren(button.firstChild,
+    homeNode("span", "plan-row-name", homeNode("strong", "", coin.id),
+      ` ${coin.market === "PERP" ? "合約" : "現貨"}`),
+    homeNode("span", "plan-row-price", planPrice(coin.price), planChange(coin)),
+    homeNode("span", `plan-row-state ${state.tone}`, `${state.text}${away}`), chips);
 }
 
 function renderPlanList() {
   const coins = planCoins();
   const list = document.getElementById("plan-list");
   list.replaceChildren(...coins.slice(0, planView.rows).map(coin => {
-    const state = planState(coin.plans[planView.period], coin.price);
-    const chips = homeNode("span", "plan-chips", ...Object.keys(PLAN_PERIODS).map(period => {
-      const item = planState(coin.plans[period], coin.price);
-      const chip = homeNode("i", `plan-chip ${item.tone}`, `${period}${item.mark}`);
-      chip.title = `${period}：${item.text}`;
-      return chip;
-    }));
-    const button = homeNode("button", "plan-row coin-row", globalThis.QookeyLiveMarket.coinMark(coin.id),
-      homeNode("span", "plan-row-name", homeNode("strong", "", coin.id),
-        ` ${coin.market === "PERP" ? "合約" : "現貨"}`),
-      homeNode("span", "plan-row-price", planPrice(coin.price), planChange(coin)),
-      homeNode("span", `plan-row-state ${state.tone}`, state.text), chips);
+    const button = homeNode("button", "plan-row coin-row", globalThis.QookeyLiveMarket.coinMark(coin.id));
+    fillPlanRow(button, coin);
     button.type = "button";
     button.dataset.coin = coin.id;
     button.setAttribute("aria-pressed", String(coin.id === planView.coin));
     button.addEventListener("click", () => {
       planView.coin = coin.id;
+      // A reload or a bookmark opens the same coin.
+      window.history.replaceState(window.history.state, "", `#plans/${encodeURIComponent(coin.id)}`);
       list.querySelectorAll(".plan-row").forEach(row =>
         row.setAttribute("aria-pressed", String(row === button)));
       renderPlanDetail();
@@ -170,6 +228,7 @@ function renderPlanList() {
     });
     return homeNode("li", "", button);
   }));
+  watchPlanCoins();
   const more = document.getElementById("plan-more");
   more.hidden = coins.length <= planView.rows;
   document.getElementById("plan-count").textContent = coins.length
@@ -177,7 +236,8 @@ function renderPlanList() {
     : "找不到符合的幣種。";
 }
 
-function renderPlanChart(root, { period, data, plan }) {
+// Returns a function that moves the line of the current price.
+function renderPlanChart(root, { period, data, plan, price }) {
   const shape = (name, attributes) => {
     const element = document.createElementNS("http://www.w3.org/2000/svg", name);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -188,7 +248,7 @@ function renderPlanChart(root, { period, data, plan }) {
     ? [["目標", plan.target, "target"], ["進場", plan.entry, "entry"], ["停損", plan.stop, "stop"]]
     : planBreaks(plan) ? [["突破", plan.range.high, "breakout"], ["跌破", plan.range.low, "breakdown"]] : [];
   const values = candles.flatMap(candle => [candle.high, candle.low])
-    .concat(levels.map(([, value]) => value), data.ema20, data.ema50).filter(Number.isFinite);
+    .concat(levels.map(([, value]) => value), data.ema20, data.ema50, price).filter(Number.isFinite);
   const margin = (Math.max(...values) - Math.min(...values)) * 0.05 || Math.max(...values) * 0.005;
   const low = Math.max(Math.min(...values) - margin, 0);
   const high = Math.max(...values) + margin;
@@ -226,7 +286,14 @@ function renderPlanChart(root, { period, data, plan }) {
     }
   });
   const cursor = homeNode("div", "line-chart-cursor");
-  plot.append(svg, cursor);
+  const now = homeNode("div", "plan-now-line", homeNode("span", ""));
+  plot.append(svg, cursor, now);
+  const showNow = value => {
+    now.hidden = !Number.isFinite(value);
+    now.style.top = `${Math.min(Math.max(y(value), 0), 100)}%`;
+    now.firstChild.textContent = `現價 ${planPrice(value)}`;
+  };
+  showNow(price);
   // Labels keep their distance when two levels are close to each other.
   let previous = -Infinity;
   levels.slice().sort((left, right) => right[1] - left[1]).forEach(([name, value, tone]) => {
@@ -266,6 +333,7 @@ function renderPlanChart(root, { period, data, plan }) {
     ...[["rise", "上漲"], ["fall", "下跌"], ["ema20", "EMA20"], ["ema50", "EMA50"]].map(([tone, text]) =>
       homeNode("span", "", homeNode("i", tone), text)));
   root.replaceChildren(readout, plot, axis, legend);
+  return showNow;
 }
 
 // A coin without a plan gets one when the price leaves this range.
@@ -303,8 +371,7 @@ function planJudgement(coin, period, plan) {
   const number = (value, tone) => homeNode("b", tone, planPrice(value));
   let text;
   if (plan.status === "PLAN") {
-    const ending = planEnding(plan, coin.price);
-    text = [ending ? `${ending}，這個方案已結束，不要追價。` : "", planVerdict(plan.family),
+    text = [planVerdict(plan.family),
       plan.direction === "SHORT" ? "做空從未驗證過，模擬帳戶也只做多。" : ""];
   } else if (planBreaks(plan)) {
     text = [`${PLAN_WAIT_REASONS.NO_SETUP}收盤突破 `, number(plan.range.high, "long"), " 或跌破 ",
@@ -359,12 +426,27 @@ async function renderPlanDetail() {
   const plan = periods ? periods[period] || { status: "PENDING" } : { status: "UNREADABLE" };
   document.getElementById("plan-detail-heading").textContent = `${coin.id} 的方案`;
   const chart = homeNode("div", "plan-chart");
+  const quote = homeNode("div", "");
+  const position = homeNode("div", "plan-position");
+  let judgement = planJudgement(coin, period, plan);
+  let showNow = () => {};
+  // The parts that follow the price. A trade fills them again.
+  planView.fillDetail = () => {
+    quote.replaceChildren(homeNode("strong", "", planPrice(coin.price)), homeNode("p", "", planChange(coin), "24 小時"),
+      homeNode("small", coin.tradeMs ? "live" : "", coin.tradeMs
+        ? `即時成交 ${planClock.format(coin.tradeMs)}` : `每小時更新 ${homeTime(index.pricesAtMs)}`));
+    position.replaceChildren(...planPosition(plan, coin.price));
+    const next = planJudgement(coin, period, plan);
+    if (next.textContent !== judgement.textContent) { judgement.replaceWith(next); judgement = next; }
+    showNow(coin.price);
+  };
+  planView.fillDetail();
   const parts = [
     homeNode("div", "plan-coin", globalThis.QookeyLiveMarket.coinMark(coin.id),
       homeNode("div", "", homeNode("h3", "", `${coin.id} / USDT`),
         homeNode("p", "", `${coin.market === "PERP" ? "永續合約" : "現貨"} · ${PLAN_CLASSES[coin.class]}`)),
-      homeNode("div", "", homeNode("strong", "", planPrice(coin.price)), homeNode("p", "", planChange(coin), "24 小時"))),
-    planJudgement(coin, period, plan),
+      quote),
+    judgement, position,
     ...planSummary(plan)
   ];
   if (plan.candles?.length > 1) parts.push(chart);
@@ -375,10 +457,10 @@ async function renderPlanDetail() {
   if (plan.barCloseMs) {
     const behind = Math.floor((Date.now() - plan.barCloseMs) / PLAN_PERIODS[period].step);
     parts.push(homeNode("p", "chart-source",
-      `K 線到 ${homeTime(plan.barCloseMs)} 收盤${behind > 0 ? `，比現在晚 ${behind} 根` : ""}。價格為 ${homeTime(index.pricesAtMs)}。台北時間，來源 Pionex 公開行情。${period === "1D" || period === "1W" ? "日線與週線在台北時間 08:00 換日。" : ""}`));
+      `K 線到 ${homeTime(plan.barCloseMs)} 收盤${behind > 0 ? `，比現在晚 ${behind} 根` : ""}。台北時間，來源 Pionex 公開行情。${period === "1D" || period === "1W" ? "日線與週線在台北時間 08:00 換日。" : ""}`));
   }
   root.replaceChildren(...parts);
-  if (chart.isConnected) renderPlanChart(chart, { period, data: plan, plan });
+  if (chart.isConnected) showNow = renderPlanChart(chart, { period, data: plan, plan, price: coin.price });
   root.removeAttribute("aria-busy");
 }
 
@@ -408,7 +490,67 @@ function renderCoinPlans() {
     ? `${planned.slice(0, 3).map(coin => coin.id).join("、")}${planned.length > 3 ? ` 等 ${planned.length} 個` : ""}` : "目前沒有");
   renderPlanPeriods();
   renderPlanList();
-  renderPlanDetail();
+  return renderPlanDetail();
+}
+
+// The newest trade of a pair replaces its hourly price. Returns the coins that changed.
+function takeLivePrices(symbols) {
+  return planView.index.coins.filter(coin => {
+    const trade = !symbols || symbols.has(coin.symbol) ? globalThis.QookeyLiveMarket.livePrice(coin.symbol) : null;
+    if (!trade || trade.timeMs <= (coin.tradeMs ?? planView.index.pricesAtMs)) return false;
+    Object.assign(coin, { price: trade.price, tradeMs: trade.timeMs });
+    return true;
+  });
+}
+
+// Only the coins on the screen get live prices: the open one and the rows of the list.
+const planSeen = new Set();
+const planSight = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) planSeen[isIntersecting ? "add" : "delete"](target);
+  followPlanCoins();
+});
+function followPlanCoins() {
+  const ids = new Set([...planSeen].map(element => element.dataset.coin ?? planView.coin));
+  globalThis.QookeyLiveMarket.follow("plans",
+    planView.index.coins.filter(coin => ids.has(coin.id)).map(coin => coin.symbol));
+}
+function watchPlanCoins() {
+  planSight.disconnect();
+  planSeen.clear();
+  for (const element of document.querySelectorAll("#plan-detail, #plan-list .plan-row")) planSight.observe(element);
+}
+document.addEventListener("qookey-prices", ({ detail }) => {
+  if (!planView.index) return;
+  const changed = takeLivePrices(detail);
+  for (const coin of changed) {
+    const row = document.querySelector(`#plan-list [data-coin="${CSS.escape(coin.id)}"]`);
+    if (row) fillPlanRow(row, coin);
+  }
+  if (changed.some(coin => coin.id === planView.coin)) planView.fillDetail?.();
+  // A plan that has just ended leaves the counts.
+  const counts = planCounts();
+  if (JSON.stringify(counts) !== planView.counts) renderPlanPeriods(counts);
+});
+
+// Opens the page, on one coin when the address names it.
+async function openCoinPlans(id) {
+  await loadCoinPlans();
+  const coin = planView.index?.coins.find(item => item.id === id);
+  if (!coin) return;
+  Object.assign(planView, { coin: coin.id, query: "", onlyPlans: false });
+  document.getElementById("plan-search").value = "";
+  document.getElementById("plan-only").checked = false;
+  const filter = Object.keys(PLAN_FILTERS).find(name => PLAN_FILTERS[name].includes(coin.class)) ?? planView.filter;
+  choosePlanFilter(filter);
+  // A period in which this coin has a plan, if there is one.
+  planView.period = [planView.period, ...Object.keys(PLAN_PERIODS)].find(period =>
+    ["long", "short"].includes(planState(coin.plans[period], coin.price).tone)) ?? planView.period;
+  planView.rows = Math.max(PLAN_PAGE_ROWS, planCoins().indexOf(coin) + 10);
+  await renderCoinPlans();
+  const list = document.getElementById("plan-list");
+  const row = list.querySelector("[aria-pressed='true']");
+  if (row) list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  document.querySelector("#view-plans .plan-detail").scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 // The page loads its data when it is first opened, because the list is large.
@@ -425,7 +567,10 @@ async function loadCoinPlans({ again = false } = {}) {
     planView.details.clear();
     planView.verdicts = new Map((strategy.value?.qualification?.records || [])
       .filter(record => record.latest).map(record => [record.strategyId, record.research]));
-    if (planView.index) openPeriodWithPlans();
+    if (planView.index) {
+      takeLivePrices();
+      openPeriodWithPlans();
+    }
     renderCoinPlans();
   }).finally(() => { planView.loading = null; });
   return planView.loading;
@@ -436,11 +581,16 @@ document.getElementById("plan-search").addEventListener("input", event => {
   planView.rows = PLAN_PAGE_ROWS;
   if (planView.index) renderPlanList();
 });
+function choosePlanFilter(filter) {
+  planView.filter = filter;
+  for (const tab of document.getElementById("plan-filter").children) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.kind === filter));
+  }
+}
 document.getElementById("plan-filter").addEventListener("click", event => {
   const chosen = event.target.closest("[data-kind]");
   if (!chosen) return;
-  planView.filter = chosen.dataset.kind;
-  for (const tab of event.currentTarget.children) tab.setAttribute("aria-pressed", String(tab === chosen));
+  choosePlanFilter(chosen.dataset.kind);
   planView.rows = PLAN_PAGE_ROWS;
   if (planView.index) { openPeriodWithPlans(); renderCoinPlans(); }
 });
