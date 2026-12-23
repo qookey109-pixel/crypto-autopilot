@@ -10,6 +10,8 @@
   "source": {
     "provider": "PIONEX_PUBLIC",
     "collection_workflow": ".github/workflows/prospective-shadow-collection-v0-1.yml",
+    "accepted_runs": "SCHEDULE_OR_FIRST_ATTEMPT_STARTED_BY_A_WORKFLOW",
+    "accepted_runs_receipt": "research/receipts/2026-12-23-shadow-collection-automatic-start-v0-1-authority.json",
     "eligible_capture": "MAIN_COMMIT_OF_THE_CAPTURE_ALREADY_HELD_THE_SAME_REGISTRATION",
     "maximum_captures_per_run": 400,
     "captures_checked_without_a_strategy": 20

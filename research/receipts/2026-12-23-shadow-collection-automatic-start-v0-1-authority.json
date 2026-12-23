@@ -1,0 +1,48 @@
+{
+  "schema": "qookey-shadow-collection-automatic-start-v0.1-authority-receipt",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "authorized_at_utc": "2026-12-23T13:20:33Z",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "extends": "research/receipts/2026-12-22-prospective-shadow-collection-window-v0-2-authority.json",
+  "user_authorization": {
+    "decision": "AUTHORIZED",
+    "source": "The owner chose an option on a decision card in the project thread.",
+    "question": "要讓遲到的 Shadow 資料收集也自動補啟動嗎？",
+    "chosen_option": "自動啟動，並採計這些資料"
+  },
+  "reason": "GitHub skips slots of the four-hour schedule. On 2026-12-23 eleven hours passed between two collections.",
+  "change": {
+    "start": "The hourly coin refresh starts the collection on main with the workflow token when the newest automatic collection is at least 6 hours old. It starts nothing while one runs or after the collection window.",
+    "evidence": "The Shadow validation and Health count a first attempt that a workflow started like a scheduled one. Runs started by a person, and reruns, do not count.",
+    "missed_slots": "Not filled in later. Each capture reads the market at its own time."
+  },
+  "limits": {
+    "minimum_hours_since_the_newest_automatic_collection": 6,
+    "maximum_automatic_starts_per_day": 4,
+    "public_requests_per_run": 10
+  },
+  "registered_strategies_at_this_change": 0,
+  "unchanged": [
+    "schedule",
+    "collection_window",
+    "providers",
+    "request_limits_per_run",
+    "artifact_retention",
+    "universe",
+    "validation_window",
+    "validation_thresholds",
+    "costs"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "r2_access",
+    "d1_access",
+    "holdout_access",
+    "training",
+    "model_promotion",
+    "threshold_change",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

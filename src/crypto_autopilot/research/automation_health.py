@@ -108,18 +108,26 @@ def expectation_from_config(payload: Mapping[str, Any]) -> WorkflowExpectation:
     )
 
 
+def is_workflow_started_run(run: Mapping[str, Any]) -> bool:
+    """A first attempt that another workflow started with the workflow token."""
+
+    actors = [run.get("actor"), run.get("triggering_actor")]
+    return (
+        run.get("event") == "workflow_dispatch"
+        and run.get("run_attempt") == 1
+        and all(
+            isinstance(actor, Mapping) and actor.get("login") == WORKFLOW_TOKEN_ACTOR
+            for actor in actors
+        )
+    )
+
+
 def is_automatic_run(expectation: WorkflowExpectation, run: Mapping[str, Any]) -> bool:
     """Accept allowed events, plus first attempts started by a workflow where configured."""
 
     if str(run.get("event") or "") in expectation.allowed_events:
         return True
-    if not expectation.accept_workflow_started_runs or run.get("event") != "workflow_dispatch":
-        return False
-    actors = [run.get("actor"), run.get("triggering_actor")]
-    return run.get("run_attempt") == 1 and all(
-        isinstance(actor, Mapping) and actor.get("login") == WORKFLOW_TOKEN_ACTOR
-        for actor in actors
-    )
+    return expectation.accept_workflow_started_runs and is_workflow_started_run(run)
 
 
 def _run_time(run: Mapping[str, Any]) -> datetime:

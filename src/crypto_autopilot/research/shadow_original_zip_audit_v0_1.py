@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from zipfile import BadZipFile, ZipFile
 
+from crypto_autopilot.research.automation_health import is_workflow_started_run
 from crypto_autopilot.research.prospective_shadow_continuity_v0_1 import (
     ContinuityReviewRequired, inspect_shadow_batch_continuity,
 )
@@ -77,8 +78,13 @@ def verify_existing_original_zip(
     run: Mapping[str, object],
     artifact: Mapping[str, object],
     jobs: Sequence[Mapping[str, object]],
+    *,
+    accept_workflow_started: bool = False,
 ) -> dict[str, object]:
     """Validate ONE original ZIP plus caller-supplied GitHub REST identities.
+
+    Only natural schedule runs pass by default. With accept_workflow_started, a run
+    that a workflow started also passes. A run that a person started never does.
 
     expected: run_id, run_number, artifact_id, created_at_utc,
     head_sha and zip_sha256. Never infer original cron scheduled-for slots.
@@ -100,7 +106,8 @@ def verify_existing_original_zip(
         run.get("id") == run_id and type(run.get("id")) is int
         and type(run.get("run_number")) is int and run.get("run_number") == run_number
         and type(run.get("run_attempt")) is int and run.get("run_attempt") == 1
-        and run.get("event") == "schedule"
+        and (run.get("event") == "schedule"
+             or (accept_workflow_started and is_workflow_started_run(run)))
         and run.get("name") == WORKFLOW_NAME
         and run.get("path") == WORKFLOW_PATH
         and run.get("head_branch") == "main"
@@ -162,7 +169,7 @@ def verify_existing_original_zip(
         isinstance(embedded, Mapping)
         and embedded.get("run_id") == str(run_id)
         and embedded.get("run_attempt") == "1"
-        and embedded.get("event_name") == "schedule"
+        and embedded.get("event_name") == run["event"]
         and embedded.get("ref") == "refs/heads/main"
         and embedded.get("sha") == sha,
         "EMBEDDED_RUN_PROVENANCE",
@@ -178,7 +185,7 @@ def verify_existing_original_zip(
     )
     _check_publication_clock(run, artifact, created_ms, capture)
     try:
-        diagnostic = inspect_shadow_batch_continuity([report])
+        diagnostic = inspect_shadow_batch_continuity([report], allowed_events=(run["event"],))
     except ContinuityReviewRequired as exc:
         raise OriginalZipReviewRequired("REPORT_" + str(exc)) from None
     _require(diagnostic["report_count"] == 1
