@@ -312,7 +312,11 @@ def publish(
         _write(output / f"{row['file']}.json", {
             "schema": SCHEMA, "id": coin.base, "weeklySymbol": coin.spot_symbol or coin.symbol,
             "periods": {k: v for k, v in periods.items() if v["status"] != "PENDING"}})
-        rows.append({**row, "plans": {name: summary(item) for name, item in periods.items()}})
+        rows.append({
+            **row,
+            "plans": {name: summary(item) for name, item in periods.items()},
+            "charts": [name for name in periods if bars_file_name(coin.base, name) in charts],
+        })
     index = {
         "schema": SCHEMA,
         "authority": False,
