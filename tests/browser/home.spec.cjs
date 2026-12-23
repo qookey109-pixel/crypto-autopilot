@@ -58,6 +58,14 @@ test("the overview says how many jobs run well and what the health check found",
   await page.locator("#refresh-button").click();
   await expect(figure(page, "健康檢查")).toHaveText("連續失敗 20 次");
 
+  // The check worked and found trouble elsewhere. It is not broken itself.
+  Object.assign(view.items[0], { freshnessState: "FRESH" });
+  view.items[0].failureStreak.foundTroubleElsewhere = true;
+  await page.locator("#refresh-button").click();
+  await expect(figure(page, "健康檢查")).toHaveText("檢查到別的問題");
+  await expect(figure(page, "健康檢查")).toHaveClass("warn");
+  await expect(figure(page, "排程")).toHaveText("2 / 3 正常");
+
   view.items[0] = job("research-automation-health-v0-2.yml", "FRESH", [run(3, "WORKFLOW_SUCCESS")]);
   view.items.splice(2, 1);
   await page.locator("#refresh-button").click();
@@ -114,7 +122,7 @@ test("the system page explains one job at a time, trouble first", async ({ page 
   const view = report();
   view.items[1] = job("github-paper-continuous-v0-1.yml", "FRESH", [3, 2, 1].map(id => run(id, "WORKFLOW_FAILED")),
     { failureStreak: { count: 3, sinceUtc: "2026-10-04T10:43:33Z", latestUtc: minutesAgo(210), mayBeLonger: true,
-      laterManualSuccessUtc: "2026-12-22T09:18:50Z" } });
+      laterManualSuccessUtc: null } });
   view.items[1].latestAutomaticRun.sourceUrl = "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/83";
   await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: view }));
   await page.goto("./#system");
@@ -131,7 +139,6 @@ test("the system page explains one job at a time, trouble first", async ({ page 
   await jobs.first().click();
   await expect(detail.locator("h3")).toHaveText("模擬帳戶決策");
   await expect(detail).toContainText("至少 3 次，從 10/04");
-  await expect(detail).toContainText("12/22 手動執行已經成功");
   await expect(detail).toContainText("最近 3 次，成功 0 次");
   await expect(detail.getByRole("link")).toHaveAttribute("href", /actions\/runs\/83$/);
   // Codes and run numbers wait behind one closed section.
@@ -139,6 +146,32 @@ test("the system page explains one job at a time, trouble first", async ({ page 
   await expect(page.locator("#cloud-run-list")).toBeHidden();
   await page.locator("#system-technical > summary").click();
   await expect(page.locator("#cloud-run-list")).toContainText("Job ");
+});
+
+test("the system page tells a repaired job and a check that found trouble from a broken job", async ({ page }) => {
+  const view = report();
+  Object.assign(view.items[0].failureStreak, { count: 8, foundTroubleElsewhere: true });
+  view.items[2] = job("binance-usdm-detailed-training-v0-1.yml", "FRESH", [run(1, "WORKFLOW_FAILED")],
+    { failureStreak: { count: 12, sinceUtc: "2026-10-04T10:43:33Z", latestUtc: "2026-12-20T10:20:45Z", mayBeLonger: false,
+      laterManualSuccessUtc: "2026-12-22T09:18:50Z", foundTroubleElsewhere: null } });
+  await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: view }));
+  await page.goto("./#system");
+  await expect(page.locator('[data-opening="system"]').getByRole("heading")).toHaveText("3 項排程，2 項正常。");
+  await expect(page.locator("#system-summary")).toHaveText("已修好，等下次執行：模型訓練檢查。檢查到別的問題：排程健康檢查。");
+  await expect(page.locator('[data-opening="system"] dd').first()).toHaveText("0 項");
+  await expect(page.locator("#system-share .run-cell")).toHaveCount(2);
+  await expect(page.locator("#system-share .run-cell").last()).toHaveAttribute("title", "已修好 1");
+  const jobs = page.locator("#system-jobs button");
+  const detail = page.locator("#system-job");
+  await jobs.filter({ hasText: "模型訓練檢查" }).click();
+  await expect(detail.locator(".badge")).toHaveText("已修好，等下次執行");
+  await expect(detail).toContainText("12/22 手動執行已經成功。下一次自動執行也成功，這裡就會變回正常。");
+  await expect(detail).toContainText("12 次，從 10/04");
+  await jobs.filter({ hasText: "排程健康檢查" }).click();
+  await expect(detail.locator(".badge")).toHaveText("檢查到別的問題");
+  await expect(detail).toContainText("這個檢查本身正常，它發現有別的排程沒有成功。目前要注意的是：模型訓練檢查。");
+  await expect(detail).toContainText("連續發現問題");
+  await expect(detail).not.toContainText("連續失敗");
 });
 
 test("the risk page states the limits in plain words and drops them when a gate changes", async ({ page }) => {

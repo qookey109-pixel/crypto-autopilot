@@ -100,6 +100,40 @@ class CloudRunStatusTests(unittest.TestCase):
         manual.update(created_at="2026-12-22T09:18:50Z", conclusion="failure")
         self.assertIsNone(streak()["laterManualSuccessUtc"])
 
+    def test_a_check_that_found_trouble_is_not_a_broken_check(self):
+        name = "research-automation-health-v0-2.yml"
+        check, report = module.CHECK_STEPS[name]
+        workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        for step in (check, report):
+            self.assertIn(f"- name: {step}\n", workflow)
+
+        failed = self.run_fixture(id=5, path=f".github/workflows/{name}", conclusion="failure",
+                                  run_started_at="2026-12-22T14:20:45Z")
+
+        def found(**conclusions):
+            steps = [{"name": step, "conclusion": conclusion} for step, conclusion in {
+                "Set up job": "success", check: "failure", report: "success",
+                "Upload": "success", "Post": "skipped", **conclusions}.items()]
+            asked = []
+
+            def fetch(url):
+                if "/jobs" in url:
+                    asked.append(url)
+                    return {"jobs": [{"steps": steps}]}
+                scheduled = name in url and "event=schedule" in url
+                return {"workflow_runs": [failed] if scheduled else []}
+            now = datetime(2026, 12, 22, 16, tzinfo=timezone.utc)
+            streak = next(row["failureStreak"] for row in module.collect(fetch, now=now)["items"]
+                          if row["workflow"] == name)
+            self.assertEqual(asked, [f"{module.API}/actions/runs/5/jobs?per_page=100"])
+            return streak["foundTroubleElsewhere"]
+
+        self.assertIs(found(), True)
+        # Without a complete report the check itself broke.
+        self.assertIs(found(**{report: "failure"}), False)
+        self.assertIs(found(**{check: "skipped", "Set up job": "failure", report: "failure"}), False)
+        self.assertIs(found(Upload="cancelled"), False)
+
     def test_pilot_needs_both_jobs_and_readback_proof_before_reporting_cash(self):
         now = datetime(2026, 12, 13, 4, 10, tzinfo=timezone.utc)
         name = "github-paper-market-pilot-v0-1.yml"
