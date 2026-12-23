@@ -21,6 +21,7 @@ on:
           - daily-breakout-earlier-years-v0-1
           - trendline-break-earlier-years-v0-1
           - hedged-funding-v0-1
+          - hedged-funding-forward-v0-1
           - coin-long-short-v0-1
           - coin-rotation-v0-1
           - crash-rebound-v0-1
