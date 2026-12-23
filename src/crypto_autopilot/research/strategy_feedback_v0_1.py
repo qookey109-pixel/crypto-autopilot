@@ -25,6 +25,7 @@ from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
 from crypto_autopilot.research import learned_rank_v0_1 as learned_rank
 from crypto_autopilot.research import new_listing_short_v0_1 as new_listing
+from crypto_autopilot.research import order_flow_rank_v0_1 as order_flow
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
@@ -72,12 +73,14 @@ LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
 LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
 NEW_LISTING_REPORT = "qookey-new-listing-short-report-v0.1"
+ORDER_FLOW_REPORT = "qookey-order-flow-rank-report-v0.1"
 LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
 # Accounts that rank coins, each with the module that names its settings.
 RANKED = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
     LEARNED_RANK_REPORT: learned_rank, NEW_LISTING_REPORT: new_listing,
+    ORDER_FLOW_REPORT: order_flow,
 }
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
