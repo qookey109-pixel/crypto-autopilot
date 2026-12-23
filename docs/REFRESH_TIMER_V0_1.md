@@ -10,6 +10,8 @@ CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0。[範圍](../config/refresh_t
 
 GitHub 原本的鏈和排程都保留。Cloudflare 停掉時，系統回到現在的運作方式。
 
+Q 在 2026-12-22 同意啟用並存入金鑰。2026-12-23 台灣時間 09:04 至 09:54，Cloudflare 的紀錄有 6 次執行，全部成功。
+
 ## 用量
 
 | 項目 | 每天用量 | 免費上限 |

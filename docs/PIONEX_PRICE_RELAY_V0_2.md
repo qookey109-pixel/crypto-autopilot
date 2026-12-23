@@ -67,8 +67,8 @@ under Build, read in Cloudflare on 2026-12-22:
 
 - Preview builds are off. While they were on, `npx wrangler preview` failed on every
   pull request.
-- The build watch path is `*`, so every merge to `main` deploys the relay again and
-  open pages reconnect. `workers/pionex-relay/*` would limit this to relay changes.
+- The build watch path is `workers/pionex-relay/*` since 2026-12-23, so only a change to
+  the relay deploys it again. Before that, every merge made open pages reconnect.
 
 To stop the relay, delete the Worker `qookey-pionex-relay` in Cloudflare or turn off
 its `workers.dev` address. The simulated account keeps running.
