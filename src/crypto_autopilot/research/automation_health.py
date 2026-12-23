@@ -22,6 +22,7 @@ SUPPORTED_REPORT_SCHEMAS = {
 # GitHub starts some schedules here hours late, so one scheduled workflow may start
 # another with the workflow token. Those runs are automatic; a person's are not.
 WORKFLOW_TOKEN_ACTOR = "github-actions[bot]"
+HEALTH_WORKFLOW = "research-automation-health-v0-2.yml"
 
 
 class ResearchAutomationHealthError(ValueError):
@@ -175,7 +176,9 @@ def evaluate_workflow(
         and (active_from is None or _run_time(run) >= active_from)
     ]
     ordered = sorted(eligible_runs, key=_run_time, reverse=True)
-    if expectation.accept_workflow_started_runs:
+    if expectation.accept_workflow_started_runs and expectation.workflow != HEALTH_WORKFLOW:
+        # Health skips this for itself: while it runs, its newest finished run is the
+        # previous report, and one alert would then repeat forever.
         # The next run of a chain is always waiting. Judge the newest finished one, so a
         # waiting run cannot hide a failure.
         ordered = [run for run in ordered if run.get("status") == "completed"] or ordered

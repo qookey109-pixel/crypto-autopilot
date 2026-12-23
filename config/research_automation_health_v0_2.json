@@ -71,7 +71,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "binance-usdm-detailed-training-v0-1.yml",
@@ -85,7 +86,8 @@
       "allowed_conclusions": [
         "success",
         "skipped"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "pionex-alternative-assets-observability-v0-2.yml",
