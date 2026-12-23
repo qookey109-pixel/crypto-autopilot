@@ -73,6 +73,42 @@ def settings(proposal: Mapping[str, Any]) -> tuple[StrategyCandidate, ...]:
     return tuple(found)
 
 
+class CoinDays:
+    """What is known about one coin at each daily close. Day n ends n days after the start."""
+
+    def __init__(
+        self, series: shared.SymbolSeries, prices: Mapping[int, Candle], rules: Mapping[str, Any]
+    ):
+        self.series, self.prices, self.rules = series, prices, rules
+        self.first, self.window = series.candles[0].time_ms, int(rules["spot_volume_median_days"])
+        self.times = [p.time_ms for p in series.funding]
+        self.paid = [0.0, *accumulate(p.rate for p in series.funding)]
+        self.volumes = [
+            sum(s.close * s.volume for c in series.candles[i : i + DAY_BARS]
+                if (s := prices.get(c.time_ms)))
+            for i in range(0, len(series.candles), DAY_BARS)
+        ]
+
+    def yearly_rate(self, day: int, lookback: int) -> float | None:
+        """Funding of the last days before this close, scaled to a year."""
+
+        end = self.first + day * DAY_MS
+        low, high = bisect_left(self.times, end - lookback * DAY_MS), bisect_left(self.times, end)
+        if day < lookback or low == high:
+            return None
+        return (self.paid[high] - self.paid[low]) / lookback * 365
+
+    def tradable(self, day: int) -> bool:
+        last = self.series.candles[day * DAY_BARS - 1]
+        price = self.prices.get(last.time_ms)
+        if price is None or day < self.window:
+            return False
+        if abs(last.close / price.close - 1) > float(self.rules["maximum_price_gap_at_entry"]):
+            return False
+        volume = statistics.median(self.volumes[day - self.window : day])
+        return volume >= float(self.rules["minimum_median_daily_spot_volume_usd"])
+
+
 def hold_days(
     series: shared.SymbolSeries,
     candidate: StrategyCandidate,
@@ -82,44 +118,22 @@ def hold_days(
 ) -> tuple[HoldDay, ...]:
     """Decide once a day, from funding and prices before the day's close only."""
 
-    parameters, prices = dict(candidate.parameters), spot.get(series.symbol, {})
-    times = [p.time_ms for p in series.funding]
-    paid = [0.0, *accumulate(p.rate for p in series.funding)]
-    first, window = series.candles[0].time_ms, int(rules["spot_volume_median_days"])
-    volumes = [
-        sum(s.close * s.volume for c in series.candles[i : i + DAY_BARS]
-            if (s := prices.get(c.time_ms)))
-        for i in range(0, len(series.candles), DAY_BARS)
-    ]
-
-    def tradable(day: int) -> bool:
-        last = series.candles[day * DAY_BARS - 1]
-        price = prices.get(last.time_ms)
-        if price is None or day < window:
-            return False
-        if abs(last.close / price.close - 1) > float(rules["maximum_price_gap_at_entry"]):
-            return False
-        volume = statistics.median(volumes[day - window : day])
-        return volume >= float(rules["minimum_median_daily_spot_volume_usd"])
-
+    parameters = dict(candidate.parameters)
+    coin = CoinDays(series, spot.get(series.symbol, {}), rules)
     output, holding = [], False
-    for day in range(1, len(volumes) + 1):
-        end = first + day * DAY_MS
+    for day in range(1, len(coin.volumes) + 1):
         if candidate.family == ALWAYS:
-            holding = holding or tradable(day)
+            holding = holding or coin.tradable(day)
         else:
-            days = int(parameters["lookback_days"])
-            low, high = bisect_left(times, end - days * DAY_MS), bisect_left(times, end)
-            if day < days or low == high:
+            yearly = coin.yearly_rate(day, int(parameters["lookback_days"]))
+            if yearly is None:
                 holding = False
-                continue
-            yearly = (paid[high] - paid[low]) / days * 365
-            if holding:
+            elif holding:
                 holding = yearly >= float(parameters["exit_yearly_rate"])
             else:
-                holding = yearly >= float(parameters["entry_yearly_rate"]) and tradable(day)
+                holding = yearly >= float(parameters["entry_yearly_rate"]) and coin.tradable(day)
         if holding:
-            output.append(HoldDay(series.symbol, end - STEP_MS))
+            output.append(HoldDay(series.symbol, coin.first + day * DAY_MS - STEP_MS))
     return tuple(output)
 
 
