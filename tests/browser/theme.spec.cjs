@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const VIEWS = ["overview", "plans", "chart", "performance", "positions", "trades", "strategy", "traders",
+const VIEWS = ["overview", "market", "plans", "chart", "performance", "positions", "trades", "strategy", "traders",
   "forecasts", "system", "data-health", "gates"];
 const pressed = page => page.locator('button[data-theme][aria-pressed="true"]');
 const barColour = page => page.locator('meta[name="theme-color"]');
@@ -91,7 +91,7 @@ test("a phone opens the menu with one button and closes it again", async ({ page
   await expect(menu).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(menu.getByRole("button")).toHaveCount(6);
+  await expect(menu.getByRole("button")).toHaveCount(7);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(button).toBeFocused();
@@ -99,16 +99,29 @@ test("a phone opens the menu with one button and closes it again", async ({ page
   await menu.getByRole("button", { name: "模擬帳戶" }).click();
   await expect(page.locator("#view-performance")).toBeVisible();
   await expect(menu).toBeHidden();
-  // Every control of the bottom bar is large enough for a finger.
+  // The themes stand in the header, and each is large enough for a finger.
+  await expect(page.locator(".site-header .theme-choice button:visible")).toHaveCount(3);
   for (const box of await page.locator(".theme-choice button").evaluateAll(all => all.map(one => one.getBoundingClientRect().height))) {
     expect(box).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("the header holds the themes at every width and PAPER is always named once", async ({ page }) => {
+  await page.goto("./");
+  for (const width of [320, 390, 901, 1100, 1241, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator(".site-header .theme-choice button:visible")).toHaveCount(3);
+    await expect(page.locator(".paper-pill:visible, .bar-paper:visible")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBe(true);
+    // The header stays on one line below the marks of a phone.
+    expect((await page.locator(".site-header").boundingBox()).height).toBeLessThan(100);
   }
 });
 
 test("the bottom bar stays on screen and shows the state and how far the page is read", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./", { waitUntil: "networkidle" });
-  const bar = page.getByRole("region", { name: "網站狀態和主題" });
+  const bar = page.getByRole("region", { name: "網站狀態和動態" });
   await expect(bar).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#read-share")).toHaveText("0%");
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));

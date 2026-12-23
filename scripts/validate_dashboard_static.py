@@ -21,6 +21,7 @@ FORECASTS = ROOT / "data" / "forecasts.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
+COIN_DETAIL_JS = ROOT / "assets" / "js" / "coin-detail.js"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
 STRATEGY_FIT_JS = ROOT / "assets" / "js" / "strategy-fit.js"
 STRATEGY_CHART_JS = ROOT / "assets" / "js" / "strategy-chart.js"
@@ -59,6 +60,7 @@ REQUIRED = (
     FORECASTS,
     RESEARCH_TRADERS_JS,
     RESEARCH_TRADERS,
+    COIN_DETAIL_JS,
     COIN_PLANS_JS,
     STRATEGY_FIT_JS,
     STRATEGY_CHART_JS,
@@ -968,7 +970,9 @@ def main() -> int:
             raise RuntimeError(f"dashboard Traditional Chinese label missing: {label}")
     for view in (
         "overview",
+        "market",
         "plans",
+        "chart",
         "system",
         "data-health",
         "strategy",

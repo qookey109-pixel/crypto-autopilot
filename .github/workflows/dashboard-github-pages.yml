@@ -192,6 +192,7 @@ jobs:
           node --check web/assets/js/motion.js
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
+          node --check web/assets/js/coin-detail.js
           node --check web/assets/js/coin-plans.js
           node --check web/assets/js/strategy-fit.js
           node --check web/assets/js/strategy-chart.js
@@ -494,6 +495,7 @@ jobs:
               assert view['schema'] == f'qookey-research-{group}-view-v0.1'
               assert view['authority'] is False
               assert not any(view['safetyBoundary'].values())
+          assert Path('_site/assets/js/coin-detail.js').is_file()
           assert Path('_site/assets/js/coin-plans.js').is_file()
           strategy_fit = json.loads(Path('_site/data/strategy-fit.json').read_text(encoding='utf-8'))
           assert (strategy_fit['authority'], strategy_fit['validated']) == (False, False)

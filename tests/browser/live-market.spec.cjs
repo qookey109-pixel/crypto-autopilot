@@ -12,7 +12,7 @@ const market = (readAtMs, change = {}) => ({ headers: { "Access-Control-Allow-Or
 } });
 
 // Answers for the relay. The test sends trades through the returned object.
-async function openPanel(page, { refuse = false } = {}) {
+async function openPanel(page, { refuse = false, address = "./#market" } = {}) {
   const relay = { sockets: [], followed: new Set() };
   await page.clock.install({ time: START });
   await page.route("**/data/coin-plans/market.json", route => route.fulfill({ json: {
@@ -43,9 +43,9 @@ async function openPanel(page, { refuse = false } = {}) {
   relay.trade = (symbol, price, timestamp) => relay.sockets.at(-1).send(Buffer.from(JSON.stringify({
     topic: "TRADE", symbol, data: [{ symbol, tradeId: "1", price, size: "1", side: "BUY", timestamp }], timestamp,
   })));
-  await page.goto("./");
+  await page.goto(address);
   const panel = page.locator("#live-market");
-  await panel.scrollIntoViewIfNeeded();
+  if (address === "./#market") await panel.scrollIntoViewIfNeeded();
   return { panel, relay, row: name => panel.locator("tbody tr").filter({ has: page.locator(`xpath=.//th//text()[.="${name}"]/..`) }) };
 }
 
@@ -196,7 +196,7 @@ test("lists the coins that have a plan and says so when the plans cannot be read
 });
 
 test("the ticker and the movers repeat the day change of the coins with the most turnover", async ({ page }) => {
-  await openPanel(page);
+  await openPanel(page, { address: "./" });
   await expect(page.locator("#ticker li:visible")).toHaveCount(20);
   // The commodity and the stock have more turnover than most coins, but this list is about coins.
   await expect(page.locator("#ticker")).not.toContainText("NVDAX");
@@ -210,27 +210,97 @@ test("the ticker and the movers repeat the day change of the coins with the most
   await expect(page.locator("#ticker")).toBeVisible();
 });
 
-test("a coin of the table and of the movers opens its plan", async ({ page }) => {
-  const plan = id => ({ id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 45_000,
-    open24h: 45_000, amount24h: 1, plans: Object.fromEntries(["1H", "4H", "1D", "1W"].map(period =>
-      [period, { status: "WAIT", reason: "NO_SETUP", bars: 499, barCloseMs: START }])) });
+// Two coins with candles. The others of the table have no plan file.
+async function servePlans(page) {
+  const step = 4 * 60 * MINUTE;
+  const candles = Array.from({ length: 90 }, (_, place) => [START - (90 - place) * step, 100, 103 + place / 30, 98, 101]);
+  const flat = Array(90).fill(100);
+  const wait = { status: "WAIT", reason: "NO_SETUP", bars: 499, barCloseMs: START };
+  const facts = { ema20: 3, ema50: 2, ema200: 1, rsi14: 55, volumeRatio: 1, bollingerPosition: .5, macdHistogram: 1, atrFraction: .02, structure: "UP" };
+  const periods = { "1H": { status: "PENDING" }, "4H": { ...wait, candles, ema20: flat, ema50: flat, facts }, "1D": wait, "1W": wait };
+  const coin = id => ({ id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 45_000,
+    open24h: 45_000, amount24h: 1, spreadBps: 2, plans: Object.fromEntries(Object.keys(periods).map(name => [name, wait])) });
+  await page.route("**/data/coin-plans/*.json", route => route.fulfill({ json: { periods } }));
   await page.route("**/data/coin-plans/index.json", route => route.fulfill({ json: {
     schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
-    generatedAtMs: START, pricesAtMs: START, coins: ["BTC", "PEPE", "币安人生"].map(plan),
+    generatedAtMs: START, pricesAtMs: START - MINUTE, coins: ["BTC", "币安人生"].map(coin),
     safetyBoundary: { realMoneyOrderAuthorized: false },
   } }));
-  const { row } = await openPanel(page);
-  const heading = page.locator("#plan-detail-heading");
-  await row("PEPE").locator("td:visible").first().click();
-  await expect(page).toHaveURL(/#plans\/PEPE$/);
-  await expect(heading).toHaveText("PEPE 的方案");
-  await page.goBack();
-  await expect(page.locator("#live-market")).toBeVisible();
+}
+
+test("a click on a coin opens its details over the table, and every way to close them returns there", async ({ page }) => {
+  const problems = [];
+  page.on("pageerror", error => problems.push(error.message));
+  await servePlans(page);
+  const { row, relay } = await openPanel(page);
+  const dialog = page.getByRole("dialog", { name: "BTC / USDT" });
+  await row("BTC").locator("td:visible").first().click();
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/#market\/BTC$/);
+  await expect(dialog).toContainText("永續合約 · 加密貨幣 · 成交額第 1 名");
+  await expect(dialog.locator(".coin-changes .change")).toHaveText(["−0.99%", "+2.00%", "0.00%", "+24.28%"]);
+  await expect(dialog).toContainText("$43.4 億");
+  await expect(dialog.getByRole("img", { name: "BTC 4 小時 K 線圖" })).toBeVisible();
+  await expect(dialog).toContainText("技術狀態（4 小時）");
+  await dialog.getByRole("button", { name: "1 小時" }).click();
+  await expect(dialog.getByRole("img")).toHaveCount(0);
+  await expect(dialog).toContainText("這個週期還在等待第一次更新。");
+
+  // The open coin is live.
+  await expect(async () => {
+    await page.clock.runFor(1_000);
+    expect(relay.followed.has("BTC_USDT_PERP")).toBe(true);
+  }).toPass();
+  relay.trade("BTC_USDT_PERP", "45900", START + 5_000);
+  await expect(async () => {
+    await page.clock.runFor(1_000);
+    await expect(dialog.locator(".plan-coin strong")).toHaveText("45,900.00", { timeout: 200 });
+  }).toPass();
+  await expect(dialog).toContainText("即時成交 17:00:05");
+
+  const closed = async () => {
+    await expect(page.locator("#coin-dialog")).toBeHidden();
+    await expect(page).toHaveURL(/#market$/);
+    await expect(page.locator("#live-market")).toBeVisible();
+  };
+  await page.keyboard.press("Escape");
+  await closed();
   await row("BTC").getByRole("link", { name: "BTC" }).press("Enter");
-  await expect(heading).toHaveText("BTC 的方案");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "關閉" }).click();
+  await closed();
+  await row("BTC").getByRole("link", { name: "BTC" }).press("Enter");
+  await expect(dialog).toBeVisible();
   await page.goBack();
+  await closed();
+  await row("BTC").getByRole("link", { name: "BTC" }).press("Enter");
+  await dialog.getByRole("link", { name: "看交易方案" }).click();
+  await expect(page).toHaveURL(/#plans\/BTC$/);
+  await expect(page.locator("#coin-dialog")).toBeHidden();
+  await expect(page.locator("#plan-detail-heading")).toHaveText("BTC 的方案");
+  expect(problems).toEqual([]);
+});
+
+test("an address and the movers open the details, also of a coin without a plan", async ({ page }) => {
+  await servePlans(page);
+  const { row } = await openPanel(page, { address: "./#market/PEPE" });
+  const dialog = page.locator("#coin-dialog");
+  await expect(dialog).toContainText("PEPE / USDT");
+  await expect(dialog).toContainText("0.0000071234");
+  await expect(dialog).toContainText("這個幣種目前沒有 K 線和方案。");
+  await page.mouse.click(3, 3);
+  if (await dialog.isVisible()) await page.keyboard.press("Escape"); // A phone has no backdrop.
+  await expect(page).toHaveURL(/#market$/);
+  await expect(row("BTC")).toBeVisible();
+  await page.goto("./");
   await page.locator("#losers a").first().click();
-  await expect(heading).toHaveText("币安人生 的方案");
+  await expect(dialog).toContainText("币安人生 / USDT");
+  await expect(page).toHaveURL(/#market\//);
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#view-overview")).toBeVisible();
+  await page.getByRole("button", { name: "看全部行情" }).click();
+  await expect(page.locator("#live-market")).toBeVisible();
 });
 
 test("a phone lists name, price, change and line without sideways scrolling", async ({ page }) => {
@@ -256,7 +326,7 @@ test("the top of the overview shows the whole market and follows the coins with 
   let asked = 0;
   let reply = () => market(START - MINUTE);
   await page.route(MARKET, route => { asked += 1; return route.fulfill(reply()); });
-  const { relay } = await openPanel(page);
+  const { relay } = await openPanel(page, { address: "./" });
   const cell = name => page.locator(".market-cell").filter({ hasText: name });
   await expect(page.locator(".market-cell")).toHaveCount(8);
   // Pionex lists 64 crypto coins here. NEW has no price of a day ago, so it counts in neither.

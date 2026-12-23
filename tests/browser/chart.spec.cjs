@@ -67,7 +67,7 @@ test("the chart has its own page and opens a coin from the address", async ({ pa
   page.on("console", message => { if (/Content Security Policy/.test(message.text())) problems.push(message.text()); });
   await open(page, `#chart/${encodeURIComponent("牛来")}`);
   await ready(page);
-  await expect(page.locator("#page-title")).toHaveText("圖表");
+  await expect(page.locator("#page-title")).toHaveText("K 線圖");
   await expect(page.locator("#chart-heading")).toHaveText("牛来 / USDT");
   await expect(page.locator("#chart-price")).toHaveText("101.5");
   await page.locator("#chart-coin").fill("et");
@@ -261,7 +261,7 @@ test("a finger scrolls the page over the chart and moves the chart sideways", as
 
 test("a trading plan links to the chart of its coin", async ({ page }) => {
   await open(page, "#plans/ETH");
-  await page.getByRole("link", { name: "在圖表打開 ETH" }).click();
+  await page.getByRole("link", { name: "在 K 線圖打開 ETH" }).click();
   await expect(page).toHaveURL(/#chart\/ETH$/);
   await ready(page);
   await expect(page.locator("#view-chart")).toHaveClass(/active/);

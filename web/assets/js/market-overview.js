@@ -117,7 +117,7 @@
     check();
   }
 
-  globalThis.QookeyMarketOverview = Object.freeze({ ENDPOINT, readMarket, showPionex });
+  globalThis.QookeyMarketOverview = Object.freeze({ ENDPOINT, readMarket, showPionex, usd });
   // Deferred scripts finish before this event, and app.js has opened the chosen page.
   globalThis.document?.addEventListener("DOMContentLoaded", () => mount(document.getElementById("market-cells")));
 })();
