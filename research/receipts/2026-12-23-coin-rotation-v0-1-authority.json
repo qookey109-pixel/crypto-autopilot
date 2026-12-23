@@ -1,0 +1,21 @@
+{
+  "schema": "qookey-coin-rotation-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2026-12-23",
+  "approval": "The owner's standing instruction is to merge tested pull requests and move on to the next step without waiting. This receipt applies it to one research run on public data. The owner has not commented on this plan itself. Real orders, costs and strategy promotion stay excluded.",
+  "plan": "config/coin_rotation_plan_v0_1.json",
+  "workflow": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "pionex_validation_year_access",
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

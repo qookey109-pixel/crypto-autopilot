@@ -21,6 +21,7 @@ on:
           - daily-breakout-earlier-years-v0-1
           - trendline-break-earlier-years-v0-1
           - hedged-funding-v0-1
+          - coin-rotation-v0-1
           - generated-pionex-batch-2-v0-1
           - volume-thrust-earlier-years-v0-1
 

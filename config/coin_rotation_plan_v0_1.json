@@ -1,0 +1,100 @@
+{
+  "schema": "qookey-coin-rotation-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-coin-rotation-v0-1-authority.json",
+  "purpose": "Test once whether holding the strongest Pionex coins, and cash while Bitcoin falls, earns more than holding every coin.",
+  "shared_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "candidate_plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with the changes below",
+    "partitions",
+    "eligibility",
+    "costs_bps_per_side",
+    "delisted_check",
+    "decision"
+  ],
+  "data_changes": {
+    "end_exclusive_utc": "2025-08-01T00:00:00Z"
+  },
+  "closed_year": "2025-08-01 to 2026-07-31 is not downloaded.",
+  "known_when_written": [
+    "Every strategy tested so far judged one coin by its own chart, and all of them were rejected. No coin was ever ranked against another one, and no return of a ranking was calculated for this plan.",
+    "Research on earlier years found that coins that rose most in the last one to four weeks tended to go on rising. The lookbacks follow that work and not a result of this project.",
+    "It is public knowledge that Bitcoin rose strongly from late 2023 to mid 2025 and that many smaller coins fell in 2025. The market rule is therefore not blind to these years."
+  ],
+  "strategy": {
+    "family": "coin_rotation",
+    "settings": 8,
+    "parameters": {
+      "lookback_days": [
+        14,
+        28
+      ],
+      "top_share": [
+        0.1,
+        0.2
+      ],
+      "market_average_days": [
+        100,
+        200
+      ]
+    },
+    "combination": "Each setting holds an equal share of the account. No setting is chosen.",
+    "ranking": "At each daily open, the eligible coins are ranked by their return over the last lookback_days closed days. The top_share strongest ones are bought in equal parts.",
+    "holding": "One seventh of the portfolio is replaced each day, so each part is held for seven days and no weekday is chosen.",
+    "market_rule": "The portfolio is held only on days that open after a Bitcoin close above the average of the last market_average_days closes. Otherwise the whole account is cash.",
+    "control": "every_coin holds all eligible coins in equal parts with the same market rule and the same costs.",
+    "outcome_if_passed": "EARLIER_YEARS_TEST"
+  },
+  "rules": {
+    "market_symbol": "BTC_USDT_PERP",
+    "days_to_replace_the_portfolio": 7,
+    "minimum_ranked_coins": 10,
+    "minimum_held_coins": 5,
+    "maximum_open_to_previous_close_ratio": 2.0,
+    "size": "The whole account is spread over the picks. Nothing is borrowed. Weights go back to their target at every daily open, and each change pays full costs.",
+    "funding": "Longs pay or receive the published funding. A payment at the moment of a purchase belongs to the holder before it.",
+    "coin_that_leaves": "A coin that loses its monthly eligibility or stops trading is sold, and its part stays in cash until it is replaced."
+  },
+  "gates": {
+    "best_coins_removed": 5,
+    "minimum_held_coins_in_total": 30,
+    "share_of_policy_alpha": 0.5,
+    "why_half_of_alpha": "A pass is followed by a second test on other years, which uses the other half.",
+    "delisted": "Coins that stopped trading join the ranking in a second calculation, which must also earn money in every year. Their prices come from Binance, because Pionex no longer lists them.",
+    "ranking_test": "The same weights are given to random coins within each month. The real ranking must beat them at the same allowance. Random coins move less than the strongest ones, so in a rising market this test alone is not enough.",
+    "better_than_every_coin": "A higher total return and a higher Sharpe ratio than the control, because more risk alone can give the first one.",
+    "left_out": "There is no gate for the share of coins with a profit. A ranking earns from few strong coins. The gate without the five best coins covers that risk."
+  },
+  "trial_budget": {
+    "scope": "config/strategy_trial_budget_pionex_v0_1.json",
+    "used_by_this_plan": 8,
+    "used_before": 168
+  },
+  "known_limits": [
+    "Many coins move together, so the held coins are far fewer than independent bets.",
+    "The real slippage of many small coins at one moment can be higher. The stress costs are 25 bps per side.",
+    "Paper trading cannot do this today. It opens at most three trades a day, each with a stop and a target, and has no portfolio of many coins without stops. A pass needs that extension, reviewed by itself, before any Paper use.",
+    "A coin's last day before a gap or its delisting is left out when that day is incomplete, so a crash in those hours is missed.",
+    "Several plans have already used these two years for other strategies."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on Binance 2020-08 to 2023-07 with delisted coins. Only a second pass is put before the owner for Shadow.",
+    "reject": "Close this rotation on these years. No other version of it is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
