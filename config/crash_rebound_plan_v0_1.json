@@ -1,0 +1,115 @@
+{
+  "schema": "qookey-crash-rebound-plan-v0.1",
+  "status_date": "2026-12-24",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-24-crash-rebound-v0-1-authority.json",
+  "purpose": "Test once whether a coin that lost 4 percent within half an hour recovers within a day by more than all costs.",
+  "shared_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with 463 perpetuals from 2020-01 to 2025-07",
+    "partitions, all five years",
+    "eligibility",
+    "costs_bps_per_side",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "data_changes": {
+    "source_interval": "15m",
+    "half_hours": true
+  },
+  "why_data_changes": "A fall within half an hour cannot be seen in 4-hour candles. The same months and coins are read as 15-minute files and merged into half hours and 4-hour candles. The monthly volume rule works on the 4-hour candles as before.",
+  "source": {
+    "publication": "Dean Ding for the CoinGlass team, Liquidation Cascade in Crypto: How It Works and What Happens After, 2026-12-17, https://dev.to/deanding/liquidation-cascade-in-crypto-how-it-works-and-what-happens-after-1app, read on 2026-12-24. It is an article of a company that sells market data, not a reviewed paper.",
+    "its_result": "A purchase at the close of a half hour that lost at least 4 percent, held for 24 hours, 10 percent of the account each, at most ten at once, 0.20 percent costs and funding. 21 large coins, 2019-10 to 2025-12: 1878 trades with 2.57 percent on average (95 percent interval 1.47 to 3.64), against 0.20 percent for random moments. 30 coins, 2025-12 to 2026-12, with rules fixed before: 823 trades with 1.38 percent (-0.08 to 3.00).",
+    "its_warnings": "In 2022 the average was 0.06 percent. In the second sample nine trades made 85 percent of the profit. The large coins were chosen by their size today, which flatters the first sample. The worst trade lost 79.8 percent. Slippage in a crash was not checked.",
+    "why_it_could_last": "Traders with borrowed money are sold out at any price. Whoever buys then is paid for a risk that few want at that moment.",
+    "taken": "The fall, the half hour, the 24 hours, the first event per coin in 24 hours, the size and the ten places.",
+    "different_here": [
+      "Every coin that Binance listed and that is eligible in that month, also those that disappeared later.",
+      "The purchase happens at the next open, not at the close of the falling half hour.",
+      "The purchase pays four times the usual slippage, because few orders are left in a crash. A round trip costs 0.35 percent, and 0.95 percent in the stress test.",
+      "When more coins fall at once than places are free, they share the free places equally. The source does not say how it chooses."
+    ]
+  },
+  "known_when_written": [
+    "Twelve other versions were rejected on the years from 2020-08 to 2023-07, and three of them on all five years. All twelve are counted.",
+    "The first sample of the source covers all five years for 21 of the coins. The years are therefore not blind for this idea. New here are more than 400 coins, those that disappeared, the dearer purchase and the rule for many crashes at once.",
+    "The source reports that 2022 brought nothing. Half of 2022 lies in the second year and half in the third, so these are expected to be the hardest.",
+    "Mean reversion on closed candles of 15 minutes to one day was tested before on a few coins and on Pionex, and rejected. Those rules bought any oversold coin and had a stop and a target. None waited for a crash.",
+    "LUNA, FTT and other coins that never recovered are in the data. That is public knowledge, and nothing was adapted to it.",
+    "All 15-minute files of the 12508 coin months were read for gaps and time stamps. 101 months cannot be used, the same number as in the 4-hour files. They give 2121390 candles of four hours, 348 fewer than the 4-hour files, because an incomplete one is left out. No crash was counted and no return was calculated.",
+    "The module was tried on made-up prices of 154 coins with the real listing months, changing swings and common crashes. None of 40 markets without a recovery passed. With 2.8 percent before costs, about the published average, 19 of 20 passed, and with 1.6 percent, 5 of 12."
+  ],
+  "strategy": {
+    "family": "crash_rebound",
+    "settings": 1,
+    "parameters": {
+      "drop": [
+        0.04
+      ],
+      "holding_hours": [
+        24
+      ],
+      "places": [
+        10
+      ]
+    },
+    "combination": "There is one setting, the published one. No other setting is calculated.",
+    "entry": "A half hour closes at least drop below the close of the half hour before. The coin is bought at the next open. Only the first such fall of a coin within holding_hours counts, whether it was traded or not.",
+    "exit": "At the open after holding_hours. There is no stop and no target. A coin that stops trading is sold at its last price.",
+    "control": "All eligible coins in equal parts all the time.",
+    "versions_on_these_years": 13,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "sections_from": {
+    "rules": "config/crash_rebound_plan_v0_1.json"
+  },
+  "rules": {
+    "direction": "LONG_ONLY",
+    "risk_config": "config/strategy_v0_1.json",
+    "entry_slippage_multiple": 4,
+    "size": "Each coin gets one of the places, so 10 percent of the account. Coins that fall in the same half hour share the free places equally when there are too few. Nothing is borrowed.",
+    "funding": "Longs pay or receive the published funding. A payment at the moment of a purchase belongs to the holder before it."
+  },
+  "limits": {
+    "minimum_held_coins_in_total": 30,
+    "moment_test": "All trades of one day are moved together to another moment of the same month. Coins that crash together stay together. The test compares how certain the average month is, not how large, because prices swing more after a crash than at other times.",
+    "better_sharpe_than_always_held": "The strategy holds far less than the control, so a comparison of total returns would only measure the size. The same check was used for the other plan that only buys.",
+    "left_out": "There is no gate for the share of trades with a profit, because the source shows that a few large recoveries pay for many small losses. The gate without the five best coins covers that risk."
+  },
+  "error_allowance": "This version uses one thirteenth of the policy alpha, because it is the thirteenth one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 12,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all thirteen tests as known. A test that uses 2020-08 to 2023-07 counts thirteen earlier versions, and one that uses only 2023-08 to 2025-07 counts four, besides the tests on Pionex."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex.",
+    "Pionex keeps 30-minute candles for about 200 days only (checked on 2026-12-24 with single time stamps). A second test on the closed year from 2025-08 to 2026-07 would therefore need the candles of Binance for the coins that Pionex listed, and only its last weeks could be compared with Pionex itself.",
+    "Paper trading cannot do this today. It checks every two hours, opens at most three trades a day and needs a stop and a target for each. A pass needs an account of its own, reviewed by itself, before any Paper use.",
+    "Orders may fail while an exchange is overloaded in a crash. Nothing in the data shows that.",
+    "Many coins crash together, so they are far fewer than independent bets.",
+    "A coin's last hours before its delisting are left out when they do not fill a 4-hour candle, which flatters a method that only buys."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed year from 2025-08 to 2026-07, with the coins of Pionex. Only a second pass leads to Shadow.",
+    "reject": "Close the purchase after a sudden fall on these years. No other fall, holding time, size, stop or hedge is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

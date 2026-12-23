@@ -23,6 +23,7 @@ on:
           - hedged-funding-v0-1
           - coin-long-short-v0-1
           - coin-rotation-v0-1
+          - crash-rebound-v0-1
           - funding-portfolio-earlier-years-v0-1
           - funding-rank-earlier-years-v0-1
           - generated-pionex-batch-2-v0-1
