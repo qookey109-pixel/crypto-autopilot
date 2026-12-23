@@ -25,6 +25,7 @@ from run_trend_family_evaluation_v0_1 import load_plan
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import research_head_trader_v0_1 as head_trader
 from crypto_autopilot.research import research_league_v0_1 as league
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import risk_from_config, utc_ms
@@ -32,6 +33,7 @@ from crypto_autopilot.research.trend_family_evaluation_v0_1 import risk_from_con
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/research_traders_v0_1.json"
 LEAGUE = "config/research_league_v0_1.json"
+HEADS = "config/research_head_traders_v0_1.json"
 VIEW_SCHEMAS = {CONFIG: "qookey-research-traders-view-v0.1",
                 LEAGUE: "qookey-research-league-view-v0.1"}
 STEP_MS, DAY_MS = traders.STEP_MS, traders.DAY_MS
@@ -87,12 +89,18 @@ def load_analysts(config: Mapping[str, Any]) -> tuple[traders.Trader | league.Ra
 
 def simulate(
     config: Mapping[str, Any], series: Mapping[str, traders.RunningSeries],
+    heads: Mapping[str, Any] | None = None, older: head_trader.Older | None = None,
 ) -> list[dict[str, Any]]:
     start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
     risk = risk_from_config(load("config/strategy_v0_1.json"))
     if "analysts" in config:
-        return league.simulate(load_analysts(config), series, config=config, start_ms=start,
+        rows = league.simulate(load_analysts(config), series, config=config, start_ms=start,
                                end_ms=end, risk=risk)
+        if heads:
+            rows += head_trader.simulate(
+                heads, load(heads["table"]), series, older or {}, league_config=config,
+                start_ms=start, end_ms=end, risk=risk)
+        return rows
     return traders.simulate(
         load_traders(config), series, start_ms=start, end_ms=end,
         capital=float(config["virtual_equity_usd"]), cost=config["costs_bps_per_side"], risk=risk)
@@ -159,6 +167,33 @@ def refresh(
             series[coin] = traders.RunningSeries(
                 symbol, candles, traders.funding_points(symbol, saved.get("funding", [])))
     return series, failed
+
+
+def older_bars(
+    client: PlanClient, folder: Path, coins: list[str], heads: Mapping[str, Any], before_ms: int,
+) -> head_trader.Older:
+    """Read the bars before the stored candles once. They never change after that.
+
+    Without them a choice could differ in a later run, so a failed read stops the run.
+    """
+    output = {}
+    for coin in coins:
+        path = folder / f"{coin}.json"
+        if path.is_file():
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            saved = {}
+            for name, rule in heads["older_bars"].items():
+                first = utc_ms(rule["from_utc"])
+                saved[name] = [
+                    [c.time_ms, c.open, c.high, c.low, c.close, c.volume]
+                    for c in client.get_klines(f"{coin}_USDT_PERP", rule["interval"],
+                                               limit=rule["bars"], end_time_ms=before_ms - 1)
+                    if first <= c.time_ms < before_ms]
+            write(path, saved, separators=(",", ":"))
+        output[coin] = {name: [Candle(int(row[0]), *row[1:]) for row in rows]
+                        for name, rows in saved.items()}
+    return output
 
 
 def remote_head(remote: str, ref: str) -> str | None:
@@ -235,7 +270,9 @@ def build_view(
     through = {coin: item.end_ms for coin, item in series.items()}
     # The league's last account is its control. It only repeats the positions of the others.
     controls = [row for row in rows if row["id"] == config.get("control", {}).get("id")]
-    rows = [row for row in rows if row not in controls]
+    heads = [row for row in rows if "coinsNow" in row]
+    rows = [row for row in rows if row not in controls and row not in heads]
+    recent = slice(None, -traders.RECENT_TRADES - 1, -1)
     held = []
     for item in series.values():
         window = [c for c in item.candles if c.time_ms >= start]
@@ -252,8 +289,9 @@ def build_view(
         "minimumClosedTrades": config["minimum_closed_trades_to_compare"],
         "buyAndHoldPct": round(sum(held) / len(held) * 100, 4) if held else None,
         "overview": traders.overview(rows, capital),
-        "traders": [{**row, "closed": row["closed"][:-traders.RECENT_TRADES - 1:-1]}
-                    for row in rows],
+        "traders": [{**row, "closed": row["closed"][recent]} for row in rows],
+        **({"headTraders": [{**row, "closed": row["closed"][recent]} for row in heads]}
+           if heads else {}),
         **({"control": controls[0], "accountRules": config["account_rules"]} if controls else {}),
         "safetyBoundary": SAFETY_BOUNDARY,
     }
@@ -262,10 +300,14 @@ def build_view(
 def run(
     config: Mapping[str, Any], *, client: PlanClient, state: Path, now_ms: int,
     remote: str | None, provenance: Mapping[str, str], market: Path | None = None,
+    heads: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    series, failed = refresh(client, market or state / "market", config, now_ms)
+    folder = market or state / "market"
+    series, failed = refresh(client, folder, config, now_ms)
     require(set(series) == set(config["coins"]), "A coin has no candles yet")
-    rows = simulate(config, series)
+    older = older_bars(client, folder / "older", config["coins"], heads,
+                       utc_ms(config["candles_from_utc"])) if heads else None
+    rows = simulate(config, series, heads, older)
     view = build_view(config, rows, series, failed, now_ms)
     if remote is not None:
         with tempfile.TemporaryDirectory() as folder:
@@ -285,6 +327,10 @@ def main() -> None:
     config = load(args.config)
     require(config["status"] == "OWNER_APPROVED_RESEARCH_ONLY"
             and not any(config["authority"].values()), "Research scope changed")
+    heads = load(HEADS) if args.config == LEAGUE else None
+    if heads:
+        require(heads["status"] == "OWNER_APPROVED_RESEARCH_ONLY" and heads["league"] == LEAGUE
+                and not any(heads["authority"].values()), "Head trader scope changed")
     provenance = {}
     if args.record:
         fixed = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO,
@@ -293,13 +339,17 @@ def main() -> None:
                 "Only main can record")
         provenance = {"mainSha": os.environ["GITHUB_SHA"], "githubRunId": os.environ["GITHUB_RUN_ID"],
                       "configSha256": sha256_json(config)}
+        if heads:
+            provenance |= {"headTradersSha256": sha256_json(heads),
+                           "strategyTableSha256": sha256_json(load(heads["table"]))}
     limits = config["limits"]
     client = PlanClient(
         request_limit=limits["requests_per_run"],
         failure_limit=limits["stop_after_consecutive_failures"],
         requests_per_second=limits["requests_per_second"])
     view = run(config, client=client, state=args.state, now_ms=time.time_ns() // 1_000_000,
-               remote=REMOTE if args.record else None, provenance=provenance, market=args.market)
+               remote=REMOTE if args.record else None, provenance=provenance, market=args.market,
+               heads=heads)
     record = view.get("record", {})
     for name in view["failedCoins"]:
         print(f"::warning::No new candles for {name}: {client.stopped_by or 'read failed'}")
@@ -308,7 +358,9 @@ def main() -> None:
     print(json.dumps({
         "status": view["status"], "requests": client.requests, "record": record,
         "overview": view["overview"], "buyAndHoldPct": view["buyAndHoldPct"],
-        "returnPct": {row["id"]: row["returnPct"] for row in view["traders"]}},
+        "returnPct": {row["id"]: row["returnPct"]
+                      for row in [*view["traders"], *view.get("headTraders", ())]},
+        "headTradersNow": {row["id"]: row["coinsNow"] for row in view.get("headTraders", ())}},
         ensure_ascii=False, indent=1))
 
 

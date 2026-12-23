@@ -26,7 +26,7 @@ Q asked which strategy suits a coin and time frame in its present situation. [On
 
 ## Research league — 2026-12-23 Asia/Taipei
 
-Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.
+Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. Two head traders start with them. For each coin and time frame they name the present situation and trade only the strategy that the fixed fit table gives for it. The strict one holds cash where none fits, and the bold one takes the closest. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.
 
 ## Research traders — 2026-12-22 Asia/Taipei
 

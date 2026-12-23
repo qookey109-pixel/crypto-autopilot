@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -64,11 +64,11 @@ def coin_trades(
 
 def choose_trades(
     trades: Sequence[Sequence[BacktestTrade]], *, capital: float, rules: Mapping[str, Any],
-    order_rules: Mapping[str, Sequence[float]],
+    order_rules: Mapping[str, Sequence[float]], one_position_per_coin: bool = False,
 ) -> list[tuple[BacktestTrade, float]]:
     """Take trades in order of entry while a place is free, and give each its size.
 
-    ``trades`` has one row per coin. The earlier coin comes first when two enter together.
+    ``trades`` has one row per coin. The earlier row comes first when two enter together.
     The size is a share of the money that closed trades have left at that moment.
     """
     waiting = sorted(((trade.entry_time_ms, place, trade)
@@ -88,7 +88,9 @@ def choose_trades(
         running = still
         day = entered // DAY_MS
         if (len(running) >= rules["maximum_open_positions"]
-                or opened[day] >= rules["maximum_new_positions_per_day"]):
+                or opened[day] >= rules["maximum_new_positions_per_day"]
+                or one_position_per_coin and any(
+                    other.symbol == trade.symbol for other, _ in running)):
             continue
         quantity = order_quantity(max(money, 0.0) * rules["position_share_of_equity"],
                                   trade.entry_price, order_rules[_coin(trade.symbol)])
@@ -123,6 +125,19 @@ def signal_account(
     found = [coin_trades(item, trader, start_ms=start_ms, end_ms=end_ms, cost=cost, risk=risk)
              for item in series.values()]
     taken = choose_trades(found, capital=capital, rules=rules, order_rules=order_rules)
+    return account_from_trades({
+        "id": trader.trader_id, "name": trader.name, "horizon": trader.horizon,
+        "candidateId": trader.candidate.candidate_id,
+        "maximumHoldingHours": round(trader.holding_minutes / 60, 2),
+    }, taken, series, capital=capital, start_ms=start_ms, end_ms=end_ms)
+
+
+def account_from_trades(
+    about: Mapping[str, Any], taken: Sequence[tuple[BacktestTrade, float]], series: Series, *,
+    capital: float, start_ms: int, end_ms: int,
+    details: Callable[[BacktestTrade], Mapping[str, Any]] = lambda trade: {},
+) -> dict[str, Any]:
+    """Value the chosen trades at each day's end and describe the account."""
     through = min(max(item.end_ms for item in series.values()), end_ms)
     days = [0.0] * max(0, (through - start_ms) // DAY_MS)
     for trade, scale in taken:
@@ -130,14 +145,10 @@ def signal_account(
         for day in range((trade.entry_time_ms - start_ms) // DAY_MS, len(days)):
             days[day] += scale * _value_at(trade, item, start_ms + (day + 1) * DAY_MS)
     equity = capital + sum(trade.net_pnl_usd * scale for trade, scale in taken)
-    rows = [{**base._trade(trade, scale), "side": "LONG" if trade.quantity > 0 else "SHORT"}
-            for trade, scale in taken]
-    return base.account_row({
-        "id": trader.trader_id, "name": trader.name, "horizon": trader.horizon,
-        "candidateId": trader.candidate.candidate_id,
-        "maximumHoldingHours": round(trader.holding_minutes / 60, 2),
-    }, rows, [round(capital + value, 4) for value in days], round(equity, 4),
-        capital=capital, start_ms=start_ms)
+    rows = [{**base._trade(trade, scale), "side": "LONG" if trade.quantity > 0 else "SHORT",
+             **details(trade)} for trade, scale in taken]
+    return base.account_row(about, rows, [round(capital + value, 4) for value in days],
+                            round(equity, 4), capital=capital, start_ms=start_ms)
 
 
 # Ranking analysts ----------------------------------------------------------------------

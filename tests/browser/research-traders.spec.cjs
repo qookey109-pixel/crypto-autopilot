@@ -33,6 +33,10 @@ const LEAGUE = {
   traders: [{ ...trader("x", "突破 1 小時", "SWING", 120, 9_700, 12), fundingUsd: 2.5 },
     { ...trader("y", "做多最強、做空最弱", "LONG", null, 10_300, 3),
       open: [{ ...trader("z", "", "LONG", 1, 0, 0).open[0], coin: "DOGE", side: "SHORT" }] }],
+  headTraders: [{ ...trader("head-bold", "主管（大膽）：用未合格但最接近的策略", null, null, 10_100, 1),
+    coinsNow: { "1D": { STRATEGY: 60, NONE: 36, SHORT_HISTORY: 4 }, "4H": { NONE: 100 }, "1H": { STRATEGY: 20, NONE: 80 } },
+    open: [{ ...trader("z", "", "LONG", 1, 0, 0).open[0], coin: "SOL", side: "LONG", timeFrame: "4H",
+      situation: "UP_QUIET", strategy: "breakout", strategyName: "突破", fits: false, pastTrades: 412, pastMeanR: 0.06 }] }],
   control: { ...trader("equal-split", "對照組：平均分給所有分析師", null, null, 10_000, 0), open: [] },
 };
 
@@ -84,20 +88,25 @@ test("ranks the analysts around the control account", async ({ page }, testInfo)
   const view = await open(page, SAMPLE);
   await expect(view.locator("#trader-status")).toContainText("2 個分析師中有 2 個平倉未滿 30 筆，名次只是暫定。");
   const rows = view.locator("#trader-table tr");
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("第 1 名做多最強、做空最弱");
-  await expect(rows.nth(1)).toContainText("對照組");
-  await expect(rows.nth(1)).not.toContainText("名對照組");
-  await expect(rows.nth(2)).toContainText("第 2 名突破 1 小時");
+  await expect(rows.nth(1).locator("th")).toHaveText("主管（大膽）：用未合格但最接近的策略");
+  await expect(rows.nth(2)).toContainText("對照組");
+  await expect(rows.nth(2)).not.toContainText("名對照組");
+  await expect(rows.nth(3)).toContainText("第 2 名突破 1 小時");
   await expect(view.locator("#trader-summary")).toContainText("已收資金費 US$1.50");
   await testInfo.attach("league", { body: await view.screenshot(), contentType: "image/png" });
 
   await rows.nth(0).locator("button").click();
   await expect(view.locator("#trader-summary")).toContainText("每天依強弱調整一次持有的幣。");
   await expect(view.locator("#trader-open-table")).toContainText("DOGE（做空）");
-  await rows.nth(2).locator("button").click();
-  await expect(view.locator("#trader-summary")).toContainText("已付資金費 US$2.50");
   await rows.nth(1).locator("button").click();
+  await expect(view.locator("#trader-summary")).toContainText("300 組幣種和週期中，80 組有策略可用");
+  await expect(view.locator("#trader-open-table")).toContainText("4 小時，上漲、波動縮小突破（過去 412 筆，平均 0.06R，未合格）");
+  await testInfo.attach("head", { body: await view.screenshot(), contentType: "image/png" });
+  await rows.nth(3).locator("button").click();
+  await expect(view.locator("#trader-summary")).toContainText("已付資金費 US$2.50");
+  await rows.nth(2).locator("button").click();
   await expect(view.locator("#trader-trades")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 

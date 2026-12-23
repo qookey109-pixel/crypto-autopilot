@@ -1,0 +1,59 @@
+{
+  "schema": "qookey-research-head-traders-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "authority_receipt": "research/receipts/2026-12-23-research-head-traders-v0-1-authority.json",
+  "purpose": "Per coin and time frame, name the present situation, take the strategy that the fixed table gives for it, and trade its signals with virtual money.",
+  "league": "config/research_league_v0_1.json",
+  "league_role": "Coins, start, end, money, costs, order rules and stored days are those of the league, so its equal-split account is the control.",
+  "table": "config/strategy_fit_table_v0_1.json",
+  "table_role": "Fixed before the start. A new table needs a new version of this file, so earlier choices never change.",
+  "known_before_the_start": "In the table no strategy fits any situation, so the strict head trader is expected to hold cash. Q asked for bold trials in the research area. The bold head trader therefore takes the closest strategy. Its past results miss at least one part of the rule.",
+  "head_traders": [
+    {
+      "id": "head-strict",
+      "name": "主管（嚴格）：沒有合格策略就不進場",
+      "takes_closest": false
+    },
+    {
+      "id": "head-bold",
+      "name": "主管（大膽）：用未合格但最接近的策略",
+      "takes_closest": true
+    }
+  ],
+  "closest_must_have": "A positive mean result after costs in the same situation",
+  "time_frames": ["1D", "4H", "1H"],
+  "time_frame_order": "The longer time frame gets the coin when two enter together.",
+  "account_rules": {
+    "maximum_open_positions": 10,
+    "position_share_of_equity": 0.2,
+    "maximum_new_positions_per_day": 10,
+    "one_position_per_coin": true
+  },
+  "older_bars": {
+    "4H": {
+      "interval": "4H",
+      "from_utc": "2026-09-04T00:00:00Z",
+      "bars": 240
+    },
+    "1D": {
+      "interval": "1D",
+      "from_utc": "2025-06-01T00:00:00Z",
+      "bars": 500
+    }
+  },
+  "older_bars_role": "Read once per coin, for averages and volatility before the 15-minute candles begin.",
+  "daily_bars_in_frozen_week": "OWNER_ALLOWED_FOR_AVERAGES_AND_VOLATILITY_ONLY",
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "parameter_selection": false,
+    "holdout_evaluation": false,
+    "private_api": false,
+    "real_money_order": false,
+    "live_trading": false
+  }
+}
