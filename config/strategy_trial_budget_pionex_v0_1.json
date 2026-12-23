@@ -16,7 +16,8 @@
     {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_2.json"},
     {"name": "channel_2140_methods", "trials": 32, "source": "config/channel_2140_methods_evaluation_plan_v0_1.json"},
     {"name": "hedged_funding", "trials": 8, "source": "config/hedged_funding_plan_v0_1.json"},
-    {"name": "coin_rotation", "trials": 8, "source": "config/coin_rotation_plan_v0_1.json"}
+    {"name": "coin_rotation", "trials": 8, "source": "config/coin_rotation_plan_v0_1.json"},
+    {"name": "choice_by_situation", "trials": 2, "source": "config/strategy_fit_plan_v0_1.json"}
   ],
   "rules": {
     "a_trial_is": "One parameter set whose return on this data has been calculated, whatever the result",

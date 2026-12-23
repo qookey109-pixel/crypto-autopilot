@@ -16,7 +16,8 @@
     {"name": "market_state_selection", "trials": 1, "source": "config/market_state_strategy_selection_plan_v0_1.json"},
     {"name": "fibonacci_pullback", "trials": 42, "source": "config/fibonacci_pullback_research_plan_v0_1.json"},
     {"name": "volume_flow", "trials": 24, "source": "config/strategy_research_loop_v0_1.json, waiting for taker-buy volume"},
-    {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_1.json"}
+    {"name": "generated", "trials": 72, "source": "config/strategy_generation_v0_1.json"},
+    {"name": "choice_by_situation", "trials": 1, "source": "config/strategy_fit_plan_v0_1.json"}
   ],
   "rules": {
     "a_trial_is": "One parameter set whose return on this data has been calculated, whatever the result",
