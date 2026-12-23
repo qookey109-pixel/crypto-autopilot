@@ -9,7 +9,7 @@ coin that Binance listed then. The result is never presented as a Pionex result.
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 from typing import Any
@@ -42,13 +42,15 @@ class Setting:
     side_share: float
 
 
-def settings(proposal: Mapping[str, Any]) -> tuple[Setting, ...]:
+def settings(
+    proposal: Mapping[str, Any], *, family: str = "coin_long_short", prefix: str = "ls"
+) -> tuple[Setting, ...]:
     grid, names = proposal["strategy"]["parameters"], ("lookback_days", "side_share")
     found = []
     for values in product(*(grid[name] for name in names)):
         parameters = dict(zip(names, values))
-        digest = sha256_json({"family": "coin_long_short", "parameters": parameters})
-        found.append(Setting(f"ls-{digest[:12]}", **parameters))
+        digest = sha256_json({"family": family, "parameters": parameters})
+        found.append(Setting(f"{prefix}-{digest[:12]}", **parameters))
     if set(grid) != set(names) or len(found) != proposal["strategy"]["settings"]:
         raise CoinLongShortError("the settings differ from the plan")
     return tuple(found)
@@ -105,7 +107,33 @@ def evaluate(
     edge_policy: Mapping[str, Any],
     strategy_config: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Test all settings together once. Nothing is selected from the result."""
+    """Test the ranking by past return once."""
+
+    return evaluate_both_sides(
+        series=series,
+        proposal=proposal,
+        edge_policy=edge_policy,
+        members=settings(proposal),
+        lane=rotation.Lane,
+        market_of=Market,
+        schema="qookey-coin-long-short-report-v0.1",
+    )
+
+
+def evaluate_both_sides(
+    *,
+    series: Sequence[shared.SymbolSeries],
+    proposal: Mapping[str, Any],
+    edge_policy: Mapping[str, Any],
+    members: Sequence[Setting],
+    lane: Callable[[panel.Coin], rotation.Lane],
+    market_of: type[Market],
+    schema: str,
+) -> dict[str, Any]:
+    """Test all settings together once. Nothing is selected from the result.
+
+    The score of a lane decides its rank. The highest scores are bought.
+    """
 
     data, limits = proposal["data"], proposal["limits"]
     if not {item.symbol for item in series} <= {c["symbol"] for c in data["coins"]}:
@@ -114,9 +142,8 @@ def evaluate(
     folds = tuple(zip(edges, edges[1:]))
     if any(item.candles[-1].time_ms >= edges[-1] for item in series):
         raise CoinLongShortError("later years must not be read")
-    members = settings(proposal)
     parts = split_at_redenominations(series, float(data["maximum_open_to_previous_close_ratio"]))
-    coins = rotation.lanes(panel.eligible_coins(parts, proposal["eligibility"]))
+    coins = tuple(lane(coin) for coin in panel.eligible_coins(parts, proposal["eligibility"]))
     days = range(edges[0] // DAY_MS, edges[-1] // DAY_MS)
     costs = proposal["costs_bps_per_side"]
 
@@ -126,7 +153,7 @@ def evaluate(
             for a, b in folds
         ]
 
-    market = Market(coins, proposal["rules"], days)
+    market = market_of(coins, proposal["rules"], days)
     sides = [market.sides(member) for member in members]
     targets = [_together(*pair) for pair in sides]
     results = [rotation.run_account(market, rows, costs["base"]) for rows in targets]
@@ -140,7 +167,7 @@ def evaluate(
     best = sorted(by_coin, key=lambda s: (-by_coin[s], s))[
         : proposal["gates"]["best_coins_removed"]
     ]
-    fewer = Market([x for x in coins if x.symbol not in best], proposal["rules"], days)
+    fewer = market_of([x for x in coins if x.symbol not in best], proposal["rules"], days)
     without_best = panel._compound_pct(rotation._daily([
         rotation.run_account(fewer, _together(*fewer.sides(member)), costs["base"])
         for member in members
@@ -184,7 +211,7 @@ def evaluate(
         ]))
 
     return {
-        "schema": "qookey-coin-long-short-report-v0.1",
+        "schema": schema,
         "provider": data["provider"],
         "relabeled_as_pionex": False,
         "coverage": {

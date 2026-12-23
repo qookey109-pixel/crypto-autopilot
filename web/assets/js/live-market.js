@@ -298,7 +298,9 @@
   let follow = () => {};
   const followPairs = (name, symbols) => { followed.set(name, [...symbols]); follow(); };
   const livePrice = symbol => trades.get(symbol) ?? null;
-  const coinAddress = id => `#plans/${encodeURIComponent(id)}`;
+  // What the table knows about one coin now, for the details that a click opens.
+  let quote = () => null;
+  const coinAddress = id => `#market/${encodeURIComponent(id)}`;
 
   // Coins with a plan in any period that has not ended. Read only when the reader asks for them.
   async function plannedCoins() {
@@ -362,6 +364,7 @@
       const hourly = `每小時價格是 ${minute.format(list.atMs)} 的資料`;
       updated.textContent = newestMs === null ? `${hourly}（台北）。`
         : `${live ? "最新成交" : "即時價格停在"} ${second.format(newestMs)}，${hourly}（台北）。`;
+      showPageTime(`${minute.format(list.atMs)} 更新`, "market");
     }
 
     // A trade can be older than the hourly list when a pair was off the screen.
@@ -371,6 +374,13 @@
       const last = live ? trade.price : coin.price;
       return { live, price: last, ...changes(coin, last, live ? trade.timeMs : list.atMs, list.atMs) };
     }
+
+    quote = id => {
+      const coin = list?.coins.find(item => item.id === id);
+      if (!coin) return null;
+      const alike = list.coins.filter(({ kind: other }) => (other === "crypto") === (coin.kind === "crypto"));
+      return { ...coin, closes: coin.week, ...now(coin), rank: alike.indexOf(coin) + 1, listAtMs: list.atMs };
+    };
 
     function fill(coin) {
       const state = now(coin);
@@ -512,7 +522,7 @@
         label.append(below);
         name.append(label);
         row.dataset.symbol = coin.symbol;
-        // The whole row opens the plan of the coin, unless the reader is selecting text.
+        // The whole row opens the details of the coin, unless the reader is selecting text.
         row.addEventListener("click", event => {
           if (!event.target.closest("a") && window.getSelection().isCollapsed) label.click();
         });
@@ -552,12 +562,15 @@
         draw();
         drawCopies();
         showOverview();
+        // Other parts of the page can read the new prices now.
+        document.dispatchEvent(new CustomEvent("qookey-prices", { detail: new Set() }));
       }
       if (list) {
         showTime();
         return;
       }
       updated.textContent = "目前讀不到幣種清單，稍後會再試。";
+      showPageTime("無法核對", "market");
       QookeyMarketOverview.showPionex(null, "目前讀不到 Pionex 行情，稍後會再試。");
       for (const target of document.querySelectorAll("#ticker ul, .movers")) {
         const none = document.createElement("li");
@@ -606,7 +619,7 @@
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange, follow: followPairs, livePrice });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange, formatPrice: price, quote: id => quote(id), follow: followPairs, livePrice });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");

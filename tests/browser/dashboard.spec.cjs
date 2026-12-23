@@ -3,8 +3,9 @@ const { test, expect } = require("@playwright/test");
 // Each page and the section of the main menu that holds it.
 const VIEWS = [
   ["overview", "總覽"],
+  ["market", "行情"],
   ["plans", "交易方案"],
-  ["chart", "圖表"],
+  ["chart", "K 線圖"],
   ["performance", "模擬帳戶"],
   ["positions", "模擬帳戶"],
   ["trades", "模擬帳戶"],
