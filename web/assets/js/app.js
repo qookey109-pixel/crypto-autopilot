@@ -661,6 +661,8 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
     show("策略研究，", "暫時無法核對。");
     directionsRoot.replaceChildren();
     recordsRoot.replaceChildren();
+    document.querySelector("#strategy-axis").replaceChildren();
+    renderMarketStates(null);
     detail.replaceChildren(homeNode("p", "", "未取得策略資格資料。"));
     return;
   }
@@ -683,9 +685,10 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
 
   const version = record => `${record.version.replace(/^library-/, "")}${record.latest ? "" : "　舊版"}`;
   const badge = state => homeBadge(QUALIFICATION_STATES[state]);
-  renderPicker(recordsRoot, detail, records.map(record => [`${record.strategyId} ${record.version}`, record]),
-    record => [homeNode("span", "", homeNode("strong", "", record.name), homeNode("small", "", version(record))),
-      badge(record.research.state)],
+  const scale = strategyScale(records);
+  renderMarketStates(projection.marketStates);
+  renderPicker(recordsRoot, detail, strategiesInOrder(records).map(record => [strategyKey(record), record]),
+    record => strategyRow(record, scale),
     record => [
       homeNode("div", "plan-detail-header",
         homeNode("div", "", homeNode("h3", "", record.name), homeNode("p", "plan-detail-price", version(record))),
@@ -696,11 +699,13 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       pickerFacts([
         ["影子觀察", badge(record.shadow)],
         ["模擬帳戶", badge(record.paper)],
-        ["最後評估", record.research.evaluatedOn || "尚未評估"]
+        ["最後評估", record.research.evaluatedOn || "尚未評估"],
+        ["分市況的紀錄", projection.marketStates?.families?.some(family => family.strategyId === record.strategyId)
+          || record.strategyId === "MARKET_STATE_SELECTION" ? "有，在這頁下方" : "沒有"]
       ]),
       homeNode("p", "panel-links", homeLink("查看依據 ↗", evidenceUrl(record.research.evidence)),
         ...(record.yearlyResults ? [homeLink("查看報告 ↗", evidenceUrl(record.yearlyResults.source))] : []))
-    ]);
+    ], "strategy-row");
 }
 
 // Win rate and Sharpe appear only when the saved report has them.
@@ -726,10 +731,7 @@ function strategyFigures(metrics) {
 function yearlyResult({ yearlyResults, ...record }) {
   if (!yearlyResults) return [];
   const { yearStarts, groups, selected, validationStart } = yearlyResults;
-  const percent = value => {
-    const size = Math.abs(value).toFixed(1);
-    return `${size === "0.0" ? "" : value > 0 ? "+" : "−"}${size}%`;
-  };
+  const percent = signedPercent;
   const month = atMs => new Date(atMs).toISOString().slice(0, 7).replace("-", "/");
   // The validation year was not used to choose the candidate, so it is the test that counts.
   const chosen = selected ? [
@@ -741,10 +743,10 @@ function yearlyResult({ yearlyResults, ...record }) {
   section.className = "yearly-result";
   section.innerHTML = `
     <h4>每年報酬</h4>
-    <p class="panel-intro">線是所有候選的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，各年不能相加。</p>
+    <p class="panel-intro">線是所有設定的中位數，色帶從最差到最好，虛線是 0%。每年都用起始資金重新開始，各年不能相加。</p>
     <div class="chart-grid"></div>
     <details><summary>看數字</summary><div class="table-wrap"><table>
-      <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的候選</th></tr></thead>
+      <thead><tr><th>週期</th><th>年度起始</th><th>最差</th><th>中位數</th><th>最好</th><th>獲利的設定</th></tr></thead>
       <tbody>${groups.flatMap(group => group.years.map((year, index) => `<tr>
         <td>${escapeHtml(group.name)}</td><td>${escapeHtml(yearStarts[index])}</td>
         <td>${percent(year.lowestPct)}</td><td>${percent(year.medianPct)}</td><td>${percent(year.highestPct)}</td>
@@ -771,7 +773,7 @@ function yearlyResult({ yearlyResults, ...record }) {
       reference: 0,
       scale,
       describe: ({ atMs, year }) => [`中位數 ${percent(year.medianPct)}`,
-        `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 個候選中 ${year.profitableCount} 個獲利`],
+        `${month(atMs)} 起一年：最差 ${percent(year.lowestPct)}，最好 ${percent(year.highestPct)}，${group.candidateCount} 種設定中 ${year.profitableCount} 種獲利`],
       axisTime: month
     });
   }

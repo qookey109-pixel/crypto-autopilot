@@ -397,6 +397,11 @@ def _is_count(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
+def _profitable_settings(total: int, good: int) -> str:
+    found = f"{good} 種每年都賺錢" if good else "沒有一種每年都賺錢"
+    return f"試了 {total} 種設定，{found}"
+
+
 def classify_family_report(
     report: dict[str, Any] | None, policy: dict[str, Any]
 ) -> tuple[str, str]:
@@ -404,7 +409,7 @@ def classify_family_report(
     if report is None:
         return (
             "PENDING_VERIFICATION",
-            f"尚無驗證報告；至少需 {policy['minimum_receipts']} 份證據、"
+            f"還沒有測試過；至少需要 {policy['minimum_receipts']} 份證據、"
             f"{policy['minimum_distinct_assets']} 種資產、"
             f"{policy['minimum_distinct_regimes']} 種市場環境",
         )
@@ -432,10 +437,12 @@ def classify_development_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
     if status == "NO_ELIGIBLE_DEVELOPMENT_CANDIDATE":
         return (
             "REJECTED",
-            f"最差年度報酬須大於 {gate}%；{total} 個候選中 {positive} 個達標",
+            _profitable_settings(total, positive)
+            if gate == 0
+            else f"試了 {total} 種設定，{positive} 種在最差一年的報酬率超過 {gate}%",
         )
     if development.get("champion_frozen") is True and development.get("selected_candidate_id"):
-        return "IN_RESEARCH", "開發段已選出候選，尚待獨立確認"
+        return "IN_RESEARCH", "已選出一種設定，還要用另一段資料確認"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
@@ -453,16 +460,20 @@ def classify_family_evaluation(result: dict[str, Any]) -> tuple[str, str]:
     if outcome == "REJECT" and status == "NO_ELIGIBLE_CANDIDATE":
         return (
             "REJECTED",
-            f"{total} 個候選中 {profitable} 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+            _profitable_settings(total, profitable) + ("，但交易次數不夠" if profitable else ""),
         )
     if outcome == "REJECT" and status == "ISOLATED_PEAK_REJECTED":
-        return "REJECTED", f"{total} 個候選中 {profitable} 個每年獲利，但最佳候選的相鄰參數不穩定"
+        # The settings next to the best one keep too little of its worst year.
+        return (
+            "REJECTED",
+            f"{_profitable_settings(total, profitable)}，但最好的那種稍改就不行",
+        )
     if outcome == "REJECT" and status == "CANDIDATE_FROZEN":
         checks = result.get("validation") or {}
         failed = sum(check.get("passed") is not True for check in checks.values())
         return (
             "REJECTED",
-            f"選出的候選在驗證年度未過關，{len(checks)} 個幣種中 {failed} 個不合格",
+            f"選出的設定換到最後一年驗證就沒過關，{len(checks)} 個幣種中 {failed} 個不合格",
         )
     if outcome == "STAGE_TWO_REVIEW" and status == "CANDIDATE_FROZEN":
         return "IN_RESEARCH", "通過第一階段歷史驗證，尚待分市場環境驗證與人工審查"
@@ -532,7 +543,8 @@ def classify_confirmation_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
     if passed is False:
         return (
             "REJECTED",
-            f"確認段以每邊 2 基點滑價計算，{selected} 個入選候選中 {positive} 個為正報酬",
+            f"選出 {selected} 種設定，換一段時間再測，"
+            + (f"只有 {positive} 種賺錢" if positive else "沒有一種賺錢"),
         )
     if passed is True:
         return "IN_RESEARCH", "確認段證據通過，等待人工審查"
@@ -612,7 +624,7 @@ def _selected_candidate(result: dict[str, Any], candidates: dict[str, Any]) -> d
         return None
     candidate = candidates[result["selected_candidate_id"]]
     return {
-        "name": f"選出的候選：{HORIZON_NAMES[candidate['horizon']]}",
+        "name": f"選出的設定：{HORIZON_NAMES[candidate['horizon']]}",
         "returnsPct": candidate["fold_return_pct"],
         "validation": {
             # Every year pools the symbols with equal weight, as the evaluation plan does.
@@ -708,7 +720,7 @@ def _development_metrics(receipt: dict[str, Any], matrix: dict[str, Any]) -> dic
     leader = receipt["development"]["diagnostic_leader"]
     window = matrix["development_window"]
     return {
-        "basis": "診斷用最佳候選的最差年度（開發段）",
+        "basis": "最好的設定在最差一年的成績",
         "period": f"{window['start_utc'][:10]} 至 {window['end_exclusive_utc'][:10]}（不含）",
         "provider": receipt["source"]["provider"],
         "costs": "資金費率未取得；其他成本見收據",
@@ -725,7 +737,7 @@ def _family_metrics(receipt: dict[str, Any], result: dict[str, Any]) -> dict[str
     leader = result["diagnostic_leader"]
     start, end = receipt["update_period"]
     return {
-        "basis": "診斷用最佳候選的最差年度（選擇區間）",
+        "basis": "最好的設定在最差一年的成績",
         "period": f"{start} 至 {end}（不含）",
         "provider": receipt["source"]["provider"],
         "costs": "含手續費、滑價與資金費率",
@@ -742,7 +754,7 @@ def _selection_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
     worst = min(receipt["result"]["test_years"], key=lambda year: year["return_pct"])
     start, end = worst["period"]
     return {
-        "basis": "較差的一個測試年度",
+        "basis": "兩個測試年度中較差的一年",
         "period": f"{start} 至 {end}（不含）",
         "provider": receipt["source"]["provider"],
         "costs": "含手續費、滑價與資金費率",
@@ -779,8 +791,8 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
         evaluated_on=receipt["date"],
         run_id=receipt["workflow"]["run_id"],
         metrics={
-            "basis": f"最好的版本（{VERSION_NAMES[name]}）的最差年度"
-            + ("，交易數為每組設定平均" if trades else ""),
+            "basis": f"最好的版本（{VERSION_NAMES[name]}）在最差一年的成績"
+            + ("，交易數是每種設定的平均" if trades else ""),
             "period": f"{start} 至 {end}（不含）",
             "provider": receipt["source"]["provider"],
             "costs": "含手續費、滑價與資金費率",
@@ -876,7 +888,7 @@ def _confirmation_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
     best = receipt["selected_candidate_confirmation"]["best_observed_confirmation"]
     source = receipt["source"]
     return {
-        "basis": "確認段觀察到的最佳候選",
+        "basis": "最好的設定在確認期間的成績",
         "period": f"{source['source_month_start']} 至 {source['source_month_end']} 的後段",
         "provider": source["provider"],
         "costs": (
@@ -888,6 +900,69 @@ def _confirmation_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
         "sharpe": None,
         "profitFactor": best["2_bps"]["profit_factor"],
         "tradeCount": best["2_bps"]["trade_count"],
+    }
+
+
+MARKET_STATES = ("UP", "DOWN", "RANGE")
+
+
+def _market_states(receipt: dict[str, Any]) -> dict[str, Any]:
+    """The only saved report that splits its results by market state.
+
+    It tested whether choosing a strategy by state helps. The counts per state are
+    shown beside that result, because they are no proof that a strategy suits a state.
+    """
+    source, result = receipt["report"], receipt["result"]
+    report = _load_report(source["path"], source["sha256"])
+    shares = list(report["state_share"].values())
+    families: dict[str, list[dict[str, Any]]] = {}
+    for candidate in report["candidates"].values():
+        families.setdefault(candidate["family"].upper(), []).append(candidate["by_market_state"])
+    return {
+        "source": source["path"],
+        "provider": receipt["source"]["provider"],
+        "period": receipt["update_period"],
+        "states": [
+            {
+                "state": state,
+                "lowestSharePct": min(share[state] for share in shares) * 100,
+                "highestSharePct": max(share[state] for share in shares) * 100,
+            }
+            for state in MARKET_STATES
+        ],
+        "families": [
+            {
+                "strategyId": family,
+                "name": FAMILY_NAMES[family],
+                "settingCount": len(settings),
+                "states": [
+                    {
+                        "state": state,
+                        "profitableEveryYearCount": sum(
+                            min(setting[state]["return_pct"]) > 0 for setting in settings
+                        ),
+                        "medianTradeCount": statistics.median(
+                            sum(setting[state]["trades"]) for setting in settings
+                        ),
+                    }
+                    for state in MARKET_STATES
+                ],
+            }
+            for family, settings in families.items()
+        ],
+        "switching": {
+            "years": [
+                {
+                    "start": year["period"][0],
+                    "byStatePct": year["return_pct"],
+                    "fixedPct": year["best_single_candidate_return_pct"],
+                }
+                for year in result["test_years"]
+            ],
+            "beatsFixed": result["gates"]["beats_best_single_candidate"],
+            "shiftPercentile": result["shift_percentile"],
+            "requiredShiftPercentile": result["required_shift_percentile"],
+        },
     }
 
 
@@ -1013,6 +1088,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
             for direction_id, name, priority, mapped in RESEARCH_DIRECTIONS
         ],
         "records": records,
+        "marketStates": _market_states(selection),
     }
 
 

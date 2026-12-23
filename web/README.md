@@ -319,6 +319,9 @@ sources. The page reads these projections and adds no result of its own:
   job; its steps at GitHub tell that apart from a check that broke.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.
+  It draws every strategy in one chart by the worst year of its best setting, with the
+  recorded reason beside it, and answers from `marketStates` whether changing the strategy
+  with the market helped. Only one saved report splits its results by market state.
 
 ## Trading plans
 

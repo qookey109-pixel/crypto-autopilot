@@ -79,6 +79,31 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(breakout["state"], "REJECTED")
         self.assertIn("3 個幣種中 3 個不合格", breakout["reason"])
 
+    def test_market_states_match_the_saved_report_and_its_verdict(self) -> None:
+        states = builder.build_qualification()["marketStates"]
+        receipt = _sources()["selection_evaluation"]
+        self.assertEqual(states["source"], receipt["report"]["path"])
+        self.assertIs(states["switching"]["beatsFixed"], False)
+        self.assertEqual(
+            [(year["byStatePct"], year["fixedPct"]) for year in states["switching"]["years"]],
+            [(year["return_pct"], year["best_single_candidate_return_pct"])
+             for year in receipt["result"]["test_years"]],
+        )
+        report = json.loads((ROOT / states["source"]).read_text(encoding="utf-8"))
+        cells = [
+            candidate["by_market_state"]["UP"]
+            for candidate in report["candidates"].values()
+            if candidate["family"] == "breakout"
+        ]
+        breakout = next(row for row in states["families"] if row["strategyId"] == "BREAKOUT")
+        self.assertEqual(breakout["settingCount"], len(cells))
+        rising = next(cell for cell in breakout["states"] if cell["state"] == "UP")
+        self.assertEqual(
+            rising["profitableEveryYearCount"],
+            sum(all(value > 0 for value in cell["return_pct"]) for cell in cells),
+        )
+        self.assertEqual(sum(row["settingCount"] for row in states["families"]), report["trial_count"])
+
     def test_yearly_results_cover_every_candidate_of_the_saved_reports(self) -> None:
         records = {(r["strategyId"], r["version"]): r for r in builder.build_qualification()["records"]}
         self.assertIsNone(records[("MOMENTUM", "library-v0.1")]["yearlyResults"])

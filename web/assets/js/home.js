@@ -65,9 +65,9 @@ function renderRunStrip(root, cells, summary) {
 
 // A list on the left and the chosen entry on the right, as on the trading plans page.
 // Entries are [key, value]. The choice survives a refresh.
-function renderPicker(list, detail, entries, row, show) {
+function renderPicker(list, detail, entries, row, show, rowClass = "") {
   const rows = entries.map(([, entry]) => {
-    const button = homeNode("button", "plan-row picker-row", ...row(entry));
+    const button = homeNode("button", `plan-row picker-row ${rowClass}`, ...row(entry));
     button.type = "button";
     return button;
   });

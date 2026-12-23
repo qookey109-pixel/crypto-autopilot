@@ -237,7 +237,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "24 個候選中 5 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "reason": "試了 24 種設定，5 種每年都賺錢，但最好的那種稍改就不行",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
@@ -246,7 +246,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -349,7 +349,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "選出的候選在驗證年度未過關，3 個幣種中 3 個不合格",
+          "reason": "選出的設定換到最後一年驗證就沒過關，3 個幣種中 3 個不合格",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
@@ -358,7 +358,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -451,7 +451,7 @@
             }
           ],
           "selected": {
-            "name": "選出的候選：長線（4 小時 K 線）",
+            "name": "選出的設定：長線（4 小時 K 線）",
             "returnsPct": [
               5.04156637,
               10.29522029,
@@ -485,7 +485,7 @@
         "latest": true,
         "research": {
           "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "reason": "還沒有測試過；至少需要 6 份證據、3 種資產、2 種市場環境",
           "sourceStatus": "ROUTING_RULE_PREPARED",
           "evaluatedOn": null,
           "evidence": "config/strategy_library_v0_1.json",
@@ -503,7 +503,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "36 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "reason": "試了 36 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
@@ -512,7 +512,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -615,7 +615,7 @@
         "latest": true,
         "research": {
           "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "reason": "還沒有測試過；至少需要 6 份證據、3 種資產、2 種市場環境",
           "sourceStatus": "ROUTING_RULE_PREPARED",
           "evaluatedOn": null,
           "evidence": "config/strategy_library_v0_1.json",
@@ -633,7 +633,7 @@
         "latest": true,
         "research": {
           "state": "PENDING_VERIFICATION",
-          "reason": "尚無驗證報告；至少需 6 份證據、3 種資產、2 種市場環境",
+          "reason": "還沒有測試過；至少需要 6 份證據、3 種資產、2 種市場環境",
           "sourceStatus": "ROUTING_RULE_PREPARED",
           "evaluatedOn": null,
           "evidence": "config/strategy_library_v0_1.json",
@@ -651,7 +651,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "18 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "reason": "試了 18 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-fibonacci-pullback-v0-1-completion.json",
@@ -660,7 +660,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -763,7 +763,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "24 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "reason": "試了 24 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-generated-batch-1-evaluation-v0-1-completion.json",
@@ -772,7 +772,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -851,7 +851,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "24 個候選中 8 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "reason": "試了 24 種設定，8 種每年都賺錢，但最好的那種稍改就不行",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-generated-pionex-batch-1-evaluation-v0-1-completion.json",
@@ -860,7 +860,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -998,7 +998,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "24 個候選中 4 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "reason": "試了 24 種設定，4 種每年都賺錢，但最好的那種稍改就不行",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-23",
           "evidence": "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json",
@@ -1007,7 +1007,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1145,7 +1145,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "64 個候選中 15 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "reason": "試了 64 種設定，15 種每年都賺錢，但最好的那種稍改就不行",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
@@ -1154,7 +1154,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1292,7 +1292,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "8 個候選中 0 個每年獲利，沒有候選同時符合獲利與交易數門檻",
+          "reason": "試了 8 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-trendline-reversal-evaluation-v0-1-completion.json",
@@ -1301,7 +1301,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1367,7 +1367,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "16 個候選中 2 個每年獲利，但最佳候選的相鄰參數不穩定",
+          "reason": "試了 16 種設定，2 種每年都賺錢，但最好的那種稍改就不行",
           "sourceStatus": "COMPLETE_REJECTED",
           "evaluatedOn": "2026-12-22",
           "evidence": "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json",
@@ -1376,7 +1376,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（選擇區間）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1487,7 +1487,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "basis": "最好的版本（每個訊號都做）在最差一年的成績，交易數是每種設定的平均",
           "period": "2020-08-01 至 2023-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -1573,7 +1573,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "basis": "最好的版本（每個訊號都做）在最差一年的成績，交易數是每種設定的平均",
           "period": "2020-08-01 至 2023-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -1635,7 +1635,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（資金費率夠高時才持有）的最差年度，交易數為每組設定平均",
+          "basis": "最好的版本（資金費率夠高時才持有）在最差一年的成績，交易數是每種設定的平均",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1690,7 +1690,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（每個訊號都做）的最差年度，交易數為每組設定平均",
+          "basis": "最好的版本（每個訊號都做）在最差一年的成績，交易數是每種設定的平均",
           "period": "2020-08-01 至 2023-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -1752,7 +1752,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（比特幣轉弱時抱現金）的最差年度",
+          "basis": "最好的版本（比特幣轉弱時抱現金）在最差一年的成績",
           "period": "2023-08-01 至 2025-08-01（不含）",
           "provider": "pionex_public_futures",
           "costs": "含手續費、滑價與資金費率",
@@ -1807,7 +1807,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "較差的一個測試年度",
+          "basis": "兩個測試年度中較差的一年",
           "period": "2024-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
@@ -1845,7 +1845,7 @@
         "latest": false,
         "research": {
           "state": "REJECTED",
-          "reason": "最差年度報酬須大於 0%；64 個候選中 0 個達標",
+          "reason": "試了 64 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
           "evaluatedOn": "2026-09-21",
           "evidence": "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
@@ -1854,7 +1854,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（開發段）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2026-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "資金費率未取得；其他成本見收據",
@@ -1914,7 +1914,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "最差年度報酬須大於 0%；6 個候選中 0 個達標",
+          "reason": "試了 6 種設定，沒有一種每年都賺錢",
           "sourceStatus": "COMPLETE_NO_ELIGIBLE_DEVELOPMENT_CANDIDATE",
           "evaluatedOn": "2026-09-21",
           "evidence": "research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json",
@@ -1923,7 +1923,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "診斷用最佳候選的最差年度（開發段）",
+          "basis": "最好的設定在最差一年的成績",
           "period": "2022-08-01 至 2026-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "資金費率未取得；其他成本見收據",
@@ -1983,7 +1983,7 @@
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "確認段以每邊 2 基點滑價計算，24 個入選候選中 0 個為正報酬",
+          "reason": "選出 24 種設定，換一段時間再測，沒有一種賺錢",
           "sourceStatus": "COMPLETE_EXECUTION_PASS_RESEARCH_REJECT_NO_SELECTED_CONFIRMATION_POSITIVE",
           "evaluatedOn": "2026-09-18",
           "evidence": "research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json",
@@ -1992,7 +1992,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "確認段觀察到的最佳候選",
+          "basis": "最好的設定在確認期間的成績",
           "period": "2022-08 至 2026-07 的後段",
           "provider": "binance_usdm",
           "costs": "每邊手續費 6 基點、滑價 2 基點",
@@ -2005,7 +2005,117 @@
         },
         "yearlyResults": null
       }
-    ]
+    ],
+    "marketStates": {
+      "source": "research/receipts/2026-12-22-market-state-selection-v0-1-report.json",
+      "provider": "binance_usdm",
+      "period": [
+        "2022-08-01",
+        "2025-08-01"
+      ],
+      "states": [
+        {
+          "state": "UP",
+          "lowestSharePct": 6.949513381995135,
+          "highestSharePct": 9.063260340632603
+        },
+        {
+          "state": "DOWN",
+          "lowestSharePct": 2.037712895377129,
+          "highestSharePct": 3.9841849148418493
+        },
+        {
+          "state": "RANGE",
+          "lowestSharePct": 85.69038929440389,
+          "highestSharePct": 86.20742092457421
+        }
+      ],
+      "families": [
+        {
+          "strategyId": "TREND_FOLLOWING",
+          "name": "趨勢追蹤",
+          "settingCount": 24,
+          "states": [
+            {
+              "state": "UP",
+              "profitableEveryYearCount": 0,
+              "medianTradeCount": 4.0
+            },
+            {
+              "state": "DOWN",
+              "profitableEveryYearCount": 4,
+              "medianTradeCount": 11.0
+            },
+            {
+              "state": "RANGE",
+              "profitableEveryYearCount": 5,
+              "medianTradeCount": 573.5
+            }
+          ]
+        },
+        {
+          "strategyId": "MEAN_REVERSION",
+          "name": "均值回歸",
+          "settingCount": 36,
+          "states": [
+            {
+              "state": "UP",
+              "profitableEveryYearCount": 4,
+              "medianTradeCount": 66.0
+            },
+            {
+              "state": "DOWN",
+              "profitableEveryYearCount": 0,
+              "medianTradeCount": 43.0
+            },
+            {
+              "state": "RANGE",
+              "profitableEveryYearCount": 0,
+              "medianTradeCount": 1432.0
+            }
+          ]
+        },
+        {
+          "strategyId": "BREAKOUT",
+          "name": "突破交易",
+          "settingCount": 36,
+          "states": [
+            {
+              "state": "UP",
+              "profitableEveryYearCount": 13,
+              "medianTradeCount": 92.5
+            },
+            {
+              "state": "DOWN",
+              "profitableEveryYearCount": 2,
+              "medianTradeCount": 14.0
+            },
+            {
+              "state": "RANGE",
+              "profitableEveryYearCount": 11,
+              "medianTradeCount": 874.5
+            }
+          ]
+        }
+      ],
+      "switching": {
+        "years": [
+          {
+            "start": "2023-08-01",
+            "byStatePct": 9.986403215185106,
+            "fixedPct": 15.53686406
+          },
+          {
+            "start": "2024-08-01",
+            "byStatePct": 2.125409674106149,
+            "fixedPct": -0.0012200633333332433
+          }
+        ],
+        "beatsFixed": false,
+        "shiftPercentile": 23.4,
+        "requiredShiftPercentile": 95
+      }
+    }
   },
   "researchResources": {
     "schema": "qookey-strategy-research-resources-projection-v0.1",

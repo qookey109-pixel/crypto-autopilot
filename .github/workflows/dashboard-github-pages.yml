@@ -193,6 +193,7 @@ jobs:
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
           node --check web/assets/js/coin-plans.js
+          node --check web/assets/js/strategy-chart.js
           node --check web/assets/js/chart-math.js
           node --check web/assets/js/chart-page.js
           node --check web/assets/js/home.js
