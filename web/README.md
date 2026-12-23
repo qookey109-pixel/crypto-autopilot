@@ -313,7 +313,9 @@ sources. The page reads these projections and adds no result of its own:
 - `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
   when that tab is opened. Each row links to the plan of its coin.
 - `cloud-runs.json` for the scheduled jobs. The System page shows the last 12
-  automatic runs of each job and how many failed in a row.
+  automatic runs of each job and how many failed in a row. A job whose later manual run
+  succeeded is 「已修好，等下次執行」. The health check ends red when it finds trouble in another
+  job; its steps at GitHub tell that apart from a check that broke.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.
 
