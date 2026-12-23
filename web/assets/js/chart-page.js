@@ -326,24 +326,26 @@
     // 0 is the second point and 1 the first, so a pullback is read from the end of the move.
     library.registerOverlay({
       ...twoPoints, name: "qookeyFibonacci",
-      createPointFigures: ({ coordinates, overlay: { points }, yAxis }) => {
+      createPointFigures: ({ coordinates, bounding, overlay: { points }, yAxis }) => {
         if (coordinates.length < 2) return [];
         const [left, right] = [Math.min(coordinates[0].x, coordinates[1].x), Math.max(coordinates[0].x, coordinates[1].x)];
         const levels = FIBONACCI.map(([level, name]) => ({
           level, tone: colour(`--draw-${name}`), value: points[1].value + (points[0].value - points[1].value) * level
         })).filter(({ value }) => value > 0).map(item => ({ ...item, y: yAxis.convertToPixel(item.value) }));
-        // Without room on the left, the names stand on the lines.
-        const inside = left < 130;
+        // The names stand on the left, or where there is room.
+        const place = left >= 130 ? { x: left - 4, align: "right", baseline: "middle" }
+          : bounding.width - right >= 130 ? { x: right + 4, align: "left", baseline: "middle" }
+            : { x: left, align: "left", baseline: "bottom" };
         return [
-          ...levels.slice(1).map(({ y, tone }, place) => ({
+          ...levels.slice(1).map(({ y, tone }, at) => ({
             type: "rect", ignoreEvent: true, styles: { style: "fill", color: `${tone}29` },
-            attrs: { x: left, y: Math.min(y, levels[place].y), width: right - left, height: Math.abs(y - levels[place].y) }
+            attrs: { x: left, y: Math.min(y, levels[at].y), width: right - left, height: Math.abs(y - levels[at].y) }
           })),
           { type: "line", attrs: { coordinates }, styles: { style: "dashed", dashedValue: [5, 5], size: 1, color: colour("--draw-grey") } },
           ...levels.flatMap(({ level, value, y, tone }) => [
             { type: "line", attrs: { coordinates: [{ x: left, y }, { x: right, y }] }, styles: { size: 1.5, color: tone } },
             { type: "text", ignoreEvent: true, styles: { color: tone, backgroundColor: "transparent", borderColor: "transparent" },
-              attrs: { x: inside ? left : left - 4, y, text: `${level} (${price(value)})`, align: inside ? "left" : "right", baseline: inside ? "bottom" : "middle" } }
+              attrs: { ...place, y, text: `${level} (${price(value)})` } }
           ])
         ];
       }
