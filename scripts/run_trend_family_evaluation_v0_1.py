@@ -38,6 +38,7 @@ from crypto_autopilot.research import (
     funding_rank_v0_1,
     generated_batch_evaluation_v0_1,
     generated_idea_earlier_years_v0_1,
+    hedged_funding_forward_v0_1,
     hedged_funding_v0_1,
     later_generated_batch_evaluation_v0_1,
     learned_rank_v0_1,
@@ -101,6 +102,10 @@ PLANS = {
     "hedged-funding-v0-1": (
         "config/hedged_funding_plan_v0_1.json",
         hedged_funding_v0_1.evaluate,
+    ),
+    "hedged-funding-forward-v0-1": (
+        "config/hedged_funding_forward_plan_v0_1.json",
+        hedged_funding_forward_v0_1.evaluate,
     ),
     "coin-long-short-v0-1": (
         "config/coin_long_short_plan_v0_1.json",
@@ -223,6 +228,8 @@ def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> 
         raise NotAuthorizedError("the owner has not approved this evaluation")
     if any(value is not False for name, value in authority.items() if name not in allowed):
         raise NotAuthorizedError("the config grants more than one evaluation run")
+    if "not_before_utc" in proposal and time.time() * 1000 < utc_ms(proposal["not_before_utc"]):
+        raise NotAuthorizedError("the window of this plan has not ended")
     expected = {
         "GITHUB_ACTIONS": "true",
         "GITHUB_REPOSITORY": REPOSITORY,
