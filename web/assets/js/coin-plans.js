@@ -170,7 +170,7 @@ function renderPlanPeriods(counts = planCounts()) {
     });
     const button = homeNode("button", "plan-period",
       homeNode("span", "", homeNode("strong", "", period), homeNode("small", "", "看這個週期")), bar,
-      homeNode("small", "", homeNode("b", "long", `多 ${count.long}`), " · ", homeNode("b", "short", `空 ${count.short}`)));
+      homeNode("small", "", homeNode("b", "long", `多 ${count.long}`), homeNode("i", "plan-period-dot", " · "), homeNode("b", "short", `空 ${count.short}`)));
     button.type = "button";
     button.setAttribute("aria-pressed", String(period === planView.period));
     button.setAttribute("aria-label",
@@ -477,7 +477,7 @@ function renderCoinPlans() {
   if (!index) {
     status.textContent = "還沒有可以顯示的方案。雲端每小時更新一次，請稍後重新整理。";
     document.getElementById("plan-periods").replaceChildren();
-    for (const id of ["plan-total", "plan-missing", "plan-examples"]) set(id, "—");
+    for (const id of ["plan-total", "plan-examples"]) set(id, "—");
     return;
   }
   const age = Date.now() - index.generatedAtMs;
@@ -486,9 +486,9 @@ function renderCoinPlans() {
   const planned = index.coins.filter(coin => PLAN_FILTERS[planView.filter].includes(coin.class) && Object.values(coin.plans)
     .some(plan => ["long", "short"].includes(planState(plan, coin.price).tone)));
   status.textContent = `${age > PLAN_STALE_MS ? `資料已經 ${Math.floor(age / 3_600_000)} 小時沒有更新。` : ""}${
-    held ? `${planView.period} 有 ${held} 個幣種因市場狀態資料過期，暫時不列方案。` : ""}`;
-  set("plan-total", `${index.coins.length} 個 USDT 幣種`);
-  set("plan-missing", `${missing} 個`);
+    held ? `${planView.period} 有 ${held} 個幣種因市場狀態資料過期，暫時不列方案。` : ""}${
+    missing ? `${missing} 個幣種沒有 K 線。` : ""}`;
+  set("plan-total", `${number(index.coins.length, 0)} 個`);
   set("plan-examples", planned.length
     ? `${planned.slice(0, 3).map(coin => coin.id).join("、")}${planned.length > 3 ? ` 等 ${planned.length} 個` : ""}` : "目前沒有");
   renderPlanPeriods();

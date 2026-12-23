@@ -1,38 +1,25 @@
 const { test, expect } = require("@playwright/test");
 
 const sample = require("../../web/data/research-evidence.json");
-test("backtest shortcuts retain the evidence section after reloading", async ({ page }) => {
-  await page.goto("./");
-  const menu = page.locator("#menu-button");
-  if (await menu.isVisible()) await menu.click();
-  await page.locator(".nav-item", { hasText: "策略研究" }).click();
-  await page.locator('.sub-nav-item[data-view="backtests"]').click();
-  const panel = page.locator("#view-backtests");
-  const shortcuts = panel.getByRole("navigation", { name: "回測快速導覽" });
-  await expect(shortcuts).toBeVisible({ timeout: 1800 });
-  const requests = [];
-  page.on("request", request => {
-    if (["fetch", "xhr"].includes(request.resourceType())) requests.push(request.url());
-  });
-  await page.waitForLoadState("networkidle");
-  requests.length = 0;
-  const link = panel.getByRole("link", { name: "查看本次回測證據" });
-  await link.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#backtests-evidence$/);
-  await expect(page.locator("#backtests-evidence")).toBeFocused();
-  expect(requests).toEqual([]);
+test("the addresses of the two former pages open their sections of the strategy page", async ({ page }) => {
+  await page.goto("./#strategy");
+  await expect(page.locator('.sub-nav[data-group="strategy"] button')).toHaveText(["策略", "策略比較", "預測"]);
+  await expect(page.locator("#strategy-evidence")).not.toHaveAttribute("open");
+  for (const [address, section] of [["backtests", "backtests-evidence"], ["signals", "signals"], ["backtests-evidence", "backtests-evidence"]]) {
+    await page.goto(`./#${address}`);
+    await expect(page.locator("#view-strategy")).toBeVisible();
+    await expect(page.locator(`#${section}`)).toBeFocused();
+    await expect(page.locator(`#${section} h3`)).toBeInViewport();
+  }
   await page.reload();
-  await expect(panel).toBeVisible();
   await expect(page.locator("#backtests-evidence")).toBeFocused();
-  expect(await panel.evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1)).toBe(true);
-  await shortcuts.getByRole("link", { name: "資料缺口" }).click();
-  await expect(page.locator("#view-data-health")).toBeVisible();
+  await expect(page.locator("#backtests-evidence h3")).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  // A press on the tab leads back to the top of the page address.
+  await page.locator('.sub-nav-item[data-view="traders"]').click();
+  await expect(page.locator("#view-traders")).toBeVisible();
   await page.goBack();
   await expect(page.locator("#backtests-evidence")).toBeFocused();
-  await shortcuts.getByRole("link", { name: "運行狀態" }).click();
-  await expect(page.locator("#system")).toBeVisible();
-  await expect(page.locator("#system")).toBeFocused();
 });
 
 test("empty evidence is not zero; unsupported evidence never displays a row", async ({ page }) => {

@@ -218,8 +218,8 @@ function renderPaperAccount(projection) {
     subtitle: performance.hasTraded ? `${[positions.length ? `持倉 ${positions.length} 筆` : "",
       closed ? `已結束 ${closed} 筆` : ""].filter(Boolean).join("，")}。` : "一筆都還沒下。",
     story: performance.hasTraded
-      ? "帳戶每 2 小時判斷一次。損益已扣手續費與滑價，還沒有模擬資金費率和強制平倉。"
-      : "帳戶從起始資金開始，到現在沒有任何模擬交易。策略通過驗證之前，系統每 2 小時判斷一次，但都選擇不交易。",
+      ? "每 2 小時判斷一次。損益已扣手續費與滑價，還沒算資金費率和強制平倉。"
+      : "策略通過驗證之前，每 2 小時判斷一次，都選擇不交易。",
     initial: paperUsd(account.initialEquityUsd),
     cash: paperUsd(account.cashUsd),
     pnl: `${paperUsd(performance.totalPnlUsd, { signed: true })} · ${paperPercent(performance.returnPct, { signed: true })}`,

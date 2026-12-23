@@ -99,8 +99,9 @@ test("an account without trades shows its cash and no performance claims", async
   await expect(page.locator("#view-performance .account-curve-note")).toContainText("還沒有任何模擬交易");
   await expect(page.locator("#view-performance .line-chart-readout")).toContainText("與起始資金相差 US$0.00");
 
+  // The figures of the account stand on its first page only.
   await page.goto("./#positions");
-  await expect(lead).toBeVisible();
+  await expect(lead).toBeHidden();
   await expect(page.locator("#view-positions .empty-block")).toContainText("目前沒有持倉。策略通過驗證");
   await expect(page.locator("#view-positions table")).toBeHidden();
   await page.goto("./#trades");
@@ -248,7 +249,7 @@ test("another tab of the account keeps the tabs in place", async ({ page }) => {
   await serve(page, { json: cashOnly() });
   await page.goto("./#performance");
   const tab = page.locator('.sub-nav-item[data-view="trades"]');
-  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+  await page.evaluate(() => window.scrollTo({ top: 150, behavior: "instant" }));
   const before = await tab.boundingBox();
   await tab.click();
   await expect(page.locator("#view-trades")).toBeVisible();

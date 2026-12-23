@@ -153,8 +153,13 @@ must remain provider-separated from Pionex evidence.
 ## Interface direction
 
 The look follows the design that Q handed over on 2026-12-22: three themes, a coloured
-opening on every page, square blocks with a thin dark border and a name bar, and one
-status bar at the bottom of the screen.
+opening, square blocks with a thin dark border and a name bar, and one status bar at the
+bottom of the screen. The pages of a section stand on the line at the top. Its first page
+opens with one sentence and up to four figures, so that content is on the first screen. The
+other pages start with their content.
+
+`#signals`, `#backtests` and `#backtests-evidence` open the closed section
+「候選訊號與正式回測證據」 at the end of the strategy page.
 
 The original generated cloud-garden artwork at
 `web/assets/images/cloud-garden-v4.jpg` is decorative only and has no authority
@@ -211,7 +216,8 @@ pressing it reads them again.
   passed each stage and one bar by research state. The stages are never added up. Below is
   a list on the
   left and the chosen strategy on the right with its reason, saved figures and
-  yearly returns. Signals, backtest evidence and forecasts have their own tabs.
+  yearly returns. Signals and backtest evidence are
+  one closed section at the end. Forecasts have their own tab.
   A line is the median return of all tested
   candidates, the shaded area runs from the worst to the best, and a table
   repeats the numbers. A selected candidate gets its own line into the year

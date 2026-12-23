@@ -65,7 +65,8 @@ test("each coin shows its plan, levels and the failed validation behind it", asy
   const opening = page.locator('[data-opening="plans"]');
   await expect(opening.getByRole("heading")).toHaveText("每個幣種，現在最符合的方案。");
   await expect(opening.locator(".opening-list dd")).toHaveText([
-    "4 個 USDT 幣種", "1 個", "研究中，未通過驗證", "BTC、ETH"]);
+    "4 個", "BTC、ETH", "未通過驗證"]);
+  await expect(page.locator("#plan-status")).toContainText("1 個幣種沒有 K 線。");
   const panel = page.locator("#plan-detail");
   await expect(panel).toContainText("BTC / USDT");
   await expect(page.locator("#plan-detail-heading")).toHaveText("BTC 的方案");
