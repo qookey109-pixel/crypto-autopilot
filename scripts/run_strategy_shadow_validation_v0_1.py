@@ -21,6 +21,7 @@ from typing import Any
 from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.history.pionex_funding_history import collect_bounded_funding_history
+from crypto_autopilot.research.automation_health import is_workflow_started_run
 from crypto_autopilot.research.prospective_shadow_continuity_v0_1 import (
     inspect_shadow_batch_continuity,
 )
@@ -86,13 +87,20 @@ def _pages(api: Api, path: str, key: str) -> list[dict[str, Any]]:
 
 
 def list_runs(api: Api, contract: Mapping[str, Any], now: datetime) -> list[dict[str, Any]]:
-    """Successful natural runs whose archives have not expired, oldest first."""
+    """Successful automatic runs whose archives have not expired, oldest first.
+
+    A run that a workflow started counts like a scheduled one. A person's run does not.
+    """
 
     workflow = Path(contract["source"]["collection_workflow"]).name
     since = (now - timedelta(days=RETENTION_DAYS)).date().isoformat()
-    path = f"actions/workflows/{workflow}/runs?event=schedule&status=success&created=%3E{since}&"
+    path = f"actions/workflows/{workflow}/runs?status=success&created=%3E{since}&"
     runs = {run["id"]: run for run in _pages(api, path, "workflow_runs")}
-    first = (run for run in runs.values() if run["run_attempt"] == 1)
+    first = (
+        run for run in runs.values()
+        if run["run_attempt"] == 1
+        and (run["event"] == "schedule" or is_workflow_started_run(run))
+    )
     return sorted(first, key=lambda run: run["created_at"])
 
 
@@ -112,6 +120,7 @@ def read_capture(
     report = verify_existing_original_zip(
         api(f"actions/artifacts/{artifact['id']}/zip"), expected, run, artifact,
         json.loads(api(f"actions/runs/{run['id']}/jobs"))["jobs"],
+        accept_workflow_started=True,
     )
     created = datetime.fromisoformat(artifact["created_at"].replace("Z", "+00:00"))
     # GitHub reports whole seconds. Count the archive from the end of that second.
@@ -175,7 +184,8 @@ def evaluate(
             "status": "NO_REGISTERED_STRATEGY",
             "archives_checked": len(checked),
             "archives_rejected": rejected,
-            "continuity": inspect_shadow_batch_continuity([c.report for c in captures]),
+            "continuity": inspect_shadow_batch_continuity(
+                [c.report for c in captures], allowed_events=("schedule", "workflow_dispatch")),
             "strategies": [],
         }
     entries = [strategy.registration for strategy in strategies]

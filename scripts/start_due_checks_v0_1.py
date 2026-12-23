@@ -1,4 +1,4 @@
-"""Start the weekly Core100 check and the Health check when GitHub's schedule is late.
+"""Start the Core100 check, the Shadow collection and the Health check when GitHub's schedule is late.
 
 The hourly coin plan refresh runs this. Its workflow token starts the runs, so Health can
 tell them from runs that a person starts.
@@ -27,11 +27,15 @@ from crypto_autopilot.research.automation_health import (  # noqa: E402
 
 POLICY = ROOT / "config/research_automation_health_v0_2.json"
 CORE100 = "binance-usdm-detailed-training-v0-1.yml"
+SHADOW = "prospective-shadow-collection-v0-1.yml"
 HEALTH = "research-automation-health-v0-2.yml"
 CORE100_RETRY_AFTER = timedelta(hours=24)
 # The refresh comes about once an hour, a few minutes early or late. A full two hours would
 # often leave Health to the third one.
 HEALTH_AFTER = timedelta(minutes=110)
+# The continuity check calls more than six hours a gap, and Health alerts after eight. Starting
+# earlier could give a 60-day window more captures than the validation may read.
+SHADOW_AFTER = timedelta(hours=6)
 
 
 def is_due(expectation: WorkflowExpectation, runs: Sequence[Mapping[str, Any]], now: datetime) -> bool:
@@ -39,6 +43,8 @@ def is_due(expectation: WorkflowExpectation, runs: Sequence[Mapping[str, Any]], 
 
     if not expectation.accept_workflow_started_runs:
         return False  # Health would not count the run, so it would be started again and again.
+    if expectation.active_until_utc and now >= parse_utc(expectation.active_until_utc):
+        return False
     automatic = [run for run in runs if is_automatic_run(expectation, run)]
     if any(run.get("status") != "completed" for run in automatic):
         return False
@@ -48,6 +54,8 @@ def is_due(expectation: WorkflowExpectation, runs: Sequence[Mapping[str, Any]], 
     age = now - parse_utc(str(newest["created_at"]))
     if expectation.workflow == HEALTH:
         return age >= HEALTH_AFTER
+    if expectation.workflow == SHADOW:
+        return age >= SHADOW_AFTER
     # After a success the weekly schedule is enough.
     return newest.get("conclusion") not in expectation.allowed_conclusions and age >= CORE100_RETRY_AFTER
 
@@ -71,7 +79,7 @@ def start(repository: str, workflow: str, token: str) -> None:
 def main() -> int:
     repository, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
     rows = {row["workflow"]: row for row in json.loads(POLICY.read_text(encoding="utf-8"))["workflows"]}
-    for workflow in (CORE100, HEALTH):
+    for workflow in (CORE100, SHADOW, HEALTH):
         expectation = expectation_from_config(rows[workflow])
         runs = fetch_workflow_runs(
             repository=repository, workflow=workflow, token=token,

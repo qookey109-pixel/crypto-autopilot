@@ -1,0 +1,101 @@
+{
+  "schema": "qookey-trend-ensemble-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-trend-ensemble-v0-1-authority.json",
+  "purpose": "Test once whether trends earn money after costs when a winner is not sold at a fixed target.",
+  "shared_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data",
+    "partitions",
+    "eligibility",
+    "costs_bps_per_side",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "source": {
+    "publication": "Zarattini, Pagani and Barbon, Catching Crypto Trends: A Tactical Approach for Bitcoin and Altcoins, April 2025, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5209907",
+    "rules_read_from": "https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/ and https://concretumgroup.com/catching-crypto-trends-a-tactical-approach-for-bitcoin-and-altcoins/ on 2026-12-23. The paper itself was not read.",
+    "taken": "The nine lengths, the entry, the trailing stop, the 90 days and the 25 percent of the volatility target, equal parts for each length, and the 20 most liquid coins.",
+    "different_here": [
+      "Perpetuals with their funding instead of spot prices, because the simulated account trades perpetuals.",
+      "A position is at most as large as its share of the account. The paper allows twice that. The limit rarely matters, because nearly every coin moves more than 25 percent a year.",
+      "The 20 coins are chosen at the start of each month. The pages above do not say how often the paper chooses.",
+      "A position is changed only when the change is more than 20 percent of its target. This number is ours and was fixed before any result."
+    ]
+  },
+  "known_when_written": [
+    "The publication reports a Sharpe ratio above 1.5 after fees for 2015 to March 2025. The years of this plan are part of that sample, so a profit here is expected and is no new evidence for the idea. This run checks whether it survives our costs, funding, coins and gates.",
+    "The closed Pionex year starts in 2025-08, after the sample and the publication. It is the real test.",
+    "Every trend and breakout rule tested in this project sold at a target of one to three times the risk. None let a winner run. Daily breakouts with such a target earned money only in 2020-08 to 2021-07.",
+    "Six other versions were rejected on these years. Ranking coins by past return and hedged funding are closed. This plan does not compare coins with each other and does not collect funding.",
+    "It is public knowledge that prices rose strongly until 2021, fell in 2022 and moved sideways in early 2023. A trend method that only buys is expected to earn in the first year. The last year is the hardest part."
+  ],
+  "strategy": {
+    "family": "trend_ensemble",
+    "settings": 9,
+    "parameters": {
+      "lookback_days": [5, 10, 20, 30, 60, 90, 150, 250, 360]
+    },
+    "combination": "Every length holds one ninth of a coin's money in one joined account. No length is chosen. Each length is also shown alone.",
+    "entry": "A daily close is above the highest of the last lookback_days closes before it. The position opens at the next daily open.",
+    "exit": "The stop starts at the middle between the highest and the lowest of the last lookback_days closes. It follows that middle upwards and never falls. A daily close below the stop of the day before ends the position at the next open. There is no profit target.",
+    "short_history": "A length waits until the coin has that many closes. Until then its part is cash.",
+    "control": "always_held keeps the same coins with the same sizes all the time, whatever the trend is.",
+    "versions_on_these_years": 7,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "rules": {
+    "direction": "LONG_ONLY",
+    "coins": 20,
+    "coin_rule": "At the start of each month, the 20 eligible coins with the highest median daily volume of the last 30 days. Each has one twentieth of the account. A coin that is no longer among them is sold.",
+    "volatility_days": 90,
+    "target_yearly_volatility": 0.25,
+    "maximum_share": 1.0,
+    "size": "The share of a coin's money in use is 25 percent divided by its yearly volatility over the last 90 days. Nothing is borrowed, and the rest is cash.",
+    "smallest_change_of_a_position": 0.2,
+    "funding": "Longs pay or receive the published funding. A payment at the moment of a purchase belongs to the holder before it."
+  },
+  "limits": {
+    "minimum_held_coins_in_total": 30,
+    "timing_test": "The daily return before costs, minus that of the control made as small as the strategy is on average, must be above zero in the same bootstrap test as the mean return.",
+    "why_not_the_shift_test_of_the_daily_breakout_plan": "That test moves the whole account's exposure in time. It suits trades of a few days. On made-up prices, before any real result, it rejected an account with a Sharpe ratio of 11, because long trends look alike after a small shift and coins that turn at different times leave the total unchanged. The new test accepted that account. In 120 made-up rising markets without trends it let none pass.",
+    "better_sharpe_than_always_held": "The strategy holds less than the control, so a comparison of total returns would only measure the size.",
+    "left_out": "There is no gate for the share of coins with a profit. A trend method loses often and earns from few long moves. The gate without the five best coins covers that risk, as in the coin rotation plan."
+  },
+  "error_allowance": "This version uses one seventh of the policy alpha, because it is the seventh one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2023-07",
+    "used_by_this_plan": 1,
+    "used_before": 6,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all six plans as known and count all seven versions."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex.",
+    "Paper trading cannot do this today. It opens at most three trades a day and needs a stop and a target for each. A pass needs an account that holds 20 small positions and changes their size, reviewed by itself, before any Paper use.",
+    "Stops are checked once a day at the close, as in the publication. A fall within one day is counted in full at the next open.",
+    "Perpetual history starts in 2020, so the long lengths hold cash for most of the first year.",
+    "A coin's last day before a gap or its delisting is left out when that day is incomplete, which flatters a method that only buys.",
+    "Many coins move together, so 20 coins are far fewer than 20 independent bets."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed Pionex year from 2025-08 to 2026-07. Only a second pass leads to Shadow.",
+    "reject": "Close trend following with a trailing stop on daily candles. No other version of it is tested on these years."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

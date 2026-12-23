@@ -87,14 +87,14 @@ class _ValidatedReport(TypedDict):
     max_source_lag_ms: int
 
 
-def _validate_report(report: object) -> _ValidatedReport:
+def _validate_report(report: object, allowed_events: Sequence[str]) -> _ValidatedReport:
     _require(isinstance(report, Mapping), "INVALID_REPORT")
     _require(report.get("schema") == _REPORT_SCHEMA, "REPORT_SCHEMA")
     _require(report.get("status") == "PASS", "COLLECTOR_STATUS")
     github = report.get("github")
     _require(isinstance(github, Mapping), "MISSING_GITHUB_PROVENANCE")
     _require(
-        github.get("event_name") == "schedule"
+        github.get("event_name") in allowed_events
         and github.get("ref") == "refs/heads/main"
         and isinstance(github.get("sha"), str)
         and len(github["sha"]) == 40
@@ -231,8 +231,13 @@ def _validate_report(report: object) -> _ValidatedReport:
 
 def inspect_shadow_batch_continuity(
     reports: Sequence[Mapping[str, object]],
+    *,
+    allowed_events: Sequence[str] = ("schedule",),
 ) -> dict[str, object]:
     """Inspect caller-supplied reports; never confer production or provider authority.
+
+    A report names its event but not who started it. A caller that allows more than the
+    schedule must check that in the GitHub run metadata.
 
     The observations are NOT authenticated GitHub artifacts. The caller must
     separately verify the archive digest, exact run identity and available time.
@@ -243,7 +248,7 @@ def inspect_shadow_batch_continuity(
         and 1 <= len(reports) <= MAX_REPORTS,
         "BATCH_COUNT",
     )
-    records = [_validate_report(record) for record in reports]
+    records = [_validate_report(record, allowed_events) for record in reports]
     records.sort(key=lambda row: row["capture_timestamp_ms"])
     ids = [row["run_id"] for row in records]
     captures = [row["capture_timestamp_ms"] for row in records]

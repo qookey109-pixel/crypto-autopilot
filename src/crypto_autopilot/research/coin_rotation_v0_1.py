@@ -186,10 +186,13 @@ class Result:
     parts: dict[str, float]
 
 
-def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, float]) -> Result:
+def run_account(
+    market: Market, targets: Sequence[Weights], cost: Mapping[str, float], *, band: float = 0.0
+) -> Result:
     """Trade to the target weights at every open and pay costs on the traded amount.
 
-    A negative weight is a short position.
+    A negative weight is a short position. A position stays as it is while the change that its
+    target asks for is at most `band` of that target. A position without a target always ends.
     """
 
     fee, slippage = float(cost["fee"]) / 10_000, float(cost["slippage"]) / 10_000
@@ -199,6 +202,11 @@ def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, f
     price = funding = 0.0
     for day, target in zip(market.days, targets, strict=True):
         total = 0.0
+        if band:
+            target = {
+                i: held[i] if i in held and abs(w - held[i]) <= band * abs(w) else w
+                for i, w in target.items()
+            }
         for i in sorted(held.keys() | target.keys()):
             traded = abs(target.get(i, 0.0) - held.get(i, 0.0))
             weight = target.get(i, 0.0)

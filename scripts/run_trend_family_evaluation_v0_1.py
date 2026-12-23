@@ -42,6 +42,7 @@ from crypto_autopilot.research import (
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
+    trend_ensemble_v0_1,
     trend_family_evaluation_v0_1,
     trendline_break_earlier_years_v0_1,
     trendline_reversal_v0_1,
@@ -111,6 +112,10 @@ PLANS = {
     "generated-pionex-batch-2-v0-1": (
         "config/generated_pionex_batch_2_evaluation_v0_1.json",
         later_generated_batch_evaluation_v0_1.evaluate,
+    ),
+    "trend-ensemble-v0-1": (
+        "config/trend_ensemble_plan_v0_1.json",
+        trend_ensemble_v0_1.evaluate,
     ),
     "volume-thrust-earlier-years-v0-1": (
         "config/volume_thrust_earlier_years_plan_v0_1.json",
