@@ -25,6 +25,7 @@ from run_trend_family_evaluation_v0_1 import load_plan
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import hedged_funding_analyst_v0_1 as hedge
 from crypto_autopilot.research import research_head_trader_v0_1 as head_trader
 from crypto_autopilot.research import research_league_v0_1 as league
 from crypto_autopilot.research import research_traders_v0_1 as traders
@@ -36,7 +37,7 @@ LEAGUE = "config/research_league_v0_1.json"
 HEADS = "config/research_head_traders_v0_1.json"
 VIEW_SCHEMAS = {CONFIG: "qookey-research-traders-view-v0.1",
                 LEAGUE: "qookey-research-league-view-v0.1"}
-STEP_MS, DAY_MS = traders.STEP_MS, traders.DAY_MS
+STEP_MS, DAY_MS, SPOT_STEP_MS = traders.STEP_MS, traders.DAY_MS, hedge.BAR_MS
 PAGE = 500
 DAY_FILE = re.compile(r"days/\d{4}-\d{2}-\d{2}\.json")
 README = ("Virtual trades of strategies that have not passed validation. Research only.\n"
@@ -73,7 +74,9 @@ def load_traders(config: Mapping[str, Any]) -> tuple[traders.Trader, ...]:
     return loaded
 
 
-def load_analysts(config: Mapping[str, Any]) -> tuple[traders.Trader | league.Ranking, ...]:
+def load_analysts(
+    config: Mapping[str, Any],
+) -> tuple[traders.Trader | league.Ranking | hedge.HedgedFunding, ...]:
     registry, plans, loaded = load("config/strategy_research_loop_v0_1.json"), {}, []
     for entry in config["analysts"]:
         if entry["kind"] == "RANKING":
@@ -82,6 +85,10 @@ def load_analysts(config: Mapping[str, Any]) -> tuple[traders.Trader | league.Ra
                                             "market_average_days")}))
             continue
         plan = plans.setdefault(entry["plan"], load_plan(entry["plan"]))
+        if entry["kind"] == "HEDGED":
+            loaded.append(hedge.HedgedFunding(entry["id"], entry["name"], entry["candidate_id"],
+                                              plan, tuple(entry["coins"])))
+            continue
         loaded.append(traders.load_trader(entry, plan, registry))
     require(len({row["id"] for row in config["analysts"]}) == len(loaded), "Repeated analyst")
     return tuple(loaded)
@@ -90,12 +97,13 @@ def load_analysts(config: Mapping[str, Any]) -> tuple[traders.Trader | league.Ra
 def simulate(
     config: Mapping[str, Any], series: Mapping[str, traders.RunningSeries],
     heads: Mapping[str, Any] | None = None, older: head_trader.Older | None = None,
+    spot: Mapping[str, list[Candle]] | None = None,
 ) -> list[dict[str, Any]]:
     start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
     risk = risk_from_config(load("config/strategy_v0_1.json"))
     if "analysts" in config:
         rows = league.simulate(load_analysts(config), series, config=config, start_ms=start,
-                               end_ms=end, risk=risk)
+                               end_ms=end, risk=risk, spot=spot)
         if heads:
             rows += head_trader.simulate(
                 heads, load(heads["table"]), series, older or {}, league_config=config,
@@ -125,7 +133,7 @@ def new_rows(
 
 def update_coin(
     client: PlanClient, symbol: str, saved: Mapping[str, list], *, now_ms: int,
-    candles_from_ms: int, start_ms: int,
+    candles_from_ms: int, funding_from_ms: int,
 ) -> dict[str, list]:
     def candles(end: int | None) -> list[list[float]]:
         return [[c.time_ms, c.open, c.high, c.low, c.close, c.volume]
@@ -139,34 +147,68 @@ def update_coin(
 
     output = dict(saved)
     # Funding first. Candles without their funding would show a result that changes later.
-    if now_ms >= start_ms:
-        output["funding"] = new_rows(funding, saved.get("funding", []), start_ms)
+    if now_ms >= funding_from_ms:
+        output["funding"] = new_rows(funding, saved.get("funding", []), funding_from_ms)
     output["candles"] = new_rows(candles, saved.get("candles", []), candles_from_ms)
     return output
 
 
+def update_spot(
+    client: PlanClient, symbol: str, saved: list[list[float]], *, now_ms: int,
+    candles_from_ms: int,
+) -> list[list[float]]:
+    """Add the new 4-hour spot candles of one coin. The last one may still be running.
+
+    A position closes after one day without spot candles. A failed read therefore stops this
+    coin for at most one day, so that it cannot change a day that is stored.
+    """
+    def candles(end: int | None) -> list[list[float]]:
+        return [[c.time_ms, c.open, c.high, c.low, c.close, c.volume]
+                for c in client.get_klines(symbol, "4H", limit=PAGE, end_time_ms=end)
+                if c.time_ms <= now_ms]
+
+    try:
+        return new_rows(candles, saved, candles_from_ms)
+    except PROVIDER_ERRORS:
+        if not saved or now_ms < saved[-1][0] + SPOT_STEP_MS + DAY_MS:
+            raise
+        return saved
+
+
 def refresh(
     client: PlanClient, folder: Path, config: Mapping[str, Any], now_ms: int,
-) -> tuple[dict[str, traders.RunningSeries], list[str]]:
+) -> tuple[dict[str, traders.RunningSeries], dict[str, list[Candle]], list[str]]:
     """Read what is new for every coin. A failed coin keeps what it had."""
     first, start, end = (utc_ms(config[name]) for name in
                          ("candles_from_utc", "start_utc", "end_utc"))
-    series, failed = {}, []
+    funding_from = start - int(config.get("funding_days_before_start", 0)) * DAY_MS
+    hedged = {coin for row in config.get("analysts", ()) if row["kind"] == "HEDGED"
+              for coin in row["coins"]}
+    series, spot, failed = {}, {}, []
     for coin in config["coins"]:
         path, symbol = folder / f"{coin}.json", f"{coin}_USDT_PERP"
         saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        spot_path = folder / "spot" / path.name
+        prices = json.loads(spot_path.read_text(encoding="utf-8")) if spot_path.is_file() else []
         try:
+            if coin in hedged:
+                prices = update_spot(client, f"{coin}_USDT", prices, now_ms=min(now_ms, end),
+                                     candles_from_ms=first)
+                write(spot_path, [row for row in prices if row[0] + SPOT_STEP_MS <= now_ms],
+                      separators=(",", ":"))
             saved = update_coin(client, symbol, saved, now_ms=min(now_ms, end),
-                                candles_from_ms=first, start_ms=start)
+                                candles_from_ms=first, funding_from_ms=funding_from)
             write(path, saved, separators=(",", ":"))
         except (RunStopped, *PROVIDER_ERRORS):
             failed.append(coin)
         candles = traders.unbroken(
             [Candle(int(row[0]), *row[1:]) for row in saved.get("candles", [])], first)
+        if coin in hedged:
+            spot[coin] = [Candle(int(row[0]), *row[1:]) for row in prices]
         if candles:
             series[coin] = traders.RunningSeries(
                 symbol, candles, traders.funding_points(symbol, saved.get("funding", [])))
-    return series, failed
+    return series, spot, failed
 
 
 def older_bars(
@@ -303,11 +345,11 @@ def run(
     heads: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     folder = market or state / "market"
-    series, failed = refresh(client, folder, config, now_ms)
+    series, spot, failed = refresh(client, folder, config, now_ms)
     require(set(series) == set(config["coins"]), "A coin has no candles yet")
     older = older_bars(client, folder / "older", config["coins"], heads,
                        utc_ms(config["candles_from_utc"])) if heads else None
-    rows = simulate(config, series, heads, older)
+    rows = simulate(config, series, heads, older, spot)
     view = build_view(config, rows, series, failed, now_ms)
     if remote is not None:
         with tempfile.TemporaryDirectory() as folder:

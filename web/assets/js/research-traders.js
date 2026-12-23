@@ -7,12 +7,14 @@ const TRADERS_LATE_MS = 6 * 60 * 60 * 1000;
 const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
-  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變"
+  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變",
+  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
   UP: "上漲", DOWN: "下跌", MIXED: "方向不明", ACTIVE: "波動放大", QUIET: "波動縮小"
 };
+const TRADER_SIDES = { SHORT: "（做空）", HEDGED: "（對沖）" };
 // The analysts compete, so they are ranked. The fixed strategies keep their order.
 const TRADER_GROUPS = {
   LEAGUE: { file: "research-league.json", schema: "qookey-research-league-view-v0.1", noun: "分析師" },
@@ -47,6 +49,7 @@ function traderHeadNow(row) {
 function traderHolding(row, control) {
   if (row.coinsNow) return traderHeadNow(row);
   if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
+  if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
   if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
   return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
     ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`;
@@ -83,7 +86,7 @@ function renderTraderDetail() {
       note: `虛線是起始資金 ${paperUsd(data.initialEquityUsd)}。`
     });
   }
-  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${trade.side === "SHORT" ? "（做空）" : ""}${traderReason(trade)}`;
+  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${TRADER_SIDES[trade.side] || ""}${traderReason(trade)}`;
   setPaperRows("trader-open-table", row.open.map(trade => [
     coin(trade), traderTime(trade.enteredAtMs), number(trade.entryPrice, 6),
     number(trade.markPrice, 6), paperUsd(trade.notionalUsd), traderMoney(trade.netPnlUsd)

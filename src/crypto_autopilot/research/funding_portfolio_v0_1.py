@@ -43,7 +43,9 @@ class Stay:
     """One coin in one slot, from its first day to the day on which it is closed."""
 
     symbol: str
+    slot: int
     first_day: int
+    last_day: int
     result: shared.WindowResult
 
 
@@ -110,7 +112,7 @@ class Portfolio:
                 return moment
         return end
 
-    def _stay(self, i: int, today: int, leave: int, end: int, cost: str) -> Stay:
+    def _stay(self, i: int, n: int, today: int, leave: int, end: int, cost: str) -> Stay:
         series = self.coins[i][0].series
         last = series.candles[-1].time_ms + STEP_MS
         # The position is closed at the first price of the day on which it leaves.
@@ -125,7 +127,7 @@ class Portfolio:
             spot=self.spot,
             rules=self.rules,
         )
-        return Stay(series.symbol, today, result)
+        return Stay(series.symbol, n, today, leave, result)
 
     def year(
         self,
@@ -153,7 +155,7 @@ class Portfolio:
                     continue
                 n = waiting.pop(0)
                 leave = self._exit_day(i, today, end, parameters)
-                stay = self._stay(i, today, leave, end, cost)
+                stay = self._stay(i, n, today, leave, end, cost)
                 year.stays.append(stay)
                 taken.add(symbol)
                 free[n], held[n] = leave, symbol

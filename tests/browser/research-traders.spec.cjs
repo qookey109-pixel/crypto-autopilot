@@ -114,3 +114,16 @@ test("ranks the analysts around the control account", async ({ page }, testInfo)
   await expect(view.locator("#trader-name")).toHaveText("突破 15 分鐘");
   await expect(rows.nth(0)).not.toContainText("第 1 名");
 });
+
+test("explains a position that is bought on spot and sold as a contract", async ({ page }, testInfo) => {
+  const row = trader("hedged-funding", "資金費率對沖", "LONG", null, 10_040, 1);
+  await page.route("**/data/research-league.json", route => route.fulfill({ json: { ...LEAGUE, traders: [{
+    ...row, style: "HEDGED", open: [{ ...row.open[0], side: "HEDGED" }],
+    closed: [{ ...row.closed[0], side: "HEDGED", exitReason: "funding" }] }] } }));
+  const view = await open(page, SAMPLE);
+  await view.locator("#trader-table button", { hasText: "資金費率對沖" }).click();
+  await expect(view.locator("#trader-summary")).toContainText("買現貨，同時放空一樣多的合約");
+  await expect(view.locator("#trader-open-table")).toContainText("BTC（對沖）");
+  await expect(view.locator("#trader-closed-table")).toContainText("資金費率變低");
+  await testInfo.attach("hedged", { body: await view.screenshot(), contentType: "image/png" });
+});

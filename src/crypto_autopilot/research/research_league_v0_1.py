@@ -19,6 +19,7 @@ from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.strategy_ledgers_v0_1 import horizon
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation
+from crypto_autopilot.research import hedged_funding_analyst_v0_1 as hedge
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import research_traders_v0_1 as base
 from crypto_autopilot.research.short_and_grid_windows_v0_1 import run_window
@@ -322,20 +323,27 @@ def equal_split(
 
 
 def simulate(
-    analysts: Sequence[base.Trader | Ranking], series: Series, *, config: Mapping[str, Any],
-    start_ms: int, end_ms: int, risk: RiskConfig,
+    analysts: Sequence[base.Trader | Ranking | hedge.HedgedFunding], series: Series, *,
+    config: Mapping[str, Any], start_ms: int, end_ms: int, risk: RiskConfig,
+    spot: Mapping[str, Sequence[Candle]] | None = None,
 ) -> list[dict[str, Any]]:
     """All analysts over the same candles, then the control account as the last row."""
     capital, cost = float(config["virtual_equity_usd"]), config["costs_bps_per_side"]
     rules, order_rules = config["account_rules"], config["order_rules"]["coins"]
     market = RankingMarket(series, rules=rules["ranking"], start_ms=start_ms, end_ms=end_ms)
-    rows = [
-        ranking_account(analyst, market, capital=capital, start_ms=start_ms, cost=cost,
-                        order_rules=order_rules, minimum_change_usd=rules["ranking"]["minimum_change_usd"])
-        if isinstance(analyst, Ranking) else
-        signal_account(analyst, series, rules=rules["signals"], capital=capital,
-                       start_ms=start_ms, end_ms=end_ms, cost=cost, risk=risk,
-                       order_rules=order_rules)
-        for analyst in analysts
-    ]
+
+    def trade(analyst: base.Trader | Ranking | hedge.HedgedFunding) -> dict[str, Any]:
+        if isinstance(analyst, Ranking):
+            return ranking_account(
+                analyst, market, capital=capital, start_ms=start_ms, cost=cost,
+                order_rules=order_rules,
+                minimum_change_usd=rules["ranking"]["minimum_change_usd"])
+        if isinstance(analyst, hedge.HedgedFunding):
+            return hedge.account(analyst, series, spot or {}, capital=capital,
+                                 start_ms=start_ms, end_ms=end_ms, cost=cost)
+        return signal_account(analyst, series, rules=rules["signals"], capital=capital,
+                              start_ms=start_ms, end_ms=end_ms, cost=cost, risk=risk,
+                              order_rules=order_rules)
+
+    rows = [trade(analyst) for analyst in analysts]
     return [*rows, equal_split(config["control"], rows, capital=capital, start_ms=start_ms)]
