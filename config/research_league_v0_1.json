@@ -9,6 +9,7 @@
   "end_utc": "2027-06-21T00:00:00Z",
   "candles_from_utc": "2026-10-14T00:00:00Z",
   "source_interval": "15M",
+  "funding_days_before_start": 7,
   "virtual_equity_usd": 10000,
   "costs_bps_per_side": {
     "fee": 5.0,
@@ -222,6 +223,15 @@
       "leverage": 1,
       "short_weakest": true,
       "market_average_days": null
+    },
+    {
+      "id": "hedged-funding",
+      "name": "資金費率對沖",
+      "kind": "HEDGED",
+      "plan": "config/funding_portfolio_earlier_years_plan_v0_1.json",
+      "candidate_id": "hedged-funding-10-slots",
+      "coin_rule": "The league coins that Pionex also lists on spot, read once on 2026-12-23. Eligibility by earlier history does not apply, because this list is fixed.",
+      "coins": ["BTC", "ETH", "SOL", "ZEC", "ADA", "BNB", "LTC", "XRP", "ONDO", "NEAR", "QNT", "STRK", "ICP", "DOGE", "AAVE", "WLD", "UNI", "TAO", "INJ", "ENA", "LINK", "PEPE", "AVAX", "ALGO", "WIF", "DOT", "SUI", "APT", "HBAR", "ORDI", "BCH", "ASTER", "PENDLE", "XLM", "TRX", "OKB", "KAS", "ARB", "CAKE", "TIA", "JUP", "SAND", "SHIB", "ETHFI", "RAY", "DASH", "LDO", "NMR", "ETC", "EGLD", "POL", "BONK"]
     }
   ],
   "control": {

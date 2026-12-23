@@ -45,7 +45,7 @@ def simulate(end_ms: int, names=tuple(ANALYSTS)) -> list[dict]:
 def test_config_is_separate_from_the_running_traders_and_the_paper_account() -> None:
     first = runner.load(runner.CONFIG)
     assert CONFIG["branch"] != first["branch"] and START > utc_ms(first["start_utc"])
-    assert len(ANALYSTS) == 11 and len(set(CONFIG["coins"])) == 100
+    assert len(ANALYSTS) == 12 and len(set(CONFIG["coins"])) == 100
     assert set(CONFIG["order_rules"]["coins"]) == set(CONFIG["coins"])
     assert not any(CONFIG["authority"].values()) and CONFIG["monthly_budget_usd"] == 0
     assert utc_ms(CONFIG["candles_from_utc"]) > utc_ms("2026-09-04T00:00:00Z")
@@ -71,7 +71,8 @@ def test_the_money_adds_up_and_the_limits_hold() -> None:
     rules = CONFIG["account_rules"]["signals"]
     for row in analysts:
         trades = [*row["closed"], *row["open"]]
-        assert trades or row["id"] == "failed-breakout-short-4h", row["id"]
+        # The hedged analyst has no spot prices here. Its own test module covers it.
+        assert trades or row["id"] in ("failed-breakout-short-4h", "hedged-funding"), row["id"]
         assert row["equityUsd"] - 10_000 == pytest.approx(
             sum(trade["netPnlUsd"] for trade in trades), abs=0.05), row["id"]
         if isinstance(ANALYSTS[row["id"]], league.Ranking):
