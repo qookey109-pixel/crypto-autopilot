@@ -135,3 +135,116 @@ def signal_plans(
     step = shared.INTERVAL_BARS[INTERVALS[period]] * shared.STEP_MS
     series = LiveSeries(symbol, tuple(candles), (), step)
     return methods.build_plans(series, strategy.candidate, strategy.rules)
+
+
+@dataclass(frozen=True, slots=True)
+class Signal:
+    """A signal of the last closed bar, or an earlier one whose trade would still run.
+
+    ``bars_ago`` counts from the last closed bar. A new signal enters at the next open,
+    so its entry is the last close until that price exists.
+    """
+
+    strategy: str
+    direction: str
+    bars_ago: int
+    entry: float
+    stop: float
+    target: float
+
+
+def _runs_on(
+    plan: LongTradePlan | ShortTradePlan, candles: Sequence[Candle], entry: int, holding_ms: int
+) -> int | None:
+    """Return the bar in which the trade ends, or nothing while it still runs."""
+    long = isinstance(plan, LongTradePlan)
+    for i in range(entry, len(candles)):
+        bar = candles[i]
+        stopped = bar.low <= plan.stop_price if long else bar.high >= plan.stop_price
+        reached = bar.high >= plan.target_price if long else bar.low <= plan.target_price
+        if stopped or reached or bar.time_ms - candles[entry].time_ms >= holding_ms:
+            return i
+    return None
+
+
+def current_signal(
+    strategy: Strategy, candles: Sequence[Candle], period: str, symbol: str
+) -> Signal | None:
+    """Follow one strategy with one position at a time, like the evaluation does."""
+    if not candles:
+        return None
+    step = shared.INTERVAL_BARS[INTERVALS[period]] * shared.STEP_MS
+    free = 0
+    for plan in signal_plans(strategy, candles, period, symbol):
+        signal = (plan.signal_time_ms - candles[0].time_ms) // step
+        if signal < free:
+            continue
+        long = isinstance(plan, LongTradePlan)
+        new = signal == len(candles) - 1
+        entry = candles[signal].close if new else candles[signal + 1].open
+        if (plan.target_price - entry) * (1 if long else -1) <= 0:
+            continue
+        end = None if new else _runs_on(plan, candles, signal + 1, strategy.holding_minutes * 60_000)
+        if end is None:
+            return Signal(strategy.key, "LONG" if long else "SHORT", len(candles) - 1 - signal,
+                          entry, plan.stop_price, plan.target_price)
+        free = end
+    return None
+
+
+def describe(
+    candles: Sequence[Candle], period: str, table: Mapping[str, Any], symbol: str,
+    *, strategies: Mapping[str, Strategy] | None = None,
+) -> dict[str, Any]:
+    """Return what the website and the traders read for the last closed bar.
+
+    ``chosenThen`` says that the table named this strategy at the bar of its signal. A
+    trade that follows the table enters at such a signal only. The situation is named for
+    a time frame without a comparison too.
+    """
+    answers = choices(candles, period, table) or (Choice(SHORT_HISTORY),)
+    answer = answers[-1]
+    output: dict[str, Any] = {"reason": answer.reason, "version": table["version"]}
+    if answer.reason == NO_TABLE:
+        now = situations(candles)[-1]
+        return {**output, "situation": now} if now else {**output, "reason": SHORT_HISTORY}
+    if answer.situation is None:
+        return output
+    if strategies is None:
+        strategies = load_strategies(table, period)
+    signals = (current_signal(item, candles, period, symbol) for item in strategies.values())
+    by_coin = table["periods"][period]["by_coin"]
+    # The 1H results come from Binance, which writes BTC_USDT_PERP as BTCUSDT.
+    own = by_coin.get(symbol) or by_coin.get(symbol.removesuffix("_PERP").replace("_", ""), {})
+    return {
+        **output,
+        "situation": answer.situation,
+        "strategy": answer.strategy,
+        "signals": [
+            {"strategy": s.strategy, "direction": s.direction, "barsAgo": s.bars_ago,
+             "entry": s.entry, "stop": s.stop, "target": s.target,
+             "chosenThen": answers[-1 - s.bars_ago].strategy == s.strategy}
+            for s in signals if s is not None
+        ],
+        "ownTrades": {
+            key: [cell[0], round(cell[1] / cell[0], 4)]
+            for key, cells in own.items() if (cell := cells.get(answer.situation))
+        },
+    }
+
+
+def public_table(table: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the part of the table that the website shows. Results of single coins stay out."""
+    return {
+        **{key: value for key, value in table.items() if key != "periods"},
+        "periods": {
+            period: {
+                **{key: value for key, value in row.items() if key not in ("by_coin", "rules")},
+                "strategies": {
+                    key: {name: value for name, value in item.items() if name != "candidate"}
+                    for key, item in row["strategies"].items()
+                },
+            }
+            for period, row in table["periods"].items()
+        },
+    }

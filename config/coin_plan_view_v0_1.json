@@ -1,7 +1,8 @@
 {
   "schema": "qookey-coin-plan-view-v0.1",
   "status": "DISPLAY_ONLY",
-  "purpose": "Show, for every Pionex USDT coin, what the existing strategy router says at the latest closed 1H, 4H, 1D and 1W bar.",
+  "purpose": "Show, for every Pionex USDT coin, which tested strategy fits the situation at the latest closed 1H, 4H and 1D bar, or that none does. Weekly bars and tokenized stocks, funds and commodities were never compared, so they show what the existing strategy router says.",
+  "strategy_fit_table": "config/strategy_fit_table_v0_1.json",
   "pairs": "config/pionex_usdt_pairs_v0_1.json",
   "provider": "PIONEX_PUBLIC",
   "periods": {

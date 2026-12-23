@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import random
@@ -195,6 +196,24 @@ def test_the_table_answers_every_bar_and_rebuilds_the_tested_signals(report: dic
     assert fit.choose(candles, "1W", table) == fit.Choice(fit.NO_TABLE)
     assert fit.choose((), "4H", table) == fit.Choice(fit.SHORT_HISTORY)
 
+    # The website and the traders read the same answer, with the signals of every strategy.
+    at = max(i for i, answer in enumerate(answers) if answer.situation == "UP_QUIET") + 1
+    shown = fit.describe(candles[:at], "4H", table, "LIVE_USDT_PERP")
+    assert (shown["reason"], shown["situation"], shown["strategy"], shown["version"]) == (
+        fit.FITS, "UP_QUIET", "volume-thrust", "v0.1")
+    assert shown["signals"] == [
+        {"strategy": s.strategy, "direction": s.direction, "barsAgo": s.bars_ago,
+         "entry": s.entry, "stop": s.stop, "target": s.target}
+        for item in fit.load_strategies(table, "4H").values()
+        if (s := fit.current_signal(item, candles[:at], "4H", "LIVE_USDT_PERP"))]
+    assert fit.describe(candles[:150], "4H", table, "X") == {
+        "reason": fit.SHORT_HISTORY, "version": "v0.1"}
+    # Without a comparison the situation is still named, once there are enough bars.
+    assert fit.describe(candles, "1W", table, "X") == {
+        "reason": fit.NO_TABLE, "version": "v0.1", "situation": answers[-1].situation}
+    assert fit.describe(candles[:150], "1W", table, "X") == {
+        "reason": fit.SHORT_HISTORY, "version": "v0.1"}
+
     # The live signals on bars of the time frame equal the tested ones on the source candles.
     hourly = coin("BTCUSDT", "2022-08-01T00:00:00Z", 60, shared.STEP_MS)
     proposal = script.source_plan(PLAN["sources"]["BINANCE_BTC_ETH_SOL"])
@@ -208,6 +227,86 @@ def test_the_table_answers_every_bar_and_rebuilds_the_tested_signals(report: dic
         assert strategy.candidate == trials[strategy.candidate.candidate_id]
         assert tested and [(p.plan_id, p.stop_price, p.target_price) for p in live] == [
             (p.plan_id, p.stop_price, p.target_price) for p in tested]
+
+
+def test_the_closest_strategy_is_named_without_making_it_fit() -> None:
+    def row(status: str, low: float, *failed: str) -> dict:
+        return {"status": status, "low_r": low,
+                "checks": {name: name not in failed for name in ("a", "b", "c")}}
+
+    results = {
+        "lucky": row("TOO_FEW", 0.9, "a"), "loses": row("LOSS", -0.1, "a"),
+        "two": row("UNCERTAIN", 0.1, "a", "b"), "one": row("UNCERTAIN", -0.2, "a"),
+        "one-better": row("UNCERTAIN", -0.1, "b"),
+    }
+    assert evaluation.closest(results) == "one-better"
+    assert evaluation.closest({key: results[key] for key in ("lucky", "loses")}) is None
+
+
+def test_the_shipped_table_is_the_finished_report() -> None:
+    table = load("config/strategy_fit_table_v0_1.json")
+    text = (ROOT / table["report"]).read_text(encoding="utf-8")
+    completion = load("research/receipts/2026-12-23-strategy-fit-v0-1-completion.json")
+    assert hashlib.sha256(text.encode("utf-8")).hexdigest() == completion["report"]["sha256"]
+    assert table == json.loads(json.dumps(evaluation.build_table(
+        json.loads(text), PLAN, version=table["version"], valid_from_utc=table["valid_from_utc"],
+        report_path=table["report"])))
+    cells = [cell for row in table["periods"].values() for cell in row["situations"].values()]
+    assert len(cells) == 18 == completion["result"]["situations_compared"]
+    assert sum(cell["choice"] is not None for cell in cells) == completion["result"]["with_a_fit"]
+    for cell in cells:
+        # Nothing fits unless it passed every check of the plan.
+        for key, result in cell["results"].items():
+            assert (result["status"] == "FIT") == all(result["checks"].values())
+            assert cell["choice"] != key or result["status"] == "FIT"
+    # The page gets no results of single coins from the table and none of its parameters.
+    public = load("web/data/strategy-fit.json")
+    assert public == json.loads(json.dumps(fit.public_table(table)))
+    assert public["authority"] is False and public["validated"] is False
+    assert set(public["periods"]) == {"1H", "4H", "1D"}
+    for row in public["periods"].values():
+        assert not {"by_coin", "rules"} & set(row)
+        assert all("candidate" not in item for item in row["strategies"].values())
+    # Every strategy of the table can be followed on live bars.
+    for period, step in (("1H", HOUR), ("4H", 4 * HOUR), ("1D", 24 * HOUR)):
+        candles = walk("shipped", 0, step, 500)
+        shown = fit.describe(candles, period, table, "BTC_USDT_PERP")
+        assert (shown["reason"], shown["strategy"]) == (fit.NONE_FITS, None)
+        # Binance writes the symbol without an underscore. Both lead to the coin's own record.
+        own = table["periods"][period]["by_coin"]["BTCUSDT" if period == "1H" else "BTC_USDT_PERP"]
+        assert set(shown["ownTrades"]) == {
+            key for key, cells in own.items() if shown["situation"] in cells}
+        assert all(not signal["chosenThen"] for signal in shown["signals"])
+
+
+def test_a_running_trade_is_the_one_the_evaluation_would_hold() -> None:
+    proposal = script.source_plan(PLAN["sources"]["PIONEX_ALL_COINS"])
+    trials = {c.candidate_id: c for c in script.pionex_strategies(proposal, REGISTRY).trials}
+    risk = shared.risk_from_config(load(proposal["rules"]["risk_config"]))
+    compared = running = 0
+    for number in range(12):
+        series = coin(f"RUN{number}_USDT_PERP", "2023-01-01T00:00:00Z", 100)
+        for key in ("volume-thrust", "macd-turn-long-trend", "failed-breakout-short"):
+            candidate = trials[PLAN["periods"]["4H"]["strategies"][key]["candidate_id"]]
+            strategy = fit.Strategy(key, candidate, proposal["rules"], script.price.holding_minutes(
+                candidate, proposal["rules"]))
+            held = script.methods.run_window(
+                series, script.methods.build_plans(series, candidate, proposal["rules"]),
+                start_ms=series.candles[0].time_ms,
+                end_ms=series.candles[-1].time_ms + panel.STEP_MS, cost={"fee": 0, "slippage": 0},
+                maximum_holding_minutes=strategy.holding_minutes, risk=risk).trades
+            found = fit.current_signal(strategy, series.candles, "4H", series.symbol)
+            if found is not None and found.bars_ago == 0:
+                continue
+            compared += 1
+            last = held[-1] if held and held[-1].exit_reason == "end_of_data" else None
+            assert (found is None) == (last is None)
+            if found:
+                running += 1
+                assert found.direction == ("SHORT" if key == "failed-breakout-short" else "LONG")
+                assert found.entry == pytest.approx(last.raw_entry_price)
+                assert last.signal_time_ms == series.candles[-1 - found.bars_ago].time_ms
+    assert compared > 20 and running > 3
 
 
 def test_the_direction_shown_is_the_direction_traded() -> None:

@@ -909,6 +909,9 @@ def _confirmation_metrics(receipt: dict[str, Any]) -> dict[str, Any]:
 MARKET_STATES = ("UP", "DOWN", "RANGE")
 
 
+STRATEGY_FIT_COMPLETION = "research/receipts/2026-12-23-strategy-fit-v0-1-completion.json"
+
+
 def _market_states(receipt: dict[str, Any]) -> dict[str, Any]:
     """The only saved report that splits its results by market state.
 
@@ -921,10 +924,18 @@ def _market_states(receipt: dict[str, Any]) -> dict[str, Any]:
     families: dict[str, list[dict[str, Any]]] = {}
     for candidate in report["candidates"].values():
         families.setdefault(candidate["family"].upper(), []).append(candidate["by_market_state"])
+    # A later comparison with finer situations and more strategies. Each coin's page shows it.
+    fit = _load(ROOT / STRATEGY_FIT_COMPLETION)
     return {
         "source": source["path"],
         "provider": receipt["source"]["provider"],
         "period": receipt["update_period"],
+        "situations": {
+            "source": STRATEGY_FIT_COMPLETION,
+            "comparedCount": fit["result"]["situations_compared"],
+            "withAFitCount": fit["result"]["with_a_fit"],
+            "strategyCount": fit["result"]["strategies_compared"],
+        },
         "states": [
             {
                 "state": state,

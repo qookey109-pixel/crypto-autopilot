@@ -10,11 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v15"></script>
-  <script src="./assets/js/motion.js?v=pages-v15"></script>
+  <script src="./assets/js/theme.js?v=pages-v16"></script>
+  <script src="./assets/js/motion.js?v=pages-v16"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v15" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v16" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -82,18 +82,18 @@
       <div class="opening" data-opening="plans" hidden>
         <div class="opening-lead">
           <div>
-            <h2 class="opening-title" id="plans-heading"><b>每個幣種，</b><span>現在最符合的方案。</span></h2>
-            <p class="opening-text">策略都還沒通過驗證，只供參考，不會送進模擬帳戶，也不會下單。</p>
+            <h2 class="opening-title" id="plans-heading"><b>眼前這個狀況，</b><span>適合哪個策略。</span></h2>
+            <p class="opening-text">先看這個幣種現在的狀況，再比各策略過去在同樣狀況下扣掉成本的成績。沒有合格的，就先不要交易。只供參考，不會下單。</p>
             <p class="opening-status" id="plan-status" role="status">正在讀取方案。</p>
           </div>
           <dl class="opening-list">
             <div><dt>USDT 幣種</dt><dd id="plan-total">—</dd></div>
             <div><dt>有方案</dt><dd id="plan-examples">—</dd></div>
-            <div><dt>狀態</dt><dd class="warn">未通過驗證</dd></div>
+            <div><dt>有合格策略的狀況</dt><dd class="warn" id="plan-coverage">—</dd></div>
           </dl>
         </div>
         <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
-        <p class="market-note" id="plan-periods-note" hidden>點一個週期切換。每個週期有多少幣種符合做多或做空：<i class="key long"></i>做多　<i class="key short"></i>做空</p>
+        <p class="market-note" id="plan-periods-note" hidden>點一個週期切換。數字是均線排列的幣種數，不是買賣建議：<i class="key long"></i>▲ 多頭排列　<i class="key short"></i>▼ 空頭排列</p>
       </div>
       <div class="opening" data-opening="chart" hidden>
         <p class="opening-status" id="chart-status" role="status">正在讀取圖表。</p>
@@ -808,17 +808,18 @@
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v15" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v15" defer></script>
-  <script src="./assets/js/home.js?v=pages-v15" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v15" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v15" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v15" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v15" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v15" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v15" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v15" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v15" defer></script>
-  <script src="./assets/js/app.js?v=pages-v15" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v16" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v16" defer></script>
+  <script src="./assets/js/home.js?v=pages-v16" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v16" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v16" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v16" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v16" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v16" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v16" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v16" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v16" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v16" defer></script>
+  <script src="./assets/js/app.js?v=pages-v16" defer></script>
 </body>
 </html>

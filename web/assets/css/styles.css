@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v15");
-@import url("./motion.css?v=pages-v15");
+@import url("./variables.css?v=pages-v16");
+@import url("./motion.css?v=pages-v16");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -901,6 +901,20 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-track .to-target { left: calc(var(--entry) + 1px); right: 0; background: var(--run-ok); }
 .plan-track b { position: absolute; top: 0; left: var(--price); width: 18px; height: 18px; margin-left: -9px; border: 3px solid var(--card); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .plan-track span { position: absolute; top: 20px; white-space: nowrap; color: var(--muted); font-size: 14px; }
+.fit-now { margin: 8px 0 14px; }
+.fit-table, .fit-more table { min-width: 0; }
+.fit-table td, .fit-table th, .fit-more td, .fit-more th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fit-table td:first-child { width: 50%; white-space: normal; }
+.fit-table small { display: block; font-size: 14px; }
+.fit-more td:last-child { min-width: 420px; white-space: normal; }
+@media (max-width: 560px) { .fit-table td, .fit-table th { padding-inline: 6px; } }
+.fit-table .chosen td { background: var(--page); }
+.fit-table .chosen td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.fit-table td.long, .fit-more td.long { color: var(--long-text); }
+.fit-table td.short, .fit-more td.short { color: var(--short-text); }
+.fit-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.fit-more summary::before { content: "＋"; width: 1.4em; }
+.fit-more[open] > summary::before { content: "−"; }
 .plan-alert { margin: 16px 0 0; padding: 10px 12px; border-left: 4px solid var(--warn-text); background: var(--page); }
 .plan-figures, .plan-facts { margin: 18px 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .plan-figures > div { min-width: 0; padding: 12px; border: 1px solid var(--line-strong); background: var(--page); }

@@ -168,7 +168,7 @@ test("sorts by any column and changes the kind of coins with the tabs", async ({
 
 test("lists the coins that have a plan and says so when the plans cannot be read", async ({ page }) => {
   const wait = { status: "WAIT", reason: "NO_SETUP", bars: 499 };
-  const plan = (direction, stop, target) => ({ status: "PLAN", family: "BREAKOUT", direction, stop, target, bars: 499 });
+  const plan = (direction, stop, target) => ({ status: "PLAN", strategy: "breakout", direction, stop, target, bars: 499 });
   const coin = (id, price, plans) => ({ id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price, open24h: price,
     amount24h: 1, plans: { "1H": wait, "4H": wait, "1D": wait, "1W": wait, ...plans } });
   let answer = { json: {
@@ -176,7 +176,9 @@ test("lists the coins that have a plan and says so when the plans cannot be read
     generatedAtMs: START, pricesAtMs: START, regime: null, refresh: {}, run: {}, safetyBoundary: { realMoneyOrderAuthorized: false },
     coins: [coin("BTC", 45_000, { "1D": plan("LONG", 44_000, 48_000) }),
       // This plan is over, because the price has passed its stop.
-      coin("PEPE", 0.0000071234, { "4H": plan("LONG", 0.0000072, 0.000008) }), coin("C0", 1, {})],
+      coin("PEPE", 0.0000071234, { "4H": plan("LONG", 0.0000072, 0.000008) }), 
+      // The shape of the chart alone is no plan.
+      coin("C0", 1, { "4H": { ...plan("LONG", 0.9, 1.2), strategy: undefined, family: "BREAKOUT" } })],
   } };
   await page.route("**/data/coin-plans/index.json", route => route.fulfill(answer));
   const { panel } = await openPanel(page);

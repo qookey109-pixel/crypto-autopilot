@@ -162,6 +162,7 @@ test("the test of changing the strategy with the market is answered before its c
   await expect(block.locator("#market-states-answer")).toHaveText("測過了，依市況換策略沒有比較好。");
   await expect(block.locator("#market-states-story")).toContainText("依市況換策略是 +12.1%，一直用同一個是 +15.5%");
   await expect(block.locator("#market-states-story")).toContainText("只贏過其中 23%，至少要 95%");
+  await expect(block.locator("#market-states-story")).toContainText("30 組策略再比一次，18 種週期和狀況的組合裡，都沒有合格的策略");
   await expect(block.locator("dd strong")).toHaveText(["+10.0%", "+15.5%", "+2.1%", "0.0%"]);
   await expect(block.locator("thead th")).toHaveText(["策略", /上漲.*7–9%/, /下跌.*2–4%/, /其他時間.*86%/]);
   await expect(block.locator("tbody tr").filter({ hasText: "突破交易" }).locator("td strong")).toHaveText(["13 / 36", "2 / 36", "11 / 36"]);

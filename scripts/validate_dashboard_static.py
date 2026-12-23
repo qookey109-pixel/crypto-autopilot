@@ -22,6 +22,7 @@ RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
+STRATEGY_FIT_JS = ROOT / "assets" / "js" / "strategy-fit.js"
 STRATEGY_CHART_JS = ROOT / "assets" / "js" / "strategy-chart.js"
 CHART_MATH_JS = ROOT / "assets" / "js" / "chart-math.js"
 CHART_PAGE_JS = ROOT / "assets" / "js" / "chart-page.js"
@@ -59,6 +60,7 @@ REQUIRED = (
     RESEARCH_TRADERS_JS,
     RESEARCH_TRADERS,
     COIN_PLANS_JS,
+    STRATEGY_FIT_JS,
     STRATEGY_CHART_JS,
     CHART_MATH_JS,
     CHART_PAGE_JS,

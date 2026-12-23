@@ -25,6 +25,7 @@ from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import pionex_all_coin_sources_v0_1 as sources
 from crypto_autopilot.research import price_family_evaluation_v0_2 as price
 from crypto_autopilot.research import strategy_fit_evaluation_v0_1 as fit
+from crypto_autopilot.research import strategy_fit_v0_1 as live
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as generated
 
@@ -60,6 +61,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--table", type=Path, help="a finished report to turn into the table")
+    parser.add_argument("--website", type=Path, help="with --table: the copy that the website shows")
     parser.add_argument("--version", default="v0.1")
     parser.add_argument("--valid-from")
     arguments = parser.parse_args()
@@ -69,9 +71,11 @@ def main() -> int:
         table = fit.build_table(
             report, plan, version=arguments.version, valid_from_utc=arguments.valid_from,
             report_path=str(arguments.table.resolve().relative_to(ROOT)))
-        arguments.output.write_text(
-            json.dumps(table, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n",
-            encoding="utf-8")
+        for path, content in ((arguments.output, table), (arguments.website, live.public_table(table))):
+            if path:
+                path.write_text(
+                    json.dumps(content, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+                    + "\n", encoding="utf-8")
         return 0
 
     evaluation.require_authority(plan, dict(os.environ))

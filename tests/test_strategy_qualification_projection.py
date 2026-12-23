@@ -84,6 +84,13 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         receipt = _sources()["selection_evaluation"]
         self.assertEqual(states["source"], receipt["report"]["path"])
         self.assertIs(states["switching"]["beatsFixed"], False)
+        table = json.loads((ROOT / "config/strategy_fit_table_v0_1.json").read_text(encoding="utf-8"))
+        cells = [cell for row in table["periods"].values() for cell in row["situations"].values()]
+        self.assertEqual(states["situations"]["comparedCount"], len(cells))
+        self.assertEqual(
+            states["situations"]["withAFitCount"], sum(cell["choice"] is not None for cell in cells))
+        self.assertEqual(states["situations"]["strategyCount"], sum(
+            len(row["strategies"]) for row in table["periods"].values()))
         self.assertEqual(
             [(year["byStatePct"], year["fixedPct"]) for year in states["switching"]["years"]],
             [(year["return_pct"], year["best_single_candidate_return_pct"])

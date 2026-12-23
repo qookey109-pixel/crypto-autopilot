@@ -88,6 +88,7 @@ document.getElementById("strategy-back").addEventListener("click", event => {
 function marketStatesAreSafe(report) {
   const count = value => Number.isFinite(value) && value >= 0;
   return Array.isArray(report?.states) && Array.isArray(report.families) && report.families.length > 0
+    && ["comparedCount", "strategyCount", "withAFitCount"].every(name => count(report.situations?.[name]))
     && report.states.every(row => Object.hasOwn(MARKET_STATE_NAMES, row.state)
       && count(row.lowestSharePct) && count(row.highestSharePct))
     && report.families.every(family => count(family.settingCount) && family.states.length === report.states.length
@@ -104,6 +105,7 @@ function renderMarketStates(report) {
   const block = document.getElementById("market-states");
   block.hidden = !marketStatesAreSafe(report);
   if (block.hidden) return;
+  const { comparedCount, strategyCount, withAFitCount } = report.situations;
   const { years, beatsFixed, shiftPercentile, requiredShiftPercentile } = report.switching;
   const total = key => years.reduce((sum, year) => sum + year[key], 0);
   document.getElementById("market-states-answer").textContent = beatsFixed
@@ -111,7 +113,8 @@ function renderMarketStates(report) {
     : "測過了，依市況換策略沒有比較好。";
   document.getElementById("market-states-story").textContent =
     `${years.length} 個測試年度加起來，依市況換策略是 ${signedPercent(total("byStatePct"))}，一直用同一個是 ${signedPercent(total("fixedPct"))}。`
-    + `把市況的時間隨機錯開再測很多次，依市況換策略只贏過其中 ${number(shiftPercentile, 0)}%，至少要 ${number(requiredShiftPercentile, 0)}% 才不像運氣。`;
+    + `把市況的時間隨機錯開再測很多次，依市況換策略只贏過其中 ${number(shiftPercentile, 0)}%，至少要 ${number(requiredShiftPercentile, 0)}% 才不像運氣。`
+    + `後來用更細的狀況和 ${strategyCount} 組策略再比一次，${comparedCount} 種週期和狀況的組合裡，${withAFitCount ? `${withAFitCount} 種有合格的策略` : "都沒有合格的策略"}。每個幣種的結果在「交易方案」。`;
 
   const scale = percentScale(years.flatMap(year => [year.byStatePct, year.fixedPct]));
   document.getElementById("market-states-years").replaceChildren(...years.flatMap(year => [
