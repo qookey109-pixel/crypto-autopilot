@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import dataclasses
+import importlib.util
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from crypto_autopilot.research.automation_health import expectation_from_config
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("start_due_checks", ROOT / "scripts/start_due_checks_v0_1.py")
+assert SPEC and SPEC.loader
+checks = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(checks)
+
+NOW = datetime(2026, 12, 23, 3, 0, tzinfo=timezone.utc)
+ROWS = {row["workflow"]: row for row in json.loads(checks.POLICY.read_text(encoding="utf-8"))["workflows"]}
+
+
+def expectation(workflow: str, counted: bool = True) -> Any:
+    return dataclasses.replace(
+        expectation_from_config(ROWS[workflow]), accept_workflow_started_runs=counted)
+
+
+def run(hours: float, conclusion: str | None = "success", event: str = "schedule",
+        actor: str = "github-actions[bot]", attempt: int = 1) -> dict[str, Any]:
+    return {
+        "created_at": (NOW - timedelta(hours=hours)).isoformat(), "event": event,
+        "status": "completed" if conclusion else "in_progress", "conclusion": conclusion,
+        "actor": {"login": actor}, "triggering_actor": {"login": actor}, "run_attempt": attempt,
+    }
+
+
+@pytest.mark.parametrize(("runs", "due"), [
+    ([run(65, "failure")], True),
+    ([run(23, "failure")], False),
+    ([run(65)], False),                                                      # the week is covered
+    ([run(3, "failure", "workflow_dispatch"), run(65, "failure")], False),   # retried today
+    ([run(1, None, "workflow_dispatch"), run(65, "failure")], False),        # still running
+    # A person's run neither passes for an automatic one nor holds it back.
+    ([run(17, "success", "workflow_dispatch", "a-person"), run(65, "failure")], True),
+    ([run(17, "success", "workflow_dispatch", attempt=2), run(65, "failure")], True),
+    ([], False),
+])
+def test_core100_is_retried_once_a_day_only_after_an_automatic_failure(
+    runs: list[dict[str, Any]], due: bool,
+) -> None:
+    assert checks.is_due(expectation(checks.CORE100), runs, NOW) is due
+
+
+@pytest.mark.parametrize(("runs", "due"), [
+    ([run(1.9, "failure")], True),
+    ([run(1.9)], True),
+    ([run(1)], False),
+    ([run(0.1, None, "workflow_dispatch"), run(6)], False),
+    ([run(0.1, "success", "workflow_dispatch", "a-person"), run(6)], True),
+    ([], True),
+])
+def test_health_starts_every_two_hours(runs: list[dict[str, Any]], due: bool) -> None:
+    assert checks.is_due(expectation(checks.HEALTH), runs, NOW) is due
+
+
+@pytest.mark.parametrize("workflow", [checks.CORE100, checks.HEALTH])
+def test_nothing_starts_that_health_would_not_count(workflow: str) -> None:
+    assert not checks.is_due(expectation(workflow, counted=False), [run(65, "failure")], NOW)
+
+
+def test_refresh_starts_the_checks_outside_the_chain() -> None:
+    workflow = (ROOT / ".github/workflows/coin-plans-v0-1.yml").read_text(encoding="utf-8")
+    assert "run: python3 scripts/start_due_checks_v0_1.py" in workflow
+    assert "needs: checks" not in workflow
+    for name in (checks.CORE100, checks.HEALTH):
+        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        assert "  workflow_dispatch:" in text
