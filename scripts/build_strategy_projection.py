@@ -312,6 +312,7 @@ QUALIFICATION_SOURCES = {
         "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json"
     ),
     "coin_rotation": "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
+    "coin_long_short": "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -345,12 +346,14 @@ FIXED_VERSION_EVALUATIONS = {
     "hedged_funding": ("買現貨並放空合約，賺取資金費率", "POSITION"),
     "volume_thrust_years": ("放量大漲（2020 到 2023 年）", "SWING"),
     "coin_rotation": ("輪動持有最強的幣", "POSITION"),
+    "coin_long_short": ("買最強的幣，放空最弱的幣", "POSITION"),
 }
 VERSION_NAMES = {
     "EVERY_SIGNAL": "每個訊號都做",
     "ONLY_WHILE_BITCOIN_RISES": "只在比特幣上漲時做",
     "HEDGED_FUNDING": "資金費率夠高時才持有",
     "COIN_ROTATION": "比特幣轉弱時抱現金",
+    "COIN_LONG_SHORT": "買進與放空各一半",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",

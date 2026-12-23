@@ -148,15 +148,16 @@
       "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
+      "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 22,
-      "versionCount": 23,
+      "strategyCount": 23,
+      "versionCount": 24,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 18,
+        "REJECTED": 19,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1785,6 +1786,68 @@
                   "medianPct": -3.11350023998444,
                   "highestPct": 46.73642159982758,
                   "profitableCount": 4
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "COIN_LONG_SHORT",
+        "name": "買最強的幣，放空最弱的幣",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年中只有 1 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
+          "runId": 51277301337
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（買進與放空各一半）的最差年度",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -18.186174515561028,
+          "winRatePct": null,
+          "maxDrawdownPct": 42.737377596486795,
+          "sharpe": 0.17732571117999812,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-coin-long-short-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：買進與放空各一半",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 8.522233339725926,
+                  "medianPct": 36.60157247009334,
+                  "highestPct": 79.3453253084853,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -15.51436404130303,
+                  "medianPct": -8.932255444325342,
+                  "highestPct": -5.608799653257268,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -21.728807155816977,
+                  "medianPct": -18.61456985348064,
+                  "highestPct": -14.220177279429603,
+                  "profitableCount": 0
                 }
               ]
             }
