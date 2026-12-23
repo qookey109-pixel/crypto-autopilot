@@ -23,9 +23,8 @@ const HOME_RUN_STATES = {
 // One failure can be chance. From two in a row the overview shows a warning.
 const HOME_ALERT_STREAK = 2;
 const HOME_LATE = "比預期晚";
-const HOME_ALERT_NOTES = {
-  "research-automation-health-v0-2.yml": "它負責監看其他排程，有任何一項異常就會回報失敗。"
-};
+const HOME_REPAIRED = "已修好，等下次執行";
+const HOME_FOUND = "檢查到別的問題";
 const HOME_TONE_BADGES = { ok: "pass", bad: "danger", active: "neutral", idle: "neutral" };
 const HOME_STRATEGY_TONES = {
   RESEARCH_QUALIFIED: "ok",
@@ -96,13 +95,18 @@ function homeLink(text, url) {
   return link;
 }
 
+// A job that failed, one that is repaired and one that only reports trouble elsewhere
+// all end red at GitHub. Only the first of them is broken now.
 function homeJobStatus(item) {
   const latest = item.latestAutomaticRun?.state;
-  const streak = item.failureStreak?.count ?? 0;
+  const { laterManualSuccessUtc: repaired, foundTroubleElsewhere: found } = item.failureStreak ?? {};
+  const streak = found === true ? 0 : item.failureStreak?.count ?? 0;
+  if (repaired) return [HOME_REPAIRED, "pending"];
   if (streak >= HOME_ALERT_STREAK) return [`連續失敗 ${streak} 次`, "danger"];
   if (streak) return ["上次失敗", "danger"];
   if (item.freshnessState === "WAITING_FIRST_SCHEDULE") return ["等待第一次排程", "neutral"];
   if (["STALE", "STALLED", "NO_AUTOMATIC_RUN"].includes(item.freshnessState)) return [HOME_LATE, "pending"];
+  if (found === true) return [HOME_FOUND, "pending"];
   if (item.freshnessState === "FRESH" && latest === "WORKFLOW_SUCCESS") return ["正常", "pass"];
   const [label, tone] = homeRunState(latest);
   return [label, HOME_TONE_BADGES[tone]];
@@ -111,9 +115,21 @@ function homeJobStatus(item) {
 const HOME_RUN_URL = /^https:\/\/github\.com\/qookey109-pixel\/crypto-autopilot\/actions\/runs\/\d+$/;
 const homeJobName = item => HOME_JOBS[item.workflow]?.[0] ?? String(item.title);
 
-const homeAlertNote = ({ workflow, failureStreak }) => `${HOME_ALERT_NOTES[workflow] ?? ""}${
-  failureStreak?.laterManualSuccessUtc
-    ? `${homeTime(failureStreak.laterManualSuccessUtc).slice(0, 5)} 手動執行已經成功，等下一次排程確認。` : ""}`;
+function homeAlertNote(item, jobs) {
+  const [label] = homeJobStatus(item);
+  if (label === HOME_REPAIRED) {
+    return `${homeTime(item.failureStreak.laterManualSuccessUtc).slice(0, 5)} 手動執行已經成功。下一次自動執行也成功，這裡就會變回正常。`;
+  }
+  if (label !== HOME_FOUND) return "";
+  const others = jobs.filter(other => other !== item && homeNeedsCare(other)).map(homeJobName);
+  return `這個檢查本身正常，它發現有別的排程沒有成功。${others.length ? `目前要注意的是：${others.join("、")}。` : ""}`;
+}
+
+// The check that found trouble elsewhere does its own work well, so it counts as normal.
+const homeNeedsCare = item => {
+  const [label, tone] = homeJobStatus(item);
+  return tone === "danger" || label === HOME_LATE || label === HOME_REPAIRED;
+};
 
 function homeRunStrip(item) {
   const runs = (item.recentAutomaticRuns || []).slice().reverse();
@@ -140,16 +156,17 @@ function renderSystemJobs(jobs) {
       const latest = item.latestAutomaticRun || {};
       const runs = item.recentAutomaticRuns || [];
       const { count = 0, sinceUtc, mayBeLonger } = item.failureStreak ?? {};
-      const note = homeAlertNote(item);
+      const note = homeAlertNote(item, jobs);
+      const found = item.failureStreak?.foundTroubleElsewhere === true;
       return [
         homeNode("div", "plan-detail-header", homeNode("h3", "", homeJobName(item)), homeBadge(homeJobStatus(item))),
         ...(purpose ? [homeNode("p", "", purpose)] : []),
-        ...(count >= HOME_ALERT_STREAK && note ? [homeNode("p", "plan-alert", note)] : []),
+        ...(note ? [homeNode("p", "plan-alert", note)] : []),
         pickerFacts([
           ...(cadence ? [["多久一次", cadence]] : []),
           ["最近一次", latest.evidenceTimeUtc
-            ? `${homeTime(latest.evidenceTimeUtc)}　${homeRunState(latest.state)[0]}` : "還沒有執行紀錄"],
-          ...(count ? [["連續失敗", `${mayBeLonger ? "至少 " : ""}${count} 次，從 ${homeTime(sinceUtc)} 起`]] : [])
+            ? `${homeTime(latest.evidenceTimeUtc)}　${found ? HOME_FOUND : homeRunState(latest.state)[0]}` : "還沒有執行紀錄"],
+          ...(count ? [[found ? "連續發現問題" : "連續失敗", `${mayBeLonger ? "至少 " : ""}${count} 次，從 ${homeTime(sinceUtc)} 起`]] : [])
         ]),
         homeNode("h4", "", runs.length
           ? `最近 ${runs.length} 次，成功 ${runs.filter(run => run.state === "WORKFLOW_SUCCESS").length} 次`
@@ -196,12 +213,10 @@ function renderHomeJobs(report) {
   const jobs = report.items
     .filter(item => item.freshnessState !== "EXPIRED_WINDOW")
     .sort((left, right) => rank(left) - rank(right));
-  const counts = { danger: 0, pending: 0 };
-  for (const item of jobs) {
-    const [label, tone] = homeJobStatus(item);
-    if (tone === "danger" || label === HOME_LATE) counts[tone] += 1;
-  }
-  const good = jobs.length - counts.danger - counts.pending;
+  const named = wanted => jobs.filter(item => wanted(homeJobStatus(item))).map(homeJobName);
+  const failed = named(([, tone]) => tone === "danger");
+  const [late, repaired, found] = [HOME_LATE, HOME_REPAIRED, HOME_FOUND].map(name => named(([label]) => label === name));
+  const good = jobs.filter(item => !homeNeedsCare(item)).length;
   setHomeFigure("home-jobs-share", `${good} / ${jobs.length} 正常`, good < jobs.length);
   const health = jobs.find(item => item.workflow === HOME_HEALTH_JOB);
   const [healthLabel, healthTone] = health ? homeJobStatus(health) : ["沒有紀錄", "pending"];
@@ -210,17 +225,14 @@ function renderHomeJobs(report) {
   showPageTime(`${homeTime(report.observedAtUtc)} 更新`, "overview", "strategy", "system");
 
   const old = Date.now() - Date.parse(report.observedAtUtc) > 30 * 60 * 60 * 1000;
-  const named = (title, wanted) => {
-    const names = jobs.filter(item => wanted(homeJobStatus(item))).map(homeJobName);
-    return names.length ? `${title}：${names.join("、")}。` : "";
-  };
-  const troubles = named("失敗", ([, tone]) => tone === "danger") + named(HOME_LATE, ([label]) => label === HOME_LATE);
+  const troubles = [["失敗", failed], [HOME_LATE, late], [HOME_REPAIRED, repaired], [HOME_FOUND, found]]
+    .map(([title, names]) => (names.length ? `${title}：${names.join("、")}。` : "")).join("");
   show(`${jobs.length} 項排程，`, good === jobs.length ? "全部正常。" : `${good} 項正常。`,
     `${troubles}${old ? "這是較舊的紀錄，請重新整理。" : ""}`,
-    `${counts.danger} 項`, `${counts.pending} 項`, homeTime(report.observedAtUtc));
+    `${failed.length} 項`, `${late.length} 項`, homeTime(report.observedAtUtc));
   drawStateBar(document.getElementById("system-share"), [
-    { label: "正常", tone: "ok", count: good }, { label: HOME_LATE, tone: "active", count: counts.pending },
-    { label: "失敗", tone: "bad", count: counts.danger }
+    { label: "正常", tone: "ok", count: good }, { label: HOME_LATE, tone: "active", count: late.length },
+    { label: "已修好", tone: "idle", count: repaired.length }, { label: "失敗", tone: "bad", count: failed.length }
   ], `${jobs.length} 項排程，${good} 項正常。${troubles}`);
   renderSystemJobs(jobs);
 
@@ -246,6 +258,7 @@ function drawStateBar(bar, parts, label = "") {
     const segment = homeNode("i", `run-cell ${tone}`);
     segment.style.flexGrow = count;
     segment.title = `${name} ${count}`;
+    segment.dataset.count = count;
     return segment;
   }));
 }
