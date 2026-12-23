@@ -6,7 +6,7 @@ import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from http.client import HTTPException
 from typing import Any, Protocol
 from urllib.error import HTTPError
@@ -15,6 +15,7 @@ from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.binance.vision import (
     BinanceVisionArchiveKey,
     BinanceVisionEvidenceError,
+    _csv_rows_from_archive,
     ingest_kline_archive,
 )
 from crypto_autopilot.binance_funding import (
@@ -37,6 +38,32 @@ FUNDING_STEP_MS = 8 * 60 * 60_000
 
 class AllCoinSourceError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True, slots=True)
+class TakerCandle(Candle):
+    """A candle with its traded value and the part that takers bought, both in USDT."""
+
+    value: float
+    taker_buy_value: float
+
+
+def with_taker_values(
+    key: BinanceVisionArchiveKey, archive: bytes, candles: Sequence[Candle]
+) -> list[Candle]:
+    """Add the two columns of the same archive that a plain candle leaves out."""
+
+    output: list[Candle] = []
+    for row, c in zip(_csv_rows_from_archive(key, archive), candles, strict=True):
+        try:
+            value, bought = float(row[7]), float(row[10])
+        except (IndexError, ValueError) as error:
+            raise BinanceVisionEvidenceError("the taker columns are missing") from error
+        if not 0 <= bought <= value * (1 + 1e-9):
+            raise BinanceVisionEvidenceError("takers cannot buy more than was traded")
+        output.append(TakerCandle(c.time_ms, c.open, c.high, c.low, c.close, c.volume,
+                                  value, bought))
+    return output
 
 
 class PionexHistory(Protocol):
@@ -216,11 +243,18 @@ def load_delisted(
 
     A missing or rejected month becomes a gap. Too many of them stop the run.
     `daily_files` names the days that a coin's monthly files miss. They are read
-    from the daily files, and a missing daily file stops the run.
+    from the daily files, and a missing daily file stops the run. `taker_values` keeps how
+    much of the traded value takers bought.
     """
 
     start = data["start_utc"][:7]
     stop = _month_range(start, data["end_exclusive_utc"][:7])[-2]
+
+    def candles_of(key: BinanceVisionArchiveKey, archive: bytes, checksum: bytes) -> list[Candle]:
+        bars = ingest_kline_archive(key, archive_bytes=archive, checksum_payload=checksum)
+        if check.get("taker_values"):
+            return with_taker_values(key, archive, bars.candles)
+        return list(bars.candles)
 
     def one(coin: Mapping[str, str]) -> tuple[tuple[SymbolSeries, ...], int, list[str]]:
         symbol = coin["symbol"]
@@ -238,7 +272,7 @@ def load_delisted(
                 missing.append(f"{symbol} {period}: not published")
                 continue
             try:
-                bars = ingest_kline_archive(key, archive_bytes=files[0], checksum_payload=files[1])
+                bars = candles_of(key, files[0], files[1])
                 rates = ingest_funding_archive(
                     rate_key,
                     archive_bytes=files[2],
@@ -248,7 +282,7 @@ def load_delisted(
             except (BinanceVisionEvidenceError, BinanceFundingEvidenceError) as error:
                 missing.append(f"{symbol} {period}: {type(error).__name__}")
                 continue
-            candles.extend(bars.candles)
+            candles.extend(bars)
             funding.extend(
                 FundingPoint(symbol, p.funding_time_ms, p.rate) for p in rates.observations
             )
@@ -260,8 +294,7 @@ def load_delisted(
                 archive, checksum = read(key.url), read(key.checksum_url)
                 if archive is None or checksum is None:
                     raise AllCoinSourceError(f"daily file missing: {symbol} {day}")
-                bars = ingest_kline_archive(key, archive_bytes=archive, checksum_payload=checksum)
-                candles.extend(bars.candles)
+                candles.extend(candles_of(key, archive, checksum))
         candles.sort(key=lambda c: c.time_ms)
         while candles and candles[-1].volume <= 0:
             candles.pop()

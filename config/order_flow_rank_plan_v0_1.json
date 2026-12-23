@@ -1,0 +1,105 @@
+{
+  "schema": "qookey-order-flow-rank-plan-v0.1",
+  "status_date": "2026-12-24",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-24-order-flow-rank-v0-1-authority.json",
+  "purpose": "Test once whether coins that takers bought more than their price shows do better in the next week than coins that takers sold, after funding and costs.",
+  "shared_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with 463 perpetuals from 2020-01 to 2025-07",
+    "partitions, all five years",
+    "eligibility",
+    "costs_bps_per_side",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "data_changes": {
+    "taker_values": true
+  },
+  "why_data_changes": "The same archives also hold the traded value and the part that takers bought. No other file is read. The candles must repeat the hash of the two finished runs on this list.",
+  "source": {
+    "publication": "Anastasopoulos, Gradojevic, Liu, Maglione and Tsiakas, Order Flow and Cryptocurrency Returns, Journal of Financial Markets 2026. The conference version of 2025 was read on 2026-12-24: https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2025-Greece/papers/OrderFlowpaper.pdf",
+    "its_result": "82 coins, 2018-01 to 2022-06. The fifth of the coins with the most buying beats the fifth with the most selling by 1.61 percent in the next week (t 2.13). Without the part of the flow that the price change of the same time explains, it is 1.74 percent (t 2.28) and a Sharpe ratio of 1.79. Costs are not subtracted there.",
+    "why_it_could_last": "Traders who know something buy without waiting. The authors find that a part of their effect on the price comes late.",
+    "taken": "The weekly ranking of the flow beyond the price, the fifths, the division by the spread of 30 days and the regression on all earlier data of the coin.",
+    "different_here": [
+      "The source adds up trades in eleven national currencies from about 300 spot exchanges. Here it is the flow of one market, the USDT perpetual on Binance. The source finds that flow in dollars alone says less than the sum of all currencies, so the effect may be weaker here.",
+      "Its 82 coins all exist from the first to the last day. Here coins that disappeared are included.",
+      "It trades once a week. Here one seventh is replaced each day, so that no weekday is chosen.",
+      "Funding and 0.10 percent cost per side are paid."
+    ]
+  },
+  "known_when_written": [
+    "Eleven other versions were rejected on the years from 2020-08 to 2023-07, and two of them on all five years. All eleven are counted. None used the direction of the trades.",
+    "The sample of the source covers the first two of the five years. The last three are new for this idea.",
+    "The source leaves open how the weekly flow is scaled and which return is used in the regression. The definitions below were chosen before any result and only one is calculated.",
+    "One signal of the learned ranking, the Chaikin money flow, estimates buying from prices. It does not know who started a trade.",
+    "The large moves of these years are public knowledge. Nothing was adapted to them.",
+    "The two new columns were checked for gaps and impossible values in 8645 of the 12508 coin months. There were none. They were not compared with any price.",
+    "The module was tried on made-up prices with the real listing months and a hidden risk that makes the two sides swing as widely as in the source. None of 40 markets without an effect passed. With the published 1.74 percent a week, 5 of 20 passed, and with 1 percent, 1 of 12. Costs take about 9 percent a year. A real effect of this size is therefore more likely to be missed than found, and a rejection does not prove that there is none."
+  ],
+  "strategy": {
+    "family": "order_flow_rank",
+    "settings": 1,
+    "parameters": {
+      "lookback_days": [
+        7
+      ],
+      "side_share": [
+        0.2
+      ]
+    },
+    "combination": "There is one setting, the published one. No other setting is calculated.",
+    "flow": "The log of the value that takers bought over the value that takers sold in the last seven closed days, divided by the standard deviation of the same number of the last 30 single days.",
+    "ranking": "For each coin, the flow is regressed on the log price change of the same seven days, with all days of the coin up to that day. The last residual ranks the coins at the next open.",
+    "sides": "Half of the account buys the side_share coins with the highest residual in equal parts. The same amount is sold short in the side_share coins with the lowest.",
+    "holding": "One seventh of each side is replaced each day, so each part is held for seven days and no weekday is chosen.",
+    "market_rule": "None. The two sides are meant to cancel the market.",
+    "versions_on_these_years": 12,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "sections_from": {
+    "rules": "config/coin_long_short_plan_v0_1.json"
+  },
+  "rules": {
+    "risk_config": "config/strategy_v0_1.json"
+  },
+  "limits": {
+    "minimum_held_coins_in_total": 30,
+    "maximum_market_beta": 0.2,
+    "why_a_market_limit": "The purpose is to remove the market risk. The account may move at most 0.2 percent, up or down, when all coins together move 1 percent."
+  },
+  "error_allowance": "This version uses one twelfth of the policy alpha, because it is the twelfth one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 11,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all twelve tests as known. A test that uses 2020-08 to 2023-07 counts twelve earlier versions, and one that uses only 2023-08 to 2025-07 counts three, besides the tests on Pionex."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex. The public candles of Pionex do not say who started a trade, so a later version would read the flow from Binance and trade on Pionex.",
+    "Paper trading cannot do this today. It buys only and opens at most three trades a day. A pass needs an account with short positions, reviewed by itself, before any Paper use.",
+    "Prices inside a day are not checked. A coin sold short can double within hours, and an exchange may close the position before the day ends.",
+    "Taker flow can be inflated by traders who trade with themselves."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed Pionex year from 2025-08 to 2026-07, with the flow from Binance and the prices, funding and costs of Pionex. Only a second pass leads to Shadow.",
+    "reject": "Close the ranking by taker flow on these years. No other length, scale, share or sign is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
