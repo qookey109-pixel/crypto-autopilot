@@ -42,6 +42,7 @@ from crypto_autopilot.research import (
     learned_rank_v0_1,
     market_state_selection_v0_1,
     new_listing_short_v0_1,
+    order_flow_rank_v0_1,
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
@@ -131,6 +132,10 @@ PLANS = {
     "new-listing-short-v0-1": (
         "config/new_listing_short_plan_v0_1.json",
         new_listing_short_v0_1.evaluate,
+    ),
+    "order-flow-rank-v0-1": (
+        "config/order_flow_rank_plan_v0_1.json",
+        order_flow_rank_v0_1.evaluate,
     ),
     "trend-ensemble-v0-1": (
         "config/trend_ensemble_plan_v0_1.json",
@@ -388,6 +393,10 @@ def run_every_binance_coin(
     ]
     receipt["candles"] = sum(len(s.candles) for s in series)
     receipt["rows_sha256"] = sha256_json(rows)
+    if data.get("taker_values"):
+        receipt["taker_values_sha256"] = sha256_json(
+            [[s.symbol, [[c.value, c.taker_buy_value] for c in s.candles]] for s in series]
+        )
     return report, receipts, len(requests)
 
 
