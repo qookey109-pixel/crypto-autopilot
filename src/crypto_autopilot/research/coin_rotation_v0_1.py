@@ -149,18 +149,27 @@ class Market:
         return ranked[: self.count(ranked, share)]
 
     def _spread(self, picks: Callable[[int], Sequence[int]], rising: frozenset[int]) -> list[Weights]:
+        """Each picked coin gets an equal share."""
+
+        def equal(day: int) -> Weights:
+            chosen = picks(day)
+            return dict.fromkeys(chosen, 1 / len(chosen)) if chosen else {}
+
+        return self.spread(equal, rising)
+
+    def spread(self, shares: Callable[[int], Weights], rising: frozenset[int]) -> list[Weights]:
         """Each day replaces one part of the portfolio, so no weekday is chosen."""
 
-        made = {day: picks(day) for day in self.open}
+        made = {day: shares(day) for day in self.open}
         output = []
         for day in self.days:
             weights: dict[int, float] = {}
             if day in rising:
                 may_hold = set(self.open[day])
                 for chosen in (made[day - k] for k in range(self.parts)):
-                    for i in chosen:
+                    for i, share in chosen.items():
                         if i in may_hold:
-                            weights[i] = weights.get(i, 0.0) + 1 / len(chosen) / self.parts
+                            weights[i] = weights.get(i, 0.0) + share / self.parts
             output.append(weights)
         return output
 

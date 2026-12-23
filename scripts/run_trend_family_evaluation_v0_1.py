@@ -34,6 +34,7 @@ from crypto_autopilot.research import (
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     funding_portfolio_v0_1,
+    funding_rank_v0_1,
     generated_batch_evaluation_v0_1,
     generated_idea_earlier_years_v0_1,
     hedged_funding_v0_1,
@@ -108,6 +109,10 @@ PLANS = {
     "funding-portfolio-earlier-years-v0-1": (
         "config/funding_portfolio_earlier_years_plan_v0_1.json",
         funding_portfolio_v0_1.evaluate,
+    ),
+    "funding-rank-earlier-years-v0-1": (
+        "config/funding_rank_plan_v0_1.json",
+        funding_rank_v0_1.evaluate,
     ),
     "generated-pionex-batch-2-v0-1": (
         "config/generated_pionex_batch_2_evaluation_v0_1.json",
