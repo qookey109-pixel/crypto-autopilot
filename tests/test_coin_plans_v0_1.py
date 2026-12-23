@@ -326,6 +326,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     names = sorted(path.name for path in (tmp_path / "bars").iterdir())
     assert names == sorted(f"{base}-{period}.json" for base in ("BTC", rows["牛来"]["file"])
                            for period in ("1H", "4H", "1D", "1W"))
+    assert rows["BTC"]["charts"] == ["1H", "4H", "1D", "1W"]
+    assert rows["GONE"]["charts"] == []
     chart = json.loads((tmp_path / "bars/BTC-4H.json").read_text(encoding="utf-8"))
     plan = json.loads((tmp_path / "BTC.json").read_text(encoding="utf-8"))["periods"]["4H"]
     assert (chart["authority"], chart["stepMs"], len(chart["bars"])) == (False, 4 * HOUR, plan["bars"])

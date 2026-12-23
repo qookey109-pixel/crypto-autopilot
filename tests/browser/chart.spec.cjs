@@ -5,12 +5,13 @@ const STEPS = { "1H": HOUR, "4H": 4 * HOUR, "1D": 24 * HOUR, "1W": 168 * HOUR };
 const now = Date.now();
 const coin = (id, extra = {}) => ({
   id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 101.5, open24h: 100,
-  amount24h: 5, spreadBps: 1, plans: Object.fromEntries(Object.keys(STEPS).map(period => [period, { status: "WAIT", reason: "NO_SETUP" }])), ...extra,
+  amount24h: 5, spreadBps: 1, plans: Object.fromEntries(Object.keys(STEPS).map(period => [period, { status: "WAIT", reason: "NO_SETUP" }])),
+  charts: Object.keys(STEPS), ...extra,
 });
 const INDEX = {
   schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
   source: "PIONEX_PUBLIC", generatedAtMs: now - 60_000, pricesAtMs: now - 120_000,
-  coins: [coin("BTC"), coin("ETH"), coin("NEW"), coin("牛来", { file: "u-725b-6765" })],
+  coins: [coin("BTC"), coin("ETH"), coin("NEW", { charts: [] }), coin("牛来", { file: "u-725b-6765" })],
   safetyBoundary: { realMoneyOrderAuthorized: false },
 };
 // A slow wave, so the averages, bands and counts all have something to draw.
@@ -153,8 +154,11 @@ test("lines can be cancelled, deleted, cleared and brought back", async ({ page 
 });
 
 test("a coin without a chart file shows the bars of its plan, and says when there are none", async ({ page }) => {
+  const asked = [];
+  page.on("request", request => { if (request.url().includes("/bars/")) asked.push(request.url()); });
   await open(page, "#chart/NEW");
   await ready(page);
+  expect(asked).toEqual([]);
   await expect(page.locator("#chart-source")).toContainText("先顯示最近 90 根");
   await page.locator('[data-period="1W"]').click();
   await expect(page.locator("#chart-empty")).toHaveText("Pionex 沒有提供 NEW 的週線 K 線。");

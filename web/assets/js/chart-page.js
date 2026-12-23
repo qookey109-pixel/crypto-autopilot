@@ -285,7 +285,7 @@
   // A coin has a chart file once the cloud has read it again. Until then the plan's 90 bars are used.
   async function readBars(coin, period) {
     const file = PERIODS[period].from ?? period;
-    const stored = await json(`./data/coin-plans/bars/${coin.file}-${file}.json`);
+    const stored = coin.charts?.includes(file) ? await json(`./data/coin-plans/bars/${coin.file}-${file}.json`) : null;
     let bars;
     if (stored?.schema === BARS_SCHEMA && stored.authority === false && stored.source === "PIONEX_PUBLIC") {
       bars = stored.bars.map(([open, high, low, close, volume], at) =>
