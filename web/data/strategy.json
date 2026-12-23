@@ -147,15 +147,16 @@
       "research/receipts/2026-12-22-channel-2140-methods-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-23-generated-pionex-batch-2-evaluation-v0-1-completion.json",
       "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
+      "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 21,
-      "versionCount": 22,
+      "strategyCount": 22,
+      "versionCount": 23,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 17,
+        "REJECTED": 18,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1729,6 +1730,61 @@
                   "medianPct": -0.2336723985901401,
                   "highestPct": 0.6361272506573812,
                   "profitableCount": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "COIN_ROTATION",
+        "name": "輪動持有最強的幣",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "2 年中只有 1 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
+          "runId": 51222822327
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（比特幣轉弱時抱現金）的最差年度",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "pionex_public_futures",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -3.622152571913695,
+          "winRatePct": null,
+          "maxDrawdownPct": 69.9504477894013,
+          "sharpe": 0.7909087518115562,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-coin-rotation-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：比特幣轉弱時抱現金",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": 77.92336364445767,
+                  "medianPct": 88.74891167633061,
+                  "highestPct": 108.83557707927753,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": -39.71712803262437,
+                  "medianPct": -3.11350023998444,
+                  "highestPct": 46.73642159982758,
+                  "profitableCount": 4
                 }
               ]
             }

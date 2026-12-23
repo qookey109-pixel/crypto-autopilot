@@ -1,0 +1,125 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-23",
+  "strategy": "COIN_ROTATION",
+  "repository_main_at_execution": "42c936c7966142371682472c5b84e66614e84171",
+  "plan": "config/coin_rotation_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-23-coin-rotation-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51222822327,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-23-coin-rotation-v0-1-report.json",
+    "sha256": "f9cd71e28794d0063fefbb10d8852568c0f5ef9f202d71320d30f231e7789a6e",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "pionex_public_futures",
+    "delisted_provider": "binance_usdm",
+    "provider_requests": 2524,
+    "coins": 320,
+    "candles": 620736,
+    "funding_rows": 425828,
+    "delisted_coin_months": 1980,
+    "delisted_missing_months": 4
+  },
+  "coverage": {
+    "coins_with_candles": 210,
+    "delisted_coins_read": 111,
+    "delisted_provider": "binance_usdm",
+    "eligible_coins_per_day": {
+      "fewest": 17,
+      "median": 86,
+      "most": 135
+    },
+    "eligible_coins_per_day_with_delisted": {
+      "fewest": 61,
+      "median": 142,
+      "most": 196
+    },
+    "share_of_days_bitcoin_rises": {
+      "100": 0.707250341997264,
+      "200": 0.771545827633379
+    },
+    "splits_at_a_new_price_unit": 0
+  },
+  "update_period": [
+    "2023-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 8,
+    "versions": {
+      "COIN_ROTATION": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          94.2268067812751,
+          -3.622152571913695
+        ],
+        "year_return_with_delisted_coins_pct": [
+          37.09511088058244,
+          -31.862033672678226
+        ],
+        "year_buy_and_hold_return_pct": [
+          54.18445252225117,
+          -16.817116790921617
+        ],
+        "total_return_pct": 87.19161550410126,
+        "total_return_with_stress_costs_pct": 59.9002115267514,
+        "total_return_without_best_coins_pct": 27.072680950665994,
+        "best_coins": [
+          "SOL_USDT_PERP",
+          "INJ_USDT_PERP",
+          "ARKM_USDT_PERP",
+          "PEPE_USDT_PERP",
+          "MOODENG_USDT_PERP"
+        ],
+        "annualized_sharpe": 0.7909087518115562,
+        "daily_drawdown_pct": 69.9504477894013,
+        "daily_drawdown_with_delisted_coins_pct": 74.00708548351541,
+        "average_exposure": 0.7373134278538909,
+        "average_yearly_turnover": 52.48028634798548,
+        "result_parts_pct": {
+          "fees": -5.2480286347985485,
+          "funding": -13.05196052969507,
+          "price": 139.96525621229253,
+          "slippage": -5.2480286347985485
+        },
+        "every_coin": {
+          "annualized_sharpe": 0.19956783868376646,
+          "daily_drawdown_pct": 75.74420963655066,
+          "total_return_pct": -15.94220480474161,
+          "year_return_pct": [
+            27.768531945041495,
+            -34.210878128101854
+          ]
+        },
+        "coins_held": 171,
+        "alpha_used": 0.025,
+        "bootstrap_p_value": 0.154,
+        "ranking_p_value": 0.001,
+        "failed_checks": [
+          "mean_return_is_significant",
+          "profit_in_every_year",
+          "profit_with_delisted_coins_in_every_year"
+        ],
+        "settings_with_profit_in_every_year": 4
+      }
+    }
+  },
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
