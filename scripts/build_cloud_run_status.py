@@ -49,6 +49,14 @@ RESEARCH_RUNS = (
      "workflow": "forecast-model-trial-v0-1.yml", "event": "pull_request",
      "runTitle": None},
 )
+# A check that ends red when it finds trouble elsewhere. The first step looks at the
+# other jobs. The second passes only when the first wrote a complete report.
+CHECK_STEPS = {
+    "research-automation-health-v0-2.yml": (
+        "Check every current scheduled research automation",
+        "Assert complete schedule coverage and zero execution authority",
+    ),
+}
 RECENT_RUN_LIMIT = 12
 RUNS_PER_PAGE = 20
 FAILED_STATES = {"WORKFLOW_FAILED", "TIMED_OUT"}
@@ -235,8 +243,20 @@ def failure_streak(
         "latestUtc": failed[0].get("run_started_at") or failed[0].get("created_at"),
         # Without a success on the page, still older runs may have failed too.
         "mayBeLonger": len(failed) == len(ended) and len(runs) >= RUNS_PER_PAGE,
+        "latestRunId": failed[0]["id"],
         "laterManualSuccessUtc": None,
+        "foundTroubleElsewhere": None,
     }
+
+
+def found_trouble_elsewhere(jobs: list[dict], workflow: str) -> bool:
+    """Tell a check that worked and found trouble from a check that broke."""
+    ended = {step.get("name"): step.get("conclusion")
+             for job in jobs for step in job.get("steps") or []}
+    check, report = CHECK_STEPS[workflow]
+    failed = [name for name, conclusion in ended.items()
+              if conclusion not in {"success", "skipped"}]
+    return failed == [check] and ended.get(report) == "success"
 
 
 def project_run(
@@ -396,6 +416,15 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
             return None
         return run["createdAtUtc"] if created > failed else None
 
+    def check_result(workflow: str, run_id: int) -> bool | None:
+        if workflow not in CHECK_STEPS:
+            return None
+        try:
+            jobs = fetch_json(f"{API}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+            return found_trouble_elsewhere(jobs, workflow)
+        except Exception:
+            return None
+
     for definition in definitions:
         workflow = definition["workflow"]
         expectation = expectations[workflow]
@@ -423,6 +452,7 @@ def collect(fetch_json, *, now: datetime | None = None) -> dict:
         item["freshnessState"] = freshness_state(item, latest, now=observed)
         if streak and item["freshnessState"] != "EXPIRED_WINDOW":
             streak["laterManualSuccessUtc"] = manual_success_after(workflow, streak["latestUtc"])
+            streak["foundTroubleElsewhere"] = check_result(workflow, streak["latestRunId"])
         item["failureStreak"] = streak
         item["businessResult"] = {
             "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
