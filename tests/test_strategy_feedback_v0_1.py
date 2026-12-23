@@ -52,6 +52,7 @@ LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
 FUNDING_RANK_PLAN = "config/funding_rank_plan_v0_1.json"
 LEARNED_RANK_PLAN = "config/learned_rank_plan_v0_1.json"
 LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
+NEW_LISTING_PLAN = "config/new_listing_short_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -405,6 +406,19 @@ def learned_rank_report(*, untrained=100, no_signal=50, **change) -> dict:
         "days": 1095, "days_before_enough_training": untrained,
         "days_without_a_useful_signal": no_signal, "average_number_of_kept_signals": 6.0,
         "share_of_days_kept": {"rsi_14": {"high_is_bought": 0.4, "low_is_bought": 0.1}}}}
+
+
+def new_listing_report(*, years=(30.0, 10.0, 5.0, 4.0, 3.0), moves=(-9.0, -14.0), **change) -> dict:
+    """Every new coin sold short. `moves` is the average and the median price change."""
+
+    report = long_short_report(
+        kind=(feedback.NEW_LISTING_REPORT, NEW_LISTING_PLAN), years=years,
+        **{"market": (500.0, -40.0, -30.0, 50.0, -30.0), **change})
+    return {**report, "new_coins": {
+        "coins_sold_short": 300, "average_held": 2.0, "most_held": 9,
+        "share_of_days_without_a_position": 0.3,
+        "years": [{"coins": 60, "average_price_change_pct": moves[0],
+                   "median_price_change_pct": moves[1]} for _ in years]}}
 
 
 def later_years_report(*, new=None, every=None, shift=0.0) -> dict:
@@ -1340,6 +1354,48 @@ class LearnedRankFeedbackTests(unittest.TestCase):
         self.assertFalse(any(record["authority"].values()))
         self.assertEqual(record["horizons"]["POSITION"]["model"], value["model"])
         self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+
+class NewListingFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        falls = {"years": (-9.0, 30.0, 5.0, 4.0, 3.0)}
+        for change, failed, causes in (
+            # The limit is one eleventh of the policy alpha, because ten tests came before.
+            ({"chance": 0.005}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.005}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            (falls, ["PROFIT_IN_EVERY_YEAR"], []),
+            # Most new coins fell in the losing year, but a few rose so far that the average rose.
+            ({**falls, "moves": (4.0, -14.0)}, ["PROFIT_IN_EVERY_YEAR"],
+             ["A_FEW_COINS_ROSE_TOO_FAR"]),
+            ({**falls, "moves": (4.0, 2.0)}, ["PROFIT_IN_EVERY_YEAR"], []),
+        ):
+            with self.subTest(change):
+                [record] = explain(new_listing_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("new_listing_short", "POSITION"))
+                self.assertIn("Close the short sale of new coins", record["plan_says_next"])
+        [found] = [f for f in explain(new_listing_report(**falls, moves=(4.0, -14.0)))[0]["findings"]
+                   if f["code"] == "A_FEW_COINS_ROSE_TOO_FAR"]
+        self.assertEqual([row["year"] for row in found["measured"]["years"]], [1])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        value = new_listing_report()
+        [record] = explain(value)
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        self.assertEqual(record["horizons"]["POSITION"]["new_coins"], value["new_coins"])
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+        [used] = record["data_used"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"]),
+                         ("2020-08-01T00:00:00Z", "2025-08-01T00:00:00Z"))
 
 
 class LaterYearsFeedbackTests(unittest.TestCase):
