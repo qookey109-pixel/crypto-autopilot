@@ -51,6 +51,7 @@ ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
 FUNDING_RANK_PLAN = "config/funding_rank_plan_v0_1.json"
 LEARNED_RANK_PLAN = "config/learned_rank_plan_v0_1.json"
+LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -355,13 +356,13 @@ def rotation_report(
 def long_short_report(
     *, years=(30.0, 10.0, 5.0), market=(500.0, -40.0, -30.0), chance=0.001, ranking=0.001,
     beta=0.1, price=60.0, long=(40.0, -5.0, -5.0), short=(-5.0, 9.0, 8.0),
-    kind=(feedback.LONG_SHORT_REPORT, LONG_SHORT_PLAN),
+    kind=(feedback.LONG_SHORT_REPORT, LONG_SHORT_PLAN), versions=None,
 ) -> dict:
     """Coins at one end of a ranking against those at the other. Every other check passes."""
 
     schema, path = kind
     plan = runner.load_plan(path)
-    alpha = 0.05 / plan["strategy"]["versions_on_these_years"]
+    alpha = 0.05 / (versions or plan["strategy"]["versions_on_these_years"])
     settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
                 for s in feedback.RANKED[schema].settings(plan)}
     total = sum(years)
@@ -399,11 +400,31 @@ def learned_rank_report(*, untrained=100, no_signal=50, **change) -> dict:
     """Coins ranked by a model that learns every day which signals work."""
 
     report = long_short_report(
-        kind=(feedback.LEARNED_RANK_REPORT, LEARNED_RANK_PLAN), **change)
+        **{"kind": (feedback.LEARNED_RANK_REPORT, LEARNED_RANK_PLAN), **change})
     return {**report, "model": {
         "days": 1095, "days_before_enough_training": untrained,
         "days_without_a_useful_signal": no_signal, "average_number_of_kept_signals": 6.0,
         "share_of_days_kept": {"rsi_14": {"high_is_bought": 0.4, "low_is_bought": 0.1}}}}
+
+
+def later_years_report(*, new=None, every=None, shift=0.0) -> dict:
+    """The learned ranking again, on two new years alone and on all five years."""
+
+    kind = (feedback.LEARNED_RANK_REPORT, LATER_YEARS_PLAN)
+    before = runner.load_plan(LATER_YEARS_PLAN)["finished_version"]["year_return_pct"]
+    new = {"years": (20.0, 10.0), "market": (30.0, -20.0), **(new or {})}
+    now = [before[0] + shift, *before[1:]]
+    every = {"market": (500.0, -40.0, -30.0, *new["market"]), **(every or {}),
+             "years": (*now, *new["years"])}
+    first, second = (learned_rank_report(kind=kind, versions=versions, **change)
+                     for versions, change in ((1, new), (10, every)))
+    passed = {first["outcome"], second["outcome"]} == {"PIONEX_CLOSED_YEAR_TEST"} and shift <= 1
+    return {**first, "schema": feedback.LATER_YEARS_REPORT,
+            "outcome": first["outcome"] if passed else "REJECT",
+            "all_years": {k: second[k] for k in ("model", "result", "setting_year_return_pct")},
+            "known_years": {"first_test_year_return_pct": before,
+                            "this_test_year_return_pct": now,
+                            "version_is_unchanged": shift <= 1}}
 
 
 def trend_ensemble_report(
@@ -1319,6 +1340,65 @@ class LearnedRankFeedbackTests(unittest.TestCase):
         self.assertFalse(any(record["authority"].values()))
         self.assertEqual(record["horizons"]["POSITION"]["model"], value["model"])
         self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+
+class LaterYearsFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_part_and_its_cause(self) -> None:
+        for change, failed, causes in (
+            # The new years have the whole policy alpha, and all years one tenth of it.
+            ({"new": {"chance": 0.06}}, ["NEW_YEARS_MEAN_RETURN_IS_SIGNIFICANT"],
+             [("PROFIT_COULD_BE_CHANCE", "new_years")]),
+            ({"every": {"chance": 0.006}}, ["ALL_YEARS_MEAN_RETURN_IS_SIGNIFICANT"],
+             [("PROFIT_COULD_BE_CHANCE", "all_years")]),
+            ({"new": {"ranking": 0.06}}, ["NEW_YEARS_RANKING_IS_SIGNIFICANT"],
+             [("RANKING_NOT_BETTER_THAN_RANDOM_COINS", "new_years")]),
+            ({"shift": 1.5}, ["VERSION_IS_UNCHANGED"], []),
+            ({"new": {"years": (-9.0, 3.0), "market": (9.0, -9.0)}},
+             ["NEW_YEARS_PROFIT_IN_EVERY_YEAR", "NEW_YEARS_PROFIT_EXCEEDS_DRAWDOWN",
+              "ALL_YEARS_PROFIT_IN_EVERY_YEAR"],
+             [("PROFIT_DID_NOT_CONTINUE_ON_NEW_YEARS", None)]),
+        ):
+            with self.subTest(change):
+                [record] = explain(later_years_report(**change))
+                self.assertEqual((record["outcome"], record["failed_gates"]), ("REJECT", failed))
+                self.assertEqual({(f["code"], f.get("part")) for f in record["findings"]},
+                                 {("EVERY_FIXED_VERSION_FAILED", None), *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("learned_rank", "POSITION"))
+                self.assertEqual(closed["data_window"]["end_exclusive_utc"],
+                                 "2025-08-01T00:00:00Z")
+                self.assertIn("only be watched on new prices", record["plan_says_next"])
+
+    def test_a_pass_leads_to_the_closed_year_and_counts_another_trial(self) -> None:
+        [first] = explain(learned_rank_report())
+        [record] = explain(later_years_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertEqual(len(record["gates"]), 17)
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        figures = record["horizons"]["POSITION"]
+        self.assertEqual((len(figures["year_return_pct"]),
+                          len(figures["all_years"]["year_return_pct"])), (2, 5))
+        summary = feedback.summarize([first, record])
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": 2})
+        plan = runner.load_plan(LATER_YEARS_PLAN)
+        self.assertEqual(len(record["data_used"][0]["symbols"]), len(plan["data"]["coins"]))
+
+    def test_a_changed_report_is_rejected(self) -> None:
+        for change, reason in (
+            (lambda v: v["known_years"].update(version_is_unchanged=False), "first test"),
+            (lambda v: v["all_years"]["result"].update(outcome="REJECT"), "one part"),
+            (lambda v: v["all_years"]["result"].update(coins_held=3), "recorded checks"),
+            (lambda v: v.update(outcome="REJECT"), "does not follow from its gates"),
+        ):
+            with self.subTest(reason):
+                value = later_years_report()
+                change(value)
+                with self.assertRaisesRegex(feedback.FeedbackError, reason):
+                    explain(value)
 
 
 class TrendEnsembleFeedbackTests(unittest.TestCase):

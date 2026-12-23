@@ -70,6 +70,7 @@ ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
 LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
+LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
 # Accounts that rank coins, each with the module that names its settings.
 RANKED = {
@@ -501,6 +502,8 @@ def _explain(
             report, load_plan(report["run"]["plan"], read), read)
     if schema in (*RANKED, TREND_ENSEMBLE_REPORT):
         return _explain_portfolio(report, load_plan(report["run"]["plan"], read), read)
+    if schema == LATER_YEARS_REPORT:
+        return _explain_later_years(report, plan, read)
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
@@ -1006,6 +1009,65 @@ def _explain_portfolio(
         # the earlier Binance years count one version each.
         "trials": list(settings) if on_pionex else [f"{family}:{horizon}"],
         "extra": {"group": f"{family}:{horizon}",
+                  "plan_says_next": plan["after_the_result"]["reject" if rejected else "pass"]},
+    }]
+
+
+def _explain_later_years(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+) -> list[dict[str, Any]]:
+    """Explain a finished version that was tested again, unchanged, with years it had not seen.
+
+    Every check has to pass on the new years alone and again on all years together.
+    """
+
+    strategy, edges = plan["strategy"], plan["partitions"]["year_boundaries_utc"]
+    parts, gates, findings = {}, [], []
+    for name, more in (("new_years", {}), ("all_years", report["all_years"])):
+        part, chosen = {**report, **more, "schema": LEARNED_RANK_REPORT}, strategy["parts"][name]
+        [item] = _explain_portfolio(
+            {**part, "outcome": part["result"]["outcome"]},
+            {**plan, "partitions": {"year_boundaries_utc": edges[chosen["first_year"]:]},
+             "strategy": {**strategy, "versions_on_these_years": chosen["versions"]}}, read)
+        if (part["result"]["outcome"] == "REJECT") == all(g["passed"] for g in item["gates"]):
+            raise FeedbackError("the outcome of one part does not follow from its gates")
+        parts[name] = item
+        gates += [{**g, "gate": f"{name.upper()}_{g['gate']}"} for g in item["gates"]]
+        findings += [{**f, "part": name} for f in item["findings"]
+                     if f["code"] != "EVERY_FIXED_VERSION_FAILED"]
+
+    # The known years are calculated again. Another result would mean another version.
+    before, known = plan["finished_version"]["year_return_pct"], report["known_years"]
+    now = report["all_years"]["result"]["year_return_pct"][:len(before)]
+    limit = strategy["largest_difference_of_known_years_pct"]
+    difference = max(abs(a - b) for a, b in zip(before, now, strict=True))
+    if known != {"first_test_year_return_pct": before, "this_test_year_return_pct": now,
+                 "version_is_unchanged": difference <= limit}:
+        raise FeedbackError("the comparison with the first test does not follow from its numbers")
+    gates.append(_gate("VERSION_IS_UNCHANGED", difference <= limit,
+                       {"largest_difference_pct": limit}, {"difference_pct": round(difference, 4)}))
+
+    new, every, horizon = parts["new_years"], parts["all_years"], "POSITION"
+    rejected = report["outcome"] == "REJECT"
+    if report["result"]["total_return_pct"] <= 0:
+        findings.append({
+            "code": "PROFIT_DID_NOT_CONTINUE_ON_NEW_YEARS", "horizon": horizon,
+            "measured": {"known_year_return_pct": now,
+                         "new_year_return_pct": report["result"]["year_return_pct"]}})
+    if rejected:
+        findings.append({
+            "code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
+            "measured": {"failed": [g["gate"] for g in gates if not g["passed"]]}})
+    return [{
+        **new, "gates": gates, "findings": findings,
+        "horizons": {horizon: {
+            **new["horizons"][horizon], "all_years": every["horizons"][horizon],
+            "known_years": known}},
+        "result": {**new["result"], "outcome": report["outcome"]},
+        "data_used": every["data_used"],
+        # The plan counts the second test of the same version as another trial.
+        "trials": [f"{new['family']}:{horizon}:later_years"],
+        "extra": {**new["extra"],
                   "plan_says_next": plan["after_the_result"]["reject" if rejected else "pass"]},
     }]
 
