@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from itertools import product
 from typing import Any
 
@@ -125,16 +125,18 @@ def evaluate_both_sides(
     series: Sequence[shared.SymbolSeries],
     proposal: Mapping[str, Any],
     edge_policy: Mapping[str, Any],
-    members: Sequence[Setting],
+    members: Sequence[Any],
     lane: Callable[[panel.Coin], rotation.Lane],
     market_of: Callable[[Sequence[rotation.Lane], Mapping[str, Any], range], Market],
     schema: str,
     with_new_coins: bool = False,
+    ranking_test: Callable[..., dict[str, Any]] = rotation.ranking_test,
 ) -> dict[str, Any]:
     """Test all settings together once. Nothing is selected from the result.
 
     The market ranks the coins of each day. The first ones are bought. `with_new_coins` also
-    gives it the coins that never become eligible. They are never traded.
+    gives it the coins that are not eligible or never become so. The market decides whether
+    they are traded. `ranking_test` compares the chosen coins with coins chosen at random.
     """
 
     data, limits = proposal["data"], proposal["limits"]
@@ -188,7 +190,7 @@ def evaluate_both_sides(
         mean_block_length=policy.stationary_bootstrap_mean_block_length,
         seed=policy.deterministic_seed + 1,
     )
-    ranking = rotation.ranking_test(
+    ranking = ranking_test(
         market,
         rotation._average_weights(targets),
         samples=policy.permutation_samples,
@@ -224,7 +226,7 @@ def evaluate_both_sides(
             "eligible_coins_per_day": rotation._coverage(market),
         },
         "settings": {
-            s.setting_id: {"lookback_days": s.lookback_days, "side_share": s.side_share}
+            s.setting_id: {k: v for k, v in asdict(s).items() if k != "setting_id"}
             for s in members
         },
         "setting_year_return_pct": {

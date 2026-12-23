@@ -1,0 +1,107 @@
+{
+  "schema": "qookey-new-listing-short-plan-v0.1",
+  "status_date": "2026-12-24",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-24-new-listing-short-v0-1-authority.json",
+  "purpose": "Test once whether selling every new perpetual short for two weeks pays after funding and costs, when older coins in the same amount remove the market risk.",
+  "shared_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with 463 perpetuals from 2020-01 to 2025-07",
+    "partitions, all five years",
+    "eligibility, for the older coins",
+    "costs_bps_per_side",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "source": {
+    "publication": "Post-Listing Underperformance in Cryptocurrency Markets: Evidence from Every Binance USDT Listing, 2021-2026, September 2026, https://github.com/Asalio123/binance-listing-study, read on 2026-12-24. It is a manuscript of one author without a finished peer review.",
+    "its_result": "470 spot listings from 2021-01 to 2026-07, coins that disappeared included. From the close of the first day, the average price change is -6.65 percent after 7 days (t -3.72), -9.68 percent after 14 days (t -4.77) and -7.29 percent after 30 days (t -1.71). The median after 14 days is -14.51 percent. 71 percent of the coins fall.",
+    "its_warning": "Selling short is harder than the numbers suggest. Only 17 percent of the coins had a perpetual on the first day, a third of the contracts came more than 30 days after the spot market, and a few coins rise very far.",
+    "why_it_could_last": "Attention and price peak at the listing, early owners are waiting to sell, and pessimists cannot sell short before a contract exists. None of this depends on the direction of the market.",
+    "taken": "The holding time of 14 days, because it has the clearest average in the source.",
+    "different_here": [
+      "The event is the start of the perpetual on Binance, not of the spot market, because only then can the coin be sold short. Some of these coins had been traded elsewhere for a long time.",
+      "The sale happens at the open after the first whole day, up to one day later than in the source.",
+      "Older coins in equal parts are bought in the same amount. The source shows price changes without a hedge.",
+      "Funding and 0.10 percent cost per side are paid."
+    ]
+  },
+  "known_when_written": [
+    "Nine other versions were rejected on the years from 2020-08 to 2023-07, and one of them was tested and rejected again on all five years. All ten tests are counted. None used the age of a coin.",
+    "The study covers the same exchange and four and a half of these five years. The years are therefore not blind for this idea. New here are the perpetuals, the funding, the costs, the hedge and the months before 2021. The closed Pionex year lies in its sample too, so only new prices can confirm this idea fully.",
+    "New coins rose far in the boom of 2021. That year is expected to be the hardest.",
+    "The large moves of these years are public knowledge. Nothing was adapted to them.",
+    "Dates, gaps and file names were read. No price or return of a new coin was calculated.",
+    "The module was tried on made-up prices with the real listing months. None of 40 markets in which new coins move like others, only more widely, passed. When they lose 9.7 percent on average in 14 days, as in the source, 14 of 20 markets passed. With 5 percent, 4 of 12 passed. A weak effect can therefore be missed."
+  ],
+  "strategy": {
+    "family": "new_listing_short",
+    "settings": 1,
+    "parameters": {
+      "holding_days": [
+        14
+      ],
+      "places": [
+        10
+      ]
+    },
+    "combination": "There is one setting. No other setting is calculated.",
+    "event": "The first whole UTC day of a perpetual. Coins that existed when the data begin are not new, and neither is a coin whose first month is missing.",
+    "short_side": "Each new coin is sold short at the open after its first whole day and held for holding_days days. It gets half of the account divided by places. With more new coins than places, they share that half equally.",
+    "long_side": "The same amount is bought in all eligible older coins in equal parts.",
+    "market_rule": "None. The long side is meant to cancel the market.",
+    "versions_on_these_years": 11,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "sections_from": {
+    "rules": "config/coin_long_short_plan_v0_1.json"
+  },
+  "rules": {
+    "risk_config": "config/strategy_v0_1.json",
+    "minimum_first_day_volume_usd": 100000,
+    "size": "Both sides together are at most as large as the account, so nothing is borrowed beyond it. Weights go back to their target at every daily open, and each change pays full costs.",
+    "holding": "A new coin keeps its share until its holding days are over. A coin that stops trading is closed at its last price.",
+    "days_without_new_coins": "The account stays in cash."
+  },
+  "limits": {
+    "minimum_held_coins_in_total": 30,
+    "maximum_market_beta": 0.2,
+    "why_a_market_limit": "The purpose is to remove the market risk. The account may move at most 0.2 percent, up or down, when all coins together move 1 percent."
+  },
+  "ranking_test": "Each new coin is replaced by an older coin that is chosen at random and sold short on the same days in the same amount. New coins move far more than older ones, so the test compares how certain the average month is, not how large. This shows whether the age of the coin matters or only the time.",
+  "error_allowance": "This version uses one eleventh of the policy alpha, because it is the eleventh one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 10,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all eleven tests as known. A test that uses 2020-08 to 2023-07 counts eleven earlier versions, and one that uses only 2023-08 to 2025-07 counts two, besides the tests on Pionex."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex, which lists new contracts on other days.",
+    "Paper trading cannot do this today. It buys only and opens at most three trades a day. A pass needs an account with short positions, reviewed by itself, before any Paper use.",
+    "Prices inside a day are not checked. A new coin can double within hours, and an exchange may close the position before the day ends.",
+    "Exchanges limit the size of positions in new contracts, and their spreads are wider on the first days. Only the stress costs stand for that.",
+    "A coin's last day before its delisting is left out when that day is incomplete. That hurts the short side.",
+    "Many new coins fall together, so they are far fewer than independent bets."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed Pionex year from 2025-08 to 2026-07, with the listing days of Pionex. Only a second pass leads to Shadow.",
+    "reject": "Close the short sale of new coins on these years. No other holding time, size or hedge is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
