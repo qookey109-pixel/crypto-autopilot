@@ -84,16 +84,16 @@ test("indicators, their numbers, the scale and the period stay after a reload", 
   await open(page);
   await ready(page);
   expect(await indicators(page)).toEqual(["boll", "ema", "rsi", "volume"]);
-  const chip = name => page.locator("#chart-indicators button", { hasText: name });
-  await chip("MACD").click();
-  await chip("九轉").click();
-  await chip("布林通道").click();
-  await page.getByText("調整指標數字").click();
-  await page.getByLabel("EMA 均線 第 1 條").fill("12");
-  await page.getByLabel("EMA 均線 第 1 條").blur();
-  await page.getByLabel("RSI").fill("0");
-  await page.getByLabel("RSI").blur();
-  await expect(page.getByLabel("RSI")).toHaveValue("14");
+  await page.locator("summary", { hasText: "指標" }).click();
+  for (const name of ["MACD", "九轉", "布林通道"]) await page.locator("#chart-indicators label", { hasText: name }).click();
+  await page.getByLabel("EMA 均線 第 1 個數字").fill("12");
+  await page.getByLabel("EMA 均線 第 1 個數字").blur();
+  await page.getByLabel("RSI 第 1 個數字").fill("0");
+  await page.getByLabel("RSI 第 1 個數字").blur();
+  await expect(page.getByLabel("RSI 第 1 個數字")).toHaveValue("14");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#chart-indicators")).toBeHidden();
+  await page.locator("#chart-type").selectOption("ohlc");
   await page.locator("#chart-log").click();
   await page.locator('[data-period="3D"]').click();
   await expect(page.locator("#chart-source")).toContainText("三日線由日線合併");
@@ -102,6 +102,7 @@ test("indicators, their numbers, the scale and the period stay after a reload", 
   expect(await indicators(page)).toEqual(["ema", "macd", "nine", "rsi", "volume"]);
   expect(await page.evaluate(() => QookeyChart.chart.getIndicators({ name: "qookey-ema" })[0].calcParams)).toEqual([12, 50, 200]);
   await expect(page.locator("#chart-log")).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => QookeyChart.chart.getStyles().candle.type)).toBe("ohlc");
   await expect(page.locator('[data-period="3D"]')).toHaveAttribute("aria-pressed", "true");
   // 300 daily bars hold 99 or 100 complete groups of three.
   expect(await page.evaluate(() => QookeyChart.chart.getDataList().length)).toBeGreaterThanOrEqual(99);
@@ -153,10 +154,15 @@ test("lines can be cancelled, deleted, cleared and brought back", async ({ page 
   await expect(page.locator("#chart-delete")).toBeDisabled();
   await page.locator("#chart-clear").click();
   expect(await lines(page)).toEqual({});
-  await expect(page.locator("#chart-clear")).toHaveText("復原");
-  await page.locator("#chart-clear").click();
+  await page.locator("#chart-undo").click();
   expect((await lines(page)).BTC).toHaveLength(1);
-  await expect(page.locator("#chart-clear")).toHaveText("清除");
+  await page.keyboard.press("Control+z");
+  expect((await lines(page)).BTC).toHaveLength(2);
+  await page.keyboard.press("Control+Shift+z");
+  expect((await lines(page)).BTC).toHaveLength(1);
+  await page.locator("#chart-redo").click();
+  expect(await lines(page)).toEqual({});
+  await expect(page.locator("#chart-redo")).toBeDisabled();
 });
 
 test("a coin without a chart file shows the bars of its plan, and says when there are none", async ({ page }) => {
@@ -189,7 +195,9 @@ test("the plan of the period stands beside the chart and its prices are drawn un
   expect(await planDrawn()).toBe(false);
   await toggle.click();
   expect(await planDrawn()).toBe(true);
+  await page.locator("summary", { hasText: "指標" }).click();
   await page.locator('[data-indicator="macd"]').click();
+  await page.keyboard.press("Escape");
   expect(await planDrawn()).toBe(true);
   await page.locator('[data-period="1D"]').click();
   await expect(side).toContainText("觀望");
@@ -265,4 +273,90 @@ test("a trading plan links to the chart of its coin", async ({ page }) => {
   await expect(page).toHaveURL(/#chart\/ETH$/);
   await ready(page);
   await expect(page.locator("#view-chart")).toHaveClass(/active/);
+});
+
+test("a new line is selected, and its colour, width and dashes stay with it", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  const bar = page.locator("#line-bar");
+  await expect(bar).toBeHidden();
+  await page.locator('[data-tool="segment"]').click();
+  await place(page, [.2, .3], [.5, .45]);
+  await bar.getByRole("button", { name: "紅色" }).click();
+  await bar.getByRole("button", { name: "粗" }).click();
+  await bar.getByRole("button", { name: "虛線" }).click();
+  const style = { color: "red", size: 3, dashed: true };
+  expect((await lines(page)).BTC[0].style).toEqual(style);
+  await page.locator("#chart-undo").click();
+  expect((await lines(page)).BTC[0].style).toEqual({ ...style, dashed: false });
+  await page.locator("#chart-redo").click();
+  await page.reload();
+  await ready(page);
+  await expect.poll(() => drawn(page)).toEqual(["segment"]);
+  expect(await page.evaluate(() => QookeyChart.chart.getOverlays({ groupId: "drawn" })[0].styles.line)).toMatchObject({ size: 3, style: "dashed" });
+  // Fibonacci has a colour for each level, so only the delete button is left.
+  await page.locator('[data-tool="qookeyFibonacci"]').click();
+  await place(page, [.3, .4], [.6, .2]);
+  await expect(bar.getByRole("button")).toHaveText(["刪除"]);
+  await bar.getByRole("button", { name: "刪除" }).click();
+  await expect(bar).toBeHidden();
+  expect(await drawn(page)).toEqual(["segment"]);
+});
+
+test("the row at the top has the figures of the last day", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  // The waves of the last 24 hourly bars reach one above and below every close.
+  const recent = prices.slice(-24);
+  await expect(page.locator("#chart-facts")).toContainText("+1.50%");
+  await expect(page.locator("#chart-facts")).toContainText(`24 小時最高${Math.max(...recent.map(bar => bar[1]))}`);
+  await expect(page.locator("#chart-facts")).toContainText(`24 小時最低${Math.min(...recent.map(bar => bar[2]))}`);
+  await expect(page.locator("#chart-kind")).toHaveText("永續合約 · 加密貨幣");
+});
+
+test("a range shows its bars, and typing a letter looks for a coin", async ({ page, isMobile }) => {
+  await open(page);
+  await ready(page);
+  await page.locator('[data-range="3月"]').click();
+  await expect(page.locator('[data-period="1D"]')).toHaveAttribute("aria-pressed", "true");
+  const seen = () => page.evaluate(() => { const { chart } = QookeyChart; return chart.getDataList().length - chart.getVisibleRange().realFrom; });
+  await expect.poll(async () => Math.abs(await seen() - 92)).toBeLessThan(6);
+  await page.locator('[data-range="1年"]').click();
+  await expect.poll(async () => Math.abs(await seen() - 300)).toBeLessThan(6);
+  await page.locator('[data-range="1天"]').click();
+  await expect.poll(async () => Math.abs(await seen() - 24)).toBeLessThan(4);
+  test.skip(isMobile, "keyboard only");
+  await page.keyboard.type("eth");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#chart-heading")).toHaveText("ETH / USDT");
+  await page.keyboard.press("Alt+KeyH");
+  await expect(page.locator('[data-tool="horizontalStraightLine"]')).toHaveAttribute("aria-pressed", "true");
+});
+
+test("starred coins stand first in the list, also after a reload", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  if (await page.locator("#chart-side").isHidden()) await page.locator("#chart-side-toggle").click();
+  const names = page.locator("#chart-list b");
+  await expect(names).toHaveText(["BTC", "ETH", "NEW", "牛来"]);
+  await page.getByRole("button", { name: "自選 NEW" }).click();
+  await expect(names).toHaveText(["NEW", "BTC", "ETH", "牛来"]);
+  await page.reload();
+  await ready(page);
+  await expect(names).toHaveText(["NEW", "BTC", "ETH", "牛来"]);
+  await page.locator('[data-coin="ETH"] .coin-row-button').click();
+  await expect(page.locator("#chart-heading")).toHaveText("ETH / USDT");
+  await page.locator('[data-side="plan"]').click();
+  await expect(page.locator("#chart-plan")).toContainText("觀望");
+  await expect(page.locator("#chart-list")).toBeHidden();
+});
+
+test("the chart fills the screen on a computer and never widens the page", async ({ page, isMobile }) => {
+  await open(page);
+  await ready(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await expect(page.locator(".hero")).toBeHidden();
+  if (isMobile) return;
+  const [chart, bar] = await Promise.all(["#chart-panel", ".status-bar"].map(name => page.locator(name).boundingBox()));
+  expect(Math.abs(chart.y + chart.height - bar.y)).toBeLessThan(2);
 });

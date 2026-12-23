@@ -276,7 +276,7 @@ the movement on and checks it, together with the switch and the system setting.
 
 The site serves its own copies of three open fonts, because it loads nothing from other
 sites: Geist and Geist Mono for Latin letters and numbers, Noto Sans TC for Chinese. The
-licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,068
+licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,084
 characters that the site and the repository used on 2026-12-23, which keeps it at 300 KB. A
 character that it does not hold shows in a font of the system. To add characters, collect
 them in `characters.txt` and make the file again from the
@@ -376,6 +376,16 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
 - `chart-math.js` holds the indicators: EMA, SMA, Bollinger Bands, RSI, MACD and a
   nine-count. `tests/fixtures/chart_indicators_v0_1.json` holds them to the formulas of
   `technical.py`. They are for reading a chart. None of them is a validated signal.
+- The page fills the screen between the header and the bar at the bottom. `chart-page.js`
+  measures both. The row at the top shows the coin: price, change, highest and lowest price
+  of the last 24 closed hourly bars, turnover and spread.
+- The way to draw follows common charting sites: a new line is selected and a small bar
+  changes its colour, width and dashes; undo and redo keep up to 100 steps for the open coin.
+  Fibonacci has one colour for each level from 0 to 4.236. The colours are `--draw-*` in
+  `variables.css`.
+- The list beside the chart holds the starred coins (`qookey-watchlist`), then the largest
+  turnover, 30 in all. It gives up its live prices when the page is left, because one
+  connection carries 40 pairs for the whole site.
 - Lines, periods and settings stay in the browser of the reader, under `qookey-chart` and
   `qookey-chart-lines`. They are never sent anywhere.
 - The plan of the chosen period stands beside the chart, and its entry, stop and target are
