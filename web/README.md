@@ -200,15 +200,16 @@ publishes only the fail-closed empty fixture.
 
 ## Views
 
-The main menu has six sections. The pages of a section are tabs inside it, and
+The main menu has seven sections. The pages of a section are tabs inside it, and
 each page keeps its own address, such as `#positions`. A phone opens the menu with one
 button. The time beside the page name is the time of that section's own records, and
 pressing it reads them again.
 
-- Overview: four state figures, the market, the simulated account, the coins that
-  moved most and the coin table
+- Overview: four state figures, the market, the simulated account, and the
+  coins that moved most
+- Market: the table of all coins. A click opens the details of a coin. See the section below
 - Trading plans: the plan that fits each coin on 1H, 4H, 1D and 1W. See the section below
-- Chart: the bars of one coin with indicators and drawing tools. See the section below
+- K 線圖: the bars of one coin with indicators and drawing tools. See the section below
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision. The coloured part above the three tabs is the same for all of them:
   the equity, the result so far, the win rate and the largest drawdown
@@ -234,9 +235,19 @@ pressing it reads them again.
 A tag has a coloured dot only when its state means something for the reader: red
 for a failure, yellow for waiting, green for good. All other states are grey words.
 
+## Market
+
+`#market` holds the table of every coin that Pionex lists with a price. A click on a coin,
+there or in the gainers and losers of the overview, opens its details in a window over the
+table (`coin-detail.js`). `#market/BTC` opens the same window, and the Back button closes it.
+It shows the live price, the changes, the candles, the state of the averages, the turnover and
+the answer of the trading plans page, and it links to that page and to the K 線圖 page, where
+the reader can draw. It reads the files that these pages read already, so it asks no provider
+for anything.
+
 ## Themes
 
-The reader picks one of three themes in the bar at the bottom of the screen: 晴黃, 青檸 and
+The reader picks one of three themes in the header of every page: 晴黃, 青檸 and
 暗色. `theme.js` keeps the choice in the browser and changes the other open tabs with it. A
 first visit follows the system: 暗色 in dark mode, otherwise 晴黃. The script loads before
 the styles, so no other theme shows first.

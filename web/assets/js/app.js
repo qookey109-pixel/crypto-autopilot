@@ -1707,8 +1707,9 @@ function openMenu(open) {
 
 const titles = {
   overview: "總覽",
+  market: "行情",
   plans: "交易方案",
-  chart: "圖表",
+  chart: "K 線圖",
   "data-health": "資料健康度",
   strategy: "策略",
   traders: "策略比較",
@@ -1720,7 +1721,7 @@ const titles = {
   gates: "風險與閘門"
 };
 
-// An address can name a coin after its view: #plans/BTC.
+// An address can name a coin after its view: #plans/BTC. On the market page it opens the details.
 function coinFromLocation() {
   try {
     return decodeURIComponent(window.location.hash.split("/")[1] ?? "");
@@ -1744,6 +1745,8 @@ function activateView(view, { updateHistory = false } = {}) {
   const subNav = document.querySelector(`.sub-nav-item[data-view="${view}"]`)?.closest(".sub-nav");
   const group = subNav?.dataset.group ?? view;
   const sameGroup = subNav && group === pageGroup;
+  // The details of a coin open and close over the table, which stays where it is.
+  const stays = view === "market" && target.classList.contains("active");
   document.querySelectorAll(".sub-nav").forEach(nav => { nav.hidden = nav !== subNav; });
   document.querySelectorAll(".nav-marks i").forEach(mark => {
     mark.classList.toggle("active", mark.dataset.group === group);
@@ -1765,8 +1768,8 @@ function activateView(view, { updateHistory = false } = {}) {
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
-  if (!sameGroup) globalThis.QookeyMotion?.enter(document.querySelector(".hero"));
-  globalThis.QookeyMotion?.enter(target);
+  if (!sameGroup && !stays) globalThis.QookeyMotion?.enter(document.querySelector(".hero"));
+  if (!stays) globalThis.QookeyMotion?.enter(target);
   document.title = `${titles[view] || view}｜Qookey Crypto Autopilot`;
   if (updateHistory) {
     const targetUrl = view === "overview"
@@ -1775,7 +1778,7 @@ function activateView(view, { updateHistory = false } = {}) {
     window.history.pushState({ view }, "", targetUrl);
   }
   // Another tab of the same section keeps the tabs where they are on the screen.
-  if (!sameGroup) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  if (!sameGroup && !stays) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   showReadShare();
   const moved = window.location.hash.slice(1);
   if (view === "strategy" && Object.hasOwn(MOVED_SECTIONS, moved)) {
@@ -1784,6 +1787,7 @@ function activateView(view, { updateHistory = false } = {}) {
     section.scrollIntoView({ block: "start", behavior: "auto" });
     section.focus({ preventScroll: true });
   }
+  QookeyCoinDetail.open(view === "market" ? coinFromLocation() : "", { overTable: stays });
   if (view === "plans") openCoinPlans(coinFromLocation());
   if (view === "chart") QookeyChart.open();
   if (view === "forecasts") loadForecasts();

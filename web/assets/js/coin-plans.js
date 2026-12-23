@@ -254,7 +254,7 @@ function renderPlanList() {
 }
 
 // Returns a function that moves the line of the current price.
-function renderPlanChart(root, { period, data, plan, price }) {
+function renderPlanChart(root, { id, period, data, plan, price }) {
   const shape = (name, attributes) => {
     const element = document.createElementNS("http://www.w3.org/2000/svg", name);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -276,7 +276,7 @@ function renderPlanChart(root, { period, data, plan, price }) {
   const plot = homeNode("div", "plan-chart-plot");
   plot.tabIndex = 0;
   plot.setAttribute("role", "img");
-  plot.setAttribute("aria-label", `${planView.coin} ${PLAN_PERIODS[period].label} K 線圖，左右鍵可逐根查看`);
+  plot.setAttribute("aria-label", `${id} ${PLAN_PERIODS[period].label} K 線圖，左右鍵可逐根查看`);
   const svg = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
   chartTicks(low, high, 5).ticks.forEach(tick => {
     svg.append(shape("path", { class: "grid", d: `M0 ${y(tick)} H100` }));
@@ -467,9 +467,9 @@ async function renderPlanDetail() {
     showNow(coin.price);
   };
   planView.fillDetail();
-  const chartLink = homeNode("a", "", "圖表");
+  const chartLink = homeNode("a", "", "K 線圖");
   chartLink.href = `#chart/${encodeURIComponent(coin.id)}`;
-  chartLink.setAttribute("aria-label", `在圖表打開 ${coin.id}`);
+  chartLink.setAttribute("aria-label", `在 K 線圖打開 ${coin.id}`);
   const parts = [
     homeNode("div", "plan-coin", globalThis.QookeyLiveMarket.coinMark(coin.id),
       homeNode("div", "", homeNode("h3", "", `${coin.id} / USDT`),
@@ -490,7 +490,7 @@ async function renderPlanDetail() {
       `K 線到 ${homeTime(plan.barCloseMs)} 收盤${behind > 0 ? `，比現在晚 ${behind} 根` : ""}。台北時間，來源 Pionex 公開行情。${period === "1D" || period === "1W" ? "日線與週線在台北時間 08:00 換日。" : ""}`));
   }
   root.replaceChildren(...parts);
-  if (chart.isConnected) showNow = renderPlanChart(chart, { period, data: plan, plan, price: coin.price });
+  if (chart.isConnected) showNow = renderPlanChart(chart, { id: coin.id, period, data: plan, plan, price: coin.price });
   root.removeAttribute("aria-busy");
 }
 
