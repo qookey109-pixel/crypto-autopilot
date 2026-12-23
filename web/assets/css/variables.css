@@ -43,6 +43,18 @@
   --inverse: #141518;
   --inverse-text: #f2f0ea;
 
+  /* The menus of the chart, then its drawn lines and Fibonacci levels on the chart. */
+  --shadow: rgba(0, 0, 0, .22);
+  --draw-blue: #2962ff;
+  --draw-red: #d02f3c;
+  --draw-orange: #a95a00;
+  --draw-green: #2e7d32;
+  --draw-teal: #08776a;
+  --draw-cyan: #00788a;
+  --draw-purple: #9c27b0;
+  --draw-pink: #d81b60;
+  --draw-grey: #696c76;
+
   /* The same in every theme, each with one meaning. */
   --accent: #2f5bff;
   --long: #4fb8e0;
@@ -106,4 +118,13 @@
   --ema: #8c9cff;
   --dots: rgba(242, 240, 234, .14);
   --inverse: #0e0f12;
+  --draw-blue: #5b8aff;
+  --draw-red: #f7606b;
+  --draw-orange: #ffa733;
+  --draw-green: #66bb6a;
+  --draw-teal: #26b8a5;
+  --draw-cyan: #35c8dc;
+  --draw-purple: #c06ad0;
+  --draw-pink: #f0639a;
+  --draw-grey: #9a9eaa;
 }

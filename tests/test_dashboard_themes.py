@@ -53,7 +53,10 @@ class DashboardThemeTests(unittest.TestCase):
             # A selected period card and the dark box on the page of trading plans.
             pairs += [("hero-long", "card"), ("hero-short", "card"), ("long", "inverse"), ("short", "inverse")]
             pairs += [("inverse-text", "inverse"), ("bar-text", "bar"), ("bar-muted", "bar"),
-                      ("on-accent", "accent"), *(("on-colour", mark) for mark in ("long", "short", "run-ok", "run-bad"))]
+                      ("on-accent", "accent"), *(("on-colour", mark) for mark in ("long", "short", "run-ok", "run-bad", "lavender"))]
+            # The latest price and the measured change on the chart, and the levels of Fibonacci.
+            pairs += [("card", mark) for mark in ("rise", "fall")]
+            pairs += [(name, "card") for name in colour if name.startswith("draw-")]
             for text, below in pairs:
                 with self.subTest(theme=theme, text=text, below=below):
                     self.assertGreaterEqual(contrast(colour[text], colour[below]), 4.5)

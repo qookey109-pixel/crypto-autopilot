@@ -5,14 +5,15 @@
   const BARS_SCHEMA = "qookey-coin-bars-v0.1";
   const SETTINGS_KEY = "qookey-chart";
   const LINES_KEY = "qookey-chart-lines";
+  const WATCHLIST_KEY = "qookey-watchlist";
   const DRAWN = "drawn";
   // 3D has no file of its own. It is joined from the daily bars.
   const PERIODS = {
-    "1H": { type: "hour", span: 1, label: "1 小時" },
-    "4H": { type: "hour", span: 4, label: "4 小時" },
-    "1D": { type: "day", span: 1, label: "日線" },
-    "3D": { type: "day", span: 3, label: "三日線", from: "1D" },
-    "1W": { type: "week", span: 1, label: "週線" }
+    "1H": { type: "hour", span: 1, hours: 1, label: "1 小時" },
+    "4H": { type: "hour", span: 4, hours: 4, label: "4 小時" },
+    "1D": { type: "day", span: 1, hours: 24, label: "日線" },
+    "3D": { type: "day", span: 3, hours: 72, label: "三日線", from: "1D" },
+    "1W": { type: "week", span: 1, hours: 168, label: "週線" }
   };
   // numbers: the settings a reader can change. pane: the indicator has its own area below the candles.
   const INDICATORS = {
@@ -20,20 +21,35 @@
     sma: { label: "SMA 均線", numbers: [50, 100, 200] },
     boll: { label: "布林通道", numbers: [20, 2], names: ["長度", "寬度"] },
     nine: { label: "九轉" },
-    volume: { label: "成交量", pane: true },
+    volume: { label: "成交量" },
     rsi: { label: "RSI", numbers: [14], pane: true },
     macd: { label: "MACD", numbers: [12, 26, 9], names: ["快線", "慢線", "訊號"], pane: true }
   };
+  // plain: the tool has colours of its own, so a reader cannot change them.
   const TOOLS = {
-    segment: { label: "趨勢線", clicks: 2 },
+    segment: { label: "趨勢線", clicks: 2, key: "KeyT" },
     rayLine: { label: "射線", clicks: 2 },
-    horizontalStraightLine: { label: "水平線", clicks: 1 },
-    parallelStraightLine: { label: "平行線", clicks: 3 },
-    qookeyFibonacci: { label: "斐波那契", clicks: 2 },
+    straightLine: { label: "延伸線", clicks: 2 },
+    horizontalStraightLine: { label: "水平線", clicks: 1, key: "KeyH" },
+    verticalStraightLine: { label: "垂直線", clicks: 1, key: "KeyV" },
+    parallelStraightLine: { label: "平行通道", clicks: 3 },
+    qookeyFibonacci: { label: "斐波那契", clicks: 2, key: "KeyF", plain: true },
     qookeyBox: { label: "方框", clicks: 2 },
-    qookeyMeasure: { label: "量尺", clicks: 2 }
+    qookeyMeasure: { label: "量尺", clicks: 2, plain: true }
   };
-  const FIBONACCI = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  // Each level has its own colour, and the area up to the level before it has the same one.
+  const FIBONACCI = [[0, "grey"], [0.236, "red"], [0.382, "orange"], [0.5, "green"], [0.618, "teal"], [0.786, "cyan"],
+    [1, "grey"], [1.618, "blue"], [2.618, "red"], [3.618, "purple"], [4.236, "pink"]];
+  const LINE_COLOURS = { blue: "藍色", red: "紅色", orange: "橘色", green: "綠色", purple: "紫色", grey: "灰色" };
+  const LINE_SIZES = { 1: "細", 2: "中", 3: "粗" };
+  const CANDLES = { candle_solid: "實心 K 線", candle_up_stroke: "空心 K 線", ohlc: "美國線", area: "折線" };
+  // bars: how many of the newest bars fill the chart.
+  const RANGES = {
+    "1天": ["1H", 24], "5天": ["1H", 120], "1月": ["4H", 180], "3月": ["1D", 92], "6月": ["1D", 183], "1年": ["1D", 365], "全部": ["1W", Infinity]
+  };
+  const KINDS = { crypto: "加密貨幣", stock: "股票", fund: "基金", commodity: "商品" };
+  // One live connection carries 40 pairs for the whole site.
+  const LIST_LENGTH = 30;
   const math = globalThis.QookeyChartMath;
   const element = id => document.getElementById(id);
 
@@ -51,6 +67,9 @@
     && numbers.length === INDICATORS[name].numbers?.length
     && numbers.every(value => Number.isFinite(value) && value >= 1 && value <= 400)
     && (name === "boll" ? Number.isInteger(numbers[0]) : numbers.every(Number.isInteger));
+  const validStyle = style => Object.hasOwn(LINE_COLOURS, style?.color) && Object.hasOwn(LINE_SIZES, style.size)
+    && typeof style.dashed === "boolean";
+  const ids = value => (Array.isArray(value) ? value.filter(id => typeof id === "string") : []);
   const state = {
     coin: null,
     period: Object.hasOwn(PERIODS, saved.period) ? saved.period : "4H",
@@ -60,14 +79,23 @@
       [name, validNumbers(name, saved.numbers?.[name]) ? saved.numbers[name] : item.numbers])),
     log: saved.log === true,
     magnet: saved.magnet === true,
-    planLines: saved.planLines !== false
+    planLines: saved.planLines !== false,
+    candles: Object.hasOwn(CANDLES, saved.candles) ? saved.candles : "candle_solid",
+    side: typeof saved.side === "boolean" ? saved.side : window.innerWidth >= 1000,
+    tab: saved.tab === "plan" ? "plan" : "list",
+    // The look of the next line is the last one chosen.
+    line: validStyle(saved.line) ? saved.line : { color: "blue", size: 2, dashed: false }
   };
+  let watched = ids(read(WATCHLIST_KEY));
   let index = null;
   let chart = null;
   let opening = null;
   let drawing = null;
   let selected = null;
-  let cleared = null;
+  // Every state of the lines of this coin, as text. place: the one on the chart.
+  let history = { states: ["[]"], place: 0 };
+  // The closed hourly bars of the last day, for the highest and lowest price.
+  let day = { coin: null, high: null, low: null };
   let wanted = 0;
   let planShown = "";
   // The own file of a coin says which strategy fits its situation. The list does not.
@@ -75,7 +103,7 @@
 
   const saveSettings = () => write(SETTINGS_KEY, {
     period: state.period, shown: [...state.shown], numbers: state.numbers, log: state.log, magnet: state.magnet,
-    planLines: state.planLines
+    planLines: state.planLines, candles: state.candles, side: state.side, tab: state.tab, line: state.line
   });
   const say = text => { element("chart-message").textContent = text; };
 
@@ -93,6 +121,26 @@
   const colour = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const lineColours = () => [colour("--ema"), colour("--warn-text"), colour("--short-text")];
 
+  // The figures of the bar under the pointer, in the colour of that bar.
+  function candleLegend({ prev, current }) {
+    const tone = colour(current.close >= current.open ? "--rise" : "--fall");
+    const since = prev ? (current.close / prev.close - 1) * 100 : 0;
+    return [["開 ", price(current.open)], ["高 ", price(current.high)], ["低 ", price(current.low)], ["收 ", price(current.close)],
+      ["", percent(since)]].map(([title, text]) => ({ title, value: { text, color: tone } }));
+  }
+  const percent = value => `${Number(value.toFixed(2)) > 0 ? "+" : value.toFixed(2).startsWith("-") ? "−" : ""}${Math.abs(value).toFixed(2)}%`;
+
+  // A line keeps the name of its colour, so it follows the theme.
+  function lineStyles({ color, size, dashed }) {
+    const tone = colour(`--draw-${color}`);
+    const stroke = { style: dashed ? "dashed" : "solid", dashedValue: [6, 4] };
+    return {
+      line: { color: tone, size, ...stroke },
+      rect: { color: `${tone}26`, borderColor: tone, borderSize: size, borderStyle: stroke.style, borderDashedValue: stroke.dashedValue },
+      polygon: { color: `${tone}1f` }
+    };
+  }
+
   function chartStyles() {
     const [ink, muted, line, card, rise, fall, drawn, onDrawn] = ["--ink", "--muted", "--line", "--card", "--rise", "--fall", "--ink", "--card"].map(colour);
     const family = colour("--font-mono");
@@ -104,13 +152,13 @@
     const showRule = window.matchMedia("(max-width: 760px)").matches ? "follow_cross" : "always";
     const bars = { upColor: rise, downColor: fall, noChangeColor: muted };
     return {
-      grid: { horizontal: { color: line }, vertical: { show: false } },
+      grid: { horizontal: { color: line }, vertical: { color: line } },
       candle: {
-        // A rising candle is hollow and a falling one is solid, as in the trading plans.
-        type: "candle_up_stroke",
+        type: state.candles,
+        area: { lineColor: colour("--draw-blue"), value: "close", backgroundColor: `${colour("--draw-blue")}22`, point: { show: false } },
         bar: { ...bars, upBorderColor: rise, downBorderColor: fall, noChangeBorderColor: muted, upWickColor: rise, downWickColor: fall, noChangeWickColor: muted },
         priceMark: { high: { color: ink, textFamily: family }, low: { color: ink, textFamily: family }, last: { show: false, line: { show: false } } },
-        tooltip: { showRule, title: { show: false }, legend: text }
+        tooltip: { showRule, title: { show: false }, legend: { ...text, template: candleLegend } }
       },
       indicator: {
         ohlc: bars,
@@ -124,10 +172,10 @@
       separator: { color: line, activeBackgroundColor: colour("--hover") },
       crosshair: { horizontal: cross, vertical: cross },
       overlay: {
-        point: { color: drawn, borderColor: card, activeColor: drawn, activeBorderColor: colour("--lavender") },
+        point: { color: card, borderColor: colour("--draw-blue"), borderSize: 2, radius: 4, activeColor: card, activeBorderColor: colour("--draw-blue"), activeRadius: 5, activeBorderSize: 3 },
         line: { color: drawn, size: 1.5 },
         rect: { color: "transparent", borderColor: drawn },
-        polygon: { color: drawn, borderColor: drawn },
+        polygon: { color: "transparent", borderColor: "transparent" },
         text: { color: onDrawn, backgroundColor: drawn, borderColor: drawn, family, size: 12 }
       }
     };
@@ -228,13 +276,29 @@
         return true;
       }
     });
+    // Behind the candles in the lowest fifth of their area, so it takes no room of its own.
     library.registerIndicator({
-      name: "qookey-volume", shortName: "成交量", series: "volume", shouldFormatBigNumber: true, precision: 2, minValue: 0,
-      figures: [{
-        key: "volume", title: "", type: "bar", baseValue: 0,
-        styles: ({ data: { current } }) => ({ color: colour(current?.rising ? "--rise" : "--fall") })
-      }],
-      calc: bars => bars.map(({ volume, open, close }) => ({ volume, rising: close >= open }))
+      name: "qookey-volume", shortName: "成交量", series: "price", figures: [], zLevel: -1,
+      calc: bars => bars.map(({ volume, open, close }) => ({ volume, rising: close >= open })),
+      createTooltipDataSource: ({ indicator, crosshair }) => {
+        const bar = indicator.result[crosshair.dataIndex];
+        return { name: "成交量", calcParamsText: "", features: [], legends: bar
+          ? [{ title: "", value: { text: shortNumber(bar.volume), color: colour(bar.rising ? "--rise" : "--fall") } }] : [] };
+      },
+      draw: ({ ctx, chart: owner, indicator, bounding, xAxis }) => {
+        const { from, to } = owner.getVisibleRange();
+        const seen = indicator.result.slice(from, to);
+        const most = Math.max(...seen.map(bar => bar.volume));
+        if (!(most > 0)) return true;
+        const width = Math.max(owner.getBarSpace().gapBar, 1);
+        const tones = { true: `${colour("--rise")}66`, false: `${colour("--fall")}66` };
+        seen.forEach((bar, place) => {
+          const height = bar.volume / most * bounding.height * 0.2;
+          ctx.fillStyle = tones[bar.rising];
+          ctx.fillRect(Math.round(xAxis.convertToPixel(from + place) - width / 2), bounding.height - height, width, height);
+        });
+        return true;
+      }
     });
     library.registerIndicator({
       name: "qookey-rsi", shortName: "RSI", precision: 1, calcParams: INDICATORS.rsi.numbers, minValue: 0, maxValue: 100,
@@ -259,45 +323,76 @@
       x: Math.min(first.x, second.x), y: Math.min(first.y, second.y),
       width: Math.abs(first.x - second.x), height: Math.abs(first.y - second.y)
     });
-    // From the first point to the second. 0% is the second point, so a pullback is read upwards from it.
+    // 0 is the second point and 1 the first, so a pullback is read from the end of the move.
     library.registerOverlay({
       ...twoPoints, name: "qookeyFibonacci",
-      createPointFigures: ({ coordinates, overlay: { points }, bounding, yAxis }) => {
+      createPointFigures: ({ coordinates, overlay: { points }, yAxis }) => {
         if (coordinates.length < 2) return [];
-        const left = Math.min(coordinates[0].x, coordinates[1].x);
+        const [left, right] = [Math.min(coordinates[0].x, coordinates[1].x), Math.max(coordinates[0].x, coordinates[1].x)];
+        const levels = FIBONACCI.map(([level, name]) => ({
+          level, tone: colour(`--draw-${name}`), value: points[1].value + (points[0].value - points[1].value) * level
+        })).filter(({ value }) => value > 0).map(item => ({ ...item, y: yAxis.convertToPixel(item.value) }));
+        // Without room on the left, the names stand on the lines.
+        const inside = left < 130;
         return [
-          { type: "line", attrs: { coordinates }, styles: { style: "dashed", dashedValue: [4, 4], size: 1 } },
-          ...FIBONACCI.flatMap(level => {
-            const value = points[1].value + (points[0].value - points[1].value) * level;
-            const y = yAxis.convertToPixel(value);
-            return [
-              { type: "line", attrs: { coordinates: [{ x: left, y }, { x: bounding.width, y }] }, styles: { size: level === 0.618 ? 2 : 1 } },
-              { type: "text", ignoreEvent: true, attrs: { x: left, y, text: `${level}  ${price(value)}`, baseline: "bottom" },
-                styles: { color: colour("--ink"), backgroundColor: `${colour("--card")}cc`, borderColor: "transparent" } }
-            ];
-          })
+          ...levels.slice(1).map(({ y, tone }, place) => ({
+            type: "rect", ignoreEvent: true, styles: { style: "fill", color: `${tone}29` },
+            attrs: { x: left, y: Math.min(y, levels[place].y), width: right - left, height: Math.abs(y - levels[place].y) }
+          })),
+          { type: "line", attrs: { coordinates }, styles: { style: "dashed", dashedValue: [5, 5], size: 1, color: colour("--draw-grey") } },
+          ...levels.flatMap(({ level, value, y, tone }) => [
+            { type: "line", attrs: { coordinates: [{ x: left, y }, { x: right, y }] }, styles: { size: 1.5, color: tone } },
+            { type: "text", ignoreEvent: true, styles: { color: tone, backgroundColor: "transparent", borderColor: "transparent" },
+              attrs: { x: inside ? left : left - 4, y, text: `${level} (${price(value)})`, align: inside ? "left" : "right", baseline: inside ? "bottom" : "middle" } }
+          ])
+        ];
+      }
+    });
+    // Two equal lines, the middle between them and a ground. The third point sets the width.
+    library.registerOverlay({
+      ...twoPoints, name: "parallelStraightLine", totalStep: 4,
+      createPointFigures: ({ coordinates: [first, second, third] }) => {
+        if (!second) return [];
+        const line = (shift, styles) => ({ type: "line", styles, attrs: { coordinates: [first, second].map(({ x, y }) => ({ x, y: y + shift })) } });
+        if (!third) return [line(0)];
+        const slope = second.x === first.x ? 0 : (second.y - first.y) / (second.x - first.x);
+        const shift = third.y - first.y - slope * (third.x - first.x);
+        return [
+          { type: "polygon", ignoreEvent: true, styles: { style: "fill" },
+            attrs: { coordinates: [first, second, { x: second.x, y: second.y + shift }, { x: first.x, y: first.y + shift }] } },
+          line(0), line(shift), line(shift / 2, { style: "dashed", dashedValue: [5, 5], size: 1 })
         ];
       }
     });
     library.registerOverlay({
       ...twoPoints, name: "qookeyBox",
       createPointFigures: ({ coordinates }) => (coordinates.length < 2 ? []
-        : [{ type: "rect", attrs: frame(coordinates), styles: { style: "stroke_fill", color: `${colour("--lavender")}40` } }])
+        : [{ type: "rect", attrs: frame(coordinates), styles: { style: "stroke_fill" } }])
     });
     library.registerOverlay({
       ...twoPoints, name: "qookeyMeasure",
-      createPointFigures: ({ chart: owner, coordinates, overlay: { points } }) => {
+      createPointFigures: ({ chart: owner, coordinates, bounding, overlay: { points } }) => {
         if (coordinates.length < 2) return [];
         const [first, second] = points;
         const rising = second.value >= first.value;
         const box = frame(coordinates);
         const bars = Math.round(box.width / owner.getBarSpace().bar);
-        const percent = (second.value / first.value - 1) * 100;
+        const tone = colour(rising ? "--draw-blue" : "--draw-red");
+        const [middle, centre] = [box.x + box.width / 2, box.y + box.height / 2];
+        const arrow = (from, to) => {
+          const angle = Math.atan2(to.y - from.y, to.x - from.x);
+          const wing = turn => ({ x: to.x - 7 * Math.cos(angle + turn), y: to.y - 7 * Math.sin(angle + turn) });
+          return [[from, to], [wing(.5), to, wing(-.5)]].map(path => ({ type: "line", ignoreEvent: true, attrs: { coordinates: path }, styles: { color: tone, size: 1 } }));
+        };
+        const move = second.value - first.value;
         return [
-          { type: "rect", attrs: box, styles: { style: "stroke_fill", color: `rgba(${colour(rising ? "--rise-tint" : "--fall-tint")}, .18)`, borderColor: colour(rising ? "--rise" : "--fall") } },
-          { type: "text", ignoreEvent: true, attrs: {
-            x: box.x + box.width / 2, y: rising ? box.y - 6 : box.y + box.height + 6, align: "center", baseline: rising ? "bottom" : "top",
-            text: `${percent >= 0 ? "+" : "−"}${Math.abs(percent).toFixed(2)}%  ${bars} 根`
+          { type: "rect", attrs: box, styles: { style: "fill", color: `${tone}33` } },
+          ...arrow({ x: middle, y: coordinates[0].y }, { x: middle, y: coordinates[1].y }),
+          ...arrow({ x: coordinates[0].x, y: centre }, { x: coordinates[1].x, y: centre }),
+          { type: "text", ignoreEvent: true, styles: { color: colour("--card"), backgroundColor: tone, borderColor: tone }, attrs: {
+            // The text stays on the chart when the box is near an edge.
+            x: Math.min(Math.max(middle, 135), bounding.width - 135), y: rising ? box.y - 6 : box.y + box.height + 6, align: "center", baseline: rising ? "bottom" : "top",
+            text: `${move < 0 ? "−" : "+"}${price(Math.abs(move))} (${percent((second.value / first.value - 1) * 100)})  ${bars} 根，${timeSpan(bars * PERIODS[state.period].hours)}`
           } }
         ];
       }
@@ -305,20 +400,28 @@
     // The latest price, because the last candle on the chart has already closed.
     library.registerOverlay({
       name: "qookeyPrice", totalStep: 2, lock: true,
-      createPointFigures: ({ coordinates: [at], bounding }) => ({
+      createPointFigures: ({ coordinates: [at], bounding, overlay }) => ({
         type: "line", ignoreEvent: true, attrs: { coordinates: [{ x: 0, y: at.y }, { x: bounding.width, y: at.y }] },
-        styles: { style: "dashed", dashedValue: [4, 3], size: 1, color: colour("--accent") }
+        styles: { style: "dashed", dashedValue: [2, 3], size: 1, color: colour(overlay.extendData.rising ? "--rise" : "--fall") }
       }),
-      createYAxisFigures: ({ coordinates: [at], overlay }) => ({
-        type: "text", ignoreEvent: true, attrs: { x: 0, y: at.y, text: price(overlay.points[0].value), align: "left", baseline: "middle" },
-        styles: { color: colour("--on-accent"), backgroundColor: colour("--accent"), borderColor: colour("--accent") }
-      })
+      // The price, and below it the time until the bar of this moment closes.
+      createYAxisFigures: ({ coordinates: [at], bounding, overlay: { points, extendData: { rising, left } } }) => {
+        const tone = colour(rising ? "--rise" : "--fall");
+        const styles = { color: colour("--card"), backgroundColor: tone, borderColor: tone, borderRadius: 0 };
+        return [price(points[0].value), left].map((text, place) => ({
+          type: "text", ignoreEvent: true, styles,
+          attrs: { x: 0, y: at.y, width: bounding.width, text, align: "left", baseline: place ? "top" : "bottom" }
+        }));
+      }
     });
   }
 
   // As many decimals as the prices on the chart have. Very small prices read like 1.2e-7.
   let decimals = 2;
   const price = value => value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+  const shortNumber = value => compact.format(value);
+  const timeSpan = hours => (hours < 24 ? `${hours} 小時` : `${Number((hours / 24).toFixed(1))} 天`);
   const countDecimals = bars => Math.max(...bars.slice(-60).map(bar => {
     const [number, exponent = "0"] = String(bar.close).split("e-");
     return (number.split(".")[1]?.length ?? 0) + Number(exponent);
@@ -348,15 +451,30 @@
 
   function drawnLines() {
     return chart.getOverlays({ groupId: DRAWN }).filter(line => line.id !== drawing?.id)
-      .map(({ name, points }) => ({ name, points: points.map(({ timestamp, value }) => ({ timestamp, value })) }));
+      .map(({ name, points, extendData }) => ({ name, style: extendData, points: points.map(({ timestamp, value }) => ({ timestamp, value })) }));
   }
-  function saveLines() {
+  // undoable: false when the lines come from the history itself.
+  function saveLines({ undoable = true } = {}) {
     const all = read(LINES_KEY);
     const lines = drawnLines();
     if (lines.length) all[state.coin.id] = lines;
     else delete all[state.coin.id];
     if (!write(LINES_KEY, all)) say("這個瀏覽器不能保存畫線，關閉頁面後線會消失。");
+    const now = JSON.stringify(lines);
+    if (undoable && now !== history.states[history.place]) {
+      history.states = [...history.states.slice(0, history.place + 1), now].slice(-100);
+      history.place = history.states.length - 1;
+    }
     showButtons();
+  }
+  function goBack(steps) {
+    const lines = history.states[history.place + steps];
+    if (lines === undefined || drawing) return;
+    history.place += steps;
+    chart.removeOverlay({ groupId: DRAWN });
+    selected = null;
+    restoreLines(JSON.parse(lines));
+    saveLines({ undoable: false });
   }
 
   const lineEvents = {
@@ -370,7 +488,8 @@
     for (const line of Array.isArray(lines) ? lines : []) {
       if (Object.hasOwn(TOOLS, line?.name) && line.points?.length === TOOLS[line.name].clicks
         && line.points.every(point => Number.isFinite(point?.timestamp) && Number.isFinite(point?.value))) {
-        chart.createOverlay({ name: line.name, points: line.points, groupId: DRAWN, mode: magnetMode(), ...lineEvents });
+        const style = validStyle(line.style) ? line.style : state.line;
+        chart.createOverlay({ name: line.name, points: line.points, groupId: DRAWN, mode: magnetMode(), extendData: { ...style }, styles: lineStyles(style), ...lineEvents });
       }
     }
   }
@@ -390,12 +509,12 @@
     if (!again) {
       const { label, clicks } = TOOLS[name];
       const id = chart.createOverlay({
-        name, groupId: DRAWN, mode: magnetMode(), ...lineEvents,
+        name, groupId: DRAWN, mode: magnetMode(), extendData: { ...state.line }, styles: lineStyles(state.line), ...lineEvents,
         onDrawEnd: () => { drawing = null; say(""); saveLines(); }
       });
       drawing = { id, name };
-      cleared = null;
-      say(`${label}：在圖上依序點 ${clicks} 個位置。按 Esc 取消。`);
+      selected = null;
+      say(`${label}：在圖上依序點 ${clicks} 個位置。再按一次工具就取消。`);
     }
     showButtons();
   }
@@ -405,37 +524,45 @@
     selected = null;
     saveLines();
   }
-  // The same button brings the lines back until the next line is drawn.
-  function clearOrRestore() {
+  function clearLines() {
     stopDrawing();
-    if (cleared) {
-      restoreLines(cleared);
-      cleared = null;
-      say("");
-    } else {
-      cleared = drawnLines();
-      chart.removeOverlay({ groupId: DRAWN });
-      selected = null;
-      say(`已清除 ${cleared.length} 條線。按「復原」可以找回來。`);
-    }
+    const { length } = drawnLines();
+    chart.removeOverlay({ groupId: DRAWN });
+    selected = null;
+    say(`已清除 ${length} 條線。按「復原」可以找回來。`);
+    saveLines();
+  }
+  const selectedLine = () => (selected ? chart.getOverlays({ id: selected })[0] : undefined);
+  function changeLine(change) {
+    const style = { ...selectedLine().extendData, ...change };
+    state.line = style;
+    saveSettings();
+    chart.overrideOverlay({ id: selected, extendData: style, styles: lineStyles(style) });
     saveLines();
   }
 
+  const press = (button, on) => button.setAttribute("aria-pressed", String(on));
   function showButtons() {
-    for (const button of document.querySelectorAll("#chart-tools [data-tool]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.tool === drawing?.name));
-    }
-    element("chart-magnet").setAttribute("aria-pressed", String(state.magnet));
+    for (const button of document.querySelectorAll("#chart-tools [data-tool]")) press(button, button.dataset.tool === drawing?.name);
+    press(element("chart-magnet"), state.magnet);
     element("chart-delete").disabled = !selected;
-    element("chart-clear").disabled = !cleared && !chart?.getOverlays({ groupId: DRAWN }).length;
-    element("chart-clear").querySelector("span").textContent = cleared ? "復原" : "清除";
-    element("chart-log").setAttribute("aria-pressed", String(state.log));
-    for (const button of document.querySelectorAll("#chart-periods button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.period === state.period));
+    element("chart-clear").disabled = !chart?.getOverlays({ groupId: DRAWN }).length;
+    element("chart-undo").disabled = history.place === 0;
+    element("chart-redo").disabled = history.place === history.states.length - 1;
+    press(element("chart-log"), state.log);
+    for (const button of document.querySelectorAll("#chart-periods button")) press(button, button.dataset.period === state.period);
+    for (const box of document.querySelectorAll("#chart-indicators [data-indicator]")) box.checked = state.shown.has(box.dataset.indicator);
+    const line = drawing ? undefined : selectedLine();
+    element("line-bar").hidden = !line;
+    for (const button of line ? document.querySelectorAll("#line-bar [data-change]") : []) {
+      const { change, value } = button.dataset;
+      button.hidden = TOOLS[line.name].plain === true;
+      press(button, change === "dashed" ? line.extendData.dashed : String(line.extendData[change]) === value);
     }
-    for (const button of document.querySelectorAll("#chart-indicators button")) {
-      button.setAttribute("aria-pressed", String(state.shown.has(button.dataset.indicator)));
-    }
+    press(element("chart-side-toggle"), state.side);
+    document.querySelector(".chart-stage").classList.toggle("no-side", !state.side);
+    for (const button of document.querySelectorAll("#chart-side-tabs button")) press(button, button.dataset.side === state.tab);
+    for (const part of document.querySelectorAll("[data-side-part]")) part.hidden = part.dataset.sidePart !== state.tab;
   }
 
   function showIndicators() {
@@ -484,22 +611,114 @@
   }
 
   // The live price of the shared connection when there is one, otherwise the hourly price.
-  function showPrice() {
-    if (!state.coin) return;
-    const live = globalThis.QookeyLiveMarket.livePrice(state.coin.symbol);
+  function priceOf(coin) {
+    const live = globalThis.QookeyLiveMarket.livePrice(coin.symbol);
     const isLive = Number.isFinite(live?.price) && !(live.timeMs < index.pricesAtMs);
-    const value = isLive ? live.price : state.coin.price;
+    const value = isLive ? live.price : coin.price;
+    const change = globalThis.QookeyLiveMarket.quote(coin.id)?.day ?? (coin.open24h > 0 ? (value / coin.open24h - 1) * 100 : null);
+    return { value, isLive, change: Number.isFinite(value) ? change : null };
+  }
+  const tone = change => (change === null || Number(change.toFixed(2)) === 0 ? "" : change > 0 ? "rise" : "fall");
+
+  function showPrice() {
+    if (!state.coin || !shown()) return;
+    const { coin } = state;
+    const { value, isLive, change } = priceOf(coin);
     const known = Number.isFinite(value);
     element("chart-price").textContent = known ? planPrice(value) : "—";
+    element("chart-price").className = tone(change);
     element("chart-price-time").textContent = !known ? "目前沒有報價"
       : isLive ? "即時價格" : `${homeTime(index.pricesAtMs)} 的價格`;
-    showPlan(value);
-    const bars = chart?.getDataList() ?? [];
-    if (!known || !bars.length) return;
-    const points = [{ timestamp: bars.at(-1).timestamp, value }];
-    if (!chart.overrideOverlay({ id: "latest-price", points })) {
-      chart.createOverlay({ id: "latest-price", name: "qookeyPrice", points, lock: true });
+    const turnover = globalThis.QookeyLiveMarket.quote(coin.id)?.turnover ?? coin.amount24h;
+    const edge = (name, pick) => (day.coin === coin && known && day[name] !== null ? planPrice(pick(day[name], value)) : "—");
+    element("chart-facts").replaceChildren(...[
+      ["24 小時漲跌", change === null ? "—" : percent(change), tone(change)],
+      ["24 小時最高", edge("high", Math.max)],
+      ["24 小時最低", edge("low", Math.min)],
+      ["24 小時成交額", turnover > 0 ? globalThis.QookeyMarketOverview.usd(turnover) : "—"],
+      ["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]
+    ].map(([name, text, side = ""]) => homeNode("div", "", homeNode("dt", "", name), homeNode("dd", side, text))));
+    for (const row of document.querySelectorAll("#chart-list li")) {
+      const now = priceOf(index.coins.find(({ id }) => id === row.dataset.coin));
+      const [last, move] = row.querySelectorAll(".number");
+      last.textContent = Number.isFinite(now.value) ? planPrice(now.value) : "—";
+      move.textContent = now.change === null ? "—" : percent(now.change);
+      move.className = `number ${tone(now.change)}`;
     }
+    showPlan(value);
+    showLatest(known ? value : null);
+  }
+
+  // The price line, its time and the clock at the bottom. This runs every second.
+  function showLatest(value) {
+    const { hours } = PERIODS[state.period];
+    const bars = chart?.getDataList() ?? [];
+    const step = hours * 3_600_000;
+    const now = Date.now();
+    element("chart-clock").textContent = `${clock.format(now)} 台北`;
+    if (!bars.length || value === null) return;
+    const last = bars.at(-1);
+    const left = Math.ceil((step - (now - last.timestamp) % step) / 1000);
+    const parts = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map(part => String(part).padStart(2, "0")).join(":");
+    const points = [{ timestamp: last.timestamp, value }];
+    const extendData = { rising: value >= last.close, left: left >= 86_400 ? `${Math.floor(left / 86_400)}天 ${parts}` : parts };
+    if (!chart.overrideOverlay({ id: "latest-price", points, extendData })) {
+      chart.createOverlay({ id: "latest-price", name: "qookeyPrice", points, extendData, lock: true });
+    }
+  }
+  const clock = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const shown = () => element("view-chart").classList.contains("active");
+
+  // The reader's own coins first, then the largest turnover. The order stays while prices move.
+  function showList() {
+    const own = watched.map(id => index.coins.find(coin => coin.id === id)).filter(Boolean);
+    const others = index.coins.filter(coin => coin.class === "crypto" && !watched.includes(coin.id))
+      .sort((left, right) => (right.amount24h ?? 0) - (left.amount24h ?? 0)).slice(0, Math.max(LIST_LENGTH - own.length, 0));
+    element("chart-list-note").textContent = own.length ? "加星號的排在最前面，下面是成交額最大的幣種。" : "按星號加入自選，會排在最前面。";
+    element("chart-list").replaceChildren(...[...own, ...others].map((coin, place) => {
+      const star = homeNode("button", "star", watched.includes(coin.id) ? "★" : "☆");
+      star.type = "button";
+      star.setAttribute("aria-label", `自選 ${coin.id}`);
+      press(star, watched.includes(coin.id));
+      star.addEventListener("click", () => {
+        watched = watched.includes(coin.id) ? watched.filter(id => id !== coin.id) : [...watched, coin.id];
+        write(WATCHLIST_KEY, watched);
+        showList();
+      });
+      const open = homeNode("button", "coin-row-button", globalThis.QookeyLiveMarket.coinMark(coin.id), homeNode("b", "", coin.id),
+        homeNode("span", "number"), homeNode("span", "number"));
+      open.type = "button";
+      open.addEventListener("click", () => chooseCoin(coin.id));
+      const row = homeNode("li", [coin === state.coin && "chosen", place === own.length && place > 0 && "first-other"].filter(Boolean).join(" "), star, open);
+      row.dataset.coin = coin.id;
+      return row;
+    }));
+    followPrices();
+    showPrice();
+  }
+  function followPrices() {
+    if (!index || !state.coin) return;
+    const rows = state.side && state.tab === "list" ? [...document.querySelectorAll("#chart-list li")].slice(0, LIST_LENGTH) : [];
+    const symbols = [state.coin.id, ...rows.map(row => row.dataset.coin)].map(id => index.coins.find(coin => coin.id === id)?.symbol).filter(Boolean);
+    globalThis.QookeyLiveMarket.follow("chart", shown() ? new Set(symbols) : []);
+  }
+
+  async function readDay(coin) {
+    const { bars } = await readBars(coin, "1H").catch(() => ({ bars: [] }));
+    const recent = bars.slice(-24);
+    // A file that is hours old does not know the last day.
+    const whole = recent.length === 24 && Date.now() - recent.at(-1).timestamp < 4 * 3_600_000;
+    if (state.coin !== coin) return;
+    day = { coin, high: whole ? Math.max(...recent.map(bar => bar.high)) : null, low: whole ? Math.min(...recent.map(bar => bar.low)) : null };
+    showPrice();
+  }
+
+  function showRange(count) {
+    const bars = Math.min(count, chart.getDataList().length);
+    if (!bars) return;
+    chart.setBarSpace(Math.min((chart.getSize("candle_pane", "main").width - 40) / bars, 50));
+    chart.setOffsetRightDistance(40);
+    chart.scrollToRealTime();
   }
 
   async function show() {
@@ -507,13 +726,15 @@
     const { coin, period } = state;
     stopDrawing();
     selected = null;
-    cleared = null;
+    element("chart-mark").replaceChildren(globalThis.QookeyLiveMarket.coinMark(coin.id));
     element("chart-heading").textContent = `${coin.id} / USDT`;
+    element("chart-kind").textContent = [coin.market === "SPOT" ? "現貨" : "永續合約", KINDS[coin.class]].filter(Boolean).join(" · ");
     element("chart-coin").value = coin.id;
     element("chart-body").setAttribute("aria-busy", "true");
     element("chart-canvas").setAttribute("aria-label", `${coin.id} ${PERIODS[period].label} K 線圖`);
     window.history.replaceState(window.history.state, "", `#chart/${encodeURIComponent(coin.id)}`);
-    globalThis.QookeyLiveMarket.follow("chart", [coin.symbol]);
+    showList();
+    if (day.coin !== coin) readDay(coin);
     // A failed read of the bars is null. The message below says so.
     const [result, periods] = await Promise.all([readBars(coin, period).catch(() => null), readPlanPeriods(coin)]);
     if (request !== wanted) return;
@@ -530,13 +751,14 @@
     chart.setSymbol({ ticker: coin.id, pricePrecision: decimals, volumePrecision: 2 });
     chart.setPeriod({ type: PERIODS[period].type, span: PERIODS[period].span });
     if (bars.length) restoreLines(read(LINES_KEY)[coin.id]);
+    if (history.coin !== coin.id) history = { coin: coin.id, states: [JSON.stringify(drawnLines())], place: 0 };
     showPrice();
     showButtons();
     say("");
     const last = bars.at(-1);
     const step = bars.length > 1 ? last.timestamp - bars.at(-2).timestamp : 0;
     element("chart-source").textContent = [
-      last ? `${bars.length} 根 K 線（${PERIODS[period].label}），到 ${homeTime(last.timestamp + step)} 收盤。藍色虛線是最新價格，還沒收盤的 K 線不會畫出來。` : "",
+      last ? `${bars.length} 根 K 線（${PERIODS[period].label}），到 ${homeTime(last.timestamp + step)} 收盤。虛線是最新價格，下面的時間是離這根收盤還有多久。還沒收盤的 K 線不會畫出來。` : "",
       result?.short && last ? "這個幣種的完整歷史還在補，先顯示最近 90 根，也還沒有成交量。" : "",
       period === "3D" ? "三日線由日線合併，分組的起始日可能和其他看盤軟體不同。" : "",
       "台北時間，來源 Pionex 公開行情。"
@@ -566,34 +788,36 @@
       item.addEventListener("click", act);
       return item;
     };
+    const choosePeriod = async period => {
+      if (state.period === period) return;
+      state.period = period;
+      saveSettings();
+      await show();
+    };
+    element("chart-ranges").replaceChildren(...Object.entries(RANGES).map(([range, [period, count]]) =>
+      button(range, { range }, async () => {
+        await choosePeriod(period);
+        if (state.period === period) showRange(count);
+      })));
     element("chart-periods").replaceChildren(...Object.keys(PERIODS).map(period => {
-      const item = button(period, { period }, () => {
-        if (state.period === period) return;
-        state.period = period;
-        saveSettings();
-        show();
-      });
+      const item = button(period, { period }, () => choosePeriod(period));
       item.setAttribute("aria-label", PERIODS[period].label);
       return item;
     }));
-    element("chart-indicators").replaceChildren(...Object.entries(INDICATORS).map(([indicator, { label }]) =>
-      button(label, { indicator }, () => {
-        if (!state.shown.delete(indicator)) state.shown.add(indicator);
+    element("chart-indicators").replaceChildren(...Object.entries(INDICATORS).map(([name, item]) => {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.dataset.indicator = name;
+      box.addEventListener("change", () => {
+        if (!state.shown.delete(name)) state.shown.add(name);
         saveSettings();
         showIndicators();
         showButtons();
-      })));
-    element("chart-coins").replaceChildren(...index.coins.map(({ id }) => {
-      const option = document.createElement("option");
-      option.value = id;
-      return option;
-    }));
-    const fields = element("chart-numbers");
-    fields.replaceChildren(...Object.entries(INDICATORS).filter(([, item]) => item.numbers).map(([name, item]) =>
-      homeNode("fieldset", "", homeNode("legend", "", item.label), ...item.numbers.map((_, place) => {
+      });
+      return homeNode("div", "", homeNode("label", "", box, item.label), ...(item.numbers ?? []).map((_, place) => {
         const input = document.createElement("input");
         Object.assign(input, { type: "number", min: "1", max: "400", step: name === "boll" && place === 1 ? "0.1" : "1", value: state.numbers[name][place], required: true });
-        input.setAttribute("aria-label", `${item.label} ${item.names?.[place] ?? `第 ${place + 1} 條`}`);
+        input.setAttribute("aria-label", `${item.label} ${item.names?.[place] ?? `第 ${place + 1} 個數字`}`);
         input.addEventListener("change", () => {
           const numbers = state.numbers[name].with(place, input.valueAsNumber);
           if (!validNumbers(name, numbers)) {
@@ -605,7 +829,31 @@
           if (state.shown.has(name)) showIndicators();
         });
         return input;
-      }))));
+      }));
+    }));
+    const types = element("chart-type");
+    types.replaceChildren(...Object.entries(CANDLES).map(([type, label]) => new Option(label, type, false, type === state.candles)));
+    types.addEventListener("change", () => {
+      state.candles = types.value;
+      saveSettings();
+      chart.setStyles(chartStyles());
+    });
+    element("line-bar").replaceChildren(
+      ...Object.entries(LINE_COLOURS).map(([value, label]) => {
+        const item = button(homeNode("i"), { change: "color", value }, () => changeLine({ color: value }));
+        item.setAttribute("aria-label", label);
+        item.title = label;
+        item.style.setProperty("--swatch", `var(--draw-${value})`);
+        return item;
+      }),
+      ...Object.entries(LINE_SIZES).map(([value, label]) => button(label, { change: "size", value }, () => changeLine({ size: Number(value) }))),
+      button("虛線", { change: "dashed" }, () => changeLine({ dashed: !selectedLine().extendData.dashed })),
+      button("刪除", {}, removeSelected));
+    element("chart-coins").replaceChildren(...index.coins.map(({ id }) => {
+      const option = document.createElement("option");
+      option.value = id;
+      return option;
+    }));
     const coin = element("chart-coin");
     coin.addEventListener("focus", () => coin.select());
     coin.addEventListener("input", event => {
@@ -627,7 +875,29 @@
       showButtons();
     });
     element("chart-delete").addEventListener("click", removeSelected);
-    element("chart-clear").addEventListener("click", clearOrRestore);
+    element("chart-clear").addEventListener("click", clearLines);
+    element("chart-undo").addEventListener("click", () => goBack(-1));
+    element("chart-redo").addEventListener("click", () => goBack(1));
+    element("chart-side-toggle").addEventListener("click", () => {
+      state.side = !state.side;
+      saveSettings();
+      showButtons();
+      followPrices();
+    });
+    for (const tab of document.querySelectorAll("#chart-side-tabs button")) {
+      tab.addEventListener("click", () => {
+        state.tab = tab.dataset.side;
+        saveSettings();
+        showButtons();
+        followPrices();
+      });
+    }
+    element("chart-picture").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `${state.coin.id}-${state.period}.png`;
+      link.href = chart.getConvertPictureUrl(true, "png", colour("--card"));
+      link.click();
+    });
     element("chart-plan-lines").addEventListener("click", () => {
       state.planLines = !state.planLines;
       saveSettings();
@@ -646,10 +916,33 @@
     document.addEventListener("fullscreenchange", () => {
       full.textContent = document.fullscreenElement === body ? "離開全螢幕" : "全螢幕";
     });
+    const closeMenus = keep => {
+      for (const menu of document.querySelectorAll(".chart-menu[open]")) if (!menu.contains(keep)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", event => closeMenus(event.target));
     document.addEventListener("keydown", event => {
-      if (!element("view-chart").classList.contains("active") || event.target.closest("input")) return;
-      if (event.key === "Escape") { stopDrawing(); showButtons(); }
-      if (event.key === "Delete" || event.key === "Backspace") removeSelected();
+      if (!shown() || event.target.closest("input, select")) return;
+      const tool = Object.keys(TOOLS).find(name => TOOLS[name].key === event.code);
+      const command = event.ctrlKey || event.metaKey;
+      const letter = event.key.toLowerCase();
+      if (event.key === "Escape") {
+        closeMenus();
+        stopDrawing();
+        selected = null;
+        showButtons();
+      } else if (event.key === "Delete" || event.key === "Backspace") {
+        removeSelected();
+      } else if (command && !event.altKey && (letter === "z" || letter === "y")) {
+        event.preventDefault();
+        goBack(letter === "y" || event.shiftKey ? 1 : -1);
+      } else if (event.altKey && !command && tool) {
+        event.preventDefault();
+        startDrawing(tool);
+      } else if (!command && !event.altKey && /^[a-z]$/.test(letter)) {
+        // The letter goes into the field that takes the focus here.
+        coin.value = "";
+        coin.focus();
+      }
     });
   }
 
@@ -673,6 +966,14 @@
     Object.assign(root.firstElementChild.style, { touchAction: "pan-y", overscrollBehavior: "auto" });
   }
 
+  // The room that the header above and the bar below leave for the chart.
+  function fitScreen() {
+    if (!shown() || document.fullscreenElement) return;
+    const top = element("chart-panel").getBoundingClientRect().top + window.scrollY;
+    const bar = document.querySelector(".status-bar")?.offsetHeight ?? 0;
+    element("view-chart").style.setProperty("--chart-chrome", `${Math.round(top + bar)}px`);
+  }
+
   async function start() {
     await Promise.all([loadCoinPlans(), loadLibrary()]);
     index = planView.index;
@@ -681,15 +982,24 @@
     buildControls();
     element("chart-body").hidden = false;
     chart = globalThis.klinecharts.init("chart-canvas", {
-      locale: "zh-TW", timezone: "Asia/Taipei", styles: chartStyles(), decimalFold: { threshold: 99 }
+      locale: "zh-TW", timezone: "Asia/Taipei", styles: chartStyles(), decimalFold: { threshold: 99 },
+      // A year of daily bars has to fit on a phone.
+      layout: { barSpaceLimit: { min: 0.5 } }
     });
     showScale();
     showIndicators();
     letPageScroll(element("chart-canvas"));
     new ResizeObserver(() => chart.resize()).observe(element("chart-canvas"));
-    new MutationObserver(() => chart.setStyles(chartStyles()))
+    new MutationObserver(() => {
+      chart.setStyles(chartStyles());
+      for (const { id, extendData } of chart.getOverlays({ groupId: DRAWN })) chart.overrideOverlay({ id, styles: lineStyles(extendData) });
+    })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    // The other pages need the live connection for their own coins.
+    new MutationObserver(followPrices).observe(element("view-chart"), { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", fitScreen);
     document.addEventListener("qookey-prices", showPrice);
+    setInterval(() => { if (!document.hidden) showPrice(); }, 1000);
   }
 
   // app.js calls this each time the page is opened. #chart/BTC opens one coin.
@@ -709,6 +1019,7 @@
       return;
     }
     status.textContent = "";
+    fitScreen();
     if (viewFromLocation() !== "chart") return;
     const id = coinFromLocation();
     const coin = index.coins.find(item => item.id === id) ?? state.coin
@@ -716,6 +1027,7 @@
     showPageTime(`${homeTime(index.generatedAtMs)} 更新`, "chart");
     if (coin === state.coin && !again) return showPrice();
     state.coin = coin;
+    if (again) day = { coin: null };
     await show();
   }
 
