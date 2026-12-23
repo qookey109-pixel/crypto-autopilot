@@ -51,6 +51,7 @@ THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
+FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -297,6 +298,22 @@ def hedged_report(
     return {"schema": feedback.HEDGED_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "12", "main_sha": SHA, "plan": HEDGED_PLAN}}
+
+
+def funding_portfolio_report(*, years=(9.0, 0.5, 1.0), chance=0.008, idle=5.3, **change) -> dict:
+    """The same version in one account, on three earlier years of another market."""
+
+    value = hedged_report(years=years, chance=chance, **change)
+    result = value["result"]
+    result.update(year_trades_per_setting=[60.0, 90.0, 70.0], alpha_used=0.05 / 6,
+                  always_hedged_year_return_pct=[1.5, 0.2, 0.3], worst_day_pct=-0.2,
+                  dollar_interest_total_return_pct=idle)
+    result["checks"].update(mean_return_is_significant=chance <= 0.05 / 6,
+                            better_than_dollar_interest=result["total_return_pct"] > idle)
+    result["outcome"] = value["outcome"] = (
+        "PIONEX_CLOSED_YEAR_TEST" if all(result["checks"].values()) else "REJECT")
+    return {**value, "schema": feedback.FUNDING_PORTFOLIO_REPORT,
+            "run": {"run_id": "16", "main_sha": SHA, "plan": FUNDING_PORTFOLIO_PLAN}}
 
 
 def rotation_report(
@@ -1030,6 +1047,48 @@ class HedgedFundingFeedbackTests(unittest.TestCase):
             value["result"][key] = number
             with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
                 explain(value)
+
+
+class FundingPortfolioFeedbackTests(unittest.TestCase):
+    def test_a_rejected_version_is_closed_with_its_causes(self) -> None:
+        for change, failed, causes in (
+            # One sixth of the policy alpha, not the half that the first version could use.
+            ({"chance": 0.009}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"always": 11.0}, ["BETTER_THAN_ALWAYS_HEDGED"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            ({"idle": 11.0}, ["BETTER_THAN_DOLLAR_INTEREST"], ["NOT_BETTER_THAN_IDLE_DOLLARS"]),
+            ({"years": (9.0, -0.5, 1.0), "costs": 900.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(funding_portfolio_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["data_window"]["provider"]),
+                                 ("hedged_funding", "binance_usdm"))
+                self.assertIn("Close hedged funding", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(funding_portfolio_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        # The costs include the spot leg. They come from the plan of the first version.
+        self.assertEqual(record["costs_bps_per_side"],
+                         runner.load(HEDGED_PLAN)["costs_bps_per_side"])
+        plan = runner.load_plan(FUNDING_PORTFOLIO_PLAN)
+        summary = feedback.summarize([*explain(hedged_report()), record])
+        self.assertEqual(summary["trials_spent"], {
+            "pionex_public_futures": 2, "binance_usdm": plan["trial_budget"]["used_by_this_plan"]})
+        spot = next(d for d in summary["development_data"] if d["provider"] == "binance_spot")
+        self.assertIn("SHIBUSDT", spot["symbols"])
+        self.assertEqual((spot["start_utc"], spot["end_exclusive_utc"], len(spot["symbols"])),
+                         ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z",
+                          len(plan["data"]["coins"])))
 
 
 class RotationFeedbackTests(unittest.TestCase):
