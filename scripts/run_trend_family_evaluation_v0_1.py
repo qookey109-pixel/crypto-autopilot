@@ -41,6 +41,7 @@ from crypto_autopilot.research import (
     later_generated_batch_evaluation_v0_1,
     learned_rank_v0_1,
     market_state_selection_v0_1,
+    new_listing_short_v0_1,
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
@@ -126,6 +127,10 @@ PLANS = {
     "learned-rank-later-years-v0-1": (
         "config/learned_rank_later_years_plan_v0_1.json",
         learned_rank_v0_1.evaluate_later_years,
+    ),
+    "new-listing-short-v0-1": (
+        "config/new_listing_short_plan_v0_1.json",
+        new_listing_short_v0_1.evaluate,
     ),
     "trend-ensemble-v0-1": (
         "config/trend_ensemble_plan_v0_1.json",
