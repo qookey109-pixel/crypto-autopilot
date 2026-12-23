@@ -35,11 +35,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
         projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 29)
-        self.assertEqual(projection["summary"]["versionCount"], 30)
+        self.assertEqual(projection["summary"]["strategyCount"], 30)
+        self.assertEqual(projection["summary"]["versionCount"], 31)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 25, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 26, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -135,6 +135,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("LEARNED_RANK", "v0.1"): (1, 5),
             ("NEW_LISTING_SHORT", "v0.1"): (1, 5),
             ("ORDER_FLOW_RANK", "v0.1"): (1, 5),
+            ("CRASH_REBOUND", "v0.1"): (1, 5),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -231,6 +232,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         record = records["ORDER_FLOW_RANK"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "5 年中只有 3 年獲利")
+        record = records["CRASH_REBOUND"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertEqual(record["research"]["reason"], "5 年中只有 1 年獲利")
         record = records["TREND_ENSEMBLE"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")

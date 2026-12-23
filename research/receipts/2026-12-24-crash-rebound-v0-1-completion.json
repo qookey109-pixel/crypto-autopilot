@@ -1,0 +1,154 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-24",
+  "strategy": "CRASH_REBOUND",
+  "repository_main_at_execution": "18982431fc5e96d9a109fbeb7efddbd0e3bce66f",
+  "plan": "config/crash_rebound_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-24-crash-rebound-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51447986237,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-24-crash-rebound-v0-1-report.json",
+    "sha256": "4d111fc7c7b327ec669028a575dbbbccf3b5219c89741841f1f7698ad4f2dd87",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "relabeled_as_pionex": false,
+    "provider_requests": 50516,
+    "candles": 2121390,
+    "coin_months": 12508,
+    "rows_sha256": "24199c83f436b371a69c4498477ee7f1ff44507da13d069ab65fa07171e51d3a",
+    "missing_coin_months": 101,
+    "half_hours_sha256": "faf85c3e685e0a883c31aea80358e8515f8ac4f49db8c12a7e88ddeb52ba0d40"
+  },
+  "coverage": {
+    "coins_with_candles": 463,
+    "eligible_coins_per_day": {
+      "fewest": 24,
+      "median": 139.0,
+      "most": 372
+    },
+    "splits_at_a_new_price_unit": 0
+  },
+  "update_period": [
+    "2020-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 1,
+    "versions": {
+      "CRASH_REBOUND": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          277.9046404456278,
+          -29.962317664481663,
+          -53.380997502471075,
+          -58.012257283632806,
+          -32.41298370607121
+        ],
+        "year_buy_and_hold_return_pct": [
+          557.5359271629746,
+          -37.689821869454896,
+          -30.767030415632814,
+          53.46880353339323,
+          -31.23995721522148
+        ],
+        "year_trades": [
+          {
+            "average_result_pct": 1.9439788817046513,
+            "median_result_pct": 1.091034486730601,
+            "share_with_profit": 0.5502450980392157,
+            "trades": 2448
+          },
+          {
+            "average_result_pct": 0.04077908564767832,
+            "median_result_pct": 0.30989933005962844,
+            "share_with_profit": 0.5180580224985198,
+            "trades": 3378
+          },
+          {
+            "average_result_pct": 0.491745121236392,
+            "median_result_pct": 0.08508398858949576,
+            "share_with_profit": 0.5065934065934066,
+            "trades": 2730
+          },
+          {
+            "average_result_pct": 0.26998323381357703,
+            "median_result_pct": 0.4182841641262208,
+            "share_with_profit": 0.5285633484162896,
+            "trades": 3536
+          },
+          {
+            "average_result_pct": 1.2686233415569246,
+            "median_result_pct": 1.2542154499451583,
+            "share_with_profit": 0.5767316466196599,
+            "trades": 4822
+          }
+        ],
+        "total_return_pct": -64.98430349069932,
+        "total_return_with_stress_costs_pct": -99.50135450794728,
+        "total_return_without_best_coins_pct": -84.5867498764653,
+        "best_coins": [
+          "DOGEUSDT",
+          "VOXELUSDT",
+          "FTMUSDT",
+          "AVAXUSDT",
+          "PEOPLEUSDT"
+        ],
+        "annualized_sharpe": 0.10733434945390757,
+        "always_held_sharpe": 0.704259868341144,
+        "daily_drawdown_pct": 94.94970316982932,
+        "half_hour_drawdown_pct": 95.3333256063672,
+        "worst_day_pct": -34.71699857556113,
+        "average_exposure": 0.38724306791613367,
+        "largest_daily_exposure": 1.0,
+        "share_of_days_without_a_position": 0.08981380065717415,
+        "result_parts_pct": {
+          "fees": -70.90188820016316,
+          "funding": 93.76667093777019,
+          "price": 201.512249382956,
+          "slippage": -177.10358631337098
+        },
+        "coins_held": 431,
+        "alpha_used": 0.0038461538461538464,
+        "year_trades_per_setting": [
+          2448,
+          3378,
+          2730,
+          3536,
+          4822
+        ],
+        "bootstrap_p_value": 0.398,
+        "moment_p_value": 0.978,
+        "failed_checks": [
+          "better_sharpe_than_always_held",
+          "mean_return_is_significant",
+          "moment_is_significant",
+          "profit_after_stress_costs",
+          "profit_exceeds_drawdown",
+          "profit_in_every_year",
+          "profit_without_best_coins"
+        ],
+        "settings_with_profit_in_every_year": 0
+      }
+    }
+  },
+  "decision": "Buying after a sudden crash is closed on these five years. The account lost 65 percent, earned money only in the first year and fell 95 percent from its peak, and no check passed except the number of coins. The average trade did earn money in every year, as in the source of the idea, 0.8 percent after costs. But that average counts every trade equally. Most crashes come together, and the account has only ten places for them. Weighted by the money in each trade, the average is 0.07 percent. The same trades at random moments of the same month earned more. No other fall, holding time, size, stop or hedge is tested on these years. Only new prices can say more.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}

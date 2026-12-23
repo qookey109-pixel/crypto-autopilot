@@ -154,16 +154,17 @@
       "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json",
       "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
       "research/receipts/2026-12-24-order-flow-rank-v0-1-completion.json",
+      "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 29,
-      "versionCount": 30,
+      "strategyCount": 30,
+      "versionCount": 31,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 25,
+        "REJECTED": 26,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -2205,6 +2206,82 @@
                   "lowestPct": -4.318385670783675,
                   "medianPct": -4.318385670783675,
                   "highestPct": -4.318385670783675,
+                  "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "CRASH_REBOUND",
+        "name": "暴跌後買進，24 小時後賣出（2020 到 2025 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "5 年中只有 1 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-24",
+          "evidence": "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
+          "runId": 51447986237
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（半小時跌 4% 後買進，最多 10 個幣）在最差一年的成績，交易數是每種設定的平均",
+          "period": "2020-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -58.012257283632806,
+          "winRatePct": null,
+          "maxDrawdownPct": 94.94970316982932,
+          "sharpe": 0.10733434945390757,
+          "profitFactor": null,
+          "tradeCount": 3536
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-24-crash-rebound-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）：半小時跌 4% 後買進，最多 10 個幣",
+              "candidateCount": 1,
+              "years": [
+                {
+                  "lowestPct": 277.9046404456278,
+                  "medianPct": 277.9046404456278,
+                  "highestPct": 277.9046404456278,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -29.962317664481663,
+                  "medianPct": -29.962317664481663,
+                  "highestPct": -29.962317664481663,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -53.380997502471075,
+                  "medianPct": -53.380997502471075,
+                  "highestPct": -53.380997502471075,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -58.012257283632806,
+                  "medianPct": -58.012257283632806,
+                  "highestPct": -58.012257283632806,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -32.41298370607121,
+                  "medianPct": -32.41298370607121,
+                  "highestPct": -32.41298370607121,
                   "profitableCount": 0
                 }
               ]
