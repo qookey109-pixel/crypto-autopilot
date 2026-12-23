@@ -7,7 +7,7 @@ const TRADERS_LATE_MS = 6 * 60 * 60 * 1000;
 const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
-  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變",
+  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約那一邊被強制平倉"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
@@ -50,6 +50,7 @@ function traderHolding(row, control) {
   if (row.coinsNow) return traderHeadNow(row);
   if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
   if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
+  if (row.style === "FUNDING_RANKING") return "每天比較所有幣過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一。";
   if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
   return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
     ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`;

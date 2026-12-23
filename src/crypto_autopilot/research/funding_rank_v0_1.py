@@ -28,7 +28,8 @@ class Lane(rotation.Lane):
     def __init__(self, coin: panel.Coin):
         super().__init__(coin)
         points = coin.series.funding
-        times = [point.time_ms for point in points]
+        times = rotation.payment_times(points)
+        self.payment_times = times
         paid = [0.0, *accumulate(point.rate for point in points)]
         # The sum of all rates that were published before a day opens. A payment at the
         # moment of the open is left out, because the order is placed at that moment.

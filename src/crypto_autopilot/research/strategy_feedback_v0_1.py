@@ -1301,7 +1301,8 @@ def trader_record(
             {"net_pnl_usd": t["netPnlUsd"], "fees_usd": t["feesUsd"], "r_multiple": t.get("r"),
              "exit_reason": t["exitReason"]} for row in rows for t in row["closed"]], policy)
         equity = rows[-1]["equityUsd"]
-        if entry.get("kind") == "RANKING" and measured["closed_trades"] >= policy["minimum_trades"]:
+        compares = entry.get("kind") in ("RANKING", "FUNDING_RANKING")
+        if compares and measured["closed_trades"] >= policy["minimum_trades"]:
             # A ranking sells what fell behind and keeps what rises, so its closed positions
             # alone look too bad. The value of the whole account counts instead.
             code = "PAPER_PROFITABLE_SO_FAR" if equity > capital else "PAPER_LOSES_AFTER_COSTS"

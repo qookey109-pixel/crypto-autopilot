@@ -104,6 +104,7 @@
     }
   },
   "decision": "Ranking coins by their funding is closed on these years. The plan fixed this before the run, and no other version is tested on them.",
+  "found_after_the_run": "Some funding times in the Binance archives lie a few milliseconds after the hour. A position opened at that moment then received that payment and missed the last one before it was closed. For this ranking the first payment is usually the larger one, so the result is slightly too good: by at most about one of the 21 payments of each position, or 1.6 of the 33.1 points of funding. The outcome stays REJECT. The runs 51277301337 and 51346533395 used the same calculation, with a smaller effect. Later runs use rounded times.",
   "authority": {
     "strategy_registration_authorized": false,
     "paper_submission_authorized": false,

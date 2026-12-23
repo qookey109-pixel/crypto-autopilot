@@ -6,6 +6,7 @@ import math
 import random
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -52,6 +53,15 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(lane.score(FIRST + 10, 7), 0.0)
         self.assertAlmostEqual(lane.score(FIRST + 11, 7), -0.003 / 7)
         self.assertAlmostEqual(lane.score(FIRST + 17, 7), -0.003)
+
+    def test_a_late_time_stamp_does_not_move_a_payment(self) -> None:
+        exact = _coin("A", lambda d: 0.001 * (d % 5), days=30)
+        shifted = replace(
+            exact, funding=tuple(replace(p, time_ms=p.time_ms + 7) for p in exact.funding))
+        first, second = _lane(exact), _lane(shifted)
+        self.assertEqual(first.funding, second.funding)
+        for day in range(FIRST + 7, FIRST + 30):
+            self.assertEqual(first.score(day, 7), second.score(day, 7))
 
     def test_equal_scores_divide_the_places_that_are_left(self) -> None:
         found = ranks.shares({0: 5.0, 1: 1.0, 2: 1.0, 3: 1.0, 4: 0.0}, 2)
