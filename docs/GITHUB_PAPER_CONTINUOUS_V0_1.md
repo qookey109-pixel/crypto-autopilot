@@ -124,7 +124,7 @@ The strategy registry is empty, so every decision is still `NO_TRADE` or
 strategy that exists only in the test file. Once a strategy is registered:
 
 1. `load_qualified_strategies` binds the registry entry to its reviewed code, its
-   qualification receipt and its passed [Shadow review](STRATEGY_SHADOW_VALIDATION_V0_1.md).
+   qualification receipt and its passed [Shadow report](STRATEGY_SHADOW_VALIDATION_V0_1.md).
    A changed file or a missing receipt stops the run.
 2. The existing router must match the strategy's family, market and regime. The
    strategy then names a stop, a target and the maximum holding time it was tested
@@ -134,8 +134,10 @@ strategy that exists only in the test file. Once a strategy is registered:
 4. The existing candidate adapter, portfolio admission and Paper lifecycle decide
    on the entry. The next cycles manage the exit.
 
-Registering a strategy is the owner's decision. It takes one reviewed pull request
-with the entry rule, the registry entry and both receipts. Nothing here promotes one.
+A strategy that passes every gate is registered without a further approval, as the
+[owner decided on 2026-12-23](../research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json).
+The weekly Shadow check opens the pull request with the registry entry and the receipt,
+and it merges after all tests pass. This account itself never promotes a strategy.
 
 New entries need the daily market context, so they are possible in one cycle per
 day. Open positions are managed in every cycle, also without market data for new

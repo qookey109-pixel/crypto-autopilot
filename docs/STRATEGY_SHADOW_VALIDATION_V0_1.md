@@ -1,16 +1,19 @@
 # 策略 Shadow 驗證 V0.1
 
-2026-12-22 台北時間 · CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER · 每月額外費用 USD 0
+2026-12-23 台北時間 · CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER · 每月額外費用 USD 0
 
-Shadow 位在「研究合格」與「Paper 准入審查」之間。它用策略登記之後才收集到的派網行情，檢查同一份進場規則是否仍然有效。[設定檔](../config/strategy_shadow_validation_v0_1.json)固定範圍，[登錄表](../config/strategy_shadow_registry_v0_1.json)目前是空的，因為還沒有研究合格的策略。
+Shadow 位在「研究合格」與「正式模擬帳戶」之間。它用策略登記之後才收集到的派網行情，檢查同一份進場規則是否仍然有效。[設定檔](../config/strategy_shadow_validation_v0_1.json)固定範圍，[登錄表](../config/strategy_shadow_registry_v0_1.json)目前是空的，因為還沒有研究合格的策略。
 
 ## 流程
 
-1. 策略研究合格後，用一個經審查的 PR 加入 Shadow 登錄表。登記綁定進場規則的程式碼、本設定檔與研究收據的雜湊，任一項改變就停止。
-2. 沿用[既有的行情收集](PROSPECTIVE_SHADOW_COLLECTION_RUNTIME_V0_1.md)，不新增排程。只有收集當時的 `main` 已含有同一筆登記，那次行情才算數，所以規則一定早於資料。
-3. 手動啟動 [workflow](../.github/workflows/strategy-shadow-validation-v0-1.yml) 查看進度。觀察期未滿只顯示天數與資料缺口，不顯示績效，避免提早挑選結果。
+1. 策略研究合格後，用一個通過測試的 PR 加入 Shadow 登錄表。登記綁定進場規則的程式碼、本設定檔與研究收據的雜湊，任一項改變就停止。名稱、幣種、市場狀態與持有時間上限也在這時寫定，之後不再選擇。
+2. 沿用[既有的行情收集](PROSPECTIVE_SHADOW_COLLECTION_RUNTIME_V0_1.md)。只有收集當時的 `main` 已含有同一筆登記，那次行情才算數，所以規則一定早於資料。
+3. [Workflow](../.github/workflows/strategy-shadow-validation-v0-1.yml) 每週一（UTC）在行情收集完成後自動檢查，也可以手動啟動。觀察期未滿只顯示天數與資料缺口，不顯示績效，避免提早挑選結果。
 4. 觀察期滿後計算一次固定結果。重跑會得到相同結果。
-5. 擁有者審查後，把報告存成 `decision` 為 `SHADOW_PASSED` 的收據。模擬帳戶的登記必須附上這份收據，否則程式拒絕載入。登記還要寫明測試時的 `maximum_holding_ms`，用來分成短線、波段或長線。Shadow 通過不等於 Paper 准入。
+5. 通過後，同一次執行會自動開一個 PR：保存報告為收據、把登記移到[模擬帳戶的登錄表](../config/paper_strategy_registry_v0_2.json)、更新網站資料。測試全部通過就自動合併，下一次模擬交易開始使用。任何測試不通過，PR 就留著，策略不會進入模擬帳戶。
+6. PR 會指派給擁有者並列出成績，GitHub 會寄出通知。模擬帳戶最多同時登記 5 個策略，超過時程式停止。
+
+擁有者在 2026-12-23 決定，通過全部驗證的策略不需要再批准，見[授權收據](../research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json)。真實下單仍然禁止，AI 模型也不會自動晉升。
 
 ## 計算方式
 
@@ -24,26 +27,27 @@ Shadow 位在「研究合格」與「Paper 准入審查」之間。它用策略�
 
 ## 判定
 
-門檻都來自既有設定，沒有新增或降低。60 天是[防過度擬合檢查](../config/strategy_edge_validation_v0_1.json)要求的 60 筆每日觀測與[Shadow 分析](../config/prospective_shadow_analysis_v0_1.json)要求的 30 天，取較長者。
+門檻都來自既有設定，沒有降低。交易筆數原本由審查判斷，取消審查後改成明確的門檻：所有幣種合計至少 5 筆，也就是每年 30 筆的 60 天份。60 天是[防過度擬合檢查](../config/strategy_edge_validation_v0_1.json)要求的 60 筆每日觀測與[Shadow 分析](../config/prospective_shadow_analysis_v0_1.json)要求的 30 天，取較長者。
 
 | 狀態 | 意義 |
 | --- | --- |
 | `COLLECTING` | 觀察期未滿 |
 | `DATA_GAP` | 缺少 K 線或資金費率，不產生結果 |
-| `NOT_ENOUGH_TRADES` | 至少一個幣種在觀察期內沒有交易 |
+| `NOT_ENOUGH_TRADES` | 至少一個幣種在觀察期內沒有交易，或合計不到 5 筆 |
 | `NOT_PASSED` | 有交易的幣種未達門檻 |
-| `READY_FOR_HUMAN_REVIEW` | 每個幣種的年化 Sharpe 不低於 0，壓力成本下仍獲利。等待擁有者審查 |
+| `PASSED` | 每個幣種的年化 Sharpe 不低於 0，壓力成本下仍獲利。自動登記到模擬帳戶 |
 
 ## 限制
 
 - 行情收集的[授權期限](../config/prospective_shadow_collection_runtime_v0_2.json)到 2027-07-04 16:00（台北）為止。擁有者於 2026-12-22 同意從 1 月 4 日延長。策略最晚要在 5 月初登記，60 天才來得及走完。
 - 收集檔保留 90 天，因此期滿後要在 30 天內計算並保存結果。
 - 收集實際上約每 8 至 10 小時一次。兩次之間出現又消失的訊號不會被看到，交易筆數會偏少。
-- 60 天的交易只能檢查方向與行為是否與研究一致，不能證明策略有優勢。交易筆數沒有既有的最低標準，報告會列出，由審查判斷。
+- 60 天的交易只能檢查方向與行為是否與研究一致，不能證明策略有優勢。
+- 每個幣種都必須有交易而且獲利，這條規則是為少數幾個幣種訂的。交易全部幣種的策略幾乎不可能通過，需要先另訂合理的規則。
 - 不檢查市場狀態與策略路由。這兩項由模擬帳戶在進場時檢查。
 
 研究、Shadow 與 Paper 的結果分開保存。Shadow 只寫入自己的報告，不讀寫模擬帳戶的帳本。
 
 ## 驗證
 
-`tests/test_strategy_shadow_v0_1.py` 用只存在於測試檔的策略走完整條流程：登記、收集、期滿判定、審查收據、載入模擬帳戶。登錄表空白時，workflow 只核對最近 20 份收集檔能否讀取與通過驗證。
+`tests/test_strategy_shadow_v0_1.py` 用只存在於測試檔的策略走完整條流程：登記、收集、期滿判定、自動登記、載入模擬帳戶。登錄表空白時，workflow 只核對最近 20 份收集檔能否讀取與通過驗證。

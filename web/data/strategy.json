@@ -128,7 +128,7 @@
       "config/strategy_v0_1.json",
       "config/strategy_library_v0_1.json",
       "config/strategy_family_validation_v0_1.json",
-      "config/cloud_paper_strategy_registry_v0_1.json",
+      "config/paper_strategy_registry_v0_2.json",
       "config/zec_strategy_v0_3_development_matrix_v0_1.json",
       "config/zec_strategy_v0_4_development_matrix_v0_1.json",
       "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
@@ -166,7 +166,7 @@
       "status": "EMPTY_NO_ELIGIBLE_STRATEGIES",
       "admittedCount": 0,
       "modelQuality": "REJECT",
-      "source": "config/cloud_paper_strategy_registry_v0_1.json"
+      "source": "config/paper_strategy_registry_v0_2.json"
     },
     "directions": [
       {

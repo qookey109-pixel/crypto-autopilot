@@ -1,6 +1,6 @@
 {
   "schema": "qookey-strategy-shadow-registry-v0.1",
   "strategies": [],
-  "automatic_promotion": false,
-  "note": "Holds research-qualified strategies that are being watched on new market data. An entry needs a reviewed pull request and grants no Paper access."
+  "automatic_promotion": true,
+  "note": "Holds research-qualified strategies that are being watched on new market data. A tested pull request adds an entry. The weekly Shadow check moves it to the Paper registry when it passes every gate."
 }

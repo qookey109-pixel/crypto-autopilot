@@ -5,6 +5,7 @@ import unittest
 
 from crypto_autopilot.paper.cloud_budget_v0_1 import CloudBudgetPolicy
 from crypto_autopilot.paper.cloud_loop_v0_1 import MAXIMUM_START_DELAY_MS
+from crypto_autopilot.paper.qualified_entries_v0_1 import load_qualified_strategies
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,3 +98,14 @@ class CloudPaperLoopContractTests(unittest.TestCase):
         self.assertEqual(registry["model_quality"], "REJECT")
         self.assertFalse(registry["production_fixture_admission"])
         self.assertFalse(registry["automatic_promotion"])
+
+    def test_paper_account_registry_has_only_strategies_that_the_loader_accepts(self):
+        registry = json.loads(
+            (ROOT / "config/paper_strategy_registry_v0_2.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            len(load_qualified_strategies(registry, ROOT)), len(registry["strategies"])
+        )
+        self.assertEqual(registry["model_quality"], "REJECT")
+        self.assertFalse(registry["production_fixture_admission"])
+        self.assertTrue(registry["automatic_promotion"])

@@ -31,7 +31,7 @@ from crypto_autopilot.research import strategy_feedback_v0_1 as feedback
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/strategy_feedback_v0_1.json"
-REGISTRY = "config/cloud_paper_strategy_registry_v0_1.json"
+REGISTRY = "config/paper_strategy_registry_v0_2.json"
 PAPER_WORKFLOW = "GitHub Paper continuous account V0.1"
 README = "Research feedback records. Append-only. No strategy, order or account is changed here.\n"
 PATHS = re.compile(r"README\.md|(evidence|feedback|closed|proposals)/[a-z0-9_-]+\.json")
