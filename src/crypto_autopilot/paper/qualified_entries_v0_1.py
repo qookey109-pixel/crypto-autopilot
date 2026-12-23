@@ -45,7 +45,7 @@ class EntryLevels:
 # Closed 60M candles, oldest first, and the current ask. None means no signal.
 EntryRule = Callable[[Sequence[Candle], float], EntryLevels | None]
 
-# A reviewed pull request adds a rule here together with its registry entry.
+# A tested pull request adds a rule here together with its Shadow registration.
 ENTRY_RULES: Mapping[str, EntryRule] = {}
 
 
@@ -102,8 +102,8 @@ def read_receipt(root: Path, path: object, sha256: object, name: str) -> dict[st
     return json.loads(body)
 
 
-def _require_shadow_review(registration: Mapping[str, Any], root: Path) -> None:
-    """Paper needs a reviewed Shadow report for exactly this strategy and code."""
+def _require_shadow_pass(registration: Mapping[str, Any], root: Path) -> None:
+    """Paper needs a passed Shadow report for exactly this strategy and code."""
     qualification = registration["qualification"]
     review = read_receipt(root, qualification.get("shadow_receipt_path"),
                           qualification.get("shadow_receipt_sha256"), "SHADOW")
@@ -111,13 +111,28 @@ def _require_shadow_review(registration: Mapping[str, Any], root: Path) -> None:
     if (
         review.get("decision") != "SHADOW_PASSED"
         or not isinstance(report, dict)
-        or report.get("state") != "READY_FOR_HUMAN_REVIEW"
+        or report.get("state") != "PASSED"
         or report.get("report_id") != _canonical_sha256(
             {key: value for key, value in report.items() if key != "report_id"})
         or report.get("strategy_id") != registration["strategy_id"]
         or report.get("implementation_sha256") != registration["implementation_sha256"]
     ):
-        raise StrategyNotExecutable("SHADOW_REVIEW_NOT_PASSED")
+        raise StrategyNotExecutable("SHADOW_NOT_PASSED")
+
+
+def validate_paper_entries(registry: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    """Check everything about the registrations that needs neither code nor receipts."""
+    registrations: dict[str, Mapping[str, Any]] = validate_strategy_registry(registry)
+    for strategy_id, registration in registrations.items():
+        if STRATEGY_ID.fullmatch(strategy_id) is None:
+            raise StrategyNotExecutable("STRATEGY_ID_INVALID")
+        # The tested limit decides the horizon. None is a strategy without one.
+        limit = registration.get("maximum_holding_ms", 0)
+        if limit is not None and (type(limit) is not int or limit <= 0):
+            raise StrategyNotExecutable("STRATEGY_HOLDING_TIME_MISSING")
+        if registration["strategy_family"] not in OVERLAP_GROUPS:
+            raise StrategyNotExecutable("STRATEGY_FAMILY_UNKNOWN")
+    return registrations
 
 
 def load_qualified_strategies(
@@ -126,14 +141,7 @@ def load_qualified_strategies(
 ) -> tuple[QualifiedStrategy, ...]:
     """Bind each registration to its reviewed code and its recorded evidence."""
     output = []
-    registrations: Mapping[str, Mapping[str, Any]] = validate_strategy_registry(registry)
-    for strategy_id, registration in registrations.items():
-        if STRATEGY_ID.fullmatch(strategy_id) is None:
-            raise StrategyNotExecutable("STRATEGY_ID_INVALID")
-        # The tested limit decides the horizon. None is a strategy without one.
-        limit = registration.get("maximum_holding_ms", 0)
-        if limit is not None and (type(limit) is not int or limit <= 0):
-            raise StrategyNotExecutable("STRATEGY_HOLDING_TIME_MISSING")
+    for strategy_id, registration in validate_paper_entries(registry).items():
         rule = rules.get(strategy_id)
         if rule is None:
             raise StrategyNotExecutable("STRATEGY_RULE_MISSING")
@@ -146,7 +154,7 @@ def load_qualified_strategies(
         if (not isinstance(report, dict) or _canonical_sha256(report)
                 != qualification["family_validation_report_sha256"]):
             raise StrategyNotExecutable("FAMILY_VALIDATION_REPORT_MISMATCH")
-        _require_shadow_review(registration, root)
+        _require_shadow_pass(registration, root)
         output.append(QualifiedStrategy(registration, report, rule))
     return tuple(output)
 

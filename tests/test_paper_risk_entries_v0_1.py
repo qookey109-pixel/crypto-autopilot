@@ -95,7 +95,7 @@ def regime(now: int) -> MarketRegimeSnapshot:
 
 def shadow_report(strategy: str, code: str) -> dict:
     report = {"strategy_id": strategy, "implementation_sha256": code,
-              "state": "READY_FOR_HUMAN_REVIEW"}
+              "state": "PASSED"}
     return {**report, "report_id": _canonical_sha256(report)}
 
 
@@ -344,7 +344,7 @@ class StrategyBindingTests(unittest.TestCase):
         ):
             with self.subTest(report=report):
                 self.registry = register(self.root, shadow=report)
-                self.rejected("SHADOW_REVIEW_NOT_PASSED")
+                self.rejected("SHADOW_NOT_PASSED")
         self.registry = register(self.root)
         qualification = self.registry["strategies"][0]["qualification"]
         qualification["shadow_receipt_sha256"] = "0" * 64
