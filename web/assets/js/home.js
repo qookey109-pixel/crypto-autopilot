@@ -192,7 +192,7 @@ function renderHomeJobs(report) {
     document.getElementById("system-title").textContent = title;
     document.getElementById("system-subtitle").textContent = subtitle;
     document.getElementById("system-summary").textContent = note;
-    ["system-failed", "system-late", "system-updated"]
+    ["system-failed", "system-late"]
       .forEach((id, index) => { document.getElementById(id).textContent = facts[index] ?? "—"; });
   };
   if (!cloudRunReportIsSafe(report)) {
@@ -229,7 +229,7 @@ function renderHomeJobs(report) {
     .map(([title, names]) => (names.length ? `${title}：${names.join("、")}。` : "")).join("");
   show(`${jobs.length} 項排程，`, good === jobs.length ? "全部正常。" : `${good} 項正常。`,
     `${troubles}${old ? "這是較舊的紀錄，請重新整理。" : ""}`,
-    `${failed.length} 項`, `${late.length} 項`, homeTime(report.observedAtUtc));
+    `${failed.length} 項`, `${late.length} 項`);
   drawStateBar(document.getElementById("system-share"), [
     { label: "正常", tone: "ok", count: good }, { label: HOME_LATE, tone: "active", count: late.length },
     { label: "已修好", tone: "idle", count: repaired.length }, { label: "失敗", tone: "bad", count: failed.length }

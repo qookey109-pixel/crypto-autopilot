@@ -15,7 +15,7 @@
 .opening-list > :nth-child(1) { --step: 2; }
 .opening-list > :nth-child(2) { --step: 3; }
 .opening-list > :nth-child(3), .opening .main-button, .market-cells { --step: 4; }
-.opening-list > :nth-child(4), .opening .plan-periods, .opening > .state-bar { --step: 5; }
+.opening-list > :nth-child(4), .opening .plan-periods, .opening .state-bar { --step: 5; }
 .market-cells + .market-note { --step: 5; }
 .plan-periods + .market-note { --step: 6; }
 

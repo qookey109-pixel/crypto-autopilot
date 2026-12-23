@@ -652,7 +652,7 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
   const show = (title, subtitle, ...stages) => {
     document.querySelector("#strategy-title").textContent = title;
     document.querySelector("#strategy-subtitle").textContent = subtitle;
-    ["#strategy-qualified", "#strategy-shadow", "#strategy-paper-admission", "#strategy-updated"]
+    ["#strategy-qualified", "#strategy-shadow", "#strategy-paper-admission"]
       .forEach((id, index) => { document.querySelector(id).textContent = stages[index] ?? "未取得"; });
   };
   const share = renderStrategyShare(document.querySelector("#strategy-share"), projection);
@@ -674,8 +674,7 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
   const { summary, records } = projection;
   const qualified = summary.latestResearchCounts.RESEARCH_QUALIFIED || 0;
   show(`${summary.strategyCount} 個策略，`, qualified ? `${qualified} 個通過歷史驗證。` : "還沒有一個通過驗證。",
-    `${qualified} 個`, `${number(summary.shadowPassedCount, 0)} 個`, `${number(summary.paperAdmittedCount, 0)} 個`,
-    Number.isFinite(generatedAt) ? homeTime(generatedAt) : "未提供");
+    `${qualified} 個`, `${number(summary.shadowPassedCount, 0)} 個`, `${number(summary.paperAdmittedCount, 0)} 個`);
 
   directionsRoot.innerHTML = projection.directions.map(direction => {
     const families = Array.isArray(direction.libraryFamilies) ? direction.libraryFamilies : [];
@@ -1711,13 +1710,11 @@ const titles = {
   plans: "交易方案",
   chart: "圖表",
   "data-health": "資料健康度",
-  signals: "交易訊號",
   strategy: "策略",
   traders: "策略比較",
   positions: "模擬持倉",
   trades: "模擬交易",
   performance: "績效中心",
-  backtests: "回測",
   forecasts: "預測",
   system: "系統",
   gates: "風險與閘門"
@@ -1732,9 +1729,12 @@ function coinFromLocation() {
   }
 }
 
+// Two former pages are sections of the strategy page now. Their addresses still work.
+const MOVED_SECTIONS = { signals: "signals", backtests: "backtests-evidence", "backtests-evidence": "backtests-evidence" };
+
 function viewFromLocation() {
   const [requested] = window.location.hash.replace(/^#/, "").split("/");
-  if (requested === "backtests-evidence") return "backtests";
+  if (Object.hasOwn(MOVED_SECTIONS, requested)) return "strategy";
   return Object.hasOwn(titles, requested) ? requested : "overview";
 }
 
@@ -1748,7 +1748,9 @@ function activateView(view, { updateHistory = false } = {}) {
   document.querySelectorAll(".nav-marks i").forEach(mark => {
     mark.classList.toggle("active", mark.dataset.group === group);
   });
-  document.querySelectorAll("[data-opening]").forEach(item => { item.hidden = item.dataset.opening !== group; });
+  // The first page of a section opens with its summary. The others start with their content.
+  const first = !subNav || subNav.querySelector(".sub-nav-item").dataset.view === view;
+  document.querySelectorAll("[data-opening]").forEach(item => { item.hidden = !first || item.dataset.opening !== group; });
   pageGroup = group;
   showPageTime();
   openMenu(false);
@@ -1775,10 +1777,12 @@ function activateView(view, { updateHistory = false } = {}) {
   // Another tab of the same section keeps the tabs where they are on the screen.
   if (!sameGroup) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   showReadShare();
-  if (view === "backtests" && window.location.hash === "#backtests-evidence") {
-    const evidence = document.querySelector("#backtests-evidence");
-    evidence?.scrollIntoView({ block: "start", behavior: "auto" });
-    evidence?.focus({ preventScroll: true });
+  const moved = window.location.hash.slice(1);
+  if (view === "strategy" && Object.hasOwn(MOVED_SECTIONS, moved)) {
+    const section = document.getElementById(MOVED_SECTIONS[moved]);
+    section.closest("details").open = true;
+    section.scrollIntoView({ block: "start", behavior: "auto" });
+    section.focus({ preventScroll: true });
   }
   if (view === "plans") openCoinPlans(coinFromLocation());
   if (view === "chart") QookeyChart.open();

@@ -208,12 +208,32 @@ test("the data page counts the pairs and names those that need a review", async 
   await expect(page.locator("#alternative-assets-note")).toContainText("已過，沒有新的排程");
 });
 
+test("every page shows its content on the first screen and its tabs keep their place", async ({ page }) => {
+  for (const [width, height, content] of [[390, 844, 640], [1280, 764, 480]]) {
+    await page.setViewportSize({ width, height });
+    for (const view of ["plans", "performance", "positions", "trades", "strategy", "traders", "forecasts", "system", "data-health", "gates"]) {
+      await page.goto(`./#${view}`, { waitUntil: "networkidle" });
+      // The plans page also chooses its period in the coloured part.
+      const top = (await page.locator(`#view-${view}`).boundingBox()).y;
+      expect.soft(top, `${view} at ${width}px`).toBeLessThan(view === "plans" ? content + 90 : content);
+    }
+  }
+  // The summary belongs to the first page of a section. The tabs do not move when it goes.
+  const tabs = page.locator('.sub-nav[data-group="system"]');
+  await page.goto("./#system");
+  const place = await tabs.boundingBox();
+  await expect(page.locator('[data-opening="system"]')).toBeVisible();
+  await tabs.getByRole("button", { name: "風險與閘門" }).click();
+  await expect(page.locator('[data-opening="system"]')).toBeHidden();
+  expect(await tabs.boundingBox()).toEqual(place);
+});
+
 test("the tab bar fades at the right edge only while more tabs are hidden", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("./#strategy");
   const bar = page.locator('.sub-nav[data-group="strategy"]');
   const hidden = () => bar.evaluate(el => el.scrollWidth - el.clientWidth);
-  await bar.evaluate(el => { el.style.width = "160px"; window.dispatchEvent(new Event("resize")); });
+  await bar.evaluate(el => { el.style.flex = "0 0 160px"; window.dispatchEvent(new Event("resize")); });
   expect(await hidden()).toBeGreaterThan(4);
   await expect(bar).toHaveClass(/is-cut/);
   await bar.evaluate(el => { el.scrollLeft = el.scrollWidth; });
@@ -236,5 +256,5 @@ test("strategy states stay separate from Shadow and Paper", async ({ page }) => 
   await expect(page.locator("#home-strategy-bar .run-cell")).toHaveCount(3);
   await page.goto("./#strategy");
   await expect(page.locator('[data-opening="strategy"]').getByRole("heading")).toHaveText("5 個策略，1 個通過歷史驗證。");
-  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["1 個", "1 個", "1 個", "12/23 05:26"]);
+  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["1 個", "1 個", "1 個"]);
 });

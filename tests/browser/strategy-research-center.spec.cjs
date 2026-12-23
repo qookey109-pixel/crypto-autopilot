@@ -183,7 +183,7 @@ test("missing qualification data is not shown as zero", async ({ page }) => {
   await route(page, { status: 404, body: "" });
   await page.goto("./#strategy");
   await expect(page.locator("#strategy-qualification-status")).toContainText("無法取得或核對");
-  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["未取得", "未取得", "未取得", "未取得"]);
+  await expect(page.locator('[data-opening="strategy"] dd')).toHaveText(["未取得", "未取得", "未取得"]);
   await expect(page.locator("#strategy-share")).toBeHidden();
 });
 
