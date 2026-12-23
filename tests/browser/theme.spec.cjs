@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const VIEWS = ["overview", "plans", "performance", "positions", "trades", "strategy", "traders",
+const VIEWS = ["overview", "plans", "chart", "performance", "positions", "trades", "strategy", "traders",
   "signals", "backtests", "forecasts", "system", "data-health", "gates"];
 const pressed = page => page.locator('button[data-theme][aria-pressed="true"]');
 const barColour = page => page.locator('meta[name="theme-color"]');
@@ -91,7 +91,7 @@ test("a phone opens the menu with one button and closes it again", async ({ page
   await expect(menu).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(menu.getByRole("button")).toHaveCount(5);
+  await expect(menu.getByRole("button")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(button).toBeFocused();

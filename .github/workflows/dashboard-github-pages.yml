@@ -194,6 +194,8 @@ jobs:
           node --check web/assets/js/paper-account.js
           node --check web/assets/js/coin-plans.js
           node --check web/assets/js/strategy-chart.js
+          node --check web/assets/js/chart-math.js
+          node --check web/assets/js/chart-page.js
           node --check web/assets/js/home.js
           node --check web/assets/js/charts.js
           node --check web/assets/js/live-market.js
@@ -204,6 +206,7 @@ jobs:
           node scripts/test_dashboard_cloud_runs.cjs
           node --test tests/dashboard_paper_readiness.test.cjs
           node --test tests/dashboard_live_market.test.cjs
+          node --test tests/dashboard_chart_math.test.cjs
 
       - name: Validate Traditional Chinese dashboard safety
         run: python scripts/validate_dashboard_static.py
@@ -491,6 +494,8 @@ jobs:
               assert view['authority'] is False
               assert not any(view['safetyBoundary'].values())
           assert Path('_site/assets/js/coin-plans.js').is_file()
+          assert Path('_site/assets/js/chart-page.js').is_file()
+          assert Path('_site/assets/vendor/klinecharts-10.1.1.min.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()
           for font in ('geist', 'geist-mono', 'noto-sans-tc'):

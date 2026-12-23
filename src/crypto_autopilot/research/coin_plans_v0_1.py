@@ -250,6 +250,18 @@ def evaluate_period(
     return result
 
 
+def chart_bars(candles: Sequence[Candle], interval: str) -> dict[str, object]:
+    """Return the bars for the chart page. They are unbroken, so one start time is enough."""
+    return {
+        "startMs": candles[0].time_ms,
+        "stepMs": INTERVAL_MS[interval],
+        "bars": [
+            [*(_significant(v) for v in (c.open, c.high, c.low, c.close)), _significant(c.volume, 4)]
+            for c in candles
+        ],
+    }
+
+
 def summary(period: Mapping[str, object]) -> dict[str, object]:
     """Keep what the coin list needs. The rest stays in the coin's own file."""
     keys = ("status", "reason", "family", "direction", "entry", "stop", "target",

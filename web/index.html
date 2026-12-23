@@ -10,11 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v13"></script>
-  <script src="./assets/js/motion.js?v=pages-v13"></script>
+  <script src="./assets/js/theme.js?v=pages-v14"></script>
+  <script src="./assets/js/motion.js?v=pages-v14"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v13" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v14" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -22,11 +22,12 @@
   <div class="masthead">
     <header class="site-header">
       <div class="header-inner">
-        <div class="nav-marks" aria-hidden="true"><i data-group="overview"></i><i data-group="plans"></i><i data-group="account"></i><i data-group="strategy"></i><i data-group="system"></i></div>
+        <div class="nav-marks" aria-hidden="true"><i data-group="overview"></i><i data-group="plans"></i><i data-group="chart"></i><i data-group="account"></i><i data-group="strategy"></i><i data-group="system"></i></div>
         <a class="brand view-link" href="./" data-view="overview" aria-label="回到 Qookey 總覽">Qookey<small>研究空間</small></a>
         <nav class="nav-list" id="main-menu" aria-label="主選單">
           <button class="nav-item active" data-view="overview" data-group="overview" aria-current="page">總覽</button>
           <button class="nav-item" data-view="plans" data-group="plans">交易方案</button>
+          <button class="nav-item" data-view="chart" data-group="chart">圖表</button>
           <button class="nav-item" data-view="performance" data-group="account">模擬帳戶</button>
           <button class="nav-item" data-view="strategy" data-group="strategy">策略研究</button>
           <button class="nav-item" data-view="system" data-group="system">系統</button>
@@ -79,6 +80,9 @@
         </div>
         <div class="plan-periods" id="plan-periods" role="group" aria-label="選擇週期"></div>
         <p class="market-note" id="plan-periods-note" hidden>點一個週期切換。每個週期有多少幣種符合做多或做空：<i class="key long"></i>做多　<i class="key short"></i>做空</p>
+      </div>
+      <div class="opening" data-opening="chart" hidden>
+        <p class="opening-status" id="chart-status" role="status">正在讀取圖表。</p>
       </div>
       <div class="opening" data-opening="strategy" hidden>
         <div class="opening-lead">
@@ -233,6 +237,57 @@
           <div class="block-body" id="plan-detail"></div>
         </section>
       </div>
+    </section>
+
+    <section class="view" id="view-chart" aria-labelledby="chart-heading">
+      <section class="panel block" id="chart-panel">
+        <div class="block-bar"><h2 id="chart-heading">圖表</h2><strong id="chart-price"></strong><span id="chart-price-time"></span><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="chart-full">全螢幕</button></div>
+        <div class="chart-body" id="chart-body" hidden>
+          <div class="chart-options">
+            <form class="search-line" id="chart-coin-form"><label for="chart-coin">幣種</label><input id="chart-coin" list="chart-coins" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /><datalist id="chart-coins"></datalist></form>
+            <div class="tabs chart-scale"><button type="button" id="chart-log" aria-pressed="false">對數刻度</button></div>
+            <div class="tabs" id="chart-periods" role="group" aria-label="週期"></div>
+            <div class="tabs" id="chart-indicators" role="group" aria-label="指標"></div>
+          </div>
+          <div class="chart-stage">
+            <div class="chart-tools" id="chart-tools" role="toolbar" aria-label="畫線工具">
+              <button type="button" data-tool="segment" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 19 6M3.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M17.5 6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0" /></svg><span>趨勢線</span></button>
+              <button type="button" data-tool="rayLine" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 21 5M3.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M11.5 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0" /></svg><span>射線</span></button>
+              <button type="button" data-tool="horizontalStraightLine" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H22M10.5 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0" /></svg><span>水平線</span></button>
+              <button type="button" data-tool="parallelStraightLine" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 17 4M7 20 21 10" /></svg><span>平行線</span></button>
+              <button type="button" data-tool="qookeyFibonacci" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21M3 9H21M3 13H21M3 20H21" /></svg><span>斐波那契</span></button>
+              <button type="button" data-tool="qookeyBox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H20V18H4Z" /></svg><span>方框</span></button>
+              <button type="button" data-tool="qookeyMeasure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15 15 3 21 9 9 21ZM7 11 9 13M10 8 13 11M13 5 15 7" /></svg><span>量尺</span></button>
+              <button type="button" id="chart-magnet" aria-pressed="false" title="畫線時貼齊 K 線的高低點"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4V12a6 6 0 0 0 12 0V4H14V12a2 2 0 0 1-4 0V4ZM6 8H10M14 8H18" /></svg><span>吸附</span></button>
+              <button type="button" id="chart-delete" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg><span>刪除</span></button>
+              <button type="button" id="chart-clear" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M9 7V4H15V7M6 7 7 20H17L18 7" /></svg><span>清除</span></button>
+            </div>
+            <div class="chart-plot">
+              <div id="chart-canvas" role="img" tabindex="0"></div>
+              <p class="chart-empty" id="chart-empty" hidden></p>
+              <p class="chart-message" id="chart-message" role="status"></p>
+            </div>
+          </div>
+          <div class="chart-notes">
+            <p>指標和畫線只用來看圖，不是買賣訊號，也不會影響模擬帳戶。</p>
+            <p class="chart-source" id="chart-source"></p>
+            <details>
+              <summary>調整指標數字</summary>
+              <div class="chart-numbers" id="chart-numbers"></div>
+            </details>
+            <details>
+              <summary>怎麼用</summary>
+              <ul>
+                <li>左右拖曳看更早的 K 線，滾輪或兩指縮放。</li>
+                <li>選一個畫線工具，再到圖上點位置。點一下畫好的線可以拖動或刪除。</li>
+                <li>畫線保存在這個瀏覽器，換手機或電腦看不到。同一個幣種的線在每個週期都會出現。</li>
+                <li>九轉是連續比較收盤價和 4 根之前的收盤價，數到 9 代表同方向走了一段。只畫數滿 9 的，和目前還在數的。</li>
+                <li>2140 直播常用的看法是日線到週線、對數刻度、下降趨勢線、水平頸線、斐波那契和 RSI。這些做法寫成固定規則測試後都不合格，所以只供看圖。</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </section>
     </section>
 
     <section class="view" id="view-system">
@@ -767,15 +822,17 @@
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v13" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v13" defer></script>
-  <script src="./assets/js/home.js?v=pages-v13" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v13" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v13" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v13" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v13" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v13" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v13" defer></script>
-  <script src="./assets/js/app.js?v=pages-v13" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v14" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v14" defer></script>
+  <script src="./assets/js/home.js?v=pages-v14" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v14" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v14" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v14" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v14" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v14" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v14" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v14" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v14" defer></script>
+  <script src="./assets/js/app.js?v=pages-v14" defer></script>
 </body>
 </html>

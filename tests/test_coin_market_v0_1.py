@@ -67,7 +67,7 @@ def test_coin_without_a_price_is_left_out_and_counted(tmp_path: Path) -> None:
     def publish(price: float, at_ms: int) -> dict:
         runner.publish(
             tmp_path, config=CONFIG, coins=[replace(COIN, price=price), quiet], regime=None,
-            stored={}, run={}, prices_at_ms=at_ms, now_ms=at_ms)
+            stored={}, charts={}, run={}, prices_at_ms=at_ms, now_ms=at_ms)
         return json.loads((tmp_path / "market.json").read_text(encoding="utf-8"))
 
     first = publish(100.0, NOW - HOUR)
