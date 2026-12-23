@@ -304,6 +304,8 @@ test("a new line is selected, and its colour, width and dashes stay with it", as
 });
 
 test("the row at the top has the figures of the last day", async ({ page }) => {
+  // Without the market list the change comes from the prices of the plans, which this test sets.
+  await page.route("**/data/coin-plans/market.json", route => route.fulfill({ status: 404, body: "" }));
   await open(page);
   await ready(page);
   // The waves of the last 24 hourly bars reach one above and below every close.
