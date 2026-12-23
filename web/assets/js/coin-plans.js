@@ -441,10 +441,13 @@ async function renderPlanDetail() {
     showNow(coin.price);
   };
   planView.fillDetail();
+  const chartLink = homeNode("a", "", "圖表");
+  chartLink.href = `#chart/${encodeURIComponent(coin.id)}`;
+  chartLink.setAttribute("aria-label", `在圖表打開 ${coin.id}`);
   const parts = [
     homeNode("div", "plan-coin", globalThis.QookeyLiveMarket.coinMark(coin.id),
       homeNode("div", "", homeNode("h3", "", `${coin.id} / USDT`),
-        homeNode("p", "", `${coin.market === "PERP" ? "永續合約" : "現貨"} · ${PLAN_CLASSES[coin.class]}`)),
+        homeNode("p", "", `${coin.market === "PERP" ? "永續合約" : "現貨"} · ${PLAN_CLASSES[coin.class]} `, chartLink)),
       quote),
     judgement, position,
     ...planSummary(plan)

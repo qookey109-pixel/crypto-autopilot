@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v10");
-@import url("./motion.css?v=pages-v10");
+@import url("./variables.css?v=pages-v11");
+@import url("./motion.css?v=pages-v11");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -38,6 +38,7 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .nav-item.active::before, .nav-marks .active { background: var(--mark); }
 [data-group="overview"] { --mark: var(--ink); }
 [data-group="plans"] { --mark: var(--long); }
+[data-group="chart"] { --mark: var(--lavender); }
 [data-group="account"] { --mark: var(--short); }
 [data-group="strategy"] { --mark: var(--warn); }
 [data-group="system"] { --mark: var(--run-idle); }
@@ -154,7 +155,7 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
   .header-inner { position: relative; padding: 12px 0; align-items: center; flex-wrap: wrap; }
   .brand { margin-right: auto; font-size: 21px; }
   .brand small { display: none; }
-  .nav-marks { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .nav-marks { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
   .nav-marks i { height: 5px; }
   .menu-button { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--hero-line-strong); border-radius: 50%; color: var(--ink); background: transparent; cursor: pointer; }
   .menu-button i { width: 16px; height: 10px; border: solid currentcolor; border-width: 2px 0; }
@@ -819,6 +820,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-coin .change { margin-right: 8px; }
 .plan-coin h3 { font-size: 26px; font-weight: 600; line-height: 1.2; }
 .plan-coin p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.plan-coin p a { margin-left: 6px; padding-block: 6px; color: var(--ink); }
 .plan-coin > :last-child small { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .plan-coin small.live::before { content: ""; width: 7px; height: 7px; margin-right: 6px; display: inline-block; border-radius: 50%; background: var(--rise); }
 .plan-coin > :last-child strong { font-family: var(--font-mono); font-size: 28px; font-weight: 400; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -971,3 +973,63 @@ a.coin-name { text-decoration: none; }
   .week-line { width: 64px; height: 26px; }
 }
 @media (max-width: 480px) { .tabs { flex-wrap: nowrap; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; } }
+
+/* The chart page. KLineChart draws on a canvas and takes its colours from chart-page.js. */
+[data-opening="chart"]:has(.opening-status:empty) { padding: 0; }
+#chart-panel .block-bar { flex-wrap: wrap; gap: 4px 14px; }
+#chart-price { font-family: var(--font-mono); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#chart-full { min-height: 32px; margin: 0; }
+.chart-options { padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; border-bottom: 1px solid var(--line); }
+.chart-options .search-line { width: 150px; }
+.chart-options .search-line input { width: 100%; font-weight: 600; }
+.chart-options .chart-scale { order: 1; }
+.chart-options .tabs { gap: 4px; }
+.chart-options .tabs button { min-height: 36px; padding: 0 11px; font-size: 14px; }
+.chart-stage { display: flex; }
+.chart-tools { flex: 0 0 72px; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); }
+.chart-tools button { min-height: 48px; padding: 4px 0; display: grid; place-items: center; align-content: center; gap: 2px; border: 1px solid transparent; color: var(--ink); background: transparent; cursor: pointer; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+@media (hover: hover) { .chart-tools button:hover:enabled { background: var(--hover); } }
+.chart-tools button[aria-pressed="true"] { color: var(--inverse-text); background: var(--inverse); }
+/* In the dark theme the inverse colour is close to the card, so a chosen button turns light. */
+.th-dark .chart-options .tabs button[aria-pressed="true"], .th-dark .chart-tools button[aria-pressed="true"] { border-color: var(--ink); color: var(--card); background: var(--ink); }
+.chart-tools button:disabled { color: var(--muted); cursor: default; }
+.chart-tools button:disabled svg { opacity: .5; }
+.chart-tools svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.6; }
+.chart-tools #chart-magnet { margin-top: 8px; }
+.chart-plot { position: relative; min-width: 0; flex: 1; }
+#chart-canvas { height: clamp(540px, calc(100vh - 300px), 860px); }
+[aria-busy="true"] > .chart-stage #chart-canvas { opacity: .5; }
+.chart-empty { position: absolute; inset: 40% 16px auto; margin: 0; text-align: center; }
+.chart-message { position: absolute; z-index: 2; left: 50%; bottom: 36px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 6px 14px; transform: translateX(-50%); color: var(--inverse-text); background: var(--inverse); font-size: 14px; pointer-events: none; }
+.chart-message:empty { display: none; }
+.chart-notes { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.chart-notes > p, .chart-notes .chart-source { margin: 10px 0 0; font-size: 14px; }
+.chart-notes summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.chart-notes summary::before { content: "＋"; width: 1.4em; }
+.chart-notes [open] > summary::before { content: "−"; }
+.chart-notes ul { margin: 0; padding-left: 1.4em; }
+.chart-numbers { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.chart-numbers fieldset { margin: 0; padding: 0; display: flex; gap: 6px; border: 0; }
+.chart-numbers legend { padding: 0 0 4px; color: var(--muted); font-size: 14px; }
+.chart-numbers input { width: 76px; min-height: 44px; padding: 0 8px; border: 1px solid var(--line-strong); color: var(--ink); background: var(--card); font: inherit; font-family: var(--font-mono); font-size: 16px; }
+#chart-panel:fullscreen { display: flex; flex-direction: column; background: var(--card); }
+#chart-panel:fullscreen .chart-body { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+#chart-panel:fullscreen .chart-stage { min-height: 0; flex: 1; }
+#chart-panel:fullscreen .chart-tools { overflow-y: auto; }
+#chart-panel:fullscreen #chart-canvas { height: 100%; }
+#chart-panel:fullscreen .chart-notes { display: none; }
+@media (max-width: 760px) {
+  #chart-panel .block-marks { display: none; }
+  #chart-full { margin-left: auto; }
+  .chart-options { padding: 8px 12px; gap: 8px; }
+  .chart-options .search-line { min-width: 0; flex: 1; }
+  .chart-options .chart-scale { order: 0; }
+  .chart-options #chart-periods, .chart-options #chart-indicators { width: 100%; }
+  .chart-options .tabs { max-width: 100%; margin: 0; padding: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chart-options .tabs button { min-height: 44px; padding: 0 12px; }
+  .chart-stage { flex-direction: column; }
+  .chart-tools { flex: none; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .chart-tools button { flex: 0 0 56px; }
+  .chart-tools #chart-magnet { margin-top: 0; }
+  #chart-canvas { height: clamp(420px, 62vh, 560px); }
+}

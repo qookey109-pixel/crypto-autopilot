@@ -4,6 +4,7 @@ const { test, expect } = require("@playwright/test");
 const VIEWS = [
   ["overview", "總覽"],
   ["plans", "交易方案"],
+  ["chart", "圖表"],
   ["performance", "模擬帳戶"],
   ["positions", "模擬帳戶"],
   ["trades", "模擬帳戶"],

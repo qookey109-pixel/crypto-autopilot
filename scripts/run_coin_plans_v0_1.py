@@ -30,6 +30,7 @@ from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket, discover_co
 from crypto_autopilot.research.coin_market_v0_1 import market_rows
 from crypto_autopilot.research.coin_plans_v0_1 import (
     PlanRules,
+    chart_bars,
     coin_file_name,
     due_periods,
     evaluate_period,
@@ -43,6 +44,8 @@ from crypto_autopilot.research.coin_plans_v0_1 import (
 CONFIG = "config/coin_plan_view_v0_1.json"
 SCHEMA = "qookey-coin-plans-v0.1"
 MARKET_SCHEMA = "qookey-coin-market-v0.1"
+BARS_SCHEMA = "qookey-coin-bars-v0.1"
+BARS_FOLDER = "bars"
 WORKERS = 4
 PAGE_BARS = 500
 WEEKLY_PAGES = 4
@@ -182,6 +185,15 @@ def load_market(state: Path) -> dict | None:
     return market if market.get("schema") == MARKET_SCHEMA else None
 
 
+def bars_file_name(base: str, period: str) -> str:
+    return f"{coin_file_name(base)}-{period}.json"
+
+
+def load_chart_names(state: Path) -> dict[str, dict | None]:
+    """List the chart files of the previous run. ``None`` means that the file stays as it is."""
+    return {path.name: None for path in (state / BARS_FOLDER).glob("*.json")}
+
+
 def _write(path: Path, payload: Mapping[str, object]) -> None:
     path.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n",
@@ -195,9 +207,10 @@ def refresh(
     coins: Sequence[CoinMarket],
     regime: MarketRegimeSnapshot | None,
     stored: dict[str, dict],
+    charts: dict[str, dict | None],
     clock_ms,
 ) -> dict[str, object]:
-    """Refresh the due periods in ``stored`` and return what happened."""
+    """Refresh the due periods in ``stored`` and ``charts`` and return what happened."""
     rules = PlanRules.from_config(config)
     intervals = {name: spec["interval"] for name, spec in config["periods"].items()}
     not_before = {
@@ -216,6 +229,15 @@ def refresh(
         other_hourly_bars=limits["other_1h_every_bars"],
         missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000,
         regime_ready=regime_ready)
+    # A period without a chart file is read again after everything else. That fills the
+    # charts over a few runs, because the request limit of a run stays the same.
+    listed = set(due)
+    due += [
+        (coin.base, period) for coin in coins for period in intervals
+        if (coin.base, period) not in listed
+        and stored[coin.base][period]["status"] != "NO_DATA"
+        and bars_file_name(coin.base, period) not in charts
+    ]
 
     def update(item: tuple[str, str]) -> str:
         base, period = item
@@ -239,6 +261,10 @@ def refresh(
             now_ms=now_ms, rules=rules)
         result["checkedCloseMs"] = last_close_ms(interval, now_ms)
         stored.setdefault(base, {})[period] = result
+        if candles:
+            charts[bars_file_name(base, period)] = {
+                "schema": BARS_SCHEMA, "authority": False, "source": "PIONEX_PUBLIC",
+                "id": base, "period": period, **chart_bars(candles, interval)}
         return "REFRESHED"
 
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -260,6 +286,7 @@ def publish(
     coins: Sequence[CoinMarket],
     regime: MarketRegimeSnapshot | None,
     stored: Mapping[str, dict],
+    charts: Mapping[str, dict | None],
     run: Mapping[str, object],
     prices_at_ms: int,
     now_ms: int,
@@ -317,6 +344,15 @@ def publish(
     for path in output.glob("*.json"):
         if path.name not in keep:
             path.unlink()
+    folder = output / BARS_FOLDER
+    folder.mkdir(exist_ok=True)
+    for name, payload in charts.items():
+        if payload is not None:
+            _write(folder / name, payload)
+    wanted = {bars_file_name(coin.base, name) for coin in coins for name in config["periods"]}
+    for path in folder.glob("*.json"):
+        if path.name not in wanted:
+            path.unlink()
     return index
 
 
@@ -345,10 +381,11 @@ def main() -> None:
     coins = read_coins(client, root, config["pairs"])
     prices_at_ms = clock_ms()
     stored = load_state(args.state)
+    charts = load_chart_names(args.state)
     run = refresh(config=config, client=client, coins=coins, regime=regime,
-                  stored=stored, clock_ms=clock_ms)
+                  stored=stored, charts=charts, clock_ms=clock_ms)
     index = publish(args.state, config=config, coins=coins, regime=regime,
-                    stored=stored, run=run, prices_at_ms=prices_at_ms, now_ms=clock_ms())
+                    stored=stored, charts=charts, run=run, prices_at_ms=prices_at_ms, now_ms=clock_ms())
     states = Counter(
         f"{period} {plan['status']}" for coin in index["coins"]
         for period, plan in coin["plans"].items())

@@ -51,6 +51,7 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         for view in (
             "overview",
             "plans",
+            "chart",
             "system",
             "data-health",
             "signals",

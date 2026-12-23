@@ -195,7 +195,7 @@ publishes only the fail-closed empty fixture.
 
 ## Views
 
-The main menu has five sections. The pages of a section are tabs inside it, and
+The main menu has six sections. The pages of a section are tabs inside it, and
 each page keeps its own address, such as `#positions`. A phone opens the menu with one
 button. The time beside the page name is the time of that section's own records, and
 pressing it reads them again.
@@ -203,6 +203,7 @@ pressing it reads them again.
 - Overview: four state figures, the market, the simulated account, the coins that
   moved most and the coin table
 - Trading plans: the plan that fits each coin on 1H, 4H, 1D and 1W. See the section below
+- Chart: the bars of one coin with indicators and drawing tools. See the section below
 - Simulated account: Performance Center, Paper Positions, and Paper Trades with
   every decision. The coloured part above the three tabs is the same for all of them:
   the equity, the result so far, the win rate and the largest drawdown
@@ -258,8 +259,8 @@ the movement on and checks it, together with the switch and the system setting.
 
 The site serves its own copies of three open fonts, because it loads nothing from other
 sites: Geist and Geist Mono for Latin letters and numbers, Noto Sans TC for Chinese. The
-licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,058
-characters that the site and the repository used on 2026-12-22, which keeps it at 300 KB. A
+licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,068
+characters that the site and the repository used on 2026-12-23, which keeps it at 300 KB. A
 character that it does not hold shows in a font of the system. To add characters, collect
 them in `characters.txt` and make the file again from the
 [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/notosanstc):
@@ -335,6 +336,21 @@ which pairs changed. A bar shows the price between the stop and the target of a 
 sentence says how far it has moved. A plan ends when the price passes its stop or its target.
 
 `#plans/BTC` opens the plan of one coin. The part after the slash is the coin id, URL-encoded.
+
+## Chart
+
+`#chart/BTC` opens the chart of one coin. It uses
+[KLineChart](https://github.com/klinecharts/KLineChart) 10.1.1 (Apache-2.0), kept in
+`web/assets/vendor` with its licence and loaded only when the page is opened.
+
+- Bars come from `coin-plans/bars/`, up to 500 closed bars for 1H, 4H, 1D and 1W. 3D joins
+  the daily bars. A coin without that file shows the 90 bars of its plan, without volume.
+- `chart-math.js` holds the indicators: EMA, SMA, Bollinger Bands, RSI, MACD and a
+  nine-count. `tests/fixtures/chart_indicators_v0_1.json` holds them to the formulas of
+  `technical.py`. They are for reading a chart. None of them is a validated signal.
+- Lines, periods and settings stay in the browser of the reader, under `qookey-chart` and
+  `qookey-chart-lines`. They are never sent anywhere.
+- The latest price follows the live relay as on the plans page.
 
 ## Coin logos
 
