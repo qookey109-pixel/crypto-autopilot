@@ -15,7 +15,8 @@ const number = (value, low, high) => {
 };
 
 export function readTotals(body) {
-  const row = Array.isArray(body) ? body[0] : body;
+  // CoinLore answers {"data": {...}}. Its older clients expect the same figures in a list.
+  const row = Array.isArray(body) ? body[0] : body.data;
   return {
     marketCapUsd: number(row.total_mcap, 1e9, 1e15),
     marketCapChangePct: number(row.mcap_change, -100, 1000),

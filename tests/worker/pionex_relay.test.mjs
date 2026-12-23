@@ -53,11 +53,11 @@ test("answers other sites, paths and methods without asking Pionex", async () =>
 });
 
 const totals = {
-  coins_count: 14000, total_mcap: 1210000000000.5, total_volume: "61000000000.25",
+  coins_count: 14000, total_mcap: "1210000000000.5", total_volume: "61000000000.25",
   btc_d: "55.61", eth_d: "9.40", mcap_change: "-1.25", volume_change: "12.5",
 };
 const mood = { value: "24", value_classification: "Extreme Fear", timestamp: "1797897600", time_until_update: "100" };
-const sources = ({ first = Response.json([totals]), second = Response.json({ data: [mood] }) } = {}) => {
+const sources = ({ first = Response.json({ data: totals }), second = Response.json({ data: [mood] }) } = {}) => {
   answer = () => {
     const source = calls.at(-1)[0];
     const body = { [overview.sources.totals]: first, [overview.sources.mood]: second }[source];
@@ -83,6 +83,8 @@ test("reads the market from the two reviewed sources and lets Cloudflare keep th
     mood: { value: 24, label: "Extreme Fear", atMs: 1797897600000 },
   });
   assert.equal(calls.length, overview.limits.source_requests_per_worker_run);
+  sources({ first: Response.json([totals]) });
+  assert.deepEqual((await (await market()).json()).totals, figures.totals);
   // Nothing about the reader goes to the sources.
   for (const [, { headers }] of calls) assert.deepEqual(headers, { Accept: "application/json" });
 });
@@ -90,8 +92,9 @@ test("reads the market from the two reviewed sources and lets Cloudflare keep th
 test("passes on one half when the other source fails or sends a figure that cannot be true", async () => {
   mock.method(console, "error", () => {});
   for (const first of [new TypeError("network"), new Response("", { status: 429 }), new Response("<html>"),
-    Response.json([]), Response.json([{ ...totals, btc_d: "155" }]), Response.json([{ ...totals, total_mcap: null }]),
-    Response.json([{ ...totals, mcap_change: "" }])]) {
+    Response.json([]), Response.json({}), Response.json({ data: { ...totals, btc_d: "155" } }),
+    Response.json({ data: { ...totals, total_mcap: null } }),
+    Response.json({ data: { ...totals, mcap_change: "" } })]) {
     sources({ first });
     const response = await market();
     assert.equal(response.status, 200);
