@@ -265,7 +265,7 @@ QUALIFICATION_SOURCES = {
     "baseline": "config/strategy_v0_1.json",
     "library": "config/strategy_library_v0_1.json",
     "family_validation": "config/strategy_family_validation_v0_1.json",
-    "paper_registry": "config/cloud_paper_strategy_registry_v0_1.json",
+    "paper_registry": "config/paper_strategy_registry_v0_2.json",
     "zec_v0_3_matrix": "config/zec_strategy_v0_3_development_matrix_v0_1.json",
     "zec_v0_4_matrix": "config/zec_strategy_v0_4_development_matrix_v0_1.json",
     "zec_v0_3": "research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json",
@@ -495,12 +495,12 @@ def classify_selection_receipt(receipt: dict[str, Any]) -> tuple[str, str]:
         ]
         return "REJECTED", "、".join(missed) or "驗證年度未過關"
     if result.get("outcome") == "FORWARD_SHADOW_REVIEW" and all(gates[name] for name in names):
-        return "IN_RESEARCH", "通過歷史驗證，尚待新資料的前瞻驗證與人工審查"
+        return "IN_RESEARCH", "通過歷史驗證，尚待新資料的影子觀察"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
 def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
-    """Read a run that tested fixed versions once. A pass still needs the owner and Shadow."""
+    """Read a run that tested fixed versions once. A pass still needs Shadow."""
     versions = list((result.get("versions") or {}).values())
     returns = [version.get("year_return_pct") for version in versions]
     if not returns or not all(returns):
@@ -527,7 +527,7 @@ def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
             f"{len(versions)} 個固定版本都不合格，最好的版本 {len(best)} 年中有 {good} 年獲利",
         )
     if result.get("outcome") == "FORWARD_SHADOW_REVIEW":
-        return "IN_RESEARCH", "通過歷史驗證，尚待人工審查與新資料的前瞻驗證"
+        return "IN_RESEARCH", "通過歷史驗證，尚待新資料的影子觀察"
     return "PENDING_VERIFICATION", "評估狀態無法辨識"
 
 
@@ -816,6 +816,43 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _paper_record(entry: dict[str, Any]) -> dict[str, Any]:
+    """A strategy of the Paper account, with its result on data after its registration."""
+    qualification = entry["qualification"]
+    receipt = _load_report(
+        qualification["shadow_receipt_path"], qualification["shadow_receipt_sha256"]
+    )
+    report = receipt["shadow_report"]
+    rows, window = list(report["results"].values()), report["window"]
+    start, end = (
+        datetime.fromtimestamp(window[key] / 1000, timezone.utc).date().isoformat()
+        for key in ("start_ms", "end_ms")
+    )
+    record = _qualification_record(
+        entry["strategy_id"],
+        entry["name"],
+        entry["version"],
+        ("RESEARCH_QUALIFIED", "通過歷史驗證與影子觀察，已自動進入模擬帳戶"),
+        receipt["decision"],
+        qualification["shadow_receipt_path"],
+        evaluated_on=receipt["date"],
+        run_id=int(receipt["run"]["run_id"]),
+        metrics={
+            "basis": "影子觀察各幣種的平均報酬，回撤是最大的一個幣種",
+            "period": f"{start} 至 {end}（不含）",
+            "provider": "pionex_public_futures",
+            "costs": "含手續費、滑價與資金費率",
+            "netReturnPct": statistics.fmean(row["return_pct"] for row in rows),
+            "winRatePct": None,
+            "maxDrawdownPct": max(row["daily_drawdown_pct"] for row in rows),
+            "sharpe": None,
+            "profitFactor": None,
+            "tradeCount": sum(row["trade_count"] for row in rows),
+        },
+    )
+    return {**record, "shadow": "SHADOW_PASSED", "paper": "PAPER_ADMITTED"}
+
+
 def _family_record(
     family: dict[str, Any], loaded: dict[str, dict[str, Any]], policy: dict[str, Any]
 ) -> dict[str, Any]:
@@ -957,8 +994,12 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
         name: _load(ROOT / path) for name, path in QUALIFICATION_SOURCES.items()
     }
     registry = loaded["paper_registry"]
-    if registry.get("status") != "EMPTY_NO_ELIGIBLE_STRATEGIES" or registry.get("strategies") != []:
-        raise RuntimeError("Paper registry changed; review the qualification projection first")
+    admitted = registry["strategies"]
+    expected = (
+        "QUALIFIED_PAPER_STRATEGIES_AVAILABLE" if admitted else "EMPTY_NO_ELIGIBLE_STRATEGIES"
+    )
+    if registry.get("status") != expected:
+        raise RuntimeError("the Paper registry status does not match its strategies")
     policy = loaded["family_validation"]["policy"]
     families = [family["family"] for family in loaded["library"]["families"]]
     tested = [{"family": name, "version": "v0.1"} for name in TESTED_FAMILIES]
@@ -1025,6 +1066,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
             metrics=_confirmation_metrics(macd),
         )
     )
+    records += [_paper_record(entry) for entry in admitted]
     return {
         "schema": QUALIFICATION_SCHEMA,
         "authority": False,
@@ -1032,7 +1074,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
         "summary": summarize_qualification(records),
         "paperRegistry": {
             "status": registry["status"],
-            "admittedCount": 0,
+            "admittedCount": len(admitted),
             "modelQuality": registry["model_quality"],
             "source": QUALIFICATION_SOURCES["paper_registry"],
         },

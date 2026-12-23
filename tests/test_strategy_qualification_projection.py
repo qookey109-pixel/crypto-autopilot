@@ -31,7 +31,9 @@ def _record(strategy_id: str, version: str, state: str, *, latest: bool, paper: 
 
 class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
-        projection = builder.build_qualification()
+        sources = _sources()
+        sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
+        projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
         self.assertEqual(projection["summary"]["strategyCount"], 22)
         self.assertEqual(projection["summary"]["versionCount"], 23)
@@ -44,6 +46,17 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(projection["paperRegistry"]["modelQuality"], "REJECT")
         for record in projection["records"]:
             self.assertEqual(record["paper"], "NOT_ADMITTED")
+            self.assertTrue((ROOT / record["research"]["evidence"]).is_file())
+
+    def test_only_the_strategies_of_the_paper_registry_are_admitted(self) -> None:
+        registry = _sources()["paper_registry"]
+        projection = builder.build_qualification()
+        admitted = [r for r in projection["records"] if r["paper"] == "PAPER_ADMITTED"]
+        self.assertEqual(
+            [r["strategyId"] for r in admitted], [e["strategy_id"] for e in registry["strategies"]]
+        )
+        self.assertEqual(projection["paperRegistry"]["admittedCount"], len(admitted))
+        for record in projection["records"]:
             self.assertTrue((ROOT / record["research"]["evidence"]).is_file())
 
     def test_metrics_match_receipts_and_missing_values_stay_missing(self) -> None:
@@ -198,10 +211,12 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         for gap in ("AI_HYBRID", "REGIME_ADAPTIVE", "ENSEMBLE"):
             self.assertEqual(directions[gap], [])
 
-    def test_changed_paper_registry_fails_closed(self) -> None:
+    def test_a_paper_registry_that_contradicts_itself_fails_closed(self) -> None:
         sources = _sources()
-        sources["paper_registry"]["strategies"] = [{"strategy_id": "SYNTHETIC"}]
-        with self.assertRaisesRegex(RuntimeError, "Paper registry changed"):
+        sources["paper_registry"].update(
+            status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[{"strategy_id": "SYNTHETIC"}]
+        )
+        with self.assertRaisesRegex(RuntimeError, "status does not match"):
             builder.build_qualification(sources)
 
     def test_family_review_readiness_is_not_a_qualification(self) -> None:

@@ -1,0 +1,51 @@
+{
+  "schema": "qookey-automatic-paper-promotion-authority-v0.1",
+  "status": "ACTIVE",
+  "date": "2026-12-23",
+  "owner_decision": {
+    "question": "以後策略通過全部驗證，就自動進正式模擬帳戶，不用再問你嗎？",
+    "answer": "自動晉升，再通知我",
+    "answered_at_utc": "2026-12-23T02:10:06Z",
+    "message": "應該不用 我同意 晉升吧"
+  },
+  "replaces": {
+    "research/receipts/2026-12-22-strategy-shadow-validation-v0-1-authority.json": [
+      "strategy_registration",
+      "automatic_promotion"
+    ],
+    "research/receipts/2026-12-22-paper-strategy-ledgers-v0-1-authority.json": [
+      "strategy_registration",
+      "automatic_promotion"
+    ]
+  },
+  "started_by": "The first successful Shadow collections of each Monday start the check. No cron schedule is added.",
+  "contract": "config/strategy_shadow_validation_v0_1.json",
+  "paper_registry": "config/paper_strategy_registry_v0_2.json",
+  "earlier_registry": "config/cloud_paper_strategy_registry_v0_1.json stays empty and unchanged for the finished pilots and the Cloudflare loop that is not in use.",
+  "gates_in_order": [
+    "The historical evaluation of a frozen plan passes and its receipt says RESEARCH_QUALIFIED.",
+    "The strategy code and its Shadow registration are merged after all tests pass.",
+    "The 60-day Shadow window on later market data ends with the state PASSED.",
+    "The Paper loader accepts the registration, its code hash and both receipts.",
+    "The pull request with the registration passes all required tests."
+  ],
+  "tightened": "All symbols together need at least 5 trades in the Shadow window. A person used to judge this number.",
+  "unchanged": [
+    "the 60-day window",
+    "the return, Sharpe and cost thresholds",
+    "the account risk limits",
+    "at most 5 registered strategies"
+  ],
+  "notification": "The pull request is assigned to the owner and lists the strategy and its results.",
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "threshold_reduction",
+    "automatic_model_promotion",
+    "holdout_access",
+    "r2_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

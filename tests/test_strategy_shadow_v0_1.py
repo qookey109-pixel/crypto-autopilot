@@ -10,16 +10,20 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_strategy_projection as projection  # noqa: E402
+import promote_shadow_passed_strategies_v0_1 as promote_script  # noqa: E402
 import run_strategy_shadow_validation_v0_1 as runner  # noqa: E402
 import test_paper_risk_entries_v0_1 as paper  # noqa: E402
 from test_shadow_original_zip_audit_v0_1 import fixture as archive_fixture  # noqa: E402
 
 from crypto_autopilot.backtest import FundingPoint  # noqa: E402
 from crypto_autopilot.paper import qualified_entries_v0_1 as entries  # noqa: E402
+from crypto_autopilot.research import strategy_promotion_v0_1 as promotion  # noqa: E402
 from crypto_autopilot.research import strategy_shadow_v0_1 as shadow  # noqa: E402
 
 HOUR_MS, DAY_MS = shadow.HOUR_MS, shadow.DAY_MS
@@ -102,9 +106,11 @@ class ShadowCase(unittest.TestCase):
                 "family": "MEAN_REVERSION", "state": "FAMILY_EVIDENCE_READY_FOR_HUMAN_REVIEW"},
             **changes}))
         return {
-            "schema": shadow.REGISTRY_SCHEMA, "automatic_promotion": False,
+            "schema": shadow.REGISTRY_SCHEMA, "automatic_promotion": True,
             "strategies": [{
-                "strategy_id": STRATEGY, "version": "test-only",
+                "strategy_id": STRATEGY, "version": "test-only", "name": "合成策略",
+                "regimes": ["ALT_EXPANSION"], "model_dependency": "NONE",
+                "maximum_holding_ms": 72 * HOUR_MS,
                 "strategy_family": "MEAN_REVERSION", "symbols": SYMBOLS,
                 "implementation_sha256": code,
                 "contract_sha256":
@@ -124,12 +130,12 @@ class ShadowCase(unittest.TestCase):
 
 
 class ShadowFlowTests(ShadowCase):
-    def test_a_registered_strategy_reaches_review_and_only_then_the_paper_loader(self) -> None:
+    def test_only_a_finished_and_passed_window_reaches_the_paper_loader(self) -> None:
         report = self.evaluate(captures())
-        self.assertEqual(report["state"], shadow.READY)
+        self.assertEqual(report["state"], shadow.PASSED)
         self.assertEqual((report["stage"], report["provider"]), ("SHADOW", "PIONEX_PUBLIC"))
         self.assertEqual(report["window"]["days_observed"], DAYS)
-        self.assertIs(report["authority"]["paper_admission_granted"], False)
+        self.assertIs(report["authority"]["real_money_order_authorized"], False)
         for row in report["results"].values():
             self.assertGreater(row["trade_count"], 5)
             self.assertGreater(row["return_pct"], row["stress_return_pct"])
@@ -144,7 +150,7 @@ class ShadowFlowTests(ShadowCase):
         self.assertEqual(len(entries.load_qualified_strategies(admitted, self.root, rules)), 1)
         open_window = self.evaluate(captures(days=20), read_funding=no_funding)
         early = paper.register(self.root, STRATEGY, dip, open_window)
-        with self.assertRaisesRegex(entries.StrategyNotExecutable, "SHADOW_REVIEW_NOT_PASSED"):
+        with self.assertRaisesRegex(entries.StrategyNotExecutable, "SHADOW_NOT_PASSED"):
             entries.load_qualified_strategies(early, self.root, rules)
 
     def test_the_same_window_always_gives_the_same_result(self) -> None:
@@ -183,7 +189,7 @@ class ShadowFlowTests(ShadowCase):
         exact = shadow.Capture(START, rows[0].report)
         self.assertEqual(exact.entry_ms, START + HOUR_MS)
 
-    def test_a_losing_or_silent_strategy_is_not_ready(self) -> None:
+    def test_a_losing_or_silent_strategy_does_not_pass(self) -> None:
         self.registry = self.register(top)
         losing = self.evaluate(captures(), top)
         self.assertEqual(losing["state"], shadow.NOT_PASSED)
@@ -238,10 +244,20 @@ class ShadowRegistrationTests(ShadowCase):
                 self.registry = self.register(**change)
                 self.rejected("RESEARCH_NOT_QUALIFIED")
 
-    def test_registry_never_promotes_and_ids_are_unique(self) -> None:
+    def test_everything_that_paper_needs_is_fixed_at_registration(self) -> None:
+        for field in ("name", "regimes", "model_dependency", "maximum_holding_ms"):
+            with self.subTest(field=field):
+                self.registry = self.register()
+                del self.registry["strategies"][0][field]
+                self.rejected("SHADOW_REGISTRATION_INCOMPLETE")
+        self.registry = self.register()
+        self.registry["strategies"][0]["regimes"] = []
+        self.rejected("STRATEGY_REGISTRATION_INVALID")
+
+    def test_the_registry_states_its_rule_and_ids_are_unique(self) -> None:
         self.registry["strategies"] *= 2
         self.rejected("SHADOW_REGISTRY_INVALID")
-        self.registry = {**self.register(), "automatic_promotion": True}
+        self.registry = {**self.register(), "automatic_promotion": False}
         self.rejected("SHADOW_REGISTRY_INVALID")
 
 
@@ -266,13 +282,90 @@ class ShadowContractTests(unittest.TestCase):
         self.assertEqual(CONTRACT["decision"]["periods_per_year"],
                          plan["decision"]["periods_per_year"])
 
-    def test_the_workflow_is_manual_and_read_only(self) -> None:
+    def test_the_minimum_of_trades_comes_from_the_historical_plans(self) -> None:
+        decision = CONTRACT["decision"]
+        source = json.dumps(self.load(decision["minimum_trades_per_year_source"]))
+        self.assertIn(f'"minimum_trades_per_year": {decision["minimum_trades_per_year"]}', source)
+        rows = {"A": {"trade_count": 4, "passed": True}}
+        self.assertEqual(shadow._state(rows, 5), (shadow.NOT_ENOUGH_TRADES, ["4_OF_5_TRADES"]))
+        self.assertEqual(shadow._state(rows, 4)[0], shadow.PASSED)
+
+    def test_only_the_promotion_job_may_write_and_only_after_a_pass(self) -> None:
         text = (ROOT / CONTRACT["workflow"]).read_text(encoding="utf-8")
-        self.assertNotIn("schedule:", text)
-        self.assertNotIn("write", text)
+        evaluation, promotion_job = text.split("  promote:\n")
+        self.assertNotIn("write", evaluation)
+        self.assertIn("if: needs.evaluate.outputs.passed == 'true'", promotion_job)
         self.assertNotIn("secrets.", text)
-        receipt = self.load(CONTRACT["authority_receipt"])
-        self.assertEqual((receipt["registered_strategies"], receipt["schedule_added"]), (0, False))
+        collection = (ROOT / CONTRACT["source"]["collection_workflow"]).read_text(encoding="utf-8")
+        name = collection.split("name: ", 1)[1].splitlines()[0]
+        self.assertIn(f'workflows: ["{name}"]', evaluation)
+        self.assertNotIn("--admin", text)  # The required tests must decide.
+        self.assertIn("  workflow_dispatch:\n", (
+            ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+        receipt = self.load(CONTRACT["promotion_receipt"])
+        self.assertEqual(receipt["contract"], shadow.CONTRACT)
+        for name in ("threshold_reduction", "real_money_order", "live_trading",
+                     "automatic_model_promotion"):
+            self.assertIn(name, receipt["not_authorized"])
+
+
+class PromotionTests(ShadowCase):
+    def setUp(self) -> None:
+        super().setUp()
+        for path in (promotion.PAPER_REGISTRY, shadow.REGISTRY):
+            (self.root / path).write_bytes((ROOT / path).read_bytes())
+        empty = {"status": "EMPTY_NO_ELIGIBLE_STRATEGIES", "strategies": []}
+        self.write(promotion.PAPER_REGISTRY, {**self.read(promotion.PAPER_REGISTRY), **empty})
+        self.write(shadow.REGISTRY, self.registry)
+
+    def read(self, path: str) -> dict:
+        return json.loads((self.root / path).read_text(encoding="utf-8"))
+
+    def write(self, path: str, value: dict) -> None:
+        (self.root / path).write_text(json.dumps(value), encoding="utf-8")
+
+    def promote(self, item: dict, rule=dip) -> list:
+        report = {"strategies": [item], "run": {"main_sha": REGISTERED, "run_id": "7"}}
+        return promotion.promote(self.root, report, day="2027-03-01", rules={STRATEGY: rule})
+
+    def test_a_pass_moves_the_strategy_to_the_paper_account(self) -> None:
+        report = self.evaluate(captures())
+        (entry,) = self.promote(report)
+        paper_registry = self.read(promotion.PAPER_REGISTRY)
+        self.assertEqual(paper_registry["strategies"], [entry])
+        self.assertEqual(self.read(shadow.REGISTRY)["strategies"], [])
+        loaded = entries.load_qualified_strategies(paper_registry, self.root, {STRATEGY: dip})
+        self.assertEqual([s.strategy_id for s in loaded], [STRATEGY])
+        saved = self.read(entry["qualification"]["shadow_receipt_path"])
+        self.assertEqual((saved["decision"], saved["shadow_report"]), ("SHADOW_PASSED", report))
+
+        text = promote_script.describe(
+            {"strategies": [report], "run": {"run_id": "7"}}, {STRATEGY: entry["name"]})
+        self.assertIn("合成策略", text)
+        self.assertEqual(text.count("_USDT_PERP |"), len(SYMBOLS))
+        with mock.patch.object(projection, "ROOT", self.root):
+            record = projection._paper_record(entry)
+        self.assertEqual((record["shadow"], record["paper"]), ("SHADOW_PASSED", "PAPER_ADMITTED"))
+        self.assertGreater(record["metrics"]["tradeCount"], 5)
+
+    def test_every_other_state_changes_nothing(self) -> None:
+        before = [(self.root / p).read_bytes() for p in (promotion.PAPER_REGISTRY, shadow.REGISTRY)]
+        report = self.evaluate(captures(days=20), read_funding=no_funding)
+        for state in (shadow.COLLECTING, shadow.DATA_GAP, shadow.NOT_ENOUGH_TRADES,
+                      shadow.NOT_PASSED):
+            self.assertEqual(self.promote({**report, "state": state}), [])
+        # A report that only claims a pass fails in the Paper loader.
+        with self.assertRaisesRegex(entries.StrategyNotExecutable, "SHADOW_NOT_PASSED"):
+            self.promote({**report, "state": shadow.PASSED})
+        after = [(self.root / p).read_bytes() for p in (promotion.PAPER_REGISTRY, shadow.REGISTRY)]
+        self.assertEqual(before, after)
+
+    def test_a_report_of_another_version_is_refused(self) -> None:
+        report = self.evaluate(captures())
+        self.registry["strategies"][0]["version"] = "newer"
+        self.write(shadow.REGISTRY, self.registry)
+        with self.assertRaisesRegex(shadow.ShadowRejected, "REPORT_OF_ANOTHER_REGISTRATION"):
+            self.promote(report)
 
 
 class ShadowRunnerTests(ShadowCase):

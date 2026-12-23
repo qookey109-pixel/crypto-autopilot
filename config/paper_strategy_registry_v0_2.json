@@ -1,0 +1,10 @@
+{
+  "schema": "qookey-cloud-paper-strategy-registry-v0.1",
+  "status": "EMPTY_NO_ELIGIBLE_STRATEGIES",
+  "provider": "PIONEX_PUBLIC",
+  "strategies": [],
+  "model_quality": "REJECT",
+  "production_fixture_admission": false,
+  "automatic_promotion": true,
+  "note": "An entry binds strategy implementation, provider, family validation evidence, symbols/regimes, holding time and a passed Shadow report. The weekly Shadow check adds it after a pass, under research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json. No registration is inferred from research ranking."
+}

@@ -7,12 +7,17 @@ const TRADERS_LATE_MS = 6 * 60 * 60 * 1000;
 const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
-  max_holding_time: "到達持有時間上限"
+  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變"
 };
-const traderView = { data: null, horizon: "ALL", id: null };
+// The analysts compete, so they are ranked. The fixed strategies keep their order.
+const TRADER_GROUPS = {
+  LEAGUE: { file: "research-league.json", schema: "qookey-research-league-view-v0.1", noun: "分析師" },
+  FIXED: { file: "research-traders.json", schema: "qookey-research-traders-view-v0.1", noun: "策略" }
+};
+const traderView = { sources: {}, group: null, data: null, horizon: "ALL", id: null };
 
-function tradersSafe(data) {
-  return data?.schema === "qookey-research-traders-view-v0.1" && data.authority === false
+function tradersSafe(data, group) {
+  return data?.schema === TRADER_GROUPS[group].schema && data.authority === false
     && data.mode === "RESEARCH_PAPER_ONLY" && Array.isArray(data.traders)
     && Object.values(data.safetyBoundary || { missing: true }).every(value => value === false);
 }
@@ -21,6 +26,13 @@ const traderMoney = value =>
   `<span class="${value < 0 ? "cell-pending" : "cell-pass"}">${paperUsd(value, { signed: true })}</span>`;
 const traderTime = value => `<time>${escapeHtml(formatTradeTime(value))}</time>`;
 
+function traderHolding(row, control) {
+  if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
+  if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
+  return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
+    ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`;
+}
+
 function traderWinRate(row, minimum) {
   if (row.closedCount < minimum) return `未滿 ${minimum} 筆`;
   return paperPercent(row.winCount / row.closedCount * 100);
@@ -28,12 +40,13 @@ function traderWinRate(row, minimum) {
 
 function renderTraderDetail() {
   const { data, id } = traderView;
-  const row = data.traders.find(item => item.id === id);
+  const row = [...data.traders, data.control].find(item => item?.id === id);
+  const control = row === data.control;
   document.getElementById("trader-name").textContent = row.name;
   document.getElementById("trader-summary").textContent =
-    `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
-      ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
-    + `目前淨值 ${paperUsd(row.equityUsd)}，已扣手續費 ${paperUsd(row.feesUsd)}，資金費 ${paperUsd(row.fundingUsd, { signed: true })}。`;
+    `${traderHolding(row, control)}目前淨值 ${paperUsd(row.equityUsd)}`
+    + (control ? "。" : `，已扣手續費 ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
+  document.getElementById("trader-trades").hidden = control;
   const chart = document.getElementById("trader-chart");
   const points = [{ atMs: data.startMs, value: data.initialEquityUsd },
     ...row.days.map(day => ({ atMs: day.atMs, value: day.equityUsd }))];
@@ -51,13 +64,13 @@ function renderTraderDetail() {
       note: `虛線是起始資金 ${paperUsd(data.initialEquityUsd)}。`
     });
   }
-  const coin = value => `<strong>${escapeHtml(value)}</strong>`;
+  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${trade.side === "SHORT" ? "（做空）" : ""}`;
   setPaperRows("trader-open-table", row.open.map(trade => [
-    coin(trade.coin), traderTime(trade.enteredAtMs), number(trade.entryPrice, 6),
+    coin(trade), traderTime(trade.enteredAtMs), number(trade.entryPrice, 6),
     number(trade.markPrice, 6), paperUsd(trade.notionalUsd), traderMoney(trade.netPnlUsd)
   ]), "目前沒有持倉。");
   setPaperRows("trader-closed-table", row.closed.map(trade => [
-    coin(trade.coin), traderTime(trade.enteredAtMs), traderTime(trade.exitedAtMs),
+    coin(trade), traderTime(trade.enteredAtMs), traderTime(trade.exitedAtMs),
     number(trade.entryPrice, 6), number(trade.exitPrice, 6),
     escapeHtml(paperLabel(TRADER_EXITS, trade.exitReason)), traderMoney(trade.netPnlUsd)
   ]), "還沒有平倉的交易。");
@@ -69,50 +82,83 @@ function renderTraderTable() {
   const { data, horizon } = traderView;
   document.querySelectorAll("#trader-horizons button").forEach(button =>
     button.setAttribute("aria-pressed", String(button.dataset.horizon === horizon)));
-  // The order stays fixed. A ranking would present luck as skill.
   const rows = data.traders.filter(row => horizon === "ALL" || row.horizon === horizon);
+  const ranks = new Map();
+  if (data.control) {
+    rows.push(data.control);
+    if (data.status === "READY") {
+      const best = (one, other) => other.returnPct - one.returnPct;
+      [...data.traders].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
+      rows.sort(best);
+    }
+  }
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
   document.getElementById("trader-table").innerHTML = rows.map(row => `<tr>
-    <th scope="row"><button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
+    <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
       aria-pressed="${row.id === traderView.id}">${escapeHtml(row.name)}</button></th>
-    <td>${TRADER_HORIZONS[row.horizon]}</td><td>${paperUsd(row.equityUsd)}</td>
+    <td>${TRADER_HORIZONS[row.horizon] || "對照"}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-pending" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
-    <td>${paperPercent(row.maxDrawdownPct)}</td><td>${number(row.closedCount, 0)} 筆</td>
-    <td>${traderWinRate(row, data.minimumClosedTrades)}</td><td>${number(row.open.length, 0)} 筆</td></tr>`).join("");
+    <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
+      ? "<td>不適用</td><td>不適用</td><td>不適用</td>"
+      : `<td>${number(row.closedCount, 0)} 筆</td><td>${traderWinRate(row, data.minimumClosedTrades)}</td><td>${number(row.open.length, 0)} 筆</td>`}</tr>`).join("");
   renderTraderDetail();
 }
 
 function tradersStatus(data) {
+  const { noun } = TRADER_GROUPS[traderView.group];
   if (data.status === "WAITING") {
-    return `${formatTrustedTime(data.startMs)}開始模擬。在那之前每個策略都是起始資金 ${paperUsd(data.initialEquityUsd)}。`;
+    return `${formatTrustedTime(data.startMs)}開始模擬。在那之前每個${noun}都是起始資金 ${paperUsd(data.initialEquityUsd)}。`;
   }
   const late = Date.now() - data.generatedAtMs > TRADERS_LATE_MS && Date.now() < data.endMs;
   const short = data.traders.filter(row => row.closedCount < data.minimumClosedTrades).length;
   return `從 ${formatTrustedTime(data.startMs)}開始，行情更新到 ${formatTrustedTime(data.dataThroughMs)}。`
-    + (short ? `${data.traders.length} 個策略中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，還不能比較好壞。` : "")
+    + (short ? `${data.traders.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${data.control ? "名次只是暫定" : "還不能比較好壞"}。` : "")
     + (late ? "之後超過 6 小時沒有更新，排程可能延遲。" : "");
 }
 
-function renderResearchTraders(data) {
-  const ready = tradersSafe(data) && ["READY", "WAITING"].includes(data.status) && data.traders.length > 0;
+const tradersReady = (data, group) =>
+  tradersSafe(data, group) && ["READY", "WAITING"].includes(data.status) && data.traders.length > 0;
+
+function renderResearchTraders(sources) {
+  traderView.sources = sources;
+  traderView.group ??= tradersReady(sources.LEAGUE, "LEAGUE") && sources.LEAGUE.status === "READY" ? "LEAGUE" : "FIXED";
+  renderTraderGroup();
+}
+
+function renderTraderGroup() {
+  const { group } = traderView;
+  const { noun } = TRADER_GROUPS[group];
+  const data = traderView.sources[group];
+  const ready = tradersReady(data, group);
+  document.querySelectorAll("#trader-groups button").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.group === group)));
   document.querySelectorAll("[data-trader-result]").forEach(part => { part.hidden = !ready; });
   document.getElementById("trader-status").textContent = ready ? tradersStatus(data)
-    : tradersSafe(data) && data.status === "NOT_BUILT" ? "這個版本還沒有帶入研究區的結果。"
+    : tradersSafe(data, group) && data.status === "NOT_BUILT" ? "這個版本還沒有帶入研究區的結果。"
       : "目前讀不到可以核對的研究區結果。";
   if (!ready) return;
   traderView.data = data;
   renderTraderTable();
   const { overview, coins } = data;
   document.getElementById("trader-overview").textContent = overview.openPositions
-    ? `目前共有 ${overview.openPositions} 筆持倉，分布在 ${overview.tradersWithPosition} 個策略，平均用了 ${paperPercent(overview.exposurePct)} 的資金。最多策略同時持有的是 ${overview.mostHeldCoin}，有 ${overview.mostHeldBy} 個。`
-    : "目前所有策略都沒有持倉。";
+    ? `目前共有 ${overview.openPositions} 筆持倉，分布在 ${overview.tradersWithPosition} 個${noun}，平均用了 ${paperPercent(overview.exposurePct)} 的資金。最多${noun}同時持有的是 ${overview.mostHeldCoin}，有 ${overview.mostHeldBy} 個。`
+    : `目前所有${noun}都沒有持倉。`;
   document.getElementById("trader-benchmark").textContent =
     `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`;
   document.getElementById("trader-source").textContent =
-    `每個策略的資金平均分給 ${coins.length} 個 Pionex 永續合約：${coins.join("、")}。每邊扣 ${number((data.costsBpsPerSide.fee + data.costsBpsPerSide.slippage) / 100, 2)}% 手續費與滑價，並計入資金費，目前只做多。`
+    (data.control
+      ? `每個分析師交易同樣 ${coins.length} 個 Pionex 永續合約。看訊號進場的，每筆用 ${number(data.accountRules.signals.position_share_of_equity * 100, 0)}% 資金，同時最多 ${data.accountRules.signals.maximum_open_positions} 筆，每天最多開 ${data.accountRules.signals.maximum_new_positions_per_day} 筆。比較強弱的，每天調整一次。`
+      : `每個策略的資金平均分給 ${coins.length} 個 Pionex 永續合約：${coins.join("、")}。`)
+    + `每邊扣 ${number((data.costsBpsPerSide.fee + data.costsBpsPerSide.slippage) / 100, 2)}% 手續費與滑價，並計入資金費${data.control ? "" : "，目前只做多"}。`
     + (data.lateCoins.length ? `行情較舊的幣：${data.lateCoins.join("、")}。` : "");
 }
 
+document.getElementById("trader-groups").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  Object.assign(traderView, { group: button.dataset.group, horizon: "ALL", id: null });
+  renderTraderGroup();
+});
 document.getElementById("trader-horizons").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -129,10 +175,13 @@ document.getElementById("trader-table").addEventListener("click", event => {
 });
 
 async function loadResearchTraders() {
-  try {
-    renderResearchTraders(await fetchJson("./data/research-traders.json"));
-  } catch (error) {
-    console.warn("Research traders unavailable", error);
-    renderResearchTraders(null);
-  }
+  const loaded = await Promise.all(Object.entries(TRADER_GROUPS).map(async ([group, { file }]) => {
+    try {
+      return [group, await fetchJson(`./data/${file}`)];
+    } catch (error) {
+      console.warn("Research traders unavailable", file, error);
+      return [group, null];
+    }
+  }));
+  renderResearchTraders(Object.fromEntries(loaded));
 }

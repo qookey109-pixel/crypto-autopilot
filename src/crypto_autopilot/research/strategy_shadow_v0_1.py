@@ -1,17 +1,19 @@
 """Shadow validation of research-qualified strategies on new market captures.
 
-Shadow sits between research and the Paper admission review. It runs the entry
+Shadow sits between research and the Paper account. It runs the entry
 rule that the Paper account would run. Only captures made by a `main` commit that
 already held the registration count, so the rule is older than its data. Results
 stay hidden until a fixed window is complete.
 
 The caller supplies verified collection reports and funding. This module reads no
-provider, storage or account, and its best outcome is a human review.
+provider, storage or account. A pass is what `strategy_promotion_v0_1` needs to
+register the strategy for the Paper account.
 """
 
 from __future__ import annotations
 
 import hashlib
+import math
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -26,7 +28,12 @@ from crypto_autopilot.backtest import (
     run_long_backtest,
 )
 from crypto_autopilot.models import Candle
-from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import _canonical_sha256
+from crypto_autopilot.paper.cloud_candidate_adapter_v0_1 import (
+    ELIGIBLE_QUALIFICATION_STATE,
+    ELIGIBLE_REGISTRY_STATUS,
+    REGISTRY_SCHEMA as PAPER_REGISTRY_SCHEMA,
+    _canonical_sha256,
+)
 from crypto_autopilot.paper.qualified_entries_v0_1 import (
     ENTRY_RULES,
     EntryLevels,
@@ -34,6 +41,7 @@ from crypto_autopilot.paper.qualified_entries_v0_1 import (
     StrategyNotExecutable,
     read_receipt,
     rule_sha256,
+    validate_paper_entries,
 )
 from crypto_autopilot.research.prospective_shadow_analysis_v0_1 import aggregate_shadow_records
 from crypto_autopilot.research.prospective_shadow_test_v0_1 import (
@@ -54,7 +62,7 @@ COLLECTING = "COLLECTING"
 DATA_GAP = "DATA_GAP"
 NOT_ENOUGH_TRADES = "NOT_ENOUGH_TRADES"
 NOT_PASSED = "NOT_PASSED"
-READY = "READY_FOR_HUMAN_REVIEW"
+PASSED = "PASSED"
 
 
 class ShadowRejected(ValueError):
@@ -98,6 +106,36 @@ class _Signal:
 FundingReader = Callable[[str, int, int], Sequence[FundingPoint]]
 
 
+def paper_registration(
+    entry: Mapping[str, Any], family_report: Mapping[str, Any], shadow_receipt: Mapping[str, str]
+) -> dict[str, Any]:
+    """The Paper registration of a Shadow entry. Nothing in it is chosen after the test."""
+
+    copied = ("strategy_id", "name", "version", "strategy_family", "symbols", "regimes",
+              "model_dependency", "maximum_holding_ms", "implementation_sha256")
+    if any(key not in entry for key in copied):
+        raise ShadowRejected("SHADOW_REGISTRATION_INCOMPLETE")
+    return {
+        **{key: entry[key] for key in copied},
+        "provider": "PIONEX_PUBLIC",
+        "qualification": {
+            "state": ELIGIBLE_QUALIFICATION_STATE,
+            "paper_execution_authorized": True,
+            "implementation_sha256": entry["implementation_sha256"],
+            "receipt_path": entry["research_receipt"]["path"],
+            "receipt_sha256": entry["research_receipt"]["sha256"],
+            "family_validation_report_sha256": _canonical_sha256(family_report),
+            "shadow_receipt_path": shadow_receipt["path"],
+            "shadow_receipt_sha256": shadow_receipt["sha256"],
+            "holdout_accessed": False,
+            "source_switch_authorized": False,
+            "model_promotion_authorized": False,
+            "real_money_order_authorized": False,
+            "live_trading_authorized": False,
+        },
+    }
+
+
 def load_shadow_strategies(
     registry: Mapping[str, Any], root: Path, rules: Mapping[str, EntryRule] = ENTRY_RULES
 ) -> tuple[ShadowStrategy, ...]:
@@ -106,7 +144,7 @@ def load_shadow_strategies(
     entries = registry.get("strategies")
     if (
         registry.get("schema") != REGISTRY_SCHEMA
-        or registry.get("automatic_promotion") is not False
+        or registry.get("automatic_promotion") is not True
         or not isinstance(entries, list)
         or len({entry["strategy_id"] for entry in entries}) != len(entries)
     ):
@@ -135,6 +173,12 @@ def load_shadow_strategies(
             or family.get("state") != "FAMILY_EVIDENCE_READY_FOR_HUMAN_REVIEW"
         ):
             raise ShadowRejected("RESEARCH_NOT_QUALIFIED")
+        # A missing Paper field must show now, not after the observation window.
+        validate_paper_entries({
+            "schema": PAPER_REGISTRY_SCHEMA, "status": ELIGIBLE_REGISTRY_STATUS,
+            "production_fixture_admission": False, "automatic_promotion": True,
+            "strategies": [paper_registration(entry, family, research)],
+        })
         output.append(ShadowStrategy(entry, rule))
     return tuple(output)
 
@@ -276,14 +320,19 @@ def _symbol_result(
     }
 
 
-def _state(results: Mapping[str, Mapping[str, Any]]) -> tuple[str, list[str]]:
+def _state(
+    results: Mapping[str, Mapping[str, Any]], minimum_trades: int
+) -> tuple[str, list[str]]:
     failed = [s for s, row in results.items() if row["trade_count"] and not row["passed"]]
     if failed:
         return NOT_PASSED, [f"{symbol}:RESULT_BELOW_THRESHOLD" for symbol in failed]
     silent = [s for s, row in results.items() if not row["trade_count"]]
     if silent:
         return NOT_ENOUGH_TRADES, [f"{symbol}:NO_TRADE_IN_WINDOW" for symbol in silent]
-    return READY, ["ALL_SYMBOLS_MEET_THE_EXISTING_THRESHOLDS"]
+    trades = sum(row["trade_count"] for row in results.values())
+    if trades < minimum_trades:
+        return NOT_ENOUGH_TRADES, [f"{trades}_OF_{minimum_trades}_TRADES"]
+    return PASSED, ["ALL_SYMBOLS_MEET_THE_EXISTING_THRESHOLDS"]
 
 
 def evaluate_shadow(
@@ -322,8 +371,7 @@ def evaluate_shadow(
             "A few weeks of trades check direction and behaviour. They do not prove an edge.",
         ],
         "authority": {
-            "paper_admission_granted": False,
-            "automatic_promotion": False,
+            "paper_registration_after_a_pass": True,
             "real_money_order_authorized": False,
         },
     }
@@ -375,7 +423,8 @@ def _evaluate_window(
         )
         for symbol in symbols
     }
-    state, reasons = _state(results)
+    yearly = contract["decision"]["minimum_trades_per_year"]
+    state, reasons = _state(results, math.ceil(yearly * days / 365))
     return {
         **progress, "state": state, "reasons": reasons, "results": results,
         "signal_horizons": _horizon_summary(strategy, signals, candles, end),
