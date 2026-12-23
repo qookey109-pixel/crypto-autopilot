@@ -24,6 +24,7 @@ from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as gener
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
 from crypto_autopilot.research import learned_rank_v0_1 as learned_rank
+from crypto_autopilot.research import new_listing_short_v0_1 as new_listing
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
@@ -70,12 +71,13 @@ ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
 LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
+NEW_LISTING_REPORT = "qookey-new-listing-short-report-v0.1"
 LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
 # Accounts that rank coins, each with the module that names its settings.
 RANKED = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
-    LEARNED_RANK_REPORT: learned_rank,
+    LEARNED_RANK_REPORT: learned_rank, NEW_LISTING_REPORT: new_listing,
 }
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
@@ -924,6 +926,19 @@ def _idle_model(model: Mapping[str, Any], horizon: str) -> list[dict[str, Any]]:
              "measured": {"days": model["days"], **idle}}]
 
 
+def _few_coins_rose(
+    moves: Sequence[Mapping[str, Any]], returns: Sequence[float], horizon: str
+) -> list[dict[str, Any]]:
+    """Name the losing years in which most coins that were sold short fell, but not on average."""
+
+    found = [{"year": i, "account_return_pct": value, **row}
+             for i, (value, row) in enumerate(zip(returns, moves, strict=True), start=1)
+             if value < 0 and row["coins"]
+             and row["average_price_change_pct"] > 0 > row["median_price_change_pct"]]
+    return [{"code": "A_FEW_COINS_ROSE_TOO_FAR", "horizon": horizon,
+             "measured": {"years": found}}] if found else []
+
+
 def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     grid = plan["strategy"]["parameters"]
     if schema == TREND_ENSEMBLE_REPORT:
@@ -973,10 +988,12 @@ def _explain_portfolio(
     if "LITTLE_MARKET_RISK" in failed:
         findings.append({"code": "MARKET_RISK_NOT_REMOVED", "horizon": horizon,
                          "measured": {"market_beta": result["market_beta"]}})
-    model = report.get("model")
+    model, listed = report.get("model"), report.get("new_coins")
     if rejected:
         findings += _one_side_earned(result, horizon)
         findings += _idle_model(model, horizon) if model else []
+        if listed:
+            findings += _few_coins_rose(listed["years"], result["year_return_pct"], horizon)
         findings.append({"code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
                          "measured": {"failed": failed}})
     data, parts_of_time, more = plan["data"], plan["partitions"], []
@@ -998,6 +1015,7 @@ def _explain_portfolio(
             "settings_losing_every_year": sum(max(row) < 0 for row in years.values()),
             **{key: result[key] for key in PORTFOLIO_FIGURES if key in result},
             **({"model": model} if model else {}),
+            **({"new_coins": listed} if listed else {}),
         }},
         "result": {
             "outcome": result["outcome"], "validation_opened": False,
