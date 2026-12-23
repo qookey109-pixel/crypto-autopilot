@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-funding-portfolio-plan-v0.1",
+  "status_date": "2026-12-23",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-authority.json",
+  "purpose": "Test once whether hedged funding earns more when one account goes to the coins with the highest funding, on years that did not shape the idea.",
+  "shared_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with the changes below",
+    "partitions",
+    "eligibility",
+    "decision"
+  ],
+  "sections_from": {
+    "rules": "config/hedged_funding_plan_v0_1.json",
+    "costs_bps_per_side": "config/hedged_funding_plan_v0_1.json",
+    "gates": "config/hedged_funding_plan_v0_1.json"
+  },
+  "data_changes": {
+    "spot_provider": "binance_spot",
+    "spot_pairs": {
+      "1000BTTCUSDT": [
+        "BTTCUSDT",
+        1000
+      ],
+      "1000LUNCUSDT": [
+        "LUNCUSDT",
+        1000
+      ],
+      "1000SHIBUSDT": [
+        "SHIBUSDT",
+        1000
+      ],
+      "1000XECUSDT": [
+        "XECUSDT",
+        1000
+      ],
+      "LUNA2USDT": [
+        "LUNAUSDT",
+        1
+      ]
+    }
+  },
+  "known_when_written": [
+    "The idea comes from a result. Hedged funding on Pionex (run 51111314237) returned +4.23 and +0.87 percent in 2023-08 to 2024-07 and 2024-08 to 2025-07, with a largest fall of 0.14 percent. All eight settings made money in both years. It was rejected because always holding both legs earned more: 6.31 against 5.13 percent.",
+    "In that run each coin had its own account, and the average account was invested for about two fifths of the time. This plan changes only that. Entry, exit, costs and the account of one position stay the same. The earlier plan closed hedged funding for 2023-08 to 2025-07, so this version is not tested there.",
+    "It is public knowledge that funding was very high from late 2020 to 2021 and low or negative in 2022. A profit in the first year is therefore expected. The last year is the real test.",
+    "Four other strategies were rejected on these years. None used funding as its source of profit.",
+    "Of the spot archives only the file names were read. No price, funding or return of these years was calculated for this plan."
+  ],
+  "strategy": {
+    "family": "hedged_funding",
+    "settings": 8,
+    "parameters": {
+      "lookback_days": [
+        3,
+        7
+      ],
+      "entry_yearly_rate": [
+        0.1,
+        0.2
+      ],
+      "exit_yearly_rate": [
+        0.0,
+        0.05
+      ]
+    },
+    "slots": 10,
+    "combination": "Each setting holds an equal share of the money. No setting is chosen.",
+    "account": "Each setting splits its money into ten equal slots at the start of a year. One slot holds both legs of one coin. A slot keeps its own result until the year ends, and an empty slot is cash.",
+    "why_ten_slots": "One coin that fails costs at most a tenth of the account. The number was fixed before any result with slots.",
+    "entry": "At the daily close, the funding of the last lookback_days, scaled to a year, is at least entry_yearly_rate. Both legs open at the next candle. When more coins qualify than slots are free, the highest funding goes first.",
+    "exit": "The same yearly rate falls below exit_yearly_rate at a daily close. Both legs close at the next candle. A coin without spot candles is closed as well.",
+    "control": "always_hedged holds both legs of every tradable coin in equal parts all the time. Coins without a position do not count, so this control has no idle money.",
+    "versions_on_these_years": 6,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "dollar_interest": {
+    "yearly": {
+      "2020": 0.0035,
+      "2021": 0.0005,
+      "2022": 0.0202,
+      "2023": 0.0507
+    },
+    "source": "Average 3-month Treasury bill rate of each calendar year, https://fred.stlouisfed.org/data/RIFSGFSM03NA",
+    "why": "A strategy that earns less than idle dollars is not worth its risk. The earlier plan named this comparison only as a limit. Here it is a gate on the total of the three years."
+  },
+  "gates_note": "The gates are those of the hedged funding plan. share_of_policy_alpha does not apply, because the allowance below is smaller.",
+  "error_allowance": "This version uses one sixth of the policy alpha, because it is the sixth one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2023-07",
+    "used_by_this_plan": 1,
+    "used_before": 5,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all five plans as known and count all six versions."
+  },
+  "known_limits": [
+    "This is Binance history with the costs of Pionex. A pass says nothing yet about trading on Pionex.",
+    "The history cannot show a failure of the exchange, a stopped withdrawal or a forced reduction of short positions. FTX failed in these years, and an account there would have lost everything.",
+    "The two legs are filled at the same moment here. Real fills can be seconds apart.",
+    "The month in which FTT collapsed has no usable funding file, so its loss there is not counted. 44 of 4837 spot months are missing, mostly after a coin left the spot market.",
+    "Paper trading cannot do this today, because it has no spot leg and no short. A pass needs that extension, reviewed by itself, before any Paper use."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed Pionex year from 2025-08 to 2026-07. Only a second pass leads to Shadow.",
+    "reject": "Close hedged funding. No other version of it is tested on these years."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

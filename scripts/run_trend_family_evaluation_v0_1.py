@@ -33,6 +33,7 @@ from crypto_autopilot.research import (
     coin_rotation_v0_1,
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
+    funding_portfolio_v0_1,
     generated_batch_evaluation_v0_1,
     generated_idea_earlier_years_v0_1,
     hedged_funding_v0_1,
@@ -103,6 +104,10 @@ PLANS = {
         "config/coin_rotation_plan_v0_1.json",
         coin_rotation_v0_1.evaluate,
     ),
+    "funding-portfolio-earlier-years-v0-1": (
+        "config/funding_portfolio_earlier_years_plan_v0_1.json",
+        funding_portfolio_v0_1.evaluate,
+    ),
     "generated-pionex-batch-2-v0-1": (
         "config/generated_pionex_batch_2_evaluation_v0_1.json",
         later_generated_batch_evaluation_v0_1.evaluate,
@@ -160,6 +165,11 @@ def load_plan(
     taken = {name: shared[name] for name in keep}
     if "data_changes" in plan:
         taken["data"] = {**shared["data"], **plan["data_changes"]}
+    for name, source in plan.get("sections_from", {}).items():
+        if name == "rules":
+            rules = {**read(source)[name], **plan.get("rules", {})}
+        else:
+            taken[name] = read(source)[name]
     if "edge_policy" in plan:
         taken["decision"] = {**shared["decision"], "edge_policy": plan["edge_policy"]}
     return {
@@ -341,6 +351,11 @@ def run_every_binance_coin(
         return fetch_published(url)
 
     series, receipt = pionex_all_coin_sources_v0_1.load_delisted(read, data, data)
+    receipts = [receipt]
+    if "spot_provider" in data:
+        spot, spot_receipt = funding_portfolio_v0_1.load_binance_spot(read, data)
+        receipts.append(spot_receipt)
+        policies = {**policies, "spot": spot}
     report = evaluate(series=series, proposal=proposal, **policies)
     rows = [
         [s.symbol, [[c.time_ms, c.open, c.high, c.low, c.close, c.volume] for c in s.candles],
@@ -349,7 +364,7 @@ def run_every_binance_coin(
     ]
     receipt["candles"] = sum(len(s.candles) for s in series)
     receipt["rows_sha256"] = sha256_json(rows)
-    return report, [receipt], len(requests)
+    return report, receipts, len(requests)
 
 
 def main() -> int:
