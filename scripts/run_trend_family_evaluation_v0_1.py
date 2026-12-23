@@ -123,6 +123,10 @@ PLANS = {
         "config/learned_rank_plan_v0_1.json",
         learned_rank_v0_1.evaluate,
     ),
+    "learned-rank-later-years-v0-1": (
+        "config/learned_rank_later_years_plan_v0_1.json",
+        learned_rank_v0_1.evaluate_later_years,
+    ),
     "trend-ensemble-v0-1": (
         "config/trend_ensemble_plan_v0_1.json",
         trend_ensemble_v0_1.evaluate,
