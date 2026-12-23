@@ -311,6 +311,7 @@ QUALIFICATION_SOURCES = {
     "volume_thrust_years": (
         "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json"
     ),
+    "coin_rotation": "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -343,11 +344,13 @@ FIXED_VERSION_EVALUATIONS = {
     "trendline_break_years": ("日線趨勢線突破（2020 到 2023 年）", "POSITION"),
     "hedged_funding": ("買現貨並放空合約，賺取資金費率", "POSITION"),
     "volume_thrust_years": ("放量大漲（2020 到 2023 年）", "SWING"),
+    "coin_rotation": ("輪動持有最強的幣", "POSITION"),
 }
 VERSION_NAMES = {
     "EVERY_SIGNAL": "每個訊號都做",
     "ONLY_WHILE_BITCOIN_RISES": "只在比特幣上漲時做",
     "HEDGED_FUNDING": "資金費率夠高時才持有",
+    "COIN_ROTATION": "比特幣轉弱時抱現金",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
@@ -761,6 +764,8 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     worst = min(range(len(best["year_return_pct"])), key=best["year_return_pct"].__getitem__)
     start, end = receipt["update_period"]
     title, horizon = FIXED_VERSION_EVALUATIONS[key]
+    # A portfolio of many coins has a turnover but no separate trades.
+    trades = best.get("year_trades_per_setting")
     yearly = report["setting_year_return_pct"]
     if len(result["versions"]) == 1 and name not in yearly:
         yearly = {name: yearly}  # A report about one version lists its settings directly.
@@ -774,7 +779,8 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
         evaluated_on=receipt["date"],
         run_id=receipt["workflow"]["run_id"],
         metrics={
-            "basis": f"最好的版本（{VERSION_NAMES[name]}）的最差年度，交易數為每組設定平均",
+            "basis": f"最好的版本（{VERSION_NAMES[name]}）的最差年度"
+            + ("，交易數為每組設定平均" if trades else ""),
             "period": f"{start} 至 {end}（不含）",
             "provider": receipt["source"]["provider"],
             "costs": "含手續費、滑價與資金費率",
@@ -783,7 +789,7 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
             "maxDrawdownPct": best["daily_drawdown_pct"],
             "sharpe": best["annualized_sharpe"],
             "profitFactor": None,
-            "tradeCount": round(best["year_trades_per_setting"][worst]),
+            "tradeCount": round(trades[worst]) if trades else None,
         },
         yearly_results={
             "source": source["path"],

@@ -33,11 +33,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
     def test_recorded_evidence_is_projected_without_granting_admission(self) -> None:
         projection = builder.build_qualification()
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 21)
-        self.assertEqual(projection["summary"]["versionCount"], 22)
+        self.assertEqual(projection["summary"]["strategyCount"], 22)
+        self.assertEqual(projection["summary"]["versionCount"], 23)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 17, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 18, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -82,6 +82,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("DAILY_BREAKOUT_EARLIER_YEARS", "v0.1"): (24, 3),
             ("TRENDLINE_BREAK_EARLIER_YEARS", "v0.1"): (4, 3),
             ("HEDGED_FUNDING", "v0.1"): (8, 2),
+            ("COIN_ROTATION", "v0.1"): (8, 2),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -156,6 +157,10 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertIn("比一直持有同樣的部位還少", record["research"]["reason"])
         self.assertEqual(record["metrics"]["provider"], "pionex_public_futures")
+        record = records["COIN_ROTATION"]
+        self.assertEqual(record["research"]["reason"], "2 年中只有 1 年獲利")
+        self.assertIsNone(record["metrics"]["tradeCount"])  # Only a turnover is known.
+        self.assertNotIn("交易數", record["metrics"]["basis"])
         passed = {**saved["result"], "outcome": "FORWARD_SHADOW_REVIEW"}
         self.assertEqual(builder.classify_fixed_versions(passed)[0], "IN_RESEARCH")
         for broken in ({}, {**passed, "versions": {}}, {**passed, "outcome": "PASS"}):
