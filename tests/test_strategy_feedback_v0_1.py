@@ -53,6 +53,7 @@ FUNDING_RANK_PLAN = "config/funding_rank_plan_v0_1.json"
 LEARNED_RANK_PLAN = "config/learned_rank_plan_v0_1.json"
 LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
 NEW_LISTING_PLAN = "config/new_listing_short_plan_v0_1.json"
+ORDER_FLOW_PLAN = "config/order_flow_rank_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -419,6 +420,14 @@ def new_listing_report(*, years=(30.0, 10.0, 5.0, 4.0, 3.0), moves=(-9.0, -14.0)
         "share_of_days_without_a_position": 0.3,
         "years": [{"coins": 60, "average_price_change_pct": moves[0],
                    "median_price_change_pct": moves[1]} for _ in years]}}
+
+
+def order_flow_report(*, years=(30.0, 10.0, 5.0, 4.0, 3.0), **change) -> dict:
+    """The coins that takers bought most against those that they sold most."""
+
+    return long_short_report(
+        kind=(feedback.ORDER_FLOW_REPORT, ORDER_FLOW_PLAN), years=years,
+        **{"market": (500.0, -40.0, -30.0, 50.0, -30.0), **change})
 
 
 def later_years_report(*, new=None, every=None, shift=0.0) -> dict:
@@ -1396,6 +1405,36 @@ class NewListingFeedbackTests(unittest.TestCase):
         [used] = record["data_used"]
         self.assertEqual((used["start_utc"], used["end_exclusive_utc"]),
                          ("2020-08-01T00:00:00Z", "2025-08-01T00:00:00Z"))
+
+
+class OrderFlowFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        for change, failed, causes in (
+            # The limit is one twelfth of the policy alpha, because eleven tests came before.
+            ({"chance": 0.0045}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.0045}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            ({"years": (30.0, -5.0, 5.0, 4.0, 3.0), "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(order_flow_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("order_flow_rank", "POSITION"))
+                self.assertIn("Close the ranking by taker flow", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(order_flow_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
 
 
 class LaterYearsFeedbackTests(unittest.TestCase):
