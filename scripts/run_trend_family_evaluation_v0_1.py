@@ -29,6 +29,7 @@ from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.lineage import sha256_bytes, sha256_json
 from crypto_autopilot.research import (
     channel_2140_methods_v0_1,
+    coin_long_short_v0_1,
     coin_rotation_v0_1,
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
@@ -93,6 +94,10 @@ PLANS = {
     "hedged-funding-v0-1": (
         "config/hedged_funding_plan_v0_1.json",
         hedged_funding_v0_1.evaluate,
+    ),
+    "coin-long-short-v0-1": (
+        "config/coin_long_short_plan_v0_1.json",
+        coin_long_short_v0_1.evaluate,
     ),
     "coin-rotation-v0-1": (
         "config/coin_rotation_plan_v0_1.json",
