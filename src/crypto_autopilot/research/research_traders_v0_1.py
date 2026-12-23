@@ -20,6 +20,7 @@ from crypto_autopilot.backtest import BacktestTrade, FundingPoint
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.strategy_ledgers_v0_1 import horizon
+from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as generated
 from crypto_autopilot.research import price_family_evaluation_v0_2 as price
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
@@ -78,7 +79,9 @@ def load_trader(
     entry: Mapping[str, str], plan: Mapping[str, Any], registry_config: Mapping[str, Any],
 ) -> Trader:
     """Find the candidate by its id. The id contains the hash of its parameters."""
-    if "generated_batch" in plan:
+    if "methods" in plan.get("candidate_count", {}):
+        found = list(channel.strategies(plan, registry_config).trials)
+    elif "generated_batch" in plan:
         found = [c for group in generated.load_batch(plan).values() for c in group]
     elif "candidate_plan" in plan:
         found = list(trendline.reversal_candidates(plan))
@@ -156,21 +159,32 @@ def summarize(
     ]
     equity = round(share * sum(result.equity for result in results.values()), 4)
     rows = [_trade(row, share) for result in results.values() for row in result.trades]
+    return account_row({
+        "id": trader.trader_id, "name": trader.name, "horizon": trader.horizon,
+        "candidateId": trader.candidate.candidate_id,
+        "maximumHoldingHours": round(trader.holding_minutes / 60, 2),
+    }, rows, days, equity, capital=capital, start_ms=start_ms)
+
+
+def account_row(
+    about: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], days: Sequence[float],
+    equity: float, *, capital: float, start_ms: int,
+) -> dict[str, Any]:
+    """Describe one virtual account from its trades and its value at each day's end."""
     closed = sorted((row for row in rows if "exitedAtMs" in row),
                     key=lambda row: (row["exitedAtMs"], row["coin"]))
     wins = sum(row["netPnlUsd"] > 0 for row in closed)
+    multiples = [row["r"] for row in closed if "r" in row]
     peak, drawdown = capital, 0.0
     for value in (*days, equity):
         peak = max(peak, value)
         drawdown = max(drawdown, 1 - value / peak)
     return {
-        "id": trader.trader_id, "name": trader.name, "horizon": trader.horizon,
-        "candidateId": trader.candidate.candidate_id,
-        "maximumHoldingHours": round(trader.holding_minutes / 60, 2),
+        **about,
         "equityUsd": equity, "returnPct": round((equity / capital - 1) * 100, 4),
         "maxDrawdownPct": round(drawdown * 100, 4),
         "closedCount": len(closed), "winCount": wins,
-        "averageR": round(statistics.fmean(row["r"] for row in closed), 3) if closed else None,
+        "averageR": round(statistics.fmean(multiples), 3) if multiples else None,
         "feesUsd": round(sum(row["feesUsd"] for row in rows), 2),
         "fundingUsd": round(sum(row["fundingUsd"] for row in rows), 2),
         "open": sorted((row for row in rows if "exitedAtMs" not in row),

@@ -1,4 +1,4 @@
-"""Update the research traders from public Pionex candles.
+"""Update the research traders, or the research league, from public Pionex candles.
 
 Keeps the candles of earlier runs, asks Pionex only for new ones and calculates every
 trader again from the fixed start. Complete days go to an append-only branch. The
@@ -25,12 +25,15 @@ from run_trend_family_evaluation_v0_1 import load_plan
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import research_league_v0_1 as league
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import risk_from_config, utc_ms
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/research_traders_v0_1.json"
-SCHEMA = "qookey-research-traders-view-v0.1"
+LEAGUE = "config/research_league_v0_1.json"
+VIEW_SCHEMAS = {CONFIG: "qookey-research-traders-view-v0.1",
+                LEAGUE: "qookey-research-league-view-v0.1"}
 STEP_MS, DAY_MS = traders.STEP_MS, traders.DAY_MS
 PAGE = 500
 DAY_FILE = re.compile(r"days/\d{4}-\d{2}-\d{2}\.json")
@@ -66,6 +69,33 @@ def load_traders(config: Mapping[str, Any]) -> tuple[traders.Trader, ...]:
                    for entry in config["traders"])
     require(len({trader.trader_id for trader in loaded}) == len(loaded), "Repeated trader")
     return loaded
+
+
+def load_analysts(config: Mapping[str, Any]) -> tuple[traders.Trader | league.Ranking, ...]:
+    registry, plans, loaded = load("config/strategy_research_loop_v0_1.json"), {}, []
+    for entry in config["analysts"]:
+        if entry["kind"] == "RANKING":
+            loaded.append(league.Ranking(entry["id"], entry["name"], **{
+                key: entry[key] for key in ("lookback_days", "coins", "leverage", "short_weakest",
+                                            "market_average_days")}))
+            continue
+        plan = plans.setdefault(entry["plan"], load_plan(entry["plan"]))
+        loaded.append(traders.load_trader(entry, plan, registry))
+    require(len({row["id"] for row in config["analysts"]}) == len(loaded), "Repeated analyst")
+    return tuple(loaded)
+
+
+def simulate(
+    config: Mapping[str, Any], series: Mapping[str, traders.RunningSeries],
+) -> list[dict[str, Any]]:
+    start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
+    risk = risk_from_config(load("config/strategy_v0_1.json"))
+    if "analysts" in config:
+        return league.simulate(load_analysts(config), series, config=config, start_ms=start,
+                               end_ms=end, risk=risk)
+    return traders.simulate(
+        load_traders(config), series, start_ms=start, end_ms=end,
+        capital=float(config["virtual_equity_usd"]), cost=config["costs_bps_per_side"], risk=risk)
 
 
 def new_rows(
@@ -203,12 +233,15 @@ def build_view(
 ) -> dict[str, Any]:
     start, capital = utc_ms(config["start_utc"]), float(config["virtual_equity_usd"])
     through = {coin: item.end_ms for coin, item in series.items()}
+    # The league's last account is its control. It only repeats the positions of the others.
+    controls = [row for row in rows if row["id"] == config.get("control", {}).get("id")]
+    rows = [row for row in rows if row not in controls]
     held = []
     for item in series.values():
         window = [c for c in item.candles if c.time_ms >= start]
         held.append(window[-1].close / window[0].open - 1 if window else 0.0)
     return {
-        "schema": SCHEMA, "authority": False, "mode": "RESEARCH_PAPER_ONLY",
+        "schema": VIEW_SCHEMAS[LEAGUE if "analysts" in config else CONFIG], "authority": False, "mode": "RESEARCH_PAPER_ONLY",
         "status": "READY" if now_ms >= start else "WAITING", "source": "PIONEX_PUBLIC",
         "generatedAtMs": now_ms, "startMs": start, "endMs": utc_ms(config["end_utc"]),
         "dataThroughMs": max(through.values(), default=None),
@@ -221,21 +254,18 @@ def build_view(
         "overview": traders.overview(rows, capital),
         "traders": [{**row, "closed": row["closed"][:-traders.RECENT_TRADES - 1:-1]}
                     for row in rows],
+        **({"control": controls[0], "accountRules": config["account_rules"]} if controls else {}),
         "safetyBoundary": SAFETY_BOUNDARY,
     }
 
 
 def run(
     config: Mapping[str, Any], *, client: PlanClient, state: Path, now_ms: int,
-    remote: str | None, provenance: Mapping[str, str],
+    remote: str | None, provenance: Mapping[str, str], market: Path | None = None,
 ) -> dict[str, Any]:
-    roster = load_traders(config)
-    series, failed = refresh(client, state / "market", config, now_ms)
+    series, failed = refresh(client, market or state / "market", config, now_ms)
     require(set(series) == set(config["coins"]), "A coin has no candles yet")
-    rows = traders.simulate(
-        roster, series, start_ms=utc_ms(config["start_utc"]), end_ms=utc_ms(config["end_utc"]),
-        capital=float(config["virtual_equity_usd"]), cost=config["costs_bps_per_side"],
-        risk=risk_from_config(load("config/strategy_v0_1.json")))
+    rows = simulate(config, series)
     view = build_view(config, rows, series, failed, now_ms)
     if remote is not None:
         with tempfile.TemporaryDirectory() as folder:
@@ -247,10 +277,12 @@ def run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", choices=(CONFIG, LEAGUE), default=CONFIG)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--market", type=Path, help="candles, when they are kept elsewhere")
     parser.add_argument("--record", action="store_true", help="write complete days to the branch")
     args = parser.parse_args()
-    config = load(CONFIG)
+    config = load(args.config)
     require(config["status"] == "OWNER_APPROVED_RESEARCH_ONLY"
             and not any(config["authority"].values()), "Research scope changed")
     provenance = {}
@@ -267,7 +299,7 @@ def main() -> None:
         failure_limit=limits["stop_after_consecutive_failures"],
         requests_per_second=limits["requests_per_second"])
     view = run(config, client=client, state=args.state, now_ms=time.time_ns() // 1_000_000,
-               remote=REMOTE if args.record else None, provenance=provenance)
+               remote=REMOTE if args.record else None, provenance=provenance, market=args.market)
     record = view.get("record", {})
     for name in view["failedCoins"]:
         print(f"::warning::No new candles for {name}: {client.stopped_by or 'read failed'}")

@@ -34,3 +34,39 @@ jobs:
         run: |
           gh auth setup-git
           python scripts/run_research_traders_v0_1.py --state research-traders --record
+  # The league has its own accounts, candles and branch, so neither job can affect the other.
+  league:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - id: today
+        run: echo "date=$(date -u +%F)" >> "${GITHUB_OUTPUT}"
+      # The candles of 100 coins are saved once a day, because a saved entry never changes. A
+      # later run reads the missing hours again with the same number of requests.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league-market
+          key: research-league-market-v0-1-${{ steps.today.outputs.date }}
+          restore-keys: research-league-market-v0-1-
+      - name: Trade the new candles on paper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_research_traders_v0_1.py --config config/research_league_v0_1.json \
+            --state research-league --market research-league-market --record
+      # The dashboard build reads the newest entry.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league
+          key: research-league-v0-1-${{ github.run_id }}-${{ github.run_attempt }}

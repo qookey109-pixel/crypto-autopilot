@@ -1,0 +1,38 @@
+{
+  "schema": "qookey-research-league-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-23",
+  "owner_messages": [
+    {"at_utc": "2026-12-23T02:10:20Z", "text": "都是模擬 感覺就可以 大膽 試試看"},
+    {"at_utc": "2026-12-23T02:11:17Z", "text": "或是 你可以 多做幾個 交易分析師 去pk 或是有一個 交易員 頭 統籌 之類的"},
+    {"at_utc": "2026-12-23T02:13:39Z", "text": "這個 交易頻率 也是要注意 各平台的規則"}
+  ],
+  "builds_on": "research/receipts/2026-12-22-research-traders-v0-1-authority.json",
+  "config": "config/research_league_v0_1.json",
+  "module": "src/crypto_autopilot/research/research_league_v0_1.py",
+  "runner": "scripts/run_research_traders_v0_1.py",
+  "workflow": ".github/workflows/research-traders-v0-1.yml",
+  "allows": [
+    "read_public_pionex_candles_and_funding_of_100_coins_from_2026_10_14",
+    "virtual_long_short_and_double_leverage_trades_outside_the_paper_account",
+    "append_complete_days_to_branch_research_league_v0_1"
+  ],
+  "limits_checked_on_2026_12_23": {
+    "pionex": "10 weight per second and IP, https://pionex-doc.gitbook.io/apidocs/restful/general/rate-limit",
+    "github_actions": "Standard runners are free in public repositories, https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "github_cache": "10 GB per repository without charge, entries unused for 7 days expire, https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+  },
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}
