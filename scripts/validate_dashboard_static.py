@@ -21,6 +21,7 @@ FORECASTS = ROOT / "data" / "forecasts.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
+STRATEGY_CHART_JS = ROOT / "assets" / "js" / "strategy-chart.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
 OPERATIONAL_STATUS = ROOT / "data" / "operational-status.json"
@@ -54,6 +55,7 @@ REQUIRED = (
     RESEARCH_TRADERS_JS,
     RESEARCH_TRADERS,
     COIN_PLANS_JS,
+    STRATEGY_CHART_JS,
     ROOT / "data" / "dashboard.json",
     OPERATIONAL_STATUS,
     ROOT / "data" / "paper-training.json",
