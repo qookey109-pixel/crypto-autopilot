@@ -149,15 +149,16 @@
       "research/receipts/2026-12-23-volume-thrust-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
       "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
+      "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 23,
-      "versionCount": 24,
+      "strategyCount": 24,
+      "versionCount": 25,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 19,
+        "REJECTED": 20,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1848,6 +1849,68 @@
                   "medianPct": -18.61456985348064,
                   "highestPct": -14.220177279429603,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "FUNDING_PORTFOLIO_EARLIER_YEARS",
+        "name": "賺取資金費率，集中到費率最高的幣（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年中只有 2 年獲利",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
+          "runId": 51284370153
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（最多同時持有十個幣）在最差一年的成績，交易數是每種設定的平均",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -0.2255815595741062,
+          "winRatePct": null,
+          "maxDrawdownPct": 1.9875459611754187,
+          "sharpe": 5.906756546263724,
+          "profitFactor": null,
+          "tradeCount": 83
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：最多同時持有十個幣",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": 23.82590011368908,
+                  "medianPct": 25.091303714649083,
+                  "highestPct": 25.87027096171617,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": 0.8532050750037046,
+                  "medianPct": 3.7027037880465907,
+                  "highestPct": 4.17393120409939,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": -3.022946032286944,
+                  "medianPct": -0.02131711499094857,
+                  "highestPct": 1.651735257082576,
+                  "profitableCount": 4
                 }
               ]
             }

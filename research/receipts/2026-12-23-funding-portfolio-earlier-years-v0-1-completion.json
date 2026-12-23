@@ -1,0 +1,127 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-23",
+  "strategy": "FUNDING_PORTFOLIO_EARLIER_YEARS",
+  "repository_main_at_execution": "291d6f64ac6c1c913d73c9486b3d0236ca55c64e",
+  "plan": "config/funding_portfolio_earlier_years_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51284370153,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-report.json",
+    "sha256": "362753083e791c373f1b321bbca93f4d72d5c482c1ab18c163630de607e49faa",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "spot_provider": "binance_spot",
+    "relabeled_as_pionex": false,
+    "provider_requests": 29506,
+    "coin_months": 4837,
+    "perpetual_candles": 836268,
+    "spot_candles": 869543,
+    "perpetual_rows_sha256": "6778fb014e848f4d34156b3d29ed47e9b7f16681c97d93e171b842d435cb9cd3",
+    "spot_rows_sha256": "79b2fe3af1e37d3f47f9df609b19af2a0f12da1459400b1aa236a801dae76b06",
+    "missing_perpetual_coin_months": 52,
+    "missing_spot_coin_months": 44
+  },
+  "coverage": {
+    "coins_with_candles": 192,
+    "coins_with_spot_candles": 191,
+    "eligible_by_year": [
+      {
+        "distinct_coins": 105,
+        "first_month": 24,
+        "last_month": 105,
+        "median_month": 64
+      },
+      {
+        "distinct_coins": 139,
+        "first_month": 109,
+        "last_month": 130,
+        "median_month": 123
+      },
+      {
+        "distinct_coins": 173,
+        "first_month": 134,
+        "last_month": 166,
+        "median_month": 139
+      }
+    ],
+    "splits_at_a_new_price_unit": 0
+  },
+  "update_period": [
+    "2020-08-01",
+    "2023-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 8,
+    "versions": {
+      "HEDGED_FUNDING_TEN_SLOTS": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          24.96077011082378,
+          2.9564073442824412,
+          -0.2255815595741062
+        ],
+        "total_return_pct": 28.36489727082121,
+        "total_return_with_stress_costs_pct": 18.04231473002926,
+        "total_return_without_best_coins_pct": 26.421017613108223,
+        "always_hedged_year_return_pct": [
+          18.998496568176737,
+          0.47632616596480215,
+          -1.764291246387062
+        ],
+        "always_hedged_total_return_pct": 17.4558371132844,
+        "dollar_interest_total_return_pct": 5.296730490174362,
+        "best_coins": [
+          "SXPUSDT",
+          "LTCUSDT",
+          "ATOMUSDT",
+          "XTZUSDT",
+          "EOSUSDT"
+        ],
+        "annualized_sharpe": 5.906756546263724,
+        "daily_drawdown_pct": 1.9875459611754187,
+        "worst_day_pct": -1.0509990713664346,
+        "average_exposure": 0.3700827625570776,
+        "year_trades_per_setting": [
+          38.625,
+          77.5,
+          83.125
+        ],
+        "result_parts": {
+          "costs_usd": 608.6473179448894,
+          "funding_usd": 3431.3287165877787,
+          "liquidations": 0.625,
+          "price_gap_usd": -99.6764239361153
+        },
+        "alpha_used": 0.008333333333333333,
+        "share_of_coins_with_profit": 0.6375,
+        "coins_judged": 80,
+        "bootstrap_p_value": 0.001,
+        "failed_checks": [
+          "profit_in_every_year"
+        ],
+        "settings_with_profit_in_every_year": 4
+      }
+    }
+  },
+  "decision": "Hedged funding is closed. The plan fixed this before the run, and no other version is tested on these years.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
