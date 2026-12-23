@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import time
+from array import array
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
@@ -34,6 +35,7 @@ from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries,
 
 PAGE = 500
 FUNDING_STEP_MS = 8 * 60 * 60_000
+QUARTER_MS = 15 * 60_000
 
 
 class AllCoinSourceError(RuntimeError):
@@ -63,6 +65,35 @@ def with_taker_values(
             raise BinanceVisionEvidenceError("takers cannot buy more than was traded")
         output.append(TakerCandle(c.time_ms, c.open, c.high, c.low, c.close, c.volume,
                                   value, bought))
+    return output
+
+
+@dataclass(frozen=True, slots=True)
+class HalfHourCandle(Candle):
+    """A 4-hour candle with the opens and closes of its eight half hours."""
+
+    opens: array[float]
+    closes: array[float]
+
+
+def with_half_hours(quarters: Sequence[Candle]) -> list[Candle]:
+    """Merge complete runs of sixteen 15-minute candles. An incomplete one is left out."""
+
+    size, output, i = STEP_MS // QUARTER_MS, [], 0
+    while i + size <= len(quarters):
+        first = quarters[i]
+        if first.time_ms % STEP_MS or quarters[i + size - 1].time_ms - first.time_ms != (
+            STEP_MS - QUARTER_MS
+        ):
+            i += 1
+            continue
+        group = quarters[i : i + size]
+        output.append(HalfHourCandle(
+            first.time_ms, first.open, max(c.high for c in group), min(c.low for c in group),
+            group[-1].close, sum(c.volume for c in group),
+            array("d", [c.open for c in group[::2]]), array("d", [c.close for c in group[1::2]]),
+        ))
+        i += size
     return output
 
 
@@ -244,7 +275,8 @@ def load_delisted(
     A missing or rejected month becomes a gap. Too many of them stop the run.
     `daily_files` names the days that a coin's monthly files miss. They are read
     from the daily files, and a missing daily file stops the run. `taker_values` keeps how
-    much of the traded value takers bought.
+    much of the traded value takers bought. `half_hours` reads 15-minute files and keeps the
+    half hours of each 4-hour candle.
     """
 
     start = data["start_utc"][:7]
@@ -254,6 +286,8 @@ def load_delisted(
         bars = ingest_kline_archive(key, archive_bytes=archive, checksum_payload=checksum)
         if check.get("taker_values"):
             return with_taker_values(key, archive, bars.candles)
+        if check.get("half_hours"):
+            return with_half_hours(bars.candles)
         return list(bars.candles)
 
     def one(coin: Mapping[str, str]) -> tuple[tuple[SymbolSeries, ...], int, list[str]]:

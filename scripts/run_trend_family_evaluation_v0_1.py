@@ -31,6 +31,7 @@ from crypto_autopilot.research import (
     channel_2140_methods_v0_1,
     coin_long_short_v0_1,
     coin_rotation_v0_1,
+    crash_rebound_v0_1,
     daily_breakout_earlier_years_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     funding_portfolio_v0_1,
@@ -108,6 +109,10 @@ PLANS = {
     "coin-rotation-v0-1": (
         "config/coin_rotation_plan_v0_1.json",
         coin_rotation_v0_1.evaluate,
+    ),
+    "crash-rebound-v0-1": (
+        "config/crash_rebound_plan_v0_1.json",
+        crash_rebound_v0_1.evaluate,
     ),
     "funding-portfolio-earlier-years-v0-1": (
         "config/funding_portfolio_earlier_years_plan_v0_1.json",
@@ -397,6 +402,13 @@ def run_every_binance_coin(
         receipt["taker_values_sha256"] = sha256_json(
             [[s.symbol, [[c.value, c.taker_buy_value] for c in s.candles]] for s in series]
         )
+    if data.get("half_hours"):
+        receipt["half_hours_sha256"] = sha256_json([
+            [s.symbol, sha256_bytes(b"".join(
+                part.tobytes() for c in s.candles for part in (c.opens, c.closes)
+            ))]
+            for s in series
+        ])
     return report, receipts, len(requests)
 
 
