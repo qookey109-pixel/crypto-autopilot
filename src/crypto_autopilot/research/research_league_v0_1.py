@@ -1,8 +1,9 @@
 """Bolder analysts that compete on paper with equal rules. Research only.
 
 A signal analyst follows one fixed candidate over all coins and holds few, large positions.
-A ranking analyst compares the coins with each other and holds the strongest ones. Every
-analyst has its own virtual account, and the whole period is calculated again in every run.
+A ranking analyst compares the coins with each other and holds the strongest ones, or those
+with the lowest funding. Every analyst has its own virtual account, and the whole period is
+calculated again in every run.
 Nothing here reads or changes the Paper account, and no result qualifies a strategy.
 """
 from __future__ import annotations
@@ -18,7 +19,9 @@ from crypto_autopilot.backtest import BacktestTrade
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.strategy_ledgers_v0_1 import horizon
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
+from crypto_autopilot.research import coin_long_short_v0_1 as pairs
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation
+from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import hedged_funding_analyst_v0_1 as hedge
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import research_traders_v0_1 as base
@@ -165,6 +168,30 @@ class Ranking:
     short_weakest: bool
     market_average_days: int | None
 
+    @property
+    def candidate_id(self) -> str:
+        return f"ranking-{self.lookback_days}d-{self.coins}"
+
+
+@dataclass(frozen=True, slots=True)
+class FundingRanking:
+    """The finished evaluation on earlier years, which it failed, with new prices only."""
+
+    analyst_id: str
+    name: str
+    candidate_id: str
+    plan: Mapping[str, Any]
+
+
+class FundingLane(funding_rank.Lane):
+    """A coin is ranked once its payments are known for the whole lookback."""
+
+    def score(self, day: int, lookback: int) -> float | None:
+        times = self.payment_times
+        if not times or times[0] > (day - lookback) * DAY_MS:
+            return None
+        return super().score(day, lookback)
+
 
 def _whole_days(series: base.RunningSeries) -> base.RunningSeries:
     """Repeat the last price until midnight, so that today can be valued.
@@ -191,10 +218,10 @@ class RankingMarket:
         months = frozenset(
             panel.month_start(day * DAY_MS)
             for day in range(whole[0].candles[0].time_ms // DAY_MS, first + len(self.days) + 1))
-        self.series = whole
+        self.series, self.rules = whole, rules
+        self.coins = [panel.Coin(item, months) for item in whole]
         self.market = rotation.Market(
-            rotation.lanes([panel.Coin(item, months) for item in whole]),
-            {**rules, "minimum_held_coins": 1}, self.days)
+            rotation.lanes(self.coins), {**rules, "minimum_held_coins": 1}, self.days)
 
     def picks(self, day: int, analyst: Ranking, *, strongest: bool) -> tuple[int, ...]:
         """The coins that rose most, or least, over the last closed days."""
@@ -206,8 +233,22 @@ class RankingMarket:
             return ()
         return tuple(i for _, _, i in ranked[:analyst.coins])
 
-    def targets(self, analyst: Ranking) -> list[dict[int, float]]:
+    def funding_targets(self, analyst: FundingRanking) -> list[dict[int, float]]:
+        """Half of the account in the lowest funding and half short in the highest.
+
+        One seventh is added each day, so the account is complete after a week.
+        """
+        (setting,) = funding_rank.settings(analyst.plan)
+        rules = {**self.rules, "minimum_held_coins": analyst.plan["rules"]["minimum_held_coins"]}
+        market = funding_rank.Market([FundingLane(coin) for coin in self.coins], rules, self.days)
+        # Coins with equal funding can be on both sides. What cancels out is no position.
+        return [{i: weight for i, weight in row.items() if abs(weight) > 1e-12}
+                for row in pairs._together(*market.sides(setting))]
+
+    def targets(self, analyst: Ranking | FundingRanking) -> list[dict[int, float]]:
         """The share of the account in each coin on each day. Shorts are negative."""
+        if isinstance(analyst, FundingRanking):
+            return self.funding_targets(analyst)
         rising = frozenset(self.days)
         if analyst.market_average_days is not None:
             rising = rotation.rising_days(self.series, "BTC_USDT_PERP", analyst.market_average_days)
@@ -228,7 +269,7 @@ class RankingMarket:
 
 
 def ranking_account(
-    analyst: Ranking, market: RankingMarket, *, capital: float, start_ms: int,
+    analyst: Ranking | FundingRanking, market: RankingMarket, *, capital: float, start_ms: int,
     cost: Mapping[str, float], order_rules: Mapping[str, Sequence[float]],
     minimum_change_usd: float,
 ) -> dict[str, Any]:
@@ -238,6 +279,7 @@ def ranking_account(
     """
     fee, slippage = cost["fee"] / 10_000, cost["slippage"] / 10_000
     lanes, equity = market.market.lanes, capital
+    by_funding = isinstance(analyst, FundingRanking)
     held: dict[int, float] = {}
     books: dict[int, dict[str, Any]] = {}
     rows, values = [], []
@@ -262,7 +304,7 @@ def ranking_account(
         paid = pay(i, abs(held[i]))
         at = (price(i, day) if day < lanes[i].after else lanes[i].closes[-1])
         rows.append({**books.pop(i), "exitedAtMs": day * DAY_MS, "exitPrice": at,
-                     "exitReason": "ranking"})
+                     "exitReason": "funding_ranking" if by_funding else "ranking"})
         return paid
 
     for day, target in zip(market.days, market.targets(analyst), strict=True):
@@ -300,13 +342,15 @@ def ranking_account(
                           ("feesUsd", "fundingUsd", "netPnlUsd", "notionalUsd")}} for row in rows]
     return base.account_row({
         "id": analyst.analyst_id, "name": analyst.name, "horizon": horizon(None),
-        "candidateId": f"ranking-{analyst.lookback_days}d-{analyst.coins}",
-        "maximumHoldingHours": None,
+        "candidateId": analyst.candidate_id, "maximumHoldingHours": None,
+        **({"style": "FUNDING_RANKING"} if by_funding else {}),
     }, rounded, values[:market.whole_days], round(equity, 4), capital=capital, start_ms=start_ms)
 
 
 # The league ----------------------------------------------------------------------------
 
+
+Analyst = base.Trader | Ranking | FundingRanking | hedge.HedgedFunding
 
 def equal_split(
     control: Mapping[str, str], rows: Sequence[Mapping[str, Any]], *, capital: float,
@@ -323,7 +367,7 @@ def equal_split(
 
 
 def simulate(
-    analysts: Sequence[base.Trader | Ranking | hedge.HedgedFunding], series: Series, *,
+    analysts: Sequence[Analyst], series: Series, *,
     config: Mapping[str, Any], start_ms: int, end_ms: int, risk: RiskConfig,
     spot: Mapping[str, Sequence[Candle]] | None = None,
 ) -> list[dict[str, Any]]:
@@ -332,8 +376,8 @@ def simulate(
     rules, order_rules = config["account_rules"], config["order_rules"]["coins"]
     market = RankingMarket(series, rules=rules["ranking"], start_ms=start_ms, end_ms=end_ms)
 
-    def trade(analyst: base.Trader | Ranking | hedge.HedgedFunding) -> dict[str, Any]:
-        if isinstance(analyst, Ranking):
+    def trade(analyst: Analyst) -> dict[str, Any]:
+        if isinstance(analyst, Ranking | FundingRanking):
             return ranking_account(
                 analyst, market, capital=capital, start_ms=start_ms, cost=cost,
                 order_rules=order_rules,

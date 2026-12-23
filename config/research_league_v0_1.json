@@ -225,6 +225,13 @@
       "market_average_days": null
     },
     {
+      "id": "funding-rank",
+      "name": "做多低費率、放空高費率",
+      "kind": "FUNDING_RANKING",
+      "plan": "config/funding_rank_plan_v0_1.json",
+      "candidate_id": "fr-d78274c056ec"
+    },
+    {
       "id": "hedged-funding",
       "name": "資金費率對沖",
       "kind": "HEDGED",

@@ -127,3 +127,13 @@ test("explains a position that is bought on spot and sold as a contract", async 
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率變低");
   await testInfo.attach("hedged", { body: await view.screenshot(), contentType: "image/png" });
 });
+
+test("explains an analyst that ranks the coins by their funding", async ({ page }) => {
+  const row = trader("funding-rank", "做多低費率、放空高費率", "LONG", null, 10_020, 1);
+  await page.route("**/data/research-league.json", route => route.fulfill({ json: { ...LEAGUE, traders: [{
+    ...row, style: "FUNDING_RANKING", closed: [{ ...row.closed[0], exitReason: "funding_ranking" }] }] } }));
+  const view = await open(page, SAMPLE);
+  await view.locator("#trader-table button", { hasText: "做多低費率" }).click();
+  await expect(view.locator("#trader-summary")).toContainText("買最低的三分之一，放空最高的三分之一");
+  await expect(view.locator("#trader-closed-table")).toContainText("資金費率排名改變");
+});

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Any
 
+from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
@@ -56,6 +57,16 @@ def settings(proposal: Mapping[str, Any]) -> tuple[Setting, ...]:
     return tuple(found)
 
 
+def payment_times(funding: Sequence[FundingPoint]) -> list[int]:
+    """The minute of each payment. The Binance archives add a few milliseconds to some.
+
+    Otherwise a position opened at midnight would receive the payment of that same moment.
+    """
+
+    minute = 60_000
+    return [(point.time_ms + minute // 2) // minute * minute for point in funding]
+
+
 class Lane:
     """One unbroken stretch of one coin, as daily numbers. Days count from 1970."""
 
@@ -67,14 +78,15 @@ class Lane:
         self.closes = [candles[i].close for i in range(DAY_BARS - 1, len(candles), DAY_BARS)]
         self.after = self.first + len(self.closes)
         following = [*opens[1:], self.closes[-1]]
-        times = [p.time_ms for p in funding]
+        times = payment_times(funding)
         self.moves, self.funding = [], []
         for i, (start, end) in enumerate(zip(opens, following)):
             begin = (self.first + i) * DAY_MS
             paid = 0.0
             # A payment at the moment of a purchase belongs to the holder before it.
-            for point in funding[bisect_right(times, begin) : bisect_right(times, begin + DAY_MS)]:
-                bar = (point.time_ms - candles[0].time_ms) // panel.STEP_MS
+            due = slice(bisect_right(times, begin), bisect_right(times, begin + DAY_MS))
+            for time, point in zip(times[due], funding[due]):
+                bar = (time - candles[0].time_ms) // panel.STEP_MS
                 price = candles[bar].open if bar < len(candles) else end
                 paid += point.rate * price
             self.moves.append(end / start - 1)

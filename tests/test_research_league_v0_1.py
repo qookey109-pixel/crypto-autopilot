@@ -45,7 +45,7 @@ def simulate(end_ms: int, names=tuple(ANALYSTS)) -> list[dict]:
 def test_config_is_separate_from_the_running_traders_and_the_paper_account() -> None:
     first = runner.load(runner.CONFIG)
     assert CONFIG["branch"] != first["branch"] and START > utc_ms(first["start_utc"])
-    assert len(ANALYSTS) == 12 and len(set(CONFIG["coins"])) == 100
+    assert len(ANALYSTS) == 13 and len(set(CONFIG["coins"])) == 100
     assert set(CONFIG["order_rules"]["coins"]) == set(CONFIG["coins"])
     assert not any(CONFIG["authority"].values()) and CONFIG["monthly_budget_usd"] == 0
     assert utc_ms(CONFIG["candles_from_utc"]) > utc_ms("2026-09-04T00:00:00Z")
@@ -72,10 +72,12 @@ def test_the_money_adds_up_and_the_limits_hold() -> None:
     for row in analysts:
         trades = [*row["closed"], *row["open"]]
         # The hedged analyst has no spot prices here. Its own test module covers it.
-        assert trades or row["id"] in ("failed-breakout-short-4h", "hedged-funding"), row["id"]
+        # All coins pay the same funding here, so the ranking by funding stays in cash.
+        assert trades or row["id"] in (
+            "failed-breakout-short-4h", "hedged-funding", "funding-rank"), row["id"]
         assert row["equityUsd"] - 10_000 == pytest.approx(
             sum(trade["netPnlUsd"] for trade in trades), abs=0.05), row["id"]
-        if isinstance(ANALYSTS[row["id"]], league.Ranking):
+        if isinstance(ANALYSTS[row["id"]], league.Ranking | league.FundingRanking):
             continue
         days = [trade["enteredAtMs"] // DAY for trade in trades]
         assert all(days.count(day) <= rules["maximum_new_positions_per_day"] for day in days)
@@ -141,6 +143,45 @@ def test_shorts_and_leverage_have_the_planned_size() -> None:
     assert sum(both.values()) == pytest.approx(0, abs=1e-9) and min(both.values()) < 0
     double = replace(ANALYSTS["strongest-5-double"], market_average_days=None)
     assert sum(market.targets(double)[-1].values()) == pytest.approx(2)
+
+
+def paying(end_ms: int, *, since: int = 7) -> dict[str, traders.RunningSeries]:
+    """The first coins pay the least. Payments are known from `since` days before the start."""
+    return {coin: replace(item, funding=tuple(
+        FundingPoint(item.symbol, at, (place - 12) * 1e-5)
+        for at in range(START - since * DAY, end_ms, 8 * 3_600_000)))
+        for place, (coin, item) in enumerate(series(end_ms).items())}
+
+
+def funding_rank_account(items: dict, end_ms: int) -> dict:
+    return league.simulate([ANALYSTS["funding-rank"]], items, config=CONFIG, start_ms=START,
+                           end_ms=end_ms, risk=RISK)[0]
+
+
+def test_low_funding_is_bought_and_high_funding_is_sold_short() -> None:
+    end = START + 9 * DAY + 5 * STEP
+    row = funding_rank_account(paying(end), end)
+    assert row["candidateId"] == "fr-d78274c056ec" and row["style"] == "FUNDING_RANKING"
+    sides = {trade["coin"]: trade["side"] for trade in row["open"]}
+    assert sides == {**dict.fromkeys(COINS[:8], "LONG"), **dict.fromkeys(COINS[16:], "SHORT")}
+    assert row["fundingUsd"] < 0  # Both sides receive it.
+    assert row["equityUsd"] - 10_000 == pytest.approx(
+        sum(trade["netPnlUsd"] for trade in [*row["open"], *row["closed"]]), abs=0.05)
+    # The account grows by one seventh a day and never borrows.
+    market = league.RankingMarket(
+        paying(end), rules=CONFIG["account_rules"]["ranking"], start_ms=START, end_ms=end)
+    sizes = [sum(map(abs, target.values())) for target in market.targets(ANALYSTS["funding-rank"])]
+    assert sizes == pytest.approx([min(day, 7) / 7 for day in range(1, 11)])
+
+
+def test_the_funding_ranking_waits_for_a_whole_week_of_payments() -> None:
+    end = START + 3 * DAY + STEP
+    late = funding_rank_account(paying(end, since=5), end)
+    assert min(trade["enteredAtMs"] for trade in late["open"]) == START + 2 * DAY
+    early = funding_rank_account(paying(end), end)
+    assert min(trade["enteredAtMs"] for trade in early["open"]) == START
+    later = funding_rank_account(paying(end + 4 * DAY), end + 4 * DAY)
+    assert later["days"][:3] == early["days"]
 
 
 def test_run_records_the_league_on_its_own_branch(tmp_path: Path) -> None:

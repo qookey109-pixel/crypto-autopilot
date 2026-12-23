@@ -76,7 +76,7 @@ def load_traders(config: Mapping[str, Any]) -> tuple[traders.Trader, ...]:
 
 def load_analysts(
     config: Mapping[str, Any],
-) -> tuple[traders.Trader | league.Ranking | hedge.HedgedFunding, ...]:
+) -> tuple[league.Analyst, ...]:
     registry, plans, loaded = load("config/strategy_research_loop_v0_1.json"), {}, []
     for entry in config["analysts"]:
         if entry["kind"] == "RANKING":
@@ -85,6 +85,10 @@ def load_analysts(
                                             "market_average_days")}))
             continue
         plan = plans.setdefault(entry["plan"], load_plan(entry["plan"]))
+        if entry["kind"] == "FUNDING_RANKING":
+            loaded.append(league.FundingRanking(entry["id"], entry["name"], entry["candidate_id"],
+                                                plan))
+            continue
         if entry["kind"] == "HEDGED":
             loaded.append(hedge.HedgedFunding(entry["id"], entry["name"], entry["candidate_id"],
                                               plan, tuple(entry["coins"])))

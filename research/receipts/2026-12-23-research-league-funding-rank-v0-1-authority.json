@@ -1,0 +1,44 @@
+{
+  "schema": "qookey-research-league-analyst-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-23",
+  "owner_messages": [
+    {
+      "at_utc": "2026-12-22T08:39:18Z",
+      "text": "好 減少等待 直接作業 就一直做下去"
+    },
+    {
+      "at_utc": "2026-12-23T02:10:20Z",
+      "text": "都是模擬 感覺就可以 大膽 試試看"
+    },
+    {
+      "at_utc": "2026-12-23T02:11:17Z",
+      "text": "或是 你可以 多做幾個 交易分析師 去pk 或是有一個 交易員 頭 統籌 之類的"
+    }
+  ],
+  "note": "The owner has not commented on this analyst itself. The messages above allow more analysts in the research area.",
+  "builds_on": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
+  "config": "config/research_league_v0_1.json",
+  "analyst": "funding-rank",
+  "module": "src/crypto_autopilot/research/funding_rank_v0_1.py",
+  "earlier_result": "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
+  "allows": [
+    "virtual_long_and_short_positions_outside_the_paper_account"
+  ],
+  "data": "No new requests. It uses the perpetual candles and the funding that the league already reads.",
+  "added_before_the_league_started": true,
+  "history_stays_closed": "The finished plan closed the ranking by funding on 2020-08 to 2023-07. This analyst uses the same version on new prices only.",
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}
