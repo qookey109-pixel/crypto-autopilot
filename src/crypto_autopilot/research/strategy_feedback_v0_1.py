@@ -19,6 +19,7 @@ from crypto_autopilot.research import channel_2140_methods_v0_1 as channel
 from crypto_autopilot.research import coin_long_short_v0_1 as long_short
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
+from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
@@ -66,7 +67,12 @@ HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
 FUNDING_PORTFOLIO_REPORT = "qookey-funding-portfolio-report-v0.1"
 ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
+FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
+# Accounts that rank coins, each with the module that names its settings.
+RANKED = {
+    ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
+}
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
 # A direction with one of these findings is not tried again on the same data.
@@ -490,7 +496,7 @@ def _explain(
     if schema == FUNDING_PORTFOLIO_REPORT:
         return _explain_funding_portfolio(
             report, load_plan(report["run"]["plan"], read), read)
-    if schema in (ROTATION_REPORT, LONG_SHORT_REPORT, TREND_ENSEMBLE_REPORT):
+    if schema in (*RANKED, TREND_ENSEMBLE_REPORT):
         return _explain_portfolio(report, load_plan(report["run"]["plan"], read), read)
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
@@ -906,8 +912,7 @@ def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[
     grid = plan["strategy"]["parameters"]
     if schema == TREND_ENSEMBLE_REPORT:
         return {f"trend-{days}d": {"lookback_days": days} for days in grid["lookback_days"]}
-    members = (long_short if schema == LONG_SHORT_REPORT else rotation).settings(plan)
-    return {s.setting_id: {k: getattr(s, k) for k in grid} for s in members}
+    return {s.setting_id: {k: getattr(s, k) for k in grid} for s in RANKED[schema].settings(plan)}
 
 
 def _explain_portfolio(
