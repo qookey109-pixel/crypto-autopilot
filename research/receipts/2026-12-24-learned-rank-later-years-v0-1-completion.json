@@ -1,0 +1,227 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-24",
+  "strategy": "LEARNED_RANK",
+  "repository_main_at_execution": "67f411570909897e65f71dbff8e55a877b62a1e5",
+  "plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-24-learned-rank-later-years-v0-1-authority.json",
+  "continues": "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51410311318,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-24-learned-rank-later-years-v0-1-report.json",
+    "sha256": "ad81035a5c7a36117f68e1fe15e69a441f359c0dd1776506de080988a675d7a2",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "relabeled_as_pionex": false,
+    "provider_requests": 50516,
+    "candles": 2121738,
+    "coin_months": 12508,
+    "rows_sha256": "0e0a33afbdab48ab8e94ec5c22e99febbfc5324c23358745372339d193c121f4",
+    "missing_coin_months": 101
+  },
+  "coverage": {
+    "all_years": {
+      "coins_with_candles": 463,
+      "eligible_coins_per_day": {
+        "fewest": 24,
+        "median": 139.0,
+        "most": 372
+      },
+      "splits_at_a_new_price_unit": 0
+    },
+    "new_years": {
+      "coins_with_candles": 463,
+      "eligible_coins_per_day": {
+        "fewest": 171,
+        "median": 246,
+        "most": 372
+      },
+      "splits_at_a_new_price_unit": 0
+    }
+  },
+  "update_period": [
+    "2020-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 1,
+    "versions": {
+      "LEARNED_RANK": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          74.22253478764165,
+          5.118044755079376,
+          5.610590169189544,
+          -17.52701852619034,
+          -24.369139456960088
+        ],
+        "year_buy_and_hold_return_pct": [
+          557.5359271629746,
+          -37.689821869454896,
+          -30.767030415632814,
+          53.46880353339323,
+          -31.24004077419308
+        ],
+        "year_return_long_side_pct": [
+          265.20357396699603,
+          -13.581186654814847,
+          -8.648927179979516,
+          16.986131774248904,
+          -21.339350088281705
+        ],
+        "year_return_short_side_pct": [
+          -63.932139221778186,
+          -3.227786495913032,
+          1.0292646785192927,
+          -36.35875855701598,
+          -20.12035818954597
+        ],
+        "total_return_pct": 20.64235568144963,
+        "total_return_with_stress_costs_pct": -28.687463856352334,
+        "total_return_without_best_coins_pct": -22.93668700377428,
+        "best_coins": [
+          "THETAUSDT",
+          "ZILUSDT",
+          "EGLDUSDT",
+          "MATICUSDT",
+          "AVAXUSDT"
+        ],
+        "annualized_sharpe": 0.31536136378022217,
+        "daily_drawdown_pct": 46.6357173482016,
+        "worst_day_pct": -6.088965104472695,
+        "market_beta": 0.0009144488432031619,
+        "average_exposure": {
+          "both_sides": 0.7900500437568493,
+          "long_minus_short": 2.125129561130846e-05
+        },
+        "average_yearly_turnover": 70.07230563043076,
+        "result_parts_pct": {
+          "fees": -17.51807640760769,
+          "funding": -4.622762264942617,
+          "price": 64.74126207822628,
+          "slippage": -17.51807640760769
+        },
+        "coins_held": 437,
+        "alpha_used": 0.005,
+        "bootstrap_p_value": 0.223,
+        "ranking_p_value": 0.005,
+        "failed_checks": [
+          "mean_return_is_significant",
+          "profit_after_stress_costs",
+          "profit_exceeds_drawdown",
+          "profit_in_every_year",
+          "profit_without_best_coins"
+        ],
+        "settings_with_profit_in_every_year": 0
+      }
+    }
+  },
+  "new_years": {
+    "update_period": [
+      "2023-08-01",
+      "2025-08-01"
+    ],
+    "outcome": "REJECT",
+    "year_return_pct": [
+      -17.585248424582733,
+      -24.369139456960088
+    ],
+    "year_buy_and_hold_return_pct": [
+      53.46880353339323,
+      -31.24004077419308
+    ],
+    "year_return_long_side_pct": [
+      16.940851660381217,
+      -21.339350088281705
+    ],
+    "year_return_short_side_pct": [
+      -36.38477363805998,
+      -20.12035818954597
+    ],
+    "total_return_pct": -37.669014169103264,
+    "total_return_with_stress_costs_pct": -50.24027173025558,
+    "total_return_without_best_coins_pct": -39.104158608883154,
+    "best_coins": [
+      "HFTUSDT",
+      "DYDXUSDT",
+      "RSRUSDT",
+      "EPICUSDT",
+      "ZENUSDT"
+    ],
+    "annualized_sharpe": -2.4752129491449972,
+    "daily_drawdown_pct": 41.0449209520087,
+    "worst_day_pct": -3.350562711941438,
+    "market_beta": -0.007159825074237993,
+    "average_exposure": {
+      "both_sides": 0.6942485703265568,
+      "long_minus_short": 3.0982655325235716e-05
+    },
+    "average_yearly_turnover": 75.00202207491427,
+    "result_parts_pct": {
+      "fees": -7.500202207491427,
+      "funding": -5.752528214600574,
+      "price": -25.62415542310753,
+      "slippage": -7.500202207491427
+    },
+    "coins_held": 422,
+    "alpha_used": 0.05,
+    "bootstrap_p_value": 0.998,
+    "ranking_p_value": 1.0,
+    "failed_checks": [
+      "mean_return_is_significant",
+      "profit_after_stress_costs",
+      "profit_exceeds_drawdown",
+      "profit_in_every_year",
+      "profit_without_best_coins",
+      "ranking_is_significant"
+    ],
+    "settings_with_profit_in_every_year": 0
+  },
+  "known_years": {
+    "first_test_year_return_pct": [
+      74.22253478764165,
+      5.118044755079376,
+      5.898942906380955
+    ],
+    "this_test_year_return_pct": [
+      74.22253478764165,
+      5.118044755079376,
+      5.610590169189544
+    ],
+    "version_is_unchanged": true
+  },
+  "model": {
+    "all_years": {
+      "average_number_of_kept_signals": 8.879634911580148,
+      "days": 1826,
+      "days_before_enough_training": 39,
+      "days_without_a_useful_signal": 34
+    },
+    "new_years": {
+      "average_number_of_kept_signals": 8.704802259887005,
+      "days": 731,
+      "days_before_enough_training": 0,
+      "days_without_a_useful_signal": 23
+    }
+  },
+  "decision": "The ranking by a model that learns from these 28 signals is closed on all history. On the two years that it had not seen it lost 17.6 and 24.4 percent, before and after costs, and its choice of coins did worse than random coins. The good first years did not last. Turning the ranking around because of this result would be a new idea that these years have already shaped, so it is not tested on them.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}

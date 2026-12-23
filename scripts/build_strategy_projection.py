@@ -317,7 +317,9 @@ QUALIFICATION_SOURCES = {
         "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json"
     ),
     "funding_rank": "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
-    "learned_rank": "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
+    "learned_rank": (
+        "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json"
+    ),
     "trend_ensemble": "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
@@ -355,7 +357,7 @@ FIXED_VERSION_EVALUATIONS = {
     "coin_long_short": ("買最強的幣，放空最弱的幣", "POSITION"),
     "funding_portfolio_years": ("賺取資金費率，集中到費率最高的幣（2020 到 2023 年）", "POSITION"),
     "funding_rank": ("買費率最低的幣，放空費率最高的幣（2020 到 2023 年）", "POSITION"),
-    "learned_rank": ("會學習的模型選幣，買進與放空各一半（2020 到 2023 年）", "POSITION"),
+    "learned_rank": ("會學習的模型選幣，買進與放空各一半（2020 到 2025 年）", "POSITION"),
     "trend_ensemble": ("跟隨九種長度的趨勢，不設停利（2020 到 2023 年）", "POSITION"),
 }
 VERSION_NAMES = {
@@ -795,7 +797,8 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     title, horizon = FIXED_VERSION_EVALUATIONS[key]
     # A portfolio of many coins has a turnover but no separate trades.
     trades = best.get("year_trades_per_setting")
-    yearly = report["setting_year_return_pct"]
+    # A second test of the same version keeps the years of both tests together.
+    yearly = report.get("all_years", report)["setting_year_return_pct"]
     if len(result["versions"]) == 1 and name not in yearly:
         yearly = {name: yearly}  # A report about one version lists its settings directly.
     return _qualification_record(

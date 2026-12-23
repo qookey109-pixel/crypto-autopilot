@@ -151,7 +151,7 @@
       "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
-      "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
+      "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
@@ -1984,37 +1984,39 @@
       },
       {
         "strategyId": "LEARNED_RANK",
-        "name": "會學習的模型選幣，買進與放空各一半（2020 到 2023 年）",
+        "name": "會學習的模型選幣，買進與放空各一半（2020 到 2025 年）",
         "version": "v0.1",
         "latest": true,
         "research": {
           "state": "REJECTED",
-          "reason": "3 年都有獲利，但無法排除只是運氣",
+          "reason": "5 年中只有 3 年獲利",
           "sourceStatus": "COMPLETE_REJECTED",
-          "evaluatedOn": "2026-12-23",
-          "evidence": "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
-          "runId": 51397027744
+          "evaluatedOn": "2026-12-24",
+          "evidence": "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json",
+          "runId": 51410311318
         },
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
           "basis": "最好的版本（從 28 個指標學習，兩邊各五分之一）在最差一年的成績",
-          "period": "2020-08-01 至 2023-08-01（不含）",
+          "period": "2020-08-01 至 2025-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
-          "netReturnPct": 5.118044755079376,
+          "netReturnPct": -24.369139456960088,
           "winRatePct": null,
-          "maxDrawdownPct": 19.485918737327722,
-          "sharpe": 1.258130065817726,
+          "maxDrawdownPct": 46.6357173482016,
+          "sharpe": 0.31536136378022217,
           "profitFactor": null,
           "tradeCount": null
         },
         "yearlyResults": {
-          "source": "research/receipts/2026-12-23-learned-rank-v0-1-report.json",
+          "source": "research/receipts/2026-12-24-learned-rank-later-years-v0-1-report.json",
           "yearStarts": [
             "2020-08-01",
             "2021-08-01",
-            "2022-08-01"
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
           ],
           "groups": [
             {
@@ -2034,10 +2036,22 @@
                   "profitableCount": 1
                 },
                 {
-                  "lowestPct": 5.898942906380955,
-                  "medianPct": 5.898942906380955,
-                  "highestPct": 5.898942906380955,
+                  "lowestPct": 5.610590169189544,
+                  "medianPct": 5.610590169189544,
+                  "highestPct": 5.610590169189544,
                   "profitableCount": 1
+                },
+                {
+                  "lowestPct": -17.52701852619034,
+                  "medianPct": -17.52701852619034,
+                  "highestPct": -17.52701852619034,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -24.369139456960088,
+                  "medianPct": -24.369139456960088,
+                  "highestPct": -24.369139456960088,
+                  "profitableCount": 0
                 }
               ]
             }

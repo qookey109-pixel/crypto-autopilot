@@ -132,7 +132,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("FUNDING_PORTFOLIO_EARLIER_YEARS", "v0.1"): (8, 3),
             ("TREND_ENSEMBLE", "v0.1"): (9, 3),
             ("FUNDING_RANK", "v0.1"): (1, 3),
-            ("LEARNED_RANK", "v0.1"): (1, 3),
+            ("LEARNED_RANK", "v0.1"): (1, 5),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -222,7 +222,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(record["research"]["reason"], "3 年中只有 2 年獲利")
         record = records["LEARNED_RANK"]
         self.assertEqual(record["research"]["state"], "REJECTED")
-        self.assertEqual(record["research"]["reason"], "3 年都有獲利，但無法排除只是運氣")
+        self.assertEqual(record["research"]["reason"], "5 年中只有 3 年獲利")
         record = records["TREND_ENSEMBLE"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")
