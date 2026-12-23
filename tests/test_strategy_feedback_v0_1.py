@@ -50,6 +50,7 @@ BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
 THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
+TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
@@ -381,6 +382,39 @@ def long_short_report(
     return {"schema": feedback.LONG_SHORT_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "15", "main_sha": SHA, "plan": LONG_SHORT_PLAN}}
+
+
+def trend_ensemble_report(
+    *, years=(30.0, 10.0, 5.0), market=(500.0, -40.0, -30.0), chance=0.001, timing=0.001,
+    control=0.4, price=60.0,
+) -> dict:
+    """The joined account of nine trend lengths. Every other check passes."""
+
+    lengths = runner.load_plan(TREND_ENSEMBLE_PLAN)["strategy"]["parameters"]["lookback_days"]
+    settings = {f"trend-{days}d": {"lookback_days": days} for days in lengths}
+    total, sharpe = sum(years), 0.9
+    checks = dict.fromkeys((
+        "enough_coins", "profit_without_best_coins", "profit_after_stress_costs"), True) | {
+        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= 0.05 / 7,
+        "timing_is_significant": timing <= 0.05 / 7,
+        "better_sharpe_than_always_held": sharpe > control, "profit_exceeds_drawdown": total > 15.0}
+    outcome = "PIONEX_CLOSED_YEAR_TEST" if all(checks.values()) else "REJECT"
+    result = {
+        "outcome": outcome, "checks": checks, "year_return_pct": list(years),
+        "year_buy_and_hold_return_pct": list(market), "total_return_pct": total,
+        "total_return_without_best_coins_pct": 1.0, "total_return_with_stress_costs_pct": 1.0,
+        "annualized_sharpe": sharpe, "daily_drawdown_pct": 15.0, "worst_day_pct": -4.0,
+        "always_held": {"year_return_pct": [40.0, -9.0, -7.0], "total_return_pct": 18.0,
+                        "annualized_sharpe": control, "daily_drawdown_pct": 30.0},
+        "average_exposure": 0.1, "largest_exposure": 0.3, "average_yearly_turnover": 4.0,
+        "bootstrap": {"p_value": chance},
+        "timing": {"share_of_the_control": 0.4, "p_value": timing}, "coins_held": 60,
+        "result_parts_pct": {"price": price, "funding": -4.0, "fees": -5.0, "slippage": -5.0},
+        "contribution_by_coin": {"BTCUSDT": 0.1},
+    }
+    return {"schema": feedback.TREND_ENSEMBLE_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
+            "run": {"run_id": "17", "main_sha": SHA, "plan": TREND_ENSEMBLE_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -1187,6 +1221,51 @@ class LongShortFeedbackTests(unittest.TestCase):
         value = long_short_report()
         value["result"]["market_beta"] = None
         with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
+
+
+class TrendEnsembleFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        falls = {"years": (30.0, -5.0, -5.0)}
+        for change, failed, causes in (
+            # The limit is one seventh of the policy alpha, because six versions came before.
+            ({"chance": 0.008}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"timing": 0.008}, ["TIMING_IS_SIGNIFICANT"], ["TIMING_COULD_BE_CHANCE"]),
+            ({"control": 1.1}, ["BETTER_SHARPE_THAN_ALWAYS_HELD"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            (falls, ["PROFIT_IN_EVERY_YEAR"], ["PROFIT_ONLY_WHILE_THE_COINS_ROSE"]),
+            ({**falls, "market": (9.0, 9.0, 9.0), "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["NO_PROFIT_BEFORE_COSTS"]),
+            # Without a profit there is no profit that could be chance.
+            ({"years": (5.0, -9.0, -9.0), "market": (9.0, 9.0, 9.0), "timing": 0.5},
+             ["PROFIT_IN_EVERY_YEAR", "TIMING_IS_SIGNIFICANT", "PROFIT_EXCEEDS_DRAWDOWN"], []),
+        ):
+            with self.subTest(change):
+                [record] = explain(trend_ensemble_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("trend_ensemble", "POSITION"))
+                self.assertIn("Close trend following", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(trend_ensemble_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        self.assertEqual(record["horizons"]["POSITION"]["settings"], 9)
+        plan = runner.load_plan(TREND_ENSEMBLE_PLAN)
+        self.assertEqual(feedback.summarize([record])["trials_spent"],
+                         {"binance_usdm": plan["trial_budget"]["used_by_this_plan"]})
+
+    def test_another_set_of_lengths_is_rejected(self) -> None:
+        value = trend_ensemble_report()
+        value["settings"].popitem()
+        with self.assertRaisesRegex(feedback.FeedbackError, "differs from the plan"):
             explain(value)
 
 
