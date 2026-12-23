@@ -1,0 +1,204 @@
+const { test, expect } = require("@playwright/test");
+
+const HOUR = 3_600_000;
+const STEPS = { "1H": HOUR, "4H": 4 * HOUR, "1D": 24 * HOUR, "1W": 168 * HOUR };
+const now = Date.now();
+const coin = (id, extra = {}) => ({
+  id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 101.5, open24h: 100,
+  amount24h: 5, spreadBps: 1, plans: Object.fromEntries(Object.keys(STEPS).map(period => [period, { status: "WAIT", reason: "NO_SETUP" }])), ...extra,
+});
+const INDEX = {
+  schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
+  source: "PIONEX_PUBLIC", generatedAtMs: now - 60_000, pricesAtMs: now - 120_000,
+  coins: [coin("BTC"), coin("ETH"), coin("NEW"), coin("牛来", { file: "u-725b-6765" })],
+  safetyBoundary: { realMoneyOrderAuthorized: false },
+};
+// A slow wave, so the averages, bands and counts all have something to draw.
+const prices = Array.from({ length: 300 }, (_, index) => {
+  const open = 100 + Math.sin(index / 9) * 5;
+  const close = 100 + Math.sin((index + 1) / 9) * 5;
+  return [open, Math.max(open, close) + 1, Math.min(open, close) - 1, close].map(value => Number(value.toFixed(2)));
+});
+
+async function open(page, address = "#chart/BTC") {
+  await page.route("**/data/coin-plans/**", route => {
+    const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/coin-plans/")[1]).replace(".json", "");
+    if (name === "market") return route.fallback();
+    if (name === "index") return route.fulfill({ json: INDEX });
+    const [, file, period] = name.match(/^bars\/(.+)-(\w\w)$/) ?? [];
+    if (file && file !== "NEW") {
+      const step = STEPS[period];
+      return route.fulfill({ json: {
+        schema: "qookey-coin-bars-v0.1", authority: false, source: "PIONEX_PUBLIC", id: file, period, stepMs: step,
+        startMs: Math.floor(now / step) * step - 300 * step, bars: prices.map(row => [...row, 10]),
+      } });
+    }
+    if (name === "NEW") {
+      const candles = prices.slice(0, 90).map((row, index) => [now - (90 - index) * 4 * HOUR, ...row]);
+      return route.fulfill({ json: { schema: INDEX.schema, id: "NEW", periods: { "4H": { status: "SHORT_HISTORY", candles } } } });
+    }
+    return route.fulfill({ status: 404, body: "" });
+  });
+  await page.goto(`./${address}`);
+}
+const ready = page => expect(page.locator("#chart-source")).toContainText("收盤");
+const lines = page => page.evaluate(() => JSON.parse(localStorage.getItem("qookey-chart-lines") ?? "{}"));
+const drawn = page => page.evaluate(() => QookeyChart.chart.getOverlays({ groupId: "drawn" }).map(line => line.name));
+const indicators = page => page.evaluate(() => QookeyChart.chart.getIndicators().map(item => item.name.replace("qookey-", "")).sort());
+// Clicks at shares of the canvas, inside the candle area.
+async function place(page, ...points) {
+  const box = await page.locator("#chart-canvas").boundingBox();
+  for (const [across, down] of points) {
+    await page.mouse.move(box.x + box.width * across, box.y + box.height * down, { steps: 3 });
+    await page.mouse.click(box.x + box.width * across, box.y + box.height * down);
+  }
+}
+
+test("the chart has its own page and opens a coin from the address", async ({ page }) => {
+  const problems = [];
+  page.on("pageerror", error => problems.push(error.message));
+  page.on("console", message => { if (/Content Security Policy/.test(message.text())) problems.push(message.text()); });
+  await open(page, `#chart/${encodeURIComponent("牛来")}`);
+  await ready(page);
+  await expect(page.locator("#page-title")).toHaveText("圖表");
+  await expect(page.locator("#chart-heading")).toHaveText("牛来 / USDT");
+  await expect(page.locator("#chart-price")).toHaveText("101.5");
+  await page.locator("#chart-coin").fill("et");
+  await page.locator("#chart-coin").press("Enter");
+  await expect(page.locator("#chart-heading")).toHaveText("ETH / USDT");
+  await expect(page).toHaveURL(/#chart\/ETH$/);
+  await page.locator("#chart-coin").fill("nothing");
+  await page.locator("#chart-coin").press("Enter");
+  await expect(page.locator("#chart-message")).toHaveText("找不到這個幣種。");
+  expect(problems).toEqual([]);
+});
+
+test("indicators, their numbers, the scale and the period stay after a reload", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  expect(await indicators(page)).toEqual(["boll", "ema", "rsi", "volume"]);
+  const chip = name => page.locator("#chart-indicators button", { hasText: name });
+  await chip("MACD").click();
+  await chip("九轉").click();
+  await chip("布林通道").click();
+  await page.getByText("調整指標數字").click();
+  await page.getByLabel("EMA 均線 第 1 條").fill("12");
+  await page.getByLabel("EMA 均線 第 1 條").blur();
+  await page.getByLabel("RSI").fill("0");
+  await page.getByLabel("RSI").blur();
+  await expect(page.getByLabel("RSI")).toHaveValue("14");
+  await page.locator("#chart-log").click();
+  await page.locator('[data-period="3D"]').click();
+  await expect(page.locator("#chart-source")).toContainText("三日線由日線合併");
+  await page.reload();
+  await ready(page);
+  expect(await indicators(page)).toEqual(["ema", "macd", "nine", "rsi", "volume"]);
+  expect(await page.evaluate(() => QookeyChart.chart.getIndicators({ name: "qookey-ema" })[0].calcParams)).toEqual([12, 50, 200]);
+  await expect(page.locator("#chart-log")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-period="3D"]')).toHaveAttribute("aria-pressed", "true");
+  // 300 daily bars hold 99 or 100 complete groups of three.
+  expect(await page.evaluate(() => QookeyChart.chart.getDataList().length)).toBeGreaterThanOrEqual(99);
+});
+
+test("a drawn line stays with its coin, also after a reload and on another period", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await page.locator('[data-tool="segment"]').click();
+  await expect(page.locator("#chart-message")).toContainText("點 2 個位置");
+  await place(page, [.2, .2], [.5, .35]);
+  await expect(page.locator("#chart-message")).toBeHidden();
+  await page.locator('[data-tool="qookeyFibonacci"]').click();
+  await place(page, [.3, .4], [.6, .15]);
+  await page.locator('[data-tool="horizontalStraightLine"]').click();
+  await place(page, [.5, .3]);
+  expect((await lines(page)).BTC.map(line => [line.name, line.points.length])).toEqual([
+    ["segment", 2], ["qookeyFibonacci", 2], ["horizontalStraightLine", 1]]);
+
+  const before = await lines(page);
+  await page.locator('[data-period="1D"]').click();
+  await ready(page);
+  expect(await drawn(page)).toHaveLength(3);
+  await page.locator("#chart-coin").fill("ETH");
+  await page.locator("#chart-coin").press("Enter");
+  await expect(page.locator("#chart-heading")).toHaveText("ETH / USDT");
+  await expect.poll(() => drawn(page)).toEqual([]);
+  await page.goto("./#chart/BTC");
+  await page.reload();
+  await ready(page);
+  await expect.poll(() => drawn(page)).toHaveLength(3);
+  expect(await lines(page)).toEqual(before);
+});
+
+test("lines can be cancelled, deleted, cleared and brought back", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await page.locator('[data-tool="rayLine"]').click();
+  await place(page, [.2, .2]);
+  await page.keyboard.press("Escape");
+  expect(await drawn(page)).toEqual([]);
+  for (const height of [.2, .35]) {
+    await page.locator('[data-tool="horizontalStraightLine"]').click();
+    await place(page, [.4, height]);
+  }
+  await place(page, [.6, .2]);
+  await page.locator("#chart-delete").click();
+  expect((await lines(page)).BTC).toHaveLength(1);
+  await expect(page.locator("#chart-delete")).toBeDisabled();
+  await page.locator("#chart-clear").click();
+  expect(await lines(page)).toEqual({});
+  await expect(page.locator("#chart-clear")).toHaveText("復原");
+  await page.locator("#chart-clear").click();
+  expect((await lines(page)).BTC).toHaveLength(1);
+  await expect(page.locator("#chart-clear")).toHaveText("清除");
+});
+
+test("a coin without a chart file shows the bars of its plan, and says when there are none", async ({ page }) => {
+  await open(page, "#chart/NEW");
+  await ready(page);
+  await expect(page.locator("#chart-source")).toContainText("先顯示最近 90 根");
+  await page.locator('[data-period="1W"]').click();
+  await expect(page.locator("#chart-empty")).toHaveText("Pionex 沒有提供 NEW 的週線 K 線。");
+});
+
+test("broken saved settings and lines are ignored", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("qookey-chart", '{"period":"constructor","shown":["constructor","rsi"],"numbers":{"rsi":[-3]}}');
+    localStorage.setItem("qookey-chart-lines", '{"BTC":[{"name":"constructor","points":[]},{"name":"segment","points":[{"timestamp":1}]},null]}');
+  });
+  await open(page);
+  await ready(page);
+  await expect(page.locator('[data-period="4H"]')).toHaveAttribute("aria-pressed", "true");
+  expect(await indicators(page)).toEqual(["rsi"]);
+  expect(await drawn(page)).toEqual([]);
+});
+
+test("a finger scrolls the page over the chart and moves the chart sideways", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch only");
+  await open(page);
+  await ready(page);
+  await page.locator(".chart-stage").evaluate(stage => stage.scrollIntoView({ block: "start", behavior: "instant" }));
+  const box = await page.locator("#chart-canvas").boundingBox();
+  const touch = await page.context().newCDPSession(page);
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + 180);
+  const send = (type, ...touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const swipe = async (across, down) => {
+    await send("touchStart", { x, y });
+    for (let step = 1; step <= 10; step += 1) await send("touchMove", { x: x + across * step / 10, y: y + down * step / 10 });
+    await send("touchEnd");
+  };
+  const [top, from] = await page.evaluate(() => [window.scrollY, QookeyChart.chart.getVisibleRange().from]);
+  await swipe(0, 150);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(top - 60);
+  expect(await page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBe(from);
+  await swipe(150, 0);
+  await expect.poll(() => page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBeLessThan(from);
+});
+
+test("a trading plan links to the chart of its coin", async ({ page }) => {
+  await open(page, "#plans/ETH");
+  await page.getByRole("link", { name: "在圖表打開 ETH" }).click();
+  await expect(page).toHaveURL(/#chart\/ETH$/);
+  await ready(page);
+  await expect(page.locator("#view-chart")).toHaveClass(/active/);
+});

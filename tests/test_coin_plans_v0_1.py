@@ -287,9 +287,11 @@ def coin(base: str, spot_symbol: str | None = None) -> CoinMarket:
                       100.0, 99.0, 1e6, 5, 2.0)
 
 
-def run(client: FakeClient, coins: list[CoinMarket], stored: dict) -> dict:
+def run(client: FakeClient, coins: list[CoinMarket], stored: dict,
+        charts: dict | None = None) -> dict:
     return runner.refresh(config=CONFIG, client=client, coins=coins, regime=REGIME,
-                          stored=stored, clock_ms=lambda: NOW)
+                          stored=stored, charts={} if charts is None else charts,
+                          clock_ms=lambda: NOW)
 
 
 def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) -> None:
@@ -300,13 +302,14 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
 
     coins = [coin("BTC", "BTC_USDT"), coin("GONE"), coin("牛来")]
     stored: dict = {}
+    charts: dict = {}
     client = FakeClient(answer)
-    result = run(client, coins, stored)
+    result = run(client, coins, stored, charts)
     assert (result["due"], result["refreshed"], result["failed"]) == (12, 12, 0)
     # Weekly bars come from the daily bars of the spot market when there is one.
     assert ("BTC_USDT", "1D", None) in client.asked
     index = runner.publish(tmp_path, config=CONFIG, coins=coins, regime=REGIME, stored=stored,
-                           run=result, prices_at_ms=NOW - 5, now_ms=NOW)
+                           charts=charts, run=result, prices_at_ms=NOW - 5, now_ms=NOW)
     rows = {row["id"]: row for row in index["coins"]}
     assert rows["GONE"]["plans"]["1H"]["status"] == "NO_DATA"
     assert rows["BTC"]["plans"]["1W"] == {
@@ -319,13 +322,49 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     detail = json.loads((tmp_path / f"{rows['牛来']['file']}.json").read_text(encoding="utf-8"))
     assert set(detail["periods"]) == {"1H", "4H", "1D", "1W"}
 
-    again = run(FakeClient(answer), coins, runner.load_state(tmp_path))
+    # The chart page gets every bar that was read, one file for each period.
+    names = sorted(path.name for path in (tmp_path / "bars").iterdir())
+    assert names == sorted(f"{base}-{period}.json" for base in ("BTC", rows["牛来"]["file"])
+                           for period in ("1H", "4H", "1D", "1W"))
+    chart = json.loads((tmp_path / "bars/BTC-4H.json").read_text(encoding="utf-8"))
+    plan = json.loads((tmp_path / "BTC.json").read_text(encoding="utf-8"))["periods"]["4H"]
+    assert (chart["authority"], chart["stepMs"], len(chart["bars"])) == (False, 4 * HOUR, plan["bars"])
+    for index_from_end in (1, 90):
+        time_ms, *prices = plan["candles"][-index_from_end]
+        assert chart["bars"][-index_from_end][:4] == prices
+        assert chart["startMs"] + (len(chart["bars"]) - index_from_end) * 4 * HOUR == time_ms
+
+    kept = runner.load_chart_names(tmp_path)
+    again = run(FakeClient(answer), coins, runner.load_state(tmp_path), kept)
     assert (again["due"], again["requests"]) == (0, 0)
 
     runner.publish(tmp_path, config=CONFIG, coins=coins[:1], regime=None, stored=stored,
-                   run=again, prices_at_ms=NOW, now_ms=NOW)
+                   charts={}, run=again, prices_at_ms=NOW, now_ms=NOW)
     assert sorted(path.name for path in tmp_path.iterdir()) == [
-        "BTC.json", "index.json", "market.json"]
+        "BTC.json", "bars", "index.json", "market.json"]
+    assert sorted(path.name for path in (tmp_path / "bars").iterdir()) == [
+        "BTC-1D.json", "BTC-1H.json", "BTC-1W.json", "BTC-4H.json"]
+
+
+def test_a_missing_chart_file_is_read_again_after_the_due_plans() -> None:
+    def answer(symbol, interval, limit, end_ms):
+        return series(flat(300), interval)
+
+    coins = [coin("BTC"), coin("ETH")]
+    stored: dict = {}
+    charts: dict = {}
+    run(FakeClient(answer), coins, stored, charts)
+    del charts["BTC-4H.json"]
+    stored["ETH"]["1H"]["checkedCloseMs"] -= 4 * HOUR
+    stored["ETH"]["4H"] = {"status": "NO_DATA", "checkedCloseMs": last_close_ms("4H", NOW)}
+    del charts["ETH-4H.json"]
+    client = FakeClient(answer, request_limit=1)
+    assert run(client, coins, stored, charts)["due"] == 2
+    assert client.asked == [("ETH_USDT_PERP", "60M", None)]
+    assert "BTC-4H.json" not in charts
+    run(FakeClient(answer), coins, stored, charts)
+    assert "BTC-4H.json" in charts
+    assert "ETH-4H.json" not in charts
 
 
 def test_request_limit_leaves_the_rest_for_the_next_run(tmp_path: Path) -> None:

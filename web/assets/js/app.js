@@ -1707,6 +1707,7 @@ function openMenu(open) {
 const titles = {
   overview: "總覽",
   plans: "交易方案",
+  chart: "圖表",
   "data-health": "資料健康度",
   signals: "交易訊號",
   strategy: "策略",
@@ -1778,6 +1779,7 @@ function activateView(view, { updateHistory = false } = {}) {
     evidence?.focus({ preventScroll: true });
   }
   if (view === "plans") openCoinPlans(coinFromLocation());
+  if (view === "chart") QookeyChart.open();
   if (view === "forecasts") loadForecasts();
   if (view === "traders") loadResearchTraders();
   if (view === "system" && !updateHistory) {
@@ -1824,6 +1826,7 @@ window.addEventListener("hashchange", () => activateView(viewFromLocation()));
 document.querySelector("#refresh-button").addEventListener("click", () => {
   loadData();
   if (viewFromLocation() === "plans") loadCoinPlans({ again: true });
+  if (viewFromLocation() === "chart") QookeyChart.open({ again: true });
   if (viewFromLocation() === "forecasts") loadForecasts();
   if (viewFromLocation() === "traders") loadResearchTraders();
 });
