@@ -21,11 +21,11 @@ const prices = Array.from({ length: 300 }, (_, index) => {
   return [open, Math.max(open, close) + 1, Math.min(open, close) - 1, close].map(value => Number(value.toFixed(2)));
 });
 
-async function open(page, address = "#chart/BTC") {
+async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
   await page.route("**/data/coin-plans/**", route => {
     const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/coin-plans/")[1]).replace(".json", "");
     if (name === "market") return route.fallback();
-    if (name === "index") return route.fulfill({ json: INDEX });
+    if (name === "index") return route.fulfill({ json: { ...INDEX, coins } });
     const [, file, period] = name.match(/^bars\/(.+)-(\w\w)$/) ?? [];
     if (file && file !== "NEW") {
       const step = STEPS[period];
@@ -162,6 +162,41 @@ test("a coin without a chart file shows the bars of its plan, and says when ther
   await expect(page.locator("#chart-source")).toContainText("先顯示最近 90 根");
   await page.locator('[data-period="1W"]').click();
   await expect(page.locator("#chart-empty")).toHaveText("Pionex 沒有提供 NEW 的週線 K 線。");
+});
+
+test("the plan of the period stands beside the chart and its prices are drawn until it ends", async ({ page }) => {
+  const plan = { status: "PLAN", direction: "LONG", family: "BREAKOUT", entry: 101, stop: 90, target: 123, rewardRisk: 2, barCloseMs: now - 5 * 4 * HOUR };
+  await open(page, "#chart/BTC", [coin("BTC", { plans: { ...coin("BTC").plans, "4H": plan } }),
+    coin("ETH", { price: 124, plans: { ...coin("ETH").plans, "4H": plan } })]);
+  await ready(page);
+  const planDrawn = async () => (await indicators(page)).includes("plan");
+  const side = page.locator("#chart-plan");
+  await expect(side).toContainText("做多 · 突破");
+  await expect(side).toContainText("123");
+  expect(await planDrawn()).toBe(true);
+  // The axis leaves room for the target, far above the candles.
+  const top = await page.evaluate(() => QookeyChart.chart.convertToPixel([{ value: 123 }], { paneId: "candle_pane" })[0].y);
+  expect(top).toBeGreaterThan(0);
+  const toggle = page.locator("#chart-plan-lines");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await planDrawn()).toBe(false);
+  await toggle.click();
+  expect(await planDrawn()).toBe(true);
+  await page.locator('[data-indicator="macd"]').click();
+  expect(await planDrawn()).toBe(true);
+  await page.locator('[data-period="1D"]').click();
+  await expect(side).toContainText("觀望");
+  expect(await planDrawn()).toBe(false);
+  await page.locator('[data-period="3D"]').click();
+  await expect(side).toContainText("三日線沒有交易方案");
+  await page.locator('[data-period="4H"]').click();
+  await expect(side).toContainText("做多 · 突破");
+
+  await page.evaluate(() => { window.location.hash = "#chart/ETH"; });
+  await expect(side).toContainText("已結束");
+  expect(await planDrawn()).toBe(false);
+  await expect(toggle).toBeDisabled();
 });
 
 test("broken saved settings and lines are ignored", async ({ page }) => {
