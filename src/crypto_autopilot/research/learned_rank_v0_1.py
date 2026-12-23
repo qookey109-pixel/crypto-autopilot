@@ -333,9 +333,11 @@ class Market(pairs.Market):
 
     def _scores(self, model: Mapping[str, Any]) -> dict[int, dict[int, float]]:
         history, weeks = int(model["minimum_history_days"]), int(model["training_weeks"])
+        # Older weeks teach nothing here, because no day looks back that far.
+        start = max(min(lane.first for lane in self.lanes), min(self.open) - WEEK * weeks)
         lessons: dict[int, Lesson] = {}
         output = {}
-        for day in range(min(lane.first for lane in self.lanes), self.days.stop):
+        for day in range(start, self.days.stop):
             coins = [
                 i for i, lane in enumerate(self.lanes) if lane.first + history <= day < lane.after
             ]
@@ -421,3 +423,56 @@ def evaluate(
         with_new_coins=True,
     )
     return {**report, "model": markets[0].summary()}
+
+
+def evaluate_later_years(
+    *,
+    series: Sequence[shared.SymbolSeries],
+    proposal: Mapping[str, Any],
+    registry_config: Mapping[str, Any],
+    edge_policy: Mapping[str, Any],
+    strategy_config: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Test the finished version once more, unchanged, with years that it has not seen.
+
+    Every check must pass twice: on the new years alone, and on all years with a stricter
+    limit. The top of the report shows the new years, and `all_years` the rest.
+    """
+
+    strategy = proposal["strategy"]
+    edges = proposal["partitions"]["year_boundaries_utc"]
+
+    def part(name: str) -> dict[str, Any]:
+        chosen = strategy["parts"][name]
+        return evaluate(
+            series=series,
+            proposal={
+                **proposal,
+                "partitions": {"year_boundaries_utc": edges[chosen["first_year"] :]},
+                "strategy": {**strategy, "versions_on_these_years": chosen["versions"]},
+            },
+            registry_config=registry_config,
+            edge_policy=edge_policy,
+            strategy_config=strategy_config,
+        )
+
+    new, every = part("new_years"), part("all_years")
+    before = proposal["finished_version"]["year_return_pct"]
+    now = every["result"]["year_return_pct"][: len(before)]
+    difference = max(abs(a - b) for a, b in zip(before, now, strict=True))
+    unchanged = difference <= strategy["largest_difference_of_known_years_pct"]
+    passed = strategy["outcome_if_passed"]
+    good = unchanged and all(x["outcome"] == passed for x in (new, every))
+    return {
+        **new,
+        "schema": "qookey-learned-rank-later-years-report-v0.1",
+        "outcome": passed if good else "REJECT",
+        "all_years": {
+            name: every[name] for name in ("coverage", "model", "result", "setting_year_return_pct")
+        },
+        "known_years": {
+            "first_test_year_return_pct": before,
+            "this_test_year_return_pct": now,
+            "version_is_unchanged": unchanged,
+        },
+    }
