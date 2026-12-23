@@ -72,8 +72,8 @@ html:not(.moving) .ticker [aria-hidden] { display: none; }
   .moving .main-button:hover span { transform: translateX(4px); }
   .moving .plan-period { transition: transform .3s var(--ease), border-color .3s ease; }
   .moving .plan-period:hover { transform: translateY(-2px); }
-  .moving .block a { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
-  .moving .block a:hover { color: var(--on-colour); background-size: 100% 100%; }
+  .moving .block a:not(.coin-name, .movers a) { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
+  .moving .block a:not(.coin-name, .movers a):hover { color: var(--on-colour); background-size: 100% 100%; }
 }
 
 /* The cross that follows a mouse over the top of the page. */

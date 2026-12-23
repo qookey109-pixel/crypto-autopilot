@@ -311,7 +311,7 @@ sources. The page reads these projections and adds no result of its own:
   prices for the rows on the screen, and for the 20 coins of the ticker while the
   figures at the top are on the screen. Coins without a price at Pionex are only counted.
 - `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
-  when that tab is opened.
+  when that tab is opened. Each row links to the plan of its coin.
 - `cloud-runs.json` for the scheduled jobs. The System page shows the last 12
   automatic runs of each job and how many failed in a row.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
@@ -326,6 +326,15 @@ says what the plan is worth: the failed or missing validation of its strategy, o
 prices that would have to break first. The candlestick chart draws those prices as dashed
 lines, and the entry, stop and target of a plan. On a phone the chosen coin stands above the
 list. Nothing on this page reaches the simulated account.
+
+Prices are hourly until the page has a trade of the pair. The open coin and the rows on the
+screen then follow the live prices of the same relay connection as the overview:
+`QookeyLiveMarket.follow(name, symbols)` names the pairs of one part of the page,
+`livePrice(symbol)` returns the last trade, and the event `qookey-prices` tells once a second
+which pairs changed. A bar shows the price between the stop and the target of a plan, and one
+sentence says how far it has moved. A plan ends when the price passes its stop or its target.
+
+`#plans/BTC` opens the plan of one coin. The part after the slash is the coin id, URL-encoded.
 
 ## Coin logos
 

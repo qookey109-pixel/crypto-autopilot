@@ -208,6 +208,29 @@ test("the ticker and the movers repeat the day change of the coins with the most
   await expect(page.locator("#ticker")).toBeVisible();
 });
 
+test("a coin of the table and of the movers opens its plan", async ({ page }) => {
+  const plan = id => ({ id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 45_000,
+    open24h: 45_000, amount24h: 1, plans: Object.fromEntries(["1H", "4H", "1D", "1W"].map(period =>
+      [period, { status: "WAIT", reason: "NO_SETUP", bars: 499, barCloseMs: START }])) });
+  await page.route("**/data/coin-plans/index.json", route => route.fulfill({ json: {
+    schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
+    generatedAtMs: START, pricesAtMs: START, coins: ["BTC", "PEPE", "币安人生"].map(plan),
+    safetyBoundary: { realMoneyOrderAuthorized: false },
+  } }));
+  const { row } = await openPanel(page);
+  const heading = page.locator("#plan-detail-heading");
+  await row("PEPE").locator("td:visible").first().click();
+  await expect(page).toHaveURL(/#plans\/PEPE$/);
+  await expect(heading).toHaveText("PEPE 的方案");
+  await page.goBack();
+  await expect(page.locator("#live-market")).toBeVisible();
+  await row("BTC").getByRole("link", { name: "BTC" }).press("Enter");
+  await expect(heading).toHaveText("BTC 的方案");
+  await page.goBack();
+  await page.locator("#losers a").first().click();
+  await expect(heading).toHaveText("币安人生 的方案");
+});
+
 test("a phone lists name, price, change and line without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { panel, row } = await openPanel(page);
