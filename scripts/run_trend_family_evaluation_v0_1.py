@@ -39,6 +39,7 @@ from crypto_autopilot.research import (
     generated_idea_earlier_years_v0_1,
     hedged_funding_v0_1,
     later_generated_batch_evaluation_v0_1,
+    learned_rank_v0_1,
     market_state_selection_v0_1,
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
@@ -117,6 +118,10 @@ PLANS = {
     "generated-pionex-batch-2-v0-1": (
         "config/generated_pionex_batch_2_evaluation_v0_1.json",
         later_generated_batch_evaluation_v0_1.evaluate,
+    ),
+    "learned-rank-earlier-years-v0-1": (
+        "config/learned_rank_plan_v0_1.json",
+        learned_rank_v0_1.evaluate,
     ),
     "trend-ensemble-v0-1": (
         "config/trend_ensemble_plan_v0_1.json",

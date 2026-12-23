@@ -127,12 +127,14 @@ def evaluate_both_sides(
     edge_policy: Mapping[str, Any],
     members: Sequence[Setting],
     lane: Callable[[panel.Coin], rotation.Lane],
-    market_of: type[Market],
+    market_of: Callable[[Sequence[rotation.Lane], Mapping[str, Any], range], Market],
     schema: str,
+    with_new_coins: bool = False,
 ) -> dict[str, Any]:
     """Test all settings together once. Nothing is selected from the result.
 
-    The score of a lane decides its rank. The highest scores are bought.
+    The market ranks the coins of each day. The first ones are bought. `with_new_coins` also
+    gives it the coins that never become eligible. They are never traded.
     """
 
     data, limits = proposal["data"], proposal["limits"]
@@ -143,7 +145,9 @@ def evaluate_both_sides(
     if any(item.candles[-1].time_ms >= edges[-1] for item in series):
         raise CoinLongShortError("later years must not be read")
     parts = split_at_redenominations(series, float(data["maximum_open_to_previous_close_ratio"]))
-    coins = tuple(lane(coin) for coin in panel.eligible_coins(parts, proposal["eligibility"]))
+    rules = proposal["eligibility"]
+    every_part = [panel.Coin(item, panel.eligible_months(item, rules)) for item in parts]
+    coins = tuple(lane(coin) for coin in every_part if coin.months or with_new_coins)
     days = range(edges[0] // DAY_MS, edges[-1] // DAY_MS)
     costs = proposal["costs_bps_per_side"]
 
