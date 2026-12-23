@@ -23,6 +23,7 @@ from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
+from crypto_autopilot.research import learned_rank_v0_1 as learned_rank
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
@@ -68,10 +69,12 @@ FUNDING_PORTFOLIO_REPORT = "qookey-funding-portfolio-report-v0.1"
 ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
+LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
 # Accounts that rank coins, each with the module that names its settings.
 RANKED = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
+    LEARNED_RANK_REPORT: learned_rank,
 }
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
@@ -908,6 +911,16 @@ def _one_side_earned(result: Mapping[str, Any], horizon: str) -> list[dict[str, 
              "measured": {f"{side}_side_year_return_pct": sides[side] for side in sides}}]
 
 
+def _idle_model(model: Mapping[str, Any], horizon: str) -> list[dict[str, Any]]:
+    """Name a model that had no forecast on more than half of the days."""
+
+    idle = {k: model[k] for k in ("days_before_enough_training", "days_without_a_useful_signal")}
+    if 2 * sum(idle.values()) <= model["days"]:
+        return []
+    return [{"code": "MODEL_HAD_NO_FORECAST_ON_MOST_DAYS", "horizon": horizon,
+             "measured": {"days": model["days"], **idle}}]
+
+
 def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     grid = plan["strategy"]["parameters"]
     if schema == TREND_ENSEMBLE_REPORT:
@@ -957,8 +970,10 @@ def _explain_portfolio(
     if "LITTLE_MARKET_RISK" in failed:
         findings.append({"code": "MARKET_RISK_NOT_REMOVED", "horizon": horizon,
                          "measured": {"market_beta": result["market_beta"]}})
+    model = report.get("model")
     if rejected:
         findings += _one_side_earned(result, horizon)
+        findings += _idle_model(model, horizon) if model else []
         findings.append({"code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
                          "measured": {"failed": failed}})
     data, parts_of_time, more = plan["data"], plan["partitions"], []
@@ -979,6 +994,7 @@ def _explain_portfolio(
             "settings_with_profit_every_year": sum(min(row) > 0 for row in years.values()),
             "settings_losing_every_year": sum(max(row) < 0 for row in years.values()),
             **{key: result[key] for key in PORTFOLIO_FIGURES if key in result},
+            **({"model": model} if model else {}),
         }},
         "result": {
             "outcome": result["outcome"], "validation_opened": False,

@@ -50,6 +50,7 @@ THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
 FUNDING_RANK_PLAN = "config/funding_rank_plan_v0_1.json"
+LEARNED_RANK_PLAN = "config/learned_rank_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -392,6 +393,17 @@ def funding_rank_report(**change) -> dict:
 
     return long_short_report(
         kind=(feedback.FUNDING_RANK_REPORT, FUNDING_RANK_PLAN), **change)
+
+
+def learned_rank_report(*, untrained=100, no_signal=50, **change) -> dict:
+    """Coins ranked by a model that learns every day which signals work."""
+
+    report = long_short_report(
+        kind=(feedback.LEARNED_RANK_REPORT, LEARNED_RANK_PLAN), **change)
+    return {**report, "model": {
+        "days": 1095, "days_before_enough_training": untrained,
+        "days_without_a_useful_signal": no_signal, "average_number_of_kept_signals": 6.0,
+        "share_of_days_kept": {"rsi_14": {"high_is_bought": 0.4, "low_is_bought": 0.1}}}}
 
 
 def trend_ensemble_report(
@@ -1271,6 +1283,42 @@ class FundingRankFeedbackTests(unittest.TestCase):
         value["settings"] = long_short_report()["settings"]
         with self.assertRaisesRegex(feedback.FeedbackError, "differs from the plan"):
             explain(value)
+
+
+class LearnedRankFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        falls = {"years": (30.0, -5.0, -5.0), "market": (-9.0, 9.0, 9.0)}
+        for change, failed, causes in (
+            # The limit is one ninth of the policy alpha, because eight versions came before.
+            ({"chance": 0.006}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.006}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            ({**falls, "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"], ["COSTS_LARGER_THAN_PROFIT"]),
+            # Half of the days without a forecast is not yet most of them.
+            ({**falls, "untrained": 497}, ["PROFIT_IN_EVERY_YEAR"], []),
+            ({**falls, "untrained": 498}, ["PROFIT_IN_EVERY_YEAR"],
+             ["MODEL_HAD_NO_FORECAST_ON_MOST_DAYS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(learned_rank_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("learned_rank", "POSITION"))
+                self.assertIn("Close the ranking by a model", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        value = learned_rank_report()
+        [record] = explain(value)
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        self.assertEqual(record["horizons"]["POSITION"]["model"], value["model"])
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
 
 
 class TrendEnsembleFeedbackTests(unittest.TestCase):
