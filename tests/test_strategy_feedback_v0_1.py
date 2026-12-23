@@ -20,7 +20,6 @@ import test_research_traders_v0_1 as trader_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
-from crypto_autopilot.research import coin_long_short_v0_1 as long_short  # noqa: E402
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation  # noqa: E402
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
@@ -50,6 +49,7 @@ BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
 THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
+FUNDING_RANK_PLAN = "config/funding_rank_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -354,17 +354,20 @@ def rotation_report(
 def long_short_report(
     *, years=(30.0, 10.0, 5.0), market=(500.0, -40.0, -30.0), chance=0.001, ranking=0.001,
     beta=0.1, price=60.0, long=(40.0, -5.0, -5.0), short=(-5.0, 9.0, 8.0),
+    kind=(feedback.LONG_SHORT_REPORT, LONG_SHORT_PLAN),
 ) -> dict:
-    """The strongest coins against the weakest ones. Every other check passes."""
+    """Coins at one end of a ranking against those at the other. Every other check passes."""
 
-    plan = runner.load_plan(LONG_SHORT_PLAN)
+    schema, path = kind
+    plan = runner.load_plan(path)
+    alpha = 0.05 / plan["strategy"]["versions_on_these_years"]
     settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
-                for s in long_short.settings(plan)}
+                for s in feedback.RANKED[schema].settings(plan)}
     total = sum(years)
     checks = dict.fromkeys((
         "enough_coins", "profit_without_best_coins", "profit_after_stress_costs"), True) | {
-        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= 0.01,
-        "ranking_is_significant": ranking <= 0.01, "little_market_risk": abs(beta) <= 0.2,
+        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= alpha,
+        "ranking_is_significant": ranking <= alpha, "little_market_risk": abs(beta) <= 0.2,
         "profit_exceeds_drawdown": total > 15.0}
     outcome = "PIONEX_CLOSED_YEAR_TEST" if all(checks.values()) else "REJECT"
     result = {
@@ -379,9 +382,16 @@ def long_short_report(
         "result_parts_pct": {"price": price, "funding": 4.0, "fees": -5.0, "slippage": -5.0},
         "contribution_by_coin": {"BTCUSDT": 0.1},
     }
-    return {"schema": feedback.LONG_SHORT_REPORT, "settings": settings, "result": result,
+    return {"schema": schema, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
-            "run": {"run_id": "15", "main_sha": SHA, "plan": LONG_SHORT_PLAN}}
+            "run": {"run_id": "15", "main_sha": SHA, "plan": path}}
+
+
+def funding_rank_report(**change) -> dict:
+    """The coins with the lowest funding against those with the highest."""
+
+    return long_short_report(
+        kind=(feedback.FUNDING_RANK_REPORT, FUNDING_RANK_PLAN), **change)
 
 
 def trend_ensemble_report(
@@ -1221,6 +1231,45 @@ class LongShortFeedbackTests(unittest.TestCase):
         value = long_short_report()
         value["result"]["market_beta"] = None
         with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
+
+
+class FundingRankFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        for change, failed, causes in (
+            # The limit is one eighth of the policy alpha, because seven versions came before.
+            ({"chance": 0.007}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.007}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            ({"beta": 0.3}, ["LITTLE_MARKET_RISK"], ["MARKET_RISK_NOT_REMOVED"]),
+            # Funding alone does not carry the account when prices take more than it pays.
+            ({"years": (30.0, -5.0, -5.0), "market": (-9.0, 9.0, 9.0), "price": -6.0},
+             ["PROFIT_IN_EVERY_YEAR"], ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(funding_rank_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("funding_rank", "POSITION"))
+                self.assertIn("Close the ranking of coins by their funding",
+                              record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(funding_rank_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+    def test_the_settings_of_another_ranking_are_rejected(self) -> None:
+        value = funding_rank_report()
+        value["settings"] = long_short_report()["settings"]
+        with self.assertRaisesRegex(feedback.FeedbackError, "differs from the plan"):
             explain(value)
 
 
