@@ -1,0 +1,326 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "coverage": {
+    "coins_per_day": {
+      "fewest": 19,
+      "median": 20,
+      "most": 20
+    },
+    "coins_with_candles": 192,
+    "splits_at_a_new_price_unit": 0
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "relabeled_as_pionex": false,
+  "result": {
+    "alpha_used": 0.0071428571428571435,
+    "always_held": {
+      "annualized_sharpe": 0.2506382969228884,
+      "daily_drawdown_pct": 32.34287949178839,
+      "total_return_pct": 9.293366464315156,
+      "year_return_pct": [
+        33.100942932595665,
+        -14.594784563386343,
+        -3.854651354116323
+      ]
+    },
+    "annualized_sharpe": 0.40182972769383674,
+    "average_exposure": 0.06269488174930384,
+    "average_yearly_turnover": 3.143934403699672,
+    "best_coins": [
+      "BNBUSDT",
+      "ETHUSDT",
+      "BTCUSDT",
+      "ADAUSDT",
+      "XRPUSDT"
+    ],
+    "bootstrap": {
+      "mean_block_length": 10.0,
+      "method": "stationary_bootstrap_one_sided_mean",
+      "observed_mean_excess_return": 7.47782931022245e-05,
+      "p_value": 0.224,
+      "samples": 999
+    },
+    "checks": {
+      "better_sharpe_than_always_held": true,
+      "enough_coins": true,
+      "mean_return_is_significant": false,
+      "profit_after_stress_costs": true,
+      "profit_exceeds_drawdown": false,
+      "profit_in_every_year": false,
+      "profit_without_best_coins": true,
+      "timing_is_significant": false
+    },
+    "coins_held": 81,
+    "contribution_by_coin": {
+      "1000SHIBUSDT": -0.0028337292500721345,
+      "AAVEUSDT": 0.0010856741657882096,
+      "ADAUSDT": 0.013420408653223068,
+      "ALGOUSDT": -9.444622531846394e-05,
+      "ALICEUSDT": -0.0006812231403483734,
+      "APEUSDT": -0.0005267977098601437,
+      "APTUSDT": -0.0023500802914628136,
+      "ARBUSDT": -0.00042140094995047136,
+      "ARPAUSDT": 2.6282691241727513e-05,
+      "ATOMUSDT": 0.002071783494102005,
+      "AVAXUSDT": -0.001641727623075256,
+      "AXSUSDT": 0.004952169668241729,
+      "BANDUSDT": -0.0010588293546561498,
+      "BCHUSDT": -0.0003277367788094395,
+      "BNBUSDT": 0.02316349869734297,
+      "BTCUSDT": 0.015872817709658083,
+      "CFXUSDT": -0.00021462761544069594,
+      "CHRUSDT": -0.0002231403571108578,
+      "CHZUSDT": -0.0026438159408359247,
+      "COMPUSDT": -7.378504979032541e-05,
+      "CRVUSDT": -0.0013131874591527412,
+      "DOGEUSDT": -0.0028123485469367694,
+      "DOTUSDT": 0.0035898867786515534,
+      "DYDXUSDT": 0.0007087964821222123,
+      "EGLDUSDT": 0.004432750295029804,
+      "ENJUSDT": -0.00013532471532508745,
+      "EOSUSDT": -0.0024888509743849034,
+      "ETCUSDT": 0.0024606045898338032,
+      "ETHUSDT": 0.018240119391177832,
+      "FILUSDT": -0.004046506600612579,
+      "FTMUSDT": 0.0062348509244061915,
+      "GALAUSDT": -0.0023475575507298932,
+      "GMTUSDT": -0.0028752104485405185,
+      "INJUSDT": -0.0005252614558636098,
+      "IOSTUSDT": -7.975894809753216e-05,
+      "KAVAUSDT": -0.0003333241932814772,
+      "KNCUSDT": -0.0025632443028495732,
+      "KSMUSDT": -1.982556146316819e-05,
+      "LDOUSDT": -0.0023611278197586435,
+      "LINAUSDT": -0.00012402071302999239,
+      "LINKUSDT": 0.0035468756788169455,
+      "LRCUSDT": -0.0008550823020961624,
+      "LTCUSDT": -0.0007206208338609736,
+      "LUNAUSDT": 0.0003421282586643099,
+      "MANAUSDT": -0.003088074012829124,
+      "MASKUSDT": -0.0020317469536850243,
+      "MATICUSDT": -0.005105559654535497,
+      "MKRUSDT": 0.00212342345700093,
+      "MTLUSDT": -0.0004295848461650043,
+      "NEARUSDT": -0.0035332820939148,
+      "NEOUSDT": 0.003618551418399217,
+      "OCEANUSDT": 0.004241175818093643,
+      "OMGUSDT": -0.00027668808461378763,
+      "ONEUSDT": -3.841188345817695e-05,
+      "ONTUSDT": -0.0024065183030634782,
+      "OPUSDT": -0.0006266868337669038,
+      "QTUMUSDT": -0.0013949130568248864,
+      "REEFUSDT": -0.000668731446206224,
+      "RNDRUSDT": -0.0008798894712458463,
+      "RUNEUSDT": -0.0011845606114733898,
+      "RVNUSDT": -0.00012085564677677151,
+      "SANDUSDT": -0.0022613582275945823,
+      "SOLUSDT": 0.009690258781830538,
+      "STXUSDT": -0.00025873126216338855,
+      "SUSHIUSDT": 0.004248050759212603,
+      "SXPUSDT": -0.0011534695980669521,
+      "THETAUSDT": 0.00048564185351732375,
+      "TOMOUSDT": -0.0008977519611242966,
+      "TRBUSDT": -4.8519225650443136e-05,
+      "TRXUSDT": 0.009897414894477558,
+      "UNFIUSDT": -0.00019056712662020252,
+      "UNIUSDT": 0.005369980472189229,
+      "VETUSDT": 0.001683438068993216,
+      "WAVESUSDT": -0.0025079392489709726,
+      "XLMUSDT": -0.002326185412275858,
+      "XMRUSDT": 0.00047581215971071605,
+      "XRPUSDT": 0.011959729328278596,
+      "XTZUSDT": 0.0005607349553466531,
+      "YFIUSDT": -0.0010864737204750443,
+      "ZECUSDT": -0.0015813879382181866,
+      "ZILUSDT": -0.0018301491659813405
+    },
+    "daily_drawdown_pct": 10.967661037435061,
+    "largest_exposure": 0.24047152105410188,
+    "outcome": "REJECT",
+    "result_parts_pct": {
+      "fees": -0.4715901605549508,
+      "funding": -5.744459831218758,
+      "price": 14.875863247022162,
+      "slippage": -0.4715901605549508
+    },
+    "timing": {
+      "mean_block_length": 10.0,
+      "method": "stationary_bootstrap_one_sided_mean",
+      "observed_mean_excess_return": 4.3113531329241264e-05,
+      "p_value": 0.253,
+      "samples": 999,
+      "share_of_the_control": 0.26846406967140124
+    },
+    "total_return_pct": 7.782799382384309,
+    "total_return_with_stress_costs_pct": 6.2947079765230285,
+    "total_return_without_best_coins_pct": 6.052183941863132,
+    "worst_day_pct": -2.5783327813613615,
+    "year_buy_and_hold_return_pct": [
+      230.76491298479667,
+      -57.11682020570264,
+      -36.64550340884733
+    ],
+    "year_return_pct": [
+      15.417905235249197,
+      -2.4649756235855858,
+      -4.25509460023391
+    ]
+  },
+  "run": {
+    "main_sha": "c38a017e794ff5389c137a8c3cb1e4260db183ab",
+    "plan": "config/trend_ensemble_plan_v0_1.json",
+    "provider_requests": 19832,
+    "run_id": "51346533395",
+    "sources": [
+      {
+        "candles": 836268,
+        "coin_months": 4837,
+        "missing_months": [
+          "BNXUSDT 2022-04: not published",
+          "BNXUSDT 2022-05: not published",
+          "BNXUSDT 2022-06: not published",
+          "BNXUSDT 2022-07: not published",
+          "BNXUSDT 2022-08: not published",
+          "BNXUSDT 2022-09: not published",
+          "BNXUSDT 2022-10: not published",
+          "BNXUSDT 2022-11: not published",
+          "BNXUSDT 2022-12: not published",
+          "BNXUSDT 2023-01: not published",
+          "BTCSTUSDT 2022-01: not published",
+          "FTTUSDT 2022-11: BinanceFundingEvidenceError",
+          "ICPUSDT 2021-05: not published",
+          "ICPUSDT 2021-06: not published",
+          "ICPUSDT 2021-07: not published",
+          "ICPUSDT 2021-08: not published",
+          "ICPUSDT 2021-09: not published",
+          "ICPUSDT 2021-10: not published",
+          "ICPUSDT 2021-11: not published",
+          "ICPUSDT 2021-12: not published",
+          "ICPUSDT 2022-01: not published",
+          "ICPUSDT 2022-02: not published",
+          "ICPUSDT 2022-03: not published",
+          "ICPUSDT 2022-04: not published",
+          "ICPUSDT 2022-05: not published",
+          "ICPUSDT 2022-06: not published",
+          "ICPUSDT 2022-07: not published",
+          "ICPUSDT 2022-08: not published",
+          "LENDUSDT 2020-11: not published",
+          "OMGUSDT 2021-11: BinanceFundingEvidenceError",
+          "QTUMUSDT 2020-02: not published",
+          "STMXUSDT 2023-07: BinanceFundingEvidenceError",
+          "TLMUSDT 2021-07: not published",
+          "TLMUSDT 2021-08: not published",
+          "TLMUSDT 2021-09: not published",
+          "TLMUSDT 2021-10: not published",
+          "TLMUSDT 2021-11: not published",
+          "TLMUSDT 2021-12: not published",
+          "TLMUSDT 2022-01: not published",
+          "TLMUSDT 2022-02: not published",
+          "TLMUSDT 2022-03: not published",
+          "TLMUSDT 2022-04: not published",
+          "TLMUSDT 2022-05: not published",
+          "TLMUSDT 2022-06: not published",
+          "TLMUSDT 2022-07: not published",
+          "TLMUSDT 2022-08: not published",
+          "TLMUSDT 2022-09: not published",
+          "TLMUSDT 2022-10: not published",
+          "TLMUSDT 2022-11: not published",
+          "TLMUSDT 2022-12: not published",
+          "TLMUSDT 2023-01: not published",
+          "TLMUSDT 2023-02: not published"
+        ],
+        "rows_sha256": "6778fb014e848f4d34156b3d29ed47e9b7f16681c97d93e171b842d435cb9cd3"
+      }
+    ]
+  },
+  "schema": "qookey-trend-ensemble-report-v0.1",
+  "setting_year_return_pct": {
+    "trend-10d": [
+      17.10631192759884,
+      -2.102589264935839,
+      -1.9697432201609133
+    ],
+    "trend-150d": [
+      13.057699144247948,
+      -1.7306241863506266,
+      -7.260097439190771
+    ],
+    "trend-20d": [
+      18.271675085639473,
+      -2.317242415133336,
+      -0.9998738464317203
+    ],
+    "trend-250d": [
+      12.592852678017774,
+      -2.7884194997570555,
+      -2.332808939348874
+    ],
+    "trend-30d": [
+      17.839880902367746,
+      -0.044353732210677954,
+      -2.354400270418955
+    ],
+    "trend-360d": [
+      7.868213213594433,
+      -5.68486840423601,
+      -0.8555123720547342
+    ],
+    "trend-5d": [
+      17.38870959712482,
+      -5.206049558952753,
+      -5.803165222669648
+    ],
+    "trend-60d": [
+      17.351925459242047,
+      -3.201905383082182,
+      -6.832174970136595
+    ],
+    "trend-90d": [
+      18.04903289030917,
+      -2.298902674357506,
+      -10.03447348548977
+    ]
+  },
+  "settings": {
+    "trend-10d": {
+      "lookback_days": 10
+    },
+    "trend-150d": {
+      "lookback_days": 150
+    },
+    "trend-20d": {
+      "lookback_days": 20
+    },
+    "trend-250d": {
+      "lookback_days": 250
+    },
+    "trend-30d": {
+      "lookback_days": 30
+    },
+    "trend-360d": {
+      "lookback_days": 360
+    },
+    "trend-5d": {
+      "lookback_days": 5
+    },
+    "trend-60d": {
+      "lookback_days": 60
+    },
+    "trend-90d": {
+      "lookback_days": 90
+    }
+  }
+}
