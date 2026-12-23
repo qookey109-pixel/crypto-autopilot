@@ -176,7 +176,7 @@ def record_paper(root: Path, paper: Path, commit: str, registry: Mapping[str, An
 
 def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, Any],
                    settings: Mapping[str, Any]) -> list[str]:
-    """Add a record only when the conclusion about a research trader has changed."""
+    """Add a record only when the conclusion about a research account has changed."""
 
     names = sorted(branch.glob("days/*.json"))
     if not names:
@@ -188,7 +188,8 @@ def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, A
     record = feedback.trader_record(
         read(names), commit=commit, config=config, policy=paper_policy(settings),
         history=feedback.yearly_results(reports))
-    return record_change(root, record, f"traders-{names[-1].stem}")
+    kind = "league" if "analysts" in config else "traders"
+    return record_change(root, record, f"{kind}-{names[-1].stem}")
 
 
 def paper_policy(settings: Mapping[str, Any]) -> dict[str, Any]:
@@ -257,12 +258,13 @@ def run(
         except ERRORS as error:
             problems.append(f"evaluation {item.run_id}: {type(error).__name__}: {error}")
     added += record_proposals(root, settings)
-    traders = load(settings["sources"]["research_traders"])
+    research = [(name.replace("_", " "), load(settings["sources"][name]))
+                for name in ("research_traders", "research_league")]
     for name, source, record in (
         ("simulated account", settings["sources"]["paper_branch"], lambda path, head: record_paper(
             root, path, head, registry, settings, problems)),
-        ("research traders", traders["branch"], lambda path, head: record_traders(
-            root, path, head, traders, settings)),
+        *((name, config["branch"], lambda path, head, config=config: record_traders(
+            root, path, head, config, settings)) for name, config in research),
     ):
         try:
             head = remote_head(remote, "refs/heads/" + source)

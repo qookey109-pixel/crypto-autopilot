@@ -20,6 +20,7 @@ import test_research_traders_v0_1 as trader_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
+from crypto_autopilot.research import coin_long_short_v0_1 as long_short  # noqa: E402
 from crypto_autopilot.research import coin_rotation_v0_1 as rotation  # noqa: E402
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
@@ -48,6 +49,7 @@ EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
 BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
 THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
 ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
+LONG_SHORT_PLAN = "config/coin_long_short_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
@@ -329,6 +331,39 @@ def rotation_report(
     return {"schema": feedback.ROTATION_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "14", "main_sha": SHA, "plan": ROTATION_PLAN}}
+
+
+def long_short_report(
+    *, years=(30.0, 10.0, 5.0), market=(500.0, -40.0, -30.0), chance=0.001, ranking=0.001,
+    beta=0.1, price=60.0, long=(40.0, -5.0, -5.0), short=(-5.0, 9.0, 8.0),
+) -> dict:
+    """The strongest coins against the weakest ones. Every other check passes."""
+
+    plan = runner.load_plan(LONG_SHORT_PLAN)
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in long_short.settings(plan)}
+    total = sum(years)
+    checks = dict.fromkeys((
+        "enough_coins", "profit_without_best_coins", "profit_after_stress_costs"), True) | {
+        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= 0.01,
+        "ranking_is_significant": ranking <= 0.01, "little_market_risk": abs(beta) <= 0.2,
+        "profit_exceeds_drawdown": total > 15.0}
+    outcome = "PIONEX_CLOSED_YEAR_TEST" if all(checks.values()) else "REJECT"
+    result = {
+        "outcome": outcome, "checks": checks, "year_return_pct": list(years),
+        "year_buy_and_hold_return_pct": list(market), "total_return_pct": total,
+        "total_return_without_best_coins_pct": 1.0, "total_return_with_stress_costs_pct": 1.0,
+        "annualized_sharpe": 0.9, "daily_drawdown_pct": 15.0, "worst_day_pct": -4.0,
+        "market_beta": beta, "year_return_long_side_pct": list(long),
+        "year_return_short_side_pct": list(short), "average_yearly_turnover": 40.0,
+        "average_exposure": {"both_sides": 1.0, "long_minus_short": 0.0},
+        "bootstrap": {"p_value": chance}, "ranking": {"p_value": ranking}, "coins_held": 90,
+        "result_parts_pct": {"price": price, "funding": 4.0, "fees": -5.0, "slippage": -5.0},
+        "contribution_by_coin": {"BTCUSDT": 0.1},
+    }
+    return {"schema": feedback.LONG_SHORT_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
+            "run": {"run_id": "15", "main_sha": SHA, "plan": LONG_SHORT_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -1048,6 +1083,54 @@ class RotationFeedbackTests(unittest.TestCase):
             explain(value)
 
 
+class LongShortFeedbackTests(unittest.TestCase):
+    def test_each_failed_check_names_its_cause(self) -> None:
+        falls = {"years": (30.0, -5.0, -5.0)}
+        for change, failed, causes in (
+            ({"beta": -0.3}, ["LITTLE_MARKET_RISK"], ["MARKET_RISK_NOT_REMOVED"]),
+            # The limit is one fifth of the policy alpha, because four versions came before.
+            ({"chance": 0.012}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.012}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            (falls, ["PROFIT_IN_EVERY_YEAR"], ["PROFIT_ONLY_WHILE_THE_COINS_ROSE"]),
+            ({**falls, "market": (-9.0, 9.0, 9.0), "short": (-30.0, 9.0, 8.0)},
+             ["PROFIT_IN_EVERY_YEAR"], ["ONLY_ONE_SIDE_EARNED"]),
+            ({**falls, "market": (-9.0, 9.0, 9.0), "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(long_short_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("coin_long_short", "POSITION"))
+                self.assertIn("Close the ranking of coins", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(long_short_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        summary = feedback.summarize([record])
+        plan = runner.load_plan(LONG_SHORT_PLAN)
+        self.assertEqual(summary["trials_spent"],
+                         {"binance_usdm": plan["trial_budget"]["used_by_this_plan"]})
+        (used,) = summary["development_data"]
+        self.assertEqual((used["start_utc"], used["end_exclusive_utc"], len(used["symbols"])),
+                         ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z",
+                          len(plan["data"]["coins"])))
+
+    def test_a_changed_report_is_rejected(self) -> None:
+        value = long_short_report()
+        value["result"]["market_beta"] = None
+        with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
+
+
 class PaperFeedbackTests(unittest.TestCase):
     def record(self, results=(), registered=(), ledgers=None) -> dict:
         latest = {
@@ -1168,6 +1251,66 @@ class ResearchTraderFeedbackTests(unittest.TestCase):
         days[1]["traders"]["breakout-4h"]["candidateId"] = "another"
         with self.assertRaisesRegex(feedback.FeedbackError, "changed its candidate"):
             self.record(days)
+
+
+class ResearchLeagueFeedbackTests(unittest.TestCase):
+    """The league stores the same kind of day as the research traders."""
+
+    CONFIG = runner.load(SETTINGS["sources"]["research_league"])
+
+    def days(self, count: int, equity: dict[str, float], closed: dict[str, dict]) -> list[dict]:
+        names = {row["id"]: row.get("candidate_id") or f"ranking-{row['lookback_days']}d-"
+                 f"{row['coins']}" for row in self.CONFIG["analysts"]}
+        names["equal-split"] = "equal-split"
+        start = feedback.utc_ms(self.CONFIG["start_utc"])
+        return [{
+            "schema": feedback.TRADER_DAY, "closesAtMs": start + day * feedback.DAY_MS,
+            "traders": {name: {
+                "candidateId": candidate, "equityUsd": equity.get(name, 10_000.0),
+                "closed": [closed[name]] * 10 if name in closed else []}
+                for name, candidate in names.items()},
+        } for day in range(1, count + 1)]
+
+    def test_a_ranking_is_judged_by_its_whole_account(self) -> None:
+        # What a ranking still holds is not among its closed positions.
+        sold = {"netPnlUsd": -5.0, "feesUsd": 1.0, "exitReason": "ranking"}
+        stopped = {**sold, "r": -1.0, "exitReason": "stop"}
+        closed = {"strongest-10": sold, "long-short-10": sold, "trend-4h": stopped}
+        equity = {"strongest-10": 10_400.0, "long-short-10": 9_600.0, "trend-4h": 10_400.0,
+                  "equal-split": 10_036.0}
+        for count, codes in (
+            (2, {}),
+            (3, {"strongest-10": "PROFITABLE_SO_FAR", "long-short-10": "LOSES_AFTER_COSTS",
+                 "trend-4h": "LOSES_AFTER_COSTS"}),
+        ):
+            record = feedback.trader_record(
+                self.days(count, equity, closed), commit=SHA, config=self.CONFIG,
+                policy=PAPER_POLICY, history={})
+            self.assertEqual(
+                {f["strategy_id"]: f["code"] for f in record["findings"]},
+                {row["id"]: "RESEARCH_PAPER_" + codes.get(row["id"], "SAMPLE_TOO_SMALL")
+                 for row in self.CONFIG["analysts"]})
+            self.assertEqual(record["control"], {"id": "equal-split", "equity_usd": 10_036.0})
+            self.assertFalse(any(record["authority"].values()))
+        self.assertIsNone(record["traders"]["strongest-10"]["expectancy_r"])
+        summary = feedback.summarize([record])
+        self.assertEqual((summary["research_league"], summary["research_traders"]), (record, None))
+        self.assertEqual(len(summary["development_data"][0]["symbols"]), 100)
+
+    def test_its_records_have_names_of_their_own(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root, branch = Path(folder, "records"), Path(folder, "league")
+            (branch / "days").mkdir(parents=True)
+            root.mkdir()
+            for number, day in enumerate(self.days(2, {}, {})):
+                (branch / f"days/2026-12-{24 + number}.json").write_text(json.dumps(day))
+            added = runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS)
+            self.assertEqual(added, ["league-2026-12-25"])
+            [record] = runner.read_records(root)
+            self.assertEqual(record["source"],
+                             {"kind": "RESEARCH_LEAGUE", "commit": SHA, "days": 2})
+            self.assertEqual(
+                runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS), [])
 
 
 class RunnerTests(unittest.TestCase):
