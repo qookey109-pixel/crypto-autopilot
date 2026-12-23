@@ -1,0 +1,158 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-24",
+  "strategy": "NEW_LISTING_SHORT",
+  "repository_main_at_execution": "7bd954889aa699b665398bbb0756ed56061bf73d",
+  "plan": "config/new_listing_short_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-24-new-listing-short-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51421558071,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-24-new-listing-short-v0-1-report.json",
+    "sha256": "8cf8b66f6e01c14ef61f4514f73caa1da19444253081a8045527633f4a1da525",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "relabeled_as_pionex": false,
+    "provider_requests": 50516,
+    "candles": 2121738,
+    "coin_months": 12508,
+    "rows_sha256": "0e0a33afbdab48ab8e94ec5c22e99febbfc5324c23358745372339d193c121f4",
+    "missing_coin_months": 101
+  },
+  "coverage": {
+    "coins_with_candles": 463,
+    "eligible_coins_per_day": {
+      "fewest": 24,
+      "median": 139.0,
+      "most": 372
+    },
+    "splits_at_a_new_price_unit": 0
+  },
+  "update_period": [
+    "2020-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 1,
+    "versions": {
+      "NEW_LISTING_SHORT": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          34.24596845257499,
+          12.571647550502686,
+          17.20224441774778,
+          -7.340043350965331,
+          75.28443372898252
+        ],
+        "year_buy_and_hold_return_pct": [
+          557.5359271629746,
+          -37.689821869454896,
+          -30.767030415632814,
+          53.46880353339323,
+          -31.24004077419308
+        ],
+        "year_return_long_side_pct": [
+          39.749597681952544,
+          -1.8751240922842083,
+          -6.0692465868752095,
+          25.263867459814946,
+          -1.3204910446833473
+        ],
+        "year_return_short_side_pct": [
+          -7.323183355927254,
+          13.741151719662682,
+          23.29529959358778,
+          -27.793176721055268,
+          65.17928256191018
+        ],
+        "total_return_pct": 187.67468461731957,
+        "total_return_with_stress_costs_pct": 148.56741995967556,
+        "total_return_without_best_coins_pct": 136.9747034810768,
+        "best_coins": [
+          "AVAAIUSDT",
+          "PIPPINUSDT",
+          "CRVUSDT",
+          "OPUSDT",
+          "DARUSDT"
+        ],
+        "annualized_sharpe": 1.0636534472872476,
+        "daily_drawdown_pct": 21.458153420824733,
+        "worst_day_pct": -16.768546635856627,
+        "market_beta": -0.007776652429443255,
+        "average_exposure": {
+          "both_sides": 0.30005476451259583,
+          "long_minus_short": 1.7109137787606687e-19
+        },
+        "average_yearly_turnover": 19.49434220301696,
+        "result_parts_pct": {
+          "fees": -4.87358555075424,
+          "funding": -20.082225919549785,
+          "price": 148.07829743481264,
+          "slippage": -4.87358555075424
+        },
+        "coins_held": 457,
+        "alpha_used": 0.004545454545454546,
+        "bootstrap_p_value": 0.013,
+        "ranking_p_value": 0.025,
+        "failed_checks": [
+          "mean_return_is_significant",
+          "profit_in_every_year",
+          "ranking_is_significant"
+        ],
+        "settings_with_profit_in_every_year": 0
+      }
+    }
+  },
+  "new_coins": {
+    "average_held": 3.1133625410733843,
+    "coins_sold_short": 408,
+    "most_held": 18,
+    "share_of_days_without_a_position": 0.22289156626506024,
+    "years": [
+      {
+        "average_price_change_pct": -2.400786596534658,
+        "coins": 76,
+        "median_price_change_pct": -9.153836212471745
+      },
+      {
+        "average_price_change_pct": -5.356229985873929,
+        "coins": 34,
+        "median_price_change_pct": -12.347627372647485
+      },
+      {
+        "average_price_change_pct": -11.154150048413955,
+        "coins": 53,
+        "median_price_change_pct": -14.007713107850527
+      },
+      {
+        "average_price_change_pct": 6.004838288282639,
+        "coins": 86,
+        "median_price_change_pct": -10.45337171211747
+      },
+      {
+        "average_price_change_pct": -11.032291512458832,
+        "coins": 155,
+        "median_price_change_pct": -18.214194861358422
+      }
+    ]
+  },
+  "decision": "The short sale of new perpetuals is closed on these five years. It earned money in four of them and passed five of eight checks, but it lost 7.3 percent from 2023-08 to 2024-07, when a few new coins rose far, and neither the profit nor the choice of new coins is certain enough for an eleventh test. No other holding time, size or hedge is tested on these years. Only new prices can say more.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}

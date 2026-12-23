@@ -320,6 +320,7 @@ QUALIFICATION_SOURCES = {
     "learned_rank": (
         "research/receipts/2026-12-24-learned-rank-later-years-v0-1-completion.json"
     ),
+    "new_listing_short": "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
     "trend_ensemble": "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
@@ -358,6 +359,7 @@ FIXED_VERSION_EVALUATIONS = {
     "funding_portfolio_years": ("賺取資金費率，集中到費率最高的幣（2020 到 2023 年）", "POSITION"),
     "funding_rank": ("買費率最低的幣，放空費率最高的幣（2020 到 2023 年）", "POSITION"),
     "learned_rank": ("會學習的模型選幣，買進與放空各一半（2020 到 2025 年）", "POSITION"),
+    "new_listing_short": ("放空剛上市的幣，同時買進老幣（2020 到 2025 年）", "POSITION"),
     "trend_ensemble": ("跟隨九種長度的趨勢，不設停利（2020 到 2023 年）", "POSITION"),
 }
 VERSION_NAMES = {
@@ -370,6 +372,7 @@ VERSION_NAMES = {
     "TREND_ENSEMBLE": "九種長度各占一份",
     "FUNDING_RANK": "看過去七天的費率，兩邊各三分之一",
     "LEARNED_RANK": "從 28 個指標學習，兩邊各五分之一",
+    "NEW_LISTING_SHORT": "上市後放空 14 天，兩邊同樣金額",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
