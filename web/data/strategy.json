@@ -151,16 +151,17 @@
       "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json",
       "research/receipts/2026-12-23-funding-rank-v0-1-completion.json",
+      "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 26,
-      "versionCount": 27,
+      "strategyCount": 27,
+      "versionCount": 28,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 22,
+        "REJECTED": 23,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -1975,6 +1976,68 @@
                   "medianPct": -2.7410199180927464,
                   "highestPct": -2.7410199180927464,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "LEARNED_RANK",
+        "name": "會學習的模型選幣，買進與放空各一半（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "3 年都有獲利，但無法排除只是運氣",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-23",
+          "evidence": "research/receipts/2026-12-23-learned-rank-v0-1-completion.json",
+          "runId": 51397027744
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（從 28 個指標學習，兩邊各五分之一）在最差一年的成績",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 5.118044755079376,
+          "winRatePct": null,
+          "maxDrawdownPct": 19.485918737327722,
+          "sharpe": 1.258130065817726,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-23-learned-rank-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：從 28 個指標學習，兩邊各五分之一",
+              "candidateCount": 1,
+              "years": [
+                {
+                  "lowestPct": 74.22253478764165,
+                  "medianPct": 74.22253478764165,
+                  "highestPct": 74.22253478764165,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": 5.118044755079376,
+                  "medianPct": 5.118044755079376,
+                  "highestPct": 5.118044755079376,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": 5.898942906380955,
+                  "medianPct": 5.898942906380955,
+                  "highestPct": 5.898942906380955,
+                  "profitableCount": 1
                 }
               ]
             }

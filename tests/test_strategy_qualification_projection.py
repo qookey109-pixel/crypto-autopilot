@@ -35,11 +35,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
         projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 26)
-        self.assertEqual(projection["summary"]["versionCount"], 27)
+        self.assertEqual(projection["summary"]["strategyCount"], 27)
+        self.assertEqual(projection["summary"]["versionCount"], 28)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 22, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 23, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -132,6 +132,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("FUNDING_PORTFOLIO_EARLIER_YEARS", "v0.1"): (8, 3),
             ("TREND_ENSEMBLE", "v0.1"): (9, 3),
             ("FUNDING_RANK", "v0.1"): (1, 3),
+            ("LEARNED_RANK", "v0.1"): (1, 3),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -219,6 +220,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         record = records["FUNDING_RANK"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年中只有 2 年獲利")
+        record = records["LEARNED_RANK"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertEqual(record["research"]["reason"], "3 年都有獲利，但無法排除只是運氣")
         record = records["TREND_ENSEMBLE"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")

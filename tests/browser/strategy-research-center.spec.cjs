@@ -21,7 +21,7 @@ test("the strategy page opens with one line, one bar and the first strategy", as
   await expect(strategies(page)).toHaveCount(RECORDS.length);
   await expect(strategies(page).first()).toHaveAttribute("aria-pressed", "true");
   // The best of the tested strategies stands on top.
-  await expect(page.locator("#strategy-detail h3")).toHaveText("突破交易");
+  await expect(page.locator("#strategy-detail h3")).toHaveText("會學習的模型選幣，買進與放空各一半（2020 到 2023 年）");
 });
 
 test("a chosen strategy shows its reason, its saved figures and keeps gaps visible", async ({ page }) => {
@@ -53,6 +53,7 @@ test("win rate and Sharpe appear when a report has them", async ({ page }) => {
   Object.assign(data.qualification.records.find(record => record.name === "突破交易").metrics, { winRatePct: 54.321, sharpe: 1.2 });
   await route(page, { json: data });
   await page.goto("./#strategy");
+  await strategies(page).filter({ hasText: "突破交易" }).click();
   const figures = page.locator("#strategy-detail .plan-figures");
   await expect(figures).toContainText("54.32%");
   await expect(figures).toContainText("Sharpe");
