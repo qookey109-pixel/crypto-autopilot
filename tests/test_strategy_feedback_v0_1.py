@@ -20,6 +20,7 @@ import test_research_traders_v0_1 as trader_path  # noqa: E402
 
 from crypto_autopilot.lineage import sha256_bytes  # noqa: E402
 from crypto_autopilot.research import channel_2140_methods_v0_1 as channel  # noqa: E402
+from crypto_autopilot.research import coin_rotation_v0_1 as rotation  # noqa: E402
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier  # noqa: E402
 from crypto_autopilot.research import fibonacci_pullback_evaluation_v0_1 as pullback  # noqa: E402
 from crypto_autopilot.research import generated_batch_evaluation_v0_1 as batches  # noqa: E402
@@ -46,6 +47,7 @@ SECOND_BATCH_PLAN = "config/generated_pionex_batch_2_evaluation_v0_1.json"
 EARLIER_PLAN = "config/daily_breakout_earlier_years_plan_v0_1.json"
 BREAK_PLAN = "config/trendline_break_earlier_years_plan_v0_1.json"
 THRUST_PLAN = "config/volume_thrust_earlier_years_plan_v0_1.json"
+ROTATION_PLAN = "config/coin_rotation_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
@@ -293,6 +295,40 @@ def hedged_report(
     return {"schema": feedback.HEDGED_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "12", "main_sha": SHA, "plan": HEDGED_PLAN}}
+
+
+def rotation_report(
+    *, years=(30.0, 10.0), market=(50.0, 20.0), chance=0.01, ranking=0.01, control=(20.0, 0.5),
+    price=60.0, costs=-5.0,
+) -> dict:
+    """The portfolio of the strongest coins. Every other check passes."""
+
+    plan = runner.load_plan(ROTATION_PLAN)
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in rotation.settings(plan)}
+    total, sharpe = sum(years), 0.9
+    checks = dict.fromkeys((
+        "profit_with_delisted_coins_in_every_year", "enough_coins", "profit_without_best_coins",
+        "profit_after_stress_costs"), True) | {
+        "profit_in_every_year": min(years) > 0, "mean_return_is_significant": chance <= 0.025,
+        "ranking_is_significant": ranking <= 0.025, "profit_exceeds_drawdown": total > 15.0,
+        "better_than_every_coin": total > control[0] and sharpe > control[1]}
+    outcome = "EARLIER_YEARS_TEST" if all(checks.values()) else "REJECT"
+    result = {
+        "outcome": outcome, "checks": checks, "year_return_pct": list(years),
+        "year_buy_and_hold_return_pct": list(market),
+        "year_return_with_delisted_coins_pct": [9.0, 1.0], "total_return_pct": total,
+        "total_return_without_best_coins_pct": 1.0, "total_return_with_stress_costs_pct": 1.0,
+        "every_coin": {"total_return_pct": control[0], "annualized_sharpe": control[1]},
+        "annualized_sharpe": sharpe, "daily_drawdown_pct": 15.0, "average_exposure": 0.6,
+        "average_yearly_turnover": 40.0, "bootstrap": {"p_value": chance},
+        "ranking": {"p_value": ranking}, "coins_held": 90,
+        "result_parts_pct": {"price": price, "funding": -4.0, "fees": costs, "slippage": costs},
+        "contribution_by_coin": {"BTC_USDT_PERP": 0.1},
+    }
+    return {"schema": feedback.ROTATION_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
+            "run": {"run_id": "14", "main_sha": SHA, "plan": ROTATION_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -823,8 +859,9 @@ class EarlierYearsFeedbackTests(unittest.TestCase):
         every, rising = explain(value)
         self.assertEqual([f["code"] for f in every["findings"]], [
             "PROFIT_COULD_BE_CHANCE", "TIMING_COULD_BE_CHANCE", "EVERY_FIXED_VERSION_FAILED"])
-        # A loss needs no test against chance.
-        self.assertEqual([f["code"] for f in rising["findings"]], ["EVERY_FIXED_VERSION_FAILED"])
+        # A loss needs no test against chance. This one came in the year when the coins fell.
+        self.assertEqual([f["code"] for f in rising["findings"]],
+                         ["PROFIT_ONLY_WHILE_THE_COINS_ROSE", "EVERY_FIXED_VERSION_FAILED"])
         self.assertEqual(rising["failed_gates"],
                          ["PROFIT_IN_EVERY_YEAR", "MEAN_RETURN_IS_SIGNIFICANT"])
         for record in (every, rising):
@@ -958,6 +995,57 @@ class HedgedFundingFeedbackTests(unittest.TestCase):
             value["result"][key] = number
             with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
                 explain(value)
+
+
+class RotationFeedbackTests(unittest.TestCase):
+    def test_a_rejection_names_its_causes(self) -> None:
+        for change, failed, causes in (
+            ({"ranking": 0.4}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            ({"chance": 0.03}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            # More return with more risk than the control is not enough.
+            ({"control": (20.0, 1.1)}, ["BETTER_THAN_EVERY_COIN"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            ({"years": (30.0, -5.0), "market": (50.0, -20.0)}, ["PROFIT_IN_EVERY_YEAR"],
+             ["PROFIT_ONLY_WHILE_THE_COINS_ROSE"]),
+            ({"years": (30.0, -5.0), "price": 8.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+            ({"years": (30.0, -5.0), "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(rotation_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("coin_rotation", "POSITION"))
+                self.assertIn("Close this rotation", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_the_second_test(self) -> None:
+        [record] = explain(rotation_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]), ("EARLIER_YEARS_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Binance 2020-08 to 2023-07", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        summary = feedback.summarize([record])
+        # The budget counts each setting. The closed year is not in the data.
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 8})
+        self.assertEqual({(d["provider"], d["end_exclusive_utc"])
+                          for d in summary["development_data"]},
+                         {("pionex_public_futures", "2025-08-01T00:00:00Z"),
+                          ("binance_usdm", "2025-08-01T00:00:00Z")})
+
+    def test_a_changed_report_is_rejected(self) -> None:
+        value = rotation_report()
+        value["result"]["ranking"]["p_value"] = 0.5
+        with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
+        value = rotation_report()
+        value["settings"].popitem()
+        with self.assertRaisesRegex(feedback.FeedbackError, "differs from the plan"):
+            explain(value)
 
 
 class PaperFeedbackTests(unittest.TestCase):
