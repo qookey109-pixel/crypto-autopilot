@@ -1808,7 +1808,7 @@
         "shadow": "NO_EVIDENCE",
         "paper": "NOT_ADMITTED",
         "metrics": {
-          "basis": "最好的版本（買進與放空各一半）的最差年度",
+          "basis": "最好的版本（買進與放空各一半）在最差一年的成績",
           "period": "2020-08-01 至 2023-08-01（不含）",
           "provider": "binance_usdm",
           "costs": "含手續費、滑價與資金費率",
