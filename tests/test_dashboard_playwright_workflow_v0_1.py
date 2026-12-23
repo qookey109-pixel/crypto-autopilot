@@ -54,12 +54,10 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
             "chart",
             "system",
             "data-health",
-            "signals",
             "strategy",
             "positions",
             "trades",
             "performance",
-            "backtests",
             "gates",
         ):
             self.assertIn(f'["{view}",', spec)

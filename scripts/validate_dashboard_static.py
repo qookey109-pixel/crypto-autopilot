@@ -969,13 +969,11 @@ def main() -> int:
         "plans",
         "system",
         "data-health",
-        "signals",
         "strategy",
         "traders",
         "positions",
         "trades",
         "performance",
-        "backtests",
         "gates",
     ):
         if f'id="view-{view}"' not in html:
