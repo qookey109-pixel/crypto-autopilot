@@ -258,7 +258,7 @@ the movement on and checks it, together with the switch and the system setting.
 
 The site serves its own copies of three open fonts, because it loads nothing from other
 sites: Geist and Geist Mono for Latin letters and numbers, Noto Sans TC for Chinese. The
-licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,053
+licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,058
 characters that the site and the repository used on 2026-12-22, which keeps it at 300 KB. A
 character that it does not hold shows in a font of the system. To add characters, collect
 them in `characters.txt` and make the file again from the
@@ -298,9 +298,9 @@ The dashboard contains no real-money order action, no private exchange execution
 The overview answers what is running now and how it is going. The coloured part shows
 the market state, the decisions of the last 24 hours, the number of healthy jobs and
 the result of the health check. The health check watches the other jobs, so it fails as
-long as one of them has trouble. Below it stand four market figures: the last daily close
-against the first one in the ledger. The page reads these projections and adds no
-result of its own:
+long as one of them has trouble. Below it stand eight live figures of the
+[whole market](../docs/MARKET_OVERVIEW_V0_1.md), four from Pionex and four from other
+sources. The page reads these projections and adds no result of its own:
 
 - `paper-account.json` for the account, its decisions and the daily market closes. A
   hollow dot is a decision without a trade.
@@ -308,7 +308,8 @@ result of its own:
   table: the hourly price, the prices behind the 1 hour, 4 hour, 1 day and 1 week change,
   and the 7-day line. The list shows the 50 coins with the most turnover, and one
   button shows the others. The [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live
-  prices for the rows on the screen only. Coins without a price at Pionex are only counted.
+  prices for the rows on the screen, and for the 20 coins of the ticker while the
+  figures at the top are on the screen. Coins without a price at Pionex are only counted.
 - `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
   when that tab is opened.
 - `cloud-runs.json` for the scheduled jobs. The System page shows the last 12

@@ -314,6 +314,11 @@
     // The ticker and the movers show some coins of the table once more.
     const copies = new Map();
     const visible = new Set();
+    // The figures at the top of the overview. While they are on the screen, the page also
+    // follows the coins of the ticker, which make up nearly all of the turnover.
+    const overview = document.getElementById("market-cells");
+    let overviewSeen = false;
+    let streamStatus = "WAITING";
     let list = null;
     let sort = { by: "rank", down: false };
     let kind = "crypto";
@@ -330,7 +335,9 @@
         if (badge.textContent !== label) badge.textContent = label;
         badge.className = `badge ${tone}`;
         panel.classList.toggle("is-old", status !== "LIVE");
+        streamStatus = status;
         showTime();
+        showOverview();
       },
       onTrade(symbol, value, timeMs, id) {
         const known = trades.get(symbol);
@@ -377,6 +384,25 @@
       return item;
     }
 
+    function showOverview() {
+      if (!list) return;
+      const coins = list.coins.filter(coin => coin.kind === "crypto");
+      const states = new Map(coins.map(coin => [coin.symbol, now(coin)]));
+      const figure = id => {
+        const state = states.get(`${id}_USDT_PERP`);
+        return state && { price: `$${price(state.price)}`, day: state.day };
+      };
+      const days = [...states.values()].map(({ day }) => day).filter(day => day !== null);
+      const count = wanted => days.filter(day => Math.sign(Number(day.toFixed(2))) === wanted).length;
+      const live = streamStatus === "LIVE" && newestMs !== null;
+      QookeyMarketOverview.showPionex({
+        btc: figure("BTC"), eth: figure("ETH"), rise: count(1), fall: count(-1), flat: count(0),
+        average: days.length ? days.reduce((total, day) => total + day, 0) / days.length : null,
+        turnover: coins.reduce((total, coin) => total + coin.turnover, 0)
+      }, `上排是 Pionex 全部 ${coins.length} 個加密貨幣的 1 天漲跌，${live
+        ? `成交額前 ${TICKER_COINS} 個即時，其他是` : "目前是"} ${minute.format(list.atMs)} 的價格。`);
+    }
+
     // The order of both lists follows the hourly prices, so nothing jumps while the page is read.
     function drawCopies() {
       copies.clear();
@@ -403,9 +429,21 @@
         if (isIntersecting) visible.add(target.dataset.symbol);
         else visible.delete(target.dataset.symbol);
       }
-      clearTimeout(watchTimer);
-      watchTimer = setTimeout(() => stream.watch(visible), 300);
+      follow();
     });
+
+    // The rows on the screen come first when there is no room for every pair.
+    function follow() {
+      clearTimeout(watchTimer);
+      watchTimer = setTimeout(() => {
+        const top = overviewSeen && list ? list.coins.filter(coin => coin.kind === "crypto").slice(0, TICKER_COINS) : [];
+        stream.watch(new Set([...visible, ...top.map(coin => coin.symbol)]));
+      }, 300);
+    }
+    new IntersectionObserver(([entry]) => {
+      overviewSeen = entry.isIntersecting;
+      follow();
+    }).observe(overview);
 
     // Prices move while the page is open, but rows change places only when the user asks.
     function sorted(coins) {
@@ -464,7 +502,7 @@
         return row;
       }));
       for (const row of rows.values()) sight.observe(row);
-      if (!rows.size) stream.watch([]);
+      follow();
       for (const header of headers) {
         const active = header.dataset.sort === sort.by;
         if (active) header.setAttribute("aria-sort", sort.down ? "descending" : "ascending");
@@ -492,12 +530,14 @@
         list = next;
         draw();
         drawCopies();
+        showOverview();
       }
       if (list) {
         showTime();
         return;
       }
       updated.textContent = "目前讀不到幣種清單，稍後會再試。";
+      QookeyMarketOverview.showPionex(null, "目前讀不到 Pionex 行情，稍後會再試。");
       for (const target of document.querySelectorAll("#ticker ul, .movers")) {
         const none = document.createElement("li");
         none.textContent = "目前讀不到行情。";
@@ -538,6 +578,7 @@
       changed = new Set();
       for (const coin of list.coins) if (symbols.has(coin.symbol)) fill(coin);
       showTime();
+      showOverview();
     }, 1_000);
     setInterval(() => { if (!document.hidden) load(); }, LIST_RELOAD_MS);
     load();

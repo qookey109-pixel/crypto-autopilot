@@ -4,6 +4,13 @@ const RELAY = /^wss:\/\/qookey-pionex-relay\..*\.workers\.dev\/v2\/pionex\/strea
 const START = Date.parse("2026-12-22T09:00:00Z");
 const MINUTE = 60_000;
 
+const MARKET = "https://qookey-pionex-relay.q-oo109.workers.dev/v1/market";
+const market = (readAtMs, change = {}) => ({ headers: { "Access-Control-Allow-Origin": "*" }, json: {
+  schema: "qookey-market-overview-v0.1", readAtMs,
+  totals: { marketCapUsd: 1.2134e12, marketCapChangePct: -1.25, volumeUsd: 6.1e10, volumeChangePct: 12.5, btcPct: 55.61, ethPct: 9.4 },
+  mood: { value: 24, label: "Extreme Fear", atMs: START - 9 * 60 * MINUTE }, ...change,
+} });
+
 // Answers for the relay. The test sends trades through the returned object.
 async function openPanel(page, { refuse = false } = {}) {
   const relay = { sockets: [], followed: new Set() };
@@ -218,4 +225,63 @@ test("says that the prices are missing when the list cannot be read", async ({ p
   await page.goto("./");
   await expect(page.locator(".live-market-time")).toHaveText("目前讀不到幣種清單，稍後會再試。");
   for (const list of ["#ticker li", "#gainers li", "#losers li"]) await expect(page.locator(list)).toHaveText("目前讀不到行情。");
+});
+
+test("the top of the overview shows the whole market and follows the coins with the most turnover", async ({ page }) => {
+  let asked = 0;
+  let reply = () => market(START - MINUTE);
+  await page.route(MARKET, route => { asked += 1; return route.fulfill(reply()); });
+  const { relay } = await openPanel(page);
+  const cell = name => page.locator(".market-cell").filter({ hasText: name });
+  await expect(page.locator(".market-cell")).toHaveCount(8);
+  // Pionex lists 64 crypto coins here. NEW has no price of a day ago, so it counts in neither.
+  await expect(cell("BTC").first()).toHaveText("BTC$45,000.000.00%");
+  await expect(cell("漲跌幣種")).toHaveText("漲跌幣種0 漲2 跌　61 平");
+  await expect(cell("平均漲跌")).toHaveText("平均漲跌−0.05%成交額 $43.4 億");
+  await expect(cell("總市值")).toHaveText("總市值$1.21 兆−1.25%");
+  await expect(cell("市占率")).toHaveText("BTC 市占率55.6%ETH 9.4%");
+  await expect(cell("恐懼貪婪")).toHaveText("恐懼貪婪指數24極度恐懼");
+  await expect(cell("全市場成交額")).toHaveText("全市場成交額$610 億+12.50%");
+  await expect(page.locator("#market-note-pionex")).toHaveText(
+    "上排是 Pionex 全部 64 個加密貨幣的 1 天漲跌，目前是 12/22 16:59 的價格。");
+  await expect(page.locator("#market-note-time")).toHaveText("12/22 16:59（台北）。");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(async () => {
+    await page.clock.runFor(1_000);
+    expect(relay.followed.size).toBeGreaterThanOrEqual(20);
+  }).toPass();
+  relay.trade("BTC_USDT_PERP", "45900", START + 5_000);
+  await expect(async () => {
+    await page.clock.runFor(1_000);
+    await expect(cell("BTC").first()).toHaveText("BTC$45,900.00+2.00%", { timeout: 200 });
+  }).toPass();
+  await expect(cell("漲跌幣種")).toHaveText("漲跌幣種1 漲2 跌　60 平");
+  await expect(page.locator("#market-note-pionex")).toContainText("成交額前 20 個即時，其他是 12/22 16:59 的價格。");
+
+  // One source is missing: its last figures stay. The other one is renewed.
+  const before = asked;
+  reply = () => market(START + 2 * MINUTE, { totals: null, mood: { value: 60, label: "Greed", atMs: START } });
+  await page.clock.runFor(125_000);
+  await expect(cell("恐懼貪婪")).toHaveText("恐懼貪婪指數60貪婪");
+  await expect(cell("總市值")).toHaveText("總市值$1.21 兆−1.25%");
+  expect(asked - before).toBeLessThanOrEqual(2);
+  await expect(page.locator("#market-note-time")).toHaveText("12/22 16:59（台北）。");
+
+  // Nobody sees the figures on another page, so nothing is asked for.
+  await page.evaluate(() => { location.hash = "#system"; });
+  await expect(page.locator("#market-cells")).toBeHidden();
+  const seen = asked;
+  await page.clock.runFor(300_000);
+  expect(asked).toBe(seen);
+});
+
+test("shows dashes and says so when the market figures cannot be read", async ({ page }) => {
+  await page.route(MARKET, route => route.fulfill({ ...market(START), json: { schema: "other" } }));
+  await page.route("**/data/coin-plans/market.json", route => route.fulfill({ status: 503, body: "" }));
+  await page.goto("./");
+  await expect(page.locator("#market-note-time")).toHaveText("目前讀不到，稍後會再試。");
+  await expect(page.locator("#market-note-pionex")).toHaveText("目前讀不到 Pionex 行情，稍後會再試。");
+  await expect(page.locator(".market-cell strong")).toHaveText(Array(8).fill("—"));
 });
