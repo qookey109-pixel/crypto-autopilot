@@ -68,7 +68,7 @@ class Lane:
         self.after = self.first + len(self.closes)
         following = [*opens[1:], self.closes[-1]]
         times = [p.time_ms for p in funding]
-        self.gains = []
+        self.moves, self.funding = [], []
         for i, (start, end) in enumerate(zip(opens, following)):
             begin = (self.first + i) * DAY_MS
             paid = 0.0
@@ -77,7 +77,8 @@ class Lane:
                 bar = (point.time_ms - candles[0].time_ms) // panel.STEP_MS
                 price = candles[bar].open if bar < len(candles) else end
                 paid += point.rate * price
-            self.gains.append((end - start - paid) / start)
+            self.moves.append(end / start - 1)
+            self.funding.append(-paid / start)
 
     def trades_on(self, day: int) -> bool:
         return self.first <= day < self.after and panel.month_start(day * DAY_MS) in self.months
@@ -85,7 +86,7 @@ class Lane:
     def gain(self, day: int) -> float:
         """Price change and funding from this day's open to the next, for a long position."""
 
-        return self.gains[day - self.first]
+        return self.moves[day - self.first] + self.funding[day - self.first]
 
     def score(self, day: int, lookback: int) -> float | None:
         """Return over the last closed days, known at this day's open."""
@@ -174,21 +175,28 @@ class Result:
     daily: tuple[float, ...]
     turnover: float
     by_coin: dict[str, float]
+    parts: dict[str, float]
 
 
 def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, float]) -> Result:
     """Trade to the target weights at every open and pay costs on the traded amount."""
 
-    rate = (float(cost["fee"]) + float(cost["slippage"])) / 10_000
+    fee, slippage = float(cost["fee"]) / 10_000, float(cost["slippage"]) / 10_000
+    rate = fee + slippage
     held: dict[int, float] = {}
     daily, turnover, by_coin = [], 0.0, {}
+    price = funding = 0.0
     for day, target in zip(market.days, targets, strict=True):
         total = 0.0
         for i in sorted(held.keys() | target.keys()):
             traded = abs(target.get(i, 0.0) - held.get(i, 0.0))
             weight = target.get(i, 0.0)
-            result = weight * market.lanes[i].gain(day) if weight else 0.0
-            result -= traded * rate
+            result = -traded * rate
+            if weight:
+                lane = market.lanes[i]
+                result += weight * lane.gain(day)
+                price += weight * lane.moves[day - lane.first]
+                funding += weight * lane.funding[day - lane.first]
             turnover += traded
             total += result
             symbol = market.lanes[i].symbol
@@ -199,7 +207,16 @@ def run_account(market: Market, targets: Sequence[Weights], cost: Mapping[str, f
         daily.append(total)
     if daily:  # The account is sold at the end.
         daily[-1] -= sum(held.values()) * rate
-    return Result(tuple(daily), turnover, by_coin)
+        turnover += sum(held.values())
+        for i, weight in held.items():
+            by_coin[market.lanes[i].symbol] -= weight * rate
+    parts = {
+        "price": price,
+        "funding": funding,
+        "fees": -turnover * fee,
+        "slippage": -turnover * slippage,
+    }
+    return Result(tuple(daily), turnover, by_coin, parts)
 
 
 def _mean(rows: Sequence[Sequence[float]]) -> tuple[float, ...]:
@@ -298,6 +315,16 @@ class _Study:
 
 def _daily(results: Sequence[Result]) -> tuple[float, ...]:
     return _mean([r.daily for r in results])
+
+
+def _every_coin_all_the_time(market: Market) -> list[float]:
+    """Price change of equal parts of all eligible coins, without a market rule or costs."""
+
+    output = []
+    for day in market.days:
+        moves = [market.lanes[i].moves[day - market.lanes[i].first] for i in market.open[day]]
+        output.append(statistics.fmean(moves) if moves else 0.0)
+    return output
 
 
 def _coverage(market: Market) -> dict[str, Any]:
@@ -418,6 +445,7 @@ def evaluate(
             "checks": checks,
             "alpha_used": alpha,
             "year_return_pct": years,
+            "year_buy_and_hold_return_pct": study.years(_every_coin_all_the_time(study.market)),
             "total_return_pct": total,
             "total_return_with_stress_costs_pct": stressed,
             "total_return_without_best_coins_pct": without_best,
@@ -435,6 +463,11 @@ def evaluate(
             "average_exposure": statistics.fmean(
                 sum(w.values()) for rows in study.targets for w in rows
             ),
+            # Sums of daily returns, so they add up to the mean daily return times the days.
+            "result_parts_pct": {
+                name: 100 * statistics.fmean(r.parts[name] for r in results)
+                for name in results[0].parts
+            },
             "bootstrap": bootstrap,
             "ranking": ranking,
             "coins_held": len(by_coin),

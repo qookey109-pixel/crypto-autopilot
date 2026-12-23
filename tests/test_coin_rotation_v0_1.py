@@ -148,7 +148,9 @@ class AccountTests(unittest.TestCase):
     def test_costs_are_paid_on_every_traded_part(self) -> None:
         held = rotation.run_account(self.market, [{1: 1.0}] * 10, COSTS)
         self.assertAlmostEqual(sum(held.daily), -0.002, places=5)
-        self.assertAlmostEqual(held.turnover, 1.0, places=2)
+        self.assertAlmostEqual(held.turnover, 2.0, places=2)
+        self.assertAlmostEqual(sum(held.parts.values()), sum(held.daily))
+        self.assertAlmostEqual(sum(held.by_coin.values()), sum(held.daily))
         swapped = rotation.run_account(self.market, [{1: 1.0}, {}] * 5, COSTS)
         self.assertAlmostEqual(sum(swapped.daily), -0.01, places=4)
 
@@ -157,7 +159,8 @@ class AccountTests(unittest.TestCase):
         gain = math.exp(0.01) - 1
         self.assertAlmostEqual(result.daily[3], gain / 2)
         drift = 0.5 * (1 + gain) / (1 + gain / 2) - 0.5
-        self.assertAlmostEqual(result.turnover, 1 + 9 * 2 * drift)
+        self.assertAlmostEqual(result.turnover, 1 + 9 * 2 * drift + 1)
+        self.assertAlmostEqual(result.parts["price"], sum(result.daily))
         self.assertAlmostEqual(result.by_coin["UP"], 10 * gain / 2)
 
     def test_a_real_ranking_beats_random_coins_and_noise_does_not(self) -> None:
@@ -216,6 +219,12 @@ class EvaluationTests(unittest.TestCase):
         good = self._evaluate(self._world(0.01))
         self.assertEqual(good["outcome"], "EARLIER_YEARS_TEST", good["result"]["checks"])
         self.assertEqual(len(good["setting_year_return_pct"]), 8)
+        result = good["result"]
+        self.assertAlmostEqual(
+            sum(result["result_parts_pct"].values()),
+            result["bootstrap"]["observed_mean_excess_return"] * 731 * 100,
+        )
+        self.assertEqual(len(result["year_buy_and_hold_return_pct"]), 2)
         self.assertFalse(any(good["authority"].values()))
         noise = self._evaluate(self._world(0.0))
         self.assertEqual(noise["outcome"], "REJECT")
