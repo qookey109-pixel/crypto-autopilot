@@ -176,8 +176,6 @@ function renderPaperAccountUnavailable(projection) {
   document.getElementById("home-market-regime").textContent = "無法核對";
   document.getElementById("home-market-source").textContent = reason;
   document.getElementById("home-market-charts").replaceChildren();
-  document.getElementById("market-cells").replaceChildren();
-  document.getElementById("market-note").textContent = reason;
   document.getElementById("account-markets").replaceChildren();
   document.getElementById("account-market").replaceChildren(homeNode("p", "", reason));
   document.querySelectorAll(".account-curve-note").forEach(element => {
@@ -371,7 +369,6 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   regime.textContent = judged
     ? `${paperLabel(PAPER_REGIMES, judged.regime)}（${paperDay(judged.decidedAtMs)} 判斷）` : "還沒有大盤狀態";
   const days = marketContext?.days || [];
-  renderPaperMarketCells(days, marketContext?.attribution);
   if (days.length > 1) {
     const change = (first, value) => paperPercent((value / first - 1) * 100, { signed: true });
     for (const [title, key, scale, format] of [
@@ -396,41 +393,6 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
   } else {
     source.textContent = "帳本裡還沒有每日大盤資料。";
   }
-}
-
-// A bar is full at this change. The exact number stands above it.
-const PAPER_CELL_FULL_PCT = 30;
-
-// The last daily close of the four market figures against the first one in the ledger.
-function renderPaperMarketCells(days, attribution) {
-  const note = document.getElementById("market-note");
-  const root = document.getElementById("market-cells");
-  root.replaceChildren();
-  if (days.length < 2) {
-    note.textContent = "帳本裡還沒有每日大盤資料。";
-    return;
-  }
-  const [first, last] = [days[0], days.at(-1)];
-  const percent = key => (last[key] / first[key] - 1) * 100;
-  root.append(...[
-    ["btc", "BTC", `$${number(last.btcClose, 0)}`, percent("btcClose")],
-    ["eth", "ETH", `$${number(last.ethClose, 1)}`, percent("ethClose")],
-    ["alts", "山寨幣總市值", `${number(last.altMarketCapUsd / 1e8, 0)} 億`, percent("altMarketCapUsd")],
-    ["share", "BTC 市占率", `${last.btcDominancePct.toFixed(1)}%`, last.btcDominancePct - first.btcDominancePct]
-  ].map(([key, name, value, change]) => {
-    const share = key === "share" ? last.btcDominancePct : Math.min(100, Math.abs(change) / PAPER_CELL_FULL_PCT * 100);
-    const bar = homeNode("i", "cell-bar", homeNode("i", ""));
-    bar.firstChild.style.width = `${share}%`;
-    const figure = homeNode("strong", "", value);
-    figure.dataset.count = "";
-    return homeNode("div", `market-cell ${key}`,
-      homeNode("span", "", name), figure,
-      homeNode("small", change < 0 ? "fall" : "rise", key === "share"
-        ? `${change < 0 ? "−" : "+"}${Math.abs(change).toFixed(1)} 個百分點` : paperPercent(change, { signed: true })),
-      bar);
-  }));
-  const day = row => row.day.slice(5).replace("-", "/");
-  note.replaceChildren(`${day(last)} 收盤對比 ${day(first)}（UTC）。資料來源：`, ...paperAttribution(attribution));
 }
 
 // The markets of the latest decision, one at a time with its price at the recent decisions.

@@ -1,0 +1,32 @@
+{
+  "schema": "market-overview-v0.1",
+  "status": "OWNER_REQUESTED",
+  "requested_on": "2026-12-22",
+  "purpose": "Show the state of the whole crypto market at the top of the dashboard overview",
+  "runtime": "CLOUDFLARE_WORKERS_FREE",
+  "worker": "workers/pionex-relay",
+  "path": "/v1/market",
+  "allowed_origin": "https://qookey109-pixel.github.io",
+  "sources": {
+    "totals": "https://api.coinlore.net/api/v2/global/",
+    "mood": "https://api.alternative.me/fng/?limit=1"
+  },
+  "limits": {
+    "cache_seconds": 120,
+    "page_reload_seconds": 120,
+    "requests_per_open_page_per_day": 720,
+    "source_requests_per_worker_run": 2,
+    "project_requests_per_day": 75000
+  },
+  "monthly_budget_usd": 0,
+  "deny": [
+    "private_api",
+    "orders",
+    "secrets",
+    "storage",
+    "scheduled_runs",
+    "paid_plan",
+    "paper_account_input",
+    "strategy_input"
+  ]
+}

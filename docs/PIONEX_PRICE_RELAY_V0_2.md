@@ -26,7 +26,8 @@ removed.
 ## What it passes on
 
 `/v2/pionex/stream` is Pionex's own public stream. The overview page subscribes to
-the `TRADE` topic of the pairs on the screen, at most 40, and answers Pionex's `PING`
+the `TRADE` topic of the pairs on the screen, and of 20 more for the
+[market overview](MARKET_OVERVIEW_V0_1.md), at most 40, and answers Pionex's `PING`
 with `PONG`. The [hourly coin list](../config/coin_plan_view_v0_1.json) supplies the
 other pairs, the earlier prices and the turnover. If Pionex refuses the
 connection, the relay answers HTTP 503 with a fixed error code and the page keeps the
@@ -36,6 +37,8 @@ Pionex closes a connection that sends too many requests at once: 120 failed, fiv
 ten a second worked. The page sends five a second. Pionex also documents at most
 [10 connections per address](https://pionex-doc.gitbook.io/apidocs/websocket/general-info).
 Cloudflare customers may share that address, so a refusal is possible at busy times.
+
+The same Worker also answers `/v1/market` for the market overview.
 
 ## Check of the deployed stream
 

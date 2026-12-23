@@ -15,6 +15,7 @@ PAPER_ACCOUNT_JS = ROOT / "assets" / "js" / "paper-account.js"
 HOME_JS = ROOT / "assets" / "js" / "home.js"
 CHARTS_JS = ROOT / "assets" / "js" / "charts.js"
 LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
+MARKET_OVERVIEW_JS = ROOT / "assets" / "js" / "market-overview.js"
 FORECASTS_JS = ROOT / "assets" / "js" / "forecasts.js"
 FORECASTS = ROOT / "data" / "forecasts.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
@@ -47,6 +48,7 @@ REQUIRED = (
     HOME_JS,
     CHARTS_JS,
     LIVE_MARKET_JS,
+    MARKET_OVERVIEW_JS,
     FORECASTS_JS,
     FORECASTS,
     RESEARCH_TRADERS_JS,

@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' wss://qookey-pionex-relay.q-oo109.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' wss://qookey-pionex-relay.q-oo109.workers.dev https://qookey-pionex-relay.q-oo109.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#ffe27a" />
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v08"></script>
-  <script src="./assets/js/motion.js?v=pages-v08"></script>
+  <script src="./assets/js/theme.js?v=pages-v09"></script>
+  <script src="./assets/js/motion.js?v=pages-v09"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v08" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v09" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -51,8 +51,17 @@
           </dl>
           <button class="main-button view-link" data-view="performance">看模擬帳戶 <span aria-hidden="true">→</span></button>
         </div>
-        <div class="market-cells" id="market-cells"></div>
-        <p class="market-note" id="market-note">正在讀取大盤資料。</p>
+        <div class="market-cells" id="market-cells">
+          <div class="market-cell" data-market="btc"><span>BTC</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="eth"><span>ETH</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="breadth"><span>漲跌幣種</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="average"><span>平均漲跌</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="cap"><span>總市值</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="share"><span>BTC 市占率</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="mood"><span>恐懼貪婪指數</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+          <div class="market-cell" data-market="volume"><span>全市場成交額</span><strong data-count>—</strong><small>—</small><i class="cell-bar"><i></i></i></div>
+        </div>
+        <p class="market-note"><span id="market-note-pionex">正在讀取 Pionex 行情。</span><span>總市值、市占率和全市場成交額：<a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">Data provided by CoinLore</a>。恐懼貪婪指數：<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>，每天一次。<span id="market-note-time">正在讀取。</span></span></p>
       </div>
       <div class="opening" data-opening="plans" hidden>
         <div class="opening-lead">
@@ -734,13 +743,14 @@
       </div>
     </div>
   </section>
-  <script src="./assets/js/charts.js?v=pages-v08" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v08" defer></script>
-  <script src="./assets/js/home.js?v=pages-v08" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v08" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v08" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v08" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v08" defer></script>
-  <script src="./assets/js/app.js?v=pages-v08" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v09" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v09" defer></script>
+  <script src="./assets/js/home.js?v=pages-v09" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v09" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v09" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v09" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v09" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v09" defer></script>
+  <script src="./assets/js/app.js?v=pages-v09" defer></script>
 </body>
 </html>

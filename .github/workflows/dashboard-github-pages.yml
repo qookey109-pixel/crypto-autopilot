@@ -196,6 +196,7 @@ jobs:
           node --check web/assets/js/home.js
           node --check web/assets/js/charts.js
           node --check web/assets/js/live-market.js
+          node --check web/assets/js/market-overview.js
           node --check web/assets/js/forecasts.js
           node --check web/assets/js/research-traders.js
           node --check web/assets/js/current-operations.js
@@ -460,6 +461,7 @@ jobs:
           assert Path('_site/assets/js/home.js').is_file()
           assert Path('_site/assets/js/charts.js').is_file()
           assert Path('_site/assets/js/live-market.js').is_file()
+          assert Path('_site/assets/js/market-overview.js').is_file()
           assert Path('_site/assets/js/forecasts.js').is_file()
           assert Path('_site/data/forecasts.json').is_file()
           assert Path('_site/assets/js/research-traders.js').is_file()

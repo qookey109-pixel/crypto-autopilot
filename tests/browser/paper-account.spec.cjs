@@ -162,13 +162,6 @@ test("daily and decision prices are drawn from the ledger with their source", as
   await expect(charts.nth(0)).toContainText("比 12/19 −10.00%");
   await expect(charts.nth(3)).toContainText("−1.4 個百分點");
   await expect(page.locator("#home-market-source")).toContainText("Example source, CC BY-NC 4.0");
-  // The four figures compare the last close with the first one.
-  const cells = page.locator(".market-cell");
-  await expect(cells).toHaveCount(4);
-  await expect(cells.nth(0)).toHaveText("BTC$45,000−10.00%");
-  await expect(cells.nth(2)).toHaveText("山寨幣總市值5,400 億0.00%");
-  await expect(cells.nth(3)).toHaveText("BTC 市占率55.6%−1.4 個百分點");
-  await expect(page.locator("#market-note")).toHaveText("12/21 收盤對比 12/19（UTC）。資料來源：Example source, CC BY-NC 4.0");
   await charts.nth(0).locator(".line-chart-plot").focus();
   await page.keyboard.press("ArrowLeft");
   await expect(charts.nth(0)).toContainText("US$47,000");
@@ -238,7 +231,7 @@ for (const [name, change] of [
     await expect(field(page, "overview", "headline")).toHaveText("模擬帳戶的帳本沒有通過核對，暫不顯示數字。");
     await expect(field(page, "overview", "equity")).toHaveText("—");
     await expect(opening(page, "day-summary")).toHaveText("無法核對");
-    await expect(page.locator(".day-dot, .market-cell")).toHaveCount(0);
+    await expect(page.locator(".day-dot")).toHaveCount(0);
     await expect(page.locator("#view-positions .empty-block")).toContainText("沒有通過核對");
   });
 }
