@@ -1,0 +1,918 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "coverage": {
+    "coins_with_candles": 192,
+    "coins_with_spot_candles": 191,
+    "eligible_by_year": [
+      {
+        "distinct_coins": 105,
+        "first_month": 24,
+        "last_month": 105,
+        "median_month": 64
+      },
+      {
+        "distinct_coins": 139,
+        "first_month": 109,
+        "last_month": 130,
+        "median_month": 123
+      },
+      {
+        "distinct_coins": 173,
+        "first_month": 134,
+        "last_month": 166,
+        "median_month": 139
+      }
+    ],
+    "splits_at_a_new_price_unit": 0
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "relabeled_as_pionex": false,
+  "result": {
+    "alpha_used": 0.008333333333333333,
+    "always_hedged_total_return_pct": 17.4558371132844,
+    "always_hedged_year_return_pct": [
+      18.998496568176737,
+      0.47632616596480215,
+      -1.764291246387062
+    ],
+    "annualized_sharpe": 5.906756546263724,
+    "average_exposure": 0.3700827625570776,
+    "best_coins": [
+      "SXPUSDT",
+      "LTCUSDT",
+      "ATOMUSDT",
+      "XTZUSDT",
+      "EOSUSDT"
+    ],
+    "bootstrap": {
+      "mean_block_length": 10.0,
+      "method": "stationary_bootstrap_one_sided_mean",
+      "observed_mean_excess_return": 0.00022834137488389643,
+      "p_value": 0.001,
+      "samples": 999
+    },
+    "breadth": {
+      "coins_judged": 80,
+      "coins_with_profit": 51,
+      "share": 0.6375
+    },
+    "by_coin": {
+      "1000LUNCUSDT": {
+        "net_result_usd": 2.5294371334045556,
+        "trades": 0.625
+      },
+      "1000SHIBUSDT": {
+        "net_result_usd": 8.544400703291105,
+        "trades": 3.25
+      },
+      "1000XECUSDT": {
+        "net_result_usd": 10.885513234091606,
+        "trades": 2.875
+      },
+      "1INCHUSDT": {
+        "net_result_usd": 12.394660743679017,
+        "trades": 0.875
+      },
+      "AAVEUSDT": {
+        "net_result_usd": 1.7429921323440296,
+        "trades": 1.0
+      },
+      "ACHUSDT": {
+        "net_result_usd": -0.4119341881783959,
+        "trades": 0.375
+      },
+      "ADAUSDT": {
+        "net_result_usd": 65.44765434166163,
+        "trades": 0.375
+      },
+      "AGIXUSDT": {
+        "net_result_usd": 0.08584468996515945,
+        "trades": 0.375
+      },
+      "AKROUSDT": {
+        "net_result_usd": -0.4038211266840866,
+        "trades": 0.25
+      },
+      "ALGOUSDT": {
+        "net_result_usd": 32.1951844072338,
+        "trades": 2.875
+      },
+      "ALICEUSDT": {
+        "net_result_usd": 20.379703810025084,
+        "trades": 1.75
+      },
+      "ALPHAUSDT": {
+        "net_result_usd": -4.1657503859394485,
+        "trades": 2.75
+      },
+      "AMBUSDT": {
+        "net_result_usd": -0.15115015835269807,
+        "trades": 0.375
+      },
+      "ANKRUSDT": {
+        "net_result_usd": -2.4339757774714648,
+        "trades": 0.875
+      },
+      "ANTUSDT": {
+        "net_result_usd": -0.8913490588335885,
+        "trades": 0.375
+      },
+      "APEUSDT": {
+        "net_result_usd": -0.8910795267558047,
+        "trades": 0.375
+      },
+      "API3USDT": {
+        "net_result_usd": 1.79172648468592,
+        "trades": 1.5
+      },
+      "ARPAUSDT": {
+        "net_result_usd": -5.444874747482612,
+        "trades": 2.375
+      },
+      "ARUSDT": {
+        "net_result_usd": -0.4176859614698174,
+        "trades": 3.5
+      },
+      "ASTRUSDT": {
+        "net_result_usd": -0.06723296281173714,
+        "trades": 0.25
+      },
+      "ATAUSDT": {
+        "net_result_usd": 10.371329260415974,
+        "trades": 4.875
+      },
+      "ATOMUSDT": {
+        "net_result_usd": 221.05584821978132,
+        "trades": 2.625
+      },
+      "AUDIOUSDT": {
+        "net_result_usd": -1.613358119877127,
+        "trades": 2.25
+      },
+      "AVAXUSDT": {
+        "net_result_usd": 13.391577030341153,
+        "trades": 0.5
+      },
+      "AXSUSDT": {
+        "net_result_usd": -0.044199102465063866,
+        "trades": 0.125
+      },
+      "BAKEUSDT": {
+        "net_result_usd": 11.804253417381766,
+        "trades": 1.25
+      },
+      "BANDUSDT": {
+        "net_result_usd": 52.28915467362183,
+        "trades": 0.25
+      },
+      "BATUSDT": {
+        "net_result_usd": 112.25324103565991,
+        "trades": 3.125
+      },
+      "BCHUSDT": {
+        "net_result_usd": 90.46271849984157,
+        "trades": 2.5
+      },
+      "BELUSDT": {
+        "net_result_usd": 1.4072271101853335,
+        "trades": 1.125
+      },
+      "BLZUSDT": {
+        "net_result_usd": 4.061025288053216,
+        "trades": 2.75
+      },
+      "BNBUSDT": {
+        "net_result_usd": -0.852456941395521,
+        "trades": 0.25
+      },
+      "BNXUSDT": {
+        "net_result_usd": -0.26347086188309454,
+        "trades": 0.375
+      },
+      "BTCUSDT": {
+        "net_result_usd": -2.25900877318107,
+        "trades": 1.625
+      },
+      "BTSUSDT": {
+        "net_result_usd": 0.6219139103176751,
+        "trades": 2.25
+      },
+      "BTTUSDT": {
+        "net_result_usd": 5.122167881677802,
+        "trades": 0.25
+      },
+      "BZRXUSDT": {
+        "net_result_usd": 8.689332945415547,
+        "trades": 1.0
+      },
+      "C98USDT": {
+        "net_result_usd": 0.25017944035974876,
+        "trades": 0.875
+      },
+      "CELOUSDT": {
+        "net_result_usd": -2.2429689689155987,
+        "trades": 3.375
+      },
+      "CELRUSDT": {
+        "net_result_usd": 18.37616218532198,
+        "trades": 2.625
+      },
+      "CHRUSDT": {
+        "net_result_usd": 5.998035576156613,
+        "trades": 0.625
+      },
+      "CHZUSDT": {
+        "net_result_usd": -0.8808654156988028,
+        "trades": 0.75
+      },
+      "CKBUSDT": {
+        "net_result_usd": -0.8248592200016325,
+        "trades": 0.5
+      },
+      "COMPUSDT": {
+        "net_result_usd": 26.049244384474758,
+        "trades": 1.625
+      },
+      "COTIUSDT": {
+        "net_result_usd": 7.329363495321534,
+        "trades": 1.375
+      },
+      "CRVUSDT": {
+        "net_result_usd": -1.704114427461485,
+        "trades": 1.0
+      },
+      "CTKUSDT": {
+        "net_result_usd": -2.0325698764776594,
+        "trades": 0.75
+      },
+      "CTSIUSDT": {
+        "net_result_usd": 3.3233201073016057,
+        "trades": 1.0
+      },
+      "CVCUSDT": {
+        "net_result_usd": 3.7305844671406683,
+        "trades": 0.5
+      },
+      "DARUSDT": {
+        "net_result_usd": -3.440496677354129,
+        "trades": 1.625
+      },
+      "DASHUSDT": {
+        "net_result_usd": -0.4971824252894612,
+        "trades": 0.75
+      },
+      "DENTUSDT": {
+        "net_result_usd": 12.262324125385344,
+        "trades": 2.5
+      },
+      "DGBUSDT": {
+        "net_result_usd": 12.970315673105384,
+        "trades": 5.25
+      },
+      "DODOUSDT": {
+        "net_result_usd": -0.07557574079284843,
+        "trades": 0.25
+      },
+      "DOGEUSDT": {
+        "net_result_usd": 27.533378274224457,
+        "trades": 1.625
+      },
+      "DOTUSDT": {
+        "net_result_usd": -0.43219513825605715,
+        "trades": 1.0
+      },
+      "DUSKUSDT": {
+        "net_result_usd": -1.010902664835116,
+        "trades": 0.5
+      },
+      "DYDXUSDT": {
+        "net_result_usd": 0.5321421929739633,
+        "trades": 0.375
+      },
+      "EGLDUSDT": {
+        "net_result_usd": 29.244440373455884,
+        "trades": 0.875
+      },
+      "ENSUSDT": {
+        "net_result_usd": -1.2400857801466527,
+        "trades": 1.25
+      },
+      "EOSUSDT": {
+        "net_result_usd": 215.01318474776343,
+        "trades": 1.0
+      },
+      "ETCUSDT": {
+        "net_result_usd": 34.56425589164432,
+        "trades": 2.125
+      },
+      "ETHUSDT": {
+        "net_result_usd": 191.67737571400463,
+        "trades": 3.25
+      },
+      "FILUSDT": {
+        "net_result_usd": 14.148586824392885,
+        "trades": 1.875
+      },
+      "FLMUSDT": {
+        "net_result_usd": -107.99284209999263,
+        "trades": 4.75
+      },
+      "FLOWUSDT": {
+        "net_result_usd": 2.260567640290204,
+        "trades": 1.875
+      },
+      "FTMUSDT": {
+        "net_result_usd": 16.11892295094635,
+        "trades": 0.75
+      },
+      "FTTUSDT": {
+        "net_result_usd": -0.6854389775242931,
+        "trades": 0.25
+      },
+      "GALAUSDT": {
+        "net_result_usd": -0.8185661651278765,
+        "trades": 0.625
+      },
+      "GALUSDT": {
+        "net_result_usd": -0.9650783737071054,
+        "trades": 0.75
+      },
+      "GMTUSDT": {
+        "net_result_usd": -0.07827541364378802,
+        "trades": 0.25
+      },
+      "GRTUSDT": {
+        "net_result_usd": -0.3225721439203756,
+        "trades": 1.5
+      },
+      "GTCUSDT": {
+        "net_result_usd": -2.468566278335641,
+        "trades": 1.875
+      },
+      "HBARUSDT": {
+        "net_result_usd": 6.013722494453537,
+        "trades": 0.625
+      },
+      "HNTUSDT": {
+        "net_result_usd": 1.445906476621539,
+        "trades": 1.625
+      },
+      "HOOKUSDT": {
+        "net_result_usd": 0.5146488044768252,
+        "trades": 0.75
+      },
+      "HOTUSDT": {
+        "net_result_usd": 7.301589172997632,
+        "trades": 2.5
+      },
+      "ICPUSDT": {
+        "net_result_usd": 0.28300422530678954,
+        "trades": 0.25
+      },
+      "ICXUSDT": {
+        "net_result_usd": -0.7795706808355042,
+        "trades": 0.625
+      },
+      "IMXUSDT": {
+        "net_result_usd": -1.5070098687676337,
+        "trades": 0.75
+      },
+      "IOSTUSDT": {
+        "net_result_usd": -1.901892332551339,
+        "trades": 1.375
+      },
+      "IOTAUSDT": {
+        "net_result_usd": 203.682532514801,
+        "trades": 2.75
+      },
+      "IOTXUSDT": {
+        "net_result_usd": -0.42986552951094403,
+        "trades": 1.625
+      },
+      "JASMYUSDT": {
+        "net_result_usd": -2.6919207161920595,
+        "trades": 1.25
+      },
+      "KAVAUSDT": {
+        "net_result_usd": 78.66855309796213,
+        "trades": 0.375
+      },
+      "KEEPUSDT": {
+        "net_result_usd": -0.009390197570011305,
+        "trades": 0.25
+      },
+      "KLAYUSDT": {
+        "net_result_usd": -0.09160166699088146,
+        "trades": 1.375
+      },
+      "KNCUSDT": {
+        "net_result_usd": -1.218961249639906,
+        "trades": 0.5
+      },
+      "KSMUSDT": {
+        "net_result_usd": 8.840144558666617,
+        "trades": 0.625
+      },
+      "LDOUSDT": {
+        "net_result_usd": 2.8954473306367223,
+        "trades": 0.875
+      },
+      "LINAUSDT": {
+        "net_result_usd": 9.30275702734911,
+        "trades": 3.5
+      },
+      "LINKUSDT": {
+        "net_result_usd": 11.950792876139023,
+        "trades": 1.5
+      },
+      "LITUSDT": {
+        "net_result_usd": 7.599145141048013,
+        "trades": 3.625
+      },
+      "LPTUSDT": {
+        "net_result_usd": -0.038612454750497904,
+        "trades": 1.0
+      },
+      "LTCUSDT": {
+        "net_result_usd": 242.31404795599136,
+        "trades": 1.0
+      },
+      "LUNA2USDT": {
+        "net_result_usd": 0.6642181809302959,
+        "trades": 0.375
+      },
+      "LUNAUSDT": {
+        "net_result_usd": 0.7352509405469749,
+        "trades": 0.25
+      },
+      "MANAUSDT": {
+        "net_result_usd": 3.947110330502002,
+        "trades": 0.25
+      },
+      "MASKUSDT": {
+        "net_result_usd": -1.83837933720304,
+        "trades": 1.125
+      },
+      "MATICUSDT": {
+        "net_result_usd": -0.7397986208783544,
+        "trades": 0.375
+      },
+      "MKRUSDT": {
+        "net_result_usd": -1.2482092989041913,
+        "trades": 1.125
+      },
+      "MTLUSDT": {
+        "net_result_usd": 0.6055140793802218,
+        "trades": 0.375
+      },
+      "NEARUSDT": {
+        "net_result_usd": 7.030340728548614,
+        "trades": 1.0
+      },
+      "NEOUSDT": {
+        "net_result_usd": 31.5929428516909,
+        "trades": 1.5
+      },
+      "NKNUSDT": {
+        "net_result_usd": -1.3413579942459954,
+        "trades": 1.5
+      },
+      "OCEANUSDT": {
+        "net_result_usd": -3.1773779865175067,
+        "trades": 1.375
+      },
+      "OGNUSDT": {
+        "net_result_usd": 4.989965852509273,
+        "trades": 2.5
+      },
+      "OMGUSDT": {
+        "net_result_usd": 3.617088371255076,
+        "trades": 3.0
+      },
+      "ONEUSDT": {
+        "net_result_usd": 9.345964452522514,
+        "trades": 1.125
+      },
+      "ONTUSDT": {
+        "net_result_usd": 31.393037031516684,
+        "trades": 1.625
+      },
+      "OPUSDT": {
+        "net_result_usd": 0.7294515055350921,
+        "trades": 0.75
+      },
+      "QTUMUSDT": {
+        "net_result_usd": 37.051674280640704,
+        "trades": 0.625
+      },
+      "RAYUSDT": {
+        "net_result_usd": -1.1620935225633438,
+        "trades": 0.5
+      },
+      "REEFUSDT": {
+        "net_result_usd": -0.6675269624388575,
+        "trades": 0.5
+      },
+      "RENUSDT": {
+        "net_result_usd": -3.251801847236461,
+        "trades": 1.0
+      },
+      "RLCUSDT": {
+        "net_result_usd": 44.33183367833549,
+        "trades": 0.625
+      },
+      "ROSEUSDT": {
+        "net_result_usd": -0.31958069459546035,
+        "trades": 0.875
+      },
+      "RSRUSDT": {
+        "net_result_usd": -0.17538386449065818,
+        "trades": 0.25
+      },
+      "RUNEUSDT": {
+        "net_result_usd": 8.610047295453363,
+        "trades": 0.75
+      },
+      "RVNUSDT": {
+        "net_result_usd": 1.8452998359737542,
+        "trades": 1.375
+      },
+      "SANDUSDT": {
+        "net_result_usd": 9.985199902584775,
+        "trades": 0.75
+      },
+      "SCUSDT": {
+        "net_result_usd": -0.390468552590416,
+        "trades": 0.25
+      },
+      "SFPUSDT": {
+        "net_result_usd": -1.214126359426259,
+        "trades": 1.875
+      },
+      "SKLUSDT": {
+        "net_result_usd": -1.0783415144212856,
+        "trades": 0.875
+      },
+      "SOLUSDT": {
+        "net_result_usd": 19.533144867897484,
+        "trades": 1.5
+      },
+      "SPELLUSDT": {
+        "net_result_usd": -0.8758314563952942,
+        "trades": 0.625
+      },
+      "SRMUSDT": {
+        "net_result_usd": 0.11534394607287086,
+        "trades": 0.25
+      },
+      "SSVUSDT": {
+        "net_result_usd": -0.16817802989471983,
+        "trades": 0.125
+      },
+      "STMXUSDT": {
+        "net_result_usd": -3.434749829318268,
+        "trades": 2.375
+      },
+      "STORJUSDT": {
+        "net_result_usd": -0.8668358952816237,
+        "trades": 1.25
+      },
+      "SUSHIUSDT": {
+        "net_result_usd": 5.493769145477421,
+        "trades": 0.625
+      },
+      "SXPUSDT": {
+        "net_result_usd": 276.75111915338505,
+        "trades": 1.5
+      },
+      "THETAUSDT": {
+        "net_result_usd": -0.31620364464283784,
+        "trades": 1.625
+      },
+      "TOMOUSDT": {
+        "net_result_usd": -2.070522416818326,
+        "trades": 2.125
+      },
+      "TRBUSDT": {
+        "net_result_usd": 9.81578707337442,
+        "trades": 3.0
+      },
+      "TRXUSDT": {
+        "net_result_usd": -0.776715377952776,
+        "trades": 0.5
+      },
+      "TUSDT": {
+        "net_result_usd": -1.3319387884548293,
+        "trades": 0.25
+      },
+      "UNFIUSDT": {
+        "net_result_usd": -63.84530651702494,
+        "trades": 3.0
+      },
+      "UNIUSDT": {
+        "net_result_usd": -0.13163894377229723,
+        "trades": 0.125
+      },
+      "VETUSDT": {
+        "net_result_usd": 16.513551542266953,
+        "trades": 1.25
+      },
+      "WAVESUSDT": {
+        "net_result_usd": -0.5868569576545543,
+        "trades": 0.25
+      },
+      "WOOUSDT": {
+        "net_result_usd": -1.375626068233487,
+        "trades": 0.75
+      },
+      "XEMUSDT": {
+        "net_result_usd": 4.4226851566914025,
+        "trades": 1.0
+      },
+      "XLMUSDT": {
+        "net_result_usd": 56.19535795324191,
+        "trades": 2.5
+      },
+      "XRPUSDT": {
+        "net_result_usd": 61.35979021044495,
+        "trades": 2.0
+      },
+      "XTZUSDT": {
+        "net_result_usd": 219.04040993574583,
+        "trades": 1.375
+      },
+      "YFIIUSDT": {
+        "net_result_usd": 1.0712930196498764,
+        "trades": 0.5
+      },
+      "YFIUSDT": {
+        "net_result_usd": -0.7179142383198684,
+        "trades": 0.25
+      },
+      "ZECUSDT": {
+        "net_result_usd": 212.02815563315988,
+        "trades": 2.25
+      },
+      "ZENUSDT": {
+        "net_result_usd": 4.594804092279417,
+        "trades": 4.125
+      },
+      "ZRXUSDT": {
+        "net_result_usd": -0.33066613828105795,
+        "trades": 0.875
+      }
+    },
+    "checks": {
+      "better_than_always_hedged": true,
+      "better_than_dollar_interest": true,
+      "enough_coins": true,
+      "enough_trades_in_every_year": true,
+      "mean_return_is_significant": true,
+      "most_coins_profit": true,
+      "profit_after_stress_costs": true,
+      "profit_exceeds_drawdown": true,
+      "profit_in_every_year": false,
+      "profit_without_best_coins": true
+    },
+    "daily_drawdown_pct": 1.9875459611754187,
+    "dollar_interest_total_return_pct": 5.296730490174362,
+    "outcome": "REJECT",
+    "result_parts": {
+      "costs_usd": 608.6473179448894,
+      "funding_usd": 3431.3287165877787,
+      "liquidations": 0.625,
+      "price_gap_usd": -99.6764239361153
+    },
+    "total_return_pct": 28.36489727082121,
+    "total_return_with_stress_costs_pct": 18.04231473002926,
+    "total_return_without_best_coins_pct": 26.421017613108223,
+    "worst_day_pct": -1.0509990713664346,
+    "year_return_pct": [
+      24.96077011082378,
+      2.9564073442824412,
+      -0.2255815595741062
+    ],
+    "year_trades_per_setting": [
+      38.625,
+      77.5,
+      83.125
+    ]
+  },
+  "run": {
+    "main_sha": "291d6f64ac6c1c913d73c9486b3d0236ca55c64e",
+    "plan": "config/funding_portfolio_earlier_years_plan_v0_1.json",
+    "provider_requests": 29506,
+    "run_id": "51284370153",
+    "sources": [
+      {
+        "candles": 836268,
+        "coin_months": 4837,
+        "missing_months": [
+          "BNXUSDT 2022-04: not published",
+          "BNXUSDT 2022-05: not published",
+          "BNXUSDT 2022-06: not published",
+          "BNXUSDT 2022-07: not published",
+          "BNXUSDT 2022-08: not published",
+          "BNXUSDT 2022-09: not published",
+          "BNXUSDT 2022-10: not published",
+          "BNXUSDT 2022-11: not published",
+          "BNXUSDT 2022-12: not published",
+          "BNXUSDT 2023-01: not published",
+          "BTCSTUSDT 2022-01: not published",
+          "FTTUSDT 2022-11: BinanceFundingEvidenceError",
+          "ICPUSDT 2021-05: not published",
+          "ICPUSDT 2021-06: not published",
+          "ICPUSDT 2021-07: not published",
+          "ICPUSDT 2021-08: not published",
+          "ICPUSDT 2021-09: not published",
+          "ICPUSDT 2021-10: not published",
+          "ICPUSDT 2021-11: not published",
+          "ICPUSDT 2021-12: not published",
+          "ICPUSDT 2022-01: not published",
+          "ICPUSDT 2022-02: not published",
+          "ICPUSDT 2022-03: not published",
+          "ICPUSDT 2022-04: not published",
+          "ICPUSDT 2022-05: not published",
+          "ICPUSDT 2022-06: not published",
+          "ICPUSDT 2022-07: not published",
+          "ICPUSDT 2022-08: not published",
+          "LENDUSDT 2020-11: not published",
+          "OMGUSDT 2021-11: BinanceFundingEvidenceError",
+          "QTUMUSDT 2020-02: not published",
+          "STMXUSDT 2023-07: BinanceFundingEvidenceError",
+          "TLMUSDT 2021-07: not published",
+          "TLMUSDT 2021-08: not published",
+          "TLMUSDT 2021-09: not published",
+          "TLMUSDT 2021-10: not published",
+          "TLMUSDT 2021-11: not published",
+          "TLMUSDT 2021-12: not published",
+          "TLMUSDT 2022-01: not published",
+          "TLMUSDT 2022-02: not published",
+          "TLMUSDT 2022-03: not published",
+          "TLMUSDT 2022-04: not published",
+          "TLMUSDT 2022-05: not published",
+          "TLMUSDT 2022-06: not published",
+          "TLMUSDT 2022-07: not published",
+          "TLMUSDT 2022-08: not published",
+          "TLMUSDT 2022-09: not published",
+          "TLMUSDT 2022-10: not published",
+          "TLMUSDT 2022-11: not published",
+          "TLMUSDT 2022-12: not published",
+          "TLMUSDT 2023-01: not published",
+          "TLMUSDT 2023-02: not published"
+        ],
+        "rows_sha256": "6778fb014e848f4d34156b3d29ed47e9b7f16681c97d93e171b842d435cb9cd3"
+      },
+      {
+        "candles": 869543,
+        "coin_months": 4837,
+        "missing_months": [
+          "BLURUSDT 2023-04",
+          "BLURUSDT 2023-05",
+          "BLURUSDT 2023-06",
+          "BLURUSDT 2023-07",
+          "BTCSTUSDT 2022-12",
+          "BTCSTUSDT 2023-01",
+          "BTCSTUSDT 2023-02",
+          "BTCSTUSDT 2023-03",
+          "BTCSTUSDT 2023-04",
+          "BTCSTUSDT 2023-05",
+          "BTCSTUSDT 2023-06",
+          "BTCSTUSDT 2023-07",
+          "COCOSUSDT 2023-06",
+          "COCOSUSDT 2023-07",
+          "CVCUSDT 2023-01",
+          "CVCUSDT 2023-02",
+          "CVCUSDT 2023-03",
+          "CVCUSDT 2023-04",
+          "FTTUSDT 2022-12",
+          "FTTUSDT 2023-01",
+          "FTTUSDT 2023-02",
+          "FTTUSDT 2023-03",
+          "FTTUSDT 2023-04",
+          "FTTUSDT 2023-05",
+          "FTTUSDT 2023-06",
+          "FTTUSDT 2023-07",
+          "HNTUSDT 2022-11",
+          "HNTUSDT 2022-12",
+          "HNTUSDT 2023-01",
+          "HNTUSDT 2023-02",
+          "HNTUSDT 2023-03",
+          "HNTUSDT 2023-04",
+          "HNTUSDT 2023-05",
+          "HNTUSDT 2023-06",
+          "HNTUSDT 2023-07",
+          "LENDUSDT 2020-11",
+          "SRMUSDT 2022-12",
+          "SRMUSDT 2023-01",
+          "SRMUSDT 2023-02",
+          "SRMUSDT 2023-03",
+          "SRMUSDT 2023-04",
+          "SRMUSDT 2023-05",
+          "SRMUSDT 2023-06",
+          "SRMUSDT 2023-07"
+        ],
+        "provider": "binance_spot",
+        "rows_sha256": "79b2fe3af1e37d3f47f9df609b19af2a0f12da1459400b1aa236a801dae76b06"
+      }
+    ]
+  },
+  "schema": "qookey-funding-portfolio-report-v0.1",
+  "setting_year_return_pct": {
+    "hf-0a2098a6d6a0": [
+      24.047941126062167,
+      3.8797330791048745,
+      0.8243398240902033
+    ],
+    "hf-1b1f9b225456": [
+      25.549717378473822,
+      1.6580735477212283,
+      -0.8669740540721005
+    ],
+    "hf-441edeccfbd3": [
+      25.87027096171617,
+      1.6554507857219791,
+      -0.893799742629453
+    ],
+    "hf-49d7c565d105": [
+      25.28233486195861,
+      3.525674496988307,
+      -2.058926457813448
+    ],
+    "hf-5a149aaed869": [
+      25.040218251993362,
+      4.17393120409939,
+      1.651735257082576
+    ],
+    "hf-8139720d560b": [
+      24.93607703984717,
+      3.9772433564339016,
+      1.371341300650064
+    ],
+    "hf-8c1ed328f38c": [
+      23.82590011368908,
+      3.926969152108817,
+      1.2109420609371702
+    ],
+    "hf-ba19e95bf6ae": [
+      25.142389177304803,
+      0.8532050750037046,
+      -3.022946032286944
+    ]
+  },
+  "settings": {
+    "hf-0a2098a6d6a0": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "hf-1b1f9b225456": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "hf-441edeccfbd3": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "hf-49d7c565d105": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "hf-5a149aaed869": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "hf-8139720d560b": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    },
+    "hf-8c1ed328f38c": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "hf-ba19e95bf6ae": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    }
+  }
+}

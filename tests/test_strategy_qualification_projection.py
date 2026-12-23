@@ -35,11 +35,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
         projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 23)
-        self.assertEqual(projection["summary"]["versionCount"], 24)
+        self.assertEqual(projection["summary"]["strategyCount"], 24)
+        self.assertEqual(projection["summary"]["versionCount"], 25)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 19, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 20, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -129,6 +129,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("HEDGED_FUNDING", "v0.1"): (8, 2),
             ("COIN_ROTATION", "v0.1"): (8, 2),
             ("COIN_LONG_SHORT", "v0.1"): (4, 3),
+            ("FUNDING_PORTFOLIO_EARLIER_YEARS", "v0.1"): (8, 3),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -210,6 +211,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         record = records["COIN_LONG_SHORT"]
         self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")
         self.assertEqual(record["metrics"]["provider"], "binance_usdm")
+        record = records["FUNDING_PORTFOLIO_EARLIER_YEARS"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertEqual(record["research"]["reason"], "3 年中只有 2 年獲利")
         passed = {**saved["result"], "outcome": "FORWARD_SHADOW_REVIEW"}
         self.assertEqual(builder.classify_fixed_versions(passed)[0], "IN_RESEARCH")
         for broken in ({}, {**passed, "versions": {}}, {**passed, "outcome": "PASS"}):

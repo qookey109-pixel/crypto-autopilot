@@ -313,6 +313,9 @@ QUALIFICATION_SOURCES = {
     ),
     "coin_rotation": "research/receipts/2026-12-23-coin-rotation-v0-1-completion.json",
     "coin_long_short": "research/receipts/2026-12-23-coin-long-short-v0-1-completion.json",
+    "funding_portfolio_years": (
+        "research/receipts/2026-12-23-funding-portfolio-earlier-years-v0-1-completion.json"
+    ),
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ),
@@ -347,6 +350,7 @@ FIXED_VERSION_EVALUATIONS = {
     "volume_thrust_years": ("放量大漲（2020 到 2023 年）", "SWING"),
     "coin_rotation": ("輪動持有最強的幣", "POSITION"),
     "coin_long_short": ("買最強的幣，放空最弱的幣", "POSITION"),
+    "funding_portfolio_years": ("賺取資金費率，集中到費率最高的幣（2020 到 2023 年）", "POSITION"),
 }
 VERSION_NAMES = {
     "EVERY_SIGNAL": "每個訊號都做",
@@ -354,6 +358,7 @@ VERSION_NAMES = {
     "HEDGED_FUNDING": "資金費率夠高時才持有",
     "COIN_ROTATION": "比特幣轉弱時抱現金",
     "COIN_LONG_SHORT": "買進與放空各一半",
+    "HEDGED_FUNDING_TEN_SLOTS": "最多同時持有十個幣",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
