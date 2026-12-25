@@ -333,6 +333,9 @@ sources. The page reads these projections and adds no result of its own:
   automatic runs of each job and how many failed in a row. A job whose later manual run
   succeeded is 「已修好，等下次執行」. The health check ends red when it finds trouble in another
   job; its steps at GitHub tell that apart from a check that broke.
+- `smart-money.json` for what traders with a record of early entries hold and what
+  well-known companies and people published. It is empty in the repository. The Pages build
+  replaces it with the newest view of `smart-money-v0-1.yml`. See `docs/SMART_MONEY_V0_1.md`.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.
   It draws every strategy in one chart by the worst year of its best setting, with the

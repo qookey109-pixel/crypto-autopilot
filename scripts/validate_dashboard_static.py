@@ -18,6 +18,8 @@ LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
 MARKET_OVERVIEW_JS = ROOT / "assets" / "js" / "market-overview.js"
 FORECASTS_JS = ROOT / "assets" / "js" / "forecasts.js"
 FORECASTS = ROOT / "data" / "forecasts.json"
+SMART_MONEY_JS = ROOT / "assets" / "js" / "smart-money.js"
+SMART_MONEY = ROOT / "data" / "smart-money.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
@@ -60,6 +62,8 @@ REQUIRED = (
     MARKET_OVERVIEW_JS,
     FORECASTS_JS,
     FORECASTS,
+    SMART_MONEY_JS,
+    SMART_MONEY,
     RESEARCH_TRADERS_JS,
     RESEARCH_TRADERS,
     COIN_DETAIL_JS,
@@ -350,6 +354,13 @@ def main() -> int:
             research_traders["safetyBoundary"].values()
         ):
             raise RuntimeError("research trader fixture must not claim authority")
+
+    smart_money = json.loads(SMART_MONEY.read_text(encoding="utf-8"))
+    if smart_money.get("status") != "NOT_BUILT" or smart_money["traders"] or smart_money["publications"]:
+        raise RuntimeError("checked-in smart money fixture must not invent activity")
+    if smart_money.get("authority") is not False or any(
+            value is not False for value in smart_money["safetyBoundary"].values()):
+        raise RuntimeError("smart money must remain display-only")
 
     coin_plans = json.loads(COIN_PLANS.read_text(encoding="utf-8"))
     if (coin_plans.get("schema"), coin_plans.get("mode")) != (

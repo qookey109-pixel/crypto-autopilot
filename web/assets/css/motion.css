@@ -66,12 +66,12 @@ html:not(.moving) .ticker [aria-hidden] { display: none; }
 @media (hover: hover) {
   .moving .block { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
   .moving .block:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--lavender); }
-  .moving :is(td, tbody th, .plan-row, .movers li) { transition: background-color .25s ease, box-shadow .3s var(--ease); }
+  .moving :is(td, tbody th, .plan-row, .movers li, .smart-list li) { transition: background-color .25s ease, box-shadow .3s var(--ease); }
   .moving .main-button, .moving .main-button span { transition: transform .25s var(--ease), box-shadow .25s ease; }
   .moving .main-button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -6px var(--accent); }
   .moving .main-button:hover span { transform: translateX(4px); }
   .moving .plan-period { transition: transform .3s var(--ease), border-color .3s ease; }
   .moving .plan-period:hover { transform: translateY(-2px); }
-  .moving .block a:not(.coin-name, .movers a) { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
-  .moving .block a:not(.coin-name, .movers a):hover { color: var(--on-colour); background-size: 100% 100%; }
+  .moving .block a:not(.coin-name, .movers a, .smart-list a) { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
+  .moving .block a:not(.coin-name, .movers a, .smart-list a):hover { color: var(--on-colour); background-size: 100% 100%; }
 }

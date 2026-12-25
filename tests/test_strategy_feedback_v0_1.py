@@ -1976,6 +1976,20 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
             self.assertEqual(
                 runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS), [])
 
+    def test_a_changed_reader_waits_for_the_next_day(self) -> None:
+        before = {**self.CONFIG, "head_traders": []}
+        with tempfile.TemporaryDirectory() as folder:
+            root, branch = Path(folder, "records"), Path(folder, "league")
+            (branch / "days").mkdir(parents=True)
+            root.mkdir()
+            added = []
+            for day, config in zip(self.days(2, {}, {}), (before, self.CONFIG), strict=True):
+                number = 24 + len(list(branch.glob("days/*")))
+                (branch / f"days/2026-12-{number}.json").write_text(json.dumps(day))
+                for reader in (config, self.CONFIG):
+                    added.append(runner.record_traders(root, branch, SHA, reader, SETTINGS))
+            self.assertEqual(added, [["league-2026-12-24"], [], ["league-2026-12-25"], []])
+
 
 class ScoreModelsFeedbackTests(unittest.TestCase):
     """The contest of the score models is read once, at the review that its config fixed."""
