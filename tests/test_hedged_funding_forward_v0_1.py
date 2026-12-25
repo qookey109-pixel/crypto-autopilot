@@ -137,6 +137,15 @@ class ForwardTests(unittest.TestCase):
         for path, digest in self.plan["frozen_code_sha256"].items():
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
 
+    def test_the_owner_approved_one_run_with_the_same_limits(self) -> None:
+        receipt = _load(self.plan["authority_receipt"])
+        self.assertEqual((receipt["plan"], receipt["maximum_results"]), (self.path, 1))
+        self.assertEqual(receipt["not_before_utc"], self.plan["not_before_utc"])
+        granted = {name for name, value in self.plan["authority"].items() if value}
+        self.assertEqual(
+            granted, {"execution_authorized", "provider_access_authorized", "workflow_created"}
+        )
+
     def test_it_runs_only_after_approval_and_after_the_window(self) -> None:
         hosted = {
             "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": self.script.REPOSITORY,
@@ -144,26 +153,20 @@ class ForwardTests(unittest.TestCase):
             "GITHUB_SHA": "0" * 40, "GITHUB_RUN_ID": "1",
         }
         ended = shared.utc_ms(self.plan["not_before_utc"]) / 1000
-        allowed = {"execution_authorized", "provider_access_authorized", "workflow_created"}
-        approved = {
-            **self.plan, "status": self.script.APPROVED,
-            "authority": {name: name in allowed for name in self.plan["authority"]},
-        }
-        waiting = {**approved, "status": "WAITING_FOR_OWNER"}
+        waiting = {**self.plan, "status": "WAITING_FOR_OWNER"}
         with mock.patch.object(self.script.time, "time", return_value=ended):
-            self.script.require_authority(approved, hosted)
+            self.script.require_authority(self.plan, hosted)
             with self.assertRaises(self.script.NotAuthorizedError):
                 self.script.require_authority(waiting, hosted)
         with mock.patch.object(self.script.time, "time", return_value=ended - 1):
             with self.assertRaises(self.script.NotAuthorizedError):
-                self.script.require_authority(approved, hosted)
+                self.script.require_authority(self.plan, hosted)
 
         pairs = [_pair(s, lambda d: 0.0004, seed=n)
                  for n, s in enumerate(self.plan["data"]["symbols"][:2])]
         spot = {series.symbol: rows for series, rows in pairs}
         with (
             tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(self.script, "load_plan", return_value=approved),
             mock.patch.object(self.script.time, "time", return_value=ended),
             mock.patch.object(self.script.pionex_all_coin_sources_v0_1, "load_pionex",
                               return_value=([series for series, _ in pairs], [], 1)),
