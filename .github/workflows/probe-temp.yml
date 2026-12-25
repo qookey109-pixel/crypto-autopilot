@@ -1,0 +1,31 @@
+name: Temporary source probe
+on:
+  push:
+    branches: [claude/project-thread-1augrw]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          while read -r u; do
+            [ -z "$u" ] && continue
+            code=$(curl -sL -m 30 --compressed -A "public-data-reader/1.0" -o out -w '%{http_code} %{content_type} %{size_download}' "$u" || true)
+            echo "=== $u -> $code"
+            head -c 1200 out | tr '\n' ' '; echo
+          done <<'L'
+          https://www.lookonchain.com/sitemapnews.ashx
+          https://www.strategy.com/purchases
+          https://bitcoin.gob.sv
+          https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv
+          https://open-cabinet.org/data/officials-summary.csv
+          https://cointelegraph.com/rss
+          https://decrypt.co/feed
+          https://beincrypto.com/feed/
+          https://cryptobriefing.com/feed/
+          https://www.theblock.co/rss.xml
+          https://crypto.news/feed/
+          https://cryptohayes.medium.com/feed
+          L
