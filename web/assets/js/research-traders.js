@@ -21,7 +21,9 @@ const TRADER_GROUPS = {
   SCORES: { file: "research-score-models.json", schema: "qookey-score-models-view-v0.1", noun: "模型" },
   FIXED: { file: "research-traders.json", schema: "qookey-research-traders-view-v0.1", noun: "策略" }
 };
-const traderView = { sources: {}, group: null, data: null, horizon: "ALL", id: null };
+const traderView = { sources: {}, group: null, data: null, horizon: "ALL", id: null, trades: [], trade: 0, period: null };
+// A trade is drawn with bars before it, so that the reason for the entry can be seen.
+const TRADE_BARS = { before: 40, after: 8, fewest: 60, most: 150 };
 
 function tradersSafe(data, group) {
   return data?.schema === TRADER_GROUPS[group].schema && data.authority === false
@@ -67,15 +69,133 @@ function traderWinRate(row, minimum) {
   return paperPercent(row.winCount / row.closedCount * 100);
 }
 
+// Only the league has names. A fixed strategy can share its id with an analyst.
+const traderPerson = (row, group = traderView.group) => (group === "LEAGUE" ? TRADER_PEOPLE[row.id] : null) ?? null;
+
+const traderRows = data => [...data.traders, ...(data.headTraders || []), ...(data.lateTraders || []), data.control].filter(Boolean);
+
+// The published candles of one period, or null when this coin has none.
+async function readTradeBars(coin, period) {
+  if (!coin?.charts?.includes(period)) return null;
+  const { schema, authority, startMs, stepMs, bars } =
+    await fetchJson(`./data/coin-plans/bars/${encodeURIComponent(coin.file)}-${period}.json`);
+  if (schema !== "qookey-coin-bars-v0.1" || authority !== false || !(bars?.length > 1)) return null;
+  return bars.map(([open, high, low, close], index) => [startMs + index * stepMs, open, high, low, close]);
+}
+
+// Hourly bars for a short trade, longer ones when it would not fit on the chart.
+function tradePeriod(trade, now) {
+  const hours = ((trade.exitedAtMs ?? now) - trade.enteredAtMs) / 3_600_000;
+  return hours <= 72 ? "1H" : hours <= 20 * 24 ? "4H" : "1D";
+}
+
+function tradeStory(trade) {
+  const side = trade.side === "SHORT" ? "放空" : trade.side === "HEDGED" ? "買現貨並放空合約" : "買進";
+  const change = trade.netPnlUsd / trade.notionalUsd * 100;
+  const result = `${paperUsd(trade.netPnlUsd, { signed: true })}（部位的 ${paperPercent(change, { signed: true })}）`;
+  return `${formatTradeTime(trade.enteredAtMs)}以 ${number(trade.entryPrice, 6)} ${side}，用了 ${paperUsd(trade.notionalUsd)}。`
+    + (trade.exitedAtMs
+      ? `${formatTradeTime(trade.exitedAtMs)}以 ${number(trade.exitPrice, 6)} 出場，原因是${paperLabel(TRADER_EXITS, trade.exitReason)}，淨損益 ${result}。`
+      : `還沒出場，目前損益 ${result}。`);
+}
+
+async function renderTraderTrade() {
+  const { trades, trade: place, id, data } = traderView;
+  const block = document.getElementById("trader-trade");
+  const chosen = trades[place];
+  block.hidden = !chosen;
+  document.querySelectorAll("#trader-trades [data-trade]").forEach(button =>
+    button.setAttribute("aria-pressed", String(Number(button.dataset.trade) === place)));
+  if (!chosen) return;
+  const now = data.dataThroughMs;
+  const period = traderView.period ?? tradePeriod(chosen, now);
+  document.getElementById("trader-trade-name").textContent = `${chosen.coin} 的進出場`;
+  document.getElementById("trader-trade-place").textContent = `第 ${place + 1} 筆，共 ${trades.length} 筆`;
+  document.getElementById("trader-trade-story").textContent = tradeStory(chosen);
+  document.querySelectorAll("#trader-trade-periods button").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.tradePeriod === period)));
+  const link = document.getElementById("trader-trade-link");
+  link.href = `#chart/${encodeURIComponent(chosen.coin)}`;
+  const chart = document.getElementById("trader-trade-chart");
+  const note = document.getElementById("trader-trade-note");
+  chart.setAttribute("aria-busy", "true");
+  let bars = null;
+  try {
+    await loadCoinPlans();
+    bars = await readTradeBars(planView.index?.coins.find(item => item.id === chosen.coin), period);
+  } catch (error) {
+    console.warn("Trade chart unavailable", chosen.coin, period, error);
+  }
+  // Another trade was chosen while this one was loading.
+  if (traderView.trades !== trades || traderView.trade !== place || traderView.id !== id
+    || (traderView.period ?? tradePeriod(chosen, now)) !== period) return;
+  chart.removeAttribute("aria-busy");
+  const { step } = PLAN_PERIODS[period];
+  const end = bars && bars.at(-1)[0] + step;
+  chart.hidden = !bars || bars[0][0] > chosen.enteredAtMs || end <= chosen.enteredAtMs;
+  if (chart.hidden) {
+    chart.replaceChildren();
+    note.textContent = bars && end <= chosen.enteredAtMs
+      ? "這個週期的 K 線還沒更新到進場時間，通常幾小時內會補上。可以先換別的週期。"
+      : "這個週期目前沒有這個幣的 K 線，可以換別的週期。";
+    return;
+  }
+  const index = time => Math.floor((time - bars[0][0]) / step);
+  const last = Math.min(chosen.exitedAtMs ? index(chosen.exitedAtMs) + TRADE_BARS.after : bars.length - 1, bars.length - 1);
+  let first = Math.max(Math.min(index(chosen.enteredAtMs) - TRADE_BARS.before, last - TRADE_BARS.fewest), 0);
+  if (last - first > TRADE_BARS.most) first = Math.max(Math.min(index(chosen.enteredAtMs) - 5, last - TRADE_BARS.most), 0);
+  const candles = bars.slice(first, last + 1);
+  const until = candles.at(-1)[0] + step;
+  const inside = trades.filter(trade => trade.coin === chosen.coin
+    && trade.enteredAtMs >= candles[0][0] && trade.enteredAtMs < until);
+  renderPlanChart(chart, {
+    id: chosen.coin, period, data: { candles, ema20: [], ema50: [] }, plan: {},
+    price: chosen.exitedAtMs ? null : chosen.markPrice,
+    trades: inside.map(trade => {
+      const left = trade.exitedAtMs && trade.exitedAtMs < until;
+      return {
+        enteredAtMs: trade.enteredAtMs, entryPrice: trade.entryPrice, exitedAtMs: left ? trade.exitedAtMs : null,
+        exitPrice: left ? trade.exitPrice : trade.markPrice ?? candles.at(-1)[4],
+        short: trade.side === "SHORT", won: trade.netPnlUsd >= 0, chosen: trade === chosen
+      };
+    })
+  });
+  chart.querySelector(".plan-legend").append(...[["long", "▲", "買進"], ["short", "▼", "放空"], ["exit", "✕", "出場"]]
+    .map(([tone, sign, text]) => homeNode("span", "", homeNode("b", `trade-sign ${tone}`, sign), text)));
+  note.textContent = (inside.length > 1 ? `圖上有這位在 ${chosen.coin} 的 ${inside.length} 筆交易，粗的是現在看的這一筆。` : "")
+    + `綠線是賺錢，紅線是虧損。`
+    + (!chosen.exitedAtMs && until < now ? `K 線到 ${formatTradeTime(until)}，比最新成績早一點。` : "")
+    + (chosen.side === "HEDGED" ? "圖上是合約的價格。" : "");
+}
+
+function chooseTrade(place, { scroll = false } = {}) {
+  traderView.trade = place;
+  traderView.period = null;
+  renderTraderTrade();
+  if (scroll) document.getElementById("trader-trade").scrollIntoView({ block: "start" });
+}
+
 function renderTraderDetail() {
   const { data, id } = traderView;
-  const row = [...data.traders, ...(data.headTraders || []), ...(data.lateTraders || []), data.control].find(item => item?.id === id);
+  const row = traderRows(data).find(item => item.id === id);
   const control = row === data.control;
-  document.getElementById("trader-name").textContent = row.name;
+  const person = traderPerson(row);
+  document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
+  const character = document.getElementById("trader-character");
+  character.hidden = !person;
+  character.textContent = person?.[1] ?? "";
   document.getElementById("trader-summary").textContent =
     `${traderHolding(row, control)}目前淨值 ${paperUsd(row.equityUsd)}`
     + (control ? "。" : `，已扣手續費 ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
   document.getElementById("trader-trades").hidden = control;
+  const guide = control ? null : traderGuide(row);
+  document.getElementById("trader-guide").hidden = !guide;
+  if (guide) ["trader-guide-entry", "trader-guide-exit"].forEach((name, index) => {
+    document.getElementById(name).textContent = guide[index];
+  });
+  // The newest entry first, and what is still held before what has ended.
+  const held = row.open.slice().sort((one, other) => other.enteredAtMs - one.enteredAtMs);
+  traderView.trades = control ? [] : [...held, ...row.closed];
   const chart = document.getElementById("trader-chart");
   const points = [{ atMs: row.startMs ?? data.startMs, value: data.initialEquityUsd },
     ...row.days.map(day => ({ atMs: day.atMs, value: day.equityUsd }))];
@@ -93,8 +213,8 @@ function renderTraderDetail() {
       note: `虛線是起始資金 ${paperUsd(data.initialEquityUsd)}。`
     });
   }
-  const coin = trade => `<strong>${escapeHtml(trade.coin)}</strong>${TRADER_SIDES[trade.side] || ""}${traderReason(trade)}`;
-  setPaperRows("trader-open-table", row.open.map(trade => [
+  const coin = trade => `<button class="trader-select" type="button" data-trade="${traderView.trades.indexOf(trade)}" aria-label="在 K 線上看 ${escapeHtml(trade.coin)} 這筆交易">${escapeHtml(trade.coin)}</button>${TRADER_SIDES[trade.side] || ""}${traderReason(trade)}`;
+  setPaperRows("trader-open-table", held.map(trade => [
     coin(trade), traderTime(trade.enteredAtMs), number(trade.entryPrice, 6),
     number(trade.markPrice, 6), paperUsd(trade.notionalUsd), traderMoney(trade.netPnlUsd)
   ]), "目前沒有持倉。");
@@ -105,6 +225,7 @@ function renderTraderDetail() {
   ]), "還沒有平倉的交易。");
   document.getElementById("trader-closed-note").textContent = row.closedCount > row.closed.length
     ? `共 ${number(row.closedCount, 0)} 筆，這裡列出最近 ${row.closed.length} 筆。` : "";
+  chooseTrade(0);
 }
 
 function renderTraderTable() {
@@ -122,14 +243,18 @@ function renderTraderTable() {
     }
   }
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
+  const scale = percentScale(rows.map(row => row.returnPct));
   document.getElementById("trader-table").innerHTML = rows.map(row => `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
-      aria-pressed="${row.id === traderView.id}">${escapeHtml(row.name)}</button></th>
+      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-pending" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
       ? "<td>不適用</td><td>不適用</td><td>不適用</td>"
       : `<td>${number(row.closedCount, 0)} 筆</td><td>${traderWinRate(row, data.minimumClosedTrades)}</td><td>${number(row.open.length, 0)} 筆</td>`}</tr>`).join("");
+  // The page allows no style in the text of an element, so the bars are added as nodes.
+  document.querySelectorAll("#trader-table tr").forEach((line, index) =>
+    line.children[3].append(percentBar(rows[index].returnPct || null, scale)));
   renderTraderDetail();
 }
 
@@ -161,7 +286,19 @@ const tradersReady = (data, group) =>
 function renderResearchTraders(sources) {
   traderView.sources = sources;
   traderView.group ??= tradersReady(sources.LEAGUE, "LEAGUE") && sources.LEAGUE.status === "READY" ? "LEAGUE" : "FIXED";
+  const linked = coinFromLocation();
+  const opened = Boolean(linked) && linked !== traderView.id && openTrader(linked);
   renderTraderGroup();
+  if (opened) document.getElementById("trader-name").scrollIntoView({ block: "start" });
+}
+
+// The address can name an account (#traders/head-bold), so a link opens it.
+function openTrader(id) {
+  const group = Object.keys(TRADER_GROUPS).find(name =>
+    tradersReady(traderView.sources[name], name) && traderRows(traderView.sources[name]).some(row => row.id === id));
+  if (!group) return false;
+  Object.assign(traderView, { group, horizon: "ALL", id });
+  return true;
 }
 
 function renderTraderGroup() {
@@ -210,9 +347,26 @@ document.getElementById("trader-table").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   traderView.id = button.dataset.trader;
+  window.history.replaceState(window.history.state, "", `#traders/${encodeURIComponent(traderView.id)}`);
   document.querySelectorAll("#trader-table button").forEach(item =>
     item.setAttribute("aria-pressed", String(item === button)));
   renderTraderDetail();
+  document.getElementById("trader-name").scrollIntoView({ block: "start" });
+});
+document.getElementById("trader-trades").addEventListener("click", event => {
+  const button = event.target.closest("[data-trade]");
+  if (button) chooseTrade(Number(button.dataset.trade), { scroll: true });
+});
+document.getElementById("trader-trade-steps").addEventListener("click", event => {
+  const step = Number(event.target.closest("button")?.dataset.step);
+  const { trades, trade } = traderView;
+  if (step) chooseTrade((trade + step + trades.length) % trades.length);
+});
+document.getElementById("trader-trade-periods").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  traderView.period = button.dataset.tradePeriod;
+  renderTraderTrade();
 });
 
 async function loadResearchTraders() {
@@ -225,4 +379,35 @@ async function loadResearchTraders() {
     }
   }));
   renderResearchTraders(Object.fromEntries(loaded));
+}
+
+// The overview: who leads, and what each analyst did last. Every row opens that analyst.
+function homeAnalyst(row, place, scale) {
+  const trades = [...row.open, ...row.closed].sort((one, other) =>
+    (other.exitedAtMs ?? other.enteredAtMs) - (one.exitedAtMs ?? one.enteredAtMs));
+  const [last] = trades;
+  const what = last && (last.exitedAtMs ? "出場" : { SHORT: "放空", HEDGED: "對沖" }[last.side] ?? "買進");
+  const link = homeNode("a", "", homeNode("span", "analyst-place", place),
+    homeNode("span", "analyst-name", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name), homeNode("span", "", row.name),
+      homeNode("small", "", last ? `${homeTime(last.exitedAtMs ?? last.enteredAtMs)} ${what} ${last.coin}，持倉 ${row.open.length} 筆` : "還沒有交易，持有現金")),
+    percentBar(row.returnPct || null, scale),
+    homeNode("span", `change ${row.returnPct < 0 ? "fall" : row.returnPct > 0 ? "rise" : ""}`, paperPercent(row.returnPct, { signed: true })));
+  link.href = `#traders/${encodeURIComponent(row.id)}`;
+  return homeNode("li", "", link);
+}
+
+async function loadHomeAnalysts() {
+  const block = document.getElementById("home-analysts");
+  let data = null;
+  try { data = await fetchJson(`./data/${TRADER_GROUPS.LEAGUE.file}`); }
+  catch (error) { console.warn("Research league unavailable", error); }
+  block.hidden = !tradersReady(data, "LEAGUE") || data.status !== "READY";
+  if (block.hidden) return;
+  const ranked = [...data.traders].sort((one, other) => other.returnPct - one.returnPct);
+  const others = [...(data.headTraders || []), ...(data.lateTraders || [])];
+  const scale = percentScale([...ranked, ...others].map(row => row.returnPct));
+  document.getElementById("home-analyst-list").replaceChildren(
+    ...ranked.map((row, index) => homeAnalyst(row, String(index + 1), scale)),
+    ...others.map(row => homeAnalyst(row, row.startMs ? "新" : "主管", scale)));
+  document.getElementById("home-analyst-time").textContent = `${homeTime(data.dataThroughMs)} 更新`;
 }

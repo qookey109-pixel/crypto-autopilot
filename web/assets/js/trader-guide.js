@@ -1,0 +1,101 @@
+// When each analyst and fixed strategy enters and leaves, in plain words. The numbers are the
+// parameters of the candidate that the name of each entry gives, so the text changes only with
+// the candidate. Loaded before research-traders.js.
+
+const TRADER_GUIDES = (() => {
+  const day = "每天早上 8 點（台北時間）";
+  const atr = "倍平均波幅（ATR14）";
+  const exits = (stop, reward) => `停損設在訊號收盤價下方 ${stop} ${atr}，停利是停損距離的 ${reward} 倍。`;
+  const trend = (bar, fast, slow, bars) => [
+    `${bar} K 線的 EMA${fast} 由下往上穿過 EMA${slow}，並維持 ${bars} 根收盤，下一根開盤買進。`, exits(2.5, 2)];
+  const breakout = (bar, window, volume, stop) => [
+    `${bar} K 線的收盤第一次高過前 ${window} 根的最高價，而且成交量${volume ? "明顯高於" : "不低於"}最近 20 根的平均，下一根開盤買進。`,
+    exits(stop, 2)];
+  const reversion = (bar, z) => [
+    `${bar} K 線的收盤突然跌到最近 40 根平均的 ${z} 個標準差以下，下一根開盤買進，等它彈回來。`,
+    `停損設在訊號收盤價下方 2.5 ${atr}，回到訊號當時的平均價就停利，最多等 5 根。`];
+  const trendline = (bar, share) => [
+    `${bar} K 線的高點和低點都越來越低時，畫出連接兩個高點的下降趨勢線，收盤突破這條線就在下一根開盤買進。`,
+    `停損設在最近的低點，停利抓前一段跌幅的 ${share}%。`];
+  const strongest = (coins, days, more) => [
+    `${day}找出過去 ${days} 天漲最多的 ${coins} 個幣，分 7 天慢慢換進。只在比特幣高於 50 日平均時持有${more}。`,
+    "掉出名單後分 7 天慢慢換掉。比特幣跌破 50 日平均就全部賣出，改持有現金。"];
+
+  const thrust = ["1 小時 K 線出現一根大漲的 K 棒（漲幅至少 1 倍平均波幅），成交量明顯放大，而且價格在 EMA200 之上，下一根開盤買進。", exits(3, 3)];
+  const bounce = ["4 小時 K 線的價格原本在最近 20 根區間最低的 20% 裡，收盤回到這一區上方，下一根開盤買進。", exits(2.5, 1)];
+  const plunge = reversion("1 小時", 2.5);
+  const rise = breakout("1 小時", 55, true, 2);
+  return {
+    // The analysts.
+    "sr-v0-1-0020-42f1bc197121": trend("4 小時", 20, 100, 1),
+    "sr-v0-1-0080-db342e6b888e": rise,
+    "sr-v0-1-0090-78a250614bee-1d": breakout("日", 20, true, 2),
+    "sr-v0-1-0006-be66addde5be-1d": trendline("日", 100),
+    "sg-v0-1-b95f15ff712d5994": thrust,
+    "sr-v0-1-0042-554ed08fa4f5": plunge,
+    "sg-v0-1-c71597865b6116cb": bounce,
+    "sr-v0-1-0001-2cc723c70499": [
+      "4 小時 K 線的收盤突破前一個高點，但 5 根內又收回到高點下方，代表突破失敗，下一根開盤放空。",
+      "停損設在這次突破的最高價，停利抓突破前那段漲幅的 78.6%。"],
+    "ranking-28d-10": strongest(10, 28, ""),
+    "ranking-14d-5": strongest(5, 14, "，並用 2 倍槓桿"),
+    "ranking-14d-10": [
+      `${day}比較過去 14 天的漲跌，買漲最多的 10 個，放空漲最少的 10 個，兩邊各用一半的錢，分 7 天慢慢換進。`,
+      "掉出名單後分 7 天慢慢換掉，沒有停損和停利。"],
+    "fr-d78274c056ec": [
+      `${day}比較過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一，分 7 天慢慢換進。`,
+      "掉出名單後分 7 天慢慢換掉，沒有停損和停利。"],
+    "hedged-funding-10-slots": [
+      `${day}檢查一次。最近 3 或 7 天的資金費率換算成一年至少 10% 或 20% 時，買現貨並放空同樣數量的合約。`,
+      "換算成一年的費率降到 0% 或 5% 以下時，兩邊一起平倉。價格漲跌大致互相抵銷，主要賺資金費。"],
+    "nl-53173c6065ae": [
+      "Pionex 上市新的合約時，等第一個完整交易日結束，成交額有 10 萬美元就在早上 8 點（台北時間）放空，同時買進同樣金額的 100 個舊幣。",
+      "放空滿 14 天就平倉，沒有停損，所以新幣大漲時會虧損很多。"],
+    // The fixed strategies.
+    "sr-v0-1-0006-c3d4951cb3af": trend("15 分鐘", 10, 100, 2),
+    "sr-v0-1-0014-06261edeeae4": trend("1 小時", 10, 100, 2),
+    "sr-v0-1-0021-e10ec762bb8d": trend("4 小時", 10, 50, 2),
+    "sr-v0-1-0072-2996e703801b": breakout("15 分鐘", 55, true, 2.5),
+    "sr-v0-1-0087-462618ba7e58": breakout("4 小時", 55, false, 1.5),
+    "sr-v0-1-0030-b6e5e8694c3e": reversion("15 分鐘", 2.5),
+    "sr-v0-1-0053-edffbd3fccad": reversion("4 小時", 2),
+    "sg-v0-1-5bea5b95fecb1433": ["1 小時 K 線的 EMA10 在 EMA50 之上時，價格拉回後收盤重新站上 EMA10，下一根開盤買進。", exits(2.5, 2)],
+    "sg-v0-1-743ae9c9206508d5": ["4 小時 K 線的價格比 48 根前高出超過 2 倍平均波幅，而且在 EMA200 之上，下一根開盤買進。", exits(2.5, 1)],
+    "sg-v0-1-c89c40b2f2d00748": ["1 小時 K 線的布林通道縮到最近 100 根中最窄的 10%，之後收盤突破上緣，而且波動低於平常，下一根開盤買進。", exits(3, 3)],
+    "sg-v0-1-3858e7574ff5091b": ["4 小時 K 線的價格比 24 根前高出超過 3 倍平均波幅，而且波動低於平常，下一根開盤買進。", exits(2.5, 1)],
+    "sr-v0-1-0001-ca2f68628656": [
+      "4 小時 K 線的低點越來越低，但 RSI 的低點變高，代表跌勢變弱。收盤突破連接兩個高點的下降趨勢線，就在下一根開盤買進。",
+      "停損設在最近的低點，停利抓前一段跌幅的 78.6%。"]
+  };
+})();
+
+// The names and characters of the analysts and head traders, by account. They only describe the
+// rules above. The records keep the account's own id.
+const TRADER_PEOPLE = {
+  "trend-4h": ["阿順", "順著趨勢走，漲勢確定才跟上，不急著下車。"],
+  "breakout-1h": ["小衝", "急性子，價格創新高又放量就追，看錯就停損。"],
+  "breakout-1d": ["大山", "沉得住氣，只看日線，等到大突破才動。"],
+  "trendline-1d": ["阿線", "愛畫線，跌勢的那條線沒被突破就不出手。"],
+  "volume-thrust-1h": ["大聲", "只相信成交量，市場喊得夠大聲才跟著買。"],
+  "mean-reversion-1h": ["阿撿", "專撿突然暴跌的便宜貨，彈回來就走。"],
+  "range-bounce-4h": ["阿彈", "守在區間底部等反彈，賺一小段就收手。"],
+  "failed-breakout-short-4h": ["小疑", "疑心重，專門放空撐不住的假突破。"],
+  "strongest-10": ["班長", "只收前十名，大盤不好就全班休息。"],
+  "strongest-5-double": ["阿猛", "只押最強的五個，還開 2 倍槓桿，賺賠都大。"],
+  "long-short-10": ["天秤", "買強的、空弱的，兩邊放一樣重。"],
+  "funding-rank": ["阿算", "精打細算，比誰的資金費率便宜。"],
+  "hedged-funding": ["穩穩", "不猜漲跌，兩邊對沖，只想收資金費。"],
+  "new-listing-short": ["冷水", "新幣上市大家最熱的時候，專門潑冷水。"],
+  "head-strict": ["鐵面", "標準很硬，沒有合格的策略就絕不出手。"],
+  "head-bold": ["敢敢", "沒有合格的策略，也敢用最接近的試試看。"]
+};
+
+function traderGuide(row) {
+  if (row.coinsNow) return [
+    "1 小時、4 小時、日 K 線收盤時，先判斷這個幣是上漲、下跌還是方向不明，再從對照表選出過去在同樣狀況下最好的策略。那個策略出現訊號，就在下一根開盤進場。",
+    "停損和停利照所選策略的規則。每筆交易下面都寫著當時的狀況和選了哪個策略。"];
+  if (row.style === "SCORE") return [
+    `${{ "1H": "1 小時", "4H": "4 小時", "1D": "日" }[row.period]} K 線收盤時替每個幣打分數，${row.minimumScore} 分以上就在下一根開盤進場，分數高的優先。`,
+    `停損距離是 2.5 倍平均波幅（ATR14），停利是停損距離的 2 倍。`];
+  return TRADER_GUIDES[row.candidateId] ?? null;
+}

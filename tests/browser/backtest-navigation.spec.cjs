@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 const sample = require("../../web/data/research-evidence.json");
 test("the addresses of the two former pages open their sections of the strategy page", async ({ page }) => {
   await page.goto("./#strategy");
-  await expect(page.locator('.sub-nav[data-group="strategy"] button')).toHaveText(["策略", "策略比較", "預測"]);
+  await expect(page.locator('.sub-nav[data-group="strategy"] button')).toHaveText(["策略", "預測"]);
   await expect(page.locator("#strategy-evidence")).not.toHaveAttribute("open");
   for (const [address, section] of [["backtests", "backtests-evidence"], ["signals", "signals"], ["backtests-evidence", "backtests-evidence"]]) {
     await page.goto(`./#${address}`);
@@ -16,8 +16,8 @@ test("the addresses of the two former pages open their sections of the strategy 
   await expect(page.locator("#backtests-evidence h3")).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   // A press on the tab leads back to the top of the page address.
-  await page.locator('.sub-nav-item[data-view="traders"]').click();
-  await expect(page.locator("#view-traders")).toBeVisible();
+  await page.locator('.sub-nav-item[data-view="forecasts"]').click();
+  await expect(page.locator("#view-forecasts")).toBeVisible();
   await page.goBack();
   await expect(page.locator("#backtests-evidence")).toBeFocused();
 });
