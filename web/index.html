@@ -10,11 +10,11 @@
   <meta name="description" content="Q 研究：紙上交易與研究證據控制台。" />
   <title>總覽｜Q 研究</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v30"></script>
-  <script src="./assets/js/motion.js?v=pages-v30"></script>
+  <script src="./assets/js/theme.js?v=pages-v31"></script>
+  <script src="./assets/js/motion.js?v=pages-v31"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v30" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v31" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -64,6 +64,7 @@
         <button class="page-time" id="refresh-button" type="button" title="重新整理資料"><i class="status-dot safe"></i><span id="page-time">讀取中</span><span class="sr-only">，按一下重新整理資料</span></button>
       </div>
       <div class="opening" data-opening="overview">
+        <div class="brief-alert" id="brief-alert" role="alert" hidden></div>
         <div class="opening-top">
           <dl class="opening-facts">
             <div><dt>大盤判斷</dt><dd data-account="regime-day">—</dd></div>
@@ -150,6 +151,29 @@
 
   <main id="top" tabindex="-1">
     <section class="view overview-content active" id="view-overview">
+      <section class="panel block" id="daily-brief" aria-labelledby="daily-brief-heading">
+        <div class="block-bar"><h2 id="daily-brief-heading">每日早報</h2><span id="brief-time">讀取中</span><i class="block-marks" aria-hidden="true"></i><button class="text-action view-link" type="button" data-view="traders">看排名 <span aria-hidden="true">→</span></button></div>
+        <p class="brief-lead" id="brief-lead">正在讀取。</p>
+        <div class="today-columns brief-columns">
+          <section aria-labelledby="brief-ranking-heading">
+            <h3 id="brief-ranking-heading">分析師 PK 前三名<small>累計成績</small></h3>
+            <ul class="smart-list" id="brief-ranking"></ul>
+            <p class="brief-note" id="brief-ranking-note"></p>
+          </section>
+          <section aria-labelledby="brief-tests-heading">
+            <details class="brief-fold" open>
+              <summary><h3 id="brief-tests-heading">昨天測了什麼<small>歷史驗證</small></h3></summary>
+              <ul class="smart-list" id="brief-tests"></ul>
+            </details>
+          </section>
+          <section aria-labelledby="brief-system-heading">
+            <details class="brief-fold" open>
+              <summary><h3 id="brief-system-heading">有沒有東西壞掉<small>資料和排程</small></h3></summary>
+              <ul class="smart-list" id="brief-system"></ul>
+            </details>
+          </section>
+        </div>
+      </section>
       <section class="panel block" id="today" aria-labelledby="today-heading">
         <div class="block-bar"><h2 id="today-heading">今日重點</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action view-link" type="button" data-view="market">看全部行情 <span aria-hidden="true">→</span></button></div>
         <div class="today-columns">
@@ -881,22 +905,23 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v30" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v30" defer></script>
-  <script src="./assets/js/home.js?v=pages-v30" defer></script>
-  <script src="./assets/js/smart-money.js?v=pages-v30" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v30" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v30" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v30" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v30" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v30" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v30" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v30" defer></script>
-  <script src="./assets/js/binance-spot.js?v=pages-v30" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v30" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v30" defer></script>
-  <script src="./assets/js/trader-guide.js?v=pages-v30" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v30" defer></script>
-  <script src="./assets/js/app.js?v=pages-v30" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v31" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v31" defer></script>
+  <script src="./assets/js/home.js?v=pages-v31" defer></script>
+  <script src="./assets/js/smart-money.js?v=pages-v31" defer></script>
+  <script src="./assets/js/daily-brief.js?v=pages-v31" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v31" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v31" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v31" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v31" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v31" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v31" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v31" defer></script>
+  <script src="./assets/js/binance-spot.js?v=pages-v31" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v31" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v31" defer></script>
+  <script src="./assets/js/trader-guide.js?v=pages-v31" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v31" defer></script>
+  <script src="./assets/js/app.js?v=pages-v31" defer></script>
 </body>
 </html>

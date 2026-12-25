@@ -377,7 +377,7 @@ def record_days(
     if known < utc_ms(config["end_utc"]):
         known -= STEP_MS
     complete = (known - start) // DAY_MS
-    added, changed = [], []
+    added, changed, accounts = [], [], []
     for number in range(min(complete, len(rows[0]["days"]))):
         day = start + number * DAY_MS
         name = f"days/{datetime.fromtimestamp(day / 1000, UTC).date()}.json"
@@ -389,6 +389,8 @@ def record_days(
             stored = json.loads((work / name).read_text(encoding="utf-8"))
             if traders.differences(stored, record):
                 changed.append(name)
+                accounts += [{"day": name[5:15], **row}
+                             for row in traders.changed_accounts(stored, record)]
         else:
             write(work / name, {**record, "run": dict(provenance)}, indent=1, sort_keys=True)
             added.append(name)
@@ -408,7 +410,7 @@ def record_days(
         require(remote_head(remote, ref) == commit, "Unconfirmed research write")
         parent = commit
     return {"branch": branch, "commit": parent, "storedDays": len(list(work.glob("days/*.json"))),
-            "addedDays": added, "changedDays": changed}
+            "addedDays": added, "changedDays": changed, "changedAccounts": accounts}
 
 
 def build_view(
