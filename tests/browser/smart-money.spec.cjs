@@ -23,8 +23,7 @@ const view = () => ({
   publications: [
     { id: "strategy", kind: "FILING", name: "Strategy", coin: "BTC", atMs: hoursAgo(90),
       url: "https://www.sec.gov/Archives/a.htm" },
-    { id: "hayes", kind: "ARTICLE", name: "Arthur Hayes", coin: null, atMs: hoursAgo(200), title: "<b>Santa</b>",
-      url: "javascript:alert(1)" }],
+    { id: "other", kind: "FILING", name: "<b>Other</b>", coin: "ETH", atMs: hoursAgo(200), url: "javascript:alert(1)" }],
 });
 
 test("the overview shows what early traders hold, where they entered and who published", async ({ page }) => {
@@ -41,7 +40,7 @@ test("the overview shows what early traders hold, where they entered and who pub
   await expect(page.locator("#smart-entries .change")).toHaveText("−1.8%");
   const people = page.locator("#smart-public > li");
   await expect(people.first()).toContainText("最新公司公告（持有 BTC）");
-  await expect(people.nth(1)).toContainText("新文章：<b>Santa</b>");
+  await expect(people.nth(1)).toContainText("<b>Other</b>");
   await expect(people.nth(1).getByRole("link")).toHaveCount(0);
   await expect(page.locator("#smart-note")).toContainText("還不知道這個挑法準不準");
   await expect(page.locator("#smart-trader-list")).toBeHidden();
