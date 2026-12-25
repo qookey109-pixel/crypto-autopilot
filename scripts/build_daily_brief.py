@@ -213,7 +213,7 @@ def ranking(data: Mapping[str, Any]) -> dict[str, Any] | None:
     return {
         "analysts": len(rows), "startMs": data["startMs"],
         "dayEndsAtMs": closes[-1] if closes else None,
-        "best": [{"name": row["name"], "returnPct": row["returnPct"], "dayPct": day_change(row)}
+        "best": [{"id": row["id"], "name": row["name"], "returnPct": row["returnPct"], "dayPct": day_change(row)}
                  for row in rows[:RANKED]],
         "last": {"name": rows[-1]["name"], "returnPct": rows[-1]["returnPct"]},
         "controlReturnPct": control,

@@ -13,8 +13,8 @@ const view = (at = NOW) => ({
   league: {
     analysts: 13, startMs: NOW - 25 * HOUR, dayEndsAtMs: NOW - HOUR, controlReturnPct: -.1, aboveControl: 5,
     minimumClosedTrades: 30, tooFewTrades: 13, last: { name: "假突破做空 4 小時", returnPct: -2.6 },
-    best: [{ name: "區間低點反彈 4 小時", returnPct: 2.39, dayPct: 3.94 }, { name: "趨勢線突破日線", returnPct: .04, dayPct: null },
-      { name: "<b>三</b>", returnPct: 0, dayPct: -1 }],
+    best: [{ id: "range-bounce-4h", name: "區間低點反彈 4 小時", returnPct: 2.39, dayPct: 3.94 }, { id: "trendline-1d", name: "趨勢線突破日線", returnPct: .04, dayPct: null },
+      { id: "other", name: "<b>三</b>", returnPct: 0, dayPct: -1 }],
   },
 });
 const jobs = (...streaks) => ({
@@ -39,7 +39,9 @@ test("the brief ranks the analysts and lists the tests of yesterday", async ({ p
   await expect(page.locator("#brief-alert")).toBeHidden();
   const ranks = page.locator("#brief-ranking > li");
   await expect(ranks).toHaveCount(3);
-  await expect(ranks.first()).toContainText("第 1 名　區間低點反彈 4 小時");
+  await expect(ranks.first()).toContainText("第 1 名　阿彈");
+  await expect(ranks.first()).toContainText("區間低點反彈 4 小時");
+  await expect(ranks.first().getByRole("link")).toHaveAttribute("href", "#traders/range-bounce-4h");
   await expect(ranks.first()).toContainText("前一天 +3.94%");
   await expect(ranks.first().locator(".change")).toHaveText("+2.39%");
   await expect(ranks.nth(2)).toContainText("<b>三</b>");
@@ -121,4 +123,15 @@ test("a phone folds the two long lists and opens them with one tap", async ({ pa
     await page.locator("summary", { hasText: title }).click();
     await expect(page.locator(list)).toBeVisible();
   }
+});
+
+test("a phone opens the analysts and the market charts with one tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { brief: view() });
+  const charts = page.locator("#home-market-body");
+  await expect(charts).toBeHidden();
+  await page.getByRole("button", { name: "看走勢圖" }).click();
+  await expect(charts).toBeVisible();
+  await page.locator("[aria-controls=home-market-body]").click();
+  await expect(charts).toBeHidden();
 });

@@ -159,6 +159,8 @@ test("draws the entry and the exit of a trade and opens an analyst from the over
   await page.goto("./");
   const first = page.locator("#home-analyst-list li").first();
   await expect(first).toContainText("小衝突破 1 小時");
+  const more = page.locator("[aria-controls=home-analyst-list]");
+  if (await more.isVisible()) await more.click();
   await first.locator("a").click();
   await expect(page).toHaveURL(/#traders\/breakout-1h$/);
   await expect(page.locator('.sub-nav[data-group="account"] .active')).toHaveText("分析師 PK");

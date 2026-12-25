@@ -163,6 +163,8 @@ test("daily and decision prices are drawn from the ledger with their source", as
   await expect(charts.nth(0)).toContainText("比 12/19 −10.00%");
   await expect(charts.nth(3)).toContainText("−1.4 個百分點");
   await expect(page.locator("#home-market-source")).toContainText("Example source, CC BY-NC 4.0");
+  const more = page.locator("[aria-controls=home-market-body]");
+  if (await more.isVisible()) await more.click();
   await charts.nth(0).locator(".line-chart-plot").focus();
   await page.keyboard.press("ArrowLeft");
   await expect(charts.nth(0)).toContainText("US$47,000");
