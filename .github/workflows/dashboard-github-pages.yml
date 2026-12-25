@@ -200,6 +200,7 @@ jobs:
           node --check web/assets/js/strategy-chart.js
           node --check web/assets/js/chart-math.js
           node --check web/assets/js/chart-page.js
+          node --check web/assets/js/binance-spot.js
           node --check web/assets/js/home.js
           node --check web/assets/js/charts.js
           node --check web/assets/js/live-market.js
@@ -519,6 +520,7 @@ jobs:
           strategy_fit = json.loads(Path('_site/data/strategy-fit.json').read_text(encoding='utf-8'))
           assert (strategy_fit['authority'], strategy_fit['validated']) == (False, False)
           assert Path('_site/assets/js/chart-page.js').is_file()
+          assert Path('_site/assets/js/binance-spot.js').is_file()
           assert Path('_site/assets/vendor/klinecharts-10.1.1.min.js').is_file()
           assert Path('_site/assets/js/current-operations.js').is_file()
           assert Path('_site/assets/images/cloud-garden-v4.jpg').is_file()

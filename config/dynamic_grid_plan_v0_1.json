@@ -21,8 +21,17 @@
   "known_when_written": [
     "Fourteen other versions were planned on these years, and thirteen of them were rejected. This is the fifteenth. The fourteenth runs at the same time and its result is not known.",
     "Bounded grids on all Pionex coins were rejected on 2023-08 to 2025-07 as a part of the 2140 plan. They stopped at a loss below the bottom and did not restart.",
-    "The prices of Bitcoin and Ether in these years are public knowledge. They rose several times over. A grid holds about half of its capital in the coin and sells while the price rises, so it is expected to earn less than holding.",
+    "The prices of Bitcoin and Ether in these years are public knowledge. They rose several times over. A new grid holds half of its capital in the coin and sells while the price rises, so it is expected to earn less than holding. In six made-up markets whose price has no tie to its past, none passed.",
     "All 240 files of candles and funding were read for gaps and time stamps. None is missing. No return was calculated."
+  ],
+  "runs_without_a_result": [
+    {
+      "run_id": 51694916107,
+      "date": "2026-12-25",
+      "reason": "The run stopped before it wrote a report, because the account of the holder fell to zero. The first version of the module never sold coins to pay the funding. It let the debt grow, which is a loan, while the plan allows no borrowed money.",
+      "seen": "Only the error message. No return of the grid or of the holder was printed or read.",
+      "changed": "Both the grids and the holder now pay the funding with their own money. The lines, settings, costs, coins, years and limits are the same."
+    }
   ],
   "data": {
     "provider": "binance_usdm",
@@ -98,7 +107,7 @@
     "size": "The account buys with its own money only.",
     "smallest_new_grid": 0.01,
     "why_a_smallest_grid": "After a break of the bottom, the profits open a new grid when they are at least 1 percent of the capital at the start.",
-    "funding": "The coins pay or receive the published funding, taken from the profits.",
+    "funding": "The coins pay or receive the published funding. It is taken from the profits. When they are used up, a part of the coins is sold for it. The holder has no profits aside, so the holder always sells or buys coins for it.",
     "stop": "None, as in the source."
   },
   "limits": {

@@ -135,9 +135,17 @@ class Account:
         return sum(g.coins for g in self.grids)
 
     def pay(self, rate: float, price: float) -> None:
-        paid = self.coins() * price * rate
-        self.wallet -= paid
-        self.funding -= paid
+        """Pay the funding from the profits. When they are used up, sell a part of the coins."""
+
+        held = self.coins() * price
+        self.wallet -= held * rate
+        self.funding -= held * rate
+        if self.wallet < 0:  # Nothing is ever borrowed.
+            sold = -self.wallet / (1 - self.fee - self.slippage)
+            for grid in self.grids:
+                grid.coins *= 1 - sold / held
+            self.traded += sold
+            self.wallet = 0.0
 
     def equity(self, price: float) -> float:
         return self.wallet + sum(g.cash for g in self.grids) + self.coins() * price
@@ -154,11 +162,20 @@ class Holding(Account):
 
     def __init__(self, price: float, cost: Mapping[str, float]):
         super().__init__(price, Setting("hold", 1.0, 1), cost, 0.0)
+        self.invest(price)
+
+    def invest(self, price: float) -> None:
         (grid,) = self.grids
         self.buy(grid, price, grid.cash)
 
     def move(self, price: float) -> None:
         return None
+
+    def pay(self, rate: float, price: float) -> None:
+        super().pay(rate, price)
+        if self.wallet:  # Received funding buys more of the coin.
+            self.grids[0].cash, self.wallet = self.wallet, 0.0
+            self.invest(price)
 
 
 @dataclass(frozen=True, slots=True)

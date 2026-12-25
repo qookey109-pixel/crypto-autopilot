@@ -70,20 +70,40 @@
     return counts;
   }
 
-  // Three-day bars from daily bars, counted from 1970-01-01 (UTC). An incomplete group is left out.
-  function joinBars(bars, size) {
-    const step = 86_400_000;
-    const groups = new Map();
+  // The start of the period that holds this time. Days and longer periods follow UTC, weeks begin
+  // on Monday, and three-day periods count from 1970-01-02, as those of Binance do.
+  const DAY_MS = 86_400_000;
+  const steps = ms => time => Math.floor(time / ms) * ms;
+  const months = count => (time, ahead = 0) => {
+    const date = new Date(time);
+    return Date.UTC(date.getUTCFullYear(), (Math.floor(date.getUTCMonth() / count) + ahead) * count);
+  };
+  const STARTS = {
+    "15M": steps(DAY_MS / 96), "30M": steps(DAY_MS / 48), "1H": steps(DAY_MS / 24), "4H": steps(DAY_MS / 6),
+    "1D": steps(DAY_MS), "3D": time => steps(3 * DAY_MS)(time - DAY_MS) + DAY_MS, "1W": time => steps(7 * DAY_MS)(time + 3 * DAY_MS) - 3 * DAY_MS,
+    "1MO": months(1), "3MO": months(3)
+  };
+  const LENGTHS = { "15M": 1 / 96, "30M": 1 / 48, "1H": 1 / 24, "4H": 1 / 6, "1D": 1, "3D": 3, "1W": 7 };
+  const periodStart = (period, time) => STARTS[period](time);
+  const periodEnd = (period, time) => (period in LENGTHS ? STARTS[period](time) + LENGTHS[period] * DAY_MS : STARTS[period](time, 1));
+
+  // Longer bars from shorter ones. The first can begin late and the last can still be open.
+  function joinBars(bars, period) {
+    const out = [];
     for (const bar of bars) {
-      const start = Math.floor(bar.timestamp / step / size) * size * step;
-      groups.set(start, [...groups.get(start) ?? [], bar]);
+      const timestamp = periodStart(period, bar.timestamp);
+      const last = out.at(-1);
+      if (last?.timestamp === timestamp) {
+        last.high = Math.max(last.high, bar.high);
+        last.low = Math.min(last.low, bar.low);
+        last.close = bar.close;
+        last.volume += bar.volume;
+      } else {
+        out.push({ ...bar, timestamp });
+      }
     }
-    return [...groups].filter(([, group]) => group.length === size).map(([timestamp, group]) => ({
-      timestamp, open: group[0].open, close: group.at(-1).close,
-      high: Math.max(...group.map(bar => bar.high)), low: Math.min(...group.map(bar => bar.low)),
-      volume: group.reduce((total, bar) => total + bar.volume, 0)
-    }));
+    return out;
   }
 
-  globalThis.QookeyChartMath = Object.freeze({ sma, ema, bollinger, rsi, macd, nineCount, joinBars });
+  globalThis.QookeyChartMath = Object.freeze({ sma, ema, bollinger, rsi, macd, nineCount, periodStart, periodEnd, joinBars });
 })();
