@@ -374,8 +374,24 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
 [KLineChart](https://github.com/klinecharts/KLineChart) 10.1.1 (Apache-2.0), kept in
 `web/assets/vendor` with its licence and loaded only when the page is opened.
 
-- Bars come from `coin-plans/bars/`, up to 500 closed bars for 1H, 4H, 1D and 1W. 3D joins
-  the daily bars. A coin without that file shows the 90 bars of its plan, without volume.
+- The source is Pionex unless the reader picks another. Its closed bars come from
+  `coin-plans/bars/`: 15M, 1H and 4H since 2026-09-04, 1D since the listing, and 1W. 30M joins
+  the 15M bars; 3D, 1M and 3M join the daily bars. From 4H on, the hourly bars and the live
+  price add the bar that is still open. A coin without a file shows the 90 bars of its plan,
+  without volume.
+- The other source is the spot market of Binance, for crypto only. `binance-spot.js` reads it
+  from the browser of the reader, without a key: up to 1,000 bars at a time from
+  `data-api.binance.vision`, more when the reader scrolls back, and the open bar and the price
+  from `data-stream.binance.vision`. Binance
+  [allows](https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/rate-limits)
+  a weight of 6,000 a minute for one address, and a page of bars costs 2. It
+  [allows](https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md)
+  300 connections in five minutes; the page holds one, waits longer after each failure and
+  closes it when the tab is hidden. When a coin is missing there, or its price is more than 10%
+  from Pionex, the chart shows Pionex and says so.
+- Binance is for looking at the chart only. Plans, strategies and the simulated account read
+  Pionex, and the prices of a plan are not drawn on Binance candles. Bars shorter than a day of
+  2026-08-28 to 2026-09-03 are never requested from either source.
 - `chart-math.js` holds the indicators: EMA, SMA, Bollinger Bands, RSI, MACD and a
   nine-count. `tests/fixtures/chart_indicators_v0_1.json` holds them to the formulas of
   `technical.py`. They are for reading a chart. None of them is a validated signal.
@@ -392,7 +408,8 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
 - Lines, periods and settings stay in the browser of the reader, under `qookey-chart` and
   `qookey-chart-lines`. They are never sent anywhere.
 - The plan of the chosen period stands beside the chart, and its entry, stop and target are
-  drawn on it from the bar that gave it. A plan that has ended is not drawn. 3D has no plans.
+  drawn on it from the bar that gave it. A plan that has ended is not drawn. Only 1H, 4H, 1D
+  and 1W have plans.
   Below it stand the five strategies that did best in the present situation of the coin.
 - The latest price follows the live relay as on the plans page.
 

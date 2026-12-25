@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 require("../web/assets/js/chart-math.js");
-const { sma, ema, bollinger, rsi, macd, nineCount, joinBars } = globalThis.QookeyChartMath;
+const { sma, ema, bollinger, rsi, macd, nineCount, joinBars, periodEnd, periodStart } = globalThis.QookeyChartMath;
 // Written by the Python indicators that the trading plans use. tests/test_chart_indicators_v0_1.py checks it.
 const { closes, at } = require("./fixtures/chart_indicators_v0_1.json");
 
@@ -39,10 +39,26 @@ test("the nine-count keeps finished counts and the one still running", () => {
   assert.deepEqual(nineCount([5, 5, 5, 5, 5]), [0, 0, 0, 0, 0]);
 });
 
-test("three-day bars join complete groups only", () => {
+test("longer periods begin where those of common charting sites do", () => {
+  const starts = (period, day) => new Date(periodStart(period, Date.parse(day))).toISOString().slice(0, 16);
+  const ends = (period, day) => new Date(periodEnd(period, Date.parse(day))).toISOString().slice(0, 16);
+  const day = "2026-12-25T13:47:00Z";
+  assert.deepEqual(["15M", "30M", "1H", "4H", "1D", "3D", "1W", "1MO", "3MO"].map(period => [starts(period, day), ends(period, day)]), [
+    ["2026-12-25T13:45", "2026-12-25T14:00"], ["2026-12-25T13:30", "2026-12-25T14:00"],
+    ["2026-12-25T13:00", "2026-12-25T14:00"], ["2026-12-25T12:00", "2026-12-25T16:00"],
+    ["2026-12-25T00:00", "2026-12-26T00:00"], ["2026-12-25T00:00", "2026-12-28T00:00"],
+    ["2026-12-21T00:00", "2026-12-28T00:00"], ["2026-12-01T00:00", "2027-01-01T00:00"],
+    ["2026-10-01T00:00", "2027-01-01T00:00"]
+  ]);
+});
+
+test("joined bars keep a first and a last group that are not complete", () => {
   const day = 86_400_000;
   const bar = (number, open, high, low, close) => ({ timestamp: number * day, open, high, low, close, volume: number });
   assert.deepEqual(joinBars([
     bar(2, 1, 1, 1, 1), bar(3, 10, 12, 9, 11), bar(4, 11, 15, 10, 14), bar(5, 14, 14, 7, 8), bar(6, 8, 9, 8, 9)
-  ], 3), [{ timestamp: 3 * day, open: 10, high: 15, low: 7, close: 8, volume: 12 }]);
+  ], "3D"), [
+    { timestamp: day, open: 1, high: 12, low: 1, close: 11, volume: 5 },
+    { timestamp: 4 * day, open: 11, high: 15, low: 7, close: 9, volume: 15 }
+  ]);
 });
