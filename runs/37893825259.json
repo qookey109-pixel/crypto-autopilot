@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-09T06:29:56Z",
+  "display_title": "TEMP NEVER MERGE: read-only audit three existing Shadow artifacts",
+  "event": "pull_request",
+  "head_branch": "audit/shadow-existing-three-batch-temp-20261009",
+  "head_sha": "0c1f2c4a4e9d8f692ce1cd41012c5fcf637901ce",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37893825259",
+  "id": 37893825259,
+  "log": {
+    "bytes": 25482,
+    "path": "logs/37893825259.log.gz",
+    "sha256": "85ef1cba91f63a429ee209d0c4e6f263a64c26c8d285504539e0f45d43222f13"
+  },
+  "name": "Shadow Existing Three-Batch Audit TEMP (Never Merge)",
+  "path": ".github/workflows/shadow-existing-three-artifact-audit-temp.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-09T06:29:56Z",
+  "status": "completed",
+  "updated_at": "2026-10-09T06:30:09Z"
+}

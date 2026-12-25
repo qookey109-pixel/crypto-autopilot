@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-23T08:31:18Z",
+      "digest": "sha256:44edd99600a1dcff5b86aabaa39d2ebd1b713259cb6b17acf9f2145773ee9bdf",
+      "expires_at": "2027-03-23T08:15:23Z",
+      "files": [
+        {
+          "bytes": 24008,
+          "path": "artifacts/51284370153/family-evaluation-51284370153/report.json",
+          "sha256": "362753083e791c373f1b321bbca93f4d72d5c482c1ab18c163630de607e49faa"
+        }
+      ],
+      "id": 17642647938,
+      "name": "family-evaluation-51284370153"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-23T08:15:21Z",
+  "display_title": "Family evaluation funding-portfolio-earlier-years-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "291d6f64ac6c1c913d73c9486b3d0236ca55c64e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51284370153",
+  "id": 51284370153,
+  "name": "Family evaluation funding-portfolio-earlier-years-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 22,
+  "run_started_at": "2026-12-23T08:15:21Z",
+  "status": "completed",
+  "updated_at": "2026-12-23T08:31:21Z"
+}

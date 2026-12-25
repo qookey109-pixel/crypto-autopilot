@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-11-25T01:57:52Z",
+  "display_title": "Prepare GitHub run binding for prepaid Paper runtime",
+  "event": "pull_request",
+  "head_branch": "codex/paper-run-ticket-binding",
+  "head_sha": "83805d93a14317f1ff126f5460f6862dd73d14b0",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/45529527837",
+  "id": 45529527837,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3662,
+  "run_started_at": "2026-11-25T01:57:52Z",
+  "status": "completed",
+  "updated_at": "2026-11-25T01:59:15Z"
+}

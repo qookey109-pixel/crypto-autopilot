@@ -1,0 +1,62 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-11-30T06:23:24Z",
+      "digest": "sha256:7d26895edeb224f982479138ecfa0c8466fb5607dbbe63fcc3466873b76c91c8",
+      "expires_at": "2026-12-30T06:23:23Z",
+      "files": [
+        {
+          "bytes": 3560,
+          "path": "artifacts/46365755506/cloud-paper-r2-protocol-profile-46365755506-1/cloud-paper-r2-protocol-profile.json",
+          "sha256": "d0973bcf2df1bd6fb0776cb0c29488735d145c9f3e702a66d7fb5f0a5e0c8f4a"
+        }
+      ],
+      "id": 15352710836,
+      "name": "cloud-paper-r2-protocol-profile-46365755506-1"
+    },
+    {
+      "created_at": "2026-11-30T06:23:25Z",
+      "digest": "sha256:0e9dfa7d2eddb50b28804ee0579c702f7f69d5f6f8485fbcf812fc17618105cc",
+      "expires_at": "2026-12-30T06:23:24Z",
+      "files": [
+        {
+          "bytes": 8881,
+          "path": "artifacts/46365755506/cloud-paper-full-cycle-r2-46365755506-1/report.json",
+          "sha256": "43ad53044298ee83a0c07a5bdd7c4c5f0a30a0f3f9d2d8a9b5d5c89bf5cc121f"
+        }
+      ],
+      "id": 15352536281,
+      "name": "cloud-paper-full-cycle-r2-46365755506-1"
+    },
+    {
+      "created_at": "2026-11-30T06:23:23Z",
+      "digest": "sha256:2044a526614ef442b46b69dcc823716b0c818d2628fb75ee338c18a710db8704",
+      "expires_at": "2026-12-30T06:23:22Z",
+      "files": [
+        {
+          "bytes": 109749,
+          "path": "artifacts/46365755506/cloud-paper-storage-profile-46365755506-1/report.json.gz",
+          "sha256": "346be89353074865a3d872a1ea3b19c7c542fe4c5b0c2267aa826f69703b46ed"
+        }
+      ],
+      "id": 15352197143,
+      "name": "cloud-paper-storage-profile-46365755506-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-11-30T06:21:35Z",
+  "display_title": "Prepare GitHub run binding for prepaid Paper runtime",
+  "event": "pull_request",
+  "head_branch": "codex/paper-run-ticket-binding",
+  "head_sha": "de4f68e794b451dc2325b0a0fc7bbb538dbbbe57",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/46365755506",
+  "id": 46365755506,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3704,
+  "run_started_at": "2026-11-30T06:21:35Z",
+  "status": "completed",
+  "updated_at": "2026-11-30T06:23:30Z"
+}

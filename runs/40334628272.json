@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-26T13:53:49Z",
+  "display_title": "audit: existing Shadow ZIP feature coverage (temporary, do not merge)",
+  "event": "pull_request",
+  "head_branch": "codex/shadow-existing-feature-audit-20261026",
+  "head_sha": "71886a509d0c9f1fc867a730c74f9f153e48cf4a",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40334628272",
+  "id": 40334628272,
+  "log": {
+    "bytes": 30555,
+    "path": "logs/40334628272.log.gz",
+    "sha256": "e4969108998fcfc1a147644e64fb9bbb99c1ba34b04ccee022bd49ea0e3750fa"
+  },
+  "name": "Shadow Existing Feature Coverage Audit 2026-10-26 (temporary PR-only)",
+  "path": ".github/workflows/shadow-existing-feature-audit-20261026.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-26T13:53:49Z",
+  "status": "completed",
+  "updated_at": "2026-10-26T13:53:59Z"
+}

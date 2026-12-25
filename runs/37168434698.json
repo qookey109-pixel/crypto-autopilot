@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-04T01:34:39Z",
+  "display_title": "feat: bridge shared writer reservations to per-operation R2 budgets (…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "41878ffdb2ff98a935d352604c5a8664fd1d7cff",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37168434698",
+  "id": 37168434698,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 963,
+  "run_started_at": "2026-10-04T01:34:39Z",
+  "status": "completed",
+  "updated_at": "2026-10-04T01:35:45Z"
+}

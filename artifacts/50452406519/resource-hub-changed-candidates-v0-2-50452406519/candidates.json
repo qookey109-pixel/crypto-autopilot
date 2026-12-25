@@ -1,0 +1,325 @@
+{
+  "authority": {
+    "automatic_adapter_creation_authorized": false,
+    "automatic_execution_authorized": false,
+    "automatic_install_authorized": false,
+    "automatic_model_promotion_authorized": false,
+    "automatic_pull_request_authorized": false,
+    "automatic_strategy_mutation_authorized": false,
+    "formal_trade_plan_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "provider_access_authorized": false,
+    "public_catalog_read_authorized": true,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": true,
+    "source_switch_authorized": false,
+    "workflow_dispatch_only": false
+  },
+  "candidate_count": 9,
+  "candidates": [
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "low",
+      "integration_type": "strategy_validation",
+      "license": "MIT",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Finance / Crypto",
+        "Data / Analytics"
+      ],
+      "matched_signals": [
+        "crypto",
+        "trading",
+        "backtest",
+        "finance",
+        "risk"
+      ],
+      "name": "反詐投資王",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 100,
+      "resource_id": "anti-gambling-trader-tw",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto",
+        "trading",
+        "backtest",
+        "finance",
+        "risk"
+      ],
+      "url": "https://github.com/mars-tw/anti-gambling-trader-tw"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "trading_research",
+      "license": "AGPL-3.0",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Finance / Crypto",
+        "Data / Analytics"
+      ],
+      "matched_signals": [
+        "crypto",
+        "trading",
+        "finance",
+        "risk",
+        "market",
+        "portfolio"
+      ],
+      "name": "Fincept Terminal",
+      "open_source": true,
+      "pricing": "freemium",
+      "relevance_score": 100,
+      "resource_id": "fincept-corporation-finceptterminal",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto",
+        "trading",
+        "finance",
+        "risk"
+      ],
+      "url": "https://github.com/Fincept-Corporation/FinceptTerminal"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "trading_research",
+      "license": "MIT",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Finance / Crypto"
+      ],
+      "matched_signals": [
+        "crypto",
+        "trading",
+        "finance",
+        "market"
+      ],
+      "name": "Jev Trader",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 100,
+      "resource_id": "jarrodwatts-jev-trader",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto",
+        "trading",
+        "finance"
+      ],
+      "url": "https://github.com/jarrodwatts/jev-trader"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "strategy_validation",
+      "license": "Apache-2.0",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Finance / Crypto",
+        "Data / Analytics"
+      ],
+      "matched_signals": [
+        "crypto",
+        "trading",
+        "backtest",
+        "finance",
+        "risk",
+        "portfolio",
+        "exchange",
+        "sentiment"
+      ],
+      "name": "TradingAgents",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 100,
+      "resource_id": "tauricresearch-tradingagents",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto",
+        "trading",
+        "backtest",
+        "finance",
+        "risk",
+        "exchange",
+        "sentiment"
+      ],
+      "url": "https://github.com/TauricResearch/TradingAgents"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "trading_research",
+      "license": "MIT",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Finance / Crypto"
+      ],
+      "matched_signals": [
+        "crypto",
+        "finance"
+      ],
+      "name": "Stripe AI / MCP",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 98,
+      "resource_id": "stripe-ai-mcp",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto",
+        "finance"
+      ],
+      "url": "https://github.com/stripe/ai"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "high",
+      "integration_type": "market_intelligence",
+      "license": "Apache-2.0",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Data / Analytics",
+        "Search / Research",
+        "OSINT / Intelligence"
+      ],
+      "matched_signals": [
+        "crypto"
+      ],
+      "name": "Flowsint",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 90,
+      "resource_id": "reconurge-flowsint",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "crypto"
+      ],
+      "url": "https://github.com/reconurge/flowsint"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "strategy_validation",
+      "license": "MIT",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Data / Analytics",
+        "Search / Research"
+      ],
+      "matched_signals": [
+        "backtest",
+        "forecast"
+      ],
+      "name": "Hermes BackSearch Plugin",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 84,
+      "resource_id": "nousresearch-hermes-plugin-backsearch",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "backtest",
+        "forecast"
+      ],
+      "url": "https://github.com/NousResearch/hermes-plugin-backsearch"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "market_intelligence",
+      "license": "AGPL-3.0-only",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Data / Analytics",
+        "Search / Research",
+        "OSINT / Intelligence"
+      ],
+      "matched_signals": [
+        "geopolit"
+      ],
+      "name": "World Monitor",
+      "open_source": true,
+      "pricing": "freemium",
+      "relevance_score": 80,
+      "resource_id": "world-monitor",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "geopolit"
+      ],
+      "url": "https://github.com/koala73/worldmonitor"
+    },
+    {
+      "adapter_creation_authorized": false,
+      "automatic_execution_authorized": false,
+      "automatic_install_authorized": false,
+      "decision": "REVIEW_REQUIRED",
+      "integration_risk": "medium",
+      "integration_type": "research",
+      "license": "MIT",
+      "live_trading_authorized": false,
+      "matched_categories": [
+        "Search / Research"
+      ],
+      "matched_signals": [
+        "risk"
+      ],
+      "name": "Skill of Skills",
+      "open_source": true,
+      "pricing": "open-source",
+      "relevance_score": 39,
+      "resource_id": "skill-of-skills",
+      "resource_status": "active",
+      "strong_matched_signals": [
+        "risk"
+      ],
+      "url": "https://github.com/the911fund/skill-of-skills"
+    }
+  ],
+  "eligible_resource_count": 9,
+  "policy": {
+    "max_candidates": 50,
+    "minimum_score": 35,
+    "minimum_strong_signals_without_finance_category": 1,
+    "schema": "qookey-resource-hub-supply-chain-policy-v0.2",
+    "weak_domain_signals": [
+      "market",
+      "portfolio"
+    ]
+  },
+  "scanned_resource_count": 113,
+  "schema": "qookey-resource-hub-supply-chain-candidates-v0.1",
+  "source": {
+    "catalog_path": "data/resources.json",
+    "catalog_schema_version": "0.1",
+    "catalog_updated_at": "2026-12-19",
+    "commit_sha": "50c522cfe6ec25d9b790414ae2a91672a0263e31",
+    "ref": "main",
+    "repository": "qookey109-pixel/ai-resource-hub"
+  },
+  "status": "RESEARCH_ONLY"
+}

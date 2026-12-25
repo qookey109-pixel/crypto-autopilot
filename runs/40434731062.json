@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-27T01:48:22Z",
+  "display_title": "feat: bound live paper recovery with shared admission (#819)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "c42eb8a85fb81fea499ca4a91550c8b5ee02878f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40434731062",
+  "id": 40434731062,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3048,
+  "run_started_at": "2026-10-27T01:48:22Z",
+  "status": "completed",
+  "updated_at": "2026-10-27T01:49:59Z"
+}

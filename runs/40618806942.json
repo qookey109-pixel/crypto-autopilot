@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-28T02:04:52Z",
+  "display_title": "audit: replay one existing authenticated Shadow archive",
+  "event": "pull_request",
+  "head_branch": "codex/shadow-existing-replay-audit-20261028",
+  "head_sha": "759f6a07671590ffc007ae7cac36093c0f435f6d",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40618806942",
+  "id": 40618806942,
+  "log": {
+    "bytes": 33430,
+    "path": "logs/40618806942.log.gz",
+    "sha256": "959e94ffeea1b8a1f75bdacad47266bde6cd81503dc01c58aae664a9fb4b9522"
+  },
+  "name": "Shadow Existing Archive Causal Replay 2026-10-28 (temporary PR-only)",
+  "path": ".github/workflows/shadow-existing-replay-audit-20261028.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-28T02:04:52Z",
+  "status": "completed",
+  "updated_at": "2026-10-28T02:05:02Z"
+}

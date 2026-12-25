@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-11-10T08:19:54Z",
+  "display_title": "Cloud Paper GitHub Identity Diagnostic V0.3",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "46790a3268895a826e198b8cdacc7149af214e50",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42781787782",
+  "id": 42781787782,
+  "log": {
+    "bytes": 15585,
+    "path": "logs/42781787782.log.gz",
+    "sha256": "6ee235f5220a18e67d179b323c4493806496e6107a810a12130933cedf093408"
+  },
+  "name": "Cloud Paper GitHub Identity Diagnostic V0.3",
+  "path": ".github/workflows/cloud-paper-github-identity-diagnostic-v0-3.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-11-10T08:19:54Z",
+  "status": "completed",
+  "updated_at": "2026-11-10T08:20:03Z"
+}

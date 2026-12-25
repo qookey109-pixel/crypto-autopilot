@@ -1,0 +1,60 @@
+{
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "external_source_fetch": true,
+    "live_trading": false,
+    "production_r2_write": true,
+    "real_money_order": false
+  },
+  "generated_at_utc": "2026-11-05T09:35:27.585381Z",
+  "kol_forecasts": [],
+  "mode": "RESEARCH_ONLY",
+  "run_id": "github-42003525426-1",
+  "schema": "research-signal-layer-run-v0.2",
+  "source_snapshots": [
+    {
+      "body_sha256": "5c9dff0eaaaf705f3bd88a141bfa8488230cc60039fd7675936aaa7959a82c32",
+      "bytes": 336980,
+      "content_type": "text/html; charset=utf-8",
+      "description": "Capafy 是面向 Claude Agent、Codex、Hermes 與 OpenClaw Skills 的 AI Agent 商店。探索專家 Skill、在線執行，或上傳你自己的 Skill 開始獲利。",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1793871324768,
+      "source_id": "capafy_category_11",
+      "source_url": "https://capafy.ai/zh-hant/?category=11",
+      "status": "PARSED",
+      "title": "Capafy | Agent Skills 市集 | 發現頂尖專家 Skills"
+    },
+    {
+      "body_sha256": "6a013df7e8e89fe6435fc616a1dff3431c79ec0623b1229a14ee2bd83073243c",
+      "bytes": 241263,
+      "content_type": "text/html; charset=utf-8",
+      "description": "I built this Skill for research-only Bitcoin market-cycle monitoring using public/free data and indicators such as MA200, RSI, Fear & Greed…",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1793871326182,
+      "source_id": "capafy_btc_cycle_radar",
+      "source_url": "https://capafy.ai/zh-hant/agent/bitcoin-cycle-radar-btc-health-buzz/8672024464",
+      "status": "PARSED",
+      "title": "Bitcoin Cycle Radar — BTC Health & Buzz - Capafy"
+    },
+    {
+      "body_sha256": "d4b69ed712364e0914505506bbacf424d8b158d8f36c589d840639a56828ca05",
+      "bytes": 180481,
+      "content_type": "text/html; charset=UTF-8",
+      "description": "Only on X, don’t trust fake accs\n\nAI/Semi Supply Chains Research\n\nNothing is investment advice. No paid promos; may trade/hold names disc, views my own.",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1793871326989,
+      "source_id": "x_aleabitoreddit",
+      "source_url": "https://x.com/aleabitoreddit",
+      "status": "PARSED",
+      "title": "Serenity (@aleabitoreddit) on X"
+    }
+  ],
+  "status": "PASS"
+}

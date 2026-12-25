@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-12-25T14:12:20Z",
+  "display_title": "Coin plans V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "d91a779362b1d1c9cde1a4f161ef959b5c16a00a",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51797750460",
+  "id": 51797750460,
+  "log": {
+    "bytes": 66706,
+    "path": "logs/51797750460.log.gz",
+    "sha256": "fb5ac3d164eebda114717321c6021d116f6a2dbf50d4f43b75a2fa9f1f8b79ba"
+  },
+  "name": "Coin plans V0.1",
+  "path": ".github/workflows/coin-plans-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 104,
+  "run_started_at": "2026-12-25T14:12:20Z",
+  "status": "completed",
+  "updated_at": "2026-12-25T15:09:47Z"
+}

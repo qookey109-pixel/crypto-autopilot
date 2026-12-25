@@ -1,0 +1,60 @@
+{
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "external_source_fetch": true,
+    "live_trading": false,
+    "production_r2_write": true,
+    "real_money_order": false
+  },
+  "generated_at_utc": "2026-11-27T10:58:04.842771Z",
+  "kol_forecasts": [],
+  "mode": "RESEARCH_ONLY",
+  "run_id": "github-45986418181-1",
+  "schema": "research-signal-layer-run-v0.2",
+  "source_snapshots": [
+    {
+      "body_sha256": "469ae6c3524d34337fe6c0ada28f52aa68b350bca0af11fa02eda88d25daaaab",
+      "bytes": 356438,
+      "content_type": "text/html; charset=utf-8",
+      "description": "Capafy 是面向 Claude Agent、Codex、Hermes、OpenClaw 與 DeepSeek Harness Skills 的 AI Agent 商店。探索專家 Skill、在線執行，或上傳你自己的 Skill 開始獲利。",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1795777083445,
+      "source_id": "capafy_category_11",
+      "source_url": "https://capafy.ai/zh-hant/?category=11",
+      "status": "PARSED",
+      "title": "Capafy | Agent Skills 市集 | 發現頂尖專家 Skills"
+    },
+    {
+      "body_sha256": "4b87e78f799228bfde6e02288a344743fad5809831fc4164a85aba6eb3d54ea3",
+      "bytes": 210422,
+      "content_type": "text/html; charset=utf-8",
+      "description": "I built this Skill for research-only Bitcoin market-cycle monitoring using public/free data and indicators such as MA200, RSI, Fear & Greed…",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1795777084063,
+      "source_id": "capafy_btc_cycle_radar",
+      "source_url": "https://capafy.ai/zh-hant/agent/bitcoin-cycle-radar-btc-health-buzz/8672024464",
+      "status": "PARSED",
+      "title": "Bitcoin Cycle Radar — BTC Health & Buzz - Capafy"
+    },
+    {
+      "body_sha256": "a8c2a0c35500cb0b0fe234e9b97c4edf4bb44afc90ef6696c6e1bb84004b104a",
+      "bytes": 189063,
+      "content_type": "text/html; charset=UTF-8",
+      "description": "Only on X, don’t trust fake accs\n\nAI/Semi Supply Chains Research\n\nNothing is investment advice. No paid promos; may trade/hold names disc, views my own.",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1795777084842,
+      "source_id": "x_aleabitoreddit",
+      "source_url": "https://x.com/aleabitoreddit",
+      "status": "PARSED",
+      "title": "Serenity (@aleabitoreddit) on X"
+    }
+  ],
+  "status": "PASS"
+}

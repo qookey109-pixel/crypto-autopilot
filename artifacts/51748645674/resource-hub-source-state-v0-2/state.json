@@ -1,0 +1,37 @@
+{
+  "authority": {
+    "automatic_adapter_creation_authorized": false,
+    "automatic_execution_authorized": false,
+    "automatic_install_authorized": false,
+    "automatic_model_promotion_authorized": false,
+    "automatic_pull_request_authorized": false,
+    "automatic_strategy_mutation_authorized": false,
+    "formal_trade_plan_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "scheduled_public_catalog_read_authorized": true,
+    "source_switch_authorized": false
+  },
+  "decision": "NO_CHANGE",
+  "evaluation": {
+    "automatic_pull_request_created": false,
+    "candidate_changed_vs_previous": false,
+    "candidate_count": 13,
+    "candidate_evaluation_performed": false,
+    "candidate_fingerprint": "c23aa92272ad34a3250a2441e523d6c255704018b9cc953537bfd62564e267ac"
+  },
+  "schema": "qookey-resource-hub-change-watch-state-v0.2",
+  "source": {
+    "catalog_path": "data/resources.json",
+    "catalog_schema_version": "0.1",
+    "catalog_updated_at": "2026-12-21",
+    "current_commit": "dca760bb5046216de1033e7fb9ff297004642a02",
+    "previous_commit": "dca760bb5046216de1033e7fb9ff297004642a02",
+    "repository": "qookey109-pixel/ai-resource-hub",
+    "source_changed": false
+  },
+  "status": "NO_CHANGE"
+}

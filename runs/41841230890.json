@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-11-04T13:46:53Z",
+  "display_title": "Cloud Paper Billing Metadata Diagnostic V0.5",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "cfefbf4c19d3a327b52c09f20f9a1eb710ca3ee5",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/41841230890",
+  "id": 41841230890,
+  "log": {
+    "bytes": 22309,
+    "path": "logs/41841230890.log.gz",
+    "sha256": "d9cd3b8ae57b25b47784445e0e6dd8c42060908747ca3d646e481a9e2d043ff4"
+  },
+  "name": "Cloud Paper Billing Metadata Diagnostic V0.5",
+  "path": ".github/workflows/cloud-paper-billing-metadata-diagnostic-v0-5.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-11-04T13:46:53Z",
+  "status": "completed",
+  "updated_at": "2026-11-04T13:47:07Z"
+}

@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-09T03:15:36Z",
+  "display_title": "test: verify existing prospective Shadow artifact in GitHub Actions",
+  "event": "pull_request",
+  "head_branch": "codex/shadow-artifact-audit-20261009",
+  "head_sha": "037f0f2cd9df0ec0be5afe4e59623bacb04ae4b2",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37878449661",
+  "id": 37878449661,
+  "log": {
+    "bytes": 13508,
+    "path": "logs/37878449661.log.gz",
+    "sha256": "6218cdff6138e2d014bd122148b57f81d6ef96586298c6b9455e238ae7965230"
+  },
+  "name": "Prospective Shadow Artifact Read-Only Audit V0.1",
+  "path": ".github/workflows/prospective-shadow-artifact-audit-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-09T03:15:36Z",
+  "status": "completed",
+  "updated_at": "2026-10-09T03:15:41Z"
+}

@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-22T22:13:48Z",
+      "digest": "sha256:00402ab74a99c129d6d5f50310ab11b1e75145b3b72b80e7b4c600bfa9b52e2f",
+      "expires_at": "2027-03-22T22:01:33Z",
+      "files": [
+        {
+          "bytes": 25758,
+          "path": "artifacts/51181153212/family-evaluation-51181153212/report.json",
+          "sha256": "f414e76852f42c42e041c5eea4def3637aa39059ee9917a0b232e3617e1071fb"
+        }
+      ],
+      "id": 17600986034,
+      "name": "family-evaluation-51181153212"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-22T22:01:32Z",
+  "display_title": "Family evaluation volume-thrust-earlier-years-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "571aef2655d35b85a02f48af19e1f0fa1bb7925d",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51181153212",
+  "id": 51181153212,
+  "name": "Family evaluation volume-thrust-earlier-years-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 18,
+  "run_started_at": "2026-12-22T22:01:32Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T22:13:51Z"
+}

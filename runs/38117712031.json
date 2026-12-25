@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-11T06:20:01Z",
+  "display_title": "TEMP NEVER MERGE: verify existing Shadow #16 original ZIP with #15 bridge",
+  "event": "pull_request",
+  "head_branch": "audit/shadow-run16-existing-zip-temp-never-merge",
+  "head_sha": "a00a558315aaad918e52026cd76751d540bff028",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38117712031",
+  "id": 38117712031,
+  "log": {
+    "bytes": 25194,
+    "path": "logs/38117712031.log.gz",
+    "sha256": "8e5ce95a3a7db8f0a081f10f3430231469b584fffea7e0316e4239f30b9e30e5"
+  },
+  "name": "Shadow Run16 Original ZIP Read-Only Audit TEMP (Never Merge)",
+  "path": ".github/workflows/shadow-run16-original-zip-readonly-temp.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-11T06:20:01Z",
+  "status": "completed",
+  "updated_at": "2026-10-11T06:20:14Z"
+}

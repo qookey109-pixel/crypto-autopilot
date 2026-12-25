@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-12-10T09:21:36Z",
+  "display_title": "Queue one user-approved free D1 staging test behind environment review",
+  "event": "push",
+  "head_branch": "isolated/d1-correct-account-hosted-once",
+  "head_sha": "ab93388f5ab2a8c17bc754faf8e2ca1c02c0d05f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48513714620",
+  "id": 48513714620,
+  "log": {
+    "bytes": 11021,
+    "path": "logs/48513714620.log.gz",
+    "sha256": "53cae284a562558e6252710c1d690fa675c37f2f18cffc124ac80ab7f7c6a510"
+  },
+  "name": "New account D1 one-shot smoke",
+  "path": ".github/workflows/d1-correct-account-hosted-once.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-12-10T09:21:36Z",
+  "status": "completed",
+  "updated_at": "2026-12-10T09:25:44Z"
+}

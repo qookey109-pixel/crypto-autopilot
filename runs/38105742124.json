@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-11T02:37:16Z",
+  "display_title": "TEMP NEVER MERGE: audit six new original Shadow ZIPs with ninth-run bridge",
+  "event": "pull_request",
+  "head_branch": "audit/shadow-six-new-natural-artifacts-temp-20261011",
+  "head_sha": "417efbaecb8b21b162c374e40e52ff2711a90b18",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38105742124",
+  "id": 38105742124,
+  "log": {
+    "bytes": 31889,
+    "path": "logs/38105742124.log.gz",
+    "sha256": "3a603cdecbc8ca59475ad09b02c3237a650bf2c85ecbac1bf627871eaa1d54eb"
+  },
+  "name": "Shadow Six New Existing ZIPs Audit TEMP (Never Merge)",
+  "path": ".github/workflows/shadow-six-new-artifacts-readonly-audit-temp.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-11T02:37:16Z",
+  "status": "completed",
+  "updated_at": "2026-10-11T02:37:33Z"
+}

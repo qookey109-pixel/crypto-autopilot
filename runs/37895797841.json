@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-09T06:52:04Z",
+  "display_title": "TEMP NEVER MERGE: verify nine pre-existing natural Shadow ZIPs",
+  "event": "pull_request",
+  "head_branch": "audit/shadow-nine-natural-artifacts-temp-20261009",
+  "head_sha": "84088e53a607bd6a8a475182215b206ba331453e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37895797841",
+  "id": 37895797841,
+  "log": {
+    "bytes": 31152,
+    "path": "logs/37895797841.log.gz",
+    "sha256": "e4eefa410a053b9419aaa73d4cc71108b42f77fd1c2879d4e8b914550fe16bfb"
+  },
+  "name": "Shadow Nine Existing ZIPs Audit TEMP (Never Merge)",
+  "path": ".github/workflows/shadow-nine-artifacts-readonly-audit-temp.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-09T06:52:04Z",
+  "status": "completed",
+  "updated_at": "2026-10-09T06:52:22Z"
+}

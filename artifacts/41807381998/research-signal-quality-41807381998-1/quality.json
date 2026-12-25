@@ -1,0 +1,45 @@
+{
+  "age_seconds": 80,
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "holdout_access": false,
+    "live_trading": false,
+    "provider_access": false,
+    "r2_exact_object_read_only": true,
+    "r2_list": false,
+    "r2_write": false,
+    "real_money_order": false
+  },
+  "decision": "EVALUATED",
+  "evaluated_at_utc": "2026-11-04T09:25:49.328883Z",
+  "execution_provenance": {
+    "expected_signal_run_id": "github-41807139478-1",
+    "quality_head_sha": "391a2bb52ee1c43b5c5ed5901833f30be1b8efab",
+    "quality_workflow_run_attempt": "1",
+    "quality_workflow_run_id": "41807381998",
+    "source_head_sha": "391a2bb52ee1c43b5c5ed5901833f30be1b8efab",
+    "source_workflow_run_id": "41807139478",
+    "trigger_event": "workflow_run"
+  },
+  "expected_run_id": "github-41807139478-1",
+  "failed_source_count": 1,
+  "forecast_count": 0,
+  "generated_at_utc": "2026-11-04T09:24:28.444463Z",
+  "lineage": "PASS",
+  "manifest_sha256": "fa7c425cd42ae9e2d29b6acb514629951d117d467fb0c558cc81b9b4c3485ea6",
+  "max_age_seconds": 129600,
+  "objects_read": [
+    "research/signal-layer/v0-2/latest.json",
+    "research/signal-layer/v0-2/runs/run=github-41807139478-1/manifest.json",
+    "research/signal-layer/v0-2/runs/run=github-41807139478-1/signals.json"
+  ],
+  "parsed_source_count": 2,
+  "payload_sha256": "29d82decdde331ec24ca2d3ddb7f63550919e06ef7fa80ab3a2e7c0faa553e82",
+  "quality": "METADATA_ONLY",
+  "run_id": "github-41807139478-1",
+  "schema": "research-signal-quality-v0.1",
+  "source_binding": "MATCHED_TRIGGERING_RUN",
+  "source_count": 3,
+  "status": "PASS"
+}

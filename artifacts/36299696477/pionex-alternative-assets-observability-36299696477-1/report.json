@@ -1,0 +1,95 @@
+{
+  "added_count": 0,
+  "authority": {
+    "automatic_model_promotion_authorized": false,
+    "formal_trade_plan_authorized": false,
+    "historical_materialization_authorized": false,
+    "live_trading_authorized": false,
+    "metadata_only": true,
+    "private_api_authorized": false,
+    "real_money_order_authorized": false,
+    "training_authorized": false
+  },
+  "authority_receipt_status": "AUTHORIZED_AFTER_V0_10_WINDOW",
+  "candidate_registry_count": 125,
+  "capacity_reference_gb": 0.94252032,
+  "catalog_diff_status": "PASS",
+  "catalog_validation_status": "REVIEW_REQUIRED",
+  "matched_counts_by_class": {
+    "etf_or_fund_token": 18,
+    "metal_or_other_asset": 4,
+    "us_equity_token": 58
+  },
+  "matched_market_count": 80,
+  "observed_at_utc": "2026-09-27T06:18:30Z",
+  "observed_pionex_perp_count": 606,
+  "operations": {
+    "provider_symbol_metadata_requests_performed": 1,
+    "r2_catalog_evidence_written": true,
+    "r2_catalog_lineage_read_performed": true
+  },
+  "provider": "pionex_public_futures",
+  "r2": {
+    "current_bucket_bytes_before_write": 612424774,
+    "hard_stop_bytes": 8000000000,
+    "latest_pointer_written_last": true,
+    "live_trading_authorized": false,
+    "objects": [
+      {
+        "action": "UPLOAD",
+        "bucket": "qookey-crypto-autopilot-data",
+        "bytes": 45230,
+        "etag": "4307ef943da5134e2ba01c8f4c30e562",
+        "key": "catalogs/pionex_public_futures/alternative-assets-observability-v0.2/runs/run=github-36299696477-1/catalog.json",
+        "role": "catalog",
+        "sha256": "85697dab1460e544764ecba16593bdc25af5472b0f76c2a590e7edd6375239de"
+      },
+      {
+        "action": "UPLOAD",
+        "bucket": "qookey-crypto-autopilot-data",
+        "bytes": 4075,
+        "etag": "b9e71ca169c05c0972d2ffb39cfd84ca",
+        "key": "catalogs/pionex_public_futures/alternative-assets-observability-v0.2/runs/run=github-36299696477-1/analysis.json",
+        "role": "analysis",
+        "sha256": "ad6bc4625e6b85f015e94031a11c63b6154cbd7141485971ea493632a463367c"
+      },
+      {
+        "action": "UPLOAD",
+        "bucket": "qookey-crypto-autopilot-data",
+        "bytes": 2569,
+        "etag": "efe17505e24973f5ff63fc18075d6270",
+        "key": "catalogs/pionex_public_futures/alternative-assets-observability-v0.2/runs/run=github-36299696477-1/safe_projection.json",
+        "role": "safe_projection",
+        "sha256": "064badb48cacb9e001dfbdb35402d251f4891e82e9ea74c2fd71940edf7e8151"
+      },
+      {
+        "action": "UPLOAD",
+        "bucket": "qookey-crypto-autopilot-data",
+        "bytes": 1084,
+        "etag": "9b1d551f7297712795700ceae8a759f5",
+        "key": "catalogs/pionex_public_futures/alternative-assets-observability-v0.2/runs/run=github-36299696477-1/manifest.json",
+        "role": "manifest",
+        "sha256": "0fc8df3034c01d0de12a6f88f36d5790be236e8532128df4318c1580f4a7b831"
+      },
+      {
+        "action": "UPLOAD",
+        "bucket": "qookey-crypto-autopilot-data",
+        "bytes": 918,
+        "etag": "09777cd6f23e8d1c5d30a40eea687419",
+        "key": "catalogs/pionex_public_futures/alternative-assets-observability-v0.2/latest.json",
+        "role": "latest_pointer",
+        "sha256": "63d9b26bc424386b3104d2f6c9790a54a2985de5a72d52a32c3ac1dffd669d6e"
+      }
+    ],
+    "planned_write_bytes": 53876,
+    "r2_writes_performed": true,
+    "replacement_holdout_accessed": false,
+    "stage": "PIONEX_ALTERNATIVE_ASSETS_OBSERVABILITY_PUBLISHED_V0_2",
+    "status": "PASS"
+  },
+  "removed_count": 0,
+  "run_id": "github-36299696477-1",
+  "schema": "pionex-alternative-assets-observability-run-report-v0.2",
+  "stage": "PIONEX_ALTERNATIVE_ASSETS_OBSERVABILITY_PUBLISHED_V0_2",
+  "status": "REVIEW_REQUIRED"
+}

@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-22T11:34:09Z",
+      "digest": "sha256:86c37f00d056950468b202753a9872a840c939372ec7f599e2bc12fb527c0cb9",
+      "expires_at": "2027-03-22T11:04:09Z",
+      "files": [
+        {
+          "bytes": 196844,
+          "path": "artifacts/51041151205/family-evaluation-51041151205/report.json.gz",
+          "sha256": "1cff3c7369f340951df5698afa9f155ca6c940e18d0b8efef7b2a984f83d48e6"
+        }
+      ],
+      "id": 17542390867,
+      "name": "family-evaluation-51041151205"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-22T11:04:08Z",
+  "display_title": "Family evaluation pionex-all-coin-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "18cf521f648a0d19eb1788f2b555113009b1e2bb",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51041151205",
+  "id": 51041151205,
+  "name": "Family evaluation pionex-all-coin-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 9,
+  "run_started_at": "2026-12-22T11:04:08Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T11:34:14Z"
+}

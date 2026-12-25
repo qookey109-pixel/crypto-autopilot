@@ -1,0 +1,60 @@
+{
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "external_source_fetch": true,
+    "live_trading": false,
+    "production_r2_write": true,
+    "real_money_order": false
+  },
+  "generated_at_utc": "2026-11-10T09:57:53.997219Z",
+  "kol_forecasts": [],
+  "mode": "RESEARCH_ONLY",
+  "run_id": "github-42794995331-1",
+  "schema": "research-signal-layer-run-v0.2",
+  "source_snapshots": [
+    {
+      "body_sha256": "f6a6e038279b43f006adf360f12c9b62bd786652031fb30b31bc31700a4711bd",
+      "bytes": 342511,
+      "content_type": "text/html; charset=utf-8",
+      "description": "Capafy 是面向 Claude Agent、Codex、Hermes 與 OpenClaw Skills 的 AI Agent 商店。探索專家 Skill、在線執行，或上傳你自己的 Skill 開始獲利。",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1794304673080,
+      "source_id": "capafy_category_11",
+      "source_url": "https://capafy.ai/zh-hant/?category=11",
+      "status": "PARSED",
+      "title": "Capafy | Agent Skills 市集 | 發現頂尖專家 Skills"
+    },
+    {
+      "body_sha256": "21b79d061c4e5258fe830df363244d2dbd83ecb00dcb30e581560ac7ed3a15dd",
+      "bytes": 239205,
+      "content_type": "text/html; charset=utf-8",
+      "description": "I built this Skill for research-only Bitcoin market-cycle monitoring using public/free data and indicators such as MA200, RSI, Fear & Greed…",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1794304673907,
+      "source_id": "capafy_btc_cycle_radar",
+      "source_url": "https://capafy.ai/zh-hant/agent/bitcoin-cycle-radar-btc-health-buzz/8672024464",
+      "status": "PARSED",
+      "title": "Bitcoin Cycle Radar — BTC Health & Buzz - Capafy"
+    },
+    {
+      "body_sha256": null,
+      "bytes": 0,
+      "content_type": null,
+      "description": null,
+      "error": "HTTP Error 403: Forbidden",
+      "forecast_count": 0,
+      "http_status": null,
+      "retrieved_at_ms": 1794304673908,
+      "source_id": "x_aleabitoreddit",
+      "source_url": "https://x.com/aleabitoreddit",
+      "status": "FETCH_FAILED",
+      "title": null
+    }
+  ],
+  "status": "PASS"
+}

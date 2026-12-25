@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-25T10:09:32Z",
+  "display_title": "audit(shadow): ephemeral read-only audit of existing natural run 40162915838 ZIP",
+  "event": "pull_request",
+  "head_branch": "codex/shadow-archived-zip-readonly-audit-20261025",
+  "head_sha": "53f230d2d92e7ac50d884d5e09a1802b6a8c024b",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40183609493",
+  "id": 40183609493,
+  "log": {
+    "bytes": 25035,
+    "path": "logs/40183609493.log.gz",
+    "sha256": "9b55b0af66c278f9fa726b3b36552538939e209514801aa3daabdcaedac74a4c"
+  },
+  "name": "Shadow Existing Original ZIP Audit 2026-10-25 (temporary PR-only)",
+  "path": ".github/workflows/shadow-archive-original-zip-audit-20261025.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-25T10:09:32Z",
+  "status": "completed",
+  "updated_at": "2026-10-25T10:09:41Z"
+}

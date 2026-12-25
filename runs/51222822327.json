@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-23T02:12:38Z",
+      "digest": "sha256:e4510526ec79974ae4ac6227ade7cb77c3a0ee9cd8db076610c326c2aa2141bc",
+      "expires_at": "2027-03-23T01:54:16Z",
+      "files": [
+        {
+          "bytes": 134785,
+          "path": "artifacts/51222822327/family-evaluation-51222822327/report.json.gz",
+          "sha256": "f9cd71e28794d0063fefbb10d8852568c0f5ef9f202d71320d30f231e7789a6e"
+        }
+      ],
+      "id": 17616144461,
+      "name": "family-evaluation-51222822327"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-23T01:54:14Z",
+  "display_title": "Family evaluation coin-rotation-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "42c936c7966142371682472c5b84e66614e84171",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51222822327",
+  "id": 51222822327,
+  "name": "Family evaluation coin-rotation-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 20,
+  "run_started_at": "2026-12-23T01:54:14Z",
+  "status": "completed",
+  "updated_at": "2026-12-23T02:12:41Z"
+}

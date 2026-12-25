@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-27T01:27:16Z",
+  "display_title": "feat: one shared budget for research acquisition and publication",
+  "event": "pull_request",
+  "head_branch": "codex/shared-signal-collection-20261026",
+  "head_sha": "d23402ffc26e0e7a541df3ce6cba8a4b9cc1e6d6",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40432651658",
+  "id": 40432651658,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3041,
+  "run_started_at": "2026-10-27T01:27:16Z",
+  "status": "completed",
+  "updated_at": "2026-10-27T01:28:56Z"
+}

@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "cancelled",
+  "created_at": "2026-12-25T00:21:28Z",
+  "display_title": "Research traders V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "da8fb0e1503bbf406b834d75acf2734a8ac25a0a",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51693194107",
+  "id": 51693194107,
+  "log": {
+    "bytes": 57488,
+    "path": "logs/51693194107.log.gz",
+    "sha256": "7fe6c83cabd968fdf6754cc5873a0764351097bbab0fdb12d3d3438db9a7bf57"
+  },
+  "name": "Research traders V0.1",
+  "path": ".github/workflows/research-traders-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 80,
+  "run_started_at": "2026-12-25T00:21:28Z",
+  "status": "completed",
+  "updated_at": "2026-12-25T00:25:41Z"
+}

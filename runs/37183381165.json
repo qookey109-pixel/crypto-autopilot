@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-10-04T06:38:14Z",
+  "display_title": "Cloud Paper Billing History V0.3 Bounded Review",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "5a76dd8bb09017d62949c062af5d10008f24354e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37183381165",
+  "id": 37183381165,
+  "log": {
+    "bytes": 22238,
+    "path": "logs/37183381165.log.gz",
+    "sha256": "3f70a4635c0b09fbdf6013503ff61b1a8340762e2c10179efb6692d738614f02"
+  },
+  "name": "Cloud Paper Billing History V0.3 Bounded Review",
+  "path": ".github/workflows/cloud-paper-billing-history-v0-3.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-10-04T06:38:14Z",
+  "status": "completed",
+  "updated_at": "2026-10-04T06:38:24Z"
+}

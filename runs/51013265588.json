@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-12-22T08:41:12Z",
+  "display_title": "Trend Family Historical Evaluation V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "14cc80940982db10b994f386345b391a4fcf5217",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51013265588",
+  "id": 51013265588,
+  "log": {
+    "bytes": 25339,
+    "path": "logs/51013265588.log.gz",
+    "sha256": "0367da534a99c2d6b6f9f98a660bef41a2b345f61213a0dfa3f785ba2ab1adf7"
+  },
+  "name": "Trend Family Historical Evaluation V0.1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-12-22T08:41:12Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T08:41:41Z"
+}

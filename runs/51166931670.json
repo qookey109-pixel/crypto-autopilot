@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-22T21:29:49Z",
+      "digest": "sha256:218d6be3635a4c6f089d93deedfbce1f4514ab383d638f8ff6dd3d975a3ba040",
+      "expires_at": "2027-03-22T20:52:23Z",
+      "files": [
+        {
+          "bytes": 264017,
+          "path": "artifacts/51166931670/family-evaluation-51166931670/report.json.gz",
+          "sha256": "75c489d507bd290ff1c0c3ceb63bc1e1b0af78e5bf9c71941ef08b48f66f4211"
+        }
+      ],
+      "id": 17596800807,
+      "name": "family-evaluation-51166931670"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-22T20:52:22Z",
+  "display_title": "Family evaluation generated-pionex-batch-1-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "96189823b59de4e0608f4ae5e4a51c4056e461f6",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51166931670",
+  "id": 51166931670,
+  "name": "Family evaluation generated-pionex-batch-1-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 16,
+  "run_started_at": "2026-12-22T20:52:22Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T21:29:51Z"
+}

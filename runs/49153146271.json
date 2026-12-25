@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-13T19:26:38Z",
+      "digest": "sha256:a777159ded2870a3e3175d3f61da3d062492aacbedc76d6d4bd1243e4753959d",
+      "expires_at": "2027-03-13T19:25:55Z",
+      "files": [
+        {
+          "bytes": 919,
+          "path": "artifacts/49153146271/binance-usdm-core100-fingerprint-v0-2-49153146271-1/report.json",
+          "sha256": "524b29894cbc5dd3afbc6e88fc11bbded6aeccc813238dbc7eaefe670e77574b"
+        }
+      ],
+      "id": 16692471784,
+      "name": "binance-usdm-core100-fingerprint-v0-2-49153146271-1"
+    }
+  ],
+  "conclusion": "failure",
+  "created_at": "2026-12-13T19:25:54Z",
+  "display_title": "Core100 fingerprint check 20",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "7abae685fca043f5d9bdf23665551d44c4f7aa7f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49153146271",
+  "id": 49153146271,
+  "name": "Core100 fingerprint check 20",
+  "path": ".github/workflows/binance-usdm-detailed-training-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 20,
+  "run_started_at": "2026-12-13T19:25:54Z",
+  "status": "completed",
+  "updated_at": "2026-12-13T19:26:41Z"
+}

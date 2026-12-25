@@ -1,0 +1,53 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-12T03:35:24Z",
+      "digest": "sha256:ffb602150690e2a5ed51c4306565aa24bf7ee5b4062362c35c651d6945356915",
+      "expires_at": "2026-12-26T03:35:23Z",
+      "files": [
+        {
+          "bytes": 425,
+          "path": "artifacts/48925916371/acceptance-paper-48925916371-1/account.json",
+          "sha256": "d4bc9e64f97087997377993a32288ba742561fdf855b02f0cd45ad51dcd5f9c6"
+        },
+        {
+          "bytes": 3637,
+          "path": "artifacts/48925916371/acceptance-paper-48925916371-1/synthetic.json",
+          "sha256": "b3b7d1f81a27b4093a2567529086fe872e4a6b3532e1dc7502d02a85ec2a03cb"
+        }
+      ],
+      "id": 16595976471,
+      "name": "acceptance-paper-48925916371-1"
+    },
+    {
+      "created_at": "2026-12-12T03:35:52Z",
+      "digest": "sha256:3a98ee98261f038a2fd2bac0475df693638d9d12b6d6cf5d0943aca3f6c3a357",
+      "expires_at": "2026-12-26T03:35:51Z",
+      "files": [
+        {
+          "bytes": 192015,
+          "path": "artifacts/48925916371/acceptance-history-48925916371-1/history.json.gz",
+          "sha256": "addc29867e86737e589511675a8317e47930055220006c1aff34834639eb8d9c"
+        }
+      ],
+      "id": 16595377219,
+      "name": "acceptance-history-48925916371-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-12T03:34:59Z",
+  "display_title": "Verify paper restart, synthetic fills and bounded historical market replay",
+  "event": "pull_request",
+  "head_branch": "verify/paper-history-20261212",
+  "head_sha": "b2de00fb8165d3db200cb4b2d66e72fb0bd23b69",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48925916371",
+  "id": 48925916371,
+  "name": "Paper and history acceptance",
+  "path": ".github/workflows/paper-history-acceptance.yml",
+  "run_attempt": 1,
+  "run_number": 2,
+  "run_started_at": "2026-12-12T03:34:59Z",
+  "status": "completed",
+  "updated_at": "2026-12-12T03:35:55Z"
+}

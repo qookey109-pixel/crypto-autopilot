@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-22T16:00:10Z",
+      "digest": "sha256:a13fa5f9abd9a8a89f639c9428129c8657b96511298d65a8d43c2c1337ddc241",
+      "expires_at": "2027-03-22T15:51:30Z",
+      "files": [
+        {
+          "bytes": 53361,
+          "path": "artifacts/51101277730/family-evaluation-51101277730/report.json",
+          "sha256": "c9eff643f672858f97c3f16af71ed22961f62adf01876117783dff2079c8bcb1"
+        }
+      ],
+      "id": 17565292814,
+      "name": "family-evaluation-51101277730"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-22T15:51:29Z",
+  "display_title": "Family evaluation daily-breakout-earlier-years-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "c180cf1f235f1dab317ddd59b0eabf8e3fc1dd6c",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51101277730",
+  "id": 51101277730,
+  "name": "Family evaluation daily-breakout-earlier-years-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 12,
+  "run_started_at": "2026-12-22T15:51:29Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T16:00:14Z"
+}

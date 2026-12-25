@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-12-15T01:33:22Z",
+  "display_title": "GitHub Paper one-time public acceptance V0.2",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "0857c230aff24f8408a04263f118dbcc6be0e70e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49439264626",
+  "id": 49439264626,
+  "log": {
+    "bytes": 96145,
+    "path": "logs/49439264626.log.gz",
+    "sha256": "eb7b061db78bdb886f37ce33a368d97514d5a34bb55f2e1db024c090f4d6a1d0"
+  },
+  "name": "GitHub Paper one-time public acceptance V0.2",
+  "path": ".github/workflows/github-paper-market-once-v0-2.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-12-15T01:33:22Z",
+  "status": "completed",
+  "updated_at": "2026-12-15T01:35:00Z"
+}

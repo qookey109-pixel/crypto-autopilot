@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-11-09T19:14:44Z",
+      "digest": "sha256:3a48a1e0113f1b6271dd11b045911b9c7e006e4a9cabc6b338ffbec6743ebf6b",
+      "expires_at": "2027-02-07T19:14:01Z",
+      "files": [
+        {
+          "bytes": 10395,
+          "path": "artifacts/42681369796/research-automation-health-v0-2-42681369796-1/health.json",
+          "sha256": "07fc7cd32a7265d66a32c2b4c5fc3ccfa50f497e0524841ec5d2aadd20865b50"
+        }
+      ],
+      "id": 13701639262,
+      "name": "research-automation-health-v0-2-42681369796-1"
+    }
+  ],
+  "conclusion": "failure",
+  "created_at": "2026-11-09T19:14:00Z",
+  "display_title": "Research Automation Health V0.2",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "8d775cf68d292dfc9ae280e058add9a4314077e5",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42681369796",
+  "id": 42681369796,
+  "name": "Research Automation Health V0.2",
+  "path": ".github/workflows/research-automation-health-v0-2.yml",
+  "run_attempt": 1,
+  "run_number": 324,
+  "run_started_at": "2026-11-09T19:14:00Z",
+  "status": "completed",
+  "updated_at": "2026-11-09T19:14:47Z"
+}

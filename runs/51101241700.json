@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "cancelled",
+  "created_at": "2026-12-22T15:51:19Z",
+  "display_title": "Family evaluation generated-pionex-batch-1-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "c180cf1f235f1dab317ddd59b0eabf8e3fc1dd6c",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51101241700",
+  "id": 51101241700,
+  "log": {
+    "bytes": 23992,
+    "path": "logs/51101241700.log.gz",
+    "sha256": "c164432e2d30bb8230b4adfc86b37026320621f2189f1d23a74a56099c562c93"
+  },
+  "name": "Family evaluation generated-pionex-batch-1-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 11,
+  "run_started_at": "2026-12-22T15:51:19Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T15:55:21Z"
+}

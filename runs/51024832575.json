@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-12-22T09:41:00Z",
+  "display_title": "Trial Kronos mini and TimesFM 2.5 on synthetic candles",
+  "event": "pull_request",
+  "head_branch": "claude/project-thread-tvd8vz",
+  "head_sha": "c29cedc55307db8894cee82b944f29e2083def23",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51024832575",
+  "id": 51024832575,
+  "log": {
+    "bytes": 34743,
+    "path": "logs/51024832575.log.gz",
+    "sha256": "a43263c3e452b627f46982c653a6737352a0ce435472faac3028e00906f0a23c"
+  },
+  "name": "Forecast model trial V0.1",
+  "path": ".github/workflows/forecast-model-trial-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 3,
+  "run_started_at": "2026-12-22T09:41:00Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T09:44:20Z"
+}

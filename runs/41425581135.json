@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-11-02T10:03:17Z",
+      "digest": "sha256:82885d8a357f7ae6c743fd283e25822a89e84f459e40ba0491b80978bd63a71a",
+      "expires_at": "2027-01-31T10:02:55Z",
+      "files": [
+        {
+          "bytes": 1525,
+          "path": "artifacts/41425581135/research-signal-quality-41425581135-1/quality.json",
+          "sha256": "277e55a873b72c6683d6246bd2fc54b3c94d82c19c79b745dd2dba4fe8336d8f"
+        }
+      ],
+      "id": 13132395764,
+      "name": "research-signal-quality-41425581135-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-11-02T10:02:55Z",
+  "display_title": "Research Signal Quality V0.1",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "391a2bb52ee1c43b5c5ed5901833f30be1b8efab",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/41425581135",
+  "id": 41425581135,
+  "name": "Research Signal Quality V0.1",
+  "path": ".github/workflows/research-signal-quality-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 113,
+  "run_started_at": "2026-11-02T10:02:55Z",
+  "status": "completed",
+  "updated_at": "2026-11-02T10:03:21Z"
+}

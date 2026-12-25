@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-03T01:42:05Z",
+  "display_title": "feat: prepare shared writer budgets with required query metering",
+  "event": "pull_request",
+  "head_branch": "codex/shared-writer-budget-gate-v0-4",
+  "head_sha": "a690e0eeb02e700d7859e96a7516a6db819c0efe",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37087094337",
+  "id": 37087094337,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2818,
+  "run_started_at": "2026-10-03T01:42:05Z",
+  "status": "completed",
+  "updated_at": "2026-10-03T01:43:18Z"
+}

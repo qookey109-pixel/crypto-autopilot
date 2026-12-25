@@ -1,0 +1,137 @@
+{
+  "mode": "MANUAL_SUPPLEMENT_ONLY",
+  "counts_as_scheduled": false,
+  "strategy_backtest": false,
+  "trade_authority": false,
+  "source": {
+    "run_id": 48935461798,
+    "event": "workflow_dispatch",
+    "sha": "436b2b8392a1d3665d21be15f131b26910a7ec38",
+    "zip_sha256": "9e25a47189e207bc369251aec026cf2475fce5c05ba1d06409832f7095f4e849",
+    "artifact_id": 16599977117,
+    "available_ms": 1797052711000,
+    "capture_ms": 1797052705693
+  },
+  "requests": {
+    "coinpaprika": 2,
+    "pionex": 8,
+    "total": 10
+  },
+  "prefixes": [
+    {
+      "run_id": 48935461798,
+      "symbol": "BTC_USDT_PERP",
+      "capture_ms": 1797052705693,
+      "available_ms": 1797052711000,
+      "sha256": "4cdf81c44fe325cc07dbd3086b981a2bf094cbb2155e766d2f938a0440e79957",
+      "first_ms": 1796187600000,
+      "bars": 240,
+      "price_change_pct": {
+        "1": null,
+        "4": null,
+        "12": null,
+        "24": null
+      }
+    },
+    {
+      "run_id": 48935461798,
+      "symbol": "ETH_USDT_PERP",
+      "capture_ms": 1797052705693,
+      "available_ms": 1797052711000,
+      "sha256": "a71773378e21341ac872ec19a11384d912e7f2afdf12c9581c5cc5a20beeb014",
+      "first_ms": 1796187600000,
+      "bars": 240,
+      "price_change_pct": {
+        "1": null,
+        "4": null,
+        "12": null,
+        "24": null
+      }
+    },
+    {
+      "run_id": 48935461798,
+      "symbol": "SOL_USDT_PERP",
+      "capture_ms": 1797052705693,
+      "available_ms": 1797052711000,
+      "sha256": "18352872f6b330cdd50b4eb3c5f8dcbdfd6315dab2b26b67fc00f0a231655005",
+      "first_ms": 1796187600000,
+      "bars": 240,
+      "price_change_pct": {
+        "1": null,
+        "4": null,
+        "12": null,
+        "24": null
+      }
+    },
+    {
+      "run_id": 48935461798,
+      "symbol": "SOXLX_USDT_PERP",
+      "capture_ms": 1797052705693,
+      "available_ms": 1797052711000,
+      "sha256": "b16baa73f53d8c830c23e4e673cfcc26c9ada4011f7fdf0d2f86ee9e0fd143e7",
+      "first_ms": 1796187600000,
+      "bars": 240,
+      "price_change_pct": {
+        "1": null,
+        "4": null,
+        "12": null,
+        "24": null
+      }
+    },
+    {
+      "run_id": 48935461798,
+      "symbol": "SPCX_USDT_PERP",
+      "capture_ms": 1797052705693,
+      "available_ms": 1797052711000,
+      "sha256": "c98ded93626d5a193f44a28230b589336d55ad2b98d83f91f138d73fd9392f4a",
+      "first_ms": 1796187600000,
+      "bars": 240,
+      "price_change_pct": {
+        "1": null,
+        "4": null,
+        "12": null,
+        "24": null
+      }
+    }
+  ],
+  "added_complete": {
+    "1": 5,
+    "4": 5,
+    "12": 5,
+    "24": 5
+  },
+  "updated_horizons": {
+    "1": {
+      "complete": 336,
+      "missing": 14,
+      "positive": 162,
+      "median_pct": -0.03653
+    },
+    "4": {
+      "complete": 336,
+      "missing": 14,
+      "positive": 128,
+      "median_pct": -0.415737
+    },
+    "12": {
+      "complete": 328,
+      "missing": 22,
+      "positive": 136,
+      "median_pct": -0.660909
+    },
+    "24": {
+      "complete": 319,
+      "missing": 31,
+      "positive": 135,
+      "median_pct": -0.731155
+    }
+  },
+  "distinct_bars": 9929,
+  "new_bars": 167,
+  "cash_control": {
+    "mode": "TIMESTAMPS_ONLY_CURRENT_EMPTY_REGISTRY",
+    "ticks": 71,
+    "trades": 0,
+    "equity_usd": 10000.0
+  }
+}

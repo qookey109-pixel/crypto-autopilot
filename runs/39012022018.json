@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-10-17T07:01:45Z",
+      "digest": "sha256:03e9c334f4a8872cca93a539ac66d12aad968495dd27cdb21eacca5a36efa75f",
+      "expires_at": "2027-01-15T07:00:33Z",
+      "files": [
+        {
+          "bytes": 2234,
+          "path": "artifacts/39012022018/research-signal-layer-39012022018-1/signals.json",
+          "sha256": "c311749fc4b7f98e19fe8276ec62548cf3af1986f281dea620c240a63f31f89e"
+        }
+      ],
+      "id": 12092548939,
+      "name": "research-signal-layer-39012022018-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-10-17T07:00:33Z",
+  "display_title": "Research Signal Layer V0.2",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "a7ee3e951d1d1f1e02e58a62c7951ea1ca5763db",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/39012022018",
+  "id": 39012022018,
+  "name": "Research Signal Layer V0.2",
+  "path": ".github/workflows/research-signal-layer-v0-2.yml",
+  "run_attempt": 1,
+  "run_number": 55,
+  "run_started_at": "2026-10-17T07:00:33Z",
+  "status": "completed",
+  "updated_at": "2026-10-17T07:01:48Z"
+}

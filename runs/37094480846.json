@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-10-03T03:49:33Z",
+  "display_title": "feat: wire prepaid D1 gateway into disabled paper runtime",
+  "event": "pull_request",
+  "head_branch": "codex/prepaid-d1-runtime-gateway-v0-1",
+  "head_sha": "6639dcd8f881ba8443258a98b07ae93537515a86",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/37094480846",
+  "id": 37094480846,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2826,
+  "run_started_at": "2026-10-03T03:49:33Z",
+  "status": "completed",
+  "updated_at": "2026-10-03T03:50:26Z"
+}

@@ -1,0 +1,269 @@
+{
+  "evidence_type": "SYNTHETIC_FULL_CYCLE_REAL_R2_ADAPTERS",
+  "external_access": {
+    "credentials_constructed": false,
+    "d1_requests": 0,
+    "provider_requests": 0,
+    "r2_requests": 0
+  },
+  "limitations": [
+    "Provider and D1 services remain fakes; their HTTP payloads and D1 row costs are not measured.",
+    "R2 operations are S3-compatible method calls; bytes exclude HTTP framing and service metadata.",
+    "Completed-slot metrics are cumulative through the result write, before subsequent verification reads.",
+    "These fixtures are not a five-market worst-case or long-history capacity bound.",
+    "No account-wide writer coverage, production headroom, billing or activation claim."
+  ],
+  "scenarios": [
+    {
+      "fixture": "tests/test_cloud_paper_composition_v0_1.py::test_enabled_empty_registry_composes_to_audited_no_trade",
+      "fixture_assertions": "PASS",
+      "list_page_size": 1000,
+      "scenario": "no_trade",
+      "stores": [
+        {
+          "budget_reservations": {
+            "R2_CLASS_A": 14,
+            "R2_CLASS_B": 19
+          },
+          "completed_slots": [
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 14,
+                "R2_CLASS_B": 13
+              },
+              "get_application_payload_bytes": 18201,
+              "missing_gets": 9,
+              "objects_added": 10,
+              "ordinal": 1,
+              "put_application_payload_bytes": 22884,
+              "reserved_put_application_payload_bytes": 22884,
+              "s3_compatible_operation_calls": {
+                "GET": 13,
+                "LIST": 4,
+                "PUT": 10
+              },
+              "stored_object_payload_bytes": 22884,
+              "stored_objects": 10
+            }
+          ],
+          "get_application_payload_bytes": 35717,
+          "guard_attempted_usage": {
+            "class_a": 14,
+            "class_b": 19,
+            "new_bytes": 22884,
+            "provider_requests": 0
+          },
+          "missing_gets": 9,
+          "objects_added": 10,
+          "put_application_payload_bytes": 22884,
+          "reserved_put_application_payload_bytes": 22884,
+          "s3_compatible_operation_calls": {
+            "GET": 19,
+            "LIST": 4,
+            "PUT": 10
+          },
+          "stored_object_payload_bytes": 22884,
+          "stored_objects": 10
+        }
+      ]
+    },
+    {
+      "fixture": "tests/test_cloud_paper_composition_v0_1.py::test_qualified_fixture_completes_entry_exit_and_no_trade_through_composition",
+      "fixture_assertions": "PASS",
+      "list_page_size": 1000,
+      "scenario": "entry_exit_no_trade",
+      "stores": [
+        {
+          "budget_reservations": {
+            "R2_CLASS_A": 38,
+            "R2_CLASS_B": 97
+          },
+          "completed_slots": [
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 14,
+                "R2_CLASS_B": 13
+              },
+              "get_application_payload_bytes": 59451,
+              "missing_gets": 9,
+              "objects_added": 10,
+              "ordinal": 1,
+              "put_application_payload_bytes": 63751,
+              "reserved_put_application_payload_bytes": 63751,
+              "s3_compatible_operation_calls": {
+                "GET": 13,
+                "LIST": 4,
+                "PUT": 10
+              },
+              "stored_object_payload_bytes": 63751,
+              "stored_objects": 10
+            },
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 26,
+                "R2_CLASS_B": 51
+              },
+              "get_application_payload_bytes": 399539,
+              "missing_gets": 16,
+              "objects_added": 18,
+              "ordinal": 2,
+              "put_application_payload_bytes": 91950,
+              "reserved_put_application_payload_bytes": 91950,
+              "s3_compatible_operation_calls": {
+                "GET": 51,
+                "LIST": 8,
+                "PUT": 18
+              },
+              "stored_object_payload_bytes": 91950,
+              "stored_objects": 18
+            },
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 38,
+                "R2_CLASS_B": 91
+              },
+              "get_application_payload_bytes": 589169,
+              "missing_gets": 23,
+              "objects_added": 26,
+              "ordinal": 3,
+              "put_application_payload_bytes": 119962,
+              "reserved_put_application_payload_bytes": 119962,
+              "s3_compatible_operation_calls": {
+                "GET": 91,
+                "LIST": 12,
+                "PUT": 26
+              },
+              "stored_object_payload_bytes": 119962,
+              "stored_objects": 26
+            }
+          ],
+          "get_application_payload_bytes": 615747,
+          "guard_attempted_usage": {
+            "class_a": 38,
+            "class_b": 97,
+            "new_bytes": 119962,
+            "provider_requests": 8
+          },
+          "missing_gets": 23,
+          "objects_added": 26,
+          "put_application_payload_bytes": 119962,
+          "reserved_put_application_payload_bytes": 119962,
+          "s3_compatible_operation_calls": {
+            "GET": 97,
+            "LIST": 12,
+            "PUT": 26
+          },
+          "stored_object_payload_bytes": 119962,
+          "stored_objects": 26
+        }
+      ]
+    },
+    {
+      "fixture": "tests/test_cloud_paper_composition_v0_1.py::test_restart_recovery_verifies_result_and_keeps_full_reservation",
+      "fixture_assertions": "PASS",
+      "list_page_size": 1000,
+      "scenario": "verified_recovery",
+      "stores": [
+        {
+          "budget_reservations": {
+            "R2_CLASS_A": 14,
+            "R2_CLASS_B": 25
+          },
+          "completed_slots": [
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 14,
+                "R2_CLASS_B": 13
+              },
+              "get_application_payload_bytes": 18201,
+              "missing_gets": 9,
+              "objects_added": 10,
+              "ordinal": 1,
+              "put_application_payload_bytes": 22884,
+              "reserved_put_application_payload_bytes": 22884,
+              "s3_compatible_operation_calls": {
+                "GET": 13,
+                "LIST": 4,
+                "PUT": 10
+              },
+              "stored_object_payload_bytes": 22884,
+              "stored_objects": 10
+            }
+          ],
+          "get_application_payload_bytes": 53233,
+          "guard_attempted_usage": {
+            "class_a": 14,
+            "class_b": 25,
+            "new_bytes": 22884,
+            "provider_requests": 0
+          },
+          "missing_gets": 9,
+          "objects_added": 10,
+          "put_application_payload_bytes": 22884,
+          "reserved_put_application_payload_bytes": 22884,
+          "s3_compatible_operation_calls": {
+            "GET": 25,
+            "LIST": 4,
+            "PUT": 10
+          },
+          "stored_object_payload_bytes": 22884,
+          "stored_objects": 10
+        }
+      ]
+    },
+    {
+      "fixture": "tests/test_cloud_paper_composition_v0_1.py::test_failed_settlement_keeps_reserved_slot_and_does_not_replay_io",
+      "fixture_assertions": "PASS",
+      "list_page_size": 1000,
+      "scenario": "failed_settlement",
+      "stores": [
+        {
+          "budget_reservations": {
+            "R2_CLASS_A": 14,
+            "R2_CLASS_B": 19
+          },
+          "completed_slots": [
+            {
+              "budget_reservations": {
+                "R2_CLASS_A": 14,
+                "R2_CLASS_B": 13
+              },
+              "get_application_payload_bytes": 18201,
+              "missing_gets": 9,
+              "objects_added": 10,
+              "ordinal": 1,
+              "put_application_payload_bytes": 22884,
+              "reserved_put_application_payload_bytes": 22884,
+              "s3_compatible_operation_calls": {
+                "GET": 13,
+                "LIST": 4,
+                "PUT": 10
+              },
+              "stored_object_payload_bytes": 22884,
+              "stored_objects": 10
+            }
+          ],
+          "get_application_payload_bytes": 35717,
+          "guard_attempted_usage": {
+            "class_a": 14,
+            "class_b": 19,
+            "new_bytes": 22884,
+            "provider_requests": 0
+          },
+          "missing_gets": 9,
+          "objects_added": 10,
+          "put_application_payload_bytes": 22884,
+          "reserved_put_application_payload_bytes": 22884,
+          "s3_compatible_operation_calls": {
+            "GET": 19,
+            "LIST": 4,
+            "PUT": 10
+          },
+          "stored_object_payload_bytes": 22884,
+          "stored_objects": 10
+        }
+      ]
+    }
+  ],
+  "schema": "qookey-cloud-paper-synthetic-full-cycle-r2-profile-v0.1"
+}

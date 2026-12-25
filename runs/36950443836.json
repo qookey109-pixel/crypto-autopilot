@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-02T01:20:15Z",
+  "display_title": "docs: refresh Cloud Paper delivery checkpoint after PR 744 (#745)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "d49f5d3280344b713d9ec736f85f96b4c7466eec",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36950443836",
+  "id": 36950443836,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 608,
+  "run_started_at": "2026-10-02T01:20:15Z",
+  "status": "completed",
+  "updated_at": "2026-10-02T01:21:29Z"
+}

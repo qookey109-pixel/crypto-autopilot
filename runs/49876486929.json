@@ -1,0 +1,62 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-16T18:51:14Z",
+      "digest": "sha256:d702563c006b6aaff49a88481395f9fd908dea0638a2013a154c4dbd1884748c",
+      "expires_at": "2027-01-15T18:51:13Z",
+      "files": [
+        {
+          "bytes": 8881,
+          "path": "artifacts/49876486929/cloud-paper-full-cycle-r2-49876486929-1/report.json",
+          "sha256": "43ad53044298ee83a0c07a5bdd7c4c5f0a30a0f3f9d2d8a9b5d5c89bf5cc121f"
+        }
+      ],
+      "id": 17036807353,
+      "name": "cloud-paper-full-cycle-r2-49876486929-1"
+    },
+    {
+      "created_at": "2026-12-16T18:51:13Z",
+      "digest": "sha256:a69229120c75fcfc21fcbe0b05168731ec075c6b4ee5c0a3579a5edbb2af51db",
+      "expires_at": "2027-01-15T18:51:12Z",
+      "files": [
+        {
+          "bytes": 3560,
+          "path": "artifacts/49876486929/cloud-paper-r2-protocol-profile-49876486929-1/cloud-paper-r2-protocol-profile.json",
+          "sha256": "d0973bcf2df1bd6fb0776cb0c29488735d145c9f3e702a66d7fb5f0a5e0c8f4a"
+        }
+      ],
+      "id": 17036737494,
+      "name": "cloud-paper-r2-protocol-profile-49876486929-1"
+    },
+    {
+      "created_at": "2026-12-16T18:51:12Z",
+      "digest": "sha256:894fada548d6a2880ed9eeb82f7e79487e05659a8e7c3645b57f2708c66c8a9b",
+      "expires_at": "2027-01-15T18:51:11Z",
+      "files": [
+        {
+          "bytes": 109749,
+          "path": "artifacts/49876486929/cloud-paper-storage-profile-49876486929-1/report.json.gz",
+          "sha256": "346be89353074865a3d872a1ea3b19c7c542fe4c5b0c2267aa826f69703b46ed"
+        }
+      ],
+      "id": 17035314219,
+      "name": "cloud-paper-storage-profile-49876486929-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-16T18:49:02Z",
+  "display_title": "Research: compare three CPU baselines on matched walk-forward windows…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "0303ec11cc5c101c7efc3b397337eddbe6eee9bb",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49876486929",
+  "id": 49876486929,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3898,
+  "run_started_at": "2026-12-16T18:49:02Z",
+  "status": "completed",
+  "updated_at": "2026-12-16T18:51:24Z"
+}

@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-22T22:18:17Z",
+      "digest": "sha256:084f72b9d6db18e26cd4ea9029f3c9b1dd9ab8ff3666c7860cb9ff8d65689d88",
+      "expires_at": "2027-03-22T21:45:48Z",
+      "files": [
+        {
+          "bytes": 278174,
+          "path": "artifacts/51177995963/family-evaluation-51177995963/report.json.gz",
+          "sha256": "1a7989cb82ee3490fdab210eb4e30c7bebc6312a2877ca50ebb15ab4c2f4c0f3"
+        }
+      ],
+      "id": 17598729909,
+      "name": "family-evaluation-51177995963"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-22T21:45:45Z",
+  "display_title": "Family evaluation channel-2140-methods-v0-1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "8ace44bd7ff655ca92a4518fb4a09567a7d6b228",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51177995963",
+  "id": 51177995963,
+  "name": "Family evaluation channel-2140-methods-v0-1",
+  "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 17,
+  "run_started_at": "2026-12-22T21:45:45Z",
+  "status": "completed",
+  "updated_at": "2026-12-22T22:18:20Z"
+}

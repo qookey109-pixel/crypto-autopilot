@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-12-10T12:42:26Z",
+  "display_title": "test(paper): dispatch one approved two-round ephemeral Pionex canary",
+  "event": "push",
+  "head_branch": "isolated/pionex-paper-two-rounds-once-20261210",
+  "head_sha": "90bdb8cc54d697904ebc60bac7e7388fd87038e2",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/48548369688",
+  "id": 48548369688,
+  "log": {
+    "bytes": 139703,
+    "path": "logs/48548369688.log.gz",
+    "sha256": "4babcf1ab8d6c42d1f40058d1fe4a626d563b3aadf7ec576d108cf2e12556ae8"
+  },
+  "name": "One approved two-round Pionex PAPER canary",
+  "path": ".github/workflows/pionex-paper-two-rounds-once.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-12-10T12:42:26Z",
+  "status": "completed",
+  "updated_at": "2026-12-10T12:42:59Z"
+}

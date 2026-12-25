@@ -1,0 +1,14 @@
+{
+  "scope": "EPHEMERAL_CASH_ONLY",
+  "registry": "EMPTY_NO_ELIGIBLE_STRATEGIES",
+  "cash_usd": 10000.0,
+  "step_ids": [
+    "live-paper-run-step-v0-1-11a283b0bc902c8d30e6b96c2eaa686ba405f12b91c55078f7679c5b889b921e",
+    "live-paper-run-step-v0-1-42ef88a9aef4514635a4b91f9daa54c69b66721883e584b2b0f7b95faad919e3"
+  ],
+  "objects": 12,
+  "trades": 0,
+  "provider_calls": 0,
+  "replay_writes": 0,
+  "audit": "RUN_CONSISTENT"
+}

@@ -1,0 +1,339 @@
+{
+  "alert_count": 1,
+  "authority": {
+    "automatic_model_promotion": false,
+    "github_metadata_read_only": true,
+    "holdout_access": false,
+    "live_trading": false,
+    "provider_access": false,
+    "r2_access": false,
+    "real_money_order": false,
+    "trade_plan": false
+  },
+  "evaluated_at_utc": "2026-11-09T19:14:43.190866Z",
+  "schedule_coverage": {
+    "complete": true,
+    "duplicate_monitored_workflows": [],
+    "manual_events_count_as_health": false,
+    "monitored_workflow_count": 9,
+    "scheduled_workflow_count": 9,
+    "unmonitored_scheduled_workflows": [],
+    "workflows": {
+      "binance-usdm-detailed-training-v0-1.yml": [
+        "37 4 * * 0"
+      ],
+      "dashboard-github-pages.yml": [
+        "43 4 * * *"
+      ],
+      "pionex-alternative-assets-observability-v0-2.yml": [
+        "53 2 4 9 *",
+        "53 3 6,13,20,27 9 *"
+      ],
+      "prospective-shadow-collection-v0-1.yml": [
+        "17 */4 * * *"
+      ],
+      "provider-equivalence-v0-12-successor-metadata-capture.yml": [
+        "17,47 2-23 4 9 *",
+        "17,47 * 5,6,7,8,9,10,11 9 *",
+        "17,47 0-3 12 9 *"
+      ],
+      "research-automation-health-v0-2.yml": [
+        "57 */2 * * *"
+      ],
+      "research-signal-layer-v0-2.yml": [
+        "17 2 * * *"
+      ],
+      "research-signal-quality-v0-1.yml": [
+        "47 2 * * *"
+      ],
+      "resource-hub-supply-chain-v0-2.yml": [
+        "13 1 * * *"
+      ]
+    }
+  },
+  "schema": "research-automation-health-v0.2",
+  "status": "ALERT",
+  "workflow_count": 9,
+  "workflow_inventory": {
+    "pull_request_workflows": 43,
+    "retired_named_workflows": 26,
+    "retired_pr_warning": true,
+    "retired_pull_request_workflows": 19,
+    "scheduled_workflows": 9,
+    "total_workflows": 100
+  },
+  "workflows": [
+    {
+      "active_from_utc": "2026-09-04T02:00:00Z",
+      "active_until_utc": "2026-09-12T04:00:00Z",
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": null
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": null,
+        "status": "EXPECTED_STOP"
+      },
+      "label": "V0.12 successor metadata capture",
+      "last_run": null,
+      "max_age_seconds": 7200,
+      "mode": "bounded",
+      "status": "EXPECTED_STOP",
+      "workflow": "provider-equivalence-v0-12-successor-metadata-capture.yml"
+    },
+    {
+      "active_from_utc": "2026-08-24T03:47:45Z",
+      "active_until_utc": null,
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "success"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 33685,
+        "status": "HEALTHY"
+      },
+      "label": "Daily public research signals",
+      "last_run": {
+        "age_seconds": 33685,
+        "conclusion": "success",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42596804739",
+        "id": 42596804739,
+        "started_at_utc": "2026-11-09T09:53:18Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 108000,
+      "mode": "continuous",
+      "status": "HEALTHY",
+      "workflow": "research-signal-layer-v0-2.yml"
+    },
+    {
+      "active_from_utc": "2026-08-24T00:00:00Z",
+      "active_until_utc": null,
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "success"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 31826,
+        "status": "HEALTHY"
+      },
+      "label": "Daily research signal quality",
+      "last_run": {
+        "age_seconds": 31826,
+        "conclusion": "success",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42600628208",
+        "id": 42600628208,
+        "started_at_utc": "2026-11-09T10:24:17Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 108000,
+      "mode": "continuous",
+      "status": "HEALTHY",
+      "workflow": "research-signal-quality-v0-1.yml"
+    },
+    {
+      "active_from_utc": "2026-09-01T00:00:00Z",
+      "active_until_utc": null,
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": null
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 43,
+        "status": "IN_PROGRESS"
+      },
+      "label": "Automatic research operations control plane",
+      "last_run": {
+        "age_seconds": 43,
+        "conclusion": null,
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42681369796",
+        "id": 42681369796,
+        "started_at_utc": "2026-11-09T19:14:00Z",
+        "status": "in_progress"
+      },
+      "max_age_seconds": 14400,
+      "mode": "continuous",
+      "status": "IN_PROGRESS",
+      "workflow": "research-automation-health-v0-2.yml"
+    },
+    {
+      "active_from_utc": "2026-09-04T02:00:00Z",
+      "active_until_utc": null,
+      "alert": true,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "failure"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": true,
+        "last_run_age_seconds": 114404,
+        "status": "FAILED"
+      },
+      "label": "Binance USD-M Crypto Core 100 training",
+      "last_run": {
+        "age_seconds": 114404,
+        "conclusion": "failure",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42475859467",
+        "id": 42475859467,
+        "started_at_utc": "2026-11-08T11:27:59Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 691200,
+      "mode": "conditional",
+      "status": "FAILED",
+      "workflow": "binance-usdm-detailed-training-v0-1.yml"
+    },
+    {
+      "active_from_utc": "2026-09-04T02:00:00Z",
+      "active_until_utc": "2026-10-01T00:00:00Z",
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": null
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": null,
+        "status": "EXPECTED_STOP"
+      },
+      "label": "Pionex alternative assets observability",
+      "last_run": null,
+      "max_age_seconds": 691200,
+      "mode": "bounded",
+      "status": "EXPECTED_STOP",
+      "workflow": "pionex-alternative-assets-observability-v0-2.yml"
+    },
+    {
+      "active_from_utc": "2026-09-21T00:00:00Z",
+      "active_until_utc": null,
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "success"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 40900,
+        "status": "HEALTHY"
+      },
+      "label": "Daily Resource Hub read-only change watch",
+      "last_run": {
+        "age_seconds": 40900,
+        "conclusion": "success",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42582111308",
+        "id": 42582111308,
+        "started_at_utc": "2026-11-09T07:53:03Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 108000,
+      "mode": "continuous",
+      "status": "HEALTHY",
+      "workflow": "resource-hub-supply-chain-v0-2.yml"
+    },
+    {
+      "active_from_utc": "2026-09-21T00:00:00Z",
+      "active_until_utc": null,
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "success"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 21352,
+        "status": "HEALTHY"
+      },
+      "label": "Daily dashboard projection backstop",
+      "last_run": {
+        "age_seconds": 21352,
+        "conclusion": "success",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42624377682",
+        "id": 42624377682,
+        "started_at_utc": "2026-11-09T13:18:51Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 108000,
+      "mode": "continuous",
+      "status": "HEALTHY",
+      "workflow": "dashboard-github-pages.yml"
+    },
+    {
+      "active_from_utc": "2026-10-06T08:00:00Z",
+      "active_until_utc": "2027-01-04T08:00:00Z",
+      "alert": false,
+      "business_result": {
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA",
+        "workflow_conclusion": "success"
+      },
+      "dependency": {
+        "evidence_available": false,
+        "status": "UNKNOWN_FROM_GITHUB_RUN_METADATA"
+      },
+      "execution": {
+        "alert": false,
+        "last_run_age_seconds": 1477,
+        "status": "HEALTHY"
+      },
+      "label": "Prospective shadow public research collection",
+      "last_run": {
+        "age_seconds": 1477,
+        "conclusion": "success",
+        "event": "schedule",
+        "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/42677566023",
+        "id": 42677566023,
+        "started_at_utc": "2026-11-09T18:50:06Z",
+        "status": "completed"
+      },
+      "max_age_seconds": 28800,
+      "mode": "bounded",
+      "status": "HEALTHY",
+      "workflow": "prospective-shadow-collection-v0-1.yml"
+    }
+  ]
+}

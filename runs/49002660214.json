@@ -1,0 +1,62 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-12T17:17:57Z",
+      "digest": "sha256:c5e19c4af24a6df13382624cb18ffe3df56e32c201050cbfff0134b8ad54bf58",
+      "expires_at": "2027-01-11T17:17:56Z",
+      "files": [
+        {
+          "bytes": 109749,
+          "path": "artifacts/49002660214/cloud-paper-storage-profile-49002660214-1/report.json.gz",
+          "sha256": "346be89353074865a3d872a1ea3b19c7c542fe4c5b0c2267aa826f69703b46ed"
+        }
+      ],
+      "id": 16629455047,
+      "name": "cloud-paper-storage-profile-49002660214-1"
+    },
+    {
+      "created_at": "2026-12-12T17:17:59Z",
+      "digest": "sha256:bdf76dd14baa4a7a2d570f2165161ad3ad8c08a6aaa11e0d4bebe40f925cf071",
+      "expires_at": "2027-01-11T17:17:58Z",
+      "files": [
+        {
+          "bytes": 3560,
+          "path": "artifacts/49002660214/cloud-paper-r2-protocol-profile-49002660214-1/cloud-paper-r2-protocol-profile.json",
+          "sha256": "d0973bcf2df1bd6fb0776cb0c29488735d145c9f3e702a66d7fb5f0a5e0c8f4a"
+        }
+      ],
+      "id": 16628971170,
+      "name": "cloud-paper-r2-protocol-profile-49002660214-1"
+    },
+    {
+      "created_at": "2026-12-12T17:18:01Z",
+      "digest": "sha256:1f1b6c13041606fbf55de2e97aeb26df36b5db98665a7749b1e82c0be6bf77ff",
+      "expires_at": "2027-01-11T17:18:00Z",
+      "files": [
+        {
+          "bytes": 8881,
+          "path": "artifacts/49002660214/cloud-paper-full-cycle-r2-49002660214-1/report.json",
+          "sha256": "43ad53044298ee83a0c07a5bdd7c4c5f0a30a0f3f9d2d8a9b5d5c89bf5cc121f"
+        }
+      ],
+      "id": 16628144882,
+      "name": "cloud-paper-full-cycle-r2-49002660214-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-12T17:16:03Z",
+  "display_title": "Audit Shadow history coverage and preflight research candidates without trading",
+  "event": "pull_request",
+  "head_branch": "research/shadow-window-screen-20261213",
+  "head_sha": "12eb15c3b7c627f984c7c07c429d41ca29cfe930",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/49002660214",
+  "id": 49002660214,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3798,
+  "run_started_at": "2026-12-12T17:16:03Z",
+  "status": "completed",
+  "updated_at": "2026-12-12T17:18:10Z"
+}

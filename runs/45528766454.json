@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T17:53:15Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-11-25T01:51:18Z",
+  "display_title": "Enforce per-run R2 attempt limits in the scheduled research collector…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "5b395595049c1d8423a472ef45d7da9709bd0535",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/45528766454",
+  "id": 45528766454,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 3658,
+  "run_started_at": "2026-11-25T01:51:18Z",
+  "status": "completed",
+  "updated_at": "2026-11-25T01:52:59Z"
+}

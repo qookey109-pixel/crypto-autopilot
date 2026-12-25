@@ -1,0 +1,122 @@
+{
+  "archives_checked": 20,
+  "archives_rejected": [],
+  "continuity": {
+    "context_warmup_state": "INSUFFICIENT",
+    "distinct_context_observations": 20,
+    "execution_authority": false,
+    "full_schedule_coverage_proven": false,
+    "github_run_metadata_authenticated": false,
+    "maximum_source_lag_minutes": 55,
+    "mode": "CALLER_SUPPLIED_CONTENT_SELF_CONSISTENCY_ONLY",
+    "model_quality_promotion_authorized": false,
+    "observed_first_capture_timestamp_ms": 1797392684861,
+    "observed_gap_count": 13,
+    "observed_gaps": [
+      {
+        "after_run": 49832288815,
+        "before_run": 49712510121,
+        "elapsed_minutes": 700
+      },
+      {
+        "after_run": 49927503258,
+        "before_run": 49832288815,
+        "elapsed_minutes": 459
+      },
+      {
+        "after_run": 49987441266,
+        "before_run": 49927503258,
+        "elapsed_minutes": 410
+      },
+      {
+        "after_run": 50083823033,
+        "before_run": 49987441266,
+        "elapsed_minutes": 551
+      },
+      {
+        "after_run": 50232128562,
+        "before_run": 50151508985,
+        "elapsed_minutes": 530
+      },
+      {
+        "after_run": 50321601378,
+        "before_run": 50232128562,
+        "elapsed_minutes": 575
+      },
+      {
+        "after_run": 50447759648,
+        "before_run": 50382547013,
+        "elapsed_minutes": 522
+      },
+      {
+        "after_run": 50497415225,
+        "before_run": 50447759648,
+        "elapsed_minutes": 537
+      },
+      {
+        "after_run": 50583857478,
+        "before_run": 50551294720,
+        "elapsed_minutes": 360
+      },
+      {
+        "after_run": 50638146634,
+        "before_run": 50583857478,
+        "elapsed_minutes": 571
+      },
+      {
+        "after_run": 50737268685,
+        "before_run": 50695503832,
+        "elapsed_minutes": 367
+      },
+      {
+        "after_run": 50863254383,
+        "before_run": 50737268685,
+        "elapsed_minutes": 733
+      },
+      {
+        "after_run": 50951237644,
+        "before_run": 50863254383,
+        "elapsed_minutes": 493
+      }
+    ],
+    "observed_last_capture_timestamp_ms": 1797905381727,
+    "outcome_predictive_edge_proven": false,
+    "production_eligibility_proven": false,
+    "report_count": 20,
+    "research_only": true,
+    "run_ids": [
+      49712510121,
+      49832288815,
+      49927503258,
+      49987441266,
+      50083823033,
+      50151508985,
+      50232128562,
+      50321601378,
+      50382547013,
+      50447759648,
+      50497415225,
+      50532065610,
+      50551294720,
+      50583857478,
+      50638146634,
+      50673572528,
+      50695503832,
+      50737268685,
+      50863254383,
+      50951237644
+    ],
+    "schema": "qookey-shadow-batch-continuity-diagnostic-v0.1",
+    "shared_overlapping_candles_consistent": 20464,
+    "signal_outcome_evaluation_performed": false,
+    "source_archive_digests_authenticated": false,
+    "status": "REVIEW_REQUIRED",
+    "symbol_rotation_allowed": true
+  },
+  "run": {
+    "main_sha": "e3db64899424cc2a64530949f28af7c915f72bde",
+    "run_id": "51022989421"
+  },
+  "status": "NO_REGISTERED_STRATEGY",
+  "strategies": []
+}
