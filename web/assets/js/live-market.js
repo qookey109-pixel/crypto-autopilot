@@ -177,14 +177,16 @@
       && positive(coin.price) && Array.isArray(coin.recent) && Array.isArray(coin.week))
       .map(coin => ({
         id: coin.id, symbol: coin.symbol, spot: coin.market === "SPOT", kind: coin.class,
-        price: coin.price, open: positive(coin.open24h), turnover: positive(coin.amount24h) ?? 0, week: coin.week,
+        price: coin.price, open: positive(coin.open24h), turnover: positive(coin.amount24h) ?? 0,
+        // Of both markets of the coin, where it has two.
+        total: positive(coin.turnover24h) ?? positive(coin.amount24h) ?? 0, week: coin.week,
         points: [
           ...coin.week.map((price, place) => [coin.weekEndMs - (coin.week.length - 1 - place) * 4 * HOUR_MS, price]),
           ...coin.recent.map(([minute, price]) => [minute * 60_000, price]),
           [index.pricesAtMs, coin.price]
         ]
       }))
-      .sort((left, right) => right.turnover - left.turnover);
+      .sort((left, right) => right.total - left.total);
     return coins.length ? { coins, atMs: index.pricesAtMs, withoutPrice: index.withoutPrice } : null;
   }
 
@@ -306,7 +308,7 @@
   async function plannedCoins() {
     await loadCoinPlans();
     return planView.index && new Set(planView.index.coins.filter(coin => Object.values(coin.plans)
-      .some(plan => ["long", "short"].includes(planState(plan, coin.price).tone))).map(coin => coin.symbol));
+      .some(plan => ["long", "short"].includes(planState(plan, coin.price).tone))).map(coin => coin.id));
   }
 
   function mount(panel) {
@@ -407,7 +409,7 @@
       const coins = list.coins.filter(coin => coin.kind === "crypto");
       const states = new Map(coins.map(coin => [coin.symbol, now(coin)]));
       const figure = id => {
-        const state = states.get(`${id}_USDT_PERP`);
+        const state = states.get(coins.find(coin => coin.id === id)?.symbol);
         return state && { price: `$${price(state.price)}`, day: state.day };
       };
       const days = [...states.values()].map(({ day }) => day).filter(day => day !== null);
@@ -416,9 +418,9 @@
       QookeyMarketOverview.showPionex({
         btc: figure("BTC"), eth: figure("ETH"), rise: count(1), fall: count(-1), flat: count(0),
         average: days.length ? days.reduce((total, day) => total + day, 0) / days.length : null,
-        turnover: coins.reduce((total, coin) => total + coin.turnover, 0)
+        turnover: coins.reduce((total, coin) => total + coin.total, 0)
       }, `上排是 Pionex 全部 ${coins.length} 個加密貨幣的 1 天漲跌，${live
-        ? `成交額前 ${TICKER_COINS} 個即時，其他是` : "目前是"} ${minute.format(list.atMs)} 的價格。`);
+        ? `成交額前 ${TICKER_COINS} 個即時，其他是` : "目前是"} ${minute.format(list.atMs)} 的價格。價格用現貨，沒有現貨的用合約。成交額是兩種市場的總和。`);
     }
 
     // The order of both lists follows the hourly prices, so nothing jumps while the page is read.
@@ -485,7 +487,7 @@
       const wanted = search.value.trim().toUpperCase();
       // A search covers every coin, whatever the tab.
       const ranked = wanted ? list.coins : list.coins.filter(coin => (kind === "planned"
-        ? planned?.has(coin.symbol) : (kind === "crypto") === (coin.kind === "crypto")));
+        ? planned?.has(coin.id) : (kind === "crypto") === (coin.kind === "crypto")));
       const ranks = new Map(ranked.map((coin, place) => [coin, place + 1]));
       const found = sorted(ranked.filter(coin => coin.id.toUpperCase().includes(wanted)));
       const shown = expanded ? found : found.slice(0, SHORT_LIST);
@@ -511,9 +513,9 @@
         const id = document.createElement("span");
         id.textContent = coin.id;
         label.append(coinMark(coin.id), id);
-        if (coin.spot) {
+        if (!coin.spot) {
           const tag = document.createElement("small");
-          tag.textContent = "現貨";
+          tag.textContent = "合約";
           id.append(tag);
         }
         // A phone has no room for a price column, so the price stands under the name.
@@ -542,7 +544,7 @@
       share.textContent = found.length ? ` · ${shown.length} / ${found.length} ${unit}` : "";
       scroller.setAttribute("aria-label", `行情清單，可以往下滑看 ${shown.length} ${unit}`);
       count.textContent = found.length
-        ? `粗體價格是即時成交，細字每小時更新。名次依 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
+        ? `價格是派網現貨，沒有現貨的標「合約」。粗體是即時成交，細字每小時更新。名次依合約加現貨的 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
         : wanted ? "找不到這個幣種。"
           : kind !== "planned" ? "目前沒有符合的幣種。"
             : planned ? "目前沒有幣種有合格的方案。" : "目前讀不到交易方案，稍後再試。";

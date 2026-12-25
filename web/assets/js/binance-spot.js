@@ -50,9 +50,9 @@
   function connect() {
     close();
     if (!wanted || document.hidden) return;
-    const { id, interval, onBar, onDay, onReturn } = wanted;
+    const { id, interval, onBar, onDay, onTrade, onReturn } = wanted;
     const name = pair(id).toLowerCase();
-    const opening = new WebSocket(`${STREAM}${name}@miniTicker/${name}@kline_${interval}`);
+    const opening = new WebSocket(`${STREAM}${name}@aggTrade/${name}@miniTicker/${name}@kline_${interval}`);
     let openedAt = null;
     socket = opening;
     opening.addEventListener("open", () => {
@@ -65,7 +65,10 @@
       let message;
       try { message = JSON.parse(data)?.data; } catch { return; }
       if (message?.s !== pair(id)) return;
-      if (message.e === "kline") {
+      if (message.e === "aggTrade") {
+        const price = Number(message.p);
+        if (price > 0) onTrade(price);
+      } else if (message.e === "kline") {
         const { t, o, h, l, c, v } = message.k;
         onBar(bar([t, o, h, l, c, v]));
       } else if (message.e === "24hrMiniTicker") {

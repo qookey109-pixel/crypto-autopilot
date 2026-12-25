@@ -327,6 +327,10 @@ sources. The page reads these projections and adds no result of its own:
   button shows the others. The [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live
   prices for the rows on the screen, and for the 20 coins of the ticker while the
   figures at the top are on the screen. Coins without a price at Pionex are only counted.
+  Since 2026-12-25 a row shows the spot market, as the owner asked, with its own changes and
+  turnover. A coin without a spot market shows its perpetual, marked 「合約」. The rank and the
+  turnover of the whole market add both. Trading plans keep the prices of the perpetual, and
+  the details of a coin say so.
 - `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
   when that tab is opened. Each row links to the plan of its coin.
 - `cloud-runs.json` for the scheduled jobs. The System page shows the last 12
@@ -373,12 +377,16 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
 [KLineChart](https://github.com/klinecharts/KLineChart) 10.1.1 (Apache-2.0), kept in
 `web/assets/vendor` with its licence and loaded only when the page is opened.
 
-- The source is Pionex unless the reader picks another. Its closed bars come from
+- The source is the spot market of Binance unless the reader picks another, since the owner
+  asked on 2026-12-25 for the live price of TradingView, where they watch BINANCE:BTCUSDT. A
+  coin that Binance does not have shows the spot market of Pionex, or else its perpetual, and
+  the page says so. The price and the open bar follow every trade, drawn at most five times a
+  second, with all decimals of the market. Closed Pionex bars come from
   `coin-plans/bars/`: 15M, 1H and 4H since 2026-09-04, 1D since the listing, and 1W. 30M joins
   the 15M bars; 3D, 1M and 3M join the daily bars. From 4H on, the hourly bars and the live
-  price add the bar that is still open. A coin without a file shows the 90 bars of its plan,
+  price add the bar that is still open. Spot files are named `SPOT-15M` and so on. A coin without a file shows the 90 bars of its plan,
   without volume.
-- The other source is the spot market of Binance, for crypto only. `binance-spot.js` reads it
+- Binance spot is there for crypto only. `binance-spot.js` reads it
   from the browser of the reader, without a key: up to 1,000 bars at a time from
   `data-api.binance.vision`, more when the reader scrolls back, and the open bar and the price
   from `data-stream.binance.vision`. Binance
@@ -389,7 +397,8 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
   closes it when the tab is hidden. When a coin is missing there, or its price is more than 10%
   from Pionex, the chart shows Pionex and says so.
 - Binance is for looking at the chart only. Plans, strategies and the simulated account read
-  Pionex, and the prices of a plan are not drawn on Binance candles. Bars shorter than a day of
+  Pionex, and the prices of a plan are those of its perpetual. They are drawn on every source, and
+  the plan says whose prices they are. Bars shorter than a day of
   2026-08-28 to 2026-09-03 are never requested from either source.
 - `chart-math.js` holds the indicators: EMA, SMA, Bollinger Bands, RSI, MACD and a
   nine-count. `tests/fixtures/chart_indicators_v0_1.json` holds them to the formulas of

@@ -21,7 +21,7 @@ globalThis.QookeyCoinDetail = (() => {
     if (!quote) return [];
     const week = [...quote.closes, quote.price];
     return [
-      ["24 小時成交額", quote.turnover ? QookeyMarketOverview.usd(quote.turnover) : "—"],
+      [`24 小時成交額（${quote.spot ? "現貨" : "合約"}）`, quote.turnover ? QookeyMarketOverview.usd(quote.turnover) : "—"],
       ["24 小時前價格", quote.open === null ? "—" : market.formatPrice(quote.open)],
       ...(quote.closes.length > 1 ? [
         ["近 7 日最高（4 小時收盤）", market.formatPrice(Math.max(...week))],
@@ -77,10 +77,12 @@ globalThis.QookeyCoinDetail = (() => {
       time.className = quote?.live ? "live" : "";
       time.textContent = !quote ? "目前沒有報價"
         : quote.live ? `即時成交 ${planClock.format(market.livePrice(quote.symbol).timeMs)}` : `每小時更新 ${homeTime(quote.listAtMs)}`;
-      about.textContent = quote ? `${quote.spot ? "現貨" : "永續合約"} · ${PLAN_CLASSES[quote.kind] ?? PLAN_CLASSES.unclassified} · 成交額第 ${quote.rank} 名` : "";
+      about.textContent = quote ? `${quote.spot ? "派網現貨" : "派網永續合約"} · ${PLAN_CLASSES[quote.kind] ?? PLAN_CLASSES.unclassified} · 成交額第 ${quote.rank} 名` : "";
       for (const [key, , tag] of tags) market.showChange(tag, quote?.[key] ?? null);
       figures.replaceChildren(facts(marketFacts(quote)));
-      if (quote) market.follow("detail", [quote.symbol]);
+      // The plan below belongs to the perpetual, which has a price of its own.
+      const planned = planView.index?.coins.find(item => item.id === shown);
+      if (quote) market.follow("detail", new Set([quote.symbol, ...(planned ? [planned.symbol] : [])]));
     };
     fill();
     showPeriod();
@@ -97,6 +99,7 @@ globalThis.QookeyCoinDetail = (() => {
     // Another coin or period was chosen, or the window was closed, while this one was loading.
     if (shown !== id || period !== chosen || !root.isConnected) return;
     root.removeAttribute("aria-busy");
+    fill();
     if (!coin) {
       root.replaceChildren(homeNode("p", "", planView.index || market.quote(id)
         ? "這個幣種目前沒有 K 線和方案。" : "目前讀不到這個幣種，請稍後再試。"));
@@ -108,7 +111,7 @@ globalThis.QookeyCoinDetail = (() => {
     let judgement = planJudgement(coin, chosen, plan);
     root.replaceChildren(...(plan.candles?.length > 1 ? [chart] : []), judgement, position, ...planSummary(plan),
       ...(plan.facts ? [homeNode("h4", "", `技術狀態（${PLAN_PERIODS[chosen].label}）`), facts(planFacts(plan.facts, coin))] : []),
-      ...(plan.barCloseMs ? [homeNode("p", "chart-source", `K 線到 ${homeTime(plan.barCloseMs)} 收盤。台北時間，來源 Pionex 公開行情。只供參考，不會下單。`)] : []));
+      ...(plan.barCloseMs ? [homeNode("p", "chart-source", `K 線到 ${homeTime(plan.barCloseMs)} 收盤。台北時間，來源 Pionex 公開行情。${coin.market === "PERP" ? "這張圖和方案的價位是永續合約，和上面的現貨價格會差一點。" : ""}只供參考，不會下單。`)] : []));
     const showNow = chart.isConnected
       ? renderPlanChart(chart, { id, period: chosen, data: plan, plan, price: coin.price }) : () => {};
     fillPeriod = () => {

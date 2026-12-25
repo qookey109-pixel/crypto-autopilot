@@ -19,12 +19,14 @@ async function openPanel(page, { refuse = false, address = "./#market" } = {}) {
     schema: "qookey-coin-market-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY",
     source: "PIONEX_PUBLIC", pricesAtMs: START - MINUTE, withoutPrice: 43,
     coins: [
-      ["PEPE", "PERP", 0.0000071234, 0.0000072, 21], ["BTC", "PERP", 45000, 45000, 4343915579.8],
+      ["PEPE", "PERP", 0.0000071234, 0.0000072, 21], ["BTC", "SPOT", 45000, 45000, 4343915579.8],
       ["币安人生", "PERP", 0.7477, 0.7616, 361000], ["NEW", "SPOT", 2, null, 300],
       ["NVDAX", "PERP", 170, 165, 9e6, "stock"], ["XAU", "PERP", 4000, 4100, 8e6, "commodity"],
       ...Array.from({ length: 60 }, (_, index) => [`C${index}`, "PERP", 1, 1, 60 - index]),
     ].map(([id, market, price, open24h, amount24h, kind = "crypto"]) => ({
       id, symbol: `${id}_USDT${market === "PERP" ? "_PERP" : ""}`, market, class: kind, price, open24h, amount24h,
+      // The spot market is on the page, and the perpetual of the same coin adds to the turnover.
+      turnover24h: id === "BTC" ? amount24h + 1e9 : amount24h,
       ...(open24h === null ? { recent: [], weekEndMs: null, week: [] } : {
         recent: [[START / MINUTE - 240, price / 1.02], [START / MINUTE - 60, price * 1.01]],
         weekEndMs: START - 180 * MINUTE, week: Array.from({ length: 43 }, (_, place) => price * (0.8 + place / 215)),
@@ -64,20 +66,21 @@ test("shows live Pionex prices for the pairs on the screen and marks them old wh
   await expect(row("BTC").locator(".week-line.rise .line")).toHaveAttribute("d", /^M1\.0 30\.0(L[\d. ]+){43}$/);
   await expect(row("币安人生").locator(".change.fall").last()).toHaveText("−1.83%");
   await expect(row("PEPE")).toContainText("0.0000071234");
-  await expect(row("NEW").locator("small", { hasText: "現貨" })).toBeVisible();
+  await expect(row("PEPE").locator("small", { hasText: "合約" })).toBeVisible();
+  await expect(row("BTC").locator("small", { hasText: "合約" })).toHaveCount(0);
   expect((await cells(row("NEW"))).slice(2, 6)).toEqual(["—", "—", "—", "—"]);
   await expect(panel.locator(".live-market-count")).toHaveText(
-    "粗體價格是即時成交，細字每小時更新。名次依 24 小時成交額。另有 43 個在 Pionex 沒有報價，沒有列出。");
+    "價格是派網現貨，沒有現貨的標「合約」。粗體是即時成交，細字每小時更新。名次依合約加現貨的 24 小時成交額。另有 43 個在 Pionex 沒有報價，沒有列出。");
   await expect(panel.locator(".live-market-time")).toHaveText("每小時價格是 12/22 16:59 的資料（台北）。");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   await row("BTC").scrollIntoViewIfNeeded();
   await expect(async () => {
     await page.clock.runFor(1_000);
-    expect(relay.followed.has("BTC_USDT_PERP")).toBe(true);
+    expect(relay.followed.has("BTC_USDT")).toBe(true);
   }).toPass();
   await expect(panel.getByRole("status")).toHaveText("即時");
-  relay.trade("BTC_USDT_PERP", "45531.24", START + 5_000);
+  relay.trade("BTC_USDT", "45531.24", START + 5_000);
   await expect(async () => {
     await page.clock.runFor(1_000);
     await expect(row("BTC")).toContainText("45,531.24", { timeout: 200 });
@@ -93,7 +96,7 @@ test("shows live Pionex prices for the pairs on the screen and marks them old wh
   await expect(panel.locator('th[data-sort="id"]')).toBeInViewport();
   await expect(async () => {
     await page.clock.runFor(1_000);
-    expect(relay.followed.has("BTC_USDT_PERP")).toBe(false);
+    expect(relay.followed.has("BTC_USDT")).toBe(false);
     expect(relay.followed.has("C22_USDT_PERP")).toBe(true);
   }).toPass();
   await expect(row("BTC")).not.toHaveClass("is-hourly");
@@ -102,7 +105,7 @@ test("shows live Pionex prices for the pairs on the screen and marks them old wh
   await panel.getByRole("button", { name: "顯示全部 64 個" }).click();
   await expect(panel.locator("tbody tr")).toHaveCount(64);
   await panel.getByRole("searchbox").fill("c19");
-  await expect(panel.locator("tbody th .coin-name > span:not(.coin-mark)")).toHaveText(["C19"]);
+  await expect(panel.locator("tbody th .coin-name > span:not(.coin-mark)")).toHaveText(["C19合約"]);
   await row("C19").scrollIntoViewIfNeeded();
   await expect(async () => {
     await page.clock.runFor(1_000);
@@ -185,7 +188,7 @@ test("lists the coins that have a plan and says so when the plans cannot be read
   const button = panel.getByRole("button", { name: "有方案的幣種" });
   await button.click();
   await expect(panel.locator("tbody tr")).toHaveCount(1);
-  await expect(panel.locator("tbody tr")).toHaveAttribute("data-symbol", "BTC_USDT_PERP");
+  await expect(panel.locator("tbody tr")).toHaveAttribute("data-symbol", "BTC_USDT");
   await expect(panel.locator("h2")).toHaveText("行情 · 1 / 1 個幣種");
 
   answer = { status: 503, body: "" };
@@ -237,21 +240,23 @@ test("a click on a coin opens its details over the table, and every way to close
   await row("BTC").locator("td:visible").first().click();
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/#market\/BTC$/);
-  await expect(dialog).toContainText("永續合約 · 加密貨幣 · 成交額第 1 名");
+  await expect(dialog).toContainText("派網現貨 · 加密貨幣 · 成交額第 1 名");
   await expect(dialog.locator(".coin-changes .change")).toHaveText(["−0.99%", "+2.00%", "0.00%", "+24.28%"]);
   await expect(dialog).toContainText("$43.4 億");
   await expect(dialog.getByRole("img", { name: "BTC 4 小時 K 線圖" })).toBeVisible();
   await expect(dialog).toContainText("技術狀態（4 小時）");
+  await expect(dialog).toContainText("這張圖和方案的價位是永續合約");
   await dialog.getByRole("button", { name: "1 小時" }).click();
   await expect(dialog.getByRole("img")).toHaveCount(0);
   await expect(dialog).toContainText("這個週期還在等待第一次更新。");
 
-  // The open coin is live.
+  // The open coin is live, and so is the perpetual that its plan belongs to.
   await expect(async () => {
     await page.clock.runFor(1_000);
+    expect(relay.followed.has("BTC_USDT")).toBe(true);
     expect(relay.followed.has("BTC_USDT_PERP")).toBe(true);
   }).toPass();
-  relay.trade("BTC_USDT_PERP", "45900", START + 5_000);
+  relay.trade("BTC_USDT", "45900", START + 5_000);
   await expect(async () => {
     await page.clock.runFor(1_000);
     await expect(dialog.locator(".plan-coin strong")).toHaveText("45,900.00", { timeout: 200 });
@@ -332,13 +337,13 @@ test("the top of the overview shows the whole market and follows the coins with 
   // Pionex lists 64 crypto coins here. NEW has no price of a day ago, so it counts in neither.
   await expect(cell("BTC").first()).toHaveText("BTC$45,000.000.00%");
   await expect(cell("漲跌幣種")).toHaveText("漲跌幣種0 漲2 跌　61 平");
-  await expect(cell("平均漲跌")).toHaveText("平均漲跌−0.05%成交額 $43.4 億");
+  await expect(cell("平均漲跌")).toHaveText("平均漲跌−0.05%成交額 $53.4 億");
   await expect(cell("總市值")).toHaveText("總市值$1.21 兆−1.25%");
   await expect(cell("市占率")).toHaveText("BTC 市占率55.6%ETH 9.4%");
   await expect(cell("恐懼貪婪")).toHaveText("恐懼貪婪指數24極度恐懼");
   await expect(cell("全市場成交額")).toHaveText("全市場成交額$610 億+12.50%");
   await expect(page.locator("#market-note-pionex")).toHaveText(
-    "上排是 Pionex 全部 64 個加密貨幣的 1 天漲跌，目前是 12/22 16:59 的價格。");
+    "上排是 Pionex 全部 64 個加密貨幣的 1 天漲跌，目前是 12/22 16:59 的價格。價格用現貨，沒有現貨的用合約。成交額是兩種市場的總和。");
   await expect(page.locator("#market-note-time")).toHaveText("12/22 16:59（台北）。");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
@@ -347,7 +352,7 @@ test("the top of the overview shows the whole market and follows the coins with 
     await page.clock.runFor(1_000);
     expect(relay.followed.size).toBeGreaterThanOrEqual(20);
   }).toPass();
-  relay.trade("BTC_USDT_PERP", "45900", START + 5_000);
+  relay.trade("BTC_USDT", "45900", START + 5_000);
   await expect(async () => {
     await page.clock.runFor(1_000);
     await expect(cell("BTC").first()).toHaveText("BTC$45,900.00+2.00%", { timeout: 200 });

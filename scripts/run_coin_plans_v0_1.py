@@ -128,12 +128,19 @@ def read_coins(client: PlanClient, root: Path, pairs: str) -> tuple[CoinMarket, 
         tickers=tickers, books=books, rules=load_pair_rules(root, pairs))
 
 
+def chart_symbol(coin: CoinMarket, spec: Mapping) -> str | None:
+    """Return the pair of a chart. A coin without a perpetual has its spot bars in the usual files."""
+    if spec.get("market") != "SPOT":
+        return coin.symbol
+    return coin.spot_symbol if coin.market == "PERP" else None
+
+
 def read_candles(
-    client: PlanClient, coin: CoinMarket, interval: str,
+    client: PlanClient, coin: CoinMarket, interval: str, symbol: str,
 ) -> tuple[Sequence[Candle], Sequence[Candle]]:
     """Return the bars for the plan and those for the chart."""
     if interval != "1W":
-        page = client.get_klines(coin.symbol, interval, limit=PAGE_BARS)
+        page = client.get_klines(symbol, interval, limit=PAGE_BARS)
         return page, page
     # Pionex has no weekly bars. The spot market usually has the longer history.
     symbol = coin.spot_symbol or coin.symbol
@@ -266,7 +273,7 @@ class ChartFiles:
             if limit > 0:
                 try:
                     page = client.get_klines(
-                        coin.symbol, interval, limit=limit, end_time_ms=candles[0].time_ms - 1)
+                        chart_symbol(coin, spec), interval, limit=limit, end_time_ms=candles[0].time_ms - 1)
                 except PionexAPIError as error:
                     # Pionex keeps only the last 10,000 bars of an interval below one day.
                     if "INVALID_TIME" not in str(error):
@@ -359,16 +366,20 @@ def refresh(
         other_hourly_bars=limits["other_1h_every_bars"],
         missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000,
         regime_ready=regime_ready)
-    # Periods that only the chart shows follow the plans. They are read as often as 1H.
+    # Periods that only the chart shows follow the plans. Short ones are read as often as 1H,
+    # the others after each close. Spot bars come last.
     for period, spec in config["charts"].items():
         if period in intervals:
             continue
-        hour_ms = 3_600_000
+        often = limits["hourly_spot_coins" if spec.get("market") == "SPOT" else "hourly_1h_coins"]
         for rank, coin in enumerate(coins):
+            if chart_symbol(coin, spec) is None:
+                continue
             if stored.get(coin.base, {}).get("1H", {}).get("status") == "NO_DATA":
                 continue
             chart = files.read(coin.base, period)
-            every = hour_ms * (1 if rank < limits["hourly_1h_coins"] else limits["other_1h_every_bars"])
+            hours = 1 if rank < often else limits["other_1h_every_bars"]
+            every = max(3_600_000 * hours, chart["stepMs"] if chart else 0)
             if chart is None or (last_close_ms(spec["interval"], clock_ms())
                                  - chart["startMs"] - len(chart["bars"]) * chart["stepMs"]) >= every:
                 due.append((coin.base, period))
@@ -385,10 +396,11 @@ def refresh(
 
     def update(item: tuple[str, str]) -> str:
         base, period = item
-        coin, interval = market[base], config["charts"][period]["interval"]
+        coin, spec = market[base], config["charts"][period]
+        interval = spec["interval"]
         now_ms = clock_ms()
         try:
-            candles, shown = read_candles(client, coin, interval)
+            candles, shown = read_candles(client, coin, interval, chart_symbol(coin, spec))
         except RunStopped:
             return "LEFT_FOR_NEXT_RUN"
         except PionexAPIError as error:
@@ -419,7 +431,7 @@ def refresh(
         coin, now_ms = market[base], clock_ms()
         try:
             if period == "1W":
-                _, shown = read_candles(client, coin, "1W")
+                _, shown = read_candles(client, coin, "1W", coin.symbol)
                 shown = usable_candles(shown, "1W", now_ms=now_ms)
                 files.write(base, period, shown, complete=True)
             else:
@@ -477,6 +489,10 @@ def publish(
             "open24h": coin.open_24h,
             "amount24h": round(coin.quote_amount_24h),
             "spreadBps": None if coin.spread_bps is None else round(coin.spread_bps, 1),
+            "spot": {
+                "symbol": coin.spot_symbol, "price": coin.spot_price, "open24h": coin.spot_open_24h,
+                "amount24h": round(coin.spot_quote_amount_24h),
+            } if coin.market == "PERP" and coin.spot_symbol else None,
         }
         _write(output / f"{row['file']}.json", {
             "schema": SCHEMA, "id": coin.base, "weeklySymbol": coin.spot_symbol or coin.symbol,
@@ -502,7 +518,14 @@ def publish(
         "safetyBoundary": SAFETY_BOUNDARY,
     }
     _write(output / "index.json", index)
-    priced = market_rows(coins, stored, load_market(output), at_ms=prices_at_ms)
+    files = ChartFiles(config["charts"], dict(charts), output / BARS_FOLDER)
+
+    def spot_bars(base: str, period: str) -> Sequence[Candle]:
+        chart = files.read(base, f"SPOT-{period}")
+        return chart_candles(chart) if chart else ()
+
+    priced = market_rows(
+        coins, stored, load_market(output), at_ms=prices_at_ms, spot_bars=spot_bars)
     _write(output / "market.json", {
         "schema": MARKET_SCHEMA,
         "authority": False,
