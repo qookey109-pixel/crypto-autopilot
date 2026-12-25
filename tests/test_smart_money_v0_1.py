@@ -90,18 +90,14 @@ def test_shared_coins_need_two_holders_and_keep_both_sides() -> None:
     assert held["c"][0]["gainPct"] == pytest.approx(100 / 13)
 
 
-STRATEGY = """<table><tr><td>BTC Acquired</td></tr><tr><td>1,500</td><td>$</td><td>68.3</td><td>$</td>
-<td>45,551</td><td>855,000</td><td>$</td><td>64.42</td><td>$</td><td>75,340</td></tr></table>"""
-
-
-def test_a_purchase_is_read_only_when_its_figures_agree() -> None:
-    assert smart.read_strategy_purchase(STRATEGY) == {
-        "bought": 1500, "averagePrice": 45_551, "usd": 68_300_000, "held": 855_000}
-    assert smart.read_strategy_purchase(STRATEGY.replace("45,551", "54,551")) is None
-    assert smart.read_strategy_purchase("<p>No purchases</p>") is None
-    text = "crypto holdings are comprised of 6,115,953 ETH. Over the past week, we acquired&nbsp;6,548 ETH."
-    assert smart.read_bitmine_purchase(text)["bought"] == 6548
-    assert smart.read_bitmine_purchase("we hold ETH") is None
+def test_a_filing_links_to_the_newest_report_of_current_events() -> None:
+    recent = {"form": ["4", "8-K", "8-K"], "accessionNumber": ["1-26-1", "0001-26-2", "0001-26-1"],
+              "acceptanceDateTime": ["2026-12-22T00:00:00.000Z", "2026-12-21T13:45:21.000Z", "2026-12-14T13:45:21.000Z"],
+              "primaryDocument": ["a.xml", "form8-k.htm", "old.htm"]}
+    item = runner.read_company(CONFIG["companies"][0], CONFIG,
+                               lambda url: json.dumps({"filings": {"recent": recent}}).encode())
+    assert item["url"] == "https://www.sec.gov/Archives/edgar/data/1050446/0001262/form8-k.htm"
+    assert item["atMs"] == 1_797_860_721_000
 
 
 class Web:

@@ -7,7 +7,6 @@
     "traders": "https://api.hyperliquid.xyz/info",
     "leaderboard": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
     "filings": "https://data.sec.gov/submissions/",
-    "filing_documents": "https://www.sec.gov/Archives/edgar/data/",
     "articles": "https://cryptohayes.substack.com/feed",
     "listed_coins": "PIONEX_PUBLIC"
   },
@@ -38,9 +37,9 @@
   "selection": {"count": 8, "renew_after_days": 7},
   "display": {"recent_entry_days": 7, "recent_entries": 12, "positions_per_trader": 8, "minimum_position_usd": 10000},
   "companies": [
-    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC", "reader": "STRATEGY_TABLE"},
-    {"id": "bitmine", "name": "BitMine（Tom Lee）", "cik": "0001829311", "coin": "ETH", "reader": "BITMINE_RELEASE"},
-    {"id": "forward", "name": "Forward Industries", "cik": "0000038264", "coin": "SOL", "reader": null}
+    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC"},
+    {"id": "bitmine", "name": "BitMine（Tom Lee）", "cik": "0001829311", "coin": "ETH"},
+    {"id": "forward", "name": "Forward Industries", "cik": "0000038264", "coin": "SOL"}
   ],
   "writers": [
     {"id": "hayes", "name": "Arthur Hayes", "feed": "https://cryptohayes.substack.com/feed"}

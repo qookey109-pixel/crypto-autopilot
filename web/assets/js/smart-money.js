@@ -55,12 +55,7 @@ const smartEntry = row => smartCoinRow(row, [smartSide(row.side)],
   smartGain(row.side, row.price, row.priceNow));
 
 function smartPublication(row) {
-  const amount = value => value.toLocaleString("en-US");
-  const { purchase } = row;
-  const text = row.kind === "ARTICLE" ? `新文章：${row.title}`
-    : purchase ? `公司買入 ${amount(purchase.bought)} ${row.coin}${purchase.averagePrice
-      ? `，均價 $${amount(purchase.averagePrice)}` : ""}，共持有 ${amount(purchase.held)}`
-      : `最新公司公告（持有 ${row.coin}）`;
+  const text = row.kind === "ARTICLE" ? `新文章：${row.title}` : `最新公司公告（持有 ${row.coin}）`;
   const what = homeNode("span", "smart-what", homeNode("strong", "", row.name), homeNode("small", "", text),
     homeNode("small", "", homeTime(row.atMs)));
   if (!SMART_LINK.test(row.url)) return homeNode("li", "", what);

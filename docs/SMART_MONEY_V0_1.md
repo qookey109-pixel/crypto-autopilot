@@ -25,7 +25,7 @@ Hyperliquid 公開每個帳戶的持倉和成交，所以可以用紀錄挑人�
 
 | 對象 | 來源 | 顯示 |
 | --- | --- | --- |
-| Strategy、BitMine、Forward Industries | SEC EDGAR 的 8-K | 買入數量和總持有。數字互相對不上時，只顯示有新公告 |
+| Strategy、BitMine、Forward Industries | SEC EDGAR 的 8-K | 最新公告的時間和連結。SEC 只讓留下聯絡方式的程式讀公告內文，所以不顯示買入數量 |
 | Arthur Hayes | 本人的 Substack | 新文章標題，不算成交 |
 
 公司買入不等於 Michael Saylor 或 Tom Lee 個人買入。

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import time
 import xml.etree.ElementTree as ElementTree
 from collections.abc import Callable, Mapping
@@ -180,39 +179,17 @@ def read_traders(market: Hyperliquid, config: Mapping[str, Any], state: dict[str
     }
 
 
-def read_company(company: Mapping[str, Any], config: Mapping[str, Any], fetcher: Callable[..., bytes],
-                 pause: Callable[[], None]) -> dict[str, Any] | None:
-    """The newest report of current events (8-K), with its purchase when it can be read safely."""
-    pause()
+def read_company(company: Mapping[str, Any], config: Mapping[str, Any],
+                 fetcher: Callable[..., bytes]) -> dict[str, Any]:
+    """The newest report of current events (8-K). SEC serves the report itself only to programs that
+    name a contact, so this reads the public index and links to the report."""
     recent = json.loads(fetcher(f"{config['sources']['filings']}CIK{company['cik']}.json"))["filings"]["recent"]
-    base = f"{config['sources']['filing_documents']}{int(company['cik'])}/"
-    newest = None
-    for index, form in enumerate(recent["form"][:40]):
-        if form != "8-K":
-            continue
-        folder = f"{base}{recent['accessionNumber'][index].replace('-', '')}/"
-        item = {"id": company["id"], "kind": "FILING", "name": company["name"], "coin": company["coin"],
-                "atMs": utc_ms(recent["acceptanceDateTime"][index]),
-                "url": folder + recent["primaryDocument"][index], "purchase": None}
-        newest = newest or item
-        if company["reader"] is None:
-            break
-        pause()
-        if company["reader"] == "STRATEGY_TABLE":
-            item["purchase"] = smart.read_strategy_purchase(fetcher(item["url"]).decode("utf-8", "replace"))
-        else:
-            listing = json.loads(fetcher(f"{folder}index.json"))["directory"]["item"]
-            for name in (row["name"] for row in listing if re.search(r"ex99.*\.htm$", row["name"])):
-                pause()
-                purchase = smart.read_bitmine_purchase(fetcher(folder + name).decode("utf-8", "replace"))
-                if purchase:
-                    item.update(purchase=purchase, url=folder + name)
-                    break
-        if item["purchase"]:
-            return item
-        if index >= 12:
-            break
-    return newest
+    index = recent["form"].index("8-K")
+    folder = recent["accessionNumber"][index].replace("-", "")
+    return {"id": company["id"], "kind": "FILING", "name": company["name"], "coin": company["coin"],
+            "atMs": utc_ms(recent["acceptanceDateTime"][index]),
+            "url": f"https://www.sec.gov/Archives/edgar/data/{int(company['cik'])}/{folder}/"
+                   f"{recent['primaryDocument'][index]}"}
 
 
 def utc_ms(text: str) -> int:
@@ -257,16 +234,13 @@ def refresh(folder: Path, *, now_ms: int, config: Mapping[str, Any], fetcher: Ca
         warn(f"Hyperliquid: {error!r}")
     known = {row["id"]: row for row in parts.get("publications", [])}
     if now_ms - state.get("publicationsAtMs", 0) >= config["limits"]["publications_every_hours"] * smart.HOUR_MS - 600_000:
-        def pause() -> None:
-            sleep(1 / config["limits"]["sec_requests_per_second"])
-
-        jobs = [(row, lambda row=row: read_company(row, config, fetcher, pause)) for row in config["companies"]]
+        jobs = [(row, lambda row=row: read_company(row, config, fetcher)) for row in config["companies"]]
         jobs += [(row, lambda row=row: read_article(row, fetcher)) for row in config["writers"]]
         for source, read in jobs:
+            sleep(1 / config["limits"]["sec_requests_per_second"])
             try:
-                if item := read():
-                    known[source["id"]] = item
-                    worked = True
+                known[source["id"]] = read()
+                worked = True
             except ERRORS as error:
                 warn(f"{source['id']}: {error!r}")
         state["publicationsAtMs"] = now_ms

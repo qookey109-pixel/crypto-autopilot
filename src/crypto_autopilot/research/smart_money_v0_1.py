@@ -5,8 +5,6 @@ strategy and no simulated account reads it.
 """
 from __future__ import annotations
 
-import html
-import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -164,32 +162,3 @@ def shared_coins(positions: Mapping[str, Sequence[Mapping]]) -> list[dict]:
         -abs(row["long"]["traders"] - row["short"]["traders"]),
         -(row["long"]["usd"] + row["short"]["usd"])))
 
-
-def plain_text(document: str) -> str:
-    text = re.sub(r"(?is)<(script|style)\b.*?</\1>|<[^>]+>", " ", document)
-    return re.sub(r"\s+", " ", html.unescape(text)).strip()
-
-
-def _number(text: str) -> float:
-    return float(text.replace(",", ""))
-
-
-def read_strategy_purchase(document: str) -> dict | None:
-    """Read the table of Strategy's weekly report. The figures must agree with each other."""
-    number, money = r"([\d,]+)", r"\$\s*([\d,]+(?:\.\d+)?)"
-    row = re.compile(rf"\b{number}\s+{money}\s+{money}\s+{number}\s+{money}\s+{money}")
-    for match in row.finditer(plain_text(document)):
-        bought, millions, average, held, billions, held_average = map(_number, match.groups())
-        if (bought and held and abs(bought * average / (millions * 1e6) - 1) < .01
-                and abs(held * held_average / (billions * 1e9) - 1) < .01):
-            return {"bought": bought, "averagePrice": average, "usd": millions * 1e6, "held": held}
-    return None
-
-
-def read_bitmine_purchase(document: str) -> dict | None:
-    text = plain_text(document)
-    bought = re.search(r"past week, we acquired ([\d,]+) ETH", text)
-    held = re.search(r"comprised of ([\d,]+) ETH", text)
-    if not bought or not held:
-        return None
-    return {"bought": _number(bought[1]), "averagePrice": None, "usd": None, "held": _number(held[1])}
