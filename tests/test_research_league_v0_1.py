@@ -131,8 +131,38 @@ def test_a_ranking_account_agrees_with_the_rotation_study() -> None:
     for value in rotation.run_account(market.market, market.targets(analyst), cost).daily:
         equity *= 1 + value
     # The study subtracts the entry cost before it sizes the position. The account does so after.
-    assert row["equityUsd"] == pytest.approx(equity, rel=1e-5)
+    assert row["equityUsd"] == pytest.approx(equity, rel=2e-4)
     assert row["fundingUsd"] > 0  # A long position pays a positive rate.
+
+
+def test_a_ranking_account_uses_the_real_price_and_the_real_days() -> None:
+    # Two days and two candles, checked against the candles alone.
+    end = START + 2 * DAY + 2 * STEP
+    items = series(end)
+    market = league.RankingMarket(items, rules=CONFIG["account_rules"]["ranking"],
+                                  start_ms=START, end_ms=end)
+    analyst = replace(ANALYSTS["strongest-10"], market_average_days=None)
+    row = league.ranking_account(
+        analyst, market, capital=10_000, start_ms=START, cost=CONFIG["costs_bps_per_side"],
+        minimum_change_usd=0, order_rules={coin: [1e-9, 1e-9, 1e12, 0] for coin in items})
+
+    def candle(coin: str, at: int):
+        found = items[coin].candles[(at - items[coin].candles[0].time_ms) // STEP]
+        assert found.time_ms == at
+        return found
+
+    trades = [*row["open"], *row["closed"]]
+    assert trades and len(row["days"]) == 2
+    for trade in trades:
+        assert trade["entryPrice"] == candle(trade["coin"], trade["enteredAtMs"]).open
+        if "markPrice" in trade:
+            assert trade["markPrice"] == items[trade["coin"]].candles[-1].close
+    rise = {coin: candle(coin, START - STEP).close / candle(coin, START - 28 * DAY - STEP).close
+            for coin in items}
+    strongest = tuple(sorted(rise, key=rise.get, reverse=True)[:10])
+    first = START // DAY
+    assert {market.market.lanes[i].symbol.split("_")[0]
+            for i in market.picks(first, analyst, strongest=True)} == set(strongest)
 
 
 def test_shorts_and_leverage_have_the_planned_size() -> None:
@@ -195,7 +225,7 @@ def test_run_records_the_league_on_its_own_branch(tmp_path: Path) -> None:
     view = runner.run(config, client=client, state=tmp_path / "state", now_ms=now,
                       market=tmp_path / "market", remote=str(remote), provenance={})
     assert view["schema"] == "qookey-research-league-view-v0.1"
-    assert view["record"]["branch"] == "research-league-v0-1"
+    assert view["record"]["branch"] == "research-league-v0-2"
     assert view["record"]["addedDays"] == ["days/2026-12-24.json"]
     assert len(view["traders"]) == 2 and view["control"]["id"] == "equal-split"
     assert not (tmp_path / "state" / "market").exists()

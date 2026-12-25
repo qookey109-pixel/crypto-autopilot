@@ -583,6 +583,7 @@ function renderStrategy(projection) {
       </div>
     `).join("");
   }
+  renderScoreModels(projection.scoreModels);
   renderStrategyResearch(projection.qualification, projection.generatedAtUtc);
   renderResearchResources(projection.researchResources);
   const summary = projection.summary || {};
@@ -608,6 +609,33 @@ function renderStrategy(projection) {
       </div>
     `).join("");
   }
+}
+
+const SCORE_PARTS = {
+  trend: ["趨勢", "20、50、200 均線的排列和方向"],
+  momentum: ["動能", "最近 20 根 K 線走了多遠"],
+  entry: ["進場位置", "拉回均線後重新站上，而且沒有追太遠"],
+  volume: ["成交量", "和前 20 根相比放大多少"],
+  strength: ["相對強弱", "過去 7 天比 BTC 強或弱多少"],
+  funding: ["資金費率", "過去 3 天，持有這個方向是收錢還是付錢"]
+};
+
+function renderScoreModels(models) {
+  const panel = document.querySelector("#score-models");
+  if (!panel) return;
+  panel.hidden = !models;
+  if (!models) return;
+  const day = value => formatTradeTime(Date.parse(value)).slice(0, 10);
+  document.querySelector("#score-models-intro").textContent =
+    `同一套評分有 ${number(models.modelCount, 0)} 組規則與參數，從 ${day(models.startUtc)} 起各用虛擬資金交易，排名在「策略比較」的「評分模型 PK」。`;
+  document.querySelector("#score-models-head").innerHTML = `<th>項目</th>${models.weightSets.map(set =>
+    `<th>${escapeHtml(set.name)}</th>`).join("")}`;
+  document.querySelector("#score-models-table").innerHTML = Object.entries(SCORE_PARTS).map(([key, [name, detail]]) => `<tr>
+    <th scope="row">${name}<small class="score-part">${detail}</small></th>${models.weightSets.map(set =>
+      `<td>${number(set[key], 0)}</td>`).join("")}</tr>`).join("");
+  document.querySelector("#score-models-rule").textContent =
+    `每種配分再搭配最低 ${models.minimumScores.join(" 或 ")} 分才進場、${models.periods.join(" 或 ")} K 線，以及只做多或多空都做。做空時每個項目反過來算。`
+    + `停損是 ${number(models.exits.stop_atr14_multiple, 1)} 倍 ATR，停利是停損距離的 ${number(models.exits.target_r_multiple, 0)} 倍。${day(models.reviewUtc)} 檢查一次，贏過所有隨機對照的才值得正式驗證。`;
 }
 
 const QUALIFICATION_STATES = {

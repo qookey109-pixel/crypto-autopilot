@@ -138,16 +138,14 @@ def read_positions(state: Mapping, prices: Mapping[str, float], rules: Mapping) 
     return sorted(rows, key=lambda row: -row["usd"])
 
 
-def shared_coins(positions: Mapping[str, Sequence[Mapping]]) -> list[dict]:
-    """Coins that at least two of the traders hold, most holders first."""
+def held_coins(positions: Mapping[str, Sequence[Mapping]]) -> list[dict]:
+    """The coins that the traders hold, most holders first and then the largest positions."""
     held = defaultdict(list)
     for rows in positions.values():
         for row in rows:
             held[row["coin"]].append(row)
     coins = []
     for coin, rows in held.items():
-        if len(rows) < 2:
-            continue
         sides = {}
         for side in ("LONG", "SHORT"):
             part = [row for row in rows if row["side"] == side]
@@ -160,6 +158,6 @@ def shared_coins(positions: Mapping[str, Sequence[Mapping]]) -> list[dict]:
             }
         coins.append({"coin": coin, "price": rows[0]["price"], **sides})
     return sorted(coins, key=lambda row: (
-        -abs(row["long"]["traders"] - row["short"]["traders"]),
+        -max(row["long"]["traders"], row["short"]["traders"]),
         -(row["long"]["usd"] + row["short"]["usd"])))
 

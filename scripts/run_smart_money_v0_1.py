@@ -187,7 +187,7 @@ def read_traders(market: Hyperliquid, config: Mapping[str, Any], state: dict[str
             row["gain"] = scorer.gain(smart.Entry(*(row[key] for key in ("coin", "side", "at_ms", "price", "usd"))))
     after = smart.summarize([(row["at_ms"], row["gain"]) for row in followed.values() if row["gain"] is not None])
     recent.sort(key=lambda row: -row["at_ms"])
-    coins = smart.shared_coins(positions)
+    coins = smart.held_coins(positions)
     entries = [{"trader": row["trader"], "coin": row["coin"], "side": row["side"], "atMs": row["at_ms"],
                 "price": row["price"], "usd": round(row["usd"]), "priceNow": prices.get(row["coin"])}
                for row in recent[:display["recent_entries"]]]

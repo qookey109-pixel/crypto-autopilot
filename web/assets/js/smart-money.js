@@ -39,7 +39,7 @@ function smartCoinRow(row, title, note, end) {
   return homeNode("li", "", link);
 }
 
-function smartShared(row) {
+function smartHeld(row) {
   const side = row.long.traders === row.short.traders
     ? (row.long.usd >= row.short.usd ? "LONG" : "SHORT") : row.long.traders > row.short.traders ? "LONG" : "SHORT";
   const main = side === "LONG" ? row.long : row.short;
@@ -112,7 +112,7 @@ function renderSmartMoney(data) {
   document.getElementById("smart-money-time").textContent = traders
     ? `${late ? "目前讀不到新的，停在 " : ""}${homeTime(traders.readAtMs)}${late ? "" : " 更新"}` : waiting;
   const none = traders && !traders.traders.length ? "目前沒有帳戶通過挑選。" : "";
-  fill("smart-coins", (traders?.coins ?? []).slice(0, 6).map(smartShared), waiting || none || "目前沒有共同持有的幣種。");
+  fill("smart-coins", (traders?.coins ?? []).slice(0, 6).map(smartHeld), waiting || none || "目前沒有 1 萬美元以上的持倉。");
   fill("smart-entries", (traders?.entries ?? []).slice(0, 6).map(smartEntry), waiting || none || "7 天內沒有新進場。");
   fill("smart-public", (safe ? data.publications : []).map(smartPublication), safe ? "還沒有公告。" : waiting);
   document.getElementById("smart-traders").hidden = !traders?.traders.length;

@@ -78,14 +78,15 @@ def position(coin: str, size: float, entry: float, price: float) -> dict:
                          "positionValue": str(abs(size) * price)}}
 
 
-def test_shared_coins_need_two_holders_and_keep_both_sides() -> None:
+def test_coins_with_more_holders_come_first_and_keep_both_sides() -> None:
     prices = {"SOL": 120.0, "BTC": 50_000.0}
     def read(*rows):
         return smart.read_positions({"marginSummary": {"accountValue": "1000000"}, "assetPositions": rows},
                                     prices, CONFIG["display"])
     held = {"a": read(position("SOL", 1000, 100, 120), position("BTC", 2, 40_000, 50_000)),
             "b": read(position("SOL", 3000, 110, 120)), "c": read(position("SOL", -1000, 130, 120))}
-    coin, = smart.shared_coins(held)
+    coin, other = smart.held_coins(held)
+    assert other["coin"] == "BTC"
     assert (coin["coin"], coin["long"]["traders"], coin["short"]["traders"]) == ("SOL", 2, 1)
     assert coin["long"]["entryPrice"] == pytest.approx(107.5)
     assert held["c"][0]["gainPct"] == pytest.approx(100 / 13)

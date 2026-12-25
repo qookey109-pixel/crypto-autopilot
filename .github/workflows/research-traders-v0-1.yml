@@ -70,3 +70,50 @@ jobs:
         with:
           path: research-league
           key: research-league-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+  # The score models use the candles that the league saved today, so they send no request.
+  # One run a day is enough. The time of the run does not change the result.
+  score-models:
+    needs: league
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: today
+        run: echo "date=$(date -u +%F)" >> "${GITHUB_OUTPUT}"
+      - id: done
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-score-models
+          key: research-score-models-v0-1-${{ steps.today.outputs.date }}-${{ hashFiles('config/score_models_v0_1.json') }}
+          lookup-only: true
+      - id: market
+        if: steps.done.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league-market
+          key: research-league-market-v0-1-${{ steps.today.outputs.date }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: steps.market.outputs.cache-hit == 'true'
+        with:
+          python-version: '3.13'
+      - if: steps.market.outputs.cache-hit == 'true'
+        run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Trade the stored candles on paper
+        if: steps.market.outputs.cache-hit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_score_models_v0_1.py --state research-score-models \
+            --market research-league-market --record
+      # The dashboard build reads the newest entry.
+      - if: steps.market.outputs.cache-hit == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-score-models
+          key: ${{ steps.done.outputs.cache-primary-key }}

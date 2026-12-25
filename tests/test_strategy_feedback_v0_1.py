@@ -55,6 +55,8 @@ LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
 NEW_LISTING_PLAN = "config/new_listing_short_plan_v0_1.json"
 ORDER_FLOW_PLAN = "config/order_flow_rank_plan_v0_1.json"
 CRASH_REBOUND_PLAN = "config/crash_rebound_plan_v0_1.json"
+LOW_VOLUME_PLAN = "config/low_volume_reversal_plan_v0_1.json"
+DYNAMIC_GRID_PLAN = "config/dynamic_grid_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
@@ -449,6 +451,48 @@ def order_flow_report(*, years=(30.0, 10.0, 5.0, 4.0, 3.0), **change) -> dict:
     return long_short_report(
         kind=(feedback.ORDER_FLOW_REPORT, ORDER_FLOW_PLAN), years=years,
         **{"market": (500.0, -40.0, -30.0, 50.0, -30.0), **change})
+
+
+def low_volume_report(*, years=(30.0, 10.0, 5.0, 4.0, 3.0), **change) -> dict:
+    """Quiet coins that fell yesterday against quiet coins that rose."""
+
+    return long_short_report(
+        kind=(feedback.LOW_VOLUME_REPORT, LOW_VOLUME_PLAN), years=years,
+        **{"market": (500.0, -40.0, -30.0, 50.0, -30.0), **change})
+
+
+def dynamic_grid_report(
+    *, years=(30.0, 10.0, 5.0, 4.0, 3.0), market=(20.0, -4.0, -3.0, 9.0, -3.0), chance=0.001,
+    holding=(18.0, 0.4), price=60.0, costs=-5.0,
+) -> dict:
+    """Grids that restart on two coins. `holding` is the control's return and Sharpe ratio."""
+
+    plan, total, sharpe = runner.load_plan(DYNAMIC_GRID_PLAN), sum(years), 0.9
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in feedback.PORTFOLIOS[feedback.DYNAMIC_GRID_REPORT].settings(plan)}
+    checks = {
+        "profit_in_every_year": min(years) > 0, "profit_after_stress_costs": True,
+        "mean_return_is_significant": chance <= 0.05 / 15,
+        "more_profit_than_holding": total > holding[0],
+        "better_sharpe_than_holding": sharpe > holding[1], "profit_exceeds_drawdown": total > 15.0}
+    outcome = "PLAN_FOR_ALL_COINS" if all(checks.values()) else "REJECT"
+    by_coin = {symbol: list(years) for symbol in plan["data"]["symbols"]}
+    result = {
+        "outcome": outcome, "checks": checks, "year_return_pct": list(years),
+        "year_buy_and_hold_return_pct": list(market), "total_return_pct": total,
+        "total_return_with_stress_costs_pct": 1.0, "annualized_sharpe": sharpe,
+        "daily_drawdown_pct": 15.0, "worst_day_pct": -4.0, "average_exposure": 0.5,
+        "holding": {"total_return_pct": holding[0], "annualized_sharpe": holding[1],
+                    "daily_drawdown_pct": 70.0, "coin_year_return_pct": by_coin},
+        "average_yearly_turnover": 40.0, "bootstrap": {"p_value": chance},
+        "result_parts_pct": {"price": price, "funding": -4.0, "fees": costs, "slippage": costs},
+        "grids": {f"BTCUSDT {name}": {"reached_the_top": 9, "fell_below_the_bottom": 8,
+                                      "open_at_the_end": 3, "year_return_pct": list(years)}
+                  for name in settings}}
+    return {"schema": feedback.DYNAMIC_GRID_REPORT, "settings": settings, "result": result,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)),
+            "coin_year_return_pct": by_coin, "outcome": outcome,
+            "run": {"run_id": "28", "main_sha": SHA, "plan": DYNAMIC_GRID_PLAN}}
 
 
 def later_years_report(*, new=None, every=None, shift=0.0) -> dict:
@@ -1531,6 +1575,81 @@ class OrderFlowFeedbackTests(unittest.TestCase):
         self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
         self.assertFalse(any(record["authority"].values()))
         self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+
+class LowVolumeFeedbackTests(unittest.TestCase):
+    def test_a_rejection_names_its_causes_and_a_pass_only_leads_to_the_second_test(self) -> None:
+        losing = (30.0, -5.0, 5.0, 4.0, 3.0)
+        for change, failed, causes in (
+            # The limit is one fourteenth of the policy alpha, because thirteen tests came before.
+            ({"chance": 0.0036}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"ranking": 0.0036}, ["RANKING_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS"]),
+            ({"years": losing, "price": 3.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+            ({"years": losing, "price": -9.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(low_volume_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("low_volume_reversal", "POSITION"))
+                self.assertIn("Close the reversal of one day", record["plan_says_next"])
+        [record] = explain(low_volume_report())
+        self.assertEqual((record["outcome"], record["failed_gates"]),
+                         ("PIONEX_CLOSED_YEAR_TEST", []))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertFalse(any(record["authority"].values()))
+        # This plan has a higher slippage than the plan that its data come from.
+        self.assertEqual(record["costs_bps_per_side"]["base"], {"fee": 5.0, "slippage": 10.0})
+
+
+class DynamicGridFeedbackTests(unittest.TestCase):
+    def test_a_rejection_names_its_causes(self) -> None:
+        losing = (30.0, -5.0, 5.0, 4.0, 3.0)
+        control = "METHOD_NOT_BETTER_THAN_ITS_CONTROL"
+        for change, failed, causes in (
+            ({"chance": 0.0034}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"holding": (600.0, 0.4)}, ["MORE_PROFIT_THAN_HOLDING"], [control]),
+            ({"holding": (600.0, 1.1)},
+             ["MORE_PROFIT_THAN_HOLDING", "BETTER_SHARPE_THAN_HOLDING"], [control]),
+            ({"years": losing, "market": (20.0, -4.0, 3.0, 9.0, 3.0)}, ["PROFIT_IN_EVERY_YEAR"],
+             ["PROFIT_ONLY_WHILE_THE_COINS_ROSE"]),
+            ({"years": losing, "price": 9.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["COSTS_LARGER_THAN_PROFIT"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(dynamic_grid_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual(sorted(f["code"] for f in record["findings"]),
+                                 sorted(["EVERY_FIXED_VERSION_FAILED", *causes]))
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["data_window"]["symbols"]),
+                                 ("dynamic_grid", ["BTCUSDT", "ETHUSDT"]))
+                self.assertIn("Keep the numbers as a control", record["plan_says_next"])
+
+    def test_a_pass_only_leads_to_a_plan_for_all_coins(self) -> None:
+        [record] = explain(dynamic_grid_report())
+        self.assertEqual((record["outcome"], record["failed_gates"], len(record["gates"])),
+                         ("PLAN_FOR_ALL_COINS", [], 6))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Nothing goes to Paper from this run", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        view = record["horizons"]["POSITION"]
+        self.assertEqual((view["settings"], len(view["grids"]), set(view["coin_year_return_pct"])),
+                         (4, 4, {"BTCUSDT", "ETHUSDT"}))
+        self.assertEqual(record["evidence_not_recorded"], ["exit_reasons", "by_market_state"])
+        self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+    def test_a_check_that_only_other_plans_have_is_rejected(self) -> None:
+        value = dynamic_grid_report()
+        value["result"]["checks"]["enough_coins"] = True
+        with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
 
 
 class LaterYearsFeedbackTests(unittest.TestCase):

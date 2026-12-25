@@ -24,6 +24,10 @@ Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CO
 
 Q asked which strategy suits a coin and time frame in its present situation. [One comparison](docs/STRATEGY_FIT_V0_1.md) of 30 finished strategies in 6 situations on 1H, 4H and 1D found none that fits by the rule fixed beforehand. The website therefore says not to trade, names what came closest and shows every past result after costs. The table qualifies no strategy and feeds no Paper account.
 
+## Score models — 2026-12-25 Asia/Taipei
+
+Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy.
+
 ## Research league — 2026-12-23 Asia/Taipei
 
 Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. Two head traders start with them. For each coin and time frame they name the present situation and trade only the strategy that the fixed fit table gives for it. The strict one holds cash where none fits, and the bold one takes the closest. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.

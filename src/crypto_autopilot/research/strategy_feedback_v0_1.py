@@ -22,9 +22,11 @@ from crypto_autopilot.research import crash_rebound_v0_1 as crash_rebound
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as earlier_years
 from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as generated_idea
+from crypto_autopilot.research import dynamic_grid_v0_1 as dynamic_grid
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later_batch
 from crypto_autopilot.research import learned_rank_v0_1 as learned_rank
+from crypto_autopilot.research import low_volume_reversal_v0_1 as low_volume
 from crypto_autopilot.research import new_listing_short_v0_1 as new_listing
 from crypto_autopilot.research import order_flow_rank_v0_1 as order_flow
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
@@ -77,6 +79,8 @@ LEARNED_RANK_REPORT = "qookey-learned-rank-report-v0.1"
 NEW_LISTING_REPORT = "qookey-new-listing-short-report-v0.1"
 ORDER_FLOW_REPORT = "qookey-order-flow-rank-report-v0.1"
 CRASH_REBOUND_REPORT = "qookey-crash-rebound-report-v0.1"
+LOW_VOLUME_REPORT = "qookey-low-volume-reversal-report-v0.1"
+DYNAMIC_GRID_REPORT = "qookey-dynamic-grid-report-v0.1"
 LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
 # Reports of one account that holds many coins, each with the module that names its settings.
@@ -84,6 +88,7 @@ PORTFOLIOS = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
     LEARNED_RANK_REPORT: learned_rank, NEW_LISTING_REPORT: new_listing,
     ORDER_FLOW_REPORT: order_flow, CRASH_REBOUND_REPORT: crash_rebound,
+    LOW_VOLUME_REPORT: low_volume, DYNAMIC_GRID_REPORT: dynamic_grid,
 }
 COMPARISON_ONLY = {"status": "COMPARISON_ONLY", "selected_candidate_id": None}
 SELECTION, BY_STATE = "market_state_selection", "BY_STATE"
@@ -110,7 +115,7 @@ PORTFOLIO_FIGURES = (
     "average_exposure", "largest_exposure", "average_yearly_turnover", "result_parts_pct", "coins_held",
     "worst_day_pct", "market_beta", "year_return_long_side_pct", "year_return_short_side_pct",
     "year_trades", "half_hour_drawdown_pct", "largest_daily_exposure",
-    "share_of_days_without_a_position",
+    "share_of_days_without_a_position", "holding", "grids",
 )
 PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
 TRADER_DAY = "qookey-research-traders-day-v0.1"
@@ -873,11 +878,10 @@ def _portfolio_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: 
     Each plan has checks of its own. A recorded check without a rule here is an error.
     """
 
-    rule, edge = {**plan["gates"], **plan.get("limits", {})}, plan["decision"]["edge_policy"]
+    edge = plan["decision"]["edge_policy"]
+    rule = {**plan.get("gates", {}), **plan.get("limits", {})}
     worst, total = min(result["year_return_pct"]), result["total_return_pct"]
-    trimmed = result["total_return_without_best_coins_pct"]
-    stressed = result["total_return_with_stress_costs_pct"]
-    held, drawdown = result["coins_held"], result["daily_drawdown_pct"]
+    stressed, drawdown = result["total_return_with_stress_costs_pct"], result["daily_drawdown_pct"]
     rows = {"profit_in_every_year": _gate(
         "PROFIT_IN_EVERY_YEAR", worst > 0,
         {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(worst, 4)})}
@@ -886,14 +890,16 @@ def _portfolio_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: 
         rows["profit_with_delisted_coins_in_every_year"] = _gate(
             "PROFIT_WITH_DELISTED_COINS", mixed > 0,
             {"worst_year_return_pct_above": 0}, {"worst_year_return_pct": round(mixed, 4)})
-    rows |= {
-        "enough_coins": _gate(
+    if "coins_held" in result:  # A plan for a few named coins has neither check.
+        held, trimmed = result["coins_held"], result["total_return_without_best_coins_pct"]
+        rows["enough_coins"] = _gate(
             "ENOUGH_COINS", held >= rule["minimum_held_coins_in_total"],
-            {"minimum_coins": rule["minimum_held_coins_in_total"]}, {"coins": held}),
-        "profit_without_best_coins": _gate(
+            {"minimum_coins": rule["minimum_held_coins_in_total"]}, {"coins": held})
+        rows["profit_without_best_coins"] = _gate(
             "PROFIT_WITHOUT_THE_BEST_COINS", trimmed > 0,
             {"return_pct_above": 0, "best_coins_removed": rule["best_coins_removed"]},
-            {"return_pct": round(trimmed, 4)}),
+            {"return_pct": round(trimmed, 4)})
+    rows |= {
         "profit_after_stress_costs": _gate(
             "PROFIT_AFTER_STRESS_COSTS", stressed > 0,
             {"return_pct_above": 0}, {"return_pct": round(stressed, 4)}),
@@ -920,6 +926,15 @@ def _portfolio_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: 
         sharpe, other = result["annualized_sharpe"], result["always_held"]["annualized_sharpe"]
         rows["better_sharpe_than_always_held"] = _gate(
             "BETTER_SHARPE_THAN_ALWAYS_HELD", None not in (sharpe, other) and sharpe > other,
+            {"annualized_sharpe_above": other}, {"annualized_sharpe": sharpe})
+    if "holding" in result:
+        control = result["holding"]
+        sharpe, other = result["annualized_sharpe"], control["annualized_sharpe"]
+        rows["more_profit_than_holding"] = _gate(
+            "MORE_PROFIT_THAN_HOLDING", total > control["total_return_pct"],
+            {"return_pct_above": control["total_return_pct"]}, {"return_pct": total})
+        rows["better_sharpe_than_holding"] = _gate(
+            "BETTER_SHARPE_THAN_HOLDING", None not in (sharpe, other) and sharpe > other,
             {"annualized_sharpe_above": other}, {"annualized_sharpe": sharpe})
     if "market_beta" in result:
         beta, limit = result["market_beta"], rule["maximum_market_beta"]
@@ -998,7 +1013,7 @@ def _explain_portfolio(
         raise FeedbackError("the evaluated portfolio differs from the plan")
     # A later plan on the same years also counts the versions that were tested before it.
     alpha = (read(plan["decision"]["edge_policy"])["policy"]["alpha"]
-             * plan["gates"].get("share_of_policy_alpha", 1)
+             * plan.get("gates", {}).get("share_of_policy_alpha", 1)
              / strategy.get("versions_on_these_years", 1))
     gates = _portfolio_gates(result, plan, alpha)
     failed = [gate["gate"] for gate in gates if not gate["passed"]]
@@ -1016,9 +1031,11 @@ def _explain_portfolio(
     if "MOMENT_IS_SIGNIFICANT" in failed:
         findings.append({"code": "ENTRY_NOT_BETTER_THAN_RANDOM_MOMENTS", "horizon": horizon,
                          "measured": {"p_value": result["moment"]["p_value"]}})
-    for gate, control in (("BETTER_THAN_EVERY_COIN", "every_coin"),
-                          ("BETTER_SHARPE_THAN_ALWAYS_HELD", "always_held")):
-        if gate in failed:
+    for checks, control in (
+            ({"BETTER_THAN_EVERY_COIN"}, "every_coin"),
+            ({"BETTER_SHARPE_THAN_ALWAYS_HELD"}, "always_held"),
+            ({"MORE_PROFIT_THAN_HOLDING", "BETTER_SHARPE_THAN_HOLDING"}, "holding")):
+        if checks & set(failed):
             findings.append({
                 "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL", "horizon": horizon,
                 "measured": {name: {k: row[k] for k in ("total_return_pct", "annualized_sharpe")
@@ -1028,6 +1045,7 @@ def _explain_portfolio(
         findings.append({"code": "MARKET_RISK_NOT_REMOVED", "horizon": horizon,
                          "measured": {"market_beta": result["market_beta"]}})
     model, listed = report.get("model"), report.get("new_coins")
+    by_coin = report.get("coin_year_return_pct")  # Only a plan for a few named coins has this.
     if rejected:
         findings += _one_side_earned(result, horizon)
         findings += _idle_model(model, horizon) if model else []
@@ -1040,7 +1058,7 @@ def _explain_portfolio(
         edges, symbols = parts_of_time["update_fold_boundaries_utc"], list(data["symbols"])
     else:
         edges = parts_of_time["year_boundaries_utc"]
-        symbols = [c["symbol"] for c in data["coins"]]
+        symbols = [c["symbol"] for c in data["coins"]] if "coins" in data else data["symbols"]
     window = {"start_utc": edges[0], "end_exclusive_utc": edges[-1], "role": "DEVELOPMENT"}
     if "delisted_check" in plan:
         gone = plan["delisted_check"]
@@ -1055,10 +1073,11 @@ def _explain_portfolio(
             **{key: result[key] for key in PORTFOLIO_FIGURES if key in result},
             **({"model": model} if model else {}),
             **({"new_coins": listed} if listed else {}),
+            **({"coin_year_return_pct": by_coin} if by_coin else {}),
         }},
         "result": {
             "outcome": result["outcome"], "validation_opened": False,
-            "candidates": {family: {"by_symbol": result["contribution_by_coin"],
+            "candidates": {family: {"by_symbol": by_coin or result["contribution_by_coin"],
                                     "cost_breakdown": parts}}},
         "data_used": [{"provider": data["provider"], "symbols": symbols, **window}],
         "more_data": more,
