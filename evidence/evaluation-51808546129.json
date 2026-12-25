@@ -1,0 +1,1743 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "coverage": {
+    "coins_on_both_exchanges": 145,
+    "coins_with_candles": 181,
+    "splits_at_a_new_price_unit": 0,
+    "tradable_by_year": [
+      {
+        "fewest": 5,
+        "median": 42,
+        "most": 65
+      },
+      {
+        "fewest": 41,
+        "median": 52,
+        "most": 78
+      }
+    ]
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "relabeled_as_pionex": false,
+  "result": {
+    "alpha_used": 0.0071428571428571435,
+    "always_hedged_total_return_pct": 4.505073726037279,
+    "always_hedged_year_return_pct": [
+      2.0832893174645095,
+      2.3723612598742783
+    ],
+    "annualized_sharpe": 7.800645890607908,
+    "average_days_held": 18.789073806078147,
+    "average_exposure": 0.888047195622435,
+    "best_coins": [
+      "FTMUSDT",
+      "DOGEUSDT",
+      "CFXUSDT",
+      "1000PEPEUSDT",
+      "RUNEUSDT"
+    ],
+    "bootstrap": {
+      "mean_block_length": 10.0,
+      "method": "stationary_bootstrap_one_sided_mean",
+      "observed_mean_excess_return": 0.00016282081038250062,
+      "p_value": 0.001,
+      "samples": 999
+    },
+    "breadth": {
+      "coins_judged": 78,
+      "coins_with_profit": 51,
+      "share": 0.6538461538461539
+    },
+    "by_coin": {
+      "1000BONKUSDT": {
+        "net_result_usd": 16.267552894316232,
+        "trades": 7.75
+      },
+      "1000FLOKIUSDT": {
+        "net_result_usd": 21.290452185561254,
+        "trades": 6.0
+      },
+      "1000PEPEUSDT": {
+        "net_result_usd": 74.47716286603024,
+        "trades": 11.625
+      },
+      "1000SHIBUSDT": {
+        "net_result_usd": -7.128340550586108,
+        "trades": 5.5
+      },
+      "AAVEUSDT": {
+        "net_result_usd": 41.09764936469551,
+        "trades": 4.75
+      },
+      "ADAUSDT": {
+        "net_result_usd": -5.59859544869176,
+        "trades": 3.75
+      },
+      "AI16ZUSDT": {
+        "net_result_usd": 0.6320613610369221,
+        "trades": 0.125
+      },
+      "AIXBTUSDT": {
+        "net_result_usd": -0.6809662673840364,
+        "trades": 1.75
+      },
+      "ANIMEUSDT": {
+        "net_result_usd": -3.2390522554671866,
+        "trades": 0.875
+      },
+      "APEUSDT": {
+        "net_result_usd": 29.482632804870136,
+        "trades": 2.625
+      },
+      "APTUSDT": {
+        "net_result_usd": 0.45414816241535705,
+        "trades": 3.625
+      },
+      "ARBUSDT": {
+        "net_result_usd": -4.115806934063648,
+        "trades": 4.25
+      },
+      "ARUSDT": {
+        "net_result_usd": 11.365547560992727,
+        "trades": 3.5
+      },
+      "ATOMUSDT": {
+        "net_result_usd": 3.384872647799806,
+        "trades": 0.875
+      },
+      "AVAXUSDT": {
+        "net_result_usd": -0.07603175604756801,
+        "trades": 6.625
+      },
+      "BCHUSDT": {
+        "net_result_usd": -3.727590360230177,
+        "trades": 3.75
+      },
+      "BERAUSDT": {
+        "net_result_usd": -2.329116354365055,
+        "trades": 1.625
+      },
+      "BLURUSDT": {
+        "net_result_usd": 26.78869093767603,
+        "trades": 4.125
+      },
+      "BNBUSDT": {
+        "net_result_usd": 0.0325201790392,
+        "trades": 6.125
+      },
+      "BRETTUSDT": {
+        "net_result_usd": -0.45151260436029694,
+        "trades": 0.125
+      },
+      "BTCUSDT": {
+        "net_result_usd": 13.28812102706332,
+        "trades": 4.625
+      },
+      "CAKEUSDT": {
+        "net_result_usd": -1.4434850778231172,
+        "trades": 0.75
+      },
+      "CFXUSDT": {
+        "net_result_usd": 88.34689580292013,
+        "trades": 3.5
+      },
+      "COMPUSDT": {
+        "net_result_usd": 22.9897583066483,
+        "trades": 2.125
+      },
+      "CRVUSDT": {
+        "net_result_usd": 48.9936891092194,
+        "trades": 7.75
+      },
+      "DOGEUSDT": {
+        "net_result_usd": 91.0459438217803,
+        "trades": 4.5
+      },
+      "DOTUSDT": {
+        "net_result_usd": -0.3577840557721509,
+        "trades": 0.25
+      },
+      "DYDXUSDT": {
+        "net_result_usd": 33.76957039658773,
+        "trades": 4.25
+      },
+      "EIGENUSDT": {
+        "net_result_usd": -1.1120050885652106,
+        "trades": 2.125
+      },
+      "ENAUSDT": {
+        "net_result_usd": -17.044569826433605,
+        "trades": 10.75
+      },
+      "ENSUSDT": {
+        "net_result_usd": -1.4750950820402464,
+        "trades": 0.625
+      },
+      "ETCUSDT": {
+        "net_result_usd": -0.1267396394328692,
+        "trades": 0.125
+      },
+      "ETHFIUSDT": {
+        "net_result_usd": -0.6440135843356354,
+        "trades": 1.5
+      },
+      "ETHUSDT": {
+        "net_result_usd": 18.142630652897385,
+        "trades": 2.375
+      },
+      "FARTCOINUSDT": {
+        "net_result_usd": 18.657213166220064,
+        "trades": 2.25
+      },
+      "FETUSDT": {
+        "net_result_usd": 45.4625432388828,
+        "trades": 3.375
+      },
+      "FTMUSDT": {
+        "net_result_usd": 93.45123686779016,
+        "trades": 6.625
+      },
+      "GALAUSDT": {
+        "net_result_usd": 2.359967298068772,
+        "trades": 0.25
+      },
+      "GMTUSDT": {
+        "net_result_usd": -3.9728360421140088,
+        "trades": 1.75
+      },
+      "GOATUSDT": {
+        "net_result_usd": -1.3776304375902806,
+        "trades": 0.375
+      },
+      "GRASSUSDT": {
+        "net_result_usd": 3.4148921046303,
+        "trades": 2.375
+      },
+      "GRIFFAINUSDT": {
+        "net_result_usd": -0.4383198455245679,
+        "trades": 0.25
+      },
+      "HBARUSDT": {
+        "net_result_usd": 6.949459236015556,
+        "trades": 2.0
+      },
+      "IMXUSDT": {
+        "net_result_usd": -0.732631918484219,
+        "trades": 0.75
+      },
+      "INJUSDT": {
+        "net_result_usd": 19.72458997099567,
+        "trades": 3.625
+      },
+      "IOUSDT": {
+        "net_result_usd": -1.5268976937647387,
+        "trades": 1.0
+      },
+      "IPUSDT": {
+        "net_result_usd": -2.0568307656983227,
+        "trades": 1.0
+      },
+      "JTOUSDT": {
+        "net_result_usd": 0.40757410266806327,
+        "trades": 3.5
+      },
+      "JUPUSDT": {
+        "net_result_usd": -9.079246584460757,
+        "trades": 7.875
+      },
+      "KAITOUSDT": {
+        "net_result_usd": -0.605815999776955,
+        "trades": 0.25
+      },
+      "LAYERUSDT": {
+        "net_result_usd": -0.7118314411799022,
+        "trades": 0.25
+      },
+      "LDOUSDT": {
+        "net_result_usd": 52.57836593888611,
+        "trades": 4.875
+      },
+      "LINKUSDT": {
+        "net_result_usd": 31.971206985166432,
+        "trades": 2.875
+      },
+      "LTCUSDT": {
+        "net_result_usd": -0.3947834695288541,
+        "trades": 0.25
+      },
+      "MATICUSDT": {
+        "net_result_usd": 6.59233143665958,
+        "trades": 0.25
+      },
+      "MELANIAUSDT": {
+        "net_result_usd": -0.7103436262165532,
+        "trades": 0.25
+      },
+      "MEMEUSDT": {
+        "net_result_usd": -1.950626305169228,
+        "trades": 1.625
+      },
+      "MEWUSDT": {
+        "net_result_usd": -0.2991475608215683,
+        "trades": 0.125
+      },
+      "MINAUSDT": {
+        "net_result_usd": 20.97959174412252,
+        "trades": 1.5
+      },
+      "MKRUSDT": {
+        "net_result_usd": 21.24649916291899,
+        "trades": 5.0
+      },
+      "MOODENGUSDT": {
+        "net_result_usd": -2.1549748409748974,
+        "trades": 0.75
+      },
+      "MOVEUSDT": {
+        "net_result_usd": -0.21493144159780925,
+        "trades": 6.5
+      },
+      "NEARUSDT": {
+        "net_result_usd": 6.116144595973567,
+        "trades": 4.25
+      },
+      "NEIROETHUSDT": {
+        "net_result_usd": -1.7617030497558077,
+        "trades": 1.375
+      },
+      "NEOUSDT": {
+        "net_result_usd": -0.461150973559897,
+        "trades": 0.25
+      },
+      "OGNUSDT": {
+        "net_result_usd": 25.140157862402358,
+        "trades": 1.0
+      },
+      "OMUSDT": {
+        "net_result_usd": 2.1797869566234747,
+        "trades": 3.625
+      },
+      "ONDOUSDT": {
+        "net_result_usd": 21.437245450971606,
+        "trades": 8.25
+      },
+      "OPUSDT": {
+        "net_result_usd": 0.4048848620910247,
+        "trades": 2.875
+      },
+      "PENDLEUSDT": {
+        "net_result_usd": 33.65778881024196,
+        "trades": 10.0
+      },
+      "PENGUUSDT": {
+        "net_result_usd": 4.2210761345453465,
+        "trades": 2.25
+      },
+      "PEOPLEUSDT": {
+        "net_result_usd": -0.24339588739400547,
+        "trades": 0.5
+      },
+      "PNUTUSDT": {
+        "net_result_usd": -2.7853416943092864,
+        "trades": 1.5
+      },
+      "POLUSDT": {
+        "net_result_usd": -0.4048166663054161,
+        "trades": 0.75
+      },
+      "POLYXUSDT": {
+        "net_result_usd": -0.21459537135697782,
+        "trades": 0.75
+      },
+      "POPCATUSDT": {
+        "net_result_usd": 3.5235986957479883,
+        "trades": 4.25
+      },
+      "PYTHUSDT": {
+        "net_result_usd": -4.348473586694901,
+        "trades": 3.5
+      },
+      "RENDERUSDT": {
+        "net_result_usd": -1.575506064356567,
+        "trades": 1.25
+      },
+      "RNDRUSDT": {
+        "net_result_usd": 33.88986015769442,
+        "trades": 3.875
+      },
+      "RUNEUSDT": {
+        "net_result_usd": 65.57567841372003,
+        "trades": 11.25
+      },
+      "SAGAUSDT": {
+        "net_result_usd": 0.20068285797328334,
+        "trades": 0.25
+      },
+      "SEIUSDT": {
+        "net_result_usd": 55.47192498738945,
+        "trades": 10.25
+      },
+      "SNXUSDT": {
+        "net_result_usd": 29.735256495776035,
+        "trades": 2.0
+      },
+      "SOLUSDT": {
+        "net_result_usd": 50.2401883495405,
+        "trades": 5.5
+      },
+      "SPXUSDT": {
+        "net_result_usd": 8.007736389786084,
+        "trades": 4.75
+      },
+      "STRKUSDT": {
+        "net_result_usd": -3.800613193718446,
+        "trades": 2.625
+      },
+      "STXUSDT": {
+        "net_result_usd": 13.579759389859396,
+        "trades": 3.125
+      },
+      "SUIUSDT": {
+        "net_result_usd": 2.939071145506434,
+        "trades": 8.0
+      },
+      "SUSDT": {
+        "net_result_usd": -0.34870936832438304,
+        "trades": 0.125
+      },
+      "TAOUSDT": {
+        "net_result_usd": 17.68386331449727,
+        "trades": 6.75
+      },
+      "TIAUSDT": {
+        "net_result_usd": 49.957799957940246,
+        "trades": 8.25
+      },
+      "TONUSDT": {
+        "net_result_usd": 0.3309222097440844,
+        "trades": 3.875
+      },
+      "TRBUSDT": {
+        "net_result_usd": 4.889233677527748,
+        "trades": 0.75
+      },
+      "TRUMPUSDT": {
+        "net_result_usd": -1.811817675622353,
+        "trades": 1.75
+      },
+      "TRXUSDT": {
+        "net_result_usd": -2.7568199674905993,
+        "trades": 2.0
+      },
+      "TURBOUSDT": {
+        "net_result_usd": -0.08103870966004126,
+        "trades": 0.125
+      },
+      "UNIUSDT": {
+        "net_result_usd": 0.34982896374305045,
+        "trades": 2.0
+      },
+      "USUALUSDT": {
+        "net_result_usd": 0.03285069701714338,
+        "trades": 0.625
+      },
+      "VINEUSDT": {
+        "net_result_usd": -4.393799451336448,
+        "trades": 1.125
+      },
+      "VIRTUALUSDT": {
+        "net_result_usd": -4.777348939266018,
+        "trades": 2.25
+      },
+      "WIFUSDT": {
+        "net_result_usd": 13.341734370523353,
+        "trades": 6.75
+      },
+      "WLDUSDT": {
+        "net_result_usd": 6.416168078204361,
+        "trades": 8.25
+      },
+      "XAIUSDT": {
+        "net_result_usd": -8.202302839894147,
+        "trades": 3.375
+      },
+      "XLMUSDT": {
+        "net_result_usd": -6.433234855790043,
+        "trades": 4.125
+      },
+      "XRPUSDT": {
+        "net_result_usd": 13.509199428069584,
+        "trades": 4.375
+      },
+      "ZENUSDT": {
+        "net_result_usd": -0.44226694728132515,
+        "trades": 0.25
+      },
+      "ZEREBROUSDT": {
+        "net_result_usd": -0.5767521752133962,
+        "trades": 0.25
+      },
+      "ZKUSDT": {
+        "net_result_usd": -0.35985487053879306,
+        "trades": 0.25
+      },
+      "ZROUSDT": {
+        "net_result_usd": 1.491263760318134,
+        "trades": 4.125
+      }
+    },
+    "checks": {
+      "better_than_always_hedged": true,
+      "better_than_dollar_interest": true,
+      "enough_coins": true,
+      "enough_trades_in_every_year": true,
+      "mean_return_is_significant": true,
+      "most_coins_profit": true,
+      "profit_after_stress_costs": false,
+      "profit_exceeds_drawdown": true,
+      "profit_in_every_year": true,
+      "profit_without_best_coins": true
+    },
+    "daily_drawdown_pct": 0.8409379898547176,
+    "dollar_interest_total_return_pct": 9.935292728339483,
+    "outcome": "REJECT",
+    "result_parts": {
+      "costs_usd": 922.2367286727646,
+      "funding_usd": 2094.472311727122,
+      "liquidations": 0.0,
+      "price_gap_usd": 36.17639914727532
+    },
+    "share_of_trades_short_on_the_second_exchange": 0.7109261939218524,
+    "total_return_pct": 12.631846022503247,
+    "total_return_with_stress_costs_pct": -0.8563368335184673,
+    "total_return_without_best_coins_pct": 10.678047759330656,
+    "worst_day_pct": -0.10718348713884968,
+    "year_return_pct": [
+      10.705410404831216,
+      1.7401458615504017
+    ],
+    "year_trades_per_setting": [
+      142.75,
+      202.75
+    ]
+  },
+  "run": {
+    "main_sha": "b6630d44a0d38e93dc4d9b851eb6601001fe6d3e",
+    "plan": "config/venue_funding_gap_plan_v0_1.json",
+    "provider_requests": 17874,
+    "run_id": "51808546129",
+    "sources": [
+      {
+        "candles": 629172,
+        "coin_months": 3584,
+        "missing_months": [
+          "BADGERUSDT 2025-07: not published",
+          "BLZUSDT 2025-07: not published",
+          "FTMUSDT 2025-07: not published",
+          "FTTUSDT 2025-07: not published",
+          "JUPUSDT 2024-01: not published",
+          "LOOMUSDT 2025-07: not published",
+          "MAVIAUSDT 2025-03: BinanceVisionEvidenceError",
+          "ORBSUSDT 2025-07: not published",
+          "PUMPUSDT 2025-07: BinanceVisionEvidenceError",
+          "STRAXUSDT 2025-07: not published",
+          "YGGUSDT 2023-08: BinanceFundingEvidenceError"
+        ],
+        "rows_sha256": "d02ac66d4c9b6ed7cfd1fe8bd1d0ff04289f95197269a034036fbea146d47502"
+      },
+      {
+        "coins": [
+          {
+            "candles": 1861,
+            "funding_rows": 14421,
+            "name": "kBONK",
+            "symbol": "1000BONKUSDT"
+          },
+          {
+            "candles": 2400,
+            "funding_rows": 12046,
+            "name": "kFLOKI",
+            "symbol": "1000FLOKIUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14325,
+            "name": "kLUNC",
+            "symbol": "1000LUNCUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "kPEPE",
+            "symbol": "1000PEPEUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14445,
+            "name": "kSHIB",
+            "symbol": "1000SHIBUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15093,
+            "name": "AAVE",
+            "symbol": "AAVEUSDT"
+          },
+          {
+            "candles": 1775,
+            "funding_rows": 13726,
+            "name": "ACE",
+            "symbol": "ACEUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14229,
+            "name": "ADA",
+            "symbol": "ADAUSDT"
+          },
+          {
+            "candles": 692,
+            "funding_rows": 0,
+            "name": "AERO",
+            "symbol": "AEROUSDT"
+          },
+          {
+            "candles": 636,
+            "funding_rows": 4607,
+            "name": "AI16Z",
+            "symbol": "AI16ZUSDT"
+          },
+          {
+            "candles": 1378,
+            "funding_rows": 9911,
+            "name": "AI",
+            "symbol": "AIUSDT"
+          },
+          {
+            "candles": 670,
+            "funding_rows": 4895,
+            "name": "AIXBT",
+            "symbol": "AIXBTUSDT"
+          },
+          {
+            "candles": 1718,
+            "funding_rows": 288,
+            "name": "ALGO",
+            "symbol": "ALGOUSDT"
+          },
+          {
+            "candles": 1661,
+            "funding_rows": 12814,
+            "name": "ALT",
+            "symbol": "ALTUSDT"
+          },
+          {
+            "candles": 575,
+            "funding_rows": 1511,
+            "name": "ANIME",
+            "symbol": "ANIMEUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "APE",
+            "symbol": "APEUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15285,
+            "name": "APT",
+            "symbol": "APTUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "ARB",
+            "symbol": "ARBUSDT"
+          },
+          {
+            "candles": 2045,
+            "funding_rows": 0,
+            "name": "ARK",
+            "symbol": "ARKUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 12358,
+            "name": "AR",
+            "symbol": "ARUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "ATOM",
+            "symbol": "ATOMUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "AVAX",
+            "symbol": "AVAXUSDT"
+          },
+          {
+            "candles": 488,
+            "funding_rows": 0,
+            "name": "AXS",
+            "symbol": "AXSUSDT"
+          },
+          {
+            "candles": 353,
+            "funding_rows": 2351,
+            "name": "BABY",
+            "symbol": "BABYUSDT"
+          },
+          {
+            "candles": 1558,
+            "funding_rows": 9215,
+            "name": "BADGER",
+            "symbol": "BADGERUSDT"
+          },
+          {
+            "candles": 2059,
+            "funding_rows": 0,
+            "name": "BANANA",
+            "symbol": "BANANAUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14062,
+            "name": "BCH",
+            "symbol": "BCHUSDT"
+          },
+          {
+            "candles": 527,
+            "funding_rows": 3743,
+            "name": "BERA",
+            "symbol": "BERAUSDT"
+          },
+          {
+            "candles": 1978,
+            "funding_rows": 14517,
+            "name": "BIGTIME",
+            "symbol": "BIGTIMEUSDT"
+          },
+          {
+            "candles": 629,
+            "funding_rows": 4559,
+            "name": "BIO",
+            "symbol": "BIOUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15405,
+            "name": "BLUR",
+            "symbol": "BLURUSDT"
+          },
+          {
+            "candles": 1772,
+            "funding_rows": 0,
+            "name": "BLZ",
+            "symbol": "BLZUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "BNB",
+            "symbol": "BNBUSDT"
+          },
+          {
+            "candles": 1810,
+            "funding_rows": 0,
+            "name": "BNT",
+            "symbol": "BNTUSDT"
+          },
+          {
+            "candles": 1510,
+            "funding_rows": 11614,
+            "name": "BOME",
+            "symbol": "BOMEUSDT"
+          },
+          {
+            "candles": 1247,
+            "funding_rows": 6239,
+            "name": "BRETT",
+            "symbol": "BRETTUSDT"
+          },
+          {
+            "candles": 1953,
+            "funding_rows": 0,
+            "name": "BSV",
+            "symbol": "BSVUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "BTC",
+            "symbol": "BTCUSDT"
+          },
+          {
+            "candles": 1913,
+            "funding_rows": 12406,
+            "name": "CAKE",
+            "symbol": "CAKEUSDT"
+          },
+          {
+            "candles": 610,
+            "funding_rows": 0,
+            "name": "CATI",
+            "symbol": "CATIUSDT"
+          },
+          {
+            "candles": 1929,
+            "funding_rows": 0,
+            "name": "CELO",
+            "symbol": "CELOUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "CFX",
+            "symbol": "CFXUSDT"
+          },
+          {
+            "candles": 747,
+            "funding_rows": 5495,
+            "name": "CHILLGUY",
+            "symbol": "CHILLGUYUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17612,
+            "name": "COMP",
+            "symbol": "COMPUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "CRV",
+            "symbol": "CRVUSDT"
+          },
+          {
+            "candles": 1798,
+            "funding_rows": 0,
+            "name": "CYBER",
+            "symbol": "CYBERUSDT"
+          },
+          {
+            "candles": 488,
+            "funding_rows": 0,
+            "name": "DASH",
+            "symbol": "DASHUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "DOGE",
+            "symbol": "DOGEUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14373,
+            "name": "DOT",
+            "symbol": "DOTUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "DYDX",
+            "symbol": "DYDXUSDT"
+          },
+          {
+            "candles": 1624,
+            "funding_rows": 12526,
+            "name": "DYM",
+            "symbol": "DYMUSDT"
+          },
+          {
+            "candles": 1374,
+            "funding_rows": 7175,
+            "name": "EIGEN",
+            "symbol": "EIGENUSDT"
+          },
+          {
+            "candles": 1457,
+            "funding_rows": 11182,
+            "name": "ENA",
+            "symbol": "ENAUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 13630,
+            "name": "ENS",
+            "symbol": "ENSUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 13318,
+            "name": "ETC",
+            "symbol": "ETCUSDT"
+          },
+          {
+            "candles": 1502,
+            "funding_rows": 11542,
+            "name": "ETHFI",
+            "symbol": "ETHFIUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "ETH",
+            "symbol": "ETHUSDT"
+          },
+          {
+            "candles": 671,
+            "funding_rows": 4895,
+            "name": "FARTCOIN",
+            "symbol": "FARTCOINUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15165,
+            "name": "FET",
+            "symbol": "FETUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14373,
+            "name": "FIL",
+            "symbol": "FILUSDT"
+          },
+          {
+            "candles": 1834,
+            "funding_rows": 13029,
+            "name": "FTM",
+            "symbol": "FTMUSDT"
+          },
+          {
+            "candles": 2027,
+            "funding_rows": 0,
+            "name": "FTT",
+            "symbol": "FTTUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 5447,
+            "name": "FXS",
+            "symbol": "FXSUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 12526,
+            "name": "GALA",
+            "symbol": "GALAUSDT"
+          },
+          {
+            "candles": 1940,
+            "funding_rows": 0,
+            "name": "GAS",
+            "symbol": "GASUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14158,
+            "name": "GMT",
+            "symbol": "GMTUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "GMX",
+            "symbol": "GMXUSDT"
+          },
+          {
+            "candles": 845,
+            "funding_rows": 6287,
+            "name": "GOAT",
+            "symbol": "GOATUSDT"
+          },
+          {
+            "candles": 830,
+            "funding_rows": 6167,
+            "name": "GRASS",
+            "symbol": "GRASSUSDT"
+          },
+          {
+            "candles": 632,
+            "funding_rows": 4583,
+            "name": "GRIFFAIN",
+            "symbol": "GRIFFAINUSDT"
+          },
+          {
+            "candles": 2391,
+            "funding_rows": 6167,
+            "name": "HBAR",
+            "symbol": "HBARUSDT"
+          },
+          {
+            "candles": 926,
+            "funding_rows": 0,
+            "name": "HMSTR",
+            "symbol": "HMSTRUSDT"
+          },
+          {
+            "candles": 302,
+            "funding_rows": 359,
+            "name": "HYPER",
+            "symbol": "HYPERUSDT"
+          },
+          {
+            "candles": 701,
+            "funding_rows": 0,
+            "name": "ICP",
+            "symbol": "ICPUSDT"
+          },
+          {
+            "candles": 1533,
+            "funding_rows": 0,
+            "name": "ILV",
+            "symbol": "ILVUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14397,
+            "name": "IMX",
+            "symbol": "IMXUSDT"
+          },
+          {
+            "candles": 321,
+            "funding_rows": 2087,
+            "name": "INIT",
+            "symbol": "INITUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "INJ",
+            "symbol": "INJUSDT"
+          },
+          {
+            "candles": 1718,
+            "funding_rows": 0,
+            "name": "IOTA",
+            "symbol": "IOTAUSDT"
+          },
+          {
+            "candles": 1247,
+            "funding_rows": 9502,
+            "name": "IO",
+            "symbol": "IOUSDT"
+          },
+          {
+            "candles": 506,
+            "funding_rows": 3575,
+            "name": "IP",
+            "symbol": "IPUSDT"
+          },
+          {
+            "candles": 1807,
+            "funding_rows": 13990,
+            "name": "JTO",
+            "symbol": "JTOUSDT"
+          },
+          {
+            "candles": 1821,
+            "funding_rows": 13054,
+            "name": "JUP",
+            "symbol": "JUPUSDT"
+          },
+          {
+            "candles": 485,
+            "funding_rows": 3407,
+            "name": "KAITO",
+            "symbol": "KAITOUSDT"
+          },
+          {
+            "candles": 1975,
+            "funding_rows": 1871,
+            "name": "KAS",
+            "symbol": "KASUSDT"
+          },
+          {
+            "candles": 512,
+            "funding_rows": 3623,
+            "name": "LAYER",
+            "symbol": "LAYERUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "LDO",
+            "symbol": "LDOUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "LINK",
+            "symbol": "LINKUSDT"
+          },
+          {
+            "candles": 886,
+            "funding_rows": 0,
+            "name": "LISTA",
+            "symbol": "LISTAUSDT"
+          },
+          {
+            "candles": 1322,
+            "funding_rows": 0,
+            "name": "LOOM",
+            "symbol": "LOOMUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "LTC",
+            "symbol": "LTCUSDT"
+          },
+          {
+            "candles": 1682,
+            "funding_rows": 12982,
+            "name": "MANTA",
+            "symbol": "MANTAUSDT"
+          },
+          {
+            "candles": 1459,
+            "funding_rows": 10029,
+            "name": "MATIC",
+            "symbol": "MATICUSDT"
+          },
+          {
+            "candles": 1624,
+            "funding_rows": 12526,
+            "name": "MAVIA",
+            "symbol": "MAVIAUSDT"
+          },
+          {
+            "candles": 2291,
+            "funding_rows": 0,
+            "name": "MAV",
+            "symbol": "MAVUSDT"
+          },
+          {
+            "candles": 579,
+            "funding_rows": 4151,
+            "name": "MELANIA",
+            "symbol": "MELANIAUSDT"
+          },
+          {
+            "candles": 1910,
+            "funding_rows": 14757,
+            "name": "MEME",
+            "symbol": "MEMEUSDT"
+          },
+          {
+            "candles": 701,
+            "funding_rows": 5135,
+            "name": "ME",
+            "symbol": "MEUSDT"
+          },
+          {
+            "candles": 1229,
+            "funding_rows": 8830,
+            "name": "MEW",
+            "symbol": "MEWUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14229,
+            "name": "MINA",
+            "symbol": "MINAUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14853,
+            "name": "MKR",
+            "symbol": "MKRUSDT"
+          },
+          {
+            "candles": 839,
+            "funding_rows": 6239,
+            "name": "MOODENG",
+            "symbol": "MOODENGUSDT"
+          },
+          {
+            "candles": 740,
+            "funding_rows": 4559,
+            "name": "MORPHO",
+            "symbol": "MORPHOUSDT"
+          },
+          {
+            "candles": 704,
+            "funding_rows": 5159,
+            "name": "MOVE",
+            "symbol": "MOVEUSDT"
+          },
+          {
+            "candles": 1168,
+            "funding_rows": 8879,
+            "name": "MYRO",
+            "symbol": "MYROUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14373,
+            "name": "NEAR",
+            "symbol": "NEARUSDT"
+          },
+          {
+            "candles": 986,
+            "funding_rows": 6599,
+            "name": "NEIROETH",
+            "symbol": "NEIROETHUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14421,
+            "name": "NEO",
+            "symbol": "NEOUSDT"
+          },
+          {
+            "candles": 389,
+            "funding_rows": 2639,
+            "name": "NIL",
+            "symbol": "NILUSDT"
+          },
+          {
+            "candles": 1325,
+            "funding_rows": 10126,
+            "name": "NOT",
+            "symbol": "NOTUSDT"
+          },
+          {
+            "candles": 1522,
+            "funding_rows": 11183,
+            "name": "NTRN",
+            "symbol": "NTRNUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15597,
+            "name": "OGN",
+            "symbol": "OGNUSDT"
+          },
+          {
+            "candles": 1412,
+            "funding_rows": 0,
+            "name": "OMNI",
+            "symbol": "OMNIUSDT"
+          },
+          {
+            "candles": 1496,
+            "funding_rows": 3839,
+            "name": "OM",
+            "symbol": "OMUSDT"
+          },
+          {
+            "candles": 1676,
+            "funding_rows": 12934,
+            "name": "ONDO",
+            "symbol": "ONDOUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "OP",
+            "symbol": "OPUSDT"
+          },
+          {
+            "candles": 1617,
+            "funding_rows": 0,
+            "name": "ORBS",
+            "symbol": "ORBSUSDT"
+          },
+          {
+            "candles": 1898,
+            "funding_rows": 14709,
+            "name": "ORDI",
+            "symbol": "ORDIUSDT"
+          },
+          {
+            "candles": 380,
+            "funding_rows": 2567,
+            "name": "PAXG",
+            "symbol": "PAXGUSDT"
+          },
+          {
+            "candles": 2205,
+            "funding_rows": 13486,
+            "name": "PENDLE",
+            "symbol": "PENDLEUSDT"
+          },
+          {
+            "candles": 680,
+            "funding_rows": 4967,
+            "name": "PENGU",
+            "symbol": "PENGUUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 13678,
+            "name": "PEOPLE",
+            "symbol": "PEOPLEUSDT"
+          },
+          {
+            "candles": 1252,
+            "funding_rows": 9551,
+            "name": "PIXEL",
+            "symbol": "PIXELUSDT"
+          },
+          {
+            "candles": 788,
+            "funding_rows": 5831,
+            "name": "PNUT",
+            "symbol": "PNUTUSDT"
+          },
+          {
+            "candles": 965,
+            "funding_rows": 6239,
+            "name": "POL",
+            "symbol": "POLUSDT"
+          },
+          {
+            "candles": 1940,
+            "funding_rows": 11902,
+            "name": "POLYX",
+            "symbol": "POLYXUSDT"
+          },
+          {
+            "candles": 1380,
+            "funding_rows": 10558,
+            "name": "POPCAT",
+            "symbol": "POPCATUSDT"
+          },
+          {
+            "candles": 336,
+            "funding_rows": 2207,
+            "name": "PROMPT",
+            "symbol": "PROMPTUSDT"
+          },
+          {
+            "candles": 66,
+            "funding_rows": 0,
+            "name": "PUMP",
+            "symbol": "PUMPUSDT"
+          },
+          {
+            "candles": 1876,
+            "funding_rows": 14541,
+            "name": "PYTH",
+            "symbol": "PYTHUSDT"
+          },
+          {
+            "candles": 2102,
+            "funding_rows": 0,
+            "name": "RDNT",
+            "symbol": "RDNTUSDT"
+          },
+          {
+            "candles": 1112,
+            "funding_rows": 7391,
+            "name": "RENDER",
+            "symbol": "RENDERUSDT"
+          },
+          {
+            "candles": 1373,
+            "funding_rows": 0,
+            "name": "REZ",
+            "symbol": "REZUSDT"
+          },
+          {
+            "candles": 1310,
+            "funding_rows": 8830,
+            "name": "RNDR",
+            "symbol": "RNDRUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 0,
+            "name": "RSR",
+            "symbol": "RSRUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17060,
+            "name": "RUNE",
+            "symbol": "RUNEUSDT"
+          },
+          {
+            "candles": 1436,
+            "funding_rows": 7631,
+            "name": "SAGA",
+            "symbol": "SAGAUSDT"
+          },
+          {
+            "candles": 1718,
+            "funding_rows": 4967,
+            "name": "SAND",
+            "symbol": "SANDUSDT"
+          },
+          {
+            "candles": 888,
+            "funding_rows": 0,
+            "name": "SCR",
+            "symbol": "SCRUSDT"
+          },
+          {
+            "candles": 2150,
+            "funding_rows": 16725,
+            "name": "SEI",
+            "symbol": "SEIUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "SNX",
+            "symbol": "SNXUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "SOL",
+            "symbol": "SOLUSDT"
+          },
+          {
+            "candles": 701,
+            "funding_rows": 4799,
+            "name": "SPX",
+            "symbol": "SPXUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 0,
+            "name": "STG",
+            "symbol": "STGUSDT"
+          },
+          {
+            "candles": 469,
+            "funding_rows": 0,
+            "name": "STRAX",
+            "symbol": "STRAXUSDT"
+          },
+          {
+            "candles": 1601,
+            "funding_rows": 12334,
+            "name": "STRK",
+            "symbol": "STRKUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "STX",
+            "symbol": "STXUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17828,
+            "name": "SUI",
+            "symbol": "SUIUSDT"
+          },
+          {
+            "candles": 1841,
+            "funding_rows": 0,
+            "name": "SUPER",
+            "symbol": "SUPERUSDT"
+          },
+          {
+            "candles": 590,
+            "funding_rows": 4247,
+            "name": "S",
+            "symbol": "SUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14613,
+            "name": "SUSHI",
+            "symbol": "SUSHIUSDT"
+          },
+          {
+            "candles": 1586,
+            "funding_rows": 12214,
+            "name": "TAO",
+            "symbol": "TAOUSDT"
+          },
+          {
+            "candles": 1954,
+            "funding_rows": 15165,
+            "name": "TIA",
+            "symbol": "TIAUSDT"
+          },
+          {
+            "candles": 1438,
+            "funding_rows": 11038,
+            "name": "TNSR",
+            "symbol": "TNSRUSDT"
+          },
+          {
+            "candles": 1947,
+            "funding_rows": 12262,
+            "name": "TON",
+            "symbol": "TONUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 14397,
+            "name": "TRB",
+            "symbol": "TRBUSDT"
+          },
+          {
+            "candles": 585,
+            "funding_rows": 4199,
+            "name": "TRUMP",
+            "symbol": "TRUMPUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 12670,
+            "name": "TRX",
+            "symbol": "TRXUSDT"
+          },
+          {
+            "candles": 518,
+            "funding_rows": 3671,
+            "name": "TST",
+            "symbol": "TSTUSDT"
+          },
+          {
+            "candles": 1283,
+            "funding_rows": 9334,
+            "name": "TURBO",
+            "symbol": "TURBOUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 13006,
+            "name": "UMA",
+            "symbol": "UMAUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 15237,
+            "name": "UNI",
+            "symbol": "UNIUSDT"
+          },
+          {
+            "candles": 1838,
+            "funding_rows": 14229,
+            "name": "USTC",
+            "symbol": "USTCUSDT"
+          },
+          {
+            "candles": 677,
+            "funding_rows": 4943,
+            "name": "USUAL",
+            "symbol": "USUALUSDT"
+          },
+          {
+            "candles": 569,
+            "funding_rows": 4079,
+            "name": "VINE",
+            "symbol": "VINEUSDT"
+          },
+          {
+            "candles": 701,
+            "funding_rows": 5135,
+            "name": "VIRTUAL",
+            "symbol": "VIRTUALUSDT"
+          },
+          {
+            "candles": 555,
+            "funding_rows": 3959,
+            "name": "VVV",
+            "symbol": "VVVUSDT"
+          },
+          {
+            "candles": 323,
+            "funding_rows": 1607,
+            "name": "WCT",
+            "symbol": "WCTUSDT"
+          },
+          {
+            "candles": 1763,
+            "funding_rows": 13510,
+            "name": "WIF",
+            "symbol": "WIFUSDT"
+          },
+          {
+            "candles": 2216,
+            "funding_rows": 17252,
+            "name": "WLD",
+            "symbol": "WLDUSDT"
+          },
+          {
+            "candles": 1621,
+            "funding_rows": 11518,
+            "name": "W",
+            "symbol": "WUSDT"
+          },
+          {
+            "candles": 1709,
+            "funding_rows": 13198,
+            "name": "XAI",
+            "symbol": "XAIUSDT"
+          },
+          {
+            "candles": 1752,
+            "funding_rows": 5903,
+            "name": "XLM",
+            "symbol": "XLMUSDT"
+          },
+          {
+            "candles": 496,
+            "funding_rows": 0,
+            "name": "XMR",
+            "symbol": "XMRUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 17780,
+            "name": "XRP",
+            "symbol": "XRPUSDT"
+          },
+          {
+            "candles": 2181,
+            "funding_rows": 16965,
+            "name": "YGG",
+            "symbol": "YGGUSDT"
+          },
+          {
+            "candles": 811,
+            "funding_rows": 0,
+            "name": "ZEC",
+            "symbol": "ZECUSDT"
+          },
+          {
+            "candles": 2436,
+            "funding_rows": 5183,
+            "name": "ZEN",
+            "symbol": "ZENUSDT"
+          },
+          {
+            "candles": 632,
+            "funding_rows": 4583,
+            "name": "ZEREBRO",
+            "symbol": "ZEREBROUSDT"
+          },
+          {
+            "candles": 1638,
+            "funding_rows": 12622,
+            "name": "ZETA",
+            "symbol": "ZETAUSDT"
+          },
+          {
+            "candles": 1244,
+            "funding_rows": 9478,
+            "name": "ZK",
+            "symbol": "ZKUSDT"
+          },
+          {
+            "candles": 2082,
+            "funding_rows": 9670,
+            "name": "ZRO",
+            "symbol": "ZROUSDT"
+          }
+        ],
+        "coins_with_enough_volume": 150,
+        "missing_payments": 325,
+        "payments": 1639475,
+        "provider": "hyperliquid_public_info",
+        "requests": 3538,
+        "rows_sha256": "a11e4767170811b4557a99682246dbf55eb8defd3ce43eff4d8abafb64b0ea8b"
+      }
+    ]
+  },
+  "schema": "qookey-venue-funding-gap-report-v0.1",
+  "second_provider": "hyperliquid_public_info",
+  "setting_year_return_pct": {
+    "vg-069ca1b59159": [
+      9.684214023029103,
+      -2.5426213550747034
+    ],
+    "vg-1b6f98b1025c": [
+      10.726056682489027,
+      0.151457489712703
+    ],
+    "vg-52f9c749fe7d": [
+      10.549026611919366,
+      2.7279227720296673
+    ],
+    "vg-77a356b2c76a": [
+      10.873778071319196,
+      3.3448046940979026
+    ],
+    "vg-8776f61a1d95": [
+      10.964133621431692,
+      4.092818503660811
+    ],
+    "vg-92e514124cd1": [
+      11.189538016063171,
+      1.9852764762583464
+    ],
+    "vg-bfb7997229ba": [
+      11.501497848719545,
+      2.72389412771874
+    ],
+    "vg-c2954bfab571": [
+      10.161074098222977,
+      1.5868288859828494
+    ]
+  },
+  "settings": {
+    "vg-069ca1b59159": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "vg-1b6f98b1025c": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 3
+    },
+    "vg-52f9c749fe7d": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    },
+    "vg-77a356b2c76a": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "vg-8776f61a1d95": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 7
+    },
+    "vg-92e514124cd1": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "vg-bfb7997229ba": {
+      "entry_yearly_rate": 0.2,
+      "exit_yearly_rate": 0.0,
+      "lookback_days": 3
+    },
+    "vg-c2954bfab571": {
+      "entry_yearly_rate": 0.1,
+      "exit_yearly_rate": 0.05,
+      "lookback_days": 7
+    }
+  }
+}
