@@ -258,5 +258,15 @@ def differences(record: Mapping[str, Any], again: Mapping[str, Any]) -> list[str
     return sorted(name for name in {*old, *new} if old.get(name) != new.get(name))
 
 
+def changed_accounts(record: Mapping[str, Any], again: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """How far the money at the end of a stored day is from the one calculated now.
+
+    An account that only one of them holds joined or left later, which is no contradiction.
+    """
+    old, new = record["traders"], again["traders"]
+    return [{"id": name, "changeUsd": round(new[name]["equityUsd"] - old[name]["equityUsd"], 4)}
+            for name in differences(record, again) if name in old and name in new]
+
+
 def funding_points(symbol: str, rows: Sequence[Sequence[float]]) -> tuple[FundingPoint, ...]:
     return tuple(FundingPoint(symbol, int(time_ms), float(rate)) for time_ms, rate in rows)

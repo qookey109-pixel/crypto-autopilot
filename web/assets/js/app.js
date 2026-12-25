@@ -1585,6 +1585,7 @@ async function loadData() {
     file.catch(() => {});
     return [path, file];
   }));
+  const dailyBrief = loadDailyBrief(files["./data/strategy.json"], files["./data/cloud-runs.json"]);
   try {
     const data = await files["./data/dashboard.json"];
     let operational = null;
@@ -1677,7 +1678,7 @@ async function loadData() {
     renderAlternativeAssets(null);
     document.querySelector("#snapshot-label").textContent = "狀態快照暫時無法讀取";
   } finally {
-    await Promise.all([paperAccount, smartMoney]);
+    await Promise.all([paperAccount, smartMoney, dailyBrief]);
     refreshButton?.removeAttribute("aria-busy");
     if (refreshButton) refreshButton.disabled = false;
   }
