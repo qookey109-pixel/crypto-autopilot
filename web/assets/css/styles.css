@@ -765,6 +765,8 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 }
 @media (max-width: 560px) {
   .brief-lead { padding-inline: 16px; }
+  #daily-brief .block-marks { display: none; }
+  #daily-brief .view-link { margin-left: auto; white-space: nowrap; }
   .brief-fold > summary { min-height: 44px; }
 }
 .panel-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
