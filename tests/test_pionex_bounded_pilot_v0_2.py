@@ -91,11 +91,7 @@ class BoundedPilotTests(unittest.TestCase):
     def test_same_window_is_inside_horizon_until_expiry(self):
         require_window(self.config, lambda: stamp("2026-09-23T23:59:59Z"))
 
-    def test_only_existing_manual_workflow_is_used(self):
-        workflow = (ROOT / ".github/workflows/pionex-historical-research-execution-v0-1.yml").read_text()
-        self.assertIn("run_pionex_historical_research_execution_v0_2.py", workflow)
-        self.assertNotIn("run_pionex_historical_research_execution_v0_1.py", workflow)
-        self.assertNotIn("  schedule:", workflow)
+    def test_authority_receipt_performed_no_execution(self):
         receipt = json.loads((ROOT / "research/receipts/2026-09-10-pionex-bounded-pilot-v0-2-authority.json").read_text())
         self.assertFalse(receipt["execution_performed_by_this_receipt"])
 

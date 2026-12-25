@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/pionex_historical_research_execution_v0_1.json"
 PREPARED = ROOT / "config/pionex_historical_research_pool_v0_1.json"
 RECEIPT = ROOT / "research/receipts/2026-09-10-pionex-historical-research-execution-v0-1-authority.json"
-WORKFLOW = ROOT / ".github/workflows/pionex-historical-research-execution-v0-1.yml"
 SCRIPT = ROOT / "scripts/run_pionex_historical_research_execution_v0_1.py"
 
 
@@ -49,17 +48,6 @@ def test_execution_boundary_remains_paper_only() -> None:
         assert authority[key] is False
 
 
-def test_workflow_is_serialized_and_has_no_trading_or_schedule_path() -> None:
-    text = WORKFLOW.read_text()
-    assert "workflow_dispatch:" in text
-    assert "  schedule:" not in text
-    assert "cancel-in-progress: false" in text
-    assert "persist-credentials: false" in text
-    assert "R2_SECRET_ACCESS_KEY" in text
-    assert "PIONEX_API_KEY" not in text
-    assert "place_order" not in text.lower()
-
-
 def test_manual_pionex_workflow_remains_unscheduled_after_history_retirement() -> None:
     convergence = json.loads(
         (ROOT / "config/project_convergence_v0_1.json").read_text(encoding="utf-8")
@@ -69,7 +57,9 @@ def test_manual_pionex_workflow_remains_unscheduled_after_history_retirement() -
         for group in convergence["workflow_groups"].values()
         for name in group
     }
-    assert "pionex-historical-research-execution-v0-1.yml" in classified
+    name = "pionex-historical-research-execution-v0-1.yml"
+    assert name not in classified
+    assert name in convergence["removed_workflows"]["files"]
     scheduled = [
         item
         for group in convergence["scheduled_workflows"].values()

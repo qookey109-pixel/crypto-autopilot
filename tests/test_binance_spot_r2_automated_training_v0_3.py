@@ -20,9 +20,6 @@ class BinanceSpotR2AutomatedTrainingV03Tests(unittest.TestCase):
                 "research/receipts/2026-08-22-binance-spot-r2-automated-training-v0-3-pass.json"
             ).read_text()
         )
-        self.workflow = Path(
-            ".github/workflows/binance-spot-r2-automated-training-v0-3.yml"
-        ).read_text()
         self.retirement = json.loads(
             Path(
                 "research/receipts/2026-08-22-r2-only-local-artifact-retirement-v0-3.json"
@@ -53,14 +50,6 @@ class BinanceSpotR2AutomatedTrainingV03Tests(unittest.TestCase):
             "live_trading_authorized",
         ):
             self.assertFalse(boundary[key])
-
-    def test_daily_workflow_is_retired_without_provider_or_r2_execution(self) -> None:
-        self.assertIn("V0.3 — RETIRED", self.workflow)
-        self.assertIn("V0.5 governance", self.workflow)
-        self.assertNotIn("schedule:", self.workflow)
-        self.assertNotIn("CLOUDFLARE_ACCOUNT_ID", self.workflow)
-        self.assertNotIn("discover_binance_training_universe.py", self.workflow)
-        self.assertIn("37 2 * * 0", self.workflow)
 
     def test_online_pass_records_verified_r2_publish_without_trade_authority(self) -> None:
         self.assertEqual(self.online_pass["status"], "PASS")

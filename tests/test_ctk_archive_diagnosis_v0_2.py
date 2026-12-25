@@ -121,18 +121,5 @@ class CtkFifteenMinuteDiagnosisV02Tests(unittest.TestCase):
             evidence["authority_boundaries"]["new_repair_authority_granted_by_this_evidence_freeze"]
         )
 
-    def test_workflow_is_manual_only_secret_free_and_aggregate_only(self):
-        text = (ROOT / ".github/workflows/ctk-archive-diagnosis-v0-2.yml").read_text()
-        self.assertIn("workflow_dispatch:", text)
-        self.assertNotIn("schedule:", text)
-        self.assertIn("github.ref == 'refs/heads/main'", text)
-        self.assertIn("persist-credentials: false", text)
-        self.assertNotIn("secrets.", text)
-        self.assertNotIn("R2_ACCESS_KEY", text)
-        self.assertIn("raw_rows_emitted", text)
-        self.assertIn("reconciliation_rejection_reason", text)
-        self.assertIn("ctk-diagnosis-v0-2-output/report.json", text)
-
-
 if __name__ == "__main__":
     unittest.main()

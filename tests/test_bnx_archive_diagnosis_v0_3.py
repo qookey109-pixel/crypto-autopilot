@@ -149,14 +149,6 @@ class BnxFourHourDiagnosisTests(unittest.TestCase):
         ):
             self.assertFalse(receipt[key])
 
-        workflow = (ROOT / ".github/workflows/bnx-archive-diagnosis-v0-3.yml").read_text()
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("python scripts/diagnose_bnx_archive_v0_3.py", workflow)
-        self.assertNotIn("schedule:", workflow)
-        self.assertNotIn("secrets.", workflow)
-        self.assertNotIn("R2_", workflow)
-
     def test_wrong_origin_or_expiry_fails_closed(self):
         for key, value in (
             ("GITHUB_REPOSITORY", "other/repo"),
