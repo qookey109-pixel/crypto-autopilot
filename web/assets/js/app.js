@@ -589,7 +589,7 @@ function renderScoreModels(models) {
   if (!models) return;
   const day = value => formatTradeTime(Date.parse(value)).slice(0, 10);
   document.querySelector("#score-models-intro").textContent =
-    `同一套評分有 ${number(models.modelCount, 0)} 組規則與參數，從 ${day(models.startUtc)} 起各用虛擬資金交易，排名在「策略比較」的「評分模型 PK」。`;
+    `同一套評分有 ${number(models.modelCount, 0)} 組規則與參數，從 ${day(models.startUtc)} 起各用虛擬資金交易，排名在「分析師 PK」的「評分模型 PK」。`;
   document.querySelector("#score-models-head").innerHTML = `<th>項目</th>${models.weightSets.map(set =>
     `<th>${escapeHtml(set.name)}</th>`).join("")}`;
   document.querySelector("#score-models-table").innerHTML = Object.entries(SCORE_PARTS).map(([key, [name, detail]]) => `<tr>
@@ -1574,6 +1574,7 @@ async function loadData() {
   // The account has its own source, so a failed research snapshot does not hide it.
   const paperAccount = loadPaperAccount();
   const smartMoney = loadSmartMoney();
+  loadHomeAnalysts();
   // All files load at the same time. Each failure is handled below, where its file is used.
   const files = Object.fromEntries([
     "./data/dashboard.json", "./data/operational-status.json", "./data/paper-training.json",
@@ -1703,7 +1704,7 @@ const titles = {
   chart: "K 線圖",
   "data-health": "資料健康度",
   strategy: "策略",
-  traders: "策略比較",
+  traders: "分析師 PK",
   positions: "模擬持倉",
   trades: "模擬交易",
   performance: "績效中心",

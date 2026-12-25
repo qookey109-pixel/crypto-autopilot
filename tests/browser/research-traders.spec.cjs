@@ -91,7 +91,7 @@ test("ranks the analysts around the control account", async ({ page }, testInfo)
   const rows = view.locator("#trader-table tr");
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("第 1 名做多最強、做空最弱");
-  await expect(rows.nth(1).locator("th")).toHaveText("主管（大膽）：用未合格但最接近的策略");
+  await expect(rows.nth(1).locator("th")).toHaveText("敢敢主管（大膽）：用未合格但最接近的策略");
   await expect(rows.nth(2)).toContainText("對照組");
   await expect(rows.nth(2)).not.toContainText("名對照組");
   await expect(rows.nth(3)).toContainText("第 2 名突破 1 小時");
@@ -122,7 +122,7 @@ test("explains a position that is bought on spot and sold as a contract", async 
     ...row, style: "HEDGED", open: [{ ...row.open[0], side: "HEDGED" }],
     closed: [{ ...row.closed[0], side: "HEDGED", exitReason: "funding" }] }] };
   const view = await open(page, SAMPLE, league);
-  await view.locator("#trader-table button", { hasText: "資金費率對沖" }).click();
+  await view.locator("#trader-table button", { hasText: "穩穩" }).click();
   await expect(view.locator("#trader-summary")).toContainText("買現貨，同時放空一樣多的合約");
   await expect(view.locator("#trader-open-table")).toContainText("BTC（對沖）");
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率變低");
@@ -134,9 +134,50 @@ test("explains an analyst that ranks the coins by their funding", async ({ page 
   const league = { ...LEAGUE, traders: [{
     ...row, style: "FUNDING_RANKING", closed: [{ ...row.closed[0], exitReason: "funding_ranking" }] }] };
   const view = await open(page, SAMPLE, league);
-  await view.locator("#trader-table button", { hasText: "做多低費率" }).click();
+  await view.locator("#trader-table button", { hasText: "阿算" }).click();
   await expect(view.locator("#trader-summary")).toContainText("買最低的三分之一，放空最高的三分之一");
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率排名改變");
+});
+
+test("draws the entry and the exit of a trade and opens an analyst from the overview", async ({ page }, testInfo) => {
+  const HOUR = 3_600_000;
+  const analyst = trader("breakout-1h", "突破 1 小時", "SWING", 120, 9_700, 1);
+  const league = { ...LEAGUE, dataThroughMs: START + 3 * DAY, traders: [{ ...analyst, candidateId: "sr-v0-1-0080-db342e6b888e",
+    open: [], closed: [{ ...analyst.closed[0], exitedAtMs: START + DAY + 10 * HOUR, side: "LONG" },
+      { ...analyst.closed[0], enteredAtMs: START + DAY + 5 * HOUR, exitedAtMs: START + DAY + 9 * HOUR, side: "SHORT", netPnlUsd: 5 }] }] };
+  const plan = { status: "WAIT", reason: "NO_SETUP" };
+  await page.route("**/data/coin-plans/index.json", route => route.fulfill({ json: {
+    schema: "qookey-coin-plans-v0.1", authority: false, mode: "RESEARCH_DISPLAY_ONLY", status: "READY", source: "PIONEX_PUBLIC",
+    generatedAtMs: START, pricesAtMs: START, regime: null, safetyBoundary: { strategyValidated: false },
+    coins: [{ id: "ETH", symbol: "ETH_USDT_PERP", market: "PERP", class: "crypto", file: "eth-file", price: 2950, open24h: 2900,
+      charts: ["1H"], plans: { "1H": plan, "4H": plan, "1D": plan, "1W": plan } }] } }));
+  await page.route("**/data/coin-plans/bars/eth-file-1H.json", route => route.fulfill({ json: {
+    schema: "qookey-coin-bars-v0.1", authority: false, source: "PIONEX_PUBLIC", id: "ETH", period: "1H", complete: true,
+    startMs: START - 3 * DAY, stepMs: HOUR,
+    bars: Array.from({ length: 144 }, (_, i) => [2900 + i, 2910 + i, 2890 + i, 2902 + i, 10]) } }));
+  await page.route("**/data/research-league.json", route => route.fulfill({ json: league }));
+  await page.goto("./");
+  const first = page.locator("#home-analyst-list li").first();
+  await expect(first).toContainText("小衝突破 1 小時");
+  await first.locator("a").click();
+  await expect(page).toHaveURL(/#traders\/breakout-1h$/);
+  await expect(page.locator('.sub-nav[data-group="account"] .active')).toHaveText("分析師 PK");
+  await expect(page.locator("#trader-name")).toHaveText("小衝：突破 1 小時");
+  await expect(page.locator("#trader-character")).toContainText("急性子");
+  await expect(page.locator("#trader-guide-entry")).toContainText("前 55 根的最高價");
+  const chart = page.locator("#trader-trade-chart");
+  await expect(chart.locator(".trade-mark.long")).toHaveCount(1);
+  await expect(chart.locator(".trade-mark.short")).toHaveCount(1);
+  await expect(chart.locator(".trade-mark.exit")).toHaveCount(2);
+  await expect(chart.locator(".trade.chosen")).toHaveClass(/lost/);
+  await expect(page.locator("#trader-trade-story")).toContainText("原因是停損");
+  await testInfo.attach("trade", { body: await page.locator("#trader-trade").screenshot(), contentType: "image/png" });
+  await page.locator('#trader-trade-steps [data-step="1"]').click();
+  await expect(page.locator("#trader-trade-place")).toHaveText("第 2 筆，共 2 筆");
+  await expect(chart.locator(".trade.chosen")).toHaveClass(/won/);
+  await page.locator('#trader-trade-periods [data-period="4H"]').click();
+  await expect(page.locator("#trader-trade-note")).toContainText("這個週期目前沒有這個幣的 K 線");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("does not rank an analyst that joined later", async ({ page }, testInfo) => {
@@ -146,7 +187,7 @@ test("does not rank an analyst that joined later", async ({ page }, testInfo) =>
     closed: [{ ...row.closed[0], side: "SHORT", exitReason: "new_listing" }] }] };
   const view = await open(page, SAMPLE, league);
   const rows = view.locator("#trader-table tr");
-  await expect(rows.nth(0)).toContainText("12/25 加入放空剛上市的新幣");
+  await expect(rows.nth(0)).toContainText("12/25 加入冷水放空剛上市的新幣");
   await expect(rows.nth(1)).toContainText("第 1 名");
   await rows.nth(0).locator("button").click();
   await expect(view.locator("#trader-summary")).toContainText("不和其他分析師排名次");

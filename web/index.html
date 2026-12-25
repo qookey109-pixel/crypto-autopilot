@@ -10,11 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v26"></script>
-  <script src="./assets/js/motion.js?v=pages-v26"></script>
+  <script src="./assets/js/theme.js?v=pages-v27"></script>
+  <script src="./assets/js/motion.js?v=pages-v27"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v26" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v27" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -50,10 +50,10 @@
           <button class="sub-nav-item" data-view="performance">績效中心</button>
           <button class="sub-nav-item" data-view="positions">模擬持倉</button>
           <button class="sub-nav-item" data-view="trades">模擬交易</button>
+          <button class="sub-nav-item" data-view="traders">分析師 PK</button>
         </nav>
         <nav class="sub-nav" data-group="strategy" aria-label="策略研究頁面" hidden>
           <button class="sub-nav-item" data-view="strategy">策略</button>
-          <button class="sub-nav-item" data-view="traders">策略比較</button>
           <button class="sub-nav-item" data-view="forecasts">預測</button>
         </nav>
         <nav class="sub-nav" data-group="system" aria-label="系統頁面" hidden>
@@ -172,6 +172,11 @@
             <ul class="movers" id="losers"></ul>
           </section>
         </div>
+      </section>
+      <section class="panel block" id="home-analysts" aria-labelledby="home-analysts-heading" hidden>
+        <div class="block-bar"><h2 id="home-analysts-heading">分析師 PK</h2><span id="home-analyst-time"></span><i class="block-marks" aria-hidden="true"></i><button class="text-action view-link" type="button" data-view="traders">看全部比較 <span aria-hidden="true">→</span></button></div>
+        <ol class="analyst-list" id="home-analyst-list"></ol>
+        <p class="smart-note">每位各有虛擬 US$10,000，策略都還沒通過驗證，和正式模擬帳戶分開計算。點一位看它的進場時機和 K 線上的每筆交易。</p>
       </section>
       <section class="panel block" id="smart-money" aria-labelledby="smart-money-heading">
         <div class="block-bar"><h2 id="smart-money-heading">聰明錢動態</h2><span id="smart-money-time">讀取中</span><i class="block-marks" aria-hidden="true"></i></div>
@@ -749,9 +754,9 @@
     </section>
     <section class="view" id="view-traders">
       <section class="panel block" aria-labelledby="traders-heading">
-        <div class="block-bar"><h2 id="traders-heading">各策略的模擬交易</h2><span class="badge danger">未通過驗證，只供研究</span><i class="block-marks" aria-hidden="true"></i></div>
+        <div class="block-bar"><h2 id="traders-heading">分析師 PK：每位的模擬交易</h2><span class="badge danger">未通過驗證，只供研究</span><i class="block-marks" aria-hidden="true"></i></div>
         <div class="block-body">
-        <p>這些策略都還沒通過驗證，各自用虛擬資金交易。結果不會進入模擬帳戶，也不會下單。</p>
+        <p class="trader-boundary"><strong>和正式模擬帳戶分開。</strong>每位用自己的虛擬資金交易，賺賠都不算進「績效中心」的正式帳戶。策略都還沒通過驗證，也不會真的下單。</p>
         <div class="tabs" id="trader-groups" role="group" aria-label="選擇比較的對象">
           <button type="button" data-group="LEAGUE" aria-pressed="false">分析師 PK</button>
           <button type="button" data-group="SCORES" aria-pressed="false">評分模型 PK</button>
@@ -778,8 +783,31 @@
       <section class="panel block trader-detail" aria-labelledby="trader-name" data-trader-result hidden>
         <div class="block-bar"><h2 id="trader-name"></h2><i class="block-marks" aria-hidden="true"></i></div>
         <div class="block-body">
+            <p class="trader-character" id="trader-character" hidden></p>
             <p id="trader-summary"></p>
+            <dl class="trader-guide" id="trader-guide" hidden>
+              <div><dt>什麼時候進場</dt><dd id="trader-guide-entry"></dd></div>
+              <div><dt>什麼時候出場</dt><dd id="trader-guide-exit"></dd></div>
+            </dl>
             <div class="line-chart" id="trader-chart" hidden></div>
+            <section class="trader-trade" id="trader-trade" aria-labelledby="trader-trade-name" hidden>
+              <div class="trader-trade-bar">
+                <h3 id="trader-trade-name"></h3>
+                <div class="tabs" id="trader-trade-periods" role="group" aria-label="K 線週期">
+                  <button type="button" data-period="1H" aria-pressed="true" aria-label="1 小時">1H</button>
+                  <button type="button" data-period="4H" aria-pressed="false" aria-label="4 小時">4H</button>
+                  <button type="button" data-period="1D" aria-pressed="false" aria-label="日線">1D</button>
+                </div>
+                <div class="tabs" id="trader-trade-steps" role="group" aria-label="換一筆交易">
+                  <button type="button" data-step="-1" aria-label="上一筆">←</button>
+                  <span id="trader-trade-place"></span>
+                  <button type="button" data-step="1" aria-label="下一筆">→</button>
+                </div>
+              </div>
+              <p id="trader-trade-story" aria-live="polite"></p>
+              <div class="plan-chart" id="trader-trade-chart"></div>
+              <p class="chart-source"><span id="trader-trade-note"></span> <a id="trader-trade-link" href="#chart">打開這個幣的 K 線圖</a></p>
+            </section>
             <div id="trader-trades">
             <h5>持倉中</h5>
             <div class="table-wrap"><table>
@@ -853,21 +881,22 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v26" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v26" defer></script>
-  <script src="./assets/js/home.js?v=pages-v26" defer></script>
-  <script src="./assets/js/smart-money.js?v=pages-v26" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v26" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v26" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v26" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v26" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v26" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v26" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v26" defer></script>
-  <script src="./assets/js/binance-spot.js?v=pages-v26" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v26" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v26" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v26" defer></script>
-  <script src="./assets/js/app.js?v=pages-v26" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v27" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v27" defer></script>
+  <script src="./assets/js/home.js?v=pages-v27" defer></script>
+  <script src="./assets/js/smart-money.js?v=pages-v27" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v27" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v27" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v27" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v27" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v27" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v27" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v27" defer></script>
+  <script src="./assets/js/binance-spot.js?v=pages-v27" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v27" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v27" defer></script>
+  <script src="./assets/js/trader-guide.js?v=pages-v27" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v27" defer></script>
+  <script src="./assets/js/app.js?v=pages-v27" defer></script>
 </body>
 </html>

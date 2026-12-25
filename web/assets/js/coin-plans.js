@@ -254,7 +254,9 @@ function renderPlanList() {
 }
 
 // Returns a function that moves the line of the current price.
-function renderPlanChart(root, { id, period, data, plan, price }) {
+// trades: [{ enteredAtMs, entryPrice, exitedAtMs?, exitPrice, short, won, chosen }] draws where a
+// simulated trade began and ended. Without an exit time it is still open.
+function renderPlanChart(root, { id, period, data, plan, price, trades = [] }) {
   const shape = (name, attributes) => {
     const element = document.createElementNS("http://www.w3.org/2000/svg", name);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -265,7 +267,7 @@ function renderPlanChart(root, { id, period, data, plan, price }) {
     ? [["目標", plan.target, "target"], ["進場", plan.entry, "entry"], ["停損", plan.stop, "stop"]]
     : planBreaks(plan) ? [["突破", plan.range.high, "breakout"], ["跌破", plan.range.low, "breakdown"]] : [];
   const values = candles.flatMap(candle => [candle.high, candle.low])
-    .concat(levels.map(([, value]) => value), data.ema20, data.ema50, price).filter(Number.isFinite);
+    .concat(levels.map(([, value]) => value), trades.flatMap(trade => [trade.entryPrice, trade.exitPrice]), data.ema20, data.ema50, price).filter(Number.isFinite);
   const margin = (Math.max(...values) - Math.min(...values)) * 0.05 || Math.max(...values) * 0.005;
   const low = Math.max(Math.min(...values) - margin, 0);
   const high = Math.max(...values) + margin;
@@ -321,6 +323,25 @@ function renderPlanChart(root, { id, period, data, plan, price }) {
     plot.append(label);
   });
 
+  const step = candles[1].time - candles[0].time;
+  const at = time => x(Math.min(Math.max(Math.floor((time - candles[0].time) / step), 0), candles.length - 1));
+  const mark = (name, left, value, text) => {
+    const sign = homeNode("i", `trade-mark ${name}`, text);
+    sign.style.left = `${left}%`;
+    sign.style.top = `${y(value)}%`;
+    sign.setAttribute("aria-hidden", "true");
+    plot.append(sign);
+  };
+  // The chosen trade comes last, so it lies above the others.
+  trades.slice().sort((one, other) => one.chosen - other.chosen).forEach(trade => {
+    const [from, to] = [at(trade.enteredAtMs), trade.exitedAtMs ? at(trade.exitedAtMs) : x(candles.length - 1)];
+    const chosen = trade.chosen ? " chosen" : "";
+    svg.append(shape("path", { class: `trade ${trade.won ? "won" : "lost"}${chosen}`,
+      d: `M${from} ${y(trade.entryPrice)} L${to} ${y(trade.exitPrice)}` }));
+    mark(`${trade.short ? "short" : "long"}${chosen}`, from, trade.entryPrice, trade.short ? "▼" : "▲");
+    if (trade.exitedAtMs) mark(`exit${chosen}`, to, trade.exitPrice, "✕");
+  });
+
   const readout = homeNode("p", "plan-chart-readout");
   readout.setAttribute("aria-live", "polite");
   let selected = candles.length - 1;
@@ -347,7 +368,7 @@ function renderPlanChart(root, { id, period, data, plan, price }) {
     homeNode("span", "", planTime(candles[0].time, period)),
     homeNode("span", "", planTime(candles.at(-1).time, period)));
   const legend = homeNode("p", "plan-legend",
-    ...[["rise", "上漲"], ["fall", "下跌"], ["ema20", "EMA20"], ["ema50", "EMA50"]].map(([tone, text]) =>
+    ...[["rise", "上漲"], ["fall", "下跌"], ...(data.ema20.length ? [["ema20", "EMA20"], ["ema50", "EMA50"]] : [])].map(([tone, text]) =>
       homeNode("span", "", homeNode("i", tone), text)));
   root.replaceChildren(readout, plot, axis, legend);
   return showNow;
