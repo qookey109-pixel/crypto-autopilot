@@ -33,6 +33,7 @@ from crypto_autopilot.research import (
     coin_rotation_v0_1,
     crash_rebound_v0_1,
     daily_breakout_earlier_years_v0_1,
+    dynamic_grid_v0_1,
     fibonacci_pullback_evaluation_v0_1,
     funding_portfolio_v0_1,
     funding_rank_v0_1,
@@ -42,6 +43,7 @@ from crypto_autopilot.research import (
     hedged_funding_v0_1,
     later_generated_batch_evaluation_v0_1,
     learned_rank_v0_1,
+    low_volume_reversal_v0_1,
     market_state_selection_v0_1,
     new_listing_short_v0_1,
     order_flow_rank_v0_1,
@@ -119,6 +121,10 @@ PLANS = {
         "config/crash_rebound_plan_v0_1.json",
         crash_rebound_v0_1.evaluate,
     ),
+    "dynamic-grid-v0-1": (
+        "config/dynamic_grid_plan_v0_1.json",
+        dynamic_grid_v0_1.evaluate,
+    ),
     "funding-portfolio-earlier-years-v0-1": (
         "config/funding_portfolio_earlier_years_plan_v0_1.json",
         funding_portfolio_v0_1.evaluate,
@@ -138,6 +144,10 @@ PLANS = {
     "learned-rank-later-years-v0-1": (
         "config/learned_rank_later_years_plan_v0_1.json",
         learned_rank_v0_1.evaluate_later_years,
+    ),
+    "low-volume-reversal-v0-1": (
+        "config/low_volume_reversal_plan_v0_1.json",
+        low_volume_reversal_v0_1.evaluate,
     ),
     "new-listing-short-v0-1": (
         "config/new_listing_short_plan_v0_1.json",

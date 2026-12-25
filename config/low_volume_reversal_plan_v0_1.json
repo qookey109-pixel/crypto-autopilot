@@ -1,0 +1,128 @@
+{
+  "schema": "qookey-low-volume-reversal-plan-v0.1",
+  "status_date": "2026-12-25",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-25-low-volume-reversal-v0-1-authority.json",
+  "purpose": "Test once whether a price change on little trading is taken back the next day by more than all costs, when only coins with a perpetual are traded and slippage is higher than usual.",
+  "shared_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with 463 perpetuals from 2020-01 to 2025-07",
+    "partitions, all five years",
+    "eligibility",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "data_changes": {
+    "taker_values": true
+  },
+  "why_data_changes": "The same archives also hold the traded value in USDT. No other file is read. The candles must repeat the hash of the finished runs on this list.",
+  "source": {
+    "publication": "Bianchi, Babiak and Dickerson, Trading volume and liquidity provision in cryptocurrency markets, Journal of Banking and Finance 2022. The working paper was read on 2026-12-25: https://www.cerge-ei.cz/pdf/wp/Wp730.pdf",
+    "why_it_is_tested": "The strategy comparison report of 2026-12-22 lists it as the fourth strategy to test. The project chat asked for its untested strategies to be tested with unchanged limits.",
+    "its_result": "The 100 most liquid pairs of each month, daily, 2017-03 to 2022-03, prices averaged over more than 80 spot exchanges. Buying the quiet losers and shorting the quiet winners in equal parts earned 1.226 percent a day before costs and 0.726 percent after costs. Weighted by market value it earned 0.125 percent after costs, which chance explains as well.",
+    "its_result_on_binance": "Its table 7 repeats the test on single exchanges. On Binance, 2018-10 to 2022-03, it earned 0.187 percent a day before costs and lost 0.213 percent after costs. The comparison report does not mention this.",
+    "why_it_could_last": "Whoever has to sell into a quiet market pays for it, and whoever buys from that person is paid.",
+    "taken": "The three groups by the return of one day, the three groups by the volume shock inside each of them, the 30 days of the trend, equal parts and the holding time of one day.",
+    "different_here": [
+      "Only coins with a USDT perpetual on Binance, because the short side needs one. Coins that disappeared later are included.",
+      "All eligible coins and not the 100 most liquid ones, so the small coins in which the source finds most of the effect are included.",
+      "Each side is half of the account. The source adds a full long side and a full short side, so its numbers are twice as large.",
+      "The perpetual prices and the volume of one exchange, and funding is paid."
+    ]
+  },
+  "known_when_written": [
+    "Thirteen other versions were rejected on the years from 2020-08 to 2023-07, and four of them on all five years. All thirteen are counted. None ranked coins by the return of one day or by a change of volume.",
+    "The sample of the source ends in 2022-03 and covers the first twenty months of the five years. The rest is new for this idea.",
+    "A loss is expected. Both sides are renewed every day, which trades up to twice the account and costs up to 0.30 percent a day here. The effect that the source finds on Binance would bring 0.09 percent a day, and the average of its 80 exchanges 0.61 percent. The test answers which of the two our market resembles.",
+    "The source leaves open whether the spread of the volume is taken from the logs or is the log of the spread. The definition below was chosen before any result and only one is calculated.",
+    "The large moves of these years are public knowledge. Nothing was adapted to them.",
+    "Mean reversion of single coins with a stop and a target was rejected earlier on a few coins and on Pionex. Those rules did not compare coins with each other and did not use a short side."
+  ],
+  "strategy": {
+    "family": "low_volume_reversal",
+    "settings": 1,
+    "parameters": {
+      "return_days": [
+        1
+      ],
+      "volume_days": [
+        30
+      ],
+      "groups": [
+        3
+      ]
+    },
+    "combination": "There is one setting, the published one. No other setting is calculated.",
+    "volume_shock": "The log of the value traded in the last closed day over the average of the 30 days before it, divided by the standard deviation of the logs of those 30 days.",
+    "ranking": "At each daily open, the eligible coins are split into three groups by their return of the last closed day. The third with the lowest volume shock is taken from the group that fell most and from the group that rose most.",
+    "sides": "Half of the account buys the quiet coins that fell in equal parts. The same amount is sold short in the quiet coins that rose.",
+    "holding": "Both sides are renewed at every daily open. A coin that is chosen again keeps its position.",
+    "market_rule": "None. The two sides are meant to cancel the market.",
+    "versions_on_these_years": 14,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "sections_from": {
+    "rules": "config/low_volume_reversal_plan_v0_1.json",
+    "costs_bps_per_side": "config/low_volume_reversal_plan_v0_1.json"
+  },
+  "rules": {
+    "direction": "LONG_AND_SHORT",
+    "risk_config": "config/strategy_v0_1.json",
+    "days_to_replace_the_portfolio": 1,
+    "minimum_ranked_coins": 20,
+    "minimum_held_coins": 5,
+    "size": "Both sides together are as large as the account, so nothing is borrowed beyond it. Each change of a weight pays full costs.",
+    "funding": "Longs pay the published funding and shorts receive it. A negative rate turns this around.",
+    "coin_that_leaves": "A coin that loses its monthly eligibility or stops trading is closed at that open."
+  },
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 10.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 20.0
+    },
+    "source": "The fees of the other plans. The slippage is 5 basis points higher in both tests, because the report warns that the effect sits in small coins. A round trip costs 0.30 percent, the lower one of the two costs in the source."
+  },
+  "limits": {
+    "minimum_held_coins_in_total": 30,
+    "maximum_market_beta": 0.2,
+    "why_a_market_limit": "The purpose is to remove the market risk. The account may move at most 0.2 percent, up or down, when all coins together move 1 percent."
+  },
+  "error_allowance": "This version uses one fourteenth of the policy alpha, because it is the fourteenth one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 13,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all fourteen tests as known. A test that uses 2020-08 to 2023-07 counts fourteen earlier versions, and one that uses only 2023-08 to 2025-07 counts five, besides the tests on Pionex."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex.",
+    "Paper trading cannot do this today. It buys only and opens at most three trades a day. A pass needs an account with short positions, reviewed by itself, before any Paper use.",
+    "Prices inside a day are not checked. A coin sold short can double within hours, and an exchange may close the position before the day ends.",
+    "The last price of a quiet coin can lie at one side of the spread. The next open is close to it, so a part of the measured effect could not be traded. The higher slippage covers a part of this.",
+    "Traded value can be inflated by traders who trade with themselves."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed Pionex year from 2025-08 to 2026-07. Only a second pass leads to Shadow.",
+    "reject": "Close the reversal of one day on these years. No other length, group, volume rule or cost is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
