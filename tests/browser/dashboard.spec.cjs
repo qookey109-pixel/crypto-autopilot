@@ -373,65 +373,6 @@ test("alternative-assets projection failure stays unknown instead of zero", asyn
   await expect(page.locator("#alternative-assets-note")).toContainText("不以 0 代替缺少資料");
 });
 
-test("paper equity chart renders only from explicit paper evidence", async ({ page, baseURL }) => {
-  const observedAtUtc = new Date(Date.now() - 60_000).toISOString();
-  const paper = {
-    schema: "pionex-public-paper-training-run-v0.1",
-    status: "READY",
-    mode: "PAPER_TRAINING_ONLY",
-    runId: "browser-chart-fixture",
-    observedAtUtc,
-    authority: {
-      publicMarketDataReadAuthorized: false,
-      paperCandidateGenerationAuthorized: false,
-      repositoryPaperBrokerAuthorized: true,
-      formalTradePlanAuthorized: false,
-      pionexDemoAutomationAuthorized: false,
-      privateApiUsed: false,
-      r2ReadsPerformed: false,
-      r2WritesPerformed: false,
-      holdoutAccessed: false,
-      sourceSwitchAuthorized: false,
-      realMoneyOrderAuthorized: false,
-      liveTradingAuthorized: false,
-    },
-    latestCandidates: [],
-    paperTrades: [],
-    trainingRecords: [],
-    manualPionexDemoSamples: [],
-    equityCurve: [100, 101.5, 99.25, 103],
-    metrics: {
-      trade_count: 3,
-      win_count: 2,
-      loss_count: 1,
-      win_rate: 2 / 3,
-      net_pnl_usd: 3,
-      return_pct: 3,
-      max_drawdown_pct: 2.2,
-      profit_factor: 1.8,
-      trade_sharpe: null,
-      total_fees_usd: 0.1,
-      total_funding_usd: 0,
-      total_slippage_cost_usd: 0.1,
-    },
-    interpretation: "Browser-only paper evidence fixture.",
-  };
-
-  await page.route("**/data/paper-training.json", route => route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify(paper),
-  }));
-  await page.goto(baseURL, { waitUntil: "networkidle" });
-
-  const chart = page.locator("#paper-equity-chart");
-  await expect(chart).not.toHaveClass(/no-data/);
-  await expect(chart).toHaveAttribute("aria-label", "模擬資產曲線，共 4 個已記錄節點");
-  await expect(page.locator("#paper-equity-line")).not.toHaveAttribute("d", "M0 150 H800");
-  await expect(page.locator("#paper-equity-note")).toContainText("4 個已記錄節點");
-});
-
-
 test("cloud paper dashboard shows inactive state without inventing account evidence", async ({ page, baseURL }) => {
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await expect(page.locator("#cloud-paper-status")).toHaveText("已實作 · 尚未啟用");
@@ -850,7 +791,6 @@ test("historical Paper readbacks match the receipt and remain separate on phones
   const panel = page.locator('section[aria-labelledby="once-paper-heading"]');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("一次性驗證已結束");
-  await expect(panel.locator("#paper-equity-chart")).toHaveCount(0);
   const cards = panel.locator("article");
   await expect(cards).toHaveCount(receipt.rounds.length);
   for (const [index, round] of receipt.rounds.entries()) {

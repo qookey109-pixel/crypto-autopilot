@@ -382,150 +382,6 @@ function renderOperationsSchedule(projection) {
   `).join("");
 }
 
-function renderEquityChart(report) {
-  const chart = document.querySelector("#paper-equity-chart");
-  const line = document.querySelector("#paper-equity-line");
-  const area = document.querySelector("#paper-equity-area");
-  const note = document.querySelector("#paper-equity-note");
-  if (!chart || !line || !area || !note) return;
-  const values = (Array.isArray(report?.equityCurve) ? report.equityCurve : [])
-    .map(Number)
-    .filter(Number.isFinite);
-  if (values.length < 2) {
-    chart.classList.add("no-data");
-    chart.setAttribute("aria-label", "尚無可繪製的模擬資產曲線");
-    line.setAttribute("d", "M0 150 H800");
-    area.setAttribute("d", "M0 150 H800 V230 H0 Z");
-    note.textContent = "此區等待持續模擬的成交曲線；固定 BTC 樣本結果請見首頁摘要。";
-    return;
-  }
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-  const spread = maximum - minimum;
-  const x = index => (index / (values.length - 1)) * 800;
-  const y = value => spread === 0 ? 130 : 220 - ((value - minimum) / spread) * 180;
-  const path = values.map((value, index) => `${index === 0 ? "M" : "L"}${x(index).toFixed(2)} ${y(value).toFixed(2)}`).join(" ");
-  chart.classList.remove("no-data");
-  chart.setAttribute("aria-label", `模擬資產曲線，共 ${values.length} 個已記錄節點`);
-  line.setAttribute("d", path);
-  area.setAttribute("d", `${path} L800 230 L0 230 Z`);
-  note.textContent = `Trade-close equity · ${values.length} 個已記錄節點`;
-}
-
-function renderPaperTraining(report) {
-  const observedAt = document.querySelector("#paper-observed-at");
-  const authority = report?.authority || {};
-  const unsafe = ["formalTradePlanAuthorized", "sourceSwitchAuthorized",
-    "realMoneyOrderAuthorized", "liveTradingAuthorized"].some(key => authority[key] !== false);
-  const observed = Date.parse(report?.observedAtUtc);
-  if (!report || report.mode !== "PAPER_TRAINING_ONLY" ||
-      report.status === "WAITING_AUTHORITY" || unsafe ||
-      !Number.isFinite(observed) || observed > Date.now()) {
-    if (observedAt) observedAt.textContent = "Paper 觀測：尚未完成";
-    document.querySelector("#paper-training-status").textContent = "持續模擬未啟動 · 等待資料與執行授權";
-    document.querySelector("#paper-training-summary").textContent = "此區顯示持續模擬；已完成的固定 BTC 樣本請見首頁摘要。";
-    for (const id of ["paper-return", "paper-win-rate", "paper-profit-factor", "paper-drawdown"]) {
-      document.querySelector("#" + id).textContent = "—";
-    }
-    document.querySelector("#paper-performance-note").textContent = "尚無可用模擬績效；不以 0% 代替缺少資料。";
-    document.querySelector("#paper-signal-table").innerHTML = '<tr><td colspan="6">每日關注尚未啟動；沒有可用的當前候選。</td></tr>';
-    document.querySelector("#paper-trade-table").innerHTML = '<tr><td colspan="8">尚無通過檢查的模擬成交資料。</td></tr>';
-    renderEquityChart(null);
-    return;
-  }
-  const metrics = report.metrics || {};
-  const status = report.status || "PREPARED";
-  if (observedAt) {
-    observedAt.textContent = `Paper 觀測：${formatTrustedTime(report.observedAtUtc, "尚未完成")}`;
-  }
-  document.querySelector("#paper-training-status").textContent = displayStatus(status);
-  document.querySelector("#paper-training-summary").textContent =
-    `${number(metrics.trade_count, 0)} 筆模擬交易 · 淨損益 ${number(metrics.net_pnl_usd)} USD · ${report.runId || "fixture"}`;
-  document.querySelector("#paper-return").textContent = `${number(metrics.return_pct)}%`;
-  document.querySelector("#paper-win-rate").textContent = `${number(Number(metrics.win_rate || 0) * 100)}%`;
-  document.querySelector("#paper-profit-factor").textContent = metrics.profit_factor == null ? "—" : number(metrics.profit_factor);
-  document.querySelector("#paper-drawdown").textContent = `${number(metrics.max_drawdown_pct)}%`;
-  document.querySelector("#paper-performance-note").textContent = report.interpretation || "Paper-only research evidence.";
-  renderEquityChart(report);
-
-  const signals = Date.now() - observed <= 3600000 ? (report.latestCandidates || []) : [];
-  document.querySelector("#paper-signal-table").innerHTML = signals.length ? signals.map(item => `
-    <tr>
-      <td><strong>${escapeHtml(item.symbol)}</strong></td>
-      <td>${number(item.score)}</td>
-      <td><span class="badge ${item.eligible ? "pass" : "pending"}">${item.eligible ? "候選" : "略過"}</span></td>
-      <td>${number(item.reference_price, 8)}</td>
-      <td>${number(item.stop_price, 8)}</td>
-      <td>${number(item.target_price, 8)}</td>
-    </tr>`).join("") : '<tr><td colspan="6">目前沒有新鮮且可用的候選訊號（觀測限一小時內）</td></tr>';
-
-  const trades = report.paperTrades || [];
-  document.querySelector("#paper-trade-table").innerHTML = trades.length ? trades.slice(-50).reverse().map(item => `
-    <tr>
-      <td><strong>${escapeHtml(item.symbol)}</strong></td>
-      <td><time>${formatTradeTime(item.entry_time_ms ?? item.entryTimeMs ?? item.signal_time_ms)}</time></td>
-      <td><time>${formatTradeTime(item.exit_time_ms ?? item.exitTimeMs ?? item.entry_time_ms ?? item.signal_time_ms)}</time></td>
-      <td>${number(item.entry_price, 8)}</td>
-      <td>${number(item.exit_price, 8)}</td>
-      <td>${escapeHtml(item.exit_reason)}</td>
-      <td class="${Number(item.net_pnl_usd) >= 0 ? "cell-pass" : "cell-loss"}">${number(item.net_pnl_usd)} USD</td>
-      <td>${number(item.r_multiple)}</td>
-    </tr>`).join("") : '<tr><td colspan="8">目前沒有模擬成交</td></tr>';
-}
-
-function researchEvidenceIsSafe(evidence) {
-  if (!evidence || evidence.schema !== "qookey-dashboard-research-evidence-v0.1") return false;
-  if (evidence.authority !== false || evidence.mode !== "PAPER_ONLY_READ_ONLY") return false;
-  const boundary = evidence.safetyBoundary || {};
-  const requiredFalse = [
-    "providerReadsPerformed",
-    "r2ReadsPerformed",
-    "r2WritesPerformed",
-    "holdoutAccessed",
-    "backtestAdmissionAuthorized",
-    "tradePlanAuthorized",
-    "realMoneyOrderAuthorized",
-    "liveTradingAuthorized"
-  ];
-  return requiredFalse.every(key => boundary[key] === false)
-    && Array.isArray(evidence.positions)
-    && Array.isArray(evidence.backtests);
-}
-
-function renderResearchEvidence(evidence) {
-  const safe = researchEvidenceIsSafe(evidence);
-  const backtests = safe ? evidence.backtests : [];
-  const backtestsState = safe ? String(evidence.backtestsState || "NOT_AUTHORIZED") : "NOT_AUTHORIZED";
-  const backtestsBadge = document.querySelector("#backtests-state");
-  if (backtestsBadge) {
-    backtestsBadge.textContent = displayStatus(backtestsState);
-    backtestsBadge.className = `badge ${badgeClass(backtestsState)}`;
-  }
-
-  const summary = document.querySelector("#backtests-evidence-summary");
-  if (summary) {
-    summary.textContent = !safe ? "證據無法驗證"
-      : backtests.length ? "已有研究證據，未授權執行回測" : "未產生回測證據";
-  }
-  const projectedAt = document.querySelector("#backtests-projected-at");
-  if (projectedAt) projectedAt.textContent = formatTrustedTime(safe ? evidence.projectedAtUtc : null);
-
-  const backtestsRoot = document.querySelector("#backtest-table");
-  if (backtestsRoot) {
-    backtestsRoot.innerHTML = backtests.length ? backtests.map(item => `
-      <tr>
-        <td><strong>${escapeHtml(item.name)}</strong></td>
-        <td>${escapeHtml(item.provider)}</td>
-        <td>${escapeHtml(item.datasetAuthority)}</td>
-        <td>${escapeHtml(item.period)}</td>
-        <td>${escapeHtml(item.strategyVersion)}</td>
-        <td><code>${escapeHtml(item.runSha)}</code></td>
-        <td><span class="badge ${badgeClass(item.admission)}">${escapeHtml(displayStatus(item.admission))}</span></td>
-        <td>${escapeHtml(item.resultStatus)}</td>
-      </tr>`).join("") : '<tr><td colspan="8">目前沒有取得正式 backtest admission 的證據；不從其他研究結果自行推定。</td></tr>';
-  }
-}
-
 function renderStrategy(projection) {
   if (!projection || projection.schema !== "qookey-dashboard-strategy-projection-v0.1") {
     renderStrategyResearch(null);
@@ -672,6 +528,7 @@ function renderStrategyResearch(projection, generatedAtUtc = null) {
       families.length ? `策略庫已登記 ${families.length} 個策略族` : "策略庫尚未登記"}</small></li>`;
   }).join("");
 
+  document.querySelector("#strategy-more").hidden = records.length <= 10;
   const version = record => `${record.version.replace(/^library-/, "")}${record.latest ? "" : "　舊版"}`;
   const badge = state => homeBadge(QUALIFICATION_STATES[state]);
   const scale = strategyScale(records);
@@ -880,7 +737,7 @@ function historyProgressIsSafe(progress) {
   return true;
 }
 
-function renderHomeSummary(data, strategy, paper, calendar, historyProgress) {
+function renderHomeSummary(data, strategy, calendar, historyProgress) {
   const setText = (id, text) => {
     const element = document.getElementById(id);
     if (element) element.textContent = text;
@@ -948,13 +805,6 @@ function renderHomeSummary(data, strategy, paper, calendar, historyProgress) {
       ? "策略頁保留目前的研究狀態與驗證條件。"
       : "無法核實目前研究狀態，請稍後重新整理。");
   }
-
-  const candidates = Array.isArray(paper?.latestCandidates) ? paper.latestCandidates : [];
-  const paperReady = paper?.status === "READY" && paper?.authority?.paperCandidateGenerationAuthorized === true;
-  setText("home-candidate-state", paperReady && candidates.length > 0 ? `已產生 ${candidates.length} 筆模擬候選` : "尚無核實的每日推薦");
-  setText("home-candidate-detail", paperReady && candidates.length > 0
-    ? "候選僅供 Paper 研究觀測，不等同投資建議或交易計畫。"
-    : "目前模擬候選生成尚未取得授權；網站不會把研究候選冒充每日投資推薦。");
 }
 
 function renderCloudRuns(report) {
@@ -1578,8 +1428,7 @@ async function loadData() {
   loadHomeAnalysts();
   // All files load at the same time. Each failure is handled below, where its file is used.
   const files = Object.fromEntries([
-    "./data/dashboard.json", "./data/operational-status.json", "./data/paper-training.json",
-    "./data/research-evidence.json", "./data/strategy.json", "./data/research-calendar.json",
+    "./data/dashboard.json", "./data/operational-status.json", "./data/strategy.json", "./data/research-calendar.json",
     "./data/operations-schedule.json", "./data/history-progress.json", "./data/alternative-assets.json",
     "./data/cloud-runs.json", "./data/cloud-paper-loop.json"
   ].map(path => {
@@ -1591,8 +1440,6 @@ async function loadData() {
   try {
     const data = await files["./data/dashboard.json"];
     let operational = null;
-    let paperTraining = null;
-    let researchEvidence = null;
     let strategy = null;
     let researchCalendar = null;
     let operationsSchedule = null;
@@ -1601,17 +1448,6 @@ async function loadData() {
       operational = await files["./data/operational-status.json"];
     } catch (error) {
       console.warn("Operational status projection unavailable", error);
-    }
-    try {
-      paperTraining = await files["./data/paper-training.json"];
-    } catch (error) {
-      console.warn("Paper training projection unavailable", error);
-    }
-    try {
-      researchEvidence = await files["./data/research-evidence.json"];
-      if (!researchEvidenceIsSafe(researchEvidence)) throw new Error("Research evidence contract rejected");
-    } catch (error) {
-      console.warn("Research evidence projection unavailable", error);
     }
     try {
       strategy = await files["./data/strategy.json"];
@@ -1652,9 +1488,7 @@ async function loadData() {
     }
     render(mergeOperationalStatus(data, operational));
     renderCloudPaperReadiness(data?.cloudPaperReadiness);
-    renderHomeSummary(data, strategy, paperTraining, researchCalendar, historyProgress);
-    renderPaperTraining(paperTraining);
-    renderResearchEvidence(researchEvidence);
+    renderHomeSummary(data, strategy, researchCalendar, historyProgress);
     renderHomeStrategy(strategy);
     let cloudRuns = null;
     try { cloudRuns = await files["./data/cloud-runs.json"]; }
@@ -1666,7 +1500,7 @@ async function loadData() {
   } catch (error) {
     console.error("Dashboard snapshot load failed", error);
     render(FALLBACK);
-    renderHomeSummary(null, null, null, null, null);
+    renderHomeSummary(null, null, null, null);
     renderHomeStrategy(null);
     renderCloudRuns(null);
     renderHomeJobs(null);
@@ -1674,8 +1508,6 @@ async function loadData() {
     renderCloudPaperReadiness(null);
     renderCalendar(null);
     renderOperationsSchedule(null);
-    renderPaperTraining(null);
-    renderResearchEvidence(null);
     renderStrategyResearch(null);
     renderAlternativeAssets(null);
     document.querySelector("#snapshot-label").textContent = "狀態快照暫時無法讀取";
@@ -1724,12 +1556,12 @@ function coinFromLocation() {
   }
 }
 
-// Two former pages are sections of the strategy page now. Their addresses still work.
-const MOVED_SECTIONS = { signals: "signals", backtests: "backtests-evidence", "backtests-evidence": "backtests-evidence" };
+// The addresses of two former pages open the strategy page.
+const MOVED_PAGES = ["signals", "backtests", "backtests-evidence"];
 
 function viewFromLocation() {
   const [requested] = window.location.hash.replace(/^#/, "").split("/");
-  if (Object.hasOwn(MOVED_SECTIONS, requested)) return "strategy";
+  if (MOVED_PAGES.includes(requested)) return "strategy";
   return Object.hasOwn(titles, requested) ? requested : "overview";
 }
 
@@ -1782,13 +1614,6 @@ function activateView(view, { updateHistory = false } = {}) {
   // Another tab of the same section keeps the tabs where they are on the screen.
   if (!sameGroup && !stays) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   showReadShare();
-  const moved = window.location.hash.slice(1);
-  if (view === "strategy" && Object.hasOwn(MOVED_SECTIONS, moved)) {
-    const section = document.getElementById(MOVED_SECTIONS[moved]);
-    section.closest("details").open = true;
-    section.scrollIntoView({ block: "start", behavior: "auto" });
-    section.focus({ preventScroll: true });
-  }
   QookeyCoinDetail.open(view === "market" ? coinFromLocation() : "", { overTable: stays });
   if (view === "plans") openCoinPlans(coinFromLocation());
   if (view === "chart") QookeyChart.open();

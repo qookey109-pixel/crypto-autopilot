@@ -87,10 +87,9 @@ _site/data/strategy.json
 
 Both generated projections contain an explicit UTC generation time. The UI
 converts only that supplied value to Asia/Taipei. It never substitutes the
-browser load time when the source timestamp is missing. Paper training
-observation time comes only from `paper-training.json.observedAtUtc`, and the
-latest simulated decision only from the account ledger. A missing value remains
-visibly unavailable.
+browser load time when the source timestamp is missing. The latest simulated
+decision comes only from the account ledger. A missing value remains visibly
+unavailable.
 
 The generated deployed snapshot also declares `authority=false`. It is a **read-only normalized view** of Repository authority, not a new authority source. If the dashboard conflicts with `PROJECT_STATUS.md` or a frozen receipt/config, the Repository authority wins.
 
@@ -140,10 +139,9 @@ The browser and generated fixture must never receive:
 
 The dashboard is display-only. It has no authority or control surface to trigger V0.10 capture, run V0.11 production evaluation, change schedules, write R2, open holdout data, switch providers, create trade plans or enable live execution.
 
-The paper-training workflow may replace `data/paper-training.json` in the Pages
-artifact with its latest bounded public-data replay. The browser only renders
-candidate signals, simulated trades and aggregate metrics. It cannot contact
-Pionex, submit Demo orders or mutate Repository state.
+The site publishes `data/paper-training.json`, but no page shows it. That
+training on public market data was never activated, so its empty sections were
+removed on 2026-12-25. The simulated account has its own ledger and view.
 
 Persistent generated historical datasets are kept online in the authorized R2
 namespaces; GitHub Actions runner files are disposable and removed after
@@ -158,8 +156,9 @@ bottom of the screen. The pages of a section stand on the line at the top. Its f
 opens with one sentence and up to four figures, so that content is on the first screen. The
 other pages start with their content.
 
-`#signals`, `#backtests` and `#backtests-evidence` open the closed section
-「候選訊號與正式回測證據」 at the end of the strategy page.
+The addresses of two former pages, `#signals`, `#backtests` and
+`#backtests-evidence`, open the strategy page. A phone lists ten strategies
+first, and one button shows the rest.
 
 The original generated cloud-garden artwork at
 `web/assets/images/cloud-garden-v4.jpg` is decorative only and has no authority
@@ -183,12 +182,11 @@ feature-group ablations and the still-undefined parameter-sweep framework.
 That projection remains synthetic/research-only and cannot promote a model.
 
 `web/data/research-evidence.json` defines the fail-closed display contract for
-Backtest Evidence. Its `positions` array stays empty, because positions come from
+Backtest Evidence. No page shows it while it is empty. Its `positions` array stays empty, because positions come from
 the simulated account below. The checked-in fixture contains no
 positions or backtests and keeps backtest admission false. Future generated
 evidence may populate those arrays only when its Repository lineage and
-paper-only safety boundary are supplied; the browser rejects an unsafe contract
-instead of inferring data from other research artifacts.
+paper-only safety boundary are supplied.
 
 `web/data/research-evidence.schema.json` freezes that browser contract. It
 requires `authority=false`, provider and dataset lineage for backtests, a
