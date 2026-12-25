@@ -88,8 +88,7 @@ and is never promoted automatically.
 
 GitHub contains the versioned strategy and training authority:
 
-- baseline strategy: `docs/STRATEGY_V0_1.md`, `config/strategy_v0_1.json` and
-  `src/crypto_autopilot/strategy.py`;
+- risk limits of the retired baseline strategy: `config/strategy_v0_1.json`;
 - public paper candidate engine: `config/paper_training_v0_1.json`,
   `src/crypto_autopilot/paper/training.py` and
   `src/crypto_autopilot/features/advanced.py`;

@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v22");
-@import url("./motion.css?v=pages-v22");
+@import url("./variables.css?v=pages-v23");
+@import url("./motion.css?v=pages-v23");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -229,9 +229,6 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .alternative-assets-grid strong { margin-bottom: 4px; color: var(--ink); font-size: 24px; }
 .alternative-assets-grid small { color: var(--muted); font-size: 14px; line-height: 1.45; }
 .alternative-assets-note { margin: 16px 0 0; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--muted); font-size: 14px; }
-.strategy-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; background: var(--card); }
-.strategy-summary h2 { margin: 0 0 10px; font-size: 36px; line-height: 1.12; }
-.strategy-summary p:last-child { max-width: 680px; margin: 0; color: var(--muted); font-size: 16px; }
 .research-loop-summary { margin-top: 16px; background: var(--card); box-shadow: inset 4px 0 0 var(--accent); }
 .analysis-layer-list { margin-top: 18px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .analysis-layer { min-width: 0; padding: 13px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid var(--line-strong); background: var(--page); box-shadow: inset 3px 0 0 var(--accent); }
@@ -239,39 +236,18 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .analysis-layer strong { margin-bottom: 4px; color: var(--ink); font-size: 15px; }
 .analysis-layer small { color: var(--muted); font-size: 14px; line-height: 1.45; }
 .analysis-layer .badge { flex: 0 0 auto; }
-.strategy-meta { display: grid; justify-items: end; gap: 10px; }
-.strategy-meta small { color: var(--muted); font-size: 14px; }
-.sstate-explainer { margin-top: 16px; display: grid; grid-template-columns: minmax(260px,.78fr) minmax(0,1.4fr); gap: 28px; background: var(--card); }
-.sstate-explainer-heading h3 { margin: 0 0 10px; font-size: 28px; line-height: 1.22; }
-.sstate-explainer-heading p:last-child { margin: 0; color: var(--muted); font-size: 15px; }
 .sstate-meaning-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .sstate-meaning-grid > div { min-width: 0; padding: 14px; border: 1px solid var(--line-strong); background: var(--page); box-shadow: inset 3px 0 0 var(--line-strong); }
 .sstate-meaning-grid span, .sstate-meaning-grid strong, .sstate-meaning-grid small { display: block; }
 .sstate-meaning-grid span { margin-bottom: 5px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .03em; }
 .sstate-meaning-grid strong { margin-bottom: 4px; color: var(--ink); font-size: 16px; }
 .sstate-meaning-grid small { color: var(--muted); font-size: 14px; line-height: 1.45; }
-.strategy-grid { margin-top: 16px; }
-.strategy-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.strategy-step { min-height: 132px; padding: 16px; border: 1px solid var(--line-strong); background: var(--page); }
-.strategy-step span { display: block; margin-bottom: 10px; color: var(--ink); font-size: 22px; font-weight: 700; }
-.strategy-step strong, .strategy-step small { display: block; }
-.strategy-step strong { margin-bottom: 5px; font-size: 17px; }
-.strategy-step small { color: var(--muted); font-size: 14px; line-height: 1.45; }
 .strategy-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .strategy-facts > div { min-width: 0; padding: 13px 14px; border: 1px solid var(--line); background: var(--page); }
 .strategy-facts span, .strategy-facts strong { display: block; }
 .strategy-facts span { margin-bottom: 5px; color: var(--muted); font-size: 14px; }
 .strategy-facts strong { color: var(--ink); font-size: 17px; }
-.strategy-score-panel { margin-top: 16px; }
-.strategy-score-list { display: grid; gap: 14px; }
-.strategy-score-row { display: grid; grid-template-columns: 150px minmax(0,1fr) 35px; align-items: center; gap: 14px; }
-.strategy-score-row > span { font-size: 15px; }
-.strategy-score-row > strong { color: var(--ink); font-size: 16px; text-align: right; }
-.strategy-score-progress { width: 100%; height: 10px; overflow: hidden; border: 0; border-radius: 999px; background: var(--line); appearance: none; }
-.strategy-score-progress::-webkit-progress-bar { border-radius: inherit; background: var(--line); }
-.strategy-score-progress::-webkit-progress-value { border-radius: inherit; background: var(--long); }
-.strategy-score-progress::-moz-progress-bar { border-radius: inherit; background: var(--long); }
-.strategy-safety { margin-top: 16px; }
+.strategy-risk-panel, .strategy-safety { margin-top: 16px; }
 .strategy-safety .card-kicker { color: var(--ink); }
 .strategy-safety h3 { margin: 0 0 8px; font-size: 26px; }
 .strategy-safety p:last-child { max-width: 850px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
@@ -368,15 +344,6 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
   .dashboard-grid.two-one, .gate-grid, .analysis-layer-list, .alternative-assets-grid { grid-template-columns: 1fr; }
   .panel { padding: 20px; }
   .panel-header { flex-direction: column; align-items: flex-start; }
-  .strategy-summary { flex-direction: column; }
-  .sstate-explainer { grid-template-columns: 1fr; gap: 20px; }
-  .strategy-meta { justify-items: start; }
-  .strategy-summary h2 { font-size: 32px; }
-  .strategy-flow { grid-template-columns: 1fr; }
-  .strategy-score-row { grid-template-columns: minmax(0,1fr) 42px; gap: 8px 12px; }
-  .strategy-score-row > span { grid-column: 1; }
-  .strategy-score-row > strong { grid-column: 2; grid-row: 1; }
-  .strategy-score-progress { grid-column: 1 / -1; grid-row: 2; }
   .learning-timeline { grid-template-columns: 1fr; }
   .site-footer { flex-direction: column; }
 }
@@ -563,7 +530,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 }
 
 /* Long research labels must wrap within cards, including 320px screens. */
-.analysis-layer > *, .strategy-summary > * { min-width: 0; }
+.analysis-layer > * { min-width: 0; }
 .panel small, .panel span { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .analysis-layer { flex-direction: column; }

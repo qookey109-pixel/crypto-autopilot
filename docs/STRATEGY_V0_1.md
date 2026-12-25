@@ -1,4 +1,6 @@
-# SState Intraday Wave V0.1
+# SState Intraday Wave V0.1 (retired)
+
+> Retired on 2026-12-25 at the owner's request. Its 100-point score needed SState history that does not exist, so it was never tested and no account traded it. The scoring code, the manual tool and the dashboard description are removed. [48 versions of a new score](SCORE_MODELS_V0_1.md) replace it. `config/strategy_v0_1.json` stays unchanged, because the simulated accounts and finished evaluations still read its risk limits. The rest of this page is history.
 
 ## Purpose
 

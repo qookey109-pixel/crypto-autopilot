@@ -91,7 +91,7 @@ These are research metrics only and are not live-trading authorization evidence.
 V0.1 does not yet provide:
 
 - indicator calculation,
-- automatic conversion of raw candles into `OpportunityInput`,
+- automatic conversion of raw candles into trade plans,
 - real SState historical output ingestion,
 - partial fills/order-book simulation,
 - liquidation modeling,

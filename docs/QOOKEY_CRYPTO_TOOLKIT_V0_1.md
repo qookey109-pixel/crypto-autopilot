@@ -9,7 +9,6 @@ This toolkit is a stable research-facing facade over existing `crypto-autopilot`
 The core package is `crypto_autopilot.toolkit`. It exposes JSON-compatible wrappers around existing deterministic research logic:
 
 - `get_indicators()` uses the existing audited technical indicator engine.
-- `evaluate_strategy()` uses the existing deterministic V0.1 strategy gate.
 - `size_long_trade_tool()` uses the existing risk-sizing engine.
 - `run_paper_backtest()` uses the existing deterministic paper-only backtest engine.
 - `list_capabilities()` publishes a machine-readable capability and safety boundary manifest.
@@ -31,7 +30,6 @@ The CLI provides the same contract without an AI client:
 ```bash
 python scripts/qookey_crypto_toolkit_v0_1.py capabilities
 python scripts/qookey_crypto_toolkit_v0_1.py indicators --input candles.json --interval 4h
-python scripts/qookey_crypto_toolkit_v0_1.py strategy --input opportunity.json
 python scripts/qookey_crypto_toolkit_v0_1.py risk --input risk.json
 python scripts/qookey_crypto_toolkit_v0_1.py backtest --input backtest.json
 ```

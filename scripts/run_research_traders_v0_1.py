@@ -13,7 +13,7 @@ import os
 import re
 import tempfile
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -264,6 +264,7 @@ def remote_head(remote: str, ref: str) -> str | None:
 def record_days(
     remote: str, work: Path, config: Mapping[str, Any], rows: list[dict[str, Any]],
     series: Mapping[str, traders.RunningSeries], provenance: Mapping[str, str],
+    twins: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Store each complete day once and compare the stored ones with this calculation."""
     branch, start = config["branch"], utc_ms(config["start_utc"])
@@ -290,7 +291,7 @@ def record_days(
         day = start + number * DAY_MS
         name = f"days/{datetime.fromtimestamp(day / 1000, UTC).date()}.json"
         record = traders.day_record(rows, day, {
-            coin: traders.candles_sha256(item, day) for coin, item in series.items()})
+            coin: traders.candles_sha256(item, day) for coin, item in series.items()}, twins)
         if (work / name).is_file():
             stored = json.loads((work / name).read_text(encoding="utf-8"))
             if traders.differences(stored, record):

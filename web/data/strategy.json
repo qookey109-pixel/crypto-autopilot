@@ -15,51 +15,11 @@
     "config/strategy_research_loop_v0_1.json",
     "config/score_models_v0_1.json"
   ],
-  "baseline": {
-    "version": "0.1.0",
-    "mode": "paper",
-    "direction": "LONG_ONLY",
-    "universe_target": 15,
-    "max_new_trades_per_day": 3,
-    "timeframes": {
-      "market_context": "4H",
-      "setup": "60M",
-      "entry": "15M"
-    },
-    "sstate": {
-      "allowed_states": [
-        "S3",
-        "S0.5",
-        "S2",
-        "S1"
-      ],
-      "minimum_probability": 0.6,
-      "minimum_samples": 50,
-      "probability_horizon_use": "background_gate_only"
-    },
-    "score": {
-      "minimum_entry_score": 80,
-      "weights": {
-        "sstate_quality": 25,
-        "historical_probability": 20,
-        "trend_1h": 20,
-        "entry_15m": 20,
-        "reward_risk": 10,
-        "liquidity_funding": 5
-      }
-    },
-    "risk": {
-      "risk_fraction_per_trade": 0.01,
-      "max_leverage": 3.0,
-      "daily_loss_limit_r": 3.0,
-      "max_structural_stop_atr": 2.5
-    },
-    "exit": {
-      "partial_at_r": 1.0,
-      "partial_fraction": 0.3,
-      "runner_fraction": 0.7,
-      "max_holding_hours": 12
-    }
+  "riskLimits": {
+    "maxNewTradesPerDay": 3,
+    "riskFractionPerTrade": 0.01,
+    "maxLeverage": 3.0,
+    "dailyLossLimitR": 3.0
   },
   "scoreModels": {
     "weightSets": [
@@ -147,12 +107,6 @@
   },
   "analysisLayers": [
     {
-      "id": "baseline",
-      "name": "Paper 策略基線",
-      "status": "PAPER_BASELINE",
-      "detail": "Legacy Paper baseline 仍為 LONG_ONLY；不代表目前多資產、多策略研究架構只支援做多。"
-    },
-    {
       "id": "opportunity_engine",
       "name": "Daily Opportunity Engine V0.1",
       "status": "PREPARED_RESEARCH_ONLY",
@@ -199,7 +153,6 @@
     "schema": "qookey-strategy-qualification-projection-v0.1",
     "authority": false,
     "sources": [
-      "config/strategy_v0_1.json",
       "config/strategy_library_v0_1.json",
       "config/strategy_family_validation_v0_1.json",
       "config/paper_strategy_registry_v0_2.json",
@@ -233,10 +186,10 @@
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 30,
-      "versionCount": 31,
+      "strategyCount": 29,
+      "versionCount": 30,
       "latestResearchCounts": {
-        "PENDING_VERIFICATION": 4,
+        "PENDING_VERIFICATION": 3,
         "IN_RESEARCH": 0,
         "REJECTED": 26,
         "RESEARCH_QUALIFIED": 0
@@ -2452,24 +2405,6 @@
           "profitFactor": null,
           "tradeCount": 171
         },
-        "yearlyResults": null
-      },
-      {
-        "strategyId": "SSTATE_INTRADAY_BASELINE",
-        "name": "SState 日內基線",
-        "version": "0.1.0",
-        "latest": true,
-        "research": {
-          "state": "PENDING_VERIFICATION",
-          "reason": "部分進場與停損規則尚未定義，無法完整回測",
-          "sourceStatus": "UNDEFINED_RULES",
-          "evaluatedOn": null,
-          "evidence": "docs/STRATEGY_REPLAY_READINESS_V0_1.md",
-          "runId": null
-        },
-        "shadow": "NO_EVIDENCE",
-        "paper": "NOT_ADMITTED",
-        "metrics": null,
         "yearlyResults": null
       },
       {

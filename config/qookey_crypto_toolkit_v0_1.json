@@ -6,7 +6,6 @@
     "cli": "scripts/qookey_crypto_toolkit_v0_1.py",
     "tools": [
       "get_indicators",
-      "evaluate_strategy",
       "size_long_trade",
       "run_paper_backtest"
     ]

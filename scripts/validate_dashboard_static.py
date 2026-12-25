@@ -127,7 +127,6 @@ REQUIRED_ZH_HANT_LABELS = (
     "真實交易目前停用",
     "研究時程與授權狀態",
     "自動化排程與來源狀態",
-    "SState 是 4H 市場狀態與背景准入閘門",
     "投影建立：尚未提供",
     "Paper 觀測：尚未完成",
     "未提供資料時不推算持倉",
@@ -468,11 +467,11 @@ def main() -> int:
         raise RuntimeError("checked-in strategy fixture must not invent a generation time")
     if any(value is not False for value in strategy_projection.get("safetyBoundary", {}).values()):
         raise RuntimeError("dashboard strategy projection safety boundary changed")
-    strategy = strategy_projection.get("baseline") or {}
-    if strategy.get("version") != "0.1.0":
-        raise RuntimeError("dashboard strategy version changed without a strategy update")
-    if strategy.get("mode") != "paper" or strategy.get("direction") != "LONG_ONLY":
-        raise RuntimeError("dashboard strategy must remain paper LONG_ONLY")
+    if strategy_projection.get("riskLimits") != {
+        "maxNewTradesPerDay": 3, "riskFractionPerTrade": 0.01,
+        "maxLeverage": 3.0, "dailyLossLimitR": 3.0,
+    }:
+        raise RuntimeError("dashboard risk limits changed without a strategy update")
     if data.get("authority") is not False:
         raise RuntimeError("dashboard fixture must explicitly declare authority=false")
     if data.get("locale") != "zh-Hant-TW":
@@ -1025,7 +1024,6 @@ def main() -> int:
         ".menu-open .nav-list { display: flex",
         ".home-details[open] > summary::after",
         ".table-wrap:focus-visible",
-        ".strategy-score-progress",
         ".cloud-run-card",
     ):
         if token not in styles:
@@ -1064,7 +1062,6 @@ def main() -> int:
         "qookey-pionex-alternative-assets-projection-v0.2",
         "qookey-dashboard-strategy-projection-v0.1",
         "strategy-analysis-layers",
-        "strategy-score-progress",
         'wrap.setAttribute("role", "region")',
         "operational.pipelineItems",
         "operational.gateItems",

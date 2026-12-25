@@ -10,7 +10,7 @@ V0.2 is cloud-first. The intended user path is GitHub Actions from the browser; 
 - `stress_paper_backtest()` reruns the existing deterministic paper-only backtest under at most 64 named execution-cost scenarios. Only taker fee, slippage and conservative same-bar exit handling may be varied. Strategy parameters, plans, stops, targets and risk rules are not automatically mutated.
 - `compare_backtests()` compares already-materialized Toolkit paper-backtest evidence. It reports descriptive extremes and deltas only; it does not choose, freeze, promote or authorize a strategy.
 - `build_research_report()` creates a deterministic Markdown summary from validation, stress and/or comparison evidence. It makes no future-profitability claim.
-- Existing V0.1 indicator, strategy, risk-sizing and paper-backtest tools remain available through the same cloud runner.
+- Existing V0.1 indicator, risk-sizing and paper-backtest tools remain available through the same cloud runner.
 
 ## Browser-first use
 
@@ -35,7 +35,6 @@ The cloud workflow calls the same deterministic CLI used by tests and automation
 python scripts/qookey_crypto_toolkit_v0_2.py capabilities
 python scripts/qookey_crypto_toolkit_v0_2.py validate --input candles.json --interval 4h
 python scripts/qookey_crypto_toolkit_v0_2.py indicators --input candles.json --interval 4h
-python scripts/qookey_crypto_toolkit_v0_2.py strategy --input opportunity.json
 python scripts/qookey_crypto_toolkit_v0_2.py risk --input risk.json
 python scripts/qookey_crypto_toolkit_v0_2.py backtest --input backtest.json
 python scripts/qookey_crypto_toolkit_v0_2.py stress --input stress.json
