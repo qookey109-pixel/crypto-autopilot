@@ -4,7 +4,7 @@
   "purpose": "Let bolder strategies that have not passed validation compete on paper with equal rules, beside the 16 research traders.",
   "authority_receipt": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
   "provider": "PIONEX_PUBLIC",
-  "branch": "research-league-v0-1",
+  "branch": "research-league-v0-2",
   "start_utc": "2026-12-24T00:00:00Z",
   "end_utc": "2027-06-21T00:00:00Z",
   "candles_from_utc": "2026-10-14T00:00:00Z",

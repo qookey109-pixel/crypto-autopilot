@@ -1,0 +1,20 @@
+{
+  "schema": "qookey-research-league-correction-v0.1",
+  "date": "2026-12-25",
+  "corrects": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
+  "error": "The ranking accounts read 15-minute candles as four-hour candles. Their prices, days and ranking were wrong.",
+  "affected_accounts": ["strongest-10", "strongest-5-double", "long-short-10", "funding-rank", "equal-split"],
+  "wrong_record": {
+    "branch": "research-league-v0-1",
+    "commit": "ba8690082e27d1b7db15132c4fbf26e7498631f9",
+    "file": "days/2026-12-24.json",
+    "github_run_id": "51693194107",
+    "kept": true
+  },
+  "correct_record": {
+    "branch": "research-league-v0-2",
+    "first_day": "days/2026-12-24.json"
+  },
+  "code_fix": "https://github.com/qookey109-pixel/crypto-autopilot/pull/1194",
+  "unchanged": ["rules", "parameters", "coins", "start_time", "costs", "authority"]
+}

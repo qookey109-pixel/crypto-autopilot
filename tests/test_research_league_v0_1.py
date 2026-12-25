@@ -225,7 +225,7 @@ def test_run_records_the_league_on_its_own_branch(tmp_path: Path) -> None:
     view = runner.run(config, client=client, state=tmp_path / "state", now_ms=now,
                       market=tmp_path / "market", remote=str(remote), provenance={})
     assert view["schema"] == "qookey-research-league-view-v0.1"
-    assert view["record"]["branch"] == "research-league-v0-1"
+    assert view["record"]["branch"] == "research-league-v0-2"
     assert view["record"]["addedDays"] == ["days/2026-12-24.json"]
     assert len(view["traders"]) == 2 and view["control"]["id"] == "equal-split"
     assert not (tmp_path / "state" / "market").exists()
