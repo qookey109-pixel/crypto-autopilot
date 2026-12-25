@@ -35,6 +35,9 @@ ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, ElementTree.Pa
 WEIGHTS = {"allMids": (2, None), "clearinghouseState": (2, None),
            "userFillsByTime": (20, 20), "candleSnapshot": (20, 60)}
 
+# Most fills in one answer.
+FULL_PAGE = 2000
+
 
 def fetch(url: str, body: object = None) -> bytes:
     request = Request(url, data=None if body is None else json.dumps(body).encode(),
@@ -70,16 +73,23 @@ class Hyperliquid:
         self.sleep(weight * self.seconds_per_weight)
         return answer
 
-    def fills(self, address: str, start_ms: int, maximum_pages: int) -> list[dict] | None:
-        """All fills since a time, or None when there are more than the pages allow."""
+    def fills(self, address: str, start_ms: int, now_ms: int, maximum_pages: int) -> list[dict] | None:
+        """All fills since a time, or None when there are more than the pages allow.
+
+        The pace of the first page already tells, so a busy account costs one request.
+        """
         found: dict[object, dict] = {}
+        needed_ms = (now_ms - start_ms) / maximum_pages
         for _ in range(maximum_pages):
             page = self.ask("userFillsByTime", user=address, startTime=start_ms, aggregateByTime=True)
             new = [row for row in page if row["tid"] not in found]
             if not new:
                 return list(found.values())
+            newest_ms = max(row["time"] for row in page)
+            if not found and len(page) >= FULL_PAGE and newest_ms - min(row["time"] for row in page) < needed_ms:
+                return None
             found.update((row["tid"], row) for row in new)
-            start_ms = max(row["time"] for row in page)
+            start_ms = newest_ms
         return None
 
     def closes(self, coin: str, start_ms: int, end_ms: int) -> dict[int, float]:
@@ -101,17 +111,28 @@ class Scorer:
         if entry.at_ms + (self.after + 4) * smart.HOUR_MS > self.now:
             return None
         if entry.coin not in self.known:
-            self.known[entry.coin] = self.market.closes(entry.coin, self.start, self.now)
+            try:
+                self.known[entry.coin] = self.market.closes(entry.coin, self.start, self.now)
+            except HTTPError as error:  # A coin that is no longer listed has no bars.
+                if error.code != 500:
+                    raise
+                self.known[entry.coin] = {}
         return smart.entry_gain(entry, self.known[entry.coin], self.after)
 
 
 def select(market: Hyperliquid, scorer: Scorer, config: Mapping[str, Any], old: Mapping[str, Any],
            rows: list[dict]) -> dict[str, Any]:
     """Choose the traders again. One that stays keeps the date of its first choice."""
-    summaries = {}
+    summaries, unread = {}, 0
     addresses = smart.candidates(rows, config["candidates"])
     for address in addresses:
-        fills = market.fills(address, scorer.start, config["entries"]["maximum_fill_pages"])
+        try:
+            fills = market.fills(address, scorer.start, scorer.now, config["entries"]["maximum_fill_pages"])
+        except OSError:
+            unread += 1
+            if unread > 5:  # The source has trouble. The next run tries again.
+                raise
+            continue
         if fills is None:  # Nobody can follow this many trades.
             continue
         scored = [(entry.at_ms, gain) for entry in smart.find_entries(fills, config["entries"])
@@ -141,7 +162,7 @@ def read_traders(market: Hyperliquid, config: Mapping[str, Any], state: dict[str
     traders, recent, positions = [], [], {}
     for number, trader in enumerate(selection["traders"], 1):
         address = trader["address"]
-        fills = market.fills(address, since, config["entries"]["maximum_fill_pages"])
+        fills = market.fills(address, since, now_ms, config["entries"]["maximum_fill_pages"])
         entries = smart.find_entries(fills or [], config["entries"])
         for entry in entries:
             recent.append({"trader": number, "address": address, **asdict(entry)})
