@@ -85,6 +85,7 @@ on:
       - "CURRENT_STATUS.md"
       - "PROJECT_STATUS.md"
       - "config/strategy_v0_1.json"
+      - "config/score_models_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   pull_request:
     paths:
@@ -147,6 +148,7 @@ on:
       - "CURRENT_STATUS.md"
       - "PROJECT_STATUS.md"
       - "config/strategy_v0_1.json"
+      - "config/score_models_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   workflow_dispatch:
 
@@ -303,6 +305,23 @@ jobs:
             cp research-league/view.json _site/data/research-league.json
           else
             echo "::warning::No research league result is stored yet"
+          fi
+
+      - name: Read the newest score models
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-score-models
+          key: research-score-models-v0-1-newest
+          restore-keys: research-score-models-v0-1-
+
+      - name: Add the score models to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f research-score-models/view.json ]]; then
+            cp research-score-models/view.json _site/data/research-score-models.json
+          else
+            echo "::warning::No score model result is stored yet"
           fi
 
       - name: Refresh cloud execution status from GitHub metadata only

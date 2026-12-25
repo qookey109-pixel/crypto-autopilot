@@ -1,0 +1,21 @@
+{
+  "schema": "qookey-dynamic-grid-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2026-12-25",
+  "approval": "On 2026-12-25 the project chat asked this thread to test the untested strategies of the comparison report, with unchanged limits. The message came through the coordinator, without a copy of the owner's own words. The run itself rests on the owner's standing instruction to merge tested pull requests and move on without waiting. It is one research run on public data. Real orders, costs and strategy promotion stay excluded.",
+  "plan": "config/dynamic_grid_plan_v0_1.json",
+  "workflow": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "pionex_validation_year_access",
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}

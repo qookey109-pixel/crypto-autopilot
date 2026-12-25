@@ -12,7 +12,8 @@
     "config/strategy_parameter_sweep_v0_1.json",
     "config/binance_spot_shadow_v0_6.json",
     "config/strategy_edge_validation_v0_1.json",
-    "config/strategy_research_loop_v0_1.json"
+    "config/strategy_research_loop_v0_1.json",
+    "config/score_models_v0_1.json"
   ],
   "baseline": {
     "version": "0.1.0",
@@ -59,6 +60,79 @@
       "runner_fraction": 0.7,
       "max_holding_hours": 12
     }
+  },
+  "scoreModels": {
+    "weightSets": [
+      {
+        "name": "平均",
+        "trend": 20,
+        "momentum": 15,
+        "entry": 20,
+        "volume": 15,
+        "strength": 15,
+        "funding": 15
+      },
+      {
+        "name": "順勢",
+        "trend": 40,
+        "momentum": 20,
+        "entry": 10,
+        "volume": 10,
+        "strength": 10,
+        "funding": 10
+      },
+      {
+        "name": "拉回",
+        "trend": 20,
+        "momentum": 5,
+        "entry": 45,
+        "volume": 10,
+        "strength": 10,
+        "funding": 10
+      },
+      {
+        "name": "放量突破",
+        "trend": 10,
+        "momentum": 30,
+        "entry": 10,
+        "volume": 30,
+        "strength": 10,
+        "funding": 10
+      },
+      {
+        "name": "強弱",
+        "trend": 10,
+        "momentum": 15,
+        "entry": 10,
+        "volume": 10,
+        "strength": 45,
+        "funding": 10
+      },
+      {
+        "name": "資金費率",
+        "trend": 15,
+        "momentum": 10,
+        "entry": 10,
+        "volume": 10,
+        "strength": 15,
+        "funding": 40
+      }
+    ],
+    "minimumScores": [
+      70,
+      80
+    ],
+    "periods": [
+      "1H",
+      "4H"
+    ],
+    "modelCount": 48,
+    "exits": {
+      "stop_atr14_multiple": 2.5,
+      "target_r_multiple": 2.0
+    },
+    "startUtc": "2026-12-26T00:00:00Z",
+    "reviewUtc": "2027-02-20T00:00:00Z"
   },
   "summary": {
     "candidateCount": 120,
