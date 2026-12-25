@@ -424,12 +424,7 @@ class CloudRunStatusTests(unittest.TestCase):
         )
 
     def test_completed_btc_workflow_remains_retired_and_not_in_monitor_inventory(self):
-        workflow = (ROOT / ".github/workflows/simulation-btc-v0-1.yml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("BTC Fixed Sample Simulation V0.1 — RETIRED", workflow)
-        self.assertIn("pull_request:", workflow)
-        self.assertNotIn("workflow_run:", workflow)
+        self.assertFalse((ROOT / ".github/workflows/simulation-btc-v0-1.yml").exists())
         self.assertNotIn(
             "simulation-btc-v0-1.yml",
             {row["workflow"] for row in module.load_monitor_definitions()},

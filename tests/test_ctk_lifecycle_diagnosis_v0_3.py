@@ -117,17 +117,5 @@ class CtkLifecycleDiagnosisV03Tests(unittest.TestCase):
             evidence["authority_boundaries"]["new_publication_authority_granted_by_this_evidence_freeze"]
         )
 
-    def test_workflow_is_manual_only_secret_free_and_aggregate_only(self):
-        text = (ROOT / ".github/workflows/ctk-lifecycle-diagnosis-v0-3.yml").read_text()
-        self.assertIn("workflow_dispatch:", text)
-        self.assertNotIn("schedule:", text)
-        self.assertIn("github.ref == 'refs/heads/main'", text)
-        self.assertIn("persist-credentials: false", text)
-        self.assertNotIn("secrets.", text)
-        self.assertNotIn("R2_ACCESS_KEY", text)
-        self.assertIn("public_requests", text)
-        self.assertIn("ctk-lifecycle-diagnosis-v0-3-output/report.json", text)
-
-
 if __name__ == "__main__":
     unittest.main()

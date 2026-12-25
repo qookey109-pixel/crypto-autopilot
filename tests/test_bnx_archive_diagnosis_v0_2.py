@@ -169,14 +169,6 @@ class BnxOneHourDiagnosisTests(unittest.TestCase):
         ):
             self.assertFalse(receipt[key])
 
-        workflow = (ROOT / ".github/workflows/bnx-archive-diagnosis-v0-2.yml").read_text()
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("python scripts/diagnose_bnx_archive_v0_2.py", workflow)
-        self.assertNotIn("schedule:", workflow)
-        self.assertNotIn("secrets.", workflow)
-        self.assertNotIn("R2_", workflow)
-
     def test_transport_scope_and_byte_budget_block_before_extra_network(self):
         reader = diagnosis.PublicReader()
         with patch.object(diagnosis, "clock_gate"), patch.object(reader.opener, "open") as network:

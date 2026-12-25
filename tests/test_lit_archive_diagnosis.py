@@ -121,15 +121,6 @@ class LitDiagnosisTests(unittest.TestCase):
         with self.assertRaises(diagnosis.DiagnosisError):
             diagnosis.load_authority(ROOT, ENV, datetime(2026, 10, 1, tzinfo=timezone.utc))
 
-    def test_workflow_has_manual_diagnosis_without_secrets(self):
-        text = (ROOT / ".github/workflows/lit-archive-diagnosis-v0-1.yml").read_text()
-        self.assertIn("workflow_dispatch:", text)
-        block = text
-        self.assertIn("python scripts/diagnose_lit_archive.py", block)
-        self.assertIn("lit-archive-diagnosis-", block)
-        self.assertNotIn("secrets.", block)
-        self.assertNotIn("R2_", block)
-
     def test_config_and_receipt_do_not_grant_repair_or_trading(self):
         config = json.loads((ROOT / diagnosis.CONFIG).read_text())
         receipt = json.loads((ROOT / diagnosis.RECEIPT).read_text())

@@ -775,7 +775,7 @@ These markers preserve the reviewed engineering-hardening lineage required by re
 
 ## Retired historical workflow inventory
 
-Exactly **17 historical workflows** remain retired evidence/validation paths and must not be silently reactivated:
+Exactly **17 historical workflows** were retired evidence/validation paths. Their files were removed on 2026-12-25 with 49 other unused workflows, listed in `config/project_convergence_v0_1.json` under `removed_workflows`. They must not be silently reactivated:
 
 - `historical-backfill-pilot.yml`
 - `diagnose-v0-2-self-hosted-mac-binance-transport.yml`

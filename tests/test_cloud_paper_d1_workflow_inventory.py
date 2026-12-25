@@ -333,7 +333,7 @@ class ConsumedBillingInventoryTests(unittest.TestCase):
         inventory = json.loads(
             (root / "research/status/cloud-paper-r2-writer-inventory-v0-1.json").read_text()
         )
-        entries = {item["workflow"]: item for item in inventory["workflows"]}
+        entries = {item["workflow"]: item for item in inventory["removed_workflows"]}
         expected = {
             ".github/workflows/cloud-paper-billing-history-v0-3.yml":
                 ("CONSUMED_ONE_TIME_FAILED_METADATA_MISMATCH_NO_RERUN", "37183381165"),

@@ -232,19 +232,6 @@ class PionexHistoricalReachV03Tests(unittest.TestCase):
         self.assertFalse(report["api_key_used"])
         self.assertNotIn("candles", json.dumps(report).lower().replace("candles_persisted", ""))
 
-    def test_workflow_is_manual_secret_free_and_matches_five_interval_scope(self) -> None:
-        workflow = (
-            ROOT / ".github/workflows/pionex-historical-reach-v0-3.yml"
-        ).read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertNotIn("schedule:", workflow)
-        self.assertNotIn("secrets.", workflow)
-        self.assertIn("persist-credentials: false", workflow)
-        self.assertIn("requirements/ci-constraints.txt", workflow)
-        self.assertIn('"15M", "60M", "4H", "1D", "1W"', workflow)
-        self.assertIn('report["yearly_derivation_authorized"] is False', workflow)
-        self.assertIn('"source_interval": "1D"', workflow)
-
     def test_failed_interval_does_not_erase_other_interval_evidence(self):
         from crypto_autopilot.historical import INTERVAL_MS
         data = {interval: series(INTERVAL_MS[interval], 10,

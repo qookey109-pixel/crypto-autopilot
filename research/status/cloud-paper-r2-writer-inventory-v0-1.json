@@ -5,13 +5,13 @@
   "billing_lifecycle_evidence_basis_main_sha": "48e2d3c1aea72d6f4fb349d6f3a9e366c408c410",
   "is_latest_main_claim": false,
   "scan": {
-    "workflow_file_count": 119,
-    "workflows_with_r2_or_cloudflare_secret_references": 29,
+    "workflow_file_count": 53,
+    "workflows_with_r2_or_cloudflare_secret_references": 15,
     "scanner_contract": "scripts/validate_cloud_paper_r2_writer_inventory.py",
     "exact_reference_scan": true,
     "values_or_secret_contents_read": false,
     "workflow_count_before_nonaccess_preflight": 84,
-    "note": "Repository credential-reference inventory includes the V0.3 billing history successor and prepared V0.5 read-only billing metadata diagnostic. The GitHub identity diagnostic V0.4 raises the workflow-file count to 104; the identity diagnostics have no R2/Cloudflare secret reference or D1 marker. Credential-reference counts remain unchanged. Billing History V0.3 and Billing Metadata Diagnostic V0.5 are consumed; neither may be rerun. Owner attests no other current external R2 writers; repository shared admission, D1 and account-wide zero cost remain unproven. Consumed authorities must not be rerun. The hosted D1 probe V1 adds one manual staging-only workflow.",
+    "note": "Repository credential-reference inventory includes the V0.3 billing history successor and prepared V0.5 read-only billing metadata diagnostic. The GitHub identity diagnostic V0.4 raises the workflow-file count to 104; the identity diagnostics have no R2/Cloudflare secret reference or D1 marker. Credential-reference counts remain unchanged. Billing History V0.3 and Billing Metadata Diagnostic V0.5 are consumed; neither may be rerun. Owner attests no other current external R2 writers; repository shared admission, D1 and account-wide zero cost remain unproven. Consumed authorities must not be rerun. The hosted D1 probe V1 adds one manual staging-only workflow. On 2026-12-25 66 unused workflow files were removed. 14 of them are listed under removed_workflows with their last lifecycle.",
     "d1_access_marker_scan": "scripts/validate_cloud_paper_r2_writer_inventory.py"
   },
   "account_wide_reservation_coverage": {
@@ -55,6 +55,96 @@
       "evidence": "Scheduled comparison is read-only and asserts zero training and zero R2 writes for every status; no bootstrap input remains"
     },
     {
+      "workflow": ".github/workflows/cloud-paper-billing-history-v0-1.yml",
+      "access": "READ_ONLY",
+      "lifecycle": "CONSUMED_ONE_TIME_FAILED_METADATA_INVALID_NO_RERUN",
+      "trigger": "workflow_dispatch on main",
+      "authority": "config/cloud_paper_billing_history_v0_1.json",
+      "evidence": "Run 36931736281 made one read-only request, accepted zero pages, and returned REVIEW_REQUIRED / BILLING_HISTORY_PAGE_METADATA_INVALID; zero cost remains UNKNOWN. Authority consumed; do not rerun."
+    },
+    {
+      "workflow": ".github/workflows/cloud-paper-billing-history-v0-2.yml",
+      "access": "READ_ONLY",
+      "lifecycle": "CONSUMED_ONE_TIME_FAILED_METADATA_INVALID_NO_RERUN",
+      "trigger": "workflow_dispatch on main",
+      "authority": "config/cloud_paper_billing_history_v0_2.json",
+      "evidence": "Run 37133343598 attempt 1 made one read-only GET and returned REVIEW_REQUIRED / BILLING_HISTORY_PAGE_METADATA_INVALID; zero cost UNKNOWN. Consumed, no rerun. Redacted receipt: research/receipts/2026-10-03-cloudflare-owner-billing-checkpoint-v0-1.json."
+    },
+    {
+      "workflow": ".github/workflows/context-forward-capture-execution-v0-1.yml",
+      "access": "WRITE_CAPABLE_FAIL_CLOSED",
+      "lifecycle": "EXPIRED_2026-09-19",
+      "trigger": "workflow_dispatch",
+      "authority": "config/context_forward_capture_execution_v0_1.json",
+      "evidence": "one-shot expiry passed; do not rerun or infer new authority"
+    },
+    {
+      "workflow": ".github/workflows/live-paper-run-coordinator-v0-1.yml",
+      "access": "WRITER",
+      "lifecycle": "CURRENT_MANUAL_PAPER_PERSISTENCE",
+      "trigger": "workflow_dispatch on main",
+      "authority": "config/live_paper_run_coordinator_v0_1.json; config/live_paper_simulation_v0_1.json",
+      "evidence": "persists run header, states, tick reports, steps and claims; no schedule"
+    },
+    {
+      "workflow": ".github/workflows/live-paper-run-recovery-v0-1.yml",
+      "access": "CONDITIONAL_WRITER",
+      "lifecycle": "CURRENT_MANUAL_RESULT_SEAL_REPAIR_ONLY",
+      "trigger": "workflow_dispatch on main",
+      "authority": "config/live_paper_run_recovery_v0_1.json",
+      "evidence": "may repair a missing result seal only; provider/account state/step/tick mutation is forbidden"
+    },
+    {
+      "workflow": ".github/workflows/pionex-alternative-assets-observability-v0-2.yml",
+      "access": "WRITER",
+      "lifecycle": "EXPIRED_2026-10-01T00:00:00Z",
+      "trigger": "bounded schedule + workflow_dispatch",
+      "authority": "config/pionex_alternative_assets_observability_v0_2.json; 2026-08-30 authority receipt",
+      "evidence": "Catalog observability authority stop-exclusive time 2026-10-01T00:00:00Z has passed. Historical runs remain evidence only; no new scheduled/manual execution is authorized by this expired window."
+    },
+    {
+      "workflow": ".github/workflows/pionex-validation-materialization-v0-2.yml",
+      "access": "COMPLETED_WRITER",
+      "lifecycle": "COMPLETED_MANUAL_EXECUTION",
+      "trigger": "workflow_dispatch with materialize mode",
+      "authority": "config/pionex_validation_materialization_v0_2.json; execution-authority receipt",
+      "evidence": "completion receipt records 682 uploaded objects; do not treat completion as recurring schedule permission"
+    },
+    {
+      "workflow": ".github/workflows/provider-equivalence-v0-10-render-metadata-capture.yml",
+      "access": "WRITE_CAPABLE_FAIL_CLOSED",
+      "lifecycle": "FROZEN_WINDOW_EXPIRED_2026-09-04",
+      "trigger": "frozen bounded schedule/validation events",
+      "authority": "V0.10 final atomic cutover config and receipt",
+      "evidence": "exact capture window ended; historical workflow remains validation-only"
+    },
+    {
+      "workflow": ".github/workflows/provider-equivalence-v0-12-successor-metadata-capture.yml",
+      "access": "WRITE_CAPABLE_FAIL_CLOSED",
+      "lifecycle": "EXPIRED_2026-09-12",
+      "trigger": "expired bounded schedule",
+      "authority": "config/provider_equivalence_v0_12_successor_metadata_capture_v0_1.json",
+      "evidence": "frozen declaration is non-effective outside its window"
+    },
+    {
+      "workflow": ".github/workflows/research-signal-layer-v0-2.yml",
+      "access": "WRITER",
+      "lifecycle": "CURRENT_DAILY_SCHEDULE",
+      "trigger": "daily schedule + workflow_dispatch",
+      "authority": "config/research_signal_layer_v0_2.json",
+      "evidence": "public research evidence R2 publish; max 2.5 MB planned write and fresh headroom checks"
+    },
+    {
+      "workflow": ".github/workflows/research-signal-quality-v0-1.yml",
+      "access": "READ_ONLY",
+      "lifecycle": "CURRENT_READ_ONLY_QUALITY",
+      "trigger": "daily schedule + workflow_dispatch",
+      "authority": "config/research_signal_quality_v0_1.json",
+      "evidence": "reads prior lineage/evidence; no R2 write"
+    }
+  ],
+  "removed_workflows": [
+    {
       "workflow": ".github/workflows/cloud-paper-billable-usage-v0-2.yml",
       "access": "READ_ONLY",
       "lifecycle": "CONSUMED_ONE_TIME_FAILED_HTTP_403_NO_RERUN",
@@ -85,22 +175,6 @@
       "trigger": "workflow_dispatch",
       "authority": "config/cloud_paper_billing_evidence_v0_1.json",
       "evidence": "One Billing Read GET of the account subscriptions page; no invoice, payment, plan-change, D1, R2, or provider operations."
-    },
-    {
-      "workflow": ".github/workflows/cloud-paper-billing-history-v0-1.yml",
-      "access": "READ_ONLY",
-      "lifecycle": "CONSUMED_ONE_TIME_FAILED_METADATA_INVALID_NO_RERUN",
-      "trigger": "workflow_dispatch on main",
-      "authority": "config/cloud_paper_billing_history_v0_1.json",
-      "evidence": "Run 36931736281 made one read-only request, accepted zero pages, and returned REVIEW_REQUIRED / BILLING_HISTORY_PAGE_METADATA_INVALID; zero cost remains UNKNOWN. Authority consumed; do not rerun."
-    },
-    {
-      "workflow": ".github/workflows/cloud-paper-billing-history-v0-2.yml",
-      "access": "READ_ONLY",
-      "lifecycle": "CONSUMED_ONE_TIME_FAILED_METADATA_INVALID_NO_RERUN",
-      "trigger": "workflow_dispatch on main",
-      "authority": "config/cloud_paper_billing_history_v0_2.json",
-      "evidence": "Run 37133343598 attempt 1 made one read-only GET and returned REVIEW_REQUIRED / BILLING_HISTORY_PAGE_METADATA_INVALID; zero cost UNKNOWN. Consumed, no rerun. Redacted receipt: research/receipts/2026-10-03-cloudflare-owner-billing-checkpoint-v0-1.json."
     },
     {
       "workflow": ".github/workflows/cloud-paper-billing-history-v0-3.yml",
@@ -151,44 +225,12 @@
       "evidence": "At most one account-wide GraphQL analytics POST after main, attempt, history, and parity gates; no D1 SQL or R2 object access."
     },
     {
-      "workflow": ".github/workflows/context-forward-capture-execution-v0-1.yml",
-      "access": "WRITE_CAPABLE_FAIL_CLOSED",
-      "lifecycle": "EXPIRED_2026-09-19",
-      "trigger": "workflow_dispatch",
-      "authority": "config/context_forward_capture_execution_v0_1.json",
-      "evidence": "one-shot expiry passed; do not rerun or infer new authority"
-    },
-    {
       "workflow": ".github/workflows/core100-effective-signal-audit-v0-1.yml",
       "access": "READ_ONLY",
       "lifecycle": "CURRENT_READ_ONLY_AUDIT",
       "trigger": "workflow_dispatch",
       "authority": "Core100 effective signal audit contract",
       "evidence": "report requires r2_writes_performed=false"
-    },
-    {
-      "workflow": ".github/workflows/live-paper-run-coordinator-v0-1.yml",
-      "access": "WRITER",
-      "lifecycle": "CURRENT_MANUAL_PAPER_PERSISTENCE",
-      "trigger": "workflow_dispatch on main",
-      "authority": "config/live_paper_run_coordinator_v0_1.json; config/live_paper_simulation_v0_1.json",
-      "evidence": "persists run header, states, tick reports, steps and claims; no schedule"
-    },
-    {
-      "workflow": ".github/workflows/live-paper-run-recovery-v0-1.yml",
-      "access": "CONDITIONAL_WRITER",
-      "lifecycle": "CURRENT_MANUAL_RESULT_SEAL_REPAIR_ONLY",
-      "trigger": "workflow_dispatch on main",
-      "authority": "config/live_paper_run_recovery_v0_1.json",
-      "evidence": "may repair a missing result seal only; provider/account state/step/tick mutation is forbidden"
-    },
-    {
-      "workflow": ".github/workflows/pionex-alternative-assets-observability-v0-2.yml",
-      "access": "WRITER",
-      "lifecycle": "EXPIRED_2026-10-01T00:00:00Z",
-      "trigger": "bounded schedule + workflow_dispatch",
-      "authority": "config/pionex_alternative_assets_observability_v0_2.json; 2026-08-30 authority receipt",
-      "evidence": "Catalog observability authority stop-exclusive time 2026-10-01T00:00:00Z has passed. Historical runs remain evidence only; no new scheduled/manual execution is authorized by this expired window."
     },
     {
       "workflow": ".github/workflows/pionex-historical-research-execution-v0-1.yml",
@@ -207,63 +249,21 @@
       "evidence": "Dataset authority stop-exclusive time 2026-10-01T00:00:00Z has passed. Historical materialization evidence remains; no new provider requests or R2 writes are authorized by this expired window."
     },
     {
-      "workflow": ".github/workflows/pionex-validation-materialization-v0-2.yml",
-      "access": "COMPLETED_WRITER",
-      "lifecycle": "COMPLETED_MANUAL_EXECUTION",
-      "trigger": "workflow_dispatch with materialize mode",
-      "authority": "config/pionex_validation_materialization_v0_2.json; execution-authority receipt",
-      "evidence": "completion receipt records 682 uploaded objects; do not treat completion as recurring schedule permission"
-    },
-    {
       "workflow": ".github/workflows/pre-window-readiness-v0-1.yml",
       "access": "PRESENCE_CHECK_ONLY",
       "lifecycle": "READINESS_GUARD",
       "trigger": "workflow_dispatch",
       "authority": "pre-window readiness contract",
       "evidence": "checks whether named secrets exist; no provider or R2 API call"
-    },
-    {
-      "workflow": ".github/workflows/provider-equivalence-v0-10-render-metadata-capture.yml",
-      "access": "WRITE_CAPABLE_FAIL_CLOSED",
-      "lifecycle": "FROZEN_WINDOW_EXPIRED_2026-09-04",
-      "trigger": "frozen bounded schedule/validation events",
-      "authority": "V0.10 final atomic cutover config and receipt",
-      "evidence": "exact capture window ended; historical workflow remains validation-only"
-    },
-    {
-      "workflow": ".github/workflows/provider-equivalence-v0-12-successor-metadata-capture.yml",
-      "access": "WRITE_CAPABLE_FAIL_CLOSED",
-      "lifecycle": "EXPIRED_2026-09-12",
-      "trigger": "expired bounded schedule",
-      "authority": "config/provider_equivalence_v0_12_successor_metadata_capture_v0_1.json",
-      "evidence": "frozen declaration is non-effective outside its window"
-    },
-    {
-      "workflow": ".github/workflows/research-signal-layer-v0-2.yml",
-      "access": "WRITER",
-      "lifecycle": "CURRENT_DAILY_SCHEDULE",
-      "trigger": "daily schedule + workflow_dispatch",
-      "authority": "config/research_signal_layer_v0_2.json",
-      "evidence": "public research evidence R2 publish; max 2.5 MB planned write and fresh headroom checks"
-    },
-    {
-      "workflow": ".github/workflows/research-signal-quality-v0-1.yml",
-      "access": "READ_ONLY",
-      "lifecycle": "CURRENT_READ_ONLY_QUALITY",
-      "trigger": "daily schedule + workflow_dispatch",
-      "authority": "config/research_signal_quality_v0_1.json",
-      "evidence": "reads prior lineage/evidence; no R2 write"
     }
   ],
   "d1_access_workflows": {
-    "workflow_count": 3,
+    "workflow_count": 1,
     "workflow_paths": [
-      ".github/workflows/cloud-paper-usage-audit-v0-1.yml",
-      ".github/workflows/cloud-paper-usage-audit-v0-2.yml",
       ".github/workflows/research-hosted-d1-probe-v1.yml"
     ],
     "classification": "READ_ONLY_ANALYTICS_AND_ISOLATED_STAGING_PROBE",
-    "scope_note": "Detects workflow-level D1 marker references and account analytics datasets. V0.1 is consumed; V0.2 is a one-time read-only dataset diagnostic. Neither issues D1 SQL, inspects database rows, accesses R2 objects, or proves external writer coverage. The third workflow is a separately registered D1 staging SQL probe; the prior CI evidence below covers the analytics workflows only.",
+    "scope_note": "Detects workflow-level D1 marker references and account analytics datasets. V0.1 is consumed; V0.2 is a one-time read-only dataset diagnostic. Neither issues D1 SQL, inspects database rows, accesses R2 objects, or proves external writer coverage. The third workflow is a separately registered D1 staging SQL probe; the prior CI evidence below covers the analytics workflows only. Both analytics workflows were removed on 2026-12-25, so only the staging probe remains.",
     "validated_in_pr_head": "446b8e8b9351f9e23337de7f575f9356662cb07d",
     "pull_request": 611,
     "pr_ci_status": "PASS",

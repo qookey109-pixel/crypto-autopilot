@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -27,51 +28,18 @@ RETIRED = (
     "historical-universe-long-horizon-review.yml",
 )
 
-FORBIDDEN_EXECUTION_TOKENS = (
-    "${{ secrets.",
-    "runs-on: [self-hosted",
-    "scripts/run_historical_backfill_pilot.py",
-    "scripts/materialize_binance_2025_r2_pilot.py",
-    "scripts/prove_binance_vision_source.py",
-    "scripts/prove_binance_vision_r2.py",
-    "scripts/preflight_binance_funding_r2_v0_2.py",
-    "scripts/materialize_binance_funding_r2_v0_2.py",
-    "scripts/upload_m1a_dataset_to_r2.py",
-    "scripts/r2_roundtrip_proof.py",
-    "scripts/scan_binance_2025_coverage.py",
-    "scripts/prove_binance_funding_source.py",
-    "scripts/discover_binance_funding_coverage.py",
-    "scripts/discover_binance_max_coverage.py",
-    "scripts/select_pionex_universe.py",
-    "scripts/acquire_pionex_sample.py",
-    "scripts/prove_pionex_binance_equivalence.py",
-    "scripts/forensic_pionex_binance_equivalence_v0_1.py",
-    "scripts/review_historical_universe_long_horizon.py",
-    "urllib.request.urlopen",
-)
-
 
 class RetiredExecutionWorkflowHygieneTests(unittest.TestCase):
-    def test_retired_historical_execution_workflows_are_validation_only(self) -> None:
-        for name in RETIRED:
+    def test_retired_historical_execution_workflows_stay_removed(self) -> None:
+        index = json.loads(
+            (ROOT / "config/project_convergence_v0_1.json").read_text(encoding="utf-8")
+        )
+        removed = index["removed_workflows"]["files"]
+        self.assertEqual(removed, sorted(set(removed)))
+        self.assertLessEqual(set(RETIRED), set(removed))
+        for name in removed:
             with self.subTest(workflow=name):
-                text = (WORKFLOWS / name).read_text(encoding="utf-8")
-                lines = text.splitlines()
-                self.assertIn("RETIRED", text)
-                self.assertIn("RETIRED_NO_EXECUTION", text)
-                self.assertFalse(any(line == "  schedule:" for line in lines))
-                self.assertFalse(any(line == "  push:" for line in lines))
-                self.assertFalse(any(line.strip() == "workflow_dispatch:" for line in lines))
-                for token in FORBIDDEN_EXECUTION_TOKENS:
-                    self.assertNotIn(token, text, token)
-                for marker in (
-                    "provider_requests_performed=0",
-                    "r2_writes_performed=false",
-                    "holdout_candles_accessed=false",
-                    "source_switch_authorized=false",
-                    "live_trading_authorized=false",
-                ):
-                    self.assertIn(marker, text, marker)
+                self.assertFalse((WORKFLOWS / name).exists())
 
     def test_v0_10_schedule_is_retired_and_v0_12_is_active_and_unique(self) -> None:
         retired = (
