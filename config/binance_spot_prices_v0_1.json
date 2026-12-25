@@ -1,0 +1,24 @@
+{
+  "schema": "qookey-binance-spot-prices-config-v0.1",
+  "status": "DISPLAY_ONLY",
+  "purpose": "Show the price that the owner sees on TradingView (BINANCE:BTCUSDT) in the market table, the coin details and the overview.",
+  "provider": "BINANCE_SPOT_PUBLIC",
+  "market_data_base_url": "https://data-api.binance.vision",
+  "receipt": "research/receipts/2026-12-25-chart-sources-v0-1-authority.json",
+  "requests_per_second": 8.0,
+  "request_limit": 700,
+  "weight_per_minute_limit": 6000,
+  "stop_at_weight_per_minute": 3000,
+  "hourly_bars": 173,
+  "not_before_utc": "2026-09-04T00:00:00Z",
+  "same_coin_price_tolerance": 0.10,
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_validation": false,
+    "paper_account_input": false,
+    "training_or_backtest_input": false,
+    "source_switch": false,
+    "holdout_evaluation": false,
+    "real_money_orders": false
+  }
+}

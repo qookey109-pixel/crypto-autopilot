@@ -8,18 +8,18 @@
   const WATCHLIST_KEY = "qookey-watchlist";
   const DRAWN = "drawn";
   // file: the bars that Pionex periods are made of. Other periods have a file of their own.
-  // binance: the name of the same bars there. 3M joins its months.
+  // binance: the name of the same bars there.
   const PERIODS = {
-    "15M": { name: "15m", type: "minute", span: 15, hours: 0.25, label: "15 分鐘", binance: "15m" },
     "30M": { name: "30m", type: "minute", span: 30, hours: 0.5, label: "30 分鐘", file: "15M", binance: "30m" },
     "1H": { type: "hour", span: 1, hours: 1, label: "1 小時", binance: "1h" },
     "4H": { type: "hour", span: 4, hours: 4, label: "4 小時", binance: "4h" },
     "1D": { type: "day", span: 1, hours: 24, label: "日線", binance: "1d" },
     "3D": { type: "day", span: 3, hours: 72, label: "三日線", file: "1D", binance: "3d" },
     "1W": { type: "week", span: 1, hours: 168, label: "週線", binance: "1w" },
-    "1MO": { name: "1M", type: "month", span: 1, hours: 730, label: "月線", file: "1D", binance: "1M" },
-    "3MO": { name: "3M", type: "month", span: 3, hours: 2190, label: "三月線", file: "1D", binance: "1M" }
+    "1MO": { name: "1M", type: "month", span: 1, hours: 730, label: "月線", file: "1D", binance: "1M" }
   };
+  // The owner took two periods away on 2026-12-25. Who had chosen one gets the nearest.
+  const FORMER = { "15M": "30M", "3MO": "1MO" };
   const HOUR_MS = 3_600_000;
   // The same name can be another coin on Binance, so the two prices have to agree.
   const SAME_COIN = 0.1;
@@ -80,7 +80,7 @@
   const ids = value => (Array.isArray(value) ? value.filter(id => typeof id === "string") : []);
   const state = {
     coin: null,
-    period: Object.hasOwn(PERIODS, saved.period) ? saved.period : "4H",
+    period: Object.hasOwn(PERIODS, saved.period) ? saved.period : (Object.hasOwn(FORMER, saved.period) ? FORMER[saved.period] : "4H"),
     shown: new Set((Array.isArray(saved.shown) ? saved.shown : ["ema", "boll", "volume", "rsi"])
       .filter(name => Object.hasOwn(INDICATORS, name))),
     numbers: Object.fromEntries(Object.entries(INDICATORS).filter(([, item]) => item.numbers).map(([name, item]) =>
@@ -470,7 +470,7 @@
     const file = PERIODS[period].file ?? period;
     const { bars, short } = await readFile(coin, `${file === "1W" ? "" : market}${file}`);
     if (!bars.length) return { bars, short };
-    if (period === "15M" || period === "1H") return { bars, short };
+    if (period === "1H") return { bars, short };
     if (period === "30M") return { bars: math.joinBars(bars, period).filter(bar => math.periodEnd(period, bar.timestamp) <= bars.at(-1).timestamp + HOUR_MS / 4), short };
     const add = (known, name, more) => {
       if (!known.length) return known;
@@ -494,7 +494,7 @@
     const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS);
     const last = page?.bars.at(-1);
     if (!last || (coin.price > 0 && Math.abs(last.close / coin.price - 1) > SAME_COIN)) return null;
-    return { ...page, months: page.bars, bars: math.joinBars(page.bars, period) };
+    return page;
   }
 
   function drawnLines() {
@@ -663,6 +663,13 @@
   // The market whose price stands in the list: spot, unless the coin has none or the reader
   // chose the perpetual.
   const marketOf = coin => (state.source !== "perp" && coin.spot) || coin;
+  // With Binance chosen, the list has the prices of the market table: Binance first, then Pionex.
+  function listMarket(coin) {
+    const quote = state.source === "binance" ? globalThis.QookeyLiveMarket.quote(coin.id) : null;
+    if (quote) return { symbol: quote.symbol, source: quote.source, now: { value: quote.price, change: quote.day } };
+    const market = marketOf(coin);
+    return { symbol: market.symbol, source: market === coin && coin.market === "PERP" ? "perp" : "spot", now: priceOf(market) };
+  }
   // The live price of the shared connection when there is one, otherwise the hourly price.
   function priceOf(market) {
     const live = globalThis.QookeyLiveMarket.livePrice(market.symbol);
@@ -701,9 +708,9 @@
     ].map(([name, text, side = ""]) => homeNode("div", "", homeNode("dt", "", name), homeNode("dd", side, text))));
     for (const row of document.querySelectorAll("#chart-list li")) {
       // The coin on the chart has one price, whatever its source.
-      const now = other && row.dataset.coin === coin.id ? { value, change } : priceOf(marketOf(index.coins.find(({ id }) => id === row.dataset.coin)));
+      const now = other && row.dataset.coin === coin.id ? { value, change } : listMarket(index.coins.find(({ id }) => id === row.dataset.coin)).now;
       const [last, move] = row.querySelectorAll(".number");
-      last.textContent = Number.isFinite(now.value) ? planPrice(now.value) : "—";
+      last.textContent = !Number.isFinite(now.value) ? "—" : row.dataset.coin === coin.id && other ? exact(now.value) : planPrice(now.value);
       move.textContent = now.change === null ? "—" : percent(now.change);
       move.className = `number ${tone(now.change)}`;
     }
@@ -717,11 +724,12 @@
     const last = chart.getDataList().at(-1);
     const { period } = state;
     const now = Date.now();
-    if (!last || !feed.open) return;
+    if (!last || !feed.open || feed.filling) return;
     const start = math.periodStart(period, now);
     if (start === last.timestamp) {
       pushBar({ ...last, close: value, high: Math.max(last.high, value), low: Math.min(last.low, value) });
-    } else if (start === math.periodEnd(period, last.timestamp) && now - start < 120_000) {
+    } else if (feed.source !== "binance" && start === math.periodEnd(period, last.timestamp) && now - start < 120_000) {
+      // Binance sends its next bar itself.
       pushBar({ timestamp: start, open: value, high: value, low: value, close: value, volume: 0 });
     }
   }
@@ -752,7 +760,10 @@
     const others = index.coins.filter(coin => coin.class === "crypto" && !watched.includes(coin.id))
       .sort((left, right) => (right.amount24h ?? 0) - (left.amount24h ?? 0)).slice(0, Math.max(LIST_LENGTH - own.length, 0));
     element("chart-list-note").textContent = own.length ? "加星號的排在最前面，下面是成交額最大的幣種。" : "按星號加入自選，會排在最前面。";
-    element("chart-list-market").textContent = state.source === "perp" ? "價格是派網永續合約。" : "價格是派網現貨，沒有現貨的標「合約」。";
+    element("chart-list-market").textContent = {
+      binance: "價格是 Binance 現貨，標「派網」的是派網現貨，標「合約」的是派網永續合約。",
+      spot: "價格是派網現貨，標「合約」的是派網永續合約。", perp: "價格是派網永續合約。"
+    }[state.source];
     element("chart-list").replaceChildren(...[...own, ...others].map((coin, place) => {
       const star = homeNode("button", "star", watched.includes(coin.id) ? "★" : "☆");
       star.type = "button";
@@ -763,7 +774,7 @@
         write(WATCHLIST_KEY, watched);
         showList();
       });
-      const open = homeNode("button", "coin-row-button", globalThis.QookeyLiveMarket.coinMark(coin.id), homeNode("b", "", coin.id, ...(marketOf(coin) === coin && coin.market === "PERP" && state.source !== "perp" ? [homeNode("small", "", "合約")] : [])),
+      const open = homeNode("button", "coin-row-button", globalThis.QookeyLiveMarket.coinMark(coin.id), homeNode("b", "", coin.id, ...tagOf(coin)),
         homeNode("span", "number"), homeNode("span", "number"));
       open.type = "button";
       open.addEventListener("click", () => chooseCoin(coin.id));
@@ -774,10 +785,15 @@
     followPrices();
     showPrice();
   }
+  function tagOf(coin) {
+    const { source } = listMarket(coin);
+    const tag = source === state.source ? "" : { spot: "派網", perp: "合約" }[source];
+    return tag ? [homeNode("small", "", tag)] : [];
+  }
   function followPrices() {
     if (!index || !state.coin) return;
     const rows = state.side && state.tab === "list" ? [...document.querySelectorAll("#chart-list li")].slice(0, LIST_LENGTH) : [];
-    const symbols = [state.coin, marketOf(state.coin), ...rows.map(row => marketOf(index.coins.find(coin => coin.id === row.dataset.coin)))].map(market => market.symbol);
+    const symbols = [state.coin, marketOf(state.coin), ...rows.map(row => listMarket(index.coins.find(coin => coin.id === row.dataset.coin)))].map(market => market.symbol);
     globalThis.QookeyLiveMarket.follow("chart", shown() ? new Set(symbols) : []);
   }
 
@@ -840,25 +856,34 @@
       ? `Pionex 沒有提供 ${coin.id} 的${PERIODS[period].label} K 線。` : "目前讀不到 K 線，請稍後重新整理。";
     chart.removeOverlay();
     decimals = bars.length ? countDecimals(bars) : 2;
-    // Setting the period reads the bars once more. Both calls end with the same bars.
-    let oldest = other?.months[0].timestamp;
+    // The loader, the coin and the period each start the chart anew with the same bars. Older bars
+    // are asked for after the last start only. An answer to an earlier start would add them twice.
+    let ready = false;
+    let starts = 0;
     chart.setDataLoader({
-      getBars: async ({ type, callback }) => {
-        if (type === "init") return callback(bars, { forward: other?.more === true, backward: false });
-        const page = type === "forward" && other
-          ? await globalThis.QookeyBinanceSpot.read(coin.id, PERIODS[period].binance, PERIODS[period].hours * HOUR_MS, oldest).catch(() => null) : null;
-        if (request !== wanted) return undefined;
-        oldest = page?.bars[0]?.timestamp ?? oldest;
-        return callback(page?.bars ?? [], { forward: page?.bars.length > 0 && page.more, backward: false });
+      getBars: async ({ type, timestamp, callback }) => {
+        if (type === "init") {
+          starts += 1;
+          return callback(bars, { forward: ready && other?.more === true, backward: false });
+        }
+        const start = starts;
+        const { binance, hours } = PERIODS[period];
+        const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS, timestamp).catch(() => undefined);
+        // The chart asks again when it is moved, but not at once.
+        if (page === undefined) await new Promise(resolve => { setTimeout(resolve, 10_000); });
+        if (request !== wanted || start !== starts) return undefined;
+        const older = (page?.bars ?? []).filter(bar => bar.timestamp < chart.getDataList()[0].timestamp);
+        return callback(older, { forward: page === undefined || (older.length > 0 && page.more), backward: false });
       },
       subscribeBar: ({ callback }) => { pushBar = callback; },
       unsubscribeBar: () => { pushBar = () => {}; }
     });
     chart.setSymbol({ ticker: coin.id, pricePrecision: decimals, volumePrecision: 2 });
+    ready = true;
     chart.setPeriod({ type: PERIODS[period].type, span: PERIODS[period].span });
     if (bars.length) restoreLines(read(LINES_KEY)[coin.id]);
     if (history.coin !== coin.id) history = { coin: coin.id, states: [JSON.stringify(drawnLines())], place: 0 };
-    if (other) followBinance(coin, period, other.months, request);
+    if (other) followBinance(coin, period, request);
     showPrice();
     showButtons();
     say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，顯示${pionex === "spot" ? "派網現貨" : "派網永續合約"}。`
@@ -891,10 +916,9 @@
   }
 
   // Binance sends the open bar itself. After a break, the newest page fills what was missed.
-  function followBinance(coin, period, months, request) {
+  function followBinance(coin, period, request) {
     const { binance, hours } = PERIODS[period];
     const isShown = () => request === wanted && shown();
-    let connected = false;
     // The last trade. It is newer than the bar and the day that Binance sends once in a while.
     let trade = null;
     let due = false;
@@ -903,24 +927,49 @@
       if (trade === null || !isShown()) return;
       if (feed.binance) feed.binance = { ...feed.binance, price: trade };
       element("chart-price").textContent = exact(trade);
+      const own = document.querySelector(`#chart-list li[data-coin="${CSS.escape(coin.id)}"] .number`);
+      if (own) own.textContent = exact(trade);
       growBar(trade);
       showLatest(trade);
     };
-    const add = bar => {
-      if (binance === "1M") {
-        const at = months.findIndex(month => month.timestamp === bar.timestamp);
-        if (at >= 0) months[at] = bar;
-        else if (bar.timestamp > months.at(-1).timestamp) months.push(bar);
-        pushBar(math.joinBars(months, period).at(-1));
-      } else {
-        pushBar(bar);
+    // After a break the bars that were missed come first. Until then the chart takes no newer one,
+    // because it cannot put a bar between two others.
+    let filledFrom = null;
+    const fill = async () => {
+      if (feed.filling) return;
+      feed.filling = true;
+      trade = null;
+      const from = chart.getDataList().at(-1).timestamp;
+      const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS).catch(() => null);
+      if (!isShown()) return;
+      if (!page?.bars.length) {
+        setTimeout(() => {
+          if (!isShown()) return;
+          feed.filling = false;
+          fill();
+        }, 10_000);
+        return;
       }
+      // More was missed than one page holds.
+      if (page.bars[0].timestamp > math.periodEnd(period, from)) {
+        show();
+        return;
+      }
+      feed.filling = false;
+      filledFrom = from;
+      for (const bar of page.bars) if (bar.timestamp >= from) pushBar(bar);
     };
     globalThis.QookeyBinanceSpot.follow({
       id: coin.id, interval: binance,
       onBar: bar => {
-        if (!isShown()) return;
-        add(bar);
+        if (!isShown() || feed.filling) return;
+        const newest = chart.getDataList().at(-1).timestamp;
+        // Binance itself can lack a bar, so one gap is filled once.
+        if (bar.timestamp > math.periodEnd(period, newest) && filledFrom !== newest) {
+          fill();
+          return;
+        }
+        pushBar(bar);
         if (trade !== null) growBar(trade);
       },
       onTrade: price => {
@@ -934,14 +983,7 @@
         feed.binance = { ...now, price: trade ?? now.price };
         showPrice();
       },
-      onReturn: async () => {
-        trade = null;
-        if (!connected) { connected = true; return; }
-        const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS).catch(() => null);
-        if (!isShown()) return;
-        const last = chart.getDataList().at(-1).timestamp;
-        for (const bar of page?.bars ?? []) if (math.periodStart(period, bar.timestamp) >= last) add(bar);
-      }
+      onReturn: () => { if (isShown()) fill(); }
     });
   }
 
