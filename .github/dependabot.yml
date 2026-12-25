@@ -24,3 +24,6 @@ updates:
       # Frozen workflows pin setup-python v6.
       - dependency-name: "actions/setup-python"
         update-types: ["version-update:semver-major"]
+      # Pages tests approve setup-node v6 by exact commit.
+      - dependency-name: "actions/setup-node"
+        update-types: ["version-update:semver-major"]
