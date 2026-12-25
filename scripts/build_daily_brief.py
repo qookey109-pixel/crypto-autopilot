@@ -23,6 +23,11 @@ DAY_MS, HOUR_MS = 86_400_000, 3_600_000
 CONTESTS = {"LEAGUE": "research-league", "SCORES": "research-score-models",
             "FIXED": "research-traders"}
 FILES = {**CONTESTS, "PLANS": "coin-plans/index", "PAPER": "paper-account", "SMART": "smart-money"}
+CONFIG = Path(__file__).resolve().parents[1] / "config"
+CONFIGS = {"LEAGUE": "research_league_v0_1", "SCORES": "score_models_v0_1", "FIXED": "research_traders_v0_1"}
+# A contest that starts may take this long to show its first result. The score models have a
+# result once a day.
+FIRST_RESULT_MS = 30 * HOUR_MS
 RANKED = 3
 # An account that gains or loses this much in one day needs a look, whatever the reason.
 MAXIMUM_DAY_CHANGE = 0.30
@@ -56,14 +61,22 @@ def updated_at(name: str, data: Mapping[str, Any]) -> int:
     return data["generatedAtMs"]
 
 
-def read_source(name: str, site: Path) -> tuple[dict[str, Any], dict[str, Any] | None]:
+def may_be_empty(name: str, now_ms: int) -> bool:
+    """Only a contest that has just been planned has no data yet. Any other gap is a loss."""
+    if name not in CONTESTS:
+        return False
+    start = json.loads((CONFIG / f"{CONFIGS[name]}.json").read_text(encoding="utf-8"))["start_utc"]
+    return now_ms < datetime.fromisoformat(start).timestamp() * 1000 + FIRST_RESULT_MS
+
+
+def read_source(name: str, site: Path, now_ms: int) -> tuple[dict[str, Any], dict[str, Any] | None]:
     row: dict[str, Any] = {"id": name, "state": "UNREADABLE", "updatedAtMs": None}
     try:
         data = json.loads((site / "data" / f"{FILES[name]}.json").read_text(encoding="utf-8"))
         if data["authority"] is not False or any(data["safetyBoundary"].values()):
             return row, None
         if data["status"] == "NOT_BUILT":
-            return {**row, "state": "MISSING"}, None
+            return {**row, "state": "MISSING" if may_be_empty(name, now_ms) else "UNREADABLE"}, None
         if data["status"] not in ("READY", "WAITING"):
             return {**row, "state": "UNVERIFIED"}, None
         row |= {"state": "READY", "updatedAtMs": int(updated_at(name, data))}
@@ -213,7 +226,7 @@ def ranking(data: Mapping[str, Any]) -> dict[str, Any] | None:
 def build(site: Path, now_ms: int) -> dict[str, Any]:
     sources, views = [], {}
     for name in FILES:
-        row, data = read_source(name, site)
+        row, data = read_source(name, site, now_ms)
         sources.append(row)
         if data is not None:
             views[name] = data

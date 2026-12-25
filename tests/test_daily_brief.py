@@ -145,3 +145,11 @@ def test_a_broken_source_is_named_and_does_not_stop_the_others(site) -> None:
     assert states(brief) == {"LEAGUE": "UNREADABLE", "SCORES": "MISSING", "FIXED": "UNREADABLE",
                              "PLANS": "READY", "PAPER": "UNVERIFIED", "SMART": "READY"}
     assert brief["league"] is None and brief["anomalies"] == []
+
+
+def test_data_that_is_gone_is_a_fault_and_not_a_first_result_that_is_awaited(site) -> None:
+    empty = {"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE}
+    folder = site(SCORES=empty, SMART=empty, LEAGUE=empty)
+    now = states(daily.build(folder, NOW))
+    assert (now["SCORES"], now["SMART"], now["LEAGUE"]) == ("MISSING", "UNREADABLE", "UNREADABLE")
+    assert states(daily.build(folder, NOW + 2 * DAY))["SCORES"] == "UNREADABLE"
