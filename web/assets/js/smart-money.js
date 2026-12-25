@@ -96,7 +96,7 @@ function smartTrader(trader) {
 function smartNote(traders) {
   if (!traders) return "只供參考，不是買賣建議，也不會影響模擬帳戶。";
   const after = traders.afterChoice;
-  return `從 Hyperliquid 公開排行榜檢查 ${traders.checked} 個大帳戶，${traders.passed} 個過去進場後常領先，選出最好的 ${traders.traders.length} 個，每週重選。`
+  return `只看 ${traders.traders.length} 位交易員：從 Hyperliquid 公開排行榜的 ${traders.checked} 個大帳戶中，選出過去進場後最常領先的，每週重選。`
     + (after.entries ? `入選後的新進場已滿 3 天的有 ${after.entries} 次，${Math.round(after.hitRate * 100)}% 領先。`
       : "入選後的新進場還沒有滿 3 天的，所以還不知道這個挑法準不準。")
     + "過去領先可能只是運氣。他們也可能在別的地方有相反的部位。只供參考，不是買賣建議，也不會影響模擬帳戶。";

@@ -34,12 +34,10 @@
     "minimum_hit_rate": 0.55,
     "both_halves_above_zero": true
   },
-  "selection": {"count": 8, "renew_after_days": 7},
+  "selection": {"rule": "The owner wants about six people or fewer on the page: at most four traders, one company and one writer.", "count": 4, "renew_after_days": 7},
   "display": {"recent_entry_days": 7, "recent_entries": 12, "positions_per_trader": 8, "minimum_position_usd": 10000},
   "companies": [
-    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC"},
-    {"id": "bitmine", "name": "BitMine（Tom Lee）", "cik": "0001829311", "coin": "ETH"},
-    {"id": "forward", "name": "Forward Industries", "cik": "0000038264", "coin": "SOL"}
+    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC"}
   ],
   "writers": [
     {"id": "hayes", "name": "Arthur Hayes", "feed": "https://cryptohayes.substack.com/feed"}
