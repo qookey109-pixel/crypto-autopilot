@@ -58,6 +58,7 @@ CRASH_REBOUND_PLAN = "config/crash_rebound_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
+HEDGED_FORWARD_PLAN = "config/hedged_funding_forward_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -320,6 +321,25 @@ def funding_portfolio_report(*, years=(9.0, 0.5, 1.0), chance=0.008, idle=5.3, *
         "PIONEX_CLOSED_YEAR_TEST" if all(result["checks"].values()) else "REJECT")
     return {**value, "schema": feedback.FUNDING_PORTFOLIO_REPORT,
             "run": {"run_id": "16", "main_sha": SHA, "plan": FUNDING_PORTFOLIO_PLAN}}
+
+
+def hedged_forward_report(*, left=(), quarters=(2.0, 1.5), chance=0.012, idle=2.17, **change) -> dict:
+    """The same version once more, on two quarters that started after its plan."""
+
+    value = funding_portfolio_report(
+        years=quarters, chance=chance, idle=idle, **{"drawdown": 1.0, **change})
+    result = value["result"]
+    charge = 0.1 * len(left)  # One percent of one of ten slots for each coin.
+    result.update(year_trades_per_setting=[9.0, 8.0], alpha_used=0.05 / 4,
+                  always_hedged_year_return_pct=[1.0, 1.0], coins_that_left=list(left),
+                  charge_for_coins_that_left_pct=charge)
+    result["checks"].update(
+        mean_return_is_significant=chance <= 0.05 / 4,
+        profit_covers_coins_that_left=result["total_return_pct"] - charge > idle)
+    result["outcome"] = value["outcome"] = (
+        "SHADOW_WITH_BOTH_LEGS" if all(result["checks"].values()) else "REJECT")
+    return {**value, "schema": feedback.HEDGED_FORWARD_REPORT,
+            "run": {"run_id": "26", "main_sha": SHA, "plan": HEDGED_FORWARD_PLAN}}
 
 
 def rotation_report(
@@ -1219,6 +1239,52 @@ class FundingPortfolioFeedbackTests(unittest.TestCase):
         self.assertEqual((spot["start_utc"], spot["end_exclusive_utc"], len(spot["symbols"])),
                          ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z",
                           len(plan["data"]["coins"])))
+
+
+class HedgedForwardFeedbackTests(unittest.TestCase):
+    def test_a_rejection_names_its_causes_and_closes_the_idea(self) -> None:
+        gone = [f"{coin}_USDT_PERP" for coin in ("AAVE", "ADA", "ALGO")]
+        for change, failed, causes in (
+            # One quarter of the policy alpha is 0.0125.
+            ({"chance": 0.013}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"left": gone, "idle": 3.3}, ["PROFIT_COVERS_COINS_THAT_LEFT"],
+             ["PROFIT_DOES_NOT_COVER_COINS_THAT_LEFT"]),
+            # Both checks fail, but idle dollars already explain it.
+            ({"idle": 3.6}, ["BETTER_THAN_DOLLAR_INTEREST", "PROFIT_COVERS_COINS_THAT_LEFT"],
+             ["NOT_BETTER_THAN_IDLE_DOLLARS"]),
+            ({"quarters": (4.0, -0.2)}, ["PROFIT_IN_EVERY_YEAR"], []),
+        ):
+            with self.subTest(change):
+                [record] = explain(hedged_forward_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["data_window"]["start_utc"]),
+                                 ("hedged_funding", "2027-01-01T00:00:00Z"))
+                self.assertIn("Close hedged funding for good", record["plan_says_next"])
+
+    def test_a_pass_leads_to_shadow_and_counts_as_a_trial_of_its_own(self) -> None:
+        [record] = explain(hedged_forward_report(left=["AAVE_USDT_PERP"]))
+        self.assertEqual((record["outcome"], record["failed_gates"], len(record["gates"])),
+                         ("SHADOW_WITH_BOTH_LEGS", [], 11))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertFalse(any(record["authority"].values()))
+        view = record["horizons"]["POSITION"]
+        self.assertEqual((view["parts_of_the_year_start_utc"], view["coins_that_left"]),
+                         (["2027-01-01T00:00:00Z", "2027-04-01T00:00:00Z"], ["AAVE_USDT_PERP"]))
+        summary = feedback.summarize([*explain(hedged_report()), record])
+        self.assertEqual(summary["trials_spent"], {"pionex_public_futures": 3})
+        self.assertIn(("pionex_public_spot", "AAVE_USDT", 134, "2027-07-01T00:00:00Z"),
+                      {(d["provider"], d["symbols"][0], len(d["symbols"]), d["end_exclusive_utc"])
+                       for d in summary["development_data"]})
+
+    def test_a_charge_that_does_not_follow_from_the_plan_is_rejected(self) -> None:
+        value = hedged_forward_report(idle=3.3)
+        value["result"]["coins_that_left"] = [
+            "AAVE_USDT_PERP", "ADA_USDT_PERP", "ALGO_USDT_PERP"]
+        with self.assertRaisesRegex(feedback.FeedbackError, "recorded checks"):
+            explain(value)
 
 
 class RotationFeedbackTests(unittest.TestCase):

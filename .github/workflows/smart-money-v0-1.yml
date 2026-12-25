@@ -12,7 +12,7 @@ jobs:
     if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # The weekly choice of traders waits for Hyperliquid's request limit. Other runs take a minute.
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:

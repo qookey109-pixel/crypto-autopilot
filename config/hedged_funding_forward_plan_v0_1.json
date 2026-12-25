@@ -1,13 +1,14 @@
 {
   "schema": "qookey-hedged-funding-forward-plan-v0.1",
   "status_date": "2026-12-24",
-  "status": "WAITING_FOR_OWNER",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-24-hedged-funding-forward-v0-1-authority.json",
   "purpose": "Test the unchanged hedged funding strategy once on Pionex prices that did not exist when this plan was fixed.",
   "why_a_second_chance": [
     "Two versions were tested on closed history. One account for each coin earned 5.1 percent on Pionex from 2023-08 to 2025-07 and lost only to holding the hedge all the time. Ten slots for the highest funding earned 28.4 percent on Binance from 2020-08 to 2023-07 and missed one of ten checks, because the last year lost 0.2 percent.",
     "In both runs the p-value of the mean return was 0.001 and the account fell by at most 2 percent. No other rejected strategy comes as close.",
     "Those years stay closed for this idea. New prices are the only fair way to test it again.",
-    "Normally a strategy must pass on history first. The owner decides whether this one may qualify on new prices instead. Until then this plan cannot run."
+    "Normally a strategy must pass on history first. On 2026-12-24 the owner decided that this one may qualify on new prices instead, with the same limits."
   ],
   "known_when_written": [
     "The window starts eight days after this plan was written, so none of its prices exist yet.",
@@ -302,10 +303,10 @@
     "reject": "Close hedged funding for good. No other version of it is tested on this half year."
   },
   "authority": {
-    "execution_authorized": false,
+    "execution_authorized": true,
     "workflow_created": true,
     "schedule_authorized": false,
-    "provider_access_authorized": false,
+    "provider_access_authorized": true,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
     "strategy_registration_authorized": false,
