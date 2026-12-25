@@ -69,6 +69,7 @@ TRENDLINE_BREAK_REPORT = "qookey-trendline-break-earlier-years-report-v0.1"
 IDEA_YEARS_REPORT = "qookey-generated-idea-earlier-years-report-v0.1"
 HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
 FUNDING_PORTFOLIO_REPORT = "qookey-funding-portfolio-report-v0.1"
+HEDGED_FORWARD_REPORT = "qookey-hedged-funding-forward-report-v0.1"
 ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
@@ -100,7 +101,8 @@ FIXED_VERSION_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_trades_per_setting",
     "total_return_pct", "always_hedged_total_return_pct", "always_hedged_year_return_pct",
     "dollar_interest_total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
-    "worst_day_pct", "average_exposure", "result_parts",
+    "worst_day_pct", "average_exposure", "result_parts", "coins_that_left",
+    "charge_for_coins_that_left_pct",
 )
 PORTFOLIO_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_return_with_delisted_coins_pct",
@@ -506,7 +508,7 @@ def _explain(
         return _explain_fixed_versions(report, named, found, read)
     if schema == HEDGED_REPORT:
         return _explain_hedged_funding(report, plan, read)
-    if schema == FUNDING_PORTFOLIO_REPORT:
+    if schema in (FUNDING_PORTFOLIO_REPORT, HEDGED_FORWARD_REPORT):
         return _explain_funding_portfolio(
             report, load_plan(report["run"]["plan"], read), read)
     if schema in (*PORTFOLIOS, TREND_ENSEMBLE_REPORT):
@@ -689,6 +691,13 @@ def _version_gates(
         rows["profit_exceeds_drawdown"] = _gate(
             "PROFIT_EXCEEDS_DRAWDOWN", total > drawdown,
             {"return_pct_above": round(drawdown, 4)}, {"return_pct": round(total, 4)})
+    if "coins_that_left" in version:
+        left = len(version["coins_that_left"])
+        charge = 100 * plan["rules"]["missing_spot_exit_discount"] * left / strategy["slots"]
+        rows["profit_covers_coins_that_left"] = _gate(
+            "PROFIT_COVERS_COINS_THAT_LEFT", total - charge > idle,
+            {"return_pct_above": round(idle, 4)},
+            {"return_pct_after_charge": round(total - charge, 4), "coins_that_left": left})
     if {name: gate["passed"] for name, gate in rows.items()} != version["checks"]:
         raise FeedbackError("the recorded checks do not follow from their numbers")
     return list(rows.values())
@@ -825,20 +834,35 @@ def _explain_hedged_funding(
 def _explain_funding_portfolio(
     report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
 ) -> list[dict[str, Any]]:
-    """Explain the version whose one account goes to the coins with the highest funding."""
+    """Explain the version whose one account goes to the coins with the highest funding.
 
-    data, result, name = plan["data"], report["result"], "FUNDING_PORTFOLIO"
+    Its second test uses prices from after the plan, with two quarters in place of the years.
+    """
+
+    data, result, forward = plan["data"], report["result"], report["schema"] == HEDGED_FORWARD_REPORT
+    name = "FUNDING_PORTFOLIO_ON_NEW_PRICES" if forward else "FUNDING_PORTFOLIO"
     # The plan takes the gates of the first version, but not their share of the policy alpha.
     gates = {k: v for k, v in plan["gates"].items() if k != "share_of_policy_alpha"}
-    symbols = [c["symbol"] for c in data["coins"]]
+    symbols = data["symbols"] if forward else [c["symbol"] for c in data["coins"]]
     item = _explain_hedged(report, {**plan, "gates": gates}, read, name, symbols)
+    measured = {name: result["total_return_pct"],
+                "dollar_interest": result["dollar_interest_total_return_pct"]}
     if not result["checks"]["better_than_dollar_interest"]:
         item["findings"].append({
-            "code": "NOT_BETTER_THAN_IDLE_DOLLARS", "horizon": "POSITION",
-            "measured": {name: result["total_return_pct"],
-                         "dollar_interest": result["dollar_interest_total_return_pct"]}})
+            "code": "NOT_BETTER_THAN_IDLE_DOLLARS", "horizon": "POSITION", "measured": measured})
+    elif not result["checks"].get("profit_covers_coins_that_left", True):
+        item["findings"].append({
+            "code": "PROFIT_DOES_NOT_COVER_COINS_THAT_LEFT", "horizon": "POSITION",
+            "measured": {**measured, "charge": result["charge_for_coins_that_left_pct"],
+                         "coins_that_left": result["coins_that_left"]}})
     [perpetual] = item["data_used"]
-    pairs = [data["spot_pairs"].get(symbol, (symbol, 1))[0] for symbol in symbols]
+    if forward:
+        pairs = [symbol.removesuffix("_PERP") for symbol in symbols]
+        # A reader would otherwise take the two results of `year_return_pct` for years.
+        item["horizons"]["POSITION"]["parts_of_the_year_start_utc"] = (
+            plan["partitions"]["year_boundaries_utc"][:-1])
+    else:
+        pairs = [data["spot_pairs"].get(symbol, (symbol, 1))[0] for symbol in symbols]
     return [{**item, "more_data": [
         {**perpetual, "provider": data["spot_provider"], "symbols": pairs}]}]
 
