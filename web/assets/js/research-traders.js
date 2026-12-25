@@ -18,6 +18,7 @@ const TRADER_SIDES = { SHORT: "（做空）", HEDGED: "（對沖）" };
 // The analysts compete, so they are ranked. The fixed strategies keep their order.
 const TRADER_GROUPS = {
   LEAGUE: { file: "research-league.json", schema: "qookey-research-league-view-v0.1", noun: "分析師" },
+  SCORES: { file: "research-score-models.json", schema: "qookey-score-models-view-v0.1", noun: "模型" },
   FIXED: { file: "research-traders.json", schema: "qookey-research-traders-view-v0.1", noun: "策略" }
 };
 const traderView = { sources: {}, group: null, data: null, horizon: "ALL", id: null };
@@ -34,6 +35,7 @@ const traderTime = value => `<time>${escapeHtml(formatTradeTime(value))}</time>`
 
 // A head trader keeps, for each trade, what it saw and which strategy it chose for that.
 function traderReason(trade) {
+  if (trade.score) return `<small class="trader-reason">${number(trade.score, 1)} 分</small>`;
   if (!trade.situation) return "";
   const situation = trade.situation.split("_").map(part => TRADER_SITUATIONS[part]).join("、");
   return `<small class="trader-reason">${TRADER_PERIODS[trade.timeFrame]}，${situation}<br>${escapeHtml(trade.strategyName)}（過去 ${number(trade.pastTrades, 0)} 筆，平均 ${number(trade.pastMeanR, 2)}R${trade.fits ? "" : "，未合格"}）</small>`;
@@ -48,9 +50,12 @@ function traderHeadNow(row) {
 
 function traderHolding(row, control) {
   if (row.coinsNow) return traderHeadNow(row);
-  if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
+  if (control) return traderView.data.luck
+    ? "每個模型都有一個隨機對照：同樣的進場，晚 3 天、換成另一個幣。這裡是全部對照的平均。"
+    : "一開始把資金平均分給所有分析師，之後不調整。";
   if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
   if (row.style === "FUNDING_RANKING") return "每天比較所有幣過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一。";
+  if (row.style === "SCORE") return `六個項目合計 ${number(row.minimumScore, 0)} 分以上才進場，看 ${TRADER_PERIODS[row.period]} K 線，${row.sides === "BOTH" ? "多空都做" : "只做多"}，一筆最多持有 ${number(row.maximumHoldingHours / 24, 0)} 天。`;
   if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
   return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
     ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`;
@@ -127,6 +132,15 @@ function renderTraderTable() {
   renderTraderDetail();
 }
 
+// Among many models one leads by luck, so the leader is compared with the luckiest random one.
+function traderLuck(data) {
+  if (!data.luck) return "";
+  const { twins, bestReturnPct, modelsAboveBest } = data.luck;
+  const best = `${twins} 個隨機對照中最好的是 ${paperPercent(bestReturnPct, { signed: true })}`;
+  return modelsAboveBest ? `${best}，有 ${modelsAboveBest} 個模型贏過它。`
+    : `${best}，目前沒有模型贏過它，所以領先可能只是運氣。`;
+}
+
 function tradersStatus(data) {
   const { noun } = TRADER_GROUPS[traderView.group];
   if (data.status === "WAITING") {
@@ -135,6 +149,7 @@ function tradersStatus(data) {
   const late = Date.now() - data.generatedAtMs > TRADERS_LATE_MS && Date.now() < data.endMs;
   const short = data.traders.filter(row => row.closedCount < data.minimumClosedTrades).length;
   return `從 ${formatTrustedTime(data.startMs)}開始，行情更新到 ${formatTrustedTime(data.dataThroughMs)}。`
+    + traderLuck(data)
     + (short ? `${data.traders.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${data.control ? "名次只是暫定" : "還不能比較好壞"}。` : "")
     + (late ? "之後超過 6 小時沒有更新，排程可能延遲。" : "");
 }
@@ -169,7 +184,9 @@ function renderTraderGroup() {
   document.getElementById("trader-benchmark").textContent =
     `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`;
   document.getElementById("trader-source").textContent =
-    (data.control
+    (data.luck
+      ? `每個模型交易同樣 ${coins.length} 個 Pionex 永續合約，每筆用 ${number(data.accountRules.signals.position_share_of_equity * 100, 0)}% 資金，同時最多 ${data.accountRules.signals.maximum_open_positions} 筆，每天最多開 ${data.accountRules.signals.maximum_new_positions_per_day} 筆，分數高的優先。每天更新一次。`
+      : data.control
       ? `每個分析師交易同樣 ${coins.length} 個 Pionex 永續合約。看訊號進場的，每筆用 ${number(data.accountRules.signals.position_share_of_equity * 100, 0)}% 資金，同時最多 ${data.accountRules.signals.maximum_open_positions} 筆，每天最多開 ${data.accountRules.signals.maximum_new_positions_per_day} 筆。比較強弱的，每天調整一次。`
       : `每個策略的資金平均分給 ${coins.length} 個 Pionex 永續合約：${coins.join("、")}。`)
     + `每邊扣 ${number((data.costsBpsPerSide.fee + data.costsBpsPerSide.slippage) / 100, 2)}% 手續費與滑價，並計入資金費${data.control ? "" : "，目前只做多"}。`
