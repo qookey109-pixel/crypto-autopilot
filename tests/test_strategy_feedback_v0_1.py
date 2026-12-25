@@ -32,6 +32,7 @@ from crypto_autopilot.research import score_models_v0_1 as score_models  # noqa:
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
+from crypto_autopilot.research import venue_funding_gap_v0_1 as venue_gap  # noqa: E402
 from crypto_autopilot.research import (  # noqa: E402
     trendline_break_earlier_years_v0_1 as trendline_break,
 )
@@ -63,6 +64,7 @@ TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
 HEDGED_PLAN = "config/hedged_funding_plan_v0_1.json"
 FUNDING_PORTFOLIO_PLAN = "config/funding_portfolio_earlier_years_plan_v0_1.json"
 HEDGED_FORWARD_PLAN = "config/hedged_funding_forward_plan_v0_1.json"
+VENUE_GAP_PLAN = "config/venue_funding_gap_plan_v0_1.json"
 CHANNEL_PLAN = "config/channel_2140_methods_evaluation_plan_v0_1.json"
 STATE_PLAN = "config/market_state_strategy_selection_plan_v0_1.json"
 SETTINGS = runner.load(runner.CONFIG)
@@ -344,6 +346,24 @@ def hedged_forward_report(*, left=(), quarters=(2.0, 1.5), chance=0.012, idle=2.
         "SHADOW_WITH_BOTH_LEGS" if all(result["checks"].values()) else "REJECT")
     return {**value, "schema": feedback.HEDGED_FORWARD_REPORT,
             "run": {"run_id": "26", "main_sha": SHA, "plan": HEDGED_FORWARD_PLAN}}
+
+
+def venue_gap_report(*, years=(9.0, 1.0), chance=0.007, idle=9.4, **change) -> dict:
+    """One coin on two exchanges, short on the one with the higher funding."""
+
+    value = funding_portfolio_report(years=years, chance=chance, idle=idle, **change)
+    plan, result = runner.load_plan(VENUE_GAP_PLAN), value["result"]
+    settings = {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+                for s in venue_gap.settings(plan)}
+    result.update(alpha_used=0.05 / 7, average_days_held=6.0,
+                  share_of_trades_short_on_the_second_exchange=0.7)
+    result["checks"]["mean_return_is_significant"] = chance <= 0.05 / 7
+    result["outcome"] = value["outcome"] = (
+        "PIONEX_CLOSED_YEAR_TEST" if all(result["checks"].values()) else "REJECT")
+    return {**value, "schema": feedback.VENUE_GAP_REPORT, "settings": settings,
+            "setting_year_return_pct": dict.fromkeys(settings, list(years)),
+            "second_provider": "hyperliquid_public_info",
+            "run": {"run_id": "27", "main_sha": SHA, "plan": VENUE_GAP_PLAN}}
 
 
 def rotation_report(
@@ -1323,6 +1343,53 @@ class FundingPortfolioFeedbackTests(unittest.TestCase):
         self.assertEqual((spot["start_utc"], spot["end_exclusive_utc"], len(spot["symbols"])),
                          ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z",
                           len(plan["data"]["coins"])))
+
+
+class VenueGapFeedbackTests(unittest.TestCase):
+    def test_a_rejected_version_is_closed_with_its_causes(self) -> None:
+        for change, failed, causes in (
+            # One seventh of the policy alpha is 0.00714.
+            ({"chance": 0.008}, ["MEAN_RETURN_IS_SIGNIFICANT"], ["PROFIT_COULD_BE_CHANCE"]),
+            ({"always": 11.0}, ["BETTER_THAN_ALWAYS_HEDGED"],
+             ["METHOD_NOT_BETTER_THAN_ITS_CONTROL"]),
+            ({"idle": 11.0}, ["BETTER_THAN_DOLLAR_INTEREST"], ["NOT_BETTER_THAN_IDLE_DOLLARS"]),
+            ({"years": (11.0, -0.5), "gap": -900.0}, ["PROFIT_IN_EVERY_YEAR"],
+             ["NO_PROFIT_BEFORE_COSTS"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(venue_gap_report(**change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual({f["code"] for f in record["findings"]},
+                                 {"EVERY_FIXED_VERSION_FAILED", *causes})
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("venue_funding_gap", "POSITION"))
+                self.assertIn("Close the funding gap", record["plan_says_next"])
+
+    def test_a_pass_counts_the_years_of_both_exchanges_as_used(self) -> None:
+        [record] = explain(venue_gap_report())
+        self.assertEqual((record["outcome"], record["failed_gates"], len(record["gates"])),
+                         ("PIONEX_CLOSED_YEAR_TEST", [], 10))
+        self.assertEqual(record["findings"] + record["closed_combinations"], [])
+        self.assertIn("Only a second pass leads to Shadow", record["plan_says_next"])
+        self.assertFalse(any(record["authority"].values()))
+        view = record["horizons"]["POSITION"]
+        self.assertEqual((view["average_days_held"],
+                          view["share_of_trades_short_on_the_second_exchange"]), (6.0, 0.7))
+        summary = feedback.summarize([record])
+        self.assertEqual(summary["trials_spent"], {"binance_usdm": 1})
+        self.assertEqual(
+            [(d["provider"], d["symbols"][:1], len(d["symbols"]), d["start_utc"],
+              d["end_exclusive_utc"]) for d in summary["development_data"]],
+            [(name, [first], 182, "2023-08-01T00:00:00Z", "2025-08-01T00:00:00Z")
+             for name, first in (("binance_usdm", "1000BONKUSDT"),
+                                 ("hyperliquid_public_info", "kBONK"))])
+
+    def test_another_exchange_or_setting_is_rejected(self) -> None:
+        for change, reason in (({"second_provider": "another"}, "second exchange"),
+                               ({"settings": {}}, "differ from the plan")):
+            with self.assertRaisesRegex(feedback.FeedbackError, reason):
+                explain({**venue_gap_report(), **change})
 
 
 class HedgedForwardFeedbackTests(unittest.TestCase):
