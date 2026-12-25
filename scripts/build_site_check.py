@@ -1,8 +1,7 @@
-"""Summarize the other files of the built site for the daily brief and the alert of the overview.
+"""Check the other files of the built site for the alert at the top of the overview.
 
 It reads only files that the Pages build has already put into the site. It says when each source
-was last updated, how the analysts rank and which results contradict themselves. Whether a
-source is too old is decided in the browser: a site that is no longer built cannot say so itself.
+was last updated and which results contradict themselves. Whether a source is too old is decided in the browser: a site that is no longer built cannot say so itself.
 A source that cannot be read is named and never stops the build.
 """
 from __future__ import annotations
@@ -17,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "qookey-daily-brief-v0.1"
+SCHEMA = "qookey-site-check-v0.1"
 DAY_MS, HOUR_MS = 86_400_000, 3_600_000
 # The hourly runs update the first five. The score models run once a day.
 CONTESTS = {"LEAGUE": "research-league", "SCORES": "research-score-models",
@@ -28,7 +27,6 @@ CONFIGS = {"LEAGUE": "research_league_v0_1", "SCORES": "score_models_v0_1", "FIX
 # A contest that starts may take this long to show its first result. The score models have a
 # result once a day.
 FIRST_RESULT_MS = 30 * HOUR_MS
-RANKED = 3
 # An account that gains or loses this much in one day needs a look, whatever the reason.
 MAXIMUM_DAY_CHANGE = 0.30
 # On 2026-12-25 the money of all analysts equalled the sum of their trades to the cent.
@@ -84,7 +82,7 @@ def read_source(name: str, site: Path, now_ms: int) -> tuple[dict[str, Any], dic
             row["endsAtMs"] = data["endMs"]
         return row, data
     except BROKEN as error:
-        print(f"::warning::The daily brief cannot read {name}: {error!r}", file=sys.stderr)
+        print(f"::warning::The site check cannot read {name}: {error!r}", file=sys.stderr)
         return {**row, "state": "UNREADABLE"}, None
 
 
@@ -197,32 +195,6 @@ def paper_anomalies(data: Mapping[str, Any]) -> list[dict[str, Any]]:
     return found
 
 
-def ranking(data: Mapping[str, Any]) -> dict[str, Any] | None:
-    """The best analysts now, with what each did on the last complete day."""
-    if data["status"] != "READY":
-        return None
-    initial = data["initialEquityUsd"]
-
-    def day_change(row: Mapping[str, Any]) -> float | None:
-        values = [initial, *(day["equityUsd"] for day in row["days"])]
-        return round((values[-1] / values[-2] - 1) * 100, 4) if len(values) > 1 else None
-
-    rows = sorted(data["traders"], key=lambda row: -row["returnPct"])
-    control = data["control"]["returnPct"]
-    closes = [day["atMs"] for row in rows[:1] for day in row["days"]]
-    return {
-        "analysts": len(rows), "startMs": data["startMs"],
-        "dayEndsAtMs": closes[-1] if closes else None,
-        "best": [{"id": row["id"], "name": row["name"], "returnPct": row["returnPct"], "dayPct": day_change(row)}
-                 for row in rows[:RANKED]],
-        "last": {"name": rows[-1]["name"], "returnPct": rows[-1]["returnPct"]},
-        "controlReturnPct": control,
-        "aboveControl": sum(row["returnPct"] > control for row in rows),
-        "minimumClosedTrades": data["minimumClosedTrades"],
-        "tooFewTrades": sum(row["closedCount"] < data["minimumClosedTrades"] for row in rows),
-    }
-
-
 def build(site: Path, now_ms: int) -> dict[str, Any]:
     sources, views = [], {}
     for name in FILES:
@@ -232,13 +204,13 @@ def build(site: Path, now_ms: int) -> dict[str, Any]:
             views[name] = data
 
     def attempt(name: str, work: Callable[[], Any], empty: Any) -> Any:
-        """A view of an unexpected shape makes its own source unreadable, not the brief."""
+        """A view of an unexpected shape makes its own source unreadable, not the check."""
         if name not in views:
             return empty
         try:
             return work()
         except BROKEN as error:
-            print(f"::warning::The daily brief cannot check {name}: {error!r}", file=sys.stderr)
+            print(f"::warning::The site check cannot check {name}: {error!r}", file=sys.stderr)
             next(row for row in sources if row["id"] == name)["state"] = "UNREADABLE"
             return empty
 
@@ -246,10 +218,9 @@ def build(site: Path, now_ms: int) -> dict[str, Any]:
     anomalies = [item for name in CONTESTS for item in attempt(
         name, lambda name=name: contest_anomalies(name, views[name], prices), [])]
     anomalies += attempt("PAPER", lambda: paper_anomalies(views["PAPER"]), [])
-    league = attempt("LEAGUE", lambda: ranking(views["LEAGUE"]), None)
     return {
         "schema": SCHEMA, "authority": False, "mode": "RESEARCH_DISPLAY_ONLY", "status": "READY",
-        "generatedAtMs": now_ms, "sources": sources, "league": league, "anomalies": anomalies,
+        "generatedAtMs": now_ms, "sources": sources, "anomalies": anomalies,
         "safetyBoundary": SAFETY_BOUNDARY,
     }
 
@@ -258,10 +229,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, required=True)
     args = parser.parse_args()
-    brief = build(args.site, time.time_ns() // 1_000_000)
-    (args.site / "data" / "daily-brief.json").write_text(
-        json.dumps(brief, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(json.dumps({"sources": brief["sources"], "anomalies": brief["anomalies"]},
+    check = build(args.site, time.time_ns() // 1_000_000)
+    (args.site / "data" / "site-check.json").write_text(
+        json.dumps(check, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(json.dumps({"sources": check["sources"], "anomalies": check["anomalies"]},
                      ensure_ascii=False, indent=1))
 
 

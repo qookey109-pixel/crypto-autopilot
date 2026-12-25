@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from crypto_autopilot.research import research_traders_v0_1 as traders
-from scripts import build_daily_brief as daily
+from scripts import build_site_check as checks
 
-DAY, HOUR = daily.DAY_MS, daily.HOUR_MS
+DAY, HOUR = checks.DAY_MS, checks.HOUR_MS
 START = 1_798_070_400_000
 NOW = START + 2 * DAY + HOUR
 SAFE = {"liveTradingAuthorized": False}
@@ -50,7 +50,7 @@ def site(tmp_path: Path):
         views = {"LEAGUE": contest(*GOOD), "SCORES": contest(*GOOD), "FIXED": contest(*GOOD),
                  "PLANS": plans, "SMART": smart, "PAPER": paper([10_000, 10_000], 0), **views}
         for name, data in views.items():
-            path = tmp_path / "data" / f"{daily.FILES[name]}.json"
+            path = tmp_path / "data" / f"{checks.FILES[name]}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data), encoding="utf-8")
         bars = tmp_path / "data/coin-plans/bars"
@@ -62,19 +62,15 @@ def site(tmp_path: Path):
     return write
 
 
-def states(brief: dict) -> dict:
-    return {row["id"]: row["state"] for row in brief["sources"]}
+def states(check: dict) -> dict:
+    return {row["id"]: row["state"] for row in check["sources"]}
 
 
-def test_ranks_the_analysts_and_finds_nothing_wrong_with_good_results(site) -> None:
-    brief = daily.build(site(), NOW)
-    assert brief["anomalies"] == [] and set(states(brief).values()) == {"READY"}
-    league = brief["league"]
-    assert [row["name"] for row in league["best"]] == ["C", "A", "B"]
-    assert league["best"][0]["dayPct"] == pytest.approx(0.995, abs=1e-3)
-    assert (league["aboveControl"], league["tooFewTrades"], league["last"]["name"]) == (2, 3, "B")
+def test_finds_nothing_wrong_with_good_results(site) -> None:
+    check = checks.build(site(), NOW)
+    assert check["anomalies"] == [] and set(states(check).values()) == {"READY"}
     # The time of the newest candle counts, not only that of the run.
-    assert brief["sources"][0]["updatedAtMs"] == NOW - HOUR
+    assert check["sources"][0]["updatedAtMs"] == NOW - HOUR
 
 
 @pytest.mark.parametrize(("row", "kind"), [
@@ -83,7 +79,7 @@ def test_ranks_the_analysts_and_finds_nothing_wrong_with_good_results(site) -> N
     (account("x", 10_100, [10_000, 10_100], mark=112.0), "PRICE"),
 ])
 def test_names_the_analyst_whose_result_contradicts_itself(site, row: dict, kind: str) -> None:
-    [found] = daily.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"]
+    [found] = checks.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"]
     assert (found["source"], found["kind"], found["names"]) == ("LEAGUE", kind, ["X"])
 
 
@@ -92,12 +88,12 @@ def test_a_trade_outside_the_bar_of_its_time_is_impossible(site) -> None:
     row = account("x", 10_100, [10_000, 10_100])
     for trade in row["open"][:2]:
         trade["entryPrice"] = 103.0
-    [found] = daily.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"]
+    [found] = checks.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"]
     assert (found["kind"], found["names"], found["sinceMs"]) == ("PRICE", ["X"], START + HOUR)
     row["open"][0]["entryPrice"] = 100.0
     row["closed"], row["closedCount"] = [row["open"].pop(0) | {
         "exitedAtMs": START + 48 * HOUR, "exitPrice": 100.0}], 1
-    assert daily.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"] == []
+    assert checks.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"] == []
 
 
 def test_an_analyst_that_joined_later_is_checked_but_not_ranked(site) -> None:
@@ -105,17 +101,17 @@ def test_an_analyst_that_joined_later_is_checked_but_not_ranked(site) -> None:
     for trade in row["open"]:
         trade["netPnlUsd"] = 40 / 3
     row["days"][0]["atMs"] = START + 2 * DAY
-    brief = daily.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)
-    assert brief["anomalies"] == [] and brief["league"]["analysts"] == 3
+    check = checks.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)
+    assert check["anomalies"] == []
     row["hedgePnlUsd"] = 0.0
-    [found] = daily.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)["anomalies"]
+    [found] = checks.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)["anomalies"]
     assert (found["kind"], found["names"]) == ("MONEY", ["X"])
 
 
 def test_a_jump_leaves_the_alert_after_two_days(site) -> None:
     old = account("x", 14_000, [14_000, 14_000, 14_000, 14_000])
     late = contest(*GOOD, old, dataThroughMs=START + 5 * DAY)
-    assert daily.contest_anomalies("LEAGUE", late, daily.Prices(Path(), None)) == []
+    assert checks.contest_anomalies("LEAGUE", late, checks.Prices(Path(), None)) == []
 
 
 def test_a_stored_day_may_differ_by_rounding_but_not_by_money() -> None:
@@ -127,29 +123,29 @@ def test_a_stored_day_may_differ_by_rounding_but_not_by_money() -> None:
     assert accounts == [{"id": "a", "changeUsd": 0.5}, {"id": "b", "changeUsd": 98.9}]
     assert traders.changed_accounts(record(a=10_000.0), record(a=10_000.0005)) == []
     view = contest(*GOOD, record={"changedAccounts": [{"day": "2026-12-24", **row} for row in accounts]})
-    [found] = daily.contest_anomalies("LEAGUE", view, daily.Prices(Path(), None))
+    [found] = checks.contest_anomalies("LEAGUE", view, checks.Prices(Path(), None))
     assert (found["kind"], found["names"], found["sinceMs"]) == ("RECALCULATED", ["B"], START)
 
 
 def test_checks_the_simulated_account(site) -> None:
-    brief = daily.build(site(PAPER=paper([10_000, 10_000, 6_000], 0)), NOW)
-    assert [(row["source"], row["kind"]) for row in brief["anomalies"]] == [
+    check = checks.build(site(PAPER=paper([10_000, 10_000, 6_000], 0)), NOW)
+    assert [(row["source"], row["kind"]) for row in check["anomalies"]] == [
         ("PAPER", "JUMP"), ("PAPER", "MONEY")]
 
 
 def test_a_broken_source_is_named_and_does_not_stop_the_others(site) -> None:
     broken = contest({"id": "a"})
-    brief = daily.build(site(LEAGUE=broken, SCORES={"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE},
+    check = checks.build(site(LEAGUE=broken, SCORES={"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE},
                              PAPER={**paper([10_000], 0), "status": "UNVERIFIED"},
                              FIXED={**contest(*GOOD), "authority": True}), NOW)
-    assert states(brief) == {"LEAGUE": "UNREADABLE", "SCORES": "MISSING", "FIXED": "UNREADABLE",
+    assert states(check) == {"LEAGUE": "UNREADABLE", "SCORES": "MISSING", "FIXED": "UNREADABLE",
                              "PLANS": "READY", "PAPER": "UNVERIFIED", "SMART": "READY"}
-    assert brief["league"] is None and brief["anomalies"] == []
+    assert check["anomalies"] == []
 
 
 def test_data_that_is_gone_is_a_fault_and_not_a_first_result_that_is_awaited(site) -> None:
     empty = {"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE}
     folder = site(SCORES=empty, SMART=empty, LEAGUE=empty)
-    now = states(daily.build(folder, NOW))
+    now = states(checks.build(folder, NOW))
     assert (now["SCORES"], now["SMART"], now["LEAGUE"]) == ("MISSING", "UNREADABLE", "UNREADABLE")
-    assert states(daily.build(folder, NOW + 2 * DAY))["SCORES"] == "UNREADABLE"
+    assert states(checks.build(folder, NOW + 2 * DAY))["SCORES"] == "UNREADABLE"
