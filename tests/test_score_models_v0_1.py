@@ -190,3 +190,15 @@ def test_run_reads_stored_candles_and_records_complete_days(tmp_path: Path) -> N
     (tmp_path / "market" / f"{COINS[0]}.json").unlink()
     with pytest.raises(ValueError, match="No stored candles"):
         contest.run(CONFIG, **options)
+
+
+def test_a_cancelled_run_cannot_block_the_candles_of_the_day() -> None:
+    workflow = (ROOT / ".github/workflows/research-traders-v0-1.yml").read_text(encoding="utf-8")
+    league, score = workflow.split("  score-models:\n")
+    run = "-${{ github.run_id }}-${{ github.run_attempt }}\n"
+    market = "key: research-league-market-v0-1-${{ %s.outputs.date }}"
+    assert market % "steps.today" + run in league
+    assert market % "needs.league" + run in score
+    assert score.count("restore-keys: ") == 2
+    # A missing entry fails the job, so a day without trades cannot look like a success.
+    assert "fail-on-cache-miss: true" in score
