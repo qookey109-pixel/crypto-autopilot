@@ -184,12 +184,29 @@ def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, A
     def read(paths: Iterable[Path]) -> list[dict[str, Any]]:
         return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
+    if "weight_sets" in config:
+        record = feedback.score_record(
+            read(names), commit=commit, config=config, policy=paper_policy(settings))
+        return [] if record is None else record_change(root, record, "scores-review")
     reports = sorted(read(root.glob("evidence/*.json")), key=lambda r: int(r["run"]["run_id"]))
     record = feedback.trader_record(
         read(names), commit=commit, config=config, policy=paper_policy(settings),
         history=feedback.yearly_results(reports))
     kind = "league" if "analysts" in config else "traders"
     return record_change(root, record, f"{kind}-{names[-1].stem}")
+
+
+def research_configs(sources: Mapping[str, str]) -> dict[str, dict[str, Any]]:
+    """The accounts of the research area, each with the settings that it takes from another."""
+
+    traders, league, scores, heads = (load(sources[name]) for name in (
+        "research_traders", "research_league", "score_models", "research_head_traders"))
+    return {
+        "research traders": traders,
+        "research league": {**league, "head_traders": heads["head_traders"],
+                            "head_table": f"strategy-fit-table-{load(heads['table'])['version']}"},
+        "score models": {**{k: league[k] for k in ("coins", "costs_bps_per_side")}, **scores},
+    }
 
 
 def paper_policy(settings: Mapping[str, Any]) -> dict[str, Any]:
@@ -258,13 +275,12 @@ def run(
         except ERRORS as error:
             problems.append(f"evaluation {item.run_id}: {type(error).__name__}: {error}")
     added += record_proposals(root, settings)
-    research = [(name.replace("_", " "), load(settings["sources"][name]))
-                for name in ("research_traders", "research_league")]
     for name, source, record in (
         ("simulated account", settings["sources"]["paper_branch"], lambda path, head: record_paper(
             root, path, head, registry, settings, problems)),
         *((name, config["branch"], lambda path, head, config=config: record_traders(
-            root, path, head, config, settings)) for name, config in research),
+            root, path, head, config, settings))
+          for name, config in research_configs(settings["sources"]).items()),
     ):
         try:
             head = remote_head(remote, "refs/heads/" + source)
