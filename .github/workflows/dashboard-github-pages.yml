@@ -34,6 +34,7 @@ on:
       - "scripts/build_research_calendar_projection.py"
       - "scripts/build_automation_schedule_projection.py"
       - "scripts/build_dashboard_content_hash.py"
+      - "scripts/build_daily_brief.py"
       - "scripts/check_dashboard_deploy_freshness.py"
       - "scripts/build_alternative_assets_projection.py"
       - "scripts/build_strategy_projection.py"
@@ -99,6 +100,7 @@ on:
       - "scripts/build_research_calendar_projection.py"
       - "scripts/build_automation_schedule_projection.py"
       - "scripts/build_dashboard_content_hash.py"
+      - "scripts/build_daily_brief.py"
       - "scripts/check_dashboard_deploy_freshness.py"
       - "scripts/build_alternative_assets_projection.py"
       - "scripts/build_strategy_projection.py"
@@ -197,6 +199,7 @@ jobs:
           node --check web/assets/js/coin-detail.js
           node --check web/assets/js/coin-plans.js
           node --check web/assets/js/smart-money.js
+          node --check web/assets/js/daily-brief.js
           node --check web/assets/js/strategy-fit.js
           node --check web/assets/js/strategy-chart.js
           node --check web/assets/js/chart-math.js
@@ -347,6 +350,12 @@ jobs:
           else
             echo "::warning::No score model result is stored yet"
           fi
+
+      # It reads the files above, so it runs after them. A fault in it never stops the site.
+      - name: Summarize the day and check the results
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python scripts/build_daily_brief.py --site _site
 
       - name: Refresh cloud execution status from GitHub metadata only
         if: github.event_name != 'pull_request'
@@ -540,6 +549,11 @@ jobs:
               assert view['schema'] == f'qookey-research-{group}-view-v0.1'
               assert view['authority'] is False
               assert not any(view['safetyBoundary'].values())
+          assert Path('_site/assets/js/daily-brief.js').is_file()
+          brief = json.loads(Path('_site/data/daily-brief.json').read_text(encoding='utf-8'))
+          assert brief['schema'] == 'qookey-daily-brief-v0.1'
+          assert brief['authority'] is False
+          assert not any(brief['safetyBoundary'].values())
           assert Path('_site/assets/js/smart-money.js').is_file()
           smart_money = json.loads(Path('_site/data/smart-money.json').read_text(encoding='utf-8'))
           assert smart_money['schema'] == 'qookey-smart-money-view-v0.2'
