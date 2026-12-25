@@ -280,7 +280,7 @@ test("a finger scrolls the page over the chart and moves the chart sideways", as
   const box = await page.locator("#chart-canvas").boundingBox();
   const touch = await page.context().newCDPSession(page);
   const x = Math.round(box.x + box.width / 2);
-  const y = Math.round(box.y + 180);
+  let y = Math.round(box.y + 180);
   const send = (type, ...touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
   const swipe = async (across, down) => {
     await send("touchStart", { x, y });
@@ -291,6 +291,17 @@ test("a finger scrolls the page over the chart and moves the chart sideways", as
   await swipe(0, 150);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(top - 60);
   expect(await page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBe(from);
+  // The page glides on after the finger lifts. A touch during the glide only stops it.
+  await page.evaluate(() => new Promise(done => {
+    let last = window.scrollY, still = 0;
+    const check = () => {
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+      if (still >= 15) done(); else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  }));
+  y = Math.round((await page.locator("#chart-canvas").boundingBox()).y + 180);
   await swipe(150, 0);
   await expect.poll(() => page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBeLessThan(from);
 });
