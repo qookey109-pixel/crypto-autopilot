@@ -1,8 +1,7 @@
-// Movement on the page. It runs unless the system asks for less motion or the reader turned
-// it off in the bar at the bottom. This file loads before the styles, as theme.js does.
+// Movement on the page. It always runs, unless the system asks for less motion.
+// This file loads before the styles, as theme.js does.
 // The page is complete without it: nothing waits out of sight for a movement to show it.
 (() => {
-  const KEY = "qookey-motion";
   // How long a part of the page keeps the class that starts the movements in it.
   const ENTER_MS = 3_200;
   const COUNT_MS = 1_200;
@@ -10,23 +9,9 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const timers = new WeakMap();
   const counted = new WeakSet();
-  let off = false;
 
-  function readChoice() {
-    try { off = window.localStorage.getItem(KEY) === "off"; } catch { /* private mode */ }
-  }
-
-  const moving = () => !off && !reduced.matches;
-
-  function apply() {
-    root.classList.toggle("moving", moving());
-    const button = document.getElementById("motion-switch");
-    if (!button) return;
-    button.setAttribute("aria-pressed", String(moving()));
-    button.querySelector("b").textContent = moving() ? "開" : "關";
-    button.disabled = reduced.matches;
-    button.title = reduced.matches ? "系統已設定減少動態" : "";
-  }
+  const moving = () => !reduced.matches;
+  const apply = () => root.classList.toggle("moving", moving());
 
   // Starts the movements in a part of the page that comes on the screen. See motion.css.
   function enter(element) {
@@ -69,19 +54,9 @@
     });
   }
 
-  readChoice();
   apply();
   reduced.addEventListener("change", apply);
-  // Other open tabs of the site change with this one.
-  window.addEventListener("storage", event => { if (event.key === KEY) { readChoice(); apply(); } });
   document.addEventListener("DOMContentLoaded", () => {
-    apply();
-    document.getElementById("motion-switch").addEventListener("click", () => {
-      off = !off;
-      // Without storage the choice still holds for this visit.
-      try { window.localStorage.setItem(KEY, off ? "off" : "on"); } catch { /* private mode */ }
-      apply();
-    });
     // The figures arrive a moment after the page.
     const hero = document.querySelector(".hero");
     new MutationObserver(() => { if (hero.classList.contains("enter")) countIn(hero); })
