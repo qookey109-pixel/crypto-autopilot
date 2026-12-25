@@ -25,11 +25,13 @@ on:
           - coin-long-short-v0-1
           - coin-rotation-v0-1
           - crash-rebound-v0-1
+          - dynamic-grid-v0-1
           - funding-portfolio-earlier-years-v0-1
           - funding-rank-earlier-years-v0-1
           - generated-pionex-batch-2-v0-1
           - learned-rank-earlier-years-v0-1
           - learned-rank-later-years-v0-1
+          - low-volume-reversal-v0-1
           - new-listing-short-v0-1
           - order-flow-rank-v0-1
           - trend-ensemble-v0-1
