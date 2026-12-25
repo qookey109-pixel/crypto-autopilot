@@ -93,7 +93,9 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         self.assertIn("content_hash: ${{ steps.content-hash.outputs.content_hash }}", text)
         self.assertIn('echo "content_hash=${local_hash}" >> "${GITHUB_OUTPUT}"', text)
         self.assertEqual(text.count("npx playwright test --workers=3"), 2)
-        self.assertIn("retention-days: 7", text)
+        # The free storage of all artifacts together is 500 MB.
+        self.assertEqual(text.count("retention-days: 2\n"), 2)
+        self.assertIn("ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}", text)
         self.assertIn("browser-production:", text)
         self.assertIn("needs: [build, deploy]", text)
         self.assertIn("page_url: ${{ steps.deployment.outputs.page_url }}", text)

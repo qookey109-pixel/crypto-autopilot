@@ -169,6 +169,7 @@ jobs:
     outputs:
       deploy_required: ${{ steps.content-hash.outputs.deploy_required }}
       content_hash: ${{ steps.content-hash.outputs.content_hash }}
+      artifact_id: ${{ steps.pages-artifact.outputs.artifact_id }}
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_branch == 'main' &&
@@ -682,7 +683,7 @@ jobs:
         with:
           name: dashboard-playwright-pr-${{ github.run_id }}
           path: playwright-results
-          retention-days: 7
+          retention-days: 2
           if-no-files-found: ignore
 
       - name: Upload PR build evidence
@@ -691,10 +692,11 @@ jobs:
         with:
           name: dashboard-pages-build-${{ github.run_id }}
           path: _site
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: error
 
       - name: Upload GitHub Pages artifact
+        id: pages-artifact
         if: github.event_name != 'pull_request' && steps.content-hash.outputs.deploy_required == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
@@ -741,6 +743,22 @@ jobs:
         if: steps.freshness.outputs.deploy_required == 'true'
         id: deployment
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+
+  # Each package holds the whole site, about 35 MB, and a new one comes every hour. Pages has its
+  # own copy once it is deployed, so the package goes at once and the free storage stays free.
+  remove-package:
+    if: ${{ !cancelled() && needs.build.outputs.artifact_id }}
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}"
 
   browser-production:
     if: needs.deploy.outputs.deployed == 'true'
@@ -793,5 +811,5 @@ jobs:
         with:
           name: dashboard-playwright-production-${{ github.run_id }}
           path: playwright-results
-          retention-days: 7
+          retention-days: 2
           if-no-files-found: ignore
