@@ -80,6 +80,12 @@ function renderSmartMoney(data) {
   fill("smart-warnings", data?.warnings, smartArticle, "最近 60 天沒有新的。");
 }
 
+document.getElementById("smart-more").addEventListener("click", event => {
+  const open = event.currentTarget.getAttribute("aria-expanded") !== "true";
+  event.currentTarget.setAttribute("aria-expanded", String(open));
+  event.currentTarget.textContent = open ? "收起" : "看全部動態、人物和避雷";
+});
+
 async function loadSmartMoney() {
   let data = null;
   try { data = await fetchJson("./data/smart-money.json"); }
