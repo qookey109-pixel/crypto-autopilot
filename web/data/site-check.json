@@ -1,11 +1,10 @@
 {
-  "schema": "qookey-daily-brief-v0.1",
+  "schema": "qookey-site-check-v0.1",
   "authority": false,
   "mode": "RESEARCH_DISPLAY_ONLY",
   "status": "NOT_BUILT",
   "generatedAtMs": null,
   "sources": [],
-  "league": null,
   "anomalies": [],
   "safetyBoundary": {
     "strategyInput": false,

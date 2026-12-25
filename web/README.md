@@ -340,9 +340,9 @@ sources. The page reads these projections and adds no result of its own:
   automatic runs of each job and how many failed in a row. A job whose later manual run
   succeeded is 「已修好，等下次執行」. The health check ends red when it finds trouble in another
   job; its steps at GitHub tell that apart from a check that broke.
-- `daily-brief.json` for the daily brief and the red alert at the top of the overview.
-  `scripts/build_daily_brief.py` makes it in the Pages build from the other files: when each
-  source was last updated, the best analysts and results that contradict themselves. These are
+- `site-check.json` for the red alert at the top of the overview.
+  `scripts/build_site_check.py` makes it in the Pages build from the other files: when each
+  source was last updated and results that contradict themselves. These are
   an account that changes by more than 30% in a day, money that is not the sum of its trades,
   trade prices outside the four-hour bar of their time in `coin-plans/bars`, and a stored day that comes out differently when it is
   calculated again. The page itself compares the times with the clock, so it also notices when
@@ -350,7 +350,6 @@ sources. The page reads these projections and adds no result of its own:
   gone. It sends no message. A calculation that is wrong but consistent can still pass.
   On a phone the analysts, the market charts and most of the smart money open with one tap.
   A source without any data is a fault too, except a contest within 30 hours of its start.
-  The tests of yesterday and the qualified strategies come from `strategy.json`.
 - `smart-money.json` for which coins a few well-known people and their companies
   bought or sold, what they said, and news about warnings by ZachXBT. It is empty in the repository. The Pages build
   replaces it with the newest view of `smart-money-v0-1.yml`. See `docs/SMART_MONEY_V0_1.md`.

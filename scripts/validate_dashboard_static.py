@@ -18,8 +18,8 @@ LIVE_MARKET_JS = ROOT / "assets" / "js" / "live-market.js"
 MARKET_OVERVIEW_JS = ROOT / "assets" / "js" / "market-overview.js"
 FORECASTS_JS = ROOT / "assets" / "js" / "forecasts.js"
 FORECASTS = ROOT / "data" / "forecasts.json"
-DAILY_BRIEF_JS = ROOT / "assets" / "js" / "daily-brief.js"
-DAILY_BRIEF = ROOT / "data" / "daily-brief.json"
+SITE_CHECK_JS = ROOT / "assets" / "js" / "site-check.js"
+SITE_CHECK = ROOT / "data" / "site-check.json"
 SMART_MONEY_JS = ROOT / "assets" / "js" / "smart-money.js"
 SMART_MONEY = ROOT / "data" / "smart-money.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
@@ -66,8 +66,8 @@ REQUIRED = (
     MARKET_OVERVIEW_JS,
     FORECASTS_JS,
     FORECASTS,
-    DAILY_BRIEF_JS,
-    DAILY_BRIEF,
+    SITE_CHECK_JS,
+    SITE_CHECK,
     SMART_MONEY_JS,
     SMART_MONEY,
     RESEARCH_TRADERS_JS,
@@ -363,12 +363,12 @@ def main() -> int:
         ):
             raise RuntimeError("research trader fixture must not claim authority")
 
-    brief = json.loads(DAILY_BRIEF.read_text(encoding="utf-8"))
-    if brief.get("status") != "NOT_BUILT" or brief["sources"] or brief["league"] or brief["anomalies"]:
-        raise RuntimeError("checked-in daily brief must not invent results")
-    if brief.get("authority") is not False or any(
-            value is not False for value in brief["safetyBoundary"].values()):
-        raise RuntimeError("the daily brief must remain display-only")
+    check = json.loads(SITE_CHECK.read_text(encoding="utf-8"))
+    if check.get("status") != "NOT_BUILT" or check["sources"] or check["anomalies"]:
+        raise RuntimeError("checked-in site check must not invent results")
+    if check.get("authority") is not False or any(
+            value is not False for value in check["safetyBoundary"].values()):
+        raise RuntimeError("the site check must remain display-only")
 
     smart_money = json.loads(SMART_MONEY.read_text(encoding="utf-8"))
     if smart_money.get("status") != "NOT_BUILT" or any(
