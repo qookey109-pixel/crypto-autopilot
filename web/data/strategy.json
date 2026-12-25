@@ -229,16 +229,18 @@
       "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
       "research/receipts/2026-12-24-order-flow-rank-v0-1-completion.json",
       "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
+      "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json",
+      "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 30,
-      "versionCount": 31,
+      "strategyCount": 32,
+      "versionCount": 33,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 4,
         "IN_RESEARCH": 0,
-        "REJECTED": 26,
+        "REJECTED": 28,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -2357,6 +2359,158 @@
                   "medianPct": -32.41298370607121,
                   "highestPct": -32.41298370607121,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "LOW_VOLUME_REVERSAL",
+        "name": "買冷清中下跌的幣，放空冷清中上漲的幣（2020 到 2025 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "5 年都虧損",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-25",
+          "evidence": "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json",
+          "runId": 51694918447
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（看前一天的漲跌和成交量，每天換一次）在最差一年的成績",
+          "period": "2020-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -67.73820338822209,
+          "winRatePct": null,
+          "maxDrawdownPct": 99.22855025218473,
+          "sharpe": -5.185777533487289,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-25-low-volume-reversal-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：看前一天的漲跌和成交量，每天換一次",
+              "candidateCount": 1,
+              "years": [
+                {
+                  "lowestPct": -67.73820338822209,
+                  "medianPct": -67.73820338822209,
+                  "highestPct": -67.73820338822209,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -59.125074640262994,
+                  "medianPct": -59.125074640262994,
+                  "highestPct": -59.125074640262994,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -57.81653693685396,
+                  "medianPct": -57.81653693685396,
+                  "highestPct": -57.81653693685396,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -65.81181146611249,
+                  "medianPct": -65.81181146611249,
+                  "highestPct": -65.81181146611249,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": -59.32566285753199,
+                  "medianPct": -59.32566285753199,
+                  "highestPct": -59.32566285753199,
+                  "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "DYNAMIC_GRID",
+        "name": "會自動重開的網格，只做比特幣和以太幣（對照組，2020 到 2025 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "5 年中有 4 年獲利，但賺得比直接持有還少",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-25",
+          "evidence": "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
+          "runId": 51698221559
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（四種網格各占一份）在最差一年的成績",
+          "period": "2020-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -38.960272009054634,
+          "winRatePct": null,
+          "maxDrawdownPct": 74.49323707696718,
+          "sharpe": 0.8119569078949626,
+          "profitFactor": null,
+          "tradeCount": null
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-25-dynamic-grid-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01",
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "短線（15 分 K 線）：四種網格各占一份",
+              "candidateCount": 4,
+              "years": [
+                {
+                  "lowestPct": 126.6528657694304,
+                  "medianPct": 157.13899899913739,
+                  "highestPct": 172.73615271220447,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": -42.520477922960666,
+                  "medianPct": -38.94916770121707,
+                  "highestPct": -35.6544331989479,
+                  "profitableCount": 0
+                },
+                {
+                  "lowestPct": 14.289020792549302,
+                  "medianPct": 14.2890207925495,
+                  "highestPct": 14.289020792549657,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": 86.50913506430386,
+                  "medianPct": 96.82145890317341,
+                  "highestPct": 102.6458244463797,
+                  "profitableCount": 4
+                },
+                {
+                  "lowestPct": 31.7624923399382,
+                  "medianPct": 33.013244758033125,
+                  "highestPct": 33.524791392787925,
+                  "profitableCount": 4
                 }
               ]
             }
