@@ -216,10 +216,12 @@ def paper_policy(settings: Mapping[str, Any]) -> dict[str, Any]:
 def record_change(root: Path, record: Mapping[str, Any], name: str) -> list[str]:
     kind = record["source"]["kind"]
     known = [r for r in read_records(root) if r["source"]["kind"] == kind]
-    if known and feedback.same_findings(known[-1], record):
+    path = root / f"feedback/{name}.json"
+    # A record is never rewritten. A reader that changed is heard with the next complete day.
+    if path.exists() or known and feedback.same_findings(known[-1], record):
         return []
-    (root / "feedback").mkdir(exist_ok=True)
-    with (root / f"feedback/{name}.json").open("x", encoding="utf-8") as output:
+    path.parent.mkdir(exist_ok=True)
+    with path.open("x", encoding="utf-8") as output:
         output.write(dump(record))
     return [name]
 
