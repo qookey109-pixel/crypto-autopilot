@@ -56,6 +56,7 @@ LATER_YEARS_PLAN = "config/learned_rank_later_years_plan_v0_1.json"
 NEW_LISTING_PLAN = "config/new_listing_short_plan_v0_1.json"
 ORDER_FLOW_PLAN = "config/order_flow_rank_plan_v0_1.json"
 CRASH_REBOUND_PLAN = "config/crash_rebound_plan_v0_1.json"
+SCORE_HISTORY_PLAN = "config/score_models_history_plan_v0_1.json"
 LOW_VOLUME_PLAN = "config/low_volume_reversal_plan_v0_1.json"
 DYNAMIC_GRID_PLAN = "config/dynamic_grid_plan_v0_1.json"
 TREND_ENSEMBLE_PLAN = "config/trend_ensemble_plan_v0_1.json"
@@ -576,6 +577,44 @@ def crash_rebound_report(
     return {"schema": feedback.CRASH_REBOUND_REPORT, "settings": settings, "result": result,
             "setting_year_return_pct": dict.fromkeys(settings, list(years)), "outcome": outcome,
             "run": {"run_id": "22", "main_sha": SHA, "plan": CRASH_REBOUND_PLAN}}
+
+
+def score_history_report(
+    *, good=(), years=(-20.0, -30.0, -25.0), market=(500.0, -40.0, -30.0), price=-10.0,
+    twin=-70.0, later=(16.0, 18.0), later_price=60.0, chance=0.001, choice=0.001,
+) -> dict:
+    """The 48 score models on past prices. Only the models in `good` earn every year."""
+
+    def row(model) -> dict:
+        found = (10.0, 5.0, 8.0) if model.model_id in good else years
+        return {
+            "model": model.model_id, "weight_set": model.weight_set, "minimum": model.minimum,
+            "period": model.period, "sides": model.sides, "year_return_pct": list(found),
+            "year_trades": [40, 50, 60], "total_return_pct": all_coins._compound_pct([v / 100 for v in found]),
+            "annualized_sharpe": 0.01 * model.minimum, "daily_drawdown_pct": 60.0,
+            "twin_return_pct": twin, "result_parts_pct": {
+                "price": price, "funding": -1.0, "fees": -3.0, "slippage": -3.0}}
+
+    plan, alpha = runner.load_plan(SCORE_HISTORY_PLAN), 0.05 / 7
+    rows = [row(model) for model in score_models.models(plan)]
+    chosen, result = max(good, key=lambda name: name.split("-")[1], default=None), None
+    if chosen:
+        result = crash_rebound_report(
+            years=later, market=(50.0, -30.0), chance=chance, price=later_price)["result"]
+        for name in ("moment", "half_hour_drawdown_pct", "largest_daily_exposure",
+                     "share_of_days_without_a_position"):
+            del result[name]
+        checks = {k: v for k, v in result["checks"].items() if k != "moment_is_significant"} | {
+            "enough_trades_in_every_year": True, "mean_return_is_significant": chance <= alpha,
+            "choice_of_coins_is_significant": choice <= alpha}
+        result |= {"checks": checks, "random_coins": {"p_value": choice}, "year_trades": [45, 55],
+                   "outcome": "PIONEX_CLOSED_YEAR_TEST" if all(checks.values()) else "REJECT"}
+    return {
+        "schema": feedback.SCORE_HISTORY_REPORT, "learning_years": {
+            "models": rows, "every_coin_year_return_pct": list(market)},
+        "selected_model": chosen, "later_years_opened": bool(chosen), "result": result,
+        "outcome": result["outcome"] if result else "REJECT",
+        "run": {"run_id": "23", "main_sha": SHA, "plan": SCORE_HISTORY_PLAN}}
 
 
 def read_batch_plan(path: str) -> dict:
@@ -1791,6 +1830,81 @@ class CrashReboundFeedbackTests(unittest.TestCase):
         figures = record["horizons"]["POSITION"]
         self.assertEqual(figures["year_trades"], value["result"]["year_trades"])
         self.assertEqual(feedback.summarize([record])["trials_spent"], {"binance_usdm": 1})
+
+
+class ScoreHistoryFeedbackTests(unittest.TestCase):
+    GOOD = ("trend-70-4h-both", "trend-80-4h-both")
+
+    def test_without_a_selected_model_the_later_years_stay_closed(self) -> None:
+        for change, causes in (
+            ({}, ["NO_PROFIT_BEFORE_COSTS"]),
+            ({"price": 5.0}, ["COSTS_LARGER_THAN_PROFIT"]),
+            ({"twin": -10.0}, ["NO_PROFIT_BEFORE_COSTS",
+                               "SCORES_NOT_BETTER_THAN_THEIR_RANDOM_TWINS"]),
+            ({"price": 30.0, "years": (30.0, -5.0, -9.0)}, ["PROFIT_ONLY_WHILE_THE_COINS_ROSE"]),
+            # One good model is not enough, because its neighbour lost.
+            ({"price": 30.0, "good": self.GOOD[:1]}, []),
+        ):
+            with self.subTest(change):
+                value = score_history_report(**change)
+                value |= {"selected_model": None, "later_years_opened": False, "result": None,
+                          "outcome": "REJECT"}
+                [record] = explain(value)
+                self.assertEqual(record["failed_gates"],
+                                 ["ONE_MODEL_SELECTED_ON_THE_EARLIER_YEARS"])
+                self.assertEqual([f["code"] for f in record["findings"]],
+                                 [*causes, "EVERY_FIXED_VERSION_FAILED"])
+                [data] = record["data_used"]
+                self.assertEqual((data["start_utc"], data["end_exclusive_utc"]),
+                                 ("2020-08-01T00:00:00Z", "2023-08-01T00:00:00Z"))
+                [closed] = record["closed_combinations"]
+                self.assertEqual((closed["family"], closed["horizon"]),
+                                 ("score_models", "POSITION"))
+                self.assertIn("No other weight", record["plan_says_next"])
+        earlier = record["horizons"]["POSITION"]["earlier_years"]
+        self.assertEqual(earlier["models_that_missed"], {
+            "PROFIT_IN_EVERY_YEAR": 47, "BETTER_THAN_EVERY_RANDOM_TWIN": 47,
+            "PROFIT_WITH_THE_OTHER_MINIMUM_SCORE": 47})
+        self.assertEqual(earlier["by_model"][self.GOOD[0]]["missed"],
+                         ["PROFIT_WITH_THE_OTHER_MINIMUM_SCORE"])
+
+    def test_the_selected_model_is_judged_by_the_later_years_alone(self) -> None:
+        for change, failed, causes in (
+            ({}, [], []),
+            # The limit is one seventh of the policy alpha.
+            ({"choice": 0.008}, ["CHOICE_OF_COINS_IS_SIGNIFICANT"],
+             ["RANKING_NOT_BETTER_THAN_RANDOM_COINS", "EVERY_FIXED_VERSION_FAILED"]),
+            ({"later": (-6.0, 3.0), "later_price": 1.0},
+             ["PROFIT_IN_EVERY_YEAR", "PROFIT_EXCEEDS_DRAWDOWN"],
+             ["PROFIT_DID_NOT_CONTINUE_ON_NEW_YEARS", "NO_PROFIT_BEFORE_COSTS",
+              "EVERY_FIXED_VERSION_FAILED"]),
+        ):
+            with self.subTest(change):
+                [record] = explain(score_history_report(good=self.GOOD, **change))
+                self.assertEqual(record["failed_gates"], failed)
+                self.assertEqual([f["code"] for f in record["findings"]], causes)
+                self.assertEqual(record["outcome"],
+                                 "REJECT" if failed else "PIONEX_CLOSED_YEAR_TEST")
+                self.assertEqual(record["data_used"][0]["end_exclusive_utc"],
+                                 "2025-08-01T00:00:00Z")
+                figures = record["horizons"]["POSITION"]
+                self.assertEqual(figures["earlier_years"]["selected_model"], self.GOOD[1])
+                self.assertEqual(len(figures["year_return_pct"]), 2)
+                self.assertFalse(any(record["authority"].values()))
+                self.assertEqual(feedback.summarize([record])["trials_spent"],
+                                 {"binance_usdm": 1})
+
+    def test_a_selection_that_breaks_the_rule_is_an_error(self) -> None:
+        good = score_history_report(good=self.GOOD)
+        rows = good["learning_years"]["models"]
+        for change, reason in (
+            ({"selected_model": self.GOOD[0]}, "does not follow"),
+            ({"later_years_opened": False}, "does not follow"),
+            ({"outcome": "REJECT"}, "does not follow"),
+            ({"learning_years": {**good["learning_years"], "models": rows[1:]}}, "differ"),
+        ):
+            with self.subTest(reason), self.assertRaisesRegex(feedback.FeedbackError, reason):
+                explain({**good, **change})
 
 
 class PaperFeedbackTests(unittest.TestCase):
