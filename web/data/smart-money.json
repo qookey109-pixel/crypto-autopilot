@@ -1,10 +1,13 @@
 {
-  "schema": "qookey-smart-money-view-v0.1",
+  "schema": "qookey-smart-money-view-v0.2",
   "authority": false,
   "mode": "RESEARCH_DISPLAY_ONLY",
   "status": "NOT_BUILT",
-  "traders": null,
-  "publications": [],
+  "readAtMs": null,
+  "events": [],
+  "people": [],
+  "statements": [],
+  "warnings": [],
   "safetyBoundary": {
     "strategyInput": false,
     "paperAccountInput": false,
