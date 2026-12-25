@@ -1583,6 +1583,7 @@ async function loadData() {
   if (refreshButton) refreshButton.disabled = true;
   // The account has its own source, so a failed research snapshot does not hide it.
   const paperAccount = loadPaperAccount();
+  const smartMoney = loadSmartMoney();
   // All files load at the same time. Each failure is handled below, where its file is used.
   const files = Object.fromEntries([
     "./data/dashboard.json", "./data/operational-status.json", "./data/paper-training.json",
@@ -1686,7 +1687,7 @@ async function loadData() {
     renderAlternativeAssets(null);
     document.querySelector("#snapshot-label").textContent = "狀態快照暫時無法讀取";
   } finally {
-    await paperAccount;
+    await Promise.all([paperAccount, smartMoney]);
     refreshButton?.removeAttribute("aria-busy");
     if (refreshButton) refreshButton.disabled = false;
   }

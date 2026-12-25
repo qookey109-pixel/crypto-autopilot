@@ -1,0 +1,64 @@
+{
+  "schema": "qookey-smart-money-v0.1",
+  "status": "OWNER_REQUESTED_DISPLAY_ONLY",
+  "purpose": "Show on the overview what traders with a record of early entries hold now and where they entered, and what well-known people and companies published. Display only.",
+  "authority_receipt": "research/receipts/2026-12-25-smart-money-v0-1-authority.json",
+  "sources": {
+    "traders": "https://api.hyperliquid.xyz/info",
+    "leaderboard": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
+    "filings": "https://data.sec.gov/submissions/",
+    "filing_documents": "https://www.sec.gov/Archives/edgar/data/",
+    "articles": "https://cryptohayes.substack.com/feed",
+    "listed_coins": "PIONEX_PUBLIC"
+  },
+  "candidates": {
+    "rule": "The accounts with the largest all-time profit on the public leaderboard that still have money, made a profit in the last month and do not trade like a market maker.",
+    "minimum_account_usd": 1000000,
+    "minimum_all_time_profit_usd": 1000000,
+    "minimum_month_profit_usd": 0,
+    "maximum_month_volume_to_account": 100,
+    "count": 80
+  },
+  "entries": {
+    "rule": "A new position from flat or from the other side. Additions within a day belong to the same entry.",
+    "history_days": 90,
+    "merge_hours": 24,
+    "flat_below_usd": 1000,
+    "minimum_usd": 25000,
+    "maximum_fill_pages": 4
+  },
+  "score": {
+    "rule": "The price three days after an entry, in the direction of the entry, minus what the same coin moved in three days on average. Entries of one day count as one.",
+    "after_hours": 72,
+    "minimum_entries": 12,
+    "minimum_days": 8,
+    "minimum_hit_rate": 0.55,
+    "both_halves_above_zero": true
+  },
+  "selection": {"count": 8, "renew_after_days": 7},
+  "display": {"recent_entry_days": 7, "recent_entries": 12, "positions_per_trader": 8, "minimum_position_usd": 10000},
+  "companies": [
+    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC", "reader": "STRATEGY_TABLE"},
+    {"id": "bitmine", "name": "BitMine（Tom Lee）", "cik": "0001829311", "coin": "ETH", "reader": "BITMINE_RELEASE"},
+    {"id": "forward", "name": "Forward Industries", "cik": "0000038264", "coin": "SOL", "reader": null}
+  ],
+  "writers": [
+    {"id": "hayes", "name": "Arthur Hayes", "feed": "https://cryptohayes.substack.com/feed"}
+  ],
+  "limits": {
+    "hyperliquid_weight_per_minute": 800,
+    "hyperliquid_official_weight_per_minute": 1200,
+    "sec_requests_per_second": 2,
+    "sec_official_requests_per_second": 10,
+    "publications_every_hours": 3
+  },
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_input": false,
+    "paper_account_input": false,
+    "strategy_promotion": false,
+    "copy_trading": false,
+    "private_provider_access": false,
+    "real_money_orders": false
+  }
+}
