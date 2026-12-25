@@ -108,10 +108,29 @@ test("an account without trades shows its cash and no performance claims", async
   await expect(page.locator("#view-trades .empty-block").first()).toContainText("還沒有任何模擬交易。");
   const rows = page.locator("#account-decision-table tr");
   await expect(rows).toHaveCount(2);
+  await expect(page.locator("#account-decision-more")).toBeHidden();
   await expect(rows.first()).toContainText("還沒有通過驗證的策略");
   await expect(rows.first()).toContainText("未取得");
   await expect(rows.first().getByRole("link")).toHaveAttribute("href", /\/actions\/runs\/102$/);
   await expect(page.locator("#account-market")).toContainText("沒有大盤狀態，未評估");
+});
+
+test("the decisions start with the newest twelve, and one button shows the others", async ({ page }) => {
+  const view = cashOnly();
+  const [newest] = view.decisions.recent;
+  view.decisions.recent = Array.from({ length: 30 }, (_, index) => ({
+    ...newest, decidedAtMs: newest.decidedAtMs - index * 2 * HOUR,
+  }));
+  await serve(page, { json: view });
+  await page.goto("./#trades");
+  const shown = page.locator("#account-decision-table tr:visible");
+  await expect(shown).toHaveCount(12);
+  const more = page.locator("#account-decision-more");
+  await more.click();
+  await expect(shown).toHaveCount(30);
+  await expect(more).toHaveText("收起");
+  await more.click();
+  await expect(shown).toHaveCount(12);
 });
 
 test("trades, positions and the equity curve come from the ledger", async ({ page }) => {
@@ -259,6 +278,23 @@ test("another tab of the account keeps the tabs in place", async ({ page }) => {
   await page.locator("#menu-button").click();
   await page.locator(".nav-item", { hasText: "交易方案" }).click();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a phone opens the last tab of the account in full, without showing the overview first", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await serve(page, { json: cashOnly() });
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route("**/assets/js/app.js*", async route => { await held; await route.continue(); });
+  const opened = page.goto("./#traders");
+  await expect(page.locator("#today")).toBeAttached();
+  await expect(page.locator("#today")).toBeHidden();
+  release();
+  await opened;
+  await expect(page.locator("#view-traders")).toBeVisible();
+  const bar = await page.locator('.sub-nav[data-group="account"]').boundingBox();
+  const tab = await page.locator('.sub-nav-item[data-view="traders"]').boundingBox();
+  expect(tab.x + tab.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
 });
 
 test("account views fit a 390px phone", async ({ page }) => {

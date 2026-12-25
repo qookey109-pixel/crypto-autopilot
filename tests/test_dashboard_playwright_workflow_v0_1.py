@@ -92,7 +92,7 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         )
         self.assertIn("content_hash: ${{ steps.content-hash.outputs.content_hash }}", text)
         self.assertIn('echo "content_hash=${local_hash}" >> "${GITHUB_OUTPUT}"', text)
-        self.assertIn("workers=1", text)
+        self.assertEqual(text.count("npx playwright test --workers=3"), 2)
         self.assertIn("retention-days: 7", text)
         self.assertIn("browser-production:", text)
         self.assertIn("needs: [build, deploy]", text)

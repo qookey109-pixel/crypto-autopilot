@@ -666,7 +666,7 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173/
           PLAYWRIGHT_EXPECTED_CONTENT_HASH: ${{ steps.content-hash.outputs.content_hash }}
-        run: npx playwright test --workers=1
+        run: npx playwright test --workers=3
 
       - name: Stop PR browser validation server
         if: always() && github.event_name == 'pull_request'
@@ -785,7 +785,7 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: ${{ needs.deploy.outputs.page_url }}
           PLAYWRIGHT_EXPECTED_CONTENT_HASH: ${{ needs.build.outputs.content_hash }}
-        run: npx playwright test --workers=1
+        run: npx playwright test --workers=3
 
       - name: Upload production Playwright failure evidence
         if: failure()

@@ -91,6 +91,9 @@ function paperAccountIsSafe(projection) {
     && Number.isInteger(decisions.total);
 }
 
+// The table starts with one day of decisions. styles.css hides the older rows until the button is used.
+const PAPER_DECISIONS_SHOWN = 12;
+
 // The account judges the market once a day (UTC), and only that decision holds the result.
 function paperDayRegime(decision, decisions) {
   const day = value => new Date(value).toISOString().slice(0, 10);
@@ -186,6 +189,7 @@ function renderPaperAccountUnavailable(projection) {
   for (const id of ["account-position-table", "account-trade-table", "account-decision-table"]) {
     setPaperRows(id, [], "暫時無法核對。", reason);
   }
+  document.getElementById("account-decision-more").hidden = true;
 }
 
 function renderPaperAccount(projection) {
@@ -240,7 +244,7 @@ function renderPaperAccount(projection) {
   const symbol = value => `<strong>${escapeHtml(value.replace(/_USDT_PERP$/, ""))}</strong>`;
   const side = value => escapeHtml(paperLabel(PAPER_SIDES, value));
   const time = value => `<time>${escapeHtml(formatTradeTime(value))}</time>`;
-  const pnl = value => `<span class="${value < 0 ? "cell-pending" : "cell-pass"}">${paperUsd(value, { signed: true })}</span>`;
+  const pnl = value => `<span class="${value < 0 ? "cell-loss" : "cell-pass"}">${paperUsd(value, { signed: true })}</span>`;
   const price = value => number(value, 6);
 
   setPaperRows("account-position-table", positions.map(row => [
@@ -273,6 +277,7 @@ function renderPaperAccount(projection) {
       paperUsd(row.equityUsd), number(row.openPositionCount, 0), run
     ];
   }), "還沒有決策紀錄。");
+  document.getElementById("account-decision-more").hidden = decisions.recent.length <= PAPER_DECISIONS_SHOWN;
 
   renderPaperDay(decisions.recent);
   document.querySelectorAll(".account-chart").forEach(root => renderPaperAccountCurve(projection, root));
@@ -375,7 +380,7 @@ function renderPaperMarketCharts({ marketContext, marketHistory, decisions }) {
       ["BTC 收盤價", "btcClose", 1, value => `US$${paperPrice(value)}`],
       ["ETH 收盤價", "ethClose", 1, value => `US$${paperPrice(value)}`],
       ["山寨幣總市值", "altMarketCapUsd", 1e8, value => `${number(value, 0)} 億美元`],
-      ["BTC 市占率", "btcDominancePct", 1, value => `${value.toFixed(1)}%`]
+      ["BTC 市占率（固定清單）", "btcDominancePct", 1, value => `${value.toFixed(1)}%`]
     ]) {
       const points = days.map(row => ({ atMs: Date.parse(`${row.day}T00:00:00Z`), value: row[key] / scale }));
       const first = points[0].value;

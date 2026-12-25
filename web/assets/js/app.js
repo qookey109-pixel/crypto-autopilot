@@ -107,7 +107,7 @@ function renderCriticalGates(items) {
 // The gates a reader needs, in plain words. Each sentence holds only for the named state.
 const PLAIN_GATES = {
   "真實交易": ["NOT_AUTHORIZED", "真實下單", "停用", "只有虛擬資金，沒有連接任何交易帳戶。"],
-  "策略自動晉升": ["NOT_AUTHORIZED", "策略自動晉升", "停用", "策略要先通過驗證，再由人決定。"],
+  "策略自動晉升": ["NOT_AUTHORIZED", "策略自動晉升", "通過才開放", "通過全部驗證的策略會自動進入模擬帳戶，並通知你。標準不會放寬，沒通過的進不去。"],
   "Replacement Holdout": ["NOT_AUTHORIZED", "封存的驗證資料", "未打開", "留給最後的驗證，目前不准讀取。"],
   "Core100 Model Quality": ["REJECT", "預測模型", "不使用", "訓練完成，但品質沒有達到標準。"],
   "Provider 等價性": ["FAIL", "行情來源互換", "不允許", "Binance 和 Pionex 的行情有差異，兩邊分開保存。"]
@@ -468,7 +468,7 @@ function renderPaperTraining(report) {
       <td>${number(item.entry_price, 8)}</td>
       <td>${number(item.exit_price, 8)}</td>
       <td>${escapeHtml(item.exit_reason)}</td>
-      <td class="${Number(item.net_pnl_usd) >= 0 ? "cell-pass" : "cell-pending"}">${number(item.net_pnl_usd)} USD</td>
+      <td class="${Number(item.net_pnl_usd) >= 0 ? "cell-pass" : "cell-loss"}">${number(item.net_pnl_usd)} USD</td>
       <td>${number(item.r_multiple)}</td>
     </tr>`).join("") : '<tr><td colspan="8">目前沒有模擬成交</td></tr>';
 }
@@ -1751,6 +1751,13 @@ function activateView(view, { updateHistory = false } = {}) {
   pageGroup = group;
   showPageTime();
   openMenu(false);
+  if (subNav) {
+    // On a narrow phone the open tab may lie beyond the edge. Only the bar moves, not the page.
+    const tab = subNav.querySelector(`.sub-nav-item[data-view="${view}"]`);
+    const end = tab.offsetLeft - subNav.offsetLeft + tab.offsetWidth;
+    if (tab.offsetLeft - subNav.offsetLeft < subNav.scrollLeft) subNav.scrollLeft = tab.offsetLeft - subNav.offsetLeft;
+    else if (end > subNav.scrollLeft + subNav.clientWidth) subNav.scrollLeft = end;
+  }
   markCutTabs();
   document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
     const isSection = item.classList.contains("nav-item");
@@ -1762,6 +1769,7 @@ function activateView(view, { updateHistory = false } = {}) {
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
+  document.documentElement.classList.remove("opening-page");
   if (!sameGroup && !stays) globalThis.QookeyMotion?.enter(document.querySelector(".hero"));
   if (!stays) globalThis.QookeyMotion?.enter(target);
   document.title = `${titles[view] || view}｜Q 研究`;

@@ -275,15 +275,16 @@ the movement on and checks it, together with the system setting.
 
 The site serves its own copies of three open fonts, because it loads nothing from other
 sites: Geist and Geist Mono for Latin letters and numbers, Noto Sans TC for Chinese. The
-licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the 1,084
-characters that the site and the repository used on 2026-12-23, which keeps it at 300 KB. A
-character that it does not hold shows in a font of the system. To add characters, collect
-them in `characters.txt` and make the file again from the
+licences (SIL OFL 1.1) are in `web/assets/fonts/`. The Chinese file holds only the
+characters in `characters.txt` beside it, which keeps it below 400 KB. A character that it
+does not hold shows in a font of the system, which looks out of place in a heading.
+`tests/test_dashboard_fonts.py` fails when the site writes a character that is not in the
+list. Then add it to `characters.txt` and make the file again from the
 [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/notosanstc):
 
 ```bash
 fonttools varLib.instancer NotoSansTC.ttf wght=300:700 -o tc.ttf
-pyftsubset tc.ttf --text-file=characters.txt --flavor=woff2 \
+pyftsubset tc.ttf --text-file=web/assets/fonts/characters.txt --flavor=woff2 \
   --layout-features='*' --output-file=web/assets/fonts/noto-sans-tc.woff2
 ```
 

@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v33");
-@import url("./motion.css?v=pages-v33");
+@import url("./variables.css?v=pages-v34");
+@import url("./motion.css?v=pages-v34");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -316,6 +316,7 @@ tbody tr:hover > :first-child:not([colspan]) { box-shadow: inset 4px 0 0 var(--l
 td code { overflow-wrap: anywhere; word-break: break-word; }
 .cell-pass { color: var(--rise); }
 .cell-pending { color: var(--warn-text); }
+.cell-loss { color: var(--fall); }
 .empty-state { min-height: 350px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .empty-icon { margin-bottom: 15px; color: var(--muted); font-size: 48px; }
 .empty-state p { max-width: 660px; margin: 12px auto 0; color: var(--muted); }
@@ -358,25 +359,7 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
 
-/* Read-only cloud operations summary; preserve the existing research views. */
-.cloud-summary { margin-bottom: 28px; }
-.cloud-summary h2 { font-size: 28px; margin-bottom: 0; }
-.cloud-focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.cloud-focus-grid article { padding: 18px; border: 1px solid var(--line); }
-.cloud-focus-grid h3 { font-size: 17px; }
-.cloud-focus-grid strong { display: block; font-size: 21px; margin-bottom: 12px; }
-.cloud-focus-grid p, .cloud-schedule p { font-size: 16px; }
-.cloud-summary a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.cloud-schedule { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
-.cloud-schedule summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
-.cloud-schedule td, .cloud-schedule th { white-space: normal; min-width: 170px; font-size: 14px; }
-.cloud-schedule td small { display: block; margin-top: 8px; font-size: 14px; }
-@media (max-width: 850px) { .cloud-focus-grid { grid-template-columns: 1fr; } }
-
 /* Four-question overview; preserve the full research surface in disclosure. */
-.home-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.home-heading h2 { margin: 4px 0 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; }
-.home-heading .eyebrow { color: inherit; }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .home-card { display: flex; flex-direction: column; min-width: 0; margin: 0; }
 .home-card h3 { font-size: 18px; margin: 0 0 18px; }
@@ -395,12 +378,9 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 .home-details[open] > summary { border-color: var(--accent); }
 .home-details[open] > summary::after { content: "−"; }
 .home-details-content { padding-top: 24px; }
-.home-details .cloud-schedule { border-top: 0; margin-top: 0; padding-top: 0; }
 .home-details .snapshot-line { margin-top: 28px; }
 @media (max-width: 760px) {
   .home-grid { grid-template-columns: 1fr; gap: 16px; }
-  .home-heading { align-items: flex-start; }
-  .home-heading .badge { font-size: 14px; }
 }
 /* Compact readiness summary; detailed historical panels remain expandable. */
 .readiness-summary { margin-bottom: 1.25rem; }
@@ -504,7 +484,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .metric-value, .home-value, .home-time, .delivery-metrics strong,
 .vnext-market-grid h4, time, td { font-variant-numeric: tabular-nums; }
 code { font-family: var(--font-mono); overflow-wrap: anywhere; }
-.panel, .panel-header > *, .home-heading > * { min-width: 0; }
+.panel, .panel-header > * { min-width: 0; }
 .panel p, .panel li, .panel strong, .panel a { overflow-wrap: anywhere; }
 .external-research-panel { margin-bottom: 20px; padding: 16px 20px; }
 .external-research-panel .panel-header { margin-bottom: 8px; }
@@ -514,9 +494,6 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .external-research-links li { padding: 9px 12px; }
 .external-research-links a { min-height: 44px; display: flex; align-items: center; }
 .external-research-links span { font-size: 14px; }
-.system-shortcut { font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
-@media (max-width: 1100px) {
-}
 @media (max-width: 760px) {
   .external-research-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .external-research-links span { display: none; }
@@ -613,12 +590,20 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 #system { scroll-margin-top: 1400px; }
 #system:focus { outline: none; }
 
+/* theme.js sets this until the page of the address is open. */
+.opening-page :is(.hero, main, .site-footer) { visibility: hidden; }
+
 /* A block has a bar on top with its name. */
 .block { padding: 0; }
 .block-bar { min-height: 38px; padding: 7px 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--ink); background: var(--page); font-size: 14px; }
 .block-bar h2 { flex: 0 0 auto; margin: 0; font-size: 14px; letter-spacing: 0; }
 .block-bar > span:not(.badge) { color: var(--muted); }
 .block-bar .badge { white-space: nowrap; }
+@media (max-width: 560px) {
+  /* The words of the bar need the room. The marks only decorate it. */
+  .block-bar:has(> .text-action) > .block-marks { display: none; }
+  .block-bar > .text-action { margin-left: auto; white-space: nowrap; }
+}
 .block-marks { flex: 0 20 96px; height: 8px; margin-left: auto; background: linear-gradient(90deg, var(--long) 0 32%, transparent 32% 34%, var(--short) 34% 76%, transparent 76% 78%, var(--warn) 78%); }
 .block-body { padding: 24px; }
 .block-body > :first-child { margin-top: 0; }
@@ -743,7 +728,10 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .today-columns.smart-columns > section { border-left: 0; }
   .smart-columns > section + section { border-top: 1px solid var(--line); }
 }
-.smart-more { display: none; }
+.smart-more, .smart-more[hidden] { display: none; }
+/* The newest twelve decisions. The button opens the older ones on every screen. */
+.block-body:has(> .table-more[aria-expanded="false"]) #account-decision-table > tr:nth-child(n + 13) { display: none; }
+.table-more:not([hidden]) { width: 100%; min-height: 48px; padding: 12px 0; display: block; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (max-width: 560px) {
   .smart-note { padding-inline: 16px; }
   /* A phone shows the three newest trades. The button opens the rest. */
@@ -821,6 +809,13 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 #trader-benchmark { margin-top: 20px; }
 .trader-select[aria-pressed="true"] { font-weight: 700; text-decoration-thickness: 3px; }
 .trader-boundary { margin: 14px 0; padding: 12px 16px; border: 1px solid var(--line-strong); background: var(--page); font-size: 15px; }
+#trader-table td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 560px) {
+  /* The return is what a phone compares. The kind is in the buttons above, the equity in the details below. */
+  #trader-table :is(td:nth-child(2), td:nth-child(3)), table:has(> #trader-table) thead th:is(:nth-child(2), :nth-child(3)) { display: none; }
+  table:has(> #trader-table) { min-width: 640px; }
+  #trader-table th { width: 170px; }
+}
 #trader-table .percent-bar { display: block; width: 140px; margin-top: 6px; }
 .trader-strategy { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 .trader-character { font-size: 20px; font-weight: 500; }
@@ -1095,6 +1090,7 @@ a.coin-name { text-decoration: none; }
 /* The table has a page of its own, so on a desktop it uses the height of the screen. */
 @media (min-width: 761px) { #view-market .coin-scroll { max-height: max(600px, calc(100vh - 330px)); } }
 #today .view-link { min-height: 36px; margin: -7px -8px -7px 0; }
+@media (max-width: 560px) { #today .view-link { margin-left: auto; } }
 
 /* The details of a coin, in a window over the page. */
 .coin-dialog { width: min(920px, calc(100% - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 1px solid var(--ink); color: var(--ink); background: var(--card); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
