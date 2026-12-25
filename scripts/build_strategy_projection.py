@@ -337,6 +337,10 @@ QUALIFICATION_SOURCES = {
     "new_listing_short": "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
     "order_flow_rank": "research/receipts/2026-12-24-order-flow-rank-v0-1-completion.json",
     "crash_rebound": "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
+    "low_volume_reversal": (
+        "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json"
+    ),
+    "dynamic_grid": "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
     "trend_ensemble": "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
@@ -378,6 +382,8 @@ FIXED_VERSION_EVALUATIONS = {
     "new_listing_short": ("放空剛上市的幣，同時買進老幣（2020 到 2025 年）", "POSITION"),
     "order_flow_rank": ("買被主動買進的幣，放空被主動賣出的幣（2020 到 2025 年）", "POSITION"),
     "crash_rebound": ("暴跌後買進，24 小時後賣出（2020 到 2025 年）", "INTRADAY"),
+    "low_volume_reversal": ("買冷清中下跌的幣，放空冷清中上漲的幣（2020 到 2025 年）", "POSITION"),
+    "dynamic_grid": ("會自動重開的網格，只做比特幣和以太幣（對照組，2020 到 2025 年）", "INTRADAY"),
     "trend_ensemble": ("跟隨九種長度的趨勢，不設停利（2020 到 2023 年）", "POSITION"),
 }
 VERSION_NAMES = {
@@ -393,6 +399,8 @@ VERSION_NAMES = {
     "NEW_LISTING_SHORT": "上市後放空 14 天，兩邊同樣金額",
     "ORDER_FLOW_RANK": "看最近 7 天的主動買賣，兩邊各五分之一",
     "CRASH_REBOUND": "半小時跌 4% 後買進，最多 10 個幣",
+    "LOW_VOLUME_REVERSAL": "看前一天的漲跌和成交量，每天換一次",
+    "DYNAMIC_GRID": "四種網格各占一份",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
@@ -563,6 +571,10 @@ def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
             return "REJECTED", f"{len(best)} 年都有獲利，但{missed}"
         good = sum(value > 0 for value in best)
         if len(versions) == 1:
+            if "more_profit_than_holding" in (best_version.get("failed_checks") or []):
+                return "REJECTED", f"{len(best)} 年中有 {good} 年獲利，但賺得比直接持有還少"
+            if not good:
+                return "REJECTED", f"{len(best)} 年都虧損"
             return "REJECTED", f"{len(best)} 年中只有 {good} 年獲利"
         return (
             "REJECTED",
