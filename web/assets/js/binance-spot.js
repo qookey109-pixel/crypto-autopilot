@@ -1,9 +1,9 @@
-// Candles and live prices of Binance's spot market, for the chart page only. Pionex stays the
-// source of everything else: nothing from here reaches a plan, a strategy or the simulated account.
+// Candles and live prices of Binance's spot market, for what the site shows. Nothing from here
+// reaches a plan, a strategy or the simulated account. They read Pionex.
 // Binance allows this use without a key. web/README.md has the limits.
 (() => {
   const REST = "https://data-api.binance.vision/api/v3/klines";
-  const STREAM = "wss://data-stream.binance.vision/stream?streams=";
+  const STREAM = "wss://data-stream.binance.vision/stream";
   const DAY_MS = 86_400_000;
   const PAGE = 1000;
   // Bars shorter than a day of this week stay unread, because later tests need prices nobody has seen.
@@ -11,6 +11,7 @@
   const KEPT_UNTIL = Date.UTC(2026, 8, 4);
   const RETRY_MS = [2_000, 10_000, 60_000, 300_000];
   const IDLE_CLOSE_MS = 30_000;
+  const ASK_MS = 400;
   const pair = id => `${id}USDT`;
   const bar = ([timestamp, open, high, low, close, volume]) => ({
     timestamp, open: Number(open), high: Number(high), low: Number(low), close: Number(close), volume: Number(volume)
@@ -34,66 +35,130 @@
     return { bars, more: "startTime" in times || bars.length === PAGE };
   }
 
-  // One connection for the coin on the chart. It closes while the page is hidden.
-  let wanted = null;
-  let socket = null;
-  let failures = 0;
-  let retryTimer;
-  let idleTimer;
-
-  function close() {
-    clearTimeout(retryTimer);
-    const closing = socket;
-    socket = null;
-    closing?.close();
-  }
-  function connect() {
-    close();
-    if (!wanted || document.hidden) return;
-    const { id, interval, onBar, onDay, onTrade, onReturn } = wanted;
-    const name = pair(id).toLowerCase();
-    const opening = new WebSocket(`${STREAM}${name}@aggTrade/${name}@miniTicker/${name}@kline_${interval}`);
+  // One connection whose list of streams can change while it is open. It closes while the page
+  // is hidden or the list is empty.
+  function connection({ onMessage, onReturn = () => {}, onStatus = () => {} }) {
+    let wanted = new Set();
+    let sent = new Set();
+    let socket = null;
     let openedAt = null;
-    socket = opening;
-    opening.addEventListener("open", () => {
-      if (socket !== opening) return;
-      openedAt = Date.now();
-      onReturn();
+    // The page has everything up to now, so only a later opening is a return.
+    let current = false;
+    let failures = 0;
+    let messages = 0;
+    let nextAt = 0;
+    let retryTimer;
+    let idleTimer;
+    let askTimer;
+    const status = () => onStatus(openedAt !== null ? "LIVE" : document.hidden ? "PAUSED" : failures > 1 ? "UNAVAILABLE" : "CONNECTING");
+
+    function close() {
+      clearTimeout(retryTimer);
+      clearTimeout(askTimer);
+      askTimer = undefined;
+      const closing = socket;
+      socket = null;
+      openedAt = null;
+      sent = new Set();
+      closing?.close();
+    }
+    // Binance accepts five messages a second. One message can name many streams.
+    function ask() {
+      askTimer = undefined;
+      if (openedAt === null) return;
+      const [add, remove] = [[...wanted].filter(name => !sent.has(name)), [...sent].filter(name => !wanted.has(name))];
+      const [method, params] = add.length ? ["SUBSCRIBE", add] : ["UNSUBSCRIBE", remove];
+      if (!params.length) return;
+      for (const name of params) sent[add.length ? "add" : "delete"](name);
+      messages += 1;
+      socket.send(JSON.stringify({ method, params, id: messages }));
+      askTimer = setTimeout(ask, ASK_MS);
+    }
+    function connect() {
+      close();
+      if (!wanted.size || document.hidden) return;
+      // A new list does not shorten the wait after a failure.
+      if (nextAt > Date.now()) {
+        retryTimer = setTimeout(connect, nextAt - Date.now());
+        return;
+      }
+      const opening = new WebSocket(STREAM);
+      socket = opening;
+      opening.addEventListener("open", () => {
+        if (socket !== opening) return;
+        openedAt = Date.now();
+        ask();
+        if (current) onReturn();
+        current = true;
+        status();
+      });
+      opening.addEventListener("message", ({ data }) => {
+        if (socket !== opening) return;
+        let message;
+        try { message = JSON.parse(data)?.data; } catch { return; }
+        if (message?.s) onMessage(message);
+      });
+      opening.addEventListener("close", () => {
+        if (socket !== opening) return;
+        failures = openedAt !== null && Date.now() - openedAt > 60_000 ? 1 : failures + 1;
+        nextAt = Date.now() + RETRY_MS[Math.min(failures, RETRY_MS.length) - 1];
+        connect();
+        status();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      clearTimeout(idleTimer);
+      if (document.hidden) idleTimer = setTimeout(() => { close(); status(); }, IDLE_CLOSE_MS);
+      else if (wanted.size && !socket) connect();
     });
-    opening.addEventListener("message", ({ data }) => {
-      if (socket !== opening) return;
-      let message;
-      try { message = JSON.parse(data)?.data; } catch { return; }
-      if (message?.s !== pair(id)) return;
+    return {
+      watch(names) {
+        wanted = new Set(names);
+        current = openedAt !== null;
+        if (!wanted.size) close();
+        else if (!socket) connect();
+        else if (askTimer === undefined) ask();
+      }
+    };
+  }
+
+  function dayOf(message) {
+    const [price, open, high, low, turnover] = [message.c, message.o, message.h, message.l, message.q].map(Number);
+    return price > 0 ? { price, open, high, low, turnover, timeMs: message.E } : null;
+  }
+
+  // The coin on the chart.
+  let wanted = null;
+  const chart = connection({
+    onReturn: () => wanted?.onReturn(),
+    onMessage(message) {
+      if (!wanted || message.s !== pair(wanted.id)) return;
       if (message.e === "aggTrade") {
         const price = Number(message.p);
-        if (price > 0) onTrade(price);
-      } else if (message.e === "kline") {
+        if (price > 0) wanted.onTrade(price);
+      } else if (message.e === "kline" && message.k.i === wanted.interval) {
         const { t, o, h, l, c, v } = message.k;
-        onBar(bar([t, o, h, l, c, v]));
+        wanted.onBar(bar([t, o, h, l, c, v]));
       } else if (message.e === "24hrMiniTicker") {
-        const [price, open, high, low, turnover] = [message.c, message.o, message.h, message.l, message.q].map(Number);
-        if (price > 0) onDay({ price, open, high, low, turnover });
+        const day = dayOf(message);
+        if (day) wanted.onDay(day);
       }
-    });
-    opening.addEventListener("close", () => {
-      if (socket !== opening) return;
-      socket = null;
-      failures = openedAt !== null && Date.now() - openedAt > 60_000 ? 1 : failures + 1;
-      retryTimer = setTimeout(connect, RETRY_MS[Math.min(failures, RETRY_MS.length) - 1]);
-    });
-  }
+    }
+  });
   function follow(next) {
     wanted = next;
-    failures = 0;
-    clearTimeout(idleTimer);
-    connect();
+    const name = pair(next.id).toLowerCase();
+    chart.watch([`${name}@aggTrade`, `${name}@miniTicker`, `${name}@kline_${next.interval}`]);
   }
-  document.addEventListener("visibilitychange", () => {
-    clearTimeout(idleTimer);
-    if (document.hidden) idleTimer = setTimeout(close, IDLE_CLOSE_MS);
-    else if (wanted && !socket) connect();
-  });
 
-  globalThis.QookeyBinanceSpot = Object.freeze({ read, follow, stop: () => { wanted = null; close(); } });
+  // The prices of many coins, once a second, for the lists.
+  function prices({ onDay, onStatus }) {
+    const list = connection({ onStatus, onMessage(message) {
+      const day = message.e === "24hrMiniTicker" ? dayOf(message) : null;
+      if (day) onDay(message.s, day);
+    } });
+    return { watch: symbols => list.watch([...symbols].map(symbol => `${symbol.toLowerCase()}@miniTicker`)) };
+  }
+
+  globalThis.QookeyBinanceSpot = Object.freeze({ read, follow, prices, stop: () => { wanted = null; chart.watch([]); } });
 })();

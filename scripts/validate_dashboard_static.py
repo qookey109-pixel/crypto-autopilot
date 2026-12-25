@@ -46,6 +46,7 @@ CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
 PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
 COIN_PLANS = ROOT / "data" / "coin-plans" / "index.json"
 COIN_MARKET = ROOT / "data" / "coin-plans" / "market.json"
+BINANCE_PRICES = ROOT / "data" / "coin-plans" / "binance.json"
 ZEC_COMPLETION_RECEIPT = Path("research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json")
 REQUIRED = (
     ROOT / "index.html",
@@ -90,6 +91,7 @@ REQUIRED = (
     PAPER_ACCOUNT,
     COIN_PLANS,
     COIN_MARKET,
+    BINANCE_PRICES,
     ROOT / "_headers",
 )
 

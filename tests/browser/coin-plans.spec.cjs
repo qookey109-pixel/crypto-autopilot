@@ -50,8 +50,8 @@ function detail(id) {
 async function open(page, index = INDEX) {
   await page.route("**/data/coin-plans/*.json", route => {
     const name = new URL(route.request().url()).pathname.split("/").at(-1).replace(".json", "");
-    // The overview's coin table reads its own file.
-    if (name === "market") return route.fallback();
+    // The overview's coin table reads its own files.
+    if (["market", "binance"].includes(name)) return route.fallback();
     return route.fulfill({ json: name === "index" ? index : detail(name) });
   });
   await page.route("**/data/strategy-fit.json", route => route.fulfill({ json: TABLE }));
