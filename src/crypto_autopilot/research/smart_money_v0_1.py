@@ -26,8 +26,8 @@ class Entry:
 
 
 def is_perpetual(coin: str) -> bool:
-    """Spot pairs look like @107 or PURR/USDC, markets of other operators like xyz:TSLA."""
-    return not any(mark in coin for mark in "@/:")
+    """Spot looks like @107 or PURR/USDC, other operators like xyz:TSLA, predictions like #1998."""
+    return not any(mark in coin for mark in "@/:#")
 
 
 def candidates(rows: Iterable[Mapping], rules: Mapping) -> list[str]:
@@ -41,7 +41,8 @@ def candidates(rows: Iterable[Mapping], rules: Mapping) -> list[str]:
         if (account >= rules["minimum_account_usd"]
                 and profit >= rules["minimum_all_time_profit_usd"]
                 and float(month["pnl"]) > rules["minimum_month_profit_usd"]
-                and 0 < float(month["vlm"]) <= account * rules["maximum_month_volume_to_account"]):
+                and account * rules["minimum_month_volume_to_account"] <= float(month["vlm"])
+                <= account * rules["maximum_month_volume_to_account"]):
             found.append((-profit, row["ethAddress"].lower()))
     return [address for _, address in sorted(found)[:rules["count"]]]
 

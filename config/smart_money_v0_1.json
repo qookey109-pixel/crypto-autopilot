@@ -11,12 +11,14 @@
     "listed_coins": "PIONEX_PUBLIC"
   },
   "candidates": {
-    "rule": "The accounts with the largest all-time profit on the public leaderboard that still have money, made a profit in the last month and do not trade like a market maker.",
-    "minimum_account_usd": 1000000,
+    "rule": "The accounts with the largest all-time profit on the public leaderboard that still have money, made a profit in the last month and trade now and then, not like a holder or a market maker.",
+    "changed_once": "The first run on 2026-12-25 looked at 80 accounts of at least 1,000,000 USD. 42 traded too often and most others had no new entry, so the search was widened. The score rules did not change.",
+    "minimum_account_usd": 250000,
     "minimum_all_time_profit_usd": 1000000,
     "minimum_month_profit_usd": 0,
-    "maximum_month_volume_to_account": 100,
-    "count": 80
+    "minimum_month_volume_to_account": 1,
+    "maximum_month_volume_to_account": 40,
+    "count": 200
   },
   "entries": {
     "rule": "A new position from flat or from the other side. Additions within a day belong to the same entry.",

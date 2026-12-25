@@ -35,6 +35,7 @@ def test_an_entry_starts_from_flat_and_joins_additions_of_a_day() -> None:
         fill(6, 80 * HOUR, "B", 1000, -400),        # flips: only 600 opens
         fill(7, 0, "B", 10, 0, coin="ETH"),         # too small
         fill(8, 0, "B", 9000, 0, coin="@107"),      # spot
+        fill(10, 0, "B", 9000, 0, coin="#199900"),  # a prediction
         fill(9, 0, "B", 9000, 0, coin="xyz:TSLA"),  # another operator's market
     ], RULES)
     assert [(row.side, row.at_ms // HOUR, row.price, row.usd) for row in entries] == [
@@ -68,7 +69,7 @@ def leaderboard_row(address: str, *, account=5e6, profit=9e6, month=1e5, volume=
 
 def test_market_makers_and_accounts_that_lost_are_no_candidates() -> None:
     rows = [leaderboard_row(GOOD), leaderboard_row(BUSY, volume=9e8), leaderboard_row(LOSER, month=-1),
-            leaderboard_row("0x" + "d" * 40, account=50), leaderboard_row("0x" + "e" * 40, profit=2e7)]
+            leaderboard_row("0x" + "d" * 40, account=50), leaderboard_row("0x" + "f" * 40, volume=1), leaderboard_row("0x" + "e" * 40, profit=2e7)]
     assert smart.candidates(rows, CONFIG["candidates"]) == ["0x" + "e" * 40, GOOD]
 
 
