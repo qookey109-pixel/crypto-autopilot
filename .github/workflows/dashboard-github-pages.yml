@@ -196,6 +196,7 @@ jobs:
           node --check web/assets/js/paper-account.js
           node --check web/assets/js/coin-detail.js
           node --check web/assets/js/coin-plans.js
+          node --check web/assets/js/smart-money.js
           node --check web/assets/js/strategy-fit.js
           node --check web/assets/js/strategy-chart.js
           node --check web/assets/js/chart-math.js
@@ -305,6 +306,23 @@ jobs:
             cp research-league/view.json _site/data/research-league.json
           else
             echo "::warning::No research league result is stored yet"
+          fi
+
+      - name: Read the newest smart money view
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: smart-money
+          key: smart-money-v0-1-newest
+          restore-keys: smart-money-v0-1-
+
+      - name: Add the smart money view to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f smart-money/view.json ]]; then
+            cp smart-money/view.json _site/data/smart-money.json
+          else
+            echo "::warning::No smart money view is stored yet"
           fi
 
       - name: Read the newest score models
@@ -515,6 +533,11 @@ jobs:
               assert view['schema'] == f'qookey-research-{group}-view-v0.1'
               assert view['authority'] is False
               assert not any(view['safetyBoundary'].values())
+          assert Path('_site/assets/js/smart-money.js').is_file()
+          smart_money = json.loads(Path('_site/data/smart-money.json').read_text(encoding='utf-8'))
+          assert smart_money['schema'] == 'qookey-smart-money-view-v0.1'
+          assert smart_money['authority'] is False
+          assert not any(smart_money['safetyBoundary'].values())
           assert Path('_site/assets/js/coin-detail.js').is_file()
           assert Path('_site/assets/js/coin-plans.js').is_file()
           strategy_fit = json.loads(Path('_site/data/strategy-fit.json').read_text(encoding='utf-8'))

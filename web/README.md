@@ -328,12 +328,19 @@ sources. The page reads these projections and adds no result of its own:
   button shows the others. The [relay](../docs/PIONEX_PRICE_RELAY_V0_2.md) adds live
   prices for the rows on the screen, and for the 20 coins of the ticker while the
   figures at the top are on the screen. Coins without a price at Pionex are only counted.
+  Since 2026-12-25 a row shows the spot market, as the owner asked, with its own changes and
+  turnover. A coin without a spot market shows its perpetual, marked 「合約」. The rank and the
+  turnover of the whole market add both. Trading plans keep the prices of the perpetual, and
+  the details of a coin say so.
 - `coin-plans/index.json` for the tab with the coins that have a plan. The page reads it
   when that tab is opened. Each row links to the plan of its coin.
 - `cloud-runs.json` for the scheduled jobs. The System page shows the last 12
   automatic runs of each job and how many failed in a row. A job whose later manual run
   succeeded is 「已修好，等下次執行」. The health check ends red when it finds trouble in another
   job; its steps at GitHub tell that apart from a check that broke.
+- `smart-money.json` for what traders with a record of early entries hold and what
+  well-known companies and people published. It is empty in the repository. The Pages build
+  replaces it with the newest view of `smart-money-v0-1.yml`. See `docs/SMART_MONEY_V0_1.md`.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.
   It draws every strategy in one chart by the worst year of its best setting, with the

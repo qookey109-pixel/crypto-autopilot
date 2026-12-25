@@ -1,0 +1,15 @@
+{
+  "schema": "qookey-smart-money-view-v0.1",
+  "authority": false,
+  "mode": "RESEARCH_DISPLAY_ONLY",
+  "status": "NOT_BUILT",
+  "traders": null,
+  "publications": [],
+  "safetyBoundary": {
+    "strategyInput": false,
+    "paperAccountInput": false,
+    "copyTrading": false,
+    "realMoneyOrderAuthorized": false,
+    "liveTradingAuthorized": false
+  }
+}

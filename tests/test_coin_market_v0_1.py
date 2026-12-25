@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket
+from crypto_autopilot.models import Candle
 from crypto_autopilot.research.coin_market_v0_1 import WEEK_CLOSES, market_row, market_rows
 from scripts import run_coin_plans_v0_1 as runner
 
@@ -41,7 +42,7 @@ def test_recent_prices_are_the_closes_of_the_last_six_hours() -> None:
 
 def test_hourly_ticker_prices_fill_the_hours_without_a_new_bar() -> None:
     periods = {"1H": bars(90, HOUR, FULL_HOUR - 3 * HOUR)}
-    previous = {"price": 107.0, "recent": [
+    previous = {"symbol": COIN.symbol, "price": 107.0, "recent": [
         [(NOW - 5 * HOUR) // MINUTE, 105.0], [(NOW - 2 * HOUR) // MINUTE, 106.0]]}
     recent = row(periods, previous, NOW - HOUR)["recent"]
     # The bar that closed five hours ago replaces the ticker price of the same time.
@@ -78,3 +79,29 @@ def test_coin_without_a_price_is_left_out_and_counted(tmp_path: Path) -> None:
 
     (tmp_path / "market.json").write_text('{"schema": "other"}', encoding="utf-8")
     assert publish(120.0, NOW)["coins"][0]["recent"] == []
+
+
+def test_spot_replaces_the_perpetual_once_its_bars_are_known() -> None:
+    both = replace(COIN, spot_symbol="BTC_USDT", spot_price=112.0, spot_open_24h=100.0,
+                   spot_quote_amount_24h=5e5)
+    plans = {"BTC": {"1H": bars(90, HOUR), "4H": bars(90, 4 * HOUR)}}
+    before = {"pricesAtMs": NOW - 2 * HOUR, "coins": [
+        {"id": "BTC", "symbol": "BTC_USDT_PERP", "price": 7.0, "recent": []}]}
+
+    def table(spot: dict) -> dict:
+        return market_rows([both], plans, before, at_ms=NOW,
+                           spot_bars=lambda base, period: spot.get(period, ()))[0]
+
+    def candles(step: int) -> list[Candle]:
+        return [Candle(FULL_HOUR - (left + 1) * step, 1, 1, 1, 500.0 + left, 1)
+                for left in reversed(range(60))]
+
+    waiting = table({"1H": candles(HOUR)})
+    assert (waiting["symbol"], waiting["market"], waiting["price"]) == ("BTC_USDT_PERP", "PERP", 110.0)
+    shown = table({"1H": candles(HOUR), "4H": candles(4 * HOUR)})
+    assert (shown["symbol"], shown["market"], shown["price"], shown["open24h"]) == (
+        "BTC_USDT", "SPOT", 112.0, 100.0)
+    assert (shown["amount24h"], shown["turnover24h"], waiting["turnover24h"]) == (
+        500_000, 1_500_000, 1_500_000)
+    # Every earlier price is one of the spot market too.
+    assert min([*shown["week"], *(price for _, price in shown["recent"])]) >= 500
