@@ -123,8 +123,9 @@ def test_a_stored_day_may_differ_by_rounding_but_not_by_money() -> None:
         return {"traders": {name: {"equityUsd": value, "closed": []} for name, value in equity.items()}}
 
     accounts = traders.changed_accounts(
-        record(a=10_000.0, b=9_901.1, gone=1.0), record(a=10_000.0005, b=10_000.0, joined=1.0))
-    assert accounts == [{"id": "a", "changeUsd": 0.0005}, {"id": "b", "changeUsd": 98.9}]
+        record(a=10_000.0, b=9_901.1, gone=1.0), record(a=10_000.5, b=10_000.0, joined=1.0))
+    assert accounts == [{"id": "a", "changeUsd": 0.5}, {"id": "b", "changeUsd": 98.9}]
+    assert traders.changed_accounts(record(a=10_000.0), record(a=10_000.0005)) == []
     view = contest(*GOOD, record={"changedAccounts": [{"day": "2026-12-24", **row} for row in accounts]})
     [found] = daily.contest_anomalies("LEAGUE", view, daily.Prices(Path(), None))
     assert (found["kind"], found["names"], found["sinceMs"]) == ("RECALCULATED", ["B"], START)
