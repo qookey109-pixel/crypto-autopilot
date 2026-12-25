@@ -28,6 +28,7 @@ from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as idea_
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged  # noqa: E402
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
+from crypto_autopilot.research import score_models_v0_1 as score_models  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as trend  # noqa: E402
@@ -1917,12 +1918,13 @@ class ResearchTraderFeedbackTests(unittest.TestCase):
 class ResearchLeagueFeedbackTests(unittest.TestCase):
     """The league stores the same kind of day as the research traders."""
 
-    CONFIG = runner.load(SETTINGS["sources"]["research_league"])
+    CONFIG = runner.research_configs(SETTINGS["sources"])["research league"]
 
     def days(self, count: int, equity: dict[str, float], closed: dict[str, dict]) -> list[dict]:
         names = {row["id"]: row.get("candidate_id") or f"ranking-{row['lookback_days']}d-"
                  f"{row['coins']}" for row in self.CONFIG["analysts"]}
         names["equal-split"] = "equal-split"
+        names |= {row["id"]: self.CONFIG["head_table"] for row in self.CONFIG["head_traders"]}
         start = feedback.utc_ms(self.CONFIG["start_utc"])
         return [{
             "schema": feedback.TRADER_DAY, "closesAtMs": start + day * feedback.DAY_MS,
@@ -1936,13 +1938,14 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
         # What a ranking still holds is not among its closed positions.
         sold = {"netPnlUsd": -5.0, "feesUsd": 1.0, "exitReason": "ranking"}
         stopped = {**sold, "r": -1.0, "exitReason": "stop"}
-        closed = {"strongest-10": sold, "long-short-10": sold, "trend-4h": stopped}
+        closed = {"strongest-10": sold, "long-short-10": sold, "trend-4h": stopped,
+                  "head-bold": stopped}
         equity = {"strongest-10": 10_400.0, "long-short-10": 9_600.0, "trend-4h": 10_400.0,
                   "equal-split": 10_036.0}
         for count, codes in (
             (2, {}),
             (3, {"strongest-10": "PROFITABLE_SO_FAR", "long-short-10": "LOSES_AFTER_COSTS",
-                 "trend-4h": "LOSES_AFTER_COSTS"}),
+                 "trend-4h": "LOSES_AFTER_COSTS", "head-bold": "LOSES_AFTER_COSTS"}),
         ):
             record = feedback.trader_record(
                 self.days(count, equity, closed), commit=SHA, config=self.CONFIG,
@@ -1950,7 +1953,7 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
             self.assertEqual(
                 {f["strategy_id"]: f["code"] for f in record["findings"]},
                 {row["id"]: "RESEARCH_PAPER_" + codes.get(row["id"], "SAMPLE_TOO_SMALL")
-                 for row in self.CONFIG["analysts"]})
+                 for row in [*self.CONFIG["analysts"], *self.CONFIG["head_traders"]]})
             self.assertEqual(record["control"], {"id": "equal-split", "equity_usd": 10_036.0})
             self.assertFalse(any(record["authority"].values()))
         self.assertIsNone(record["traders"]["strongest-10"]["expectancy_r"])
@@ -1972,6 +1975,120 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
                              {"kind": "RESEARCH_LEAGUE", "commit": SHA, "days": 2})
             self.assertEqual(
                 runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS), [])
+
+
+class ScoreModelsFeedbackTests(unittest.TestCase):
+    """The contest of the score models is read once, at the review that its config fixed."""
+
+    CONFIG = runner.research_configs(SETTINGS["sources"])["score models"]
+    GOOD, OTHER = "trend-70-4h-both", "trend-80-4h-both"
+
+    def days(self, *, more: int = 0, equity=None, trades: int = 30, twins=None) -> list[dict]:
+        """Every day up to the review, and `more` days after it."""
+
+        start, review = (feedback.utc_ms(v) for v in (
+            self.CONFIG["start_utc"], self.CONFIG["review"]["at_utc"]))
+        count, models = (review - start) // feedback.DAY_MS, score_models.models(self.CONFIG)
+        ids = {m.model_id: "score-" + feedback.sha256_json(
+            [m.weights, m.minimum, m.period, m.sides, self.CONFIG["exits"]])[:12] for m in models}
+        value = {name: 9_900.0 for name in ids} | (
+            {self.GOOD: 10_500.0, self.OTHER: 10_100.0} if equity is None else equity)
+        lucky = {f"{name}-twin": 9_950.0 for name in ids} | (twins or {})
+        trade = {"netPnlUsd": 5.0, "feesUsd": 1.0, "r": 0.1, "exitReason": "target"}
+        return [{
+            "schema": feedback.TRADER_DAY, "closesAtMs": start + day * feedback.DAY_MS,
+            "twins": lucky,
+            "traders": {"random-twins": {
+                "candidateId": "random-twins", "equityUsd": 9_950.0, "closed": []}} | {
+                name: {"candidateId": rule, "equityUsd": value[name],
+                       "closed": [{**trade, "exitedAtMs": start + day * feedback.DAY_MS}]
+                       * (day <= trades)}
+                for name, rule in ids.items()},
+        } for day in range(1, count + more + 1)]
+
+    def record(self, days: list[dict]) -> dict | None:
+        return feedback.score_record(days, commit=SHA, config=self.CONFIG, policy=PAPER_POLICY)
+
+    def failed(self, days: list[dict]) -> dict[str, list[str]]:
+        return {f["strategy_id"]: f["measured"]["failed"] for f in self.record(days)["findings"]}
+
+    def test_each_model_names_the_conditions_that_it_missed(self) -> None:
+        others = ["PROFIT_AFTER_COSTS", "BETTER_THAN_EVERY_RANDOM_TWIN",
+                  "PROFIT_WITH_THE_OTHER_MINIMUM_SCORE"]
+        failed = self.failed(self.days())
+        self.assertEqual((len(failed), failed["balanced-70-1h-long"]), (48, others))
+        self.assertEqual((failed[self.GOOD], failed[self.OTHER]), ([], []))
+        for change, missed in (
+            ({"trades": 29}, ["ENOUGH_CLOSED_TRADES"]),
+            ({"twins": {"funding-80-1h-long-twin": 10_500.0}}, ["BETTER_THAN_EVERY_RANDOM_TWIN"]),
+            ({"equity": {self.GOOD: 10_500.0}}, ["PROFIT_WITH_THE_OTHER_MINIMUM_SCORE"]),
+        ):
+            with self.subTest(change):
+                self.assertEqual(self.failed(self.days(**change))[self.GOOD], missed)
+
+    def test_it_agrees_with_the_review_of_the_contest(self) -> None:
+        at = feedback.utc_ms(self.CONFIG["review"]["at_utc"])
+        for change in ({}, {"trades": 29}, {"twins": {"trend-70-4h-both-twin": 10_200.0}},
+                       {"equity": {self.GOOD: 10_500.0}}):
+            days = self.days(**change)
+
+            def account(name: str, value: float, **about) -> dict:
+                closed = [t for day in days for t in day["traders"].get(name, {}).get("closed", ())]
+                return {"id": name, "days": [{"atMs": at, "equityUsd": value}],
+                        "closed": closed, **about}
+
+            chosen = score_models.review(
+                [account(m.model_id, days[-1]["traders"][m.model_id]["equityUsd"],
+                         weightSet=m.weight_set, period=m.period, sides=m.sides)
+                 for m in score_models.models(self.CONFIG)],
+                [account(name, value) for name, value in days[-1]["twins"].items()],
+                at_ms=at, capital=10_000.0, minimum_closed=30)
+            self.assertEqual(
+                chosen, [name for name, missed in self.failed(days).items() if not missed])
+
+    def test_nothing_is_read_before_the_review_and_later_days_change_nothing(self) -> None:
+        days = self.days(more=3)
+        review = len(days) - 3
+        for count in (1, review - 1):
+            self.assertIsNone(self.record(days[:count]))
+        days[-1]["traders"][self.GOOD]["equityUsd"] = 1.0
+        record = self.record(days[:review])
+        self.assertEqual(self.record(days), record)
+        self.assertEqual(record["source"], {"kind": "SCORE_MODELS", "commit": SHA, "days": 56})
+        self.assertEqual(record["random_twins"], {
+            "count": 48, "best_equity_usd": 9_950.0, "median_equity_usd": 9_950.0,
+            "models_above_the_best": 2})
+        self.assertFalse(any(record["authority"].values()))
+        self.assertIn("It does not qualify a strategy", record["plan_says_next"])
+        summary = feedback.summarize([record])
+        self.assertEqual((summary["score_models"], summary["research_league"]), (record, None))
+        [used] = summary["development_data"]
+        self.assertEqual((len(used["symbols"]), used["start_utc"], used["end_exclusive_utc"]),
+                         (100, "2026-12-26T00:00:00Z", "2027-02-20T00:00:00Z"))
+
+    def test_other_rules_or_missing_twins_are_rejected(self) -> None:
+        days = self.days()
+        days[3]["traders"][self.GOOD]["candidateId"] = "score-000000000000"
+        with self.assertRaisesRegex(feedback.FeedbackError, "changed its rules"):
+            self.record(days)
+        days = self.days()
+        days[-1]["twins"] = dict(list(days[-1]["twins"].items())[1:])
+        with self.assertRaisesRegex(feedback.FeedbackError, "twins differ"):
+            self.record(days)
+        with self.assertRaisesRegex(feedback.FeedbackError, "gap"):
+            self.record(self.days()[1:])
+
+    def test_the_review_is_recorded_once(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root, branch = Path(folder, "records"), Path(folder, "scores")
+            (branch / "days").mkdir(parents=True)
+            root.mkdir()
+            days, added = self.days(more=1), []
+            for number, day in enumerate(days):
+                (branch / f"days/{number:03}.json").write_text(json.dumps(day))
+                if number >= len(days) - 3:
+                    added.append(runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS))
+            self.assertEqual(added, [[], ["scores-review"], []])
 
 
 class RunnerTests(unittest.TestCase):

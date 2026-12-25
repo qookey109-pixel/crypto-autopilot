@@ -1,0 +1,119 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-25",
+  "strategy": "DYNAMIC_GRID",
+  "repository_main_at_execution": "5d6ecf1ef4352dfa4409d11ab889b9aa34b99364",
+  "plan": "config/dynamic_grid_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-25-dynamic-grid-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51698221559,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": [
+      51694916107
+    ]
+  },
+  "report": {
+    "path": "research/receipts/2026-12-25-dynamic-grid-v0-1-report.json",
+    "sha256": "24b8dcd4d090e9851049e73bd44b22e30df8c0f84f4b72c3256b28624aa769e3",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "relabeled_as_pionex": false,
+    "coins": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "coin_months": 120,
+    "provider_requests": 480,
+    "candles": 350592,
+    "funding_rows": 10956
+  },
+  "coverage": {
+    "coins_with_candles": 2
+  },
+  "update_period": [
+    "2020-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 4,
+    "versions": {
+      "DYNAMIC_GRID": {
+        "holding": {
+          "annualized_sharpe": 0.8694614679438124,
+          "coin_year_return_pct": {
+            "BTCUSDT": [
+              167.8508836021654,
+              -49.29196047498525,
+              18.792185998753098,
+              95.66561703236889,
+              67.84848412379387
+            ],
+            "ETHUSDT": [
+              377.0850149184709,
+              -39.67708279519854,
+              7.122223369880576,
+              52.86893636986647,
+              6.452717360603244
+            ]
+          },
+          "daily_drawdown_pct": 77.2378779776538,
+          "total_return_pct": 494.2467906215634
+        },
+        "average_yearly_turnover": 132.07604985170028,
+        "outcome": "REJECT",
+        "year_return_pct": [
+          154.63803910381077,
+          -38.960272009054634,
+          14.289020792549568,
+          95.69553916215665,
+          32.9046382623694
+        ],
+        "year_buy_and_hold_return_pct": [
+          281.5558340885342,
+          -43.372301646051945,
+          14.254151480159937,
+          75.42713453332284,
+          37.21799764471856
+        ],
+        "total_return_pct": 362.02071353328995,
+        "total_return_with_stress_costs_pct": 213.81540224865466,
+        "annualized_sharpe": 0.8119569078949626,
+        "daily_drawdown_pct": 74.49323707696718,
+        "worst_day_pct": -20.449114867007374,
+        "average_exposure": 0.8846982337615469,
+        "result_parts_pct": {
+          "fees": -33.01901246292507,
+          "funding": -125.359380585509,
+          "price": 501.5340881950283,
+          "slippage": -33.01901246292507
+        },
+        "alpha_used": 0.0033333333333333335,
+        "bootstrap_p_value": 0.035,
+        "failed_checks": [
+          "better_sharpe_than_holding",
+          "mean_return_is_significant",
+          "more_profit_than_holding",
+          "profit_in_every_year"
+        ],
+        "settings_with_profit_in_every_year": 0
+      }
+    }
+  },
+  "decision": "The restarting grid stays a control and no version of it is tested again on these years. It passed two of six checks. It earned 362.0 percent in five years after costs and funding, and holding the same two coins earned 494.2 percent. Its return for its swings was lower as well (Sharpe ratio 0.81 against 0.87), and its largest fall was 74.5 percent against 77.2. The reason is the rule for a break of the bottom. The old grids keep their coins, so 88 percent of the money was in the coins on average. From 2022-08 to 2023-07 all money was stuck in them and the grids earned the same as holding. On Bitcoin the grids did better than holding from 2023-08 to 2024-07, 137.6 against 95.7 percent, but that is one year of one coin, chosen after the result. Two limits belong to these numbers: the mean of the eight accounts moves money between them every day without costs, and the holder's figures do the same between the two coins. The first run stopped before a result. Its only output was an error, and the correction changed no rule or limit. A separate count of all purchases, sales and payments on made-up prices gave the same account value.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
