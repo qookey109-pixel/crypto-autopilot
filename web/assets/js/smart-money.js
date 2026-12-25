@@ -1,123 +1,83 @@
-// The smart-money part of the overview: what traders with a record of early entries hold, and
-// what a well-known company published. Display only. Nothing here reaches a strategy
+// The smart-money part of the overview: which coins a few well-known people bought or sold,
+// what they said, and whom ZachXBT warned about. Display only. Nothing here reaches a strategy
 // or the simulated account. Loaded before app.js, which supplies fetchJson and formatTradeTime.
 
-const SMART_SIDES = { LONG: ["做多", "long"], SHORT: ["做空", "short"] };
+const SMART_ACTIONS = {
+  BUY: ["買進", "long"], SELL: ["賣出", "short"], LONG: ["做多", "long"], SHORT: ["做空", "short"],
+  TO_EXCHANGE: ["轉到交易商", ""], FROM_EXCHANGE: ["從交易所提出", ""],
+};
+const SMART_BASIS = {
+  TRACKED_WALLET: "追蹤者標記的錢包，本人未證實",
+  COMPANY: "公司的買賣，不是個人",
+};
 // The view is refreshed every hour. Later than this means that several runs were missed.
 const SMART_LATE_MS = 6 * 60 * 60 * 1000;
-const SMART_LINK = /^https:\/\/www\.sec\.gov\//;
+const SMART_DAY_MS = 24 * 60 * 60 * 1000;
 
-const smartIsSafe = data => data?.schema === "qookey-smart-money-view-v0.1" && data.authority === false
-  && data.mode === "RESEARCH_DISPLAY_ONLY" && Array.isArray(data.publications)
+const smartIsSafe = data => data?.schema === "qookey-smart-money-view-v0.2" && data.authority === false
+  && data.mode === "RESEARCH_DISPLAY_ONLY"
+  && ["events", "people", "statements", "warnings"].every(part => Array.isArray(data[part]))
   && Object.values(data.safetyBoundary || { missing: true }).every(value => value === false);
 
-const smartUsd = value => (value >= 1e8 ? `$${(value / 1e8).toFixed(1)} 億`
-  : `$${(value / 1e4).toLocaleString("en-US", { maximumFractionDigits: 0 })} 萬`);
+const smartCount = value => (value >= 1e8 ? `${(value / 1e8).toFixed(2)} 億`
+  : value >= 1e5 ? `${(value / 1e4).toLocaleString("en-US", { maximumFractionDigits: 1 })} 萬`
+    : value.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ");
 const smartPercent = value => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(1)}%`;
-const smartPrice = value => globalThis.QookeyLiveMarket.formatPrice(value);
-const smartAddress = address => `${address.slice(0, 6)}…${address.slice(-4)}`;
+const smartPrice = value => `$${globalThis.QookeyLiveMarket.formatPrice(value)}`;
 
-function smartSide(side) {
-  const [label, tone] = SMART_SIDES[side];
-  return homeNode("span", `smart-side ${tone}`, label);
-}
-
-// How far the price has moved in the direction of the position since the entry.
-function smartGain(side, entry, price) {
-  if (!entry || !price) return "";
-  const gain = (price / entry - 1) * (side === "LONG" ? 100 : -100);
-  return homeNode("span", `change ${gain < 0 ? "fall" : gain > 0 ? "rise" : ""}`, smartPercent(gain));
-}
-
-// Only a coin that Pionex lists has details to open.
-function smartCoinRow(row, title, note, end) {
-  const parts = [globalThis.QookeyLiveMarket.coinMark(row.coin),
-    homeNode("span", "smart-what", homeNode("strong", "", row.coin, " ", ...title), homeNode("small", "", note)), end];
-  if (!row.listed) return homeNode("li", "", ...parts);
-  const link = homeNode("a", "", ...parts);
-  link.href = `#market/${encodeURIComponent(row.coin)}`;
+function smartRow(url, ...parts) {
+  if (!/^https:\/\//.test(url)) return homeNode("li", "", ...parts);
+  const link = homeLink("", url);
+  link.append(...parts);
   return homeNode("li", "", link);
 }
 
-function smartHeld(row) {
-  const side = row.long.traders === row.short.traders
-    ? (row.long.usd >= row.short.usd ? "LONG" : "SHORT") : row.long.traders > row.short.traders ? "LONG" : "SHORT";
-  const main = side === "LONG" ? row.long : row.short;
-  const other = side === "LONG" ? row.short : row.long;
-  const count = homeNode("span", `smart-side ${SMART_SIDES[side][1]}`, `${main.traders} 人${SMART_SIDES[side][0]}`);
-  return smartCoinRow(row, [count],
-    `${other.traders ? `${other.traders} 人${side === "LONG" ? "做空" : "做多"}，` : ""}均價 ${smartPrice(main.entryPrice)}，共 ${smartUsd(main.usd)}`,
-    smartGain(side, main.entryPrice, row.price));
+function smartHeadline(row) {
+  const title = homeNode("small", "", row.title);
+  title.lang = "en";
+  return title;
 }
 
-const smartEntry = row => smartCoinRow(row, [smartSide(row.side), homeNode("small", "", `　${row.trader} 號`)],
-  `${homeTime(row.atMs)}　${smartPrice(row.price)}　${smartUsd(row.usd)}`,
-  smartGain(row.side, row.price, row.priceNow));
-
-function smartPublication(row) {
-  const text = `最新公司公告（持有 ${row.coin}）`;
-  const what = homeNode("span", "smart-what", homeNode("strong", "", row.name), homeNode("small", "", text),
-    homeNode("small", "", homeTime(row.atMs)));
-  if (!SMART_LINK.test(row.url)) return homeNode("li", "", what);
-  const link = homeLink("", row.url);
-  link.append(what, homeNode("span", "", "↗"));
-  return homeNode("li", "", link);
+// How far the price of the coin moved since the news, whoever was right.
+function smartEvent(row) {
+  const [action, tone] = SMART_ACTIONS[row.action];
+  const stable = row.coin === "USD";
+  const coin = stable ? "穩定幣" : row.coin;
+  const size = [row.amount && `${smartCount(row.amount)}枚`, row.usd && `約 ${smartCount(row.usd)}美元`];
+  const facts = [homeTime(row.atMs), ...size, row.price && `當時 ${smartPrice(row.price)}`].filter(Boolean).join("　");
+  const change = row.price && row.priceNow ? (row.priceNow / row.price - 1) * 100 : null;
+  return smartRow(row.url, ...(stable ? [] : [globalThis.QookeyLiveMarket.coinMark(row.coin)]),
+    homeNode("span", "smart-what",
+      homeNode("strong", "", `${row.name} `, homeNode("span", `smart-side ${tone}`, action), ` ${coin}`),
+      homeNode("small", "", facts), smartHeadline(row),
+      homeNode("small", "", `${row.source} ↗　${SMART_BASIS[row.basis]}${stable || row.listed ? "" : "　Pionex 沒有合約"}`)),
+    change === null ? "" : homeNode("span", `change ${change < 0 ? "fall" : change > 0 ? "rise" : ""}`, smartPercent(change)));
 }
 
-function smartTrader(trader) {
-  const { record } = trader;
-  const table = homeNode("table", "");
-  const head = homeNode("tr", "", ...["幣種", "部位", "占帳戶", "進場均價", "現價", "目前賺賠"].map(text => {
-    const cell = homeNode("th", "", text);
-    cell.scope = "col";
-    return cell;
-  }));
-  table.append(homeNode("thead", "", head), homeNode("tbody", "", ...trader.positions.map(row => homeNode("tr", "",
-    homeNode("td", "", homeNode("strong", "", row.coin), " ", smartSide(row.side)),
-    homeNode("td", "", smartUsd(row.usd)),
-    homeNode("td", "", row.accountShare === null ? "—" : `${(row.accountShare * 100).toFixed(0)}%`),
-    homeNode("td", "", smartPrice(row.entryPrice), ...(row.openedAtMs
-      ? [homeNode("br", ""), homeNode("small", "", homeTime(row.openedAtMs))] : [])),
-    homeNode("td", "", smartPrice(row.price)),
-    homeNode("td", "", smartGain(row.side, row.entryPrice, row.price))))));
-  const wrap = homeNode("div", "table-wrap", table);
-  wrap.tabIndex = 0;
-  wrap.setAttribute("role", "region");
-  wrap.setAttribute("aria-label", `${trader.number} 號的持倉`);
-  const more = trader.positionCount - trader.positions.length;
-  return homeNode("article", "smart-trader",
-    homeNode("h4", "", `${trader.number} 號　`, homeLink(`${smartAddress(trader.address)} ↗`,
-      `https://app.hyperliquid.xyz/explorer/address/${trader.address}`)),
-    homeNode("small", "", `過去 90 天進場 ${record.entries} 次，${Math.round(record.hitRate * 100)}% 在 3 天後比那個幣平常的走勢好，中位數多 ${(record.medianGain * 100).toFixed(1)}%。`),
-    trader.positions.length ? wrap : homeNode("p", "", "目前沒有 1 萬美元以上的永續合約持倉。"),
-    ...(more > 0 ? [homeNode("small", "", `還有 ${more} 個較小的持倉。`)] : []));
+function smartPerson(row) {
+  const days = row.lastAtMs ? Math.floor((Date.now() - row.lastAtMs) / SMART_DAY_MS) : null;
+  const last = days === null ? "目前查不到最近的買賣" : days < 1 ? "24 小時內有動作" : `${days} 天前有動作`;
+  return homeNode("li", "", homeNode("span", "smart-what", homeNode("strong", "", row.name),
+    homeNode("small", "", row.style), homeNode("small", "", last)));
 }
 
-function smartNote(traders) {
-  if (!traders) return "只供參考，不是買賣建議，也不會影響模擬帳戶。";
-  const after = traders.afterChoice;
-  return `只看 ${traders.traders.length} 位交易員：從 Hyperliquid 公開排行榜的 ${traders.checked} 個大帳戶中，選出過去進場後最常領先的，每週重選。`
-    + (after.entries ? `入選後的新進場已滿 3 天的有 ${after.entries} 次，${Math.round(after.hitRate * 100)}% 領先。`
-      : "入選後的新進場還沒有滿 3 天的，所以還不知道這個挑法準不準。")
-    + "過去領先可能只是運氣。他們也可能在別的地方有相反的部位。只供參考，不是買賣建議，也不會影響模擬帳戶。";
-}
+const smartArticle = row => smartRow(row.url, homeNode("span", "smart-what",
+  ...(row.name ? [homeNode("strong", "", row.name)] : []), smartHeadline(row),
+  homeNode("small", "", `${homeTime(row.atMs)}　${row.source} ↗`)));
 
 function renderSmartMoney(data) {
-  const fill = (id, rows, empty) => document.getElementById(id)
-    .replaceChildren(...(rows.length ? rows : [homeNode("li", "", empty)]));
   const safe = smartIsSafe(data);
-  const traders = safe ? data.traders : null;
-  const waiting = !safe ? "暫時讀不到。" : traders ? "" : "第一次資料還在準備。";
-  const late = traders && Date.now() - traders.readAtMs > SMART_LATE_MS;
-  document.getElementById("smart-money-time").textContent = traders
-    ? `${late ? "目前讀不到新的，停在 " : ""}${homeTime(traders.readAtMs)}${late ? "" : " 更新"}` : waiting;
-  const none = traders && !traders.traders.length ? "目前沒有帳戶通過挑選。" : "";
-  fill("smart-coins", (traders?.coins ?? []).slice(0, 6).map(smartHeld), waiting || none || "目前沒有 1 萬美元以上的持倉。");
-  fill("smart-entries", (traders?.entries ?? []).slice(0, 6).map(smartEntry), waiting || none || "7 天內沒有新進場。");
-  fill("smart-public", (safe ? data.publications : []).map(smartPublication), safe ? "還沒有公告。" : waiting);
-  document.getElementById("smart-traders").hidden = !traders?.traders.length;
-  document.getElementById("smart-trader-list").replaceChildren(...(traders?.traders ?? []).map(smartTrader));
-  document.getElementById("smart-note").textContent = smartNote(traders);
+  const ready = safe && Boolean(data.readAtMs);
+  const waiting = !safe ? "暫時讀不到。" : "第一次資料還在準備。";
+  const fill = (id, rows, show, empty) => document.getElementById(id)
+    .replaceChildren(...(ready && rows.length ? rows.map(show) : [homeNode("li", "", ready ? empty : waiting)]));
+  const late = ready && Date.now() - data.readAtMs > SMART_LATE_MS;
+  document.getElementById("smart-money-time").textContent = ready
+    ? `${late ? "目前讀不到新的，停在 " : ""}${homeTime(data.readAtMs)}${late ? "" : " 更新"}` : waiting;
+  fill("smart-events", data?.events, smartEvent, "最近 60 天查不到買賣。");
+  fill("smart-people", data?.people, smartPerson, "還沒有名單。");
+  fill("smart-statements", data?.statements, smartArticle, "最近 60 天沒有新的。");
+  fill("smart-warnings", data?.warnings, smartArticle, "最近 60 天沒有新的。");
 }
 
 async function loadSmartMoney() {

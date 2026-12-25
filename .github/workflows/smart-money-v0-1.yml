@@ -1,5 +1,5 @@
 name: Smart money V0.1
-# Reads public trader positions and SEC filings for the overview page. Display only.
+# Reads public headlines about a few well-known people for the overview page. Display only.
 # The hourly coin plan refresh starts it. A missed or late run keeps the last answer, with its time.
 on:
   workflow_dispatch:
@@ -11,8 +11,7 @@ jobs:
   refresh:
     if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # The weekly choice of traders waits for Hyperliquid's request limit. Other runs take a minute.
-    timeout-minutes: 90
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
