@@ -2,7 +2,7 @@
 
 Hyperliquid publishes the positions and trades of every account. Once a week this looks
 for accounts whose entries were early, and every hour it reads what they hold. It also
-reads new SEC filings and articles. It needs no key and nothing here reaches a strategy
+reads new SEC filings. It needs no key and nothing here reaches a strategy
 or the simulated account.
 """
 from __future__ import annotations
@@ -10,11 +10,9 @@ from __future__ import annotations
 import argparse
 import json
 import time
-import xml.etree.ElementTree as ElementTree
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
@@ -30,7 +28,7 @@ SAFETY_BOUNDARY = {
     "strategyInput": False, "paperAccountInput": False, "copyTrading": False,
     "realMoneyOrderAuthorized": False, "liveTradingAuthorized": False,
 }
-ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, ElementTree.ParseError)
+ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError)
 # What a request costs before its answer is known, and the answer's rows that cost one more.
 WEIGHTS = {"allMids": (2, None), "clearinghouseState": (2, None),
            "userFillsByTime": (20, 20), "candleSnapshot": (20, 60)}
@@ -217,18 +215,6 @@ def utc_ms(text: str) -> int:
     return round(datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() * 1000)
 
 
-def read_article(writer: Mapping[str, Any], fetcher: Callable[..., bytes]) -> dict[str, Any]:
-    item = ElementTree.fromstring(fetcher(writer["feed"])).find("channel/item")
-    if item is None:
-        raise ValueError("The feed has no article")
-    url = item.findtext("link", "")
-    if not url.startswith("https://"):
-        raise ValueError("The article has no safe address")
-    published = parsedate_to_datetime(item.findtext("pubDate", ""))
-    return {"id": writer["id"], "kind": "ARTICLE", "name": writer["name"], "coin": None,
-            "atMs": round(published.timestamp() * 1000), "url": url, "title": item.findtext("title", "")[:120]}
-
-
 def warn(text: str) -> None:
     print(f"::warning::{text}")
 
@@ -253,14 +239,13 @@ def refresh(folder: Path, *, now_ms: int, config: Mapping[str, Any], fetcher: Ca
     except ERRORS as error:
         # The last answer stays on the page with its own time.
         warn(f"Hyperliquid: {error!r}")
-    known = {row["id"]: row for row in parts.get("publications", [])}
+    wanted = {row["id"] for row in config["companies"]}
+    known = {row["id"]: row for row in parts.get("publications", []) if row["id"] in wanted}
     if now_ms - state.get("publicationsAtMs", 0) >= config["limits"]["publications_every_hours"] * smart.HOUR_MS - 600_000:
-        jobs = [(row, lambda row=row: read_company(row, config, fetcher)) for row in config["companies"]]
-        jobs += [(row, lambda row=row: read_article(row, fetcher)) for row in config["writers"]]
-        for source, read in jobs:
+        for source in config["companies"]:
             sleep(1 / config["limits"]["sec_requests_per_second"])
             try:
-                known[source["id"]] = read()
+                known[source["id"]] = read_company(source, config, fetcher)
                 worked = True
             except ERRORS as error:
                 warn(f"{source['id']}: {error!r}")

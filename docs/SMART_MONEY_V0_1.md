@@ -7,7 +7,7 @@ CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / USD 0。放在總覽頁，只供觀�
 - 計算：`src/crypto_autopilot/research/smart_money_v0_1.py`
 - 執行：`scripts/run_smart_money_v0_1.py`、`.github/workflows/smart-money-v0-1.yml`
 
-Q 在 2026-12-25 希望名單大約六人或更少，所以頁面上最多六位：4 個交易員、Strategy 和 Arthur Hayes。200 個帳戶只是篩選範圍，不會顯示。
+Q 在 2026-12-25 希望名單大約六人或更少，所以頁面上最多五位：4 個交易員和 Strategy。200 個帳戶只是篩選範圍，不會顯示。
 
 ## 怎麼挑交易員
 
@@ -23,12 +23,11 @@ Hyperliquid 公開每個帳戶的持倉和成交，所以可以用紀錄挑人�
 
 交易太頻繁、超過 4 頁成交的帳戶會略過，因為沒有人能跟著看。
 
-## 公開人物與公司
+## 公開公司
 
 | 對象 | 來源 | 顯示 |
 | --- | --- | --- |
 | Strategy（Michael Saylor） | SEC EDGAR 的 8-K | 最新公告的時間和連結。SEC 只讓留下聯絡方式的程式讀公告內文，所以不顯示買入數量 |
-| Arthur Hayes | 本人的 Substack | 新文章標題，不算成交 |
 
 公司買入不等於 Michael Saylor 個人買入。
 
@@ -36,7 +35,7 @@ Hyperliquid 公開每個帳戶的持倉和成交，所以可以用紀錄挑人�
 
 - James Wynn、AguilaTrades：公開報導的高槓桿交易虧損很大，不是提早進場的紀錄。
 - Garrett Jin 關聯錢包：[Bubblemaps 估計](https://crypto.news/trader-linked-to-whale-now-down-128-million-after-eth-wipeout/)整體虧損約 1.28 億美元，錢包歸屬也有爭議。
-- Arthur Hayes 的錢包：[BeInCrypto 重建 124 筆交易](https://beincrypto.com/is-arthur-hayes-cryptos-jim-cramer/)，估計整體虧損約 247 萬美元，所以只看文章，不看跟單。
+- Arthur Hayes：[BeInCrypto 重建 124 筆交易](https://beincrypto.com/is-arthur-hayes-cryptos-jim-cramer/)，估計整體虧損約 247 萬美元，所以不看他的錢包。他的 Substack 拒絕 GitHub 執行機讀取，所以文章也不顯示。
 - GCR、Andrew Kang、Doctor Profit：沒有免費、可核實、能自動讀取的近期持倉。
 - BitMine、Forward Industries：固定買同一個幣，看不出進場時機。
 - 川普家族、Metaplanet、Capital B：申報太舊，或更新太少。
@@ -47,7 +46,6 @@ Hyperliquid 公開每個帳戶的持倉和成交，所以可以用紀錄挑人�
 | --- | --- | --- |
 | [Hyperliquid](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits) | 每個 IP 每分鐘權重 1,200 | 最多 800。每小時約 200，每週重選一次需要較久 |
 | [SEC EDGAR](https://www.sec.gov/os/accessing-edgar-data) | 每秒 10 個請求 | 每秒最多 2 個，每 3 小時讀一次 |
-| Substack | 沒有公布 | 每 3 小時 1 個請求 |
 
 每小時的幣種更新會啟動它。公開儲存庫的標準 GitHub 執行機免費，額外費用是 US$0。
 

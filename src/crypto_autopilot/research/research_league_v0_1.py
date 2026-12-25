@@ -13,7 +13,7 @@ import statistics
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, ClassVar
 
 from crypto_autopilot.backtest import BacktestTrade
 from crypto_autopilot.models import Candle
@@ -168,6 +168,8 @@ class Ranking:
     leverage: float
     short_weakest: bool
     market_average_days: int | None
+    exit_reason: ClassVar[str] = "ranking"
+    style: ClassVar[str | None] = None
 
     @property
     def candidate_id(self) -> str:
@@ -182,6 +184,8 @@ class FundingRanking:
     name: str
     candidate_id: str
     plan: Mapping[str, Any]
+    exit_reason: ClassVar[str] = "funding_ranking"
+    style: ClassVar[str | None] = "FUNDING_RANKING"
 
 
 class FundingLane(funding_rank.Lane):
@@ -282,7 +286,6 @@ def ranking_account(
     """
     fee, slippage = cost["fee"] / 10_000, cost["slippage"] / 10_000
     lanes, equity = market.market.lanes, capital
-    by_funding = isinstance(analyst, FundingRanking)
     held: dict[int, float] = {}
     books: dict[int, dict[str, Any]] = {}
     rows, values = [], []
@@ -307,7 +310,7 @@ def ranking_account(
         paid = pay(i, abs(held[i]))
         at = (price(i, day) if day < lanes[i].after else lanes[i].closes[-1])
         rows.append({**books.pop(i), "exitedAtMs": day * DAY_MS, "exitPrice": at,
-                     "exitReason": "funding_ranking" if by_funding else "ranking"})
+                     "exitReason": analyst.exit_reason})
         return paid
 
     for day, target in zip(market.days, market.targets(analyst), strict=True):
@@ -346,7 +349,7 @@ def ranking_account(
     return base.account_row({
         "id": analyst.analyst_id, "name": analyst.name, "horizon": horizon(None),
         "candidateId": analyst.candidate_id, "maximumHoldingHours": None,
-        **({"style": "FUNDING_RANKING"} if by_funding else {}),
+        **({"style": analyst.style} if analyst.style else {}),
     }, rounded, values[:market.whole_days], round(equity, 4), capital=capital, start_ms=start_ms)
 
 

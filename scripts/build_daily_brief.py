@@ -124,6 +124,7 @@ def contest_anomalies(
     if data["status"] != "READY":
         return []
     initial, through = data["initialEquityUsd"], data["dataThroughMs"]
+    everyone = [*data["traders"], *data.get("headTraders", []), *data.get("lateTraders", [])]
     found: list[dict[str, Any]] = []
 
     def add(kind: str, row: Mapping[str, Any], since: int) -> None:
@@ -135,8 +136,9 @@ def contest_anomalies(
             same["sinceMs"] = min(same["sinceMs"], since)
 
     comparable = abs(through - prices.at_ms) <= PRICES_TOGETHER_MS
-    for row in [*data["traders"], *data.get("headTraders", [])]:
-        days = [(data["startMs"], initial), *((day["atMs"], day["equityUsd"]) for day in row["days"])]
+    for row in everyone:
+        # An analyst that joined later has a start of its own.
+        days = [(row.get("startMs", data["startMs"]), initial), *((day["atMs"], day["equityUsd"]) for day in row["days"])]
         if through > days[-1][0]:
             days.append((through, row["equityUsd"]))
         if (since := jump_since(days)) is not None:
@@ -144,6 +146,8 @@ def contest_anomalies(
         # Older closed trades are left out of the view, so their sum is unknown then.
         if row["closedCount"] == len(row["closed"]):
             trades = sum(trade["netPnlUsd"] for trade in (*row["closed"], *row["open"]))
+            # The short sale of new coins buys old coins beside it, which are no trades of its own.
+            trades += row.get("hedgePnlUsd", 0)
             if abs(initial + trades - row["equityUsd"]) > MAXIMUM_MONEY_GAP * initial:
                 add("MONEY", row, through)
         gaps = [abs(trade["markPrice"] / prices.newest[trade["coin"]] - 1)
@@ -156,7 +160,7 @@ def contest_anomalies(
             add("PRICE", row, through)
     # The page shows the names. A change of a fraction of a dollar is rounding, not a fault.
     names = {row["id"]: row["name"] for row in
-             [*data["traders"], *data.get("headTraders", []), *([data["control"]] if "control" in data else [])]}
+             [*everyone, *([data["control"]] if "control" in data else [])]}
     changed = [row for row in (data.get("record") or {}).get("changedAccounts", [])
                if abs(row["changeUsd"]) > MAXIMUM_RECORD_CHANGE * initial]
     if changed:

@@ -100,6 +100,18 @@ def test_a_trade_outside_the_bar_of_its_time_is_impossible(site) -> None:
     assert daily.build(site(LEAGUE=contest(*GOOD, row)), NOW)["anomalies"] == []
 
 
+def test_an_analyst_that_joined_later_is_checked_but_not_ranked(site) -> None:
+    row = {**account("x", 10_100, [10_150]), "startMs": START + DAY, "hedgePnlUsd": 60.0}
+    for trade in row["open"]:
+        trade["netPnlUsd"] = 40 / 3
+    row["days"][0]["atMs"] = START + 2 * DAY
+    brief = daily.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)
+    assert brief["anomalies"] == [] and brief["league"]["analysts"] == 3
+    row["hedgePnlUsd"] = 0.0
+    [found] = daily.build(site(LEAGUE=contest(*GOOD, lateTraders=[row])), NOW)["anomalies"]
+    assert (found["kind"], found["names"]) == ("MONEY", ["X"])
+
+
 def test_a_jump_leaves_the_alert_after_two_days(site) -> None:
     old = account("x", 14_000, [14_000, 14_000, 14_000, 14_000])
     late = contest(*GOOD, old, dataThroughMs=START + 5 * DAY)

@@ -92,12 +92,14 @@ def test_coins_with_more_holders_come_first_and_keep_both_sides() -> None:
     assert held["c"][0]["gainPct"] == pytest.approx(100 / 13)
 
 
+FILINGS = {"form": ["4", "8-K", "8-K"], "accessionNumber": ["1-26-1", "0001-26-2", "0001-26-1"],
+           "acceptanceDateTime": ["2026-12-22T00:00:00.000Z", "2026-12-21T13:45:21.000Z", "2026-12-14T13:45:21.000Z"],
+           "primaryDocument": ["a.xml", "form8-k.htm", "old.htm"]}
+
+
 def test_a_filing_links_to_the_newest_report_of_current_events() -> None:
-    recent = {"form": ["4", "8-K", "8-K"], "accessionNumber": ["1-26-1", "0001-26-2", "0001-26-1"],
-              "acceptanceDateTime": ["2026-12-22T00:00:00.000Z", "2026-12-21T13:45:21.000Z", "2026-12-14T13:45:21.000Z"],
-              "primaryDocument": ["a.xml", "form8-k.htm", "old.htm"]}
     item = runner.read_company(CONFIG["companies"][0], CONFIG,
-                               lambda url: json.dumps({"filings": {"recent": recent}}).encode())
+                               lambda url: json.dumps({"filings": {"recent": FILINGS}}).encode())
     assert item["url"] == "https://www.sec.gov/Archives/edgar/data/1050446/0001262/form8-k.htm"
     assert item["atMs"] == 1_797_860_721_000
 
@@ -124,15 +126,13 @@ class Web:
         self.asked.append(kind)
         if any(part in url for part in self.down):
             raise OSError("down")
-        return json.dumps(self.answer(url, body)).encode() if "substack" not in url else (
-            b"<rss><channel><item><title>Santa</title><link>https://cryptohayes.substack.com/p/a</link>"
-            b"<pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>")
+        return json.dumps(self.answer(url, body)).encode()
 
     def answer(self, url: str, body: dict | None) -> object:
         if url.endswith("leaderboard"):
             return {"leaderboardRows": [leaderboard_row(GOOD), leaderboard_row(BUSY, profit=8e6)]}
         if body is None:
-            raise OSError("no such page")
+            return {"filings": {"recent": FILINGS}}
         if body["type"] == "allMids":
             return {"SOL": str(self.price(NOW)), "@107": "1"}
         if body["type"] == "clearinghouseState":
@@ -161,7 +161,7 @@ def test_the_early_trader_is_chosen_once_a_week_and_read_every_hour(tmp_path: Pa
     assert trader["address"] == GOOD and trader["record"]["hitRate"] == 1
     assert trader["positions"][0]["listed"] is True
     assert traders["afterChoice"]["entries"] == 0  # Earlier entries do not prove the choice.
-    assert view["publications"][0]["title"] == "Santa"
+    assert view["publications"][0]["id"] == "strategy"
     json.dumps(view, allow_nan=False)
 
     web.asked.clear()
@@ -189,7 +189,7 @@ def test_a_source_that_is_down_keeps_the_last_answer_with_its_time(tmp_path: Pat
     web.down = {"hyperliquid"}
     view = refresh(tmp_path, web, NOW + 5 * HOUR)
     assert view["traders"]["readAtMs"] == NOW
-    web.down = {"hyperliquid", "substack"}
+    web.down = {"hyperliquid", "sec.gov"}
     with pytest.raises(SystemExit):
         refresh(tmp_path, web, NOW + 9 * HOUR)
 

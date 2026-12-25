@@ -23,9 +23,11 @@ from run_github_paper_remote_pilot_v0_1 import REMOTE, REPO, SHA, check_paper_pu
 from run_trend_family_evaluation_v0_1 import load_plan
 
 from crypto_autopilot.exchanges.pionex_public import PionexAPIError
+from crypto_autopilot.exchanges.pionex_usdt_pairs import PERP_SUFFIX, load_pair_rules
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import hedged_funding_analyst_v0_1 as hedge
+from crypto_autopilot.research import new_listing_analyst_v0_1 as listing
 from crypto_autopilot.research import research_head_trader_v0_1 as head_trader
 from crypto_autopilot.research import research_league_v0_1 as league
 from crypto_autopilot.research import research_traders_v0_1 as traders
@@ -35,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/research_traders_v0_1.json"
 LEAGUE = "config/research_league_v0_1.json"
 HEADS = "config/research_head_traders_v0_1.json"
+LISTINGS = "config/research_new_listing_v0_1.json"
 VIEW_SCHEMAS = {CONFIG: "qookey-research-traders-view-v0.1",
                 LEAGUE: "qookey-research-league-view-v0.1"}
 STEP_MS, DAY_MS, SPOT_STEP_MS = traders.STEP_MS, traders.DAY_MS, hedge.BAR_MS
@@ -116,6 +119,27 @@ def simulate(
     return traders.simulate(
         load_traders(config), series, start_ms=start, end_ms=end,
         capital=float(config["virtual_equity_usd"]), cost=config["costs_bps_per_side"], risk=risk)
+
+
+def load_listing_analyst(listings: Mapping[str, Any]) -> listing.NewListingShort:
+    entry = listings["analyst"]
+    analyst = listing.NewListingShort(entry["id"], entry["name"], entry["candidate_id"],
+                                      load_plan(entry["plan"]))
+    require(analyst.setting.setting_id == entry["candidate_id"], "The new-coin setting changed")
+    return analyst
+
+
+def simulate_listings(
+    listings: Mapping[str, Any], config: Mapping[str, Any],
+    series: Mapping[str, traders.RunningSeries], new: Mapping[str, listing.NewCoin],
+) -> dict[str, Any]:
+    return listing.account(
+        load_listing_analyst(listings), series, new,
+        capital=float(config["virtual_equity_usd"]), start_ms=utc_ms(listings["start_utc"]),
+        end_ms=utc_ms(config["end_utc"]), cost=config["costs_bps_per_side"],
+        ranking_rules=config["account_rules"]["ranking"],
+        order_rules=config["order_rules"]["coins"],
+        minimum_change_usd=listings["minimum_change_usd"])
 
 
 def new_rows(
@@ -224,6 +248,72 @@ def refresh(
     return series, spot, failed
 
 
+def find_new_coins(
+    client: PlanClient, saved: dict[str, Any], listings: Mapping[str, Any],
+) -> None:
+    """Add the perpetuals that Pionex listed since the fixed list was read."""
+    rules, known = load_pair_rules(ROOT), set(listings["known_perpetuals"])
+    for row in client.rows("/api/v1/common/symbols", "symbols", type="PERP"):
+        symbol = str(row["symbol"])
+        coin = symbol.removesuffix(PERP_SUFFIX)
+        if (coin == symbol or coin in known or coin in saved or coin in rules.exclude
+                or row.get("status") != "TRADING"
+                or rules.classify(coin, row.get("baseCurrency")) != "crypto"):
+            continue
+        days = client.get_klines(symbol, "1D", limit=PAGE)
+        if days:
+            saved[coin] = {
+                "listedDayMs": min(day.time_ms for day in days),
+                "orderRule": [float(row[key]) for key in
+                              ("baseStep", "minSizeMarket", "maxSizeMarket", "minNotional")]}
+
+
+def refresh_listings(
+    client: PlanClient, folder: Path, listings: Mapping[str, Any], now_ms: int, end_ms: int,
+) -> tuple[dict[str, listing.NewCoin], dict[str, int], list[str]]:
+    """Read the new coins until their position is closed.
+
+    The second value says how far each coin that is still needed is known. A day is not stored
+    before that, so a failed read cannot store a wrong day.
+    """
+    start, holding = utc_ms(listings["start_utc"]), load_listing_analyst(listings).setting.holding_days
+    path = folder / "coins.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    new, known, failed = {}, {}, []
+    try:
+        find_new_coins(client, saved, listings)
+    except (RunStopped, *PROVIDER_ERRORS):
+        failed.append("the list of new coins")
+    write(path, saved)
+    for coin, about in saved.items():
+        listed, symbol = about["listedDayMs"], coin + PERP_SUFFIX
+        if listed < start - DAY_MS:
+            continue  # It traded before the list was read, so it only came back.
+        candle_path = folder / f"{coin}.json"
+        rows = json.loads(candle_path.read_text(encoding="utf-8")) if candle_path.is_file() else {}
+
+        def first_ms() -> int:
+            candles = rows.get("candles")
+            return listing.first_whole_day(listed, int(candles[0][0]) if candles else -1)
+
+        leaves = listing.leaves_at(first_ms(), holding)
+        needed = (not rows.get("candles") or rows["candles"][-1][0] < leaves) \
+            and now_ms < leaves + 2 * DAY_MS
+        if needed:
+            try:
+                rows = update_coin(client, symbol, rows, now_ms=min(now_ms, end_ms),
+                                   candles_from_ms=listed, funding_from_ms=listed)
+                write(candle_path, rows, separators=(",", ":"))
+            except (RunStopped, *PROVIDER_ERRORS):
+                failed.append(coin)
+        first = first_ms()
+        item = running_series(coin, rows, first)
+        new[coin] = listing.NewCoin(first, tuple(about["orderRule"]), item)
+        if needed and first <= now_ms:
+            known[coin] = item.end_ms if item else first
+    return new, known, failed
+
+
 def older_bars(
     client: PlanClient, folder: Path, coins: list[str], heads: Mapping[str, Any], before_ms: int,
 ) -> head_trader.Older:
@@ -265,6 +355,7 @@ def record_days(
     remote: str, work: Path, config: Mapping[str, Any], rows: list[dict[str, Any]],
     series: Mapping[str, traders.RunningSeries], provenance: Mapping[str, str],
     twins: Sequence[Mapping[str, Any]] = (),
+    also_known: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
     """Store each complete day once and compare the stored ones with this calculation."""
     branch, start = config["branch"], utc_ms(config["start_utc"])
@@ -282,7 +373,7 @@ def record_days(
     # the last candle the engine closes open positions and charges for it, so the value of a
     # day that ends there would change in the next run.
     ends = [item.end_ms for item in series.values()]
-    known = max(min(ends), max(ends) - DAY_MS)
+    known = max(min([*ends, *(also_known or {}).values()]), max(ends) - DAY_MS)
     if known < utc_ms(config["end_utc"]):
         known -= STEP_MS
     complete = (known - start) // DAY_MS
@@ -290,7 +381,9 @@ def record_days(
     for number in range(min(complete, len(rows[0]["days"]))):
         day = start + number * DAY_MS
         name = f"days/{datetime.fromtimestamp(day / 1000, UTC).date()}.json"
-        record = traders.day_record(rows, day, {
+        # An analyst that joined later has no value for the days before.
+        joined = [row for row in rows if row.get("startMs", start) <= day]
+        record = traders.day_record(joined, day, {
             coin: traders.candles_sha256(item, day) for coin, item in series.items()}, twins)
         if (work / name).is_file():
             stored = json.loads((work / name).read_text(encoding="utf-8"))
@@ -329,7 +422,9 @@ def build_view(
     # The league's last account is its control. It only repeats the positions of the others.
     controls = [row for row in rows if row["id"] == config.get("control", {}).get("id")]
     heads = [row for row in rows if "coinsNow" in row]
-    rows = [row for row in rows if row not in controls and row not in heads]
+    # Another start means another period, so these accounts are not ranked with the others.
+    late = [row for row in rows if "startMs" in row]
+    rows = [row for row in rows if row not in (*controls, *heads, *late)]
     recent = slice(None, -traders.RECENT_TRADES - 1, -1)
     held = []
     for item in series.values():
@@ -350,6 +445,8 @@ def build_view(
         "traders": [{**row, "closed": row["closed"][recent]} for row in rows],
         **({"headTraders": [{**row, "closed": row["closed"][recent]} for row in heads]}
            if heads else {}),
+        **({"lateTraders": [{**row, "closed": row["closed"][recent]} for row in late]}
+           if late else {}),
         **({"control": controls[0], "accountRules": config["account_rules"]} if controls else {}),
         "safetyBoundary": SAFETY_BOUNDARY,
     }
@@ -358,7 +455,7 @@ def build_view(
 def run(
     config: Mapping[str, Any], *, client: PlanClient, state: Path, now_ms: int,
     remote: str | None, provenance: Mapping[str, str], market: Path | None = None,
-    heads: Mapping[str, Any] | None = None,
+    heads: Mapping[str, Any] | None = None, listings: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     folder = market or state / "market"
     series, spot, failed = refresh(client, folder, config, now_ms)
@@ -366,11 +463,17 @@ def run(
     older = older_bars(client, folder / "older", config["coins"], heads,
                        utc_ms(config["candles_from_utc"])) if heads else None
     rows = simulate(config, series, heads, older, spot)
+    waiting: dict[str, int] = {}
+    if listings:
+        new, waiting, missed = refresh_listings(client, folder / "new", listings, now_ms,
+                                                utc_ms(config["end_utc"]))
+        failed += missed
+        rows.append(simulate_listings(listings, config, series, new))
     view = build_view(config, rows, series, failed, now_ms)
     if remote is not None:
         with tempfile.TemporaryDirectory() as folder:
             view["record"] = record_days(remote, Path(folder) / "record", config, rows, series,
-                                         provenance)
+                                         provenance, also_known=waiting)
     write(state / "view.json", view, separators=(",", ":"))
     return view
 
@@ -389,6 +492,11 @@ def main() -> None:
     if heads:
         require(heads["status"] == "OWNER_APPROVED_RESEARCH_ONLY" and heads["league"] == LEAGUE
                 and not any(heads["authority"].values()), "Head trader scope changed")
+    listings = load(LISTINGS) if args.config == LEAGUE else None
+    if listings:
+        require(listings["status"] == "OWNER_APPROVED_RESEARCH_ONLY"
+                and listings["league"] == LEAGUE and not any(listings["authority"].values()),
+                "New listing scope changed")
     provenance = {}
     if args.record:
         fixed = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO,
@@ -400,6 +508,8 @@ def main() -> None:
         if heads:
             provenance |= {"headTradersSha256": sha256_json(heads),
                            "strategyTableSha256": sha256_json(load(heads["table"]))}
+        if listings:
+            provenance["newListingSha256"] = sha256_json(listings)
     limits = config["limits"]
     client = PlanClient(
         request_limit=limits["requests_per_run"],
@@ -407,7 +517,7 @@ def main() -> None:
         requests_per_second=limits["requests_per_second"])
     view = run(config, client=client, state=args.state, now_ms=time.time_ns() // 1_000_000,
                remote=REMOTE if args.record else None, provenance=provenance, market=args.market,
-               heads=heads)
+               heads=heads, listings=listings)
     record = view.get("record", {})
     for name in view["failedCoins"]:
         print(f"::warning::No new candles for {name}: {client.stopped_by or 'read failed'}")
@@ -417,7 +527,8 @@ def main() -> None:
         "status": view["status"], "requests": client.requests, "record": record,
         "overview": view["overview"], "buyAndHoldPct": view["buyAndHoldPct"],
         "returnPct": {row["id"]: row["returnPct"]
-                      for row in [*view["traders"], *view.get("headTraders", ())]},
+                      for row in [*view["traders"], *view.get("headTraders", ()),
+                                   *view.get("lateTraders", ())]},
         "headTradersNow": {row["id"]: row["coinsNow"] for row in view.get("headTraders", ())}},
         ensure_ascii=False, indent=1))
 
