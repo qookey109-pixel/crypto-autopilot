@@ -215,7 +215,6 @@ jobs:
           node --check web/assets/js/trader-guide.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
-          node --test tests/dashboard_paper_readiness.test.cjs
           node --test tests/dashboard_live_market.test.cjs
           node --test tests/dashboard_chart_math.test.cjs
 

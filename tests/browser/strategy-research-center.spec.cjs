@@ -7,6 +7,13 @@ const clone = () => JSON.parse(JSON.stringify(sample));
 const RECORDS = sample.qualification.records;
 const FAMILY = name => RECORDS.find(record => record.name === name);
 const strategies = page => page.locator("#strategy-qualification-records li button");
+// A phone lists ten strategies first.
+const openList = async page => {
+  await page.goto("./#strategy");
+  await expect(strategies(page).first()).toBeAttached();
+  const more = page.locator("#strategy-more");
+  if (await more.isVisible()) await more.click();
+};
 const openGroup = (page, name) => page.locator("#view-strategy details.home-details > summary", { hasText: name }).click();
 
 test("the strategy page opens with one line, one bar and the first strategy", async ({ page }) => {
@@ -25,7 +32,7 @@ test("the strategy page opens with one line, one bar and the first strategy", as
 });
 
 test("a chosen strategy shows its reason, its saved figures and keeps gaps visible", async ({ page }) => {
-  await page.goto("./#strategy");
+  await openList(page);
   const detail = page.locator("#strategy-detail");
   await strategies(page).filter({ hasText: "ZEC 趨勢 MACD" }).filter({ hasNotText: "舊版" }).click();
   await expect(detail).toContainText("不合格");
@@ -90,7 +97,7 @@ for (const [name, mutate] of [
 }
 
 test("saved yearly results are drawn with their numbers beside the strategy", async ({ page }) => {
-  await page.goto("./#strategy");
+  await openList(page);
   const detail = page.locator("#strategy-detail");
   await strategies(page).filter({ hasText: "趨勢追蹤" }).click();
   await expect(detail.locator(".line-chart-plot")).toHaveCount(3);
@@ -126,7 +133,7 @@ test("strategy research center is readable and keyboard reachable on a 390px pho
 });
 
 test("one chart compares every strategy and says why it did not pass", async ({ page }) => {
-  await page.goto("./#strategy");
+  await openList(page);
   const row = name => strategies(page).filter({ has: page.locator("strong", { hasText: new RegExp(`^${name}$`) }) });
   const box = locator => locator.evaluate(node => { const { left, right } = node.getBoundingClientRect(); return { left, right }; });
   for (const name of ["突破交易", "均值回歸"]) {
@@ -210,4 +217,44 @@ test("an old projection asks the reader to check the evidence", async ({ page })
   await route(page, { json: { ...clone(), generatedAtUtc: "2026-01-01T00:00:00Z" } });
   await page.goto("./#strategy");
   await expect(page.locator("#strategy-qualification-status")).toContainText("超過 72 小時未重新發布");
+});
+
+test("the addresses of the two former pages open the strategy page", async ({ page }) => {
+  for (const address of ["signals", "backtests", "backtests-evidence"]) {
+    await page.goto(`./#${address}`);
+    await expect(page.locator("#view-strategy")).toBeVisible();
+    await expect(page.locator('.sub-nav-item[data-view="strategy"]')).toHaveClass(/active/);
+    await page.goto("./#market");
+    await expect(page.locator("#view-market")).toBeVisible();
+  }
+});
+
+test("a phone lists ten strategies first and keeps the chosen one in sight", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#strategy");
+  const rows = page.locator("#strategy-qualification-records li:visible");
+  const more = page.locator("#strategy-more");
+  await expect(rows).toHaveCount(10);
+  await more.click();
+  await expect(rows).toHaveCount(RECORDS.length);
+  await strategies(page).last().click();
+  const chosen = await page.locator("#strategy-detail h3").textContent();
+  await more.click();
+  await expect(rows).toHaveCount(11);
+  await expect(rows.last()).toContainText(chosen);
+  await page.locator("#strategy-back").click();
+  await expect(strategies(page).last()).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(rows).toHaveCount(RECORDS.length);
+  await expect(more).toBeHidden();
+});
+
+test("a short list has no button for the rest", async ({ page }) => {
+  const data = clone();
+  data.qualification.records = data.qualification.records.slice(0, 10);
+  await route(page, { json: data });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#strategy");
+  await expect(strategies(page).first()).toBeVisible();
+  await expect(page.locator("#strategy-more")).toBeHidden();
 });

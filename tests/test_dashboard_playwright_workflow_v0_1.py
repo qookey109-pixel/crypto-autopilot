@@ -65,7 +65,6 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         self.assertIn("狀態快照暫時無法讀取", spec)
         self.assertIn("較舊快照", spec)
         self.assertIn("cloud-run-links", spec)
-        self.assertIn("paper-equity-chart", spec)
         self.assertIn("data/content-hash.txt", spec)
         self.assertIn("PLAYWRIGHT_EXPECTED_CONTENT_HASH", spec)
         self.assertIn("test.setTimeout(150_000)", spec)
@@ -74,7 +73,6 @@ class DashboardPlaywrightWorkflowTests(unittest.TestCase):
         self.assertIn("expect(rejection).toBeInstanceOf(Error)", spec)
         self.assertIn('page.route("**/data/dashboard.json"', spec)
         self.assertIn('page.route("**/data/cloud-runs.json"', spec)
-        self.assertIn('page.route("**/data/paper-training.json"', spec)
         self.assertIn("pageErrors", spec)
         self.assertIn("badResponses", spec)
 
