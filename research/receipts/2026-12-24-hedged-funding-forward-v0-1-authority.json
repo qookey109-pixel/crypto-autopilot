@@ -1,0 +1,32 @@
+{
+  "schema": "qookey-hedged-funding-forward-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2026-12-24",
+  "owner_messages": [
+    {
+      "at_utc": "2026-12-24T01:29:19Z",
+      "text": "可以，標準一樣嚴",
+      "in_reply_to": "要讓「資金費率對沖」用新行情再考一次嗎？過了才進模擬帳戶"
+    }
+  ],
+  "meaning": "A strategy that failed on history may qualify on prices that did not exist when its plan was fixed. This holds for this strategy only. The limits stay the same, and a pass still has to go through the Shadow stage before the Paper account.",
+  "dates": "The card named half a year from 2026-12-24. The owner was told before the answer that the window runs from 2027-01-01 to 2027-06-30, because the coins first need 90 days of history.",
+  "plan": "config/hedged_funding_forward_plan_v0_1.json",
+  "plan_fixed_in": "https://github.com/qookey109-pixel/crypto-autopilot/pull/1190",
+  "workflow": ".github/workflows/trend-family-evaluation-v0-1.yml",
+  "not_before_utc": "2027-07-01T06:00:00Z",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "closed_year_access",
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "coin_change",
+    "strategy_registration",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}
