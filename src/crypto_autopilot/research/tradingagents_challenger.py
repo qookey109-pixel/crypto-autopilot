@@ -135,15 +135,11 @@ def _text(value: Any, label: str) -> str:
 
 
 def _timestamp(value: Any, label: str) -> int:
-    if isinstance(value, bool):
+    if type(value) is not int:
         raise TradingAgentsChallengerError(f"{label} must be an integer")
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError) as exc:
-        raise TradingAgentsChallengerError(f"{label} must be an integer") from exc
-    if parsed < 0:
+    if value < 0:
         raise TradingAgentsChallengerError(f"{label} must be non-negative")
-    return parsed
+    return value
 
 
 def _https_urls(values: Sequence[Any]) -> tuple[str, ...]:
@@ -166,7 +162,10 @@ def ingest_tradingagents_candidate(
 ) -> TradingAgentsCandidate:
     """Validate one upstream export without performing I/O.
 
-    Reports are reduced to SHA-256 digests.  Their prose remains untrusted and
+    The caller must supply a non-empty allowed universe and expected provider;
+    neither can be inferred from the untrusted payload. Timestamps must be
+    exact integers, not coercible strings or fractional values.
+    Reports are reduced to SHA-256 digests. Their prose remains untrusted and
     cannot become a score, strategy mutation, trade plan, or provider evidence.
     """
 
@@ -210,9 +209,18 @@ def ingest_tradingagents_candidate(
     symbol = _text(payload.get("symbol"), "symbol")
     upstream_ticker = _text(payload.get("upstream_ticker"), "upstream_ticker")
     data_provider = _text(payload.get("data_provider"), "data_provider")
-    if allowed_symbols is not None and symbol not in set(allowed_symbols):
+    if (
+        not isinstance(allowed_symbols, Sequence)
+        or isinstance(allowed_symbols, (str, bytes))
+        or not allowed_symbols
+        or any(type(item) is not str or not item.strip() for item in allowed_symbols)
+    ):
+        raise TradingAgentsChallengerError("explicit non-empty allowed research universe is required")
+    if symbol not in allowed_symbols:
         raise TradingAgentsChallengerError("symbol is outside the allowed research universe")
-    if expected_data_provider is not None and data_provider != expected_data_provider:
+    if type(expected_data_provider) is not str or not expected_data_provider.strip():
+        raise TradingAgentsChallengerError("explicit expected data provider is required")
+    if data_provider != expected_data_provider:
         raise TradingAgentsChallengerError("data provider does not match the expected lineage")
 
     analysis_date = _text(payload.get("analysis_date"), "analysis_date")

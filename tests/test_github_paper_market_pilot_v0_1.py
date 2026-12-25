@@ -1,6 +1,7 @@
 """Hosted fixture: actual pilot orchestration against disposable Git remotes."""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -58,6 +59,78 @@ class MarketPilotTests(unittest.TestCase):
                 self.assertEqual(replay["status"], "REPLAY_NO_CHANGE")
                 self.assertEqual(replay["commit"], result["commit"])
                 self.assertEqual(replay["provider_calls"], 0)
+
+    def test_restart_after_lost_final_push_reply(self):
+        """A durable write with a missing acknowledgement is already complete."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            remote = str(root / "remote.git")
+            git(root, "init", "--bare", "--initial-branch=" + BRANCH, remote)
+            slot = SLOTS[0]
+            original_push = pilot.push
+
+            def drop_reply(work, target, expected):
+                commit = original_push(work, target, expected)
+                if expected is not None:  # Only the observation, after the claim.
+                    raise TimeoutError("lost final acknowledgement")
+                return commit
+
+            with patch.object(pilot, "push", drop_reply):
+                with self.assertRaisesRegex(TimeoutError, "lost final acknowledgement"):
+                    run_slot(remote, root / "first", slot, "1",
+                             clock=lambda: slot + 1000, capture=quote)
+
+            durable = remote_head(root, remote)
+            self.assertEqual(durable, git(root / "first", "rev-parse", "HEAD").stdout.strip())
+            # A new interpreter knows only the remote and the original slot.
+            restart = """
+import json
+import sys
+from pathlib import Path
+sys.path[:0] = ["scripts", "src"]
+from run_github_paper_market_pilot_v0_1 import run_slot
+
+def deny_capture(*args):
+    raise AssertionError("A replay must never fetch a quote")
+
+slot = int(sys.argv[3])
+result = run_slot(sys.argv[1], Path(sys.argv[2]), slot, "2",
+                  clock=lambda: slot + 1000, capture=deny_capture)
+print(json.dumps(result))
+"""
+            proc = subprocess.run(
+                [sys.executable, "-c", restart, remote, str(root / "retry"), str(slot)],
+                cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True, timeout=60,
+            )
+            self.assertEqual(json.loads(proc.stdout), {
+                "status": "REPLAY_NO_CHANGE", "commit": durable, "slot_ms": slot,
+                "provider_calls": 0, "remote_writes": 0,
+            })
+            # Reconcile an independent clone, then inspect its persisted event.
+            reader = root / "reader"
+            receipt = readback(remote, reader, durable, slot)
+            self.assertEqual(receipt["status"], "REMOTE_ACCOUNT_VERIFIED")
+            self.assertEqual((receipt["sequence"], receipt["cash_usd"]), (1, 10000))
+            self.assertEqual((receipt["provider_calls"], receipt["remote_writes"]), (0, 0))
+            events = list((reader / "observations").glob("*.json"))
+            self.assertEqual([p.name for p in events], [f"{slot}.json"])
+            self.assertEqual(json.loads(events[0].read_text())["job_run_id"], "1")
+            self.assertEqual(remote_head(root, remote), durable)
+
+            # The retry did not acquire ownership. Only a fresh owner may take slot 2.
+            second = SLOTS[1]
+            with self.assertRaisesRegex(ValueError, "Duplicate slot owner"):
+                run_slot(remote, root / "invalid", second, "1",
+                         clock=lambda: second + 1000, capture=denied)
+            self.assertEqual(remote_head(root, remote), durable)
+            fresh = run_slot(remote, root / "next", second, "2",
+                             clock=lambda: second + 1000, capture=quote)
+            verified = readback(remote, root / "next-reader", fresh["commit"], second)
+            self.assertEqual((verified["sequence"], verified["cash_usd"]), (2, 10000))
+            self.assertEqual((verified["provider_calls"], verified["remote_writes"]), (0, 0))
+            copied = root / "next-reader" / "observations"
+            self.assertEqual((copied / events[0].name).read_bytes(), events[0].read_bytes())
+            self.assertEqual(json.loads((copied / f"{second}.json").read_text())["job_run_id"], "2")
 
     def test_pending_claim_blocks_retry_and_next_slot(self):
         with tempfile.TemporaryDirectory() as folder:
