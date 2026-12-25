@@ -268,6 +268,10 @@ jobs:
           if [[ -f coin-plans/index.json ]]; then
             rm -r _site/data/coin-plans
             cp -R coin-plans _site/data/coin-plans
+            # A refresh without the prices of Binance leaves the empty file, so the page finds one.
+            if [[ ! -f coin-plans/binance.json ]]; then
+              cp web/data/coin-plans/binance.json _site/data/coin-plans/
+            fi
           else
             echo "::warning::No coin plans are stored yet"
           fi
