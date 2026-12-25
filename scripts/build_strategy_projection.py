@@ -339,6 +339,7 @@ QUALIFICATION_SOURCES = {
         "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json"
     ),
     "dynamic_grid": "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
+    "venue_funding_gap": "research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.json",
     "score_models": "research/receipts/2026-12-25-score-models-history-v0-1-completion.json",
     "trend_ensemble": "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
     "selection_evaluation": (
@@ -383,6 +384,7 @@ FIXED_VERSION_EVALUATIONS = {
     "crash_rebound": ("暴跌後買進，24 小時後賣出（2020 到 2025 年）", "INTRADAY"),
     "low_volume_reversal": ("買冷清中下跌的幣，放空冷清中上漲的幣（2020 到 2025 年）", "POSITION"),
     "dynamic_grid": ("會自動重開的網格，只做比特幣和以太幣（對照組，2020 到 2025 年）", "INTRADAY"),
+    "venue_funding_gap": ("同一個幣在兩家交易所一多一空，賺取費率差（2023 到 2025 年）", "POSITION"),
     "trend_ensemble": ("跟隨九種長度的趨勢，不設停利（2020 到 2023 年）", "POSITION"),
 }
 VERSION_NAMES = {
@@ -400,6 +402,7 @@ VERSION_NAMES = {
     "CRASH_REBOUND": "半小時跌 4% 後買進，最多 10 個幣",
     "LOW_VOLUME_REVERSAL": "看前一天的漲跌和成交量，每天換一次",
     "DYNAMIC_GRID": "四種網格各占一份",
+    "VENUE_FUNDING_GAP": "在費率高的一邊放空，最多十個幣",
 }
 FAMILY_NAMES = {
     "TREND_FOLLOWING": "趨勢追蹤",
@@ -565,6 +568,8 @@ def classify_fixed_versions(result: dict[str, Any]) -> tuple[str, str]:
                 missed = "無法排除只是運氣"
             elif "better_than_always_hedged" in failed:
                 missed = "賺得比一直持有同樣的部位還少"
+            elif failed == ["profit_after_stress_costs"]:
+                missed = "交易成本再高一些就會虧損"
             else:
                 missed = "沒有通過其他檢查"
             return "REJECTED", f"{len(best)} 年都有獲利，但{missed}"
