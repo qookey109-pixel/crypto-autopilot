@@ -5,6 +5,10 @@
   const ENDPOINT = "wss://qookey-pionex-relay.q-oo109.workers.dev/v2/pionex/stream";
   // The hourly coin list supplies the pairs, their earlier prices and the turnover.
   const LIST = "./data/coin-plans/market.json";
+  // The same for the coins that trade on Binance spot. TradingView shows that market, so it
+  // comes first on the page. A coin without it shows Pionex.
+  const BINANCE_LIST = "./data/coin-plans/binance.json";
+  const BINANCE = "binance:";
   const LIST_RELOAD_MS = 30 * 60_000;
   const LIST_OLD_MS = 4 * 3_600_000;
   // Pionex closes a connection that sends 120 requests at once. Five a second is accepted.
@@ -170,20 +174,34 @@
   };
   const positive = value => (Number.isFinite(value) && value > 0 ? value : null);
 
-  function readList(index) {
+  function readBinance(index) {
+    if (index?.schema !== "qookey-binance-spot-prices-v0.1" || index.authority !== false || index.source !== "BINANCE_SPOT_PUBLIC"
+      || index.status !== "READY" || !Number.isSafeInteger(index.pricesAtMs) || !Array.isArray(index.coins)) return new Map();
+    return new Map(index.coins.filter(coin => /^[A-Z0-9]{1,30}USDT$/.test(coin?.symbol) && positive(coin.price)
+      && Array.isArray(coin.recent) && Array.isArray(coin.week)).map(coin => [coin.id, { ...coin, atMs: index.pricesAtMs }]));
+  }
+
+  function readList(index, binance = new Map()) {
     if (index?.schema !== "qookey-coin-market-v0.1" || index.authority !== false || index.source !== "PIONEX_PUBLIC"
       || index.status !== "READY" || !Number.isSafeInteger(index.pricesAtMs) || !Array.isArray(index.coins)) return null;
+    // Old Binance prices do not stand beside new ones of Pionex.
+    const other = ({ id }) => {
+      const coin = binance.get(id);
+      return coin && index.pricesAtMs - coin.atMs < LIST_OLD_MS ? coin : null;
+    };
     const coins = index.coins.filter(coin => SYMBOL.test(coin?.symbol) && typeof coin.id === "string"
       && positive(coin.price) && Array.isArray(coin.recent) && Array.isArray(coin.week))
+      .map(coin => ({ total: positive(coin.turnover24h) ?? positive(coin.amount24h) ?? 0, kind: coin.class,
+        source: other(coin) ? "binance" : coin.market === "SPOT" ? "spot" : "perp", atMs: index.pricesAtMs, ...(other(coin) ?? coin) }))
       .map(coin => ({
-        id: coin.id, symbol: coin.symbol, spot: coin.market === "SPOT", kind: coin.class,
-        price: coin.price, open: positive(coin.open24h), turnover: positive(coin.amount24h) ?? 0,
-        // Of both markets of the coin, where it has two.
-        total: positive(coin.turnover24h) ?? positive(coin.amount24h) ?? 0, week: coin.week,
+        // total: what Pionex turned over in every market of the coin. It gives the rank.
+        id: coin.id, symbol: coin.source === "binance" ? `${BINANCE}${coin.symbol}` : coin.symbol,
+        source: coin.source, kind: coin.kind, total: coin.total, atMs: coin.atMs,
+        price: coin.price, open: positive(coin.open24h), turnover: positive(coin.amount24h) ?? 0, week: coin.week,
         points: [
           ...coin.week.map((price, place) => [coin.weekEndMs - (coin.week.length - 1 - place) * 4 * HOUR_MS, price]),
           ...coin.recent.map(([minute, price]) => [minute * 60_000, price]),
-          [index.pricesAtMs, coin.price]
+          [coin.atMs, coin.price]
         ]
       }))
       .sort((left, right) => right.total - left.total);
@@ -191,7 +209,7 @@
   }
 
   // Returns the changes in percent up to this price, or null where no earlier price is known.
-  function changes(coin, price, atMs, listMs) {
+  function changes(coin, price, atMs, listMs, open = null) {
     const since = earlier => (earlier === null ? null : (price / earlier - 1) * 100);
     const before = ({ ms, within }) => {
       let best = null;
@@ -204,7 +222,7 @@
     return {
       hour: since(before(WINDOWS.hour)),
       fourHours: since(before(WINDOWS.fourHours)),
-      day: since(atMs - listMs > LIST_OLD_MS ? null : coin.open),
+      day: since(open ?? (atMs - listMs > LIST_OLD_MS ? null : coin.open)),
       week: since(before(WINDOWS.week))
     };
   }
@@ -221,7 +239,7 @@
     WAITING: ["看到表格時更新", "neutral"],
     PAUSED: ["已暫停", "neutral"],
     OFFLINE: ["網路離線", "pending"],
-    UNAVAILABLE: ["連不上 Pionex", "danger"]
+    UNAVAILABLE: ["連不上即時價格", "danger"]
   };
   // Logos only where the name can mean one coin. The others show their first letter.
   const ICONS = new Set(`
@@ -330,7 +348,9 @@
     // follows the coins of the ticker, which make up nearly all of the turnover.
     const overview = document.getElementById("market-cells");
     let overviewSeen = false;
+    let binanceWanted = false;
     let streamStatus = "WAITING";
+    const statuses = { binance: null, pionex: "WAITING" };
     let list = null;
     let sort = { by: "rank", down: false };
     let kind = "crypto";
@@ -342,14 +362,8 @@
 
     const stream = start({
       onStatus(status) {
-        const [label, tone] = STATES[status];
-        // The badge is announced to screen readers, so it changes only with the status.
-        if (badge.textContent !== label) badge.textContent = label;
-        badge.className = `badge ${tone}`;
-        panel.classList.toggle("is-old", status !== "LIVE");
-        streamStatus = status;
-        showTime();
-        showOverview();
+        statuses.pionex = status;
+        showStatus();
       },
       onTrade(symbol, value, timeMs, id) {
         const known = trades.get(symbol);
@@ -359,6 +373,32 @@
         changed.add(symbol);
       }
     });
+    // Binance sends the price and the figures of the last day together.
+    const binance = globalThis.QookeyBinanceSpot.prices({
+      onStatus(status) {
+        statuses.binance = status;
+        showStatus();
+      },
+      onDay(pairName, { price: value, open, turnover, timeMs }) {
+        const symbol = `${BINANCE}${pairName}`;
+        trades.set(symbol, { price: value, timeMs, open: positive(open), turnover });
+        newestMs = Math.max(newestMs ?? 0, timeMs);
+        changed.add(symbol);
+      }
+    });
+
+    // Most coins come from Binance, so its connection speaks for the table while it is in use.
+    function showStatus() {
+      const status = navigator.onLine === false ? "OFFLINE" : binanceWanted ? statuses.binance ?? "CONNECTING" : statuses.pionex;
+      const [label, tone] = STATES[status];
+      // The badge is announced to screen readers, so it changes only with the status.
+      if (badge.textContent !== label) badge.textContent = label;
+      badge.className = `badge ${tone}`;
+      panel.classList.toggle("is-old", status !== "LIVE");
+      streamStatus = status;
+      showTime();
+      showOverview();
+    }
 
     function showTime() {
       if (!list) return;
@@ -372,16 +412,16 @@
     // A trade can be older than the hourly list when a pair was off the screen.
     function now(coin) {
       const trade = trades.get(coin.symbol);
-      const live = trade !== undefined && trade.timeMs > list.atMs;
+      const live = trade !== undefined && trade.timeMs > coin.atMs;
       const last = live ? trade.price : coin.price;
-      return { live, price: last, ...changes(coin, last, live ? trade.timeMs : list.atMs, list.atMs) };
+      return { live, price: last, ...changes(coin, last, live ? trade.timeMs : coin.atMs, coin.atMs, live ? trade.open : null), turnover: (live && trade.turnover) || coin.turnover };
     }
 
     quote = id => {
       const coin = list?.coins.find(item => item.id === id);
       if (!coin) return null;
       const alike = list.coins.filter(({ kind: other }) => (other === "crypto") === (coin.kind === "crypto"));
-      return { ...coin, closes: coin.week, ...now(coin), rank: alike.indexOf(coin) + 1, listAtMs: list.atMs };
+      return { ...coin, closes: coin.week, ...now(coin), rank: alike.indexOf(coin) + 1, listAtMs: coin.atMs };
     };
 
     function fill(coin) {
@@ -420,7 +460,7 @@
         average: days.length ? days.reduce((total, day) => total + day, 0) / days.length : null,
         turnover: coins.reduce((total, coin) => total + coin.total, 0)
       }, `上排是 Pionex 全部 ${coins.length} 個加密貨幣的 1 天漲跌，${live
-        ? `成交額前 ${TICKER_COINS} 個即時，其他是` : "目前是"} ${minute.format(list.atMs)} 的價格。價格用現貨，沒有現貨的用合約。成交額是兩種市場的總和。`);
+        ? `成交額前 ${TICKER_COINS} 個即時，其他是` : "目前是"} ${minute.format(list.atMs)} 的價格。價格依序用 Binance 現貨、派網現貨、派網合約。成交額是派網合約加現貨的總和。`);
     }
 
     // The order of both lists follows the hourly prices, so nothing jumps while the page is read.
@@ -464,7 +504,12 @@
       clearTimeout(watchTimer);
       watchTimer = setTimeout(() => {
         const top = overviewSeen && list ? list.coins.filter(coin => coin.kind === "crypto").slice(0, TICKER_COINS) : [];
-        stream.watch(new Set([...visible, ...[...followed.values()].flat(), ...top.map(coin => coin.symbol)]));
+        const symbols = [...new Set([...visible, ...[...followed.values()].flat(), ...top.map(coin => coin.symbol)])];
+        const pairs = symbols.filter(symbol => symbol.startsWith(BINANCE)).map(symbol => symbol.slice(BINANCE.length));
+        binanceWanted = pairs.length > 0;
+        binance.watch(pairs);
+        stream.watch(symbols.filter(symbol => !symbol.startsWith(BINANCE)));
+        showStatus();
       }, 300);
     };
     new IntersectionObserver(([entry]) => {
@@ -513,9 +558,9 @@
         const id = document.createElement("span");
         id.textContent = coin.id;
         label.append(coinMark(coin.id), id);
-        if (!coin.spot) {
+        if (coin.source !== "binance") {
           const tag = document.createElement("small");
-          tag.textContent = "合約";
+          tag.textContent = coin.source === "spot" ? "派網" : "合約";
           id.append(tag);
         }
         // A phone has no room for a price column, so the price stands under the name.
@@ -544,7 +589,7 @@
       share.textContent = found.length ? ` · ${shown.length} / ${found.length} ${unit}` : "";
       scroller.setAttribute("aria-label", `行情清單，可以往下滑看 ${shown.length} ${unit}`);
       count.textContent = found.length
-        ? `價格是派網現貨，沒有現貨的標「合約」。粗體是即時成交，細字每小時更新。名次依合約加現貨的 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
+        ? `價格是 Binance 現貨，和 TradingView 的 BINANCE 相同。標「派網」的是派網現貨，標「合約」的是派網永續合約。粗體是即時價格，細字每小時更新。名次依派網的 24 小時成交額。${list.withoutPrice ? `另有 ${list.withoutPrice} 個在 Pionex 沒有報價，沒有列出。` : ""}`
         : wanted ? "找不到這個幣種。"
           : kind !== "planned" ? "目前沒有符合的幣種。"
             : planned ? "目前沒有幣種有合格的方案。" : "目前讀不到交易方案，稍後再試。";
@@ -556,8 +601,10 @@
     async function load() {
       let next = null;
       try {
-        const response = await fetch(LIST, { cache: "no-cache" });
-        if (response.ok) next = readList(await response.json());
+        const read = path => fetch(path, { cache: "no-cache" }).then(response => (response.ok ? response.json() : null));
+        // Without the Binance file the page shows Pionex.
+        const [own, other] = await Promise.all([read(LIST), read(BINANCE_LIST).catch(() => null)]);
+        next = readList(own, readBinance(other));
       } catch { /* The list on the page still applies. */ }
       if (next && next.atMs !== list?.atMs) {
         list = next;
@@ -621,7 +668,7 @@
     load();
   }
 
-  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, changes, coinMark, showChange, formatPrice: price, quote: id => quote(id), follow: followPairs, livePrice });
+  globalThis.QookeyLiveMarket = Object.freeze({ ENDPOINT, start, readList, readBinance, changes, coinMark, showChange, formatPrice: price, quote: id => quote(id), follow: followPairs, livePrice });
   // Deferred scripts finish before this event, so the panel is in the page by then.
   globalThis.document?.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("live-market");

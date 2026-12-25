@@ -210,11 +210,25 @@ const table = {
 test("reads only the published coin list", () => {
   const { readList } = globalThis.QookeyLiveMarket;
   const list = readList(table);
-  assert.deepEqual(list.coins.map(({ id, spot, turnover }) => [id, spot, turnover]), [["NEW", true, 9], ["BTC", false, 5]]);
+  assert.deepEqual(list.coins.map(({ id, source, turnover }) => [id, source, turnover]), [["NEW", "spot", 9], ["BTC", "perp", 5]]);
   assert.deepEqual([list.atMs, list.withoutPrice], [START, 43]);
   for (const change of [{ status: "NOT_BUILT" }, { authority: true }, { source: "OTHER" }, { pricesAtMs: null },
     { coins: [] }, { schema: "x" }]) assert.equal(readList({ ...table, ...change }), null);
   assert.equal(readList(null), null);
+});
+
+test("takes the prices of Binance first, unless they are old", () => {
+  const { readList, readBinance } = globalThis.QookeyLiveMarket;
+  const other = {
+    schema: "qookey-binance-spot-prices-v0.1", authority: false, source: "BINANCE_SPOT_PUBLIC", status: "READY", pricesAtMs: START + 60_000,
+    coins: [{ id: "BTC", symbol: "BTCUSDT", class: "crypto", price: 101, open24h: 90, amount24h: 700, recent: [], week: [] },
+      { id: "NEW", symbol: "NEW/USDT", class: "crypto", price: 1, recent: [], week: [] }],
+  };
+  const rows = file => readList(table, readBinance(file)).coins.map(({ id, source, symbol, turnover }) => [id, source, symbol, turnover]);
+  const own = rows(null);
+  assert.deepEqual(rows(other), own.map(row => (row[0] === "BTC" ? ["BTC", "binance", "binance:BTCUSDT", 700] : row)));
+  for (const change of [{ status: "NOT_BUILT" }, { authority: true }, { source: "PIONEX" }, { schema: "x" },
+    { pricesAtMs: START - 24 * 3_600_000 }]) assert.deepEqual(rows({ ...other, ...change }), own);
 });
 
 test("compares a price only with one from about the right time before it", () => {

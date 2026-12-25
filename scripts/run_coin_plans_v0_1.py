@@ -536,7 +536,7 @@ def publish(
         "withoutPrice": len(coins) - len(priced),
         "coins": priced,
     })
-    keep = {f"{row['file']}.json" for row in rows} | {"index.json", "market.json"}
+    keep = {f"{row['file']}.json" for row in rows} | {"index.json", "market.json", "binance.json"}
     for path in output.glob("*.json"):
         if path.name not in keep:
             path.unlink()

@@ -53,19 +53,23 @@ async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
   await page.goto(`./${address}`);
 }
 // Binance answers with a page of bars that ends now, and sends what the test asks it to.
-async function binance(page, { price = 102, status = 200 } = {}) {
+async function binance(page, { price = 102, status = 200, slow = 0, since = 0 } = {}) {
   answered.add(page);
   const asked = [];
   const sockets = [];
-  await page.route("https://data-api.binance.vision/**", route => {
+  await page.route("https://data-api.binance.vision/**", async route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams);
     asked.push(query);
+    // A real answer takes a moment, and in it the reader can choose something else.
+    if (slow) await new Promise(resolve => setTimeout(resolve, slow));
     if (status !== 200) return route.fulfill({ status, json: { code: -1121, msg: "Invalid symbol." } });
-    const step = { "15m": HOUR / 4, "4h": 4 * HOUR, "1d": 24 * HOUR }[query.interval];
-    const last = Math.floor(Number(query.endTime) / step) * step;
-    const first = Math.max(last - 999 * step, Number(query.startTime ?? 0));
+    const step = { "30m": HOUR / 2, "1h": HOUR, "4h": 4 * HOUR, "1d": 24 * HOUR, "3d": 72 * HOUR }[query.interval];
+    // Three days at Binance begin one day after a multiple of three.
+    const shift = query.interval === "3d" ? 24 * HOUR : 0;
+    const last = Math.floor((Number(query.endTime) - shift) / step) * step + shift;
+    const first = Math.max(last - 999 * step, Number(query.startTime ?? 0), since);
     const rows = [];
-    for (let at = Math.ceil(first / step) * step; at <= last; at += step) rows.push([at, `${price}`, `${price + 1}`, `${price - 1}`, `${price}`, "7", at + step - 1]);
+    for (let at = Math.ceil((first - shift) / step) * step + shift; at <= last; at += step) rows.push([at, `${price}`, `${price + 1}`, `${price - 1}`, `${price}`, "7", at + step - 1]);
     return route.fulfill({ json: rows });
   });
   await page.routeWebSocket("wss://data-stream.binance.vision/**", socket => { sockets.push(socket); });
@@ -396,7 +400,7 @@ test("the chart fills the screen on a computer and never widens the page", async
 test("every period has its bars, and the open one is made of closed hours", async ({ page }) => {
   await open(page);
   await ready(page);
-  await expect(page.locator("[data-period]")).toHaveText(["15m", "30m", "1H", "4H", "1D", "3D", "1W", "1M", "3M"]);
+  await expect(page.locator("[data-period]")).toHaveText(["30m", "1H", "4H", "1D", "3D", "1W", "1M"]);
   // The hours that closed today are in the open day. In the first hour of a day there is none.
   const closed = Math.floor(now / HOUR) % 24;
   const period = name => page.locator(`[data-period="${name}"]`).click();
@@ -413,9 +417,6 @@ test("every period has its bars, and the open one is made of closed hours", asyn
   await period("1MO");
   await expect(page.locator("#chart-source")).toContainText("（月線）");
   expect(new Date((await last(page)).timestamp).getUTCDate()).toBe(1);
-  await period("3MO");
-  await expect(page.locator("#chart-source")).toContainText("（三月線）");
-  expect(new Date((await last(page)).timestamp).getUTCMonth() % 3).toBe(0);
   await period("30M");
   await expect(page.locator("#chart-source")).toContainText("（30 分鐘）");
   expect(await page.evaluate(() => { const list = QookeyChart.chart.getDataList(); return list[1].timestamp - list[0].timestamp; })).toBe(HOUR / 2);
@@ -438,7 +439,7 @@ test("Binance spot comes first, is named and follows every trade", async ({ page
 
   const { timestamp } = await last(page);
   const count = await page.evaluate(() => QookeyChart.chart.getDataList().length);
-  const candle = (t, c) => sockets[0].send(JSON.stringify({ data: { e: "kline", s: "BTCUSDT", k: { t, o: "102", h: "105", l: "101", c, v: "9" } } }));
+  const candle = (t, c) => sockets[0].send(JSON.stringify({ data: { e: "kline", s: "BTCUSDT", k: { i: "4h", t, o: "102", h: "105", l: "101", c, v: "9" } } }));
   candle(timestamp, "104.5");
   await expect.poll(async () => (await last(page)).close).toBe(104.5);
   candle(timestamp + 4 * HOUR, "103");
@@ -535,3 +536,59 @@ test("the chart shows the spot market of Pionex, and the perpetual only by choic
   }
   await expect(source.locator("option[value=spot]")).toBeEnabled();
 });
+
+// The times of the bars. Each bar follows the one before it by one step, except over the kept week.
+const breaks = (page, step) => page.evaluate(size => {
+  const times = QookeyChart.chart.getDataList().map(bar => bar.timestamp);
+  return times.slice(1).map((time, at) => [times[at], time]).filter(([before, time]) => time - before !== size
+    && !(before < Date.UTC(2026, 7, 28) && time === Date.UTC(2026, 8, 4)));
+}, step);
+
+test("the bars stay in order, each once, however the chart is moved while older ones load", async ({ page }) => {
+  // From 2017, as BTC on Binance.
+  const { asked } = await binance(page, { slow: 250, since: Date.UTC(2017, 7, 17) });
+  await open(page);
+  await ready(page);
+  for (const [name, step] of [["1D", 24], ["3D", 72], ["4H", 4], ["1H", 1], ["30M", 0.5], ["1D", 24]].map(([period, hours]) => [period, hours * HOUR])) {
+    // So many bars fit that the chart asks for older ones at once.
+    await page.evaluate(() => { QookeyChart.chart.setBarSpace(1); QookeyChart.chart.scrollToDataIndex(0); });
+    await page.locator(`[data-period="${name}"]`).click();
+    await expect.poll(() => page.evaluate(() => { const [one, two] = QookeyChart.chart.getDataList().slice(-2); return two.timestamp - one.timestamp; })).toBe(step);
+    for (let round = 0; round < 4; round += 1) {
+      await page.evaluate(() => QookeyChart.chart.scrollToDataIndex(0));
+      await page.waitForTimeout(150);
+      expect(await breaks(page, step)).toEqual([]);
+    }
+  }
+  await expect.poll(async () => {
+    await page.evaluate(() => QookeyChart.chart.scrollToDataIndex(0));
+    return page.evaluate(() => QookeyChart.chart.getDataList()[0].timestamp);
+  }, { timeout: 15_000 }).toBe(Date.UTC(2017, 7, 17));
+  expect(await breaks(page, 24 * HOUR)).toEqual([]);
+  // Nothing is asked for twice while one period is open.
+  const pages = asked.slice(asked.findLastIndex(({ interval }) => interval !== "1d") + 1).map(({ endTime }) => endTime);
+  expect(new Set(pages).size).toBe(pages.length);
+});
+
+test("bars that were missed while the connection was away are filled in", async ({ page }) => {
+  const { sockets } = await binance(page);
+  await open(page);
+  await ready(page);
+  await expect.poll(() => sockets.length).toBe(1);
+  // The chart ends three bars ago, as after a sleep of the computer.
+  await page.evaluate(() => QookeyChart.chart.getDataList().splice(-3));
+  const open4h = Math.floor(Date.now() / (4 * HOUR)) * 4 * HOUR;
+  sockets[0].send(JSON.stringify({ data: { e: "aggTrade", s: "BTCUSDT", p: "102.5" } }));
+  sockets[0].send(JSON.stringify({ data: { e: "kline", s: "BTCUSDT", k: { i: "4h", t: open4h, o: "102", h: "105", l: "101", c: "103", v: "9" } } }));
+  await expect.poll(async () => (await last(page)).timestamp).toBe(open4h);
+  expect(await breaks(page, 4 * HOUR)).toEqual([]);
+});
+
+for (const [old, name] of [["15M", "30M"], ["3MO", "1MO"]]) {
+  test(`a reader who had chosen ${old} gets ${name}`, async ({ page }) => {
+    await page.addInitScript(period => localStorage.setItem("qookey-chart", JSON.stringify({ period })), old);
+    await open(page);
+    await ready(page);
+    await expect(page.locator(`[data-period="${name}"]`)).toHaveAttribute("aria-pressed", "true");
+  });
+}

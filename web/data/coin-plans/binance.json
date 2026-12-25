@@ -1,0 +1,9 @@
+{
+  "schema": "qookey-binance-spot-prices-v0.1",
+  "authority": false,
+  "mode": "RESEARCH_DISPLAY_ONLY",
+  "status": "NOT_BUILT",
+  "source": "BINANCE_SPOT_PUBLIC",
+  "pricesAtMs": null,
+  "coins": []
+}
