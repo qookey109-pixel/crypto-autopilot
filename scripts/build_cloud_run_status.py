@@ -39,12 +39,10 @@ DIAGNOSTIC_WORKFLOWS = {
 }
 # Research that is started by hand or by a pull request, so it has no schedule.
 RESEARCH_RUNS = (
-    {"id": "trend-evaluation", "title": "趨勢跟隨：歷史驗證",
+    # One workflow tests every strategy, so the row holds the newest test, whatever the strategy.
+    {"id": "strategy-evaluation", "title": "策略的歷史驗證（最近一次）",
      "workflow": "trend-family-evaluation-v0-1.yml", "event": "workflow_dispatch",
-     "runTitle": "Family evaluation trend-v0-1"},
-    {"id": "breakout-reversion-evaluation", "title": "突破與均值回歸：歷史驗證",
-     "workflow": "trend-family-evaluation-v0-1.yml", "event": "workflow_dispatch",
-     "runTitle": "Family evaluation breakout-reversion-v0-2"},
+     "runTitle": None},
     {"id": "forecast-model-trial", "title": "AI 預測模型：合成資料試驗",
      "workflow": "forecast-model-trial-v0-1.yml", "event": "pull_request",
      "runTitle": None},

@@ -468,7 +468,7 @@ function renderPaperTraining(report) {
       <td>${number(item.entry_price, 8)}</td>
       <td>${number(item.exit_price, 8)}</td>
       <td>${escapeHtml(item.exit_reason)}</td>
-      <td class="${Number(item.net_pnl_usd) >= 0 ? "cell-pass" : "cell-pending"}">${number(item.net_pnl_usd)} USD</td>
+      <td class="${Number(item.net_pnl_usd) >= 0 ? "cell-pass" : "cell-loss"}">${number(item.net_pnl_usd)} USD</td>
       <td>${number(item.r_multiple)}</td>
     </tr>`).join("") : '<tr><td colspan="8">目前沒有模擬成交</td></tr>';
 }
@@ -1750,6 +1750,13 @@ function activateView(view, { updateHistory = false } = {}) {
   pageGroup = group;
   showPageTime();
   openMenu(false);
+  if (subNav) {
+    // On a narrow phone the open tab may lie beyond the edge. Only the bar moves, not the page.
+    const tab = subNav.querySelector(`.sub-nav-item[data-view="${view}"]`);
+    const end = tab.offsetLeft - subNav.offsetLeft + tab.offsetWidth;
+    if (tab.offsetLeft - subNav.offsetLeft < subNav.scrollLeft) subNav.scrollLeft = tab.offsetLeft - subNav.offsetLeft;
+    else if (end > subNav.scrollLeft + subNav.clientWidth) subNav.scrollLeft = end;
+  }
   markCutTabs();
   document.querySelectorAll(".nav-item, .sub-nav-item").forEach(item => {
     const isSection = item.classList.contains("nav-item");
@@ -1761,6 +1768,7 @@ function activateView(view, { updateHistory = false } = {}) {
   });
   document.querySelectorAll(".view").forEach(item => item.classList.remove("active"));
   target.classList.add("active");
+  document.documentElement.classList.remove("opening-page");
   if (!sameGroup && !stays) globalThis.QookeyMotion?.enter(document.querySelector(".hero"));
   if (!stays) globalThis.QookeyMotion?.enter(target);
   document.title = `${titles[view] || view}｜Q 研究`;

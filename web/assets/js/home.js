@@ -9,7 +9,7 @@ const HOME_JOBS = {
   "research-signal-layer-v0-2.yml": ["研究訊號", "每日", "收集研究用的市場訊號，不會觸發交易。"],
   "research-signal-quality-v0-1.yml": ["訊號品質檢查", "每日", "檢查研究訊號的來源是否完整。"],
   "resource-hub-supply-chain-v0-2.yml": ["資源庫更新檢查", "每日", "看共用資源庫有沒有新內容，不會自動安裝。"],
-  "dashboard-github-pages.yml": ["網站更新", "每日", "把最新紀錄發布到這個網站。"],
+  "dashboard-github-pages.yml": ["網站更新", "每小時", "把最新紀錄發布到這個網站。"],
   "binance-usdm-detailed-training-v0-1.yml": ["模型訓練檢查", "每週", "看訓練資料有沒有變化，沒有變化就不重新訓練。"]
 };
 const HOME_RUN_STATES = {

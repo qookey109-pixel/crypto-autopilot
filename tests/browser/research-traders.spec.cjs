@@ -48,6 +48,13 @@ async function open(page, data, league = { status: "NOT_BUILT", traders: [] }) {
   return page.locator("#view-traders");
 }
 
+test("a phone shows the return of each strategy without scrolling sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const view = await open(page, SAMPLE);
+  const result = await view.locator("#trader-table tr").first().locator("td:nth-child(4) > span").first().boundingBox();
+  expect(result.x + result.width).toBeLessThan(390);
+});
+
 test("compares unvalidated strategies by horizon without ranking them", async ({ page }, testInfo) => {
   const view = await open(page, SAMPLE);
   await expect(view.getByText("未通過驗證，只供研究")).toBeVisible();

@@ -27,6 +27,12 @@
 
   const current = () => saved() ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "sun");
   apply(current());
+  // An address such as #chart would show the overview until app.js opens the right page. The
+  // page stays empty for that moment. It shows in any case once everything is loaded.
+  if (window.location.hash.length > 1) {
+    root.classList.add("opening-page");
+    window.addEventListener("load", () => root.classList.remove("opening-page"));
+  }
   document.addEventListener("DOMContentLoaded", () => {
     apply(current());
     for (const button of document.querySelectorAll("button[data-theme]")) {

@@ -280,6 +280,23 @@ test("another tab of the account keeps the tabs in place", async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test("a phone opens the last tab of the account in full, without showing the overview first", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await serve(page, { json: cashOnly() });
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route("**/assets/js/app.js*", async route => { await held; await route.continue(); });
+  const opened = page.goto("./#traders");
+  await expect(page.locator("#today")).toBeAttached();
+  await expect(page.locator("#today")).toBeHidden();
+  release();
+  await opened;
+  await expect(page.locator("#view-traders")).toBeVisible();
+  const bar = await page.locator('.sub-nav[data-group="account"]').boundingBox();
+  const tab = await page.locator('.sub-nav-item[data-view="traders"]').boundingBox();
+  expect(tab.x + tab.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
+});
+
 test("account views fit a 390px phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await serve(page, { json: traded() });

@@ -127,7 +127,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "prospective-shadow-collection-v0-1.yml",
