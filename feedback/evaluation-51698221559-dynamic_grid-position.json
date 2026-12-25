@@ -1,0 +1,376 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "change_requests": [],
+  "closed_combinations": [
+    {
+      "data_window": {
+        "end_exclusive_utc": "2025-08-01T00:00:00Z",
+        "provider": "binance_usdm",
+        "start_utc": "2020-08-01T00:00:00Z",
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT"
+        ]
+      },
+      "family": "dynamic_grid",
+      "horizon": "POSITION",
+      "reason": "EVERY_FIXED_VERSION_FAILED",
+      "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+      "report_sha256": "24b8dcd4d090e9851049e73bd44b22e30df8c0f84f4b72c3256b28624aa769e3",
+      "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+    }
+  ],
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 5.0
+    },
+    "source": "Pionex taker fee of 0.05 percent. On 2026-12-22 the median half spread was 0.5 to 2.4 bps for the 200 busiest contracts.",
+    "stress": {
+      "fee": 10.0,
+      "slippage": 15.0
+    }
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2025-08-01T00:00:00Z",
+      "provider": "binance_usdm",
+      "role": "DEVELOPMENT",
+      "start_utc": "2020-08-01T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ]
+    }
+  ],
+  "evidence_not_recorded": [
+    "exit_reasons",
+    "by_market_state"
+  ],
+  "failed_gates": [
+    "PROFIT_IN_EVERY_YEAR",
+    "MEAN_RETURN_IS_SIGNIFICANT",
+    "MORE_PROFIT_THAN_HOLDING",
+    "BETTER_SHARPE_THAN_HOLDING"
+  ],
+  "family": "dynamic_grid",
+  "findings": [
+    {
+      "code": "PROFIT_ONLY_WHILE_THE_COINS_ROSE",
+      "horizon": "POSITION",
+      "measured": {
+        "year_buy_and_hold_return_pct": [
+          281.5558340885342,
+          -43.372301646051945,
+          14.254151480159937,
+          75.42713453332284,
+          37.21799764471856
+        ],
+        "year_return_pct": [
+          154.63803910381077,
+          -38.960272009054634,
+          14.289020792549568,
+          95.69553916215665,
+          32.9046382623694
+        ]
+      }
+    },
+    {
+      "code": "PROFIT_COULD_BE_CHANCE",
+      "horizon": "POSITION",
+      "measured": {
+        "p_value": 0.035
+      }
+    },
+    {
+      "code": "METHOD_NOT_BETTER_THAN_ITS_CONTROL",
+      "horizon": "POSITION",
+      "measured": {
+        "dynamic_grid": {
+          "annualized_sharpe": 0.8119569078949626,
+          "total_return_pct": 362.02071353328995
+        },
+        "holding": {
+          "annualized_sharpe": 0.8694614679438124,
+          "total_return_pct": 494.2467906215634
+        }
+      }
+    },
+    {
+      "code": "EVERY_FIXED_VERSION_FAILED",
+      "horizon": "POSITION",
+      "measured": {
+        "failed": [
+          "PROFIT_IN_EVERY_YEAR",
+          "MEAN_RETURN_IS_SIGNIFICANT",
+          "MORE_PROFIT_THAN_HOLDING",
+          "BETTER_SHARPE_THAN_HOLDING"
+        ]
+      }
+    }
+  ],
+  "gates": [
+    {
+      "gate": "PROFIT_IN_EVERY_YEAR",
+      "measured": {
+        "worst_year_return_pct": -38.9603
+      },
+      "passed": false,
+      "threshold": {
+        "worst_year_return_pct_above": 0
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "PROFIT_AFTER_STRESS_COSTS",
+      "measured": {
+        "return_pct": 213.8154
+      },
+      "passed": true,
+      "threshold": {
+        "return_pct_above": 0
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "MEAN_RETURN_IS_SIGNIFICANT",
+      "measured": {
+        "p_value": 0.035
+      },
+      "passed": false,
+      "threshold": {
+        "maximum_p_value": 0.0033333333333333335
+      },
+      "threshold_source": "config/strategy_edge_validation_v0_1.json"
+    },
+    {
+      "gate": "MORE_PROFIT_THAN_HOLDING",
+      "measured": {
+        "return_pct": 362.02071353328995
+      },
+      "passed": false,
+      "threshold": {
+        "return_pct_above": 494.2467906215634
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "BETTER_SHARPE_THAN_HOLDING",
+      "measured": {
+        "annualized_sharpe": 0.8119569078949626
+      },
+      "passed": false,
+      "threshold": {
+        "annualized_sharpe_above": 0.8694614679438124
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    },
+    {
+      "gate": "PROFIT_EXCEEDS_DRAWDOWN",
+      "measured": {
+        "return_pct": 362.0207
+      },
+      "passed": true,
+      "threshold": {
+        "return_pct_above": 74.4932
+      },
+      "threshold_source": "THE_EVALUATION_PLAN"
+    }
+  ],
+  "group": "dynamic_grid:POSITION",
+  "horizons": {
+    "POSITION": {
+      "annualized_sharpe": 0.8119569078949626,
+      "average_exposure": 0.8846982337615469,
+      "average_yearly_turnover": 132.07604985170028,
+      "coin_year_return_pct": {
+        "BTCUSDT": [
+          83.46214470628934,
+          -46.87248539758359,
+          18.783610290987674,
+          137.60268486126614,
+          53.46845862647507
+        ],
+        "ETHUSDT": [
+          228.96855463919312,
+          -32.7071708843839,
+          7.271024376498847,
+          56.16230118121972,
+          8.109916616103451
+        ]
+      },
+      "daily_drawdown_pct": 74.49323707696718,
+      "grids": {
+        "BTCUSDT dg-54495aca382e": {
+          "fell_below_the_bottom": 216,
+          "open_at_the_end": 6,
+          "reached_the_top": 37,
+          "year_return_pct": [
+            92.26855448157451,
+            -45.33688912050864,
+            18.783610290987674,
+            123.49782883239504,
+            45.773864579478115
+          ]
+        },
+        "BTCUSDT dg-6b0112379281": {
+          "fell_below_the_bottom": 928,
+          "open_at_the_end": 9,
+          "reached_the_top": 90,
+          "year_return_pct": [
+            64.16159479344734,
+            -47.91282269034791,
+            18.78361029098736,
+            147.46472960896065,
+            52.98929365556495
+          ]
+        },
+        "BTCUSDT dg-aaa2517794ff": {
+          "fell_below_the_bottom": 507,
+          "open_at_the_end": 9,
+          "reached_the_top": 99,
+          "year_return_pct": [
+            90.64296264031353,
+            -46.709986947184476,
+            18.783610290987763,
+            159.3691545642664,
+            55.66992847589476
+          ]
+        },
+        "BTCUSDT dg-cfaacf0929d6": {
+          "fell_below_the_bottom": 3209,
+          "open_at_the_end": 24,
+          "reached_the_top": 555,
+          "year_return_pct": [
+            83.83133689608479,
+            -47.749139504156645,
+            18.78361029098754,
+            120.90655833174094,
+            58.515761729269336
+          ]
+        },
+        "ETHUSDT dg-54495aca382e": {
+          "fell_below_the_bottom": 704,
+          "open_at_the_end": 12,
+          "reached_the_top": 72,
+          "year_return_pct": [
+            239.15131247249494,
+            -26.917628301350348,
+            7.271024376498825,
+            66.33986256076207,
+            13.149577658247203
+          ]
+        },
+        "ETHUSDT dg-6b0112379281": {
+          "fell_below_the_bottom": 1800,
+          "open_at_the_end": 18,
+          "reached_the_top": 239,
+          "year_return_pct": [
+            189.415575659443,
+            -33.888453364035975,
+            7.271024376498869,
+            52.916150545496656,
+            6.473699405390976
+          ]
+        },
+        "ETHUSDT dg-aaa2517794ff": {
+          "fell_below_the_bottom": 1002,
+          "open_at_the_end": 19,
+          "reached_the_top": 255,
+          "year_return_pct": [
+            260.3140623404704,
+            -30.63028181124432,
+            7.271024376499069,
+            52.86943020041945,
+            6.449048695990056
+          ]
+        },
+        "ETHUSDT dg-cfaacf0929d6": {
+          "fell_below_the_bottom": 3698,
+          "open_at_the_end": 31,
+          "reached_the_top": 824,
+          "year_return_pct": [
+            215.3958851520723,
+            -39.67209558566388,
+            7.271024376498758,
+            52.869430200419366,
+            6.4490486959898785
+          ]
+        }
+      },
+      "holding": {
+        "annualized_sharpe": 0.8694614679438124,
+        "coin_year_return_pct": {
+          "BTCUSDT": [
+            167.8508836021654,
+            -49.29196047498525,
+            18.792185998753098,
+            95.66561703236889,
+            67.84848412379387
+          ],
+          "ETHUSDT": [
+            377.0850149184709,
+            -39.67708279519854,
+            7.122223369880576,
+            52.86893636986647,
+            6.452717360603244
+          ]
+        },
+        "daily_drawdown_pct": 77.2378779776538,
+        "total_return_pct": 494.2467906215634
+      },
+      "result_parts_pct": {
+        "fees": -33.01901246292507,
+        "funding": -125.359380585509,
+        "price": 501.5340881950283,
+        "slippage": -33.01901246292507
+      },
+      "settings": 4,
+      "settings_losing_every_year": 0,
+      "settings_with_profit_every_year": 0,
+      "total_return_pct": 362.02071353328995,
+      "worst_day_pct": -20.449114867007374,
+      "year_buy_and_hold_return_pct": [
+        281.5558340885342,
+        -43.372301646051945,
+        14.254151480159937,
+        75.42713453332284,
+        37.21799764471856
+      ],
+      "year_return_pct": [
+        154.63803910381077,
+        -38.960272009054634,
+        14.289020792549568,
+        95.69553916215665,
+        32.9046382623694
+      ]
+    }
+  },
+  "limits": [
+    "Candidates of one holding period share most rules, so their agreement is weak evidence.",
+    "A finding describes a pattern. It does not prove the cause.",
+    "A version shaped by this record needs other data to qualify."
+  ],
+  "outcome": "REJECT",
+  "plan_says_next": "Keep the numbers as a control. No other line distance, number of lines or restart rule is tested on these years.",
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "kind": "EVALUATION",
+    "main_sha": "5d6ecf1ef4352dfa4409d11ab889b9aa34b99364",
+    "plan": "config/dynamic_grid_plan_v0_1.json",
+    "report_sha256": "24b8dcd4d090e9851049e73bd44b22e30df8c0f84f4b72c3256b28624aa769e3",
+    "run_id": "51698221559"
+  },
+  "tested_requests": [],
+  "trials": [
+    "dynamic_grid:POSITION"
+  ]
+}

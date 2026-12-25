@@ -1,0 +1,466 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "control": {
+    "equity_usd": 10001.4743,
+    "id": "equal-split"
+  },
+  "costs_bps_per_side": {
+    "fee": 5.0,
+    "slippage": 5.0
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2026-12-25T00:00:00Z",
+      "provider": "pionex_public_futures",
+      "role": "DEVELOPMENT",
+      "start_utc": "2026-12-24T00:00:00Z",
+      "symbols": [
+        "BTC_USDT_PERP",
+        "ETH_USDT_PERP",
+        "SOL_USDT_PERP",
+        "ZEC_USDT_PERP",
+        "SKYAI_USDT_PERP",
+        "HYPE_USDT_PERP",
+        "ADA_USDT_PERP",
+        "INIT_USDT_PERP",
+        "BNB_USDT_PERP",
+        "LTC_USDT_PERP",
+        "XRP_USDT_PERP",
+        "ONDO_USDT_PERP",
+        "NEAR_USDT_PERP",
+        "QNT_USDT_PERP",
+        "STRK_USDT_PERP",
+        "BTW_USDT_PERP",
+        "ICP_USDT_PERP",
+        "DOGE_USDT_PERP",
+        "PIEVERSE_USDT_PERP",
+        "POWER_USDT_PERP",
+        "AAVE_USDT_PERP",
+        "WLD_USDT_PERP",
+        "UNI_USDT_PERP",
+        "TAO_USDT_PERP",
+        "O_USDT_PERP",
+        "INJ_USDT_PERP",
+        "ENA_USDT_PERP",
+        "EVAA_USDT_PERP",
+        "PUMP_USDT_PERP",
+        "VVV_USDT_PERP",
+        "LINK_USDT_PERP",
+        "PEPE_USDT_PERP",
+        "AVAX_USDT_PERP",
+        "BANK_USDT_PERP",
+        "ALGO_USDT_PERP",
+        "WIF_USDT_PERP",
+        "DOT_USDT_PERP",
+        "LIT_USDT_PERP",
+        "SUI_USDT_PERP",
+        "APT_USDT_PERP",
+        "USELESS_USDT_PERP",
+        "HBAR_USDT_PERP",
+        "XMR_USDT_PERP",
+        "EDEN_USDT_PERP",
+        "AKE_USDT_PERP",
+        "ORDI_USDT_PERP",
+        "CC_USDT_PERP",
+        "RIVER_USDT_PERP",
+        "BLESS_USDT_PERP",
+        "EDGE_USDT_PERP",
+        "JELLYJELLY_USDT_PERP",
+        "ICNT_USDT_PERP",
+        "MMT_USDT_PERP",
+        "BCH_USDT_PERP",
+        "KAT_USDT_PERP",
+        "ASTER_USDT_PERP",
+        "ZEST_USDT_PERP",
+        "GWEI_USDT_PERP",
+        "GRASS_USDT_PERP",
+        "PENDLE_USDT_PERP",
+        "XPL_USDT_PERP",
+        "XLM_USDT_PERP",
+        "TRX_USDT_PERP",
+        "PONS_USDT_PERP",
+        "CAP_USDT_PERP",
+        "MAGMA_USDT_PERP",
+        "NOT_USDT_PERP",
+        "LAB_USDT_PERP",
+        "OKB_USDT_PERP",
+        "FOGO_USDT_PERP",
+        "KAS_USDT_PERP",
+        "PENGU_USDT_PERP",
+        "ARB_USDT_PERP",
+        "CAKE_USDT_PERP",
+        "AERO_USDT_PERP",
+        "TIA_USDT_PERP",
+        "JUP_USDT_PERP",
+        "SAND_USDT_PERP",
+        "LIGHT_USDT_PERP",
+        "SHIB_USDT_PERP",
+        "币安人生_USDT_PERP",
+        "ETHFI_USDT_PERP",
+        "TRUTH_USDT_PERP",
+        "NIL_USDT_PERP",
+        "SKY_USDT_PERP",
+        "RAY_USDT_PERP",
+        "AGT_USDT_PERP",
+        "ZRO_USDT_PERP",
+        "DASH_USDT_PERP",
+        "NIGHT_USDT_PERP",
+        "LDO_USDT_PERP",
+        "FF_USDT_PERP",
+        "NMR_USDT_PERP",
+        "ETC_USDT_PERP",
+        "EGLD_USDT_PERP",
+        "POL_USDT_PERP",
+        "ELSA_USDT_PERP",
+        "GRVT_USDT_PERP",
+        "BONK_USDT_PERP",
+        "ENSO_USDT_PERP"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "trend-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "breakout-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "breakout-1d"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "trendline-1d"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "volume-thrust-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "mean-reversion-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "range-bounce-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "failed-breakout-short-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "strongest-10"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "strongest-5-double"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "long-short-10"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "funding-rank"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "hedged-funding"
+    }
+  ],
+  "limits": [
+    "With 13 traders some will lead by luck.",
+    "The coins move together, so the trades are not independent.",
+    "Every later day counts as used too, because the results are shown as they arrive."
+  ],
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "commit": "c5cd59d5641175e051c717f9a048fdb6a266236d",
+    "days": 1,
+    "kind": "RESEARCH_LEAGUE"
+  },
+  "thresholds": {
+    "minimum_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "minimum_trades": 30
+  },
+  "traders": {
+    "breakout-1d": {
+      "candidate_id": "sr-v0-1-0090-78a250614bee-1d",
+      "closed_trades": 0,
+      "equity_usd": 10000.0,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [
+        {
+          "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            1.2442750091680166,
+            0.896591782986178
+          ],
+          "run_id": "51041151205"
+        }
+      ],
+      "net_pnl_usd": 0,
+      "plan": "config/channel_2140_methods_evaluation_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "breakout-1h": {
+      "candidate_id": "sr-v0-1-0080-db342e6b888e",
+      "closed_trades": 5,
+      "equity_usd": 9899.4574,
+      "exits": {
+        "stop": 4,
+        "target": 1
+      },
+      "expectancy_r": -0.502,
+      "fees_usd": 9.9285,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -1.8112825233333336,
+            5.452272799999999,
+            0.007636959999999767
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": -167.9281,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.2014,
+      "win_rate": 0.2
+    },
+    "failed-breakout-short-4h": {
+      "candidate_id": "sr-v0-1-0001-2cc723c70499",
+      "closed_trades": 1,
+      "equity_usd": 9723.1671,
+      "exits": {
+        "stop": 1
+      },
+      "expectancy_r": -1.03,
+      "fees_usd": 2.0502,
+      "history": [
+        {
+          "plan": "config/channel_2140_methods_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            -0.9271695954752524,
+            -0.9587309821072587
+          ],
+          "run_id": "51177995963"
+        }
+      ],
+      "net_pnl_usd": -102.5728,
+      "plan": "config/channel_2140_methods_evaluation_plan_v0_1.json",
+      "profit_factor": 0.0,
+      "win_rate": 0.0
+    },
+    "funding-rank": {
+      "candidate_id": "fr-d78274c056ec",
+      "closed_trades": 0,
+      "equity_usd": 9999.651,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [],
+      "net_pnl_usd": 0,
+      "plan": "config/funding_rank_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "hedged-funding": {
+      "candidate_id": "hedged-funding-10-slots",
+      "closed_trades": 0,
+      "equity_usd": 9998.5827,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [],
+      "net_pnl_usd": 0,
+      "plan": "config/funding_portfolio_earlier_years_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "long-short-10": {
+      "candidate_id": "ranking-14d-10",
+      "closed_trades": 4,
+      "equity_usd": 9762.8802,
+      "exits": {
+        "ranking": 4
+      },
+      "expectancy_r": null,
+      "fees_usd": 0.2876,
+      "history": [],
+      "net_pnl_usd": -11.3409,
+      "plan": null,
+      "profit_factor": 0.0,
+      "win_rate": 0.0
+    },
+    "mean-reversion-1h": {
+      "candidate_id": "sr-v0-1-0042-554ed08fa4f5",
+      "closed_trades": 2,
+      "equity_usd": 9967.4731,
+      "exits": {
+        "max_holding_time": 2
+      },
+      "expectancy_r": -0.255,
+      "fees_usd": 3.943,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -9.385925366666667,
+            -12.569970716666667,
+            -9.187319163333333
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": -81.6219,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.1,
+      "win_rate": 0.5
+    },
+    "range-bounce-4h": {
+      "candidate_id": "sg-v0-1-c71597865b6116cb",
+      "closed_trades": 0,
+      "equity_usd": 10394.3051,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            3.119737536666667,
+            5.966470783333333,
+            -0.6227900799999998
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": 0,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "strongest-10": {
+      "candidate_id": "ranking-28d-10",
+      "closed_trades": 0,
+      "equity_usd": 10000.0,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [],
+      "net_pnl_usd": 0,
+      "plan": null,
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "strongest-5-double": {
+      "candidate_id": "ranking-14d-5",
+      "closed_trades": 0,
+      "equity_usd": 10000.0,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [],
+      "net_pnl_usd": 0,
+      "plan": null,
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "trend-4h": {
+      "candidate_id": "sr-v0-1-0020-42f1bc197121",
+      "closed_trades": 0,
+      "equity_usd": 10163.7572,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [
+        {
+          "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+          "return_pct_by_year": [
+            0.4859727166666667,
+            3.49316749,
+            1.0572093933333333
+          ],
+          "run_id": "51014757482"
+        },
+        {
+          "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            0.17054287471520713,
+            1.8630834470996671
+          ],
+          "run_id": "51041151205"
+        }
+      ],
+      "net_pnl_usd": 0,
+      "plan": "config/channel_2140_methods_evaluation_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "trendline-1d": {
+      "candidate_id": "sr-v0-1-0006-be66addde5be-1d",
+      "closed_trades": 0,
+      "equity_usd": 10000.0,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [
+        {
+          "plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            1.398190907493424,
+            1.2412382481219897
+          ],
+          "run_id": "51049257673"
+        }
+      ],
+      "net_pnl_usd": 0,
+      "plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "volume-thrust-1h": {
+      "candidate_id": "sg-v0-1-b95f15ff712d5994",
+      "closed_trades": 1,
+      "equity_usd": 10109.8922,
+      "exits": {
+        "stop": 1
+      },
+      "expectancy_r": -1.04,
+      "fees_usd": 1.9566,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            -0.8241355866666665,
+            12.338376556666667,
+            2.1767816266666666
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -88.9136,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.0,
+      "win_rate": 0.0
+    }
+  }
+}

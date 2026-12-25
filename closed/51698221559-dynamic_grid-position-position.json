@@ -1,0 +1,17 @@
+{
+  "data_window": {
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "provider": "binance_usdm",
+    "start_utc": "2020-08-01T00:00:00Z",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ]
+  },
+  "family": "dynamic_grid",
+  "horizon": "POSITION",
+  "reason": "EVERY_FIXED_VERSION_FAILED",
+  "reopen": "ONLY_WITH_DIFFERENT_RULES_AND_A_STATED_REASON",
+  "report_sha256": "24b8dcd4d090e9851049e73bd44b22e30df8c0f84f4b72c3256b28624aa769e3",
+  "schema": "qookey-strategy-feedback-closed-combination-v0.1"
+}
