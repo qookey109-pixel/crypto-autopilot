@@ -184,16 +184,17 @@
       "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
       "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json",
       "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
+      "research/receipts/2026-12-25-score-models-history-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 31,
-      "versionCount": 32,
+      "strategyCount": 32,
+      "versionCount": 33,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 3,
         "IN_RESEARCH": 0,
-        "REJECTED": 28,
+        "REJECTED": 29,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -2526,6 +2527,92 @@
                   "medianPct": -2.354400270418955,
                   "highestPct": -0.8555123720547342,
                   "profitableCount": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "SCORE_MODELS",
+        "name": "新版 100 分評分，48 組規則（2020 到 2023 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "48 組沒有一組每年都獲利，也都沒有贏過最好的隨機對照",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-25",
+          "evidence": "research/receipts/2026-12-25-score-models-history-v0-1-completion.json",
+          "runId": 51728603399
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "總報酬最高的一組在最差一年的成績",
+          "period": "2020-08-01 至 2023-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": -4.418697610518851,
+          "winRatePct": null,
+          "maxDrawdownPct": 56.90203762659127,
+          "sharpe": 0.4098810673659232,
+          "profitFactor": null,
+          "tradeCount": 687
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-25-score-models-history-v0-1-report.json",
+          "yearStarts": [
+            "2020-08-01",
+            "2021-08-01",
+            "2022-08-01"
+          ],
+          "groups": [
+            {
+              "name": "中線（1 小時 K 線）",
+              "candidateCount": 24,
+              "years": [
+                {
+                  "lowestPct": -99.67266906752104,
+                  "medianPct": -74.97138066643329,
+                  "highestPct": 27.819259210296423,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -99.08791847396276,
+                  "medianPct": -91.82147495988619,
+                  "highestPct": 0.8724645941426079,
+                  "profitableCount": 1
+                },
+                {
+                  "lowestPct": -96.6891940226242,
+                  "medianPct": -89.56344199466119,
+                  "highestPct": -4.418697610518851,
+                  "profitableCount": 0
+                }
+              ]
+            },
+            {
+              "name": "長線（4 小時 K 線）",
+              "candidateCount": 24,
+              "years": [
+                {
+                  "lowestPct": -91.98167917363294,
+                  "medianPct": -52.407411901223426,
+                  "highestPct": 293.03196592408807,
+                  "profitableCount": 7
+                },
+                {
+                  "lowestPct": -85.13761015395063,
+                  "medianPct": -46.81212147325087,
+                  "highestPct": 72.39907802683321,
+                  "profitableCount": 3
+                },
+                {
+                  "lowestPct": -90.59615481215243,
+                  "medianPct": -71.21557250865452,
+                  "highestPct": 52.33165567505698,
+                  "profitableCount": 3
                 }
               ]
             }
