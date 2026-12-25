@@ -2019,6 +2019,11 @@ class ResearchTraderFeedbackTests(unittest.TestCase):
         self.assertEqual([item["plan"] for item in row["history"]], [FAMILIES_PLAN, COIN_PLAN])
         self.assertEqual(row["history"][0]["return_pct_by_year"], FLAT)
         self.assertEqual(row["candidate_id"], name)
+        # A portfolio lists its settings with their years instead of candidates.
+        value = crash_rebound_report()
+        [setting] = value["settings"]
+        [item] = feedback.yearly_results([value])[setting]
+        self.assertEqual(item["return_pct_by_year"], value["setting_year_return_pct"][setting])
 
     def test_a_gap_or_another_candidate_is_rejected(self) -> None:
         with self.assertRaisesRegex(feedback.FeedbackError, "gap"):
@@ -2039,14 +2044,40 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
                  f"{row['coins']}" for row in self.CONFIG["analysts"]}
         names["equal-split"] = "equal-split"
         names |= {row["id"]: self.CONFIG["head_table"] for row in self.CONFIG["head_traders"]}
-        start = feedback.utc_ms(self.CONFIG["start_utc"])
+        [late], start = self.CONFIG["late_analysts"], feedback.utc_ms(self.CONFIG["start_utc"])
+        first = (feedback.utc_ms(late["start_utc"]) - start) // feedback.DAY_MS + 1
+        joined = {**names, late["id"]: late["candidate_id"]}
         return [{
             "schema": feedback.TRADER_DAY, "closesAtMs": start + day * feedback.DAY_MS,
             "traders": {name: {
                 "candidateId": candidate, "equityUsd": equity.get(name, 10_000.0),
                 "closed": [closed[name]] * 10 if name in closed else []}
-                for name, candidate in names.items()},
+                for name, candidate in (joined if day >= first else names).items()},
         } for day in range(1, count + 1)]
+
+    def test_an_analyst_that_joins_later_is_read_from_its_own_start(self) -> None:
+        [late] = self.CONFIG["late_analysts"]
+        name = late["id"]
+        trade = {"coin": "NEW", "netPnlUsd": 9.0, "feesUsd": 1.0, "exitReason": "new_listing"}
+        days = self.days(5, {name: 9_900.0}, {name: trade})
+        found = {}
+        for count in (2, 4, 5):
+            record = feedback.trader_record(
+                days[:count], commit=SHA, config=self.CONFIG, policy=PAPER_POLICY,
+                history={late["candidate_id"]: [{"run_id": "1"}]})
+            found[count] = {f["strategy_id"]: f["code"] for f in record["findings"]}.get(name)
+        # The hedge is no closed trade, so the value of the account overrules the thirty profits.
+        self.assertEqual(found, {2: None, 4: "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+                                 5: "RESEARCH_PAPER_LOSES_AFTER_COSTS"})
+        account = record["traders"][name]
+        self.assertEqual((account["start_utc"], account["history"]),
+                         ("2026-12-26T00:00:00Z", [{"run_id": "1"}]))
+        [used] = record["data_used"]
+        self.assertEqual((len(used["symbols"]), used["symbols"][-1]), (101, "NEW_USDT_PERP"))
+        del days[3]["traders"][name]
+        with self.assertRaises(KeyError):
+            feedback.trader_record(days, commit=SHA, config=self.CONFIG, policy=PAPER_POLICY,
+                                   history={})
 
     def test_a_ranking_is_judged_by_its_whole_account(self) -> None:
         # What a ranking still holds is not among its closed positions.
@@ -2065,7 +2096,8 @@ class ResearchLeagueFeedbackTests(unittest.TestCase):
                 self.days(count, equity, closed), commit=SHA, config=self.CONFIG,
                 policy=PAPER_POLICY, history={})
             self.assertEqual(
-                {f["strategy_id"]: f["code"] for f in record["findings"]},
+                {f["strategy_id"]: f["code"] for f in record["findings"]
+                 if f["strategy_id"] != "new-listing-short"},
                 {row["id"]: "RESEARCH_PAPER_" + codes.get(row["id"], "SAMPLE_TOO_SMALL")
                  for row in [*self.CONFIG["analysts"], *self.CONFIG["head_traders"]]})
             self.assertEqual(record["control"], {"id": "equal-split", "equity_usd": 10_036.0})

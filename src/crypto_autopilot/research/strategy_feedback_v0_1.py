@@ -1568,6 +1568,11 @@ def yearly_results(reports: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[
     for report in reports:
         parts = [report, *(part for key in ("families", "ideas", "groups")
                            for part in report.get(key, {}).values())]
+        # A portfolio states the years of each setting. Several versions nest them further.
+        parts.append({"candidates": {
+            name: {"fold_return_pct": years}
+            for name, years in report.get("setting_year_return_pct", {}).items()
+            if isinstance(years, list)}})
         for name, row in (item for part in parts for item in part.get("candidates", {}).items()):
             years, known = row.get("fold_return_pct"), output.setdefault(name, [])
             # Later reports repeat earlier candidates on the same data for comparison.
@@ -1578,13 +1583,14 @@ def yearly_results(reports: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[
 
 
 def _research_accounts(config: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """The fixed accounts of the research traders, or of the league with its head traders."""
+    """The fixed accounts of the research traders, or of the league with its later additions."""
 
-    return [
+    fixed = [
         {**row, "candidate_id": row.get("candidate_id")
          or f"ranking-{row['lookback_days']}d-{row['coins']}"}
-        for row in config.get("traders") or config["analysts"]
-    ] + [{**row, "candidate_id": config["head_table"]} for row in config.get("head_traders", ())]
+        for row in config.get("traders") or config["analysts"]]
+    heads = [{**row, "candidate_id": config["head_table"]} for row in config.get("head_traders", ())]
+    return [*fixed, *heads, *config.get("late_analysts", ())]
 
 
 def _check_days(days: Sequence[Mapping[str, Any]], start: int) -> None:
@@ -1598,10 +1604,12 @@ def _closed_trades(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
              "exit_reason": t["exitReason"]} for row in rows for t in row["closed"]]
 
 
-def _research_window(config: Mapping[str, Any], end_ms: int) -> dict[str, Any]:
+def _research_window(
+    config: Mapping[str, Any], end_ms: int, more_coins: Iterable[str] = ()
+) -> dict[str, Any]:
     return {
         "provider": "pionex_public_futures",
-        "symbols": [f"{coin}_USDT_PERP" for coin in config["coins"]],
+        "symbols": [f"{coin}_USDT_PERP" for coin in dict.fromkeys([*config["coins"], *more_coins])],
         "start_utc": config["start_utc"],
         "end_exclusive_utc": datetime.fromtimestamp(
             end_ms / 1000, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1621,21 +1629,28 @@ def trader_record(
 
     start, capital = utc_ms(config["start_utc"]), float(config["virtual_equity_usd"])
     _check_days(days, start)
-    traders, findings = {}, []
+    traders, findings, new_coins = {}, [], set()
     for entry in _research_accounts(config):
         name, candidate = entry["id"], entry["candidate_id"]
-        rows = [day["traders"][name] for day in days]
+        joined = utc_ms(entry["start_utc"]) if "start_utc" in entry else start
+        rows = [day["traders"][name] for day in days if day["closesAtMs"] > joined]
+        if not rows:
+            continue  # An analyst that joins later has no days yet.
+        if "start_utc" in entry:  # It trades coins that no fixed list can name.
+            new_coins |= {trade["coin"] for row in rows for trade in row["closed"]}
         if any(row["candidateId"] != candidate for row in rows):
             raise FeedbackError("a research trader changed its candidate")
         measured, code = _performance(_closed_trades(rows), policy)
         equity = rows[-1]["equityUsd"]
-        compares = entry.get("kind") in ("RANKING", "FUNDING_RANKING")
-        if compares and measured["closed_trades"] >= policy["minimum_trades"]:
+        whole = entry.get("kind") in ("RANKING", "FUNDING_RANKING", "NEW_LISTING_SHORT")
+        if whole and measured["closed_trades"] >= policy["minimum_trades"]:
             # A ranking sells what fell behind and keeps what rises, so its closed positions
-            # alone look too bad. The value of the whole account counts instead.
+            # alone look too bad. The closed positions of the short sale of new coins leave out
+            # its hedge. The value of the whole account counts instead.
             code = "PAPER_PROFITABLE_SO_FAR" if equity > capital else "PAPER_LOSES_AFTER_COSTS"
         traders[name] = {
             "candidate_id": candidate, "plan": entry.get("plan"),
+            **({"start_utc": entry["start_utc"]} if "start_utc" in entry else {}),
             "equity_usd": equity, **measured,
             "history": list(history.get(candidate, ()))}
         findings.append({"code": f"RESEARCH_{code}", "strategy_id": name})
@@ -1648,7 +1663,7 @@ def trader_record(
         **({"control": {"id": control, "equity_usd": days[-1]["traders"][control]["equityUsd"]}}
            if control else {}),
         "findings": findings,
-        "data_used": [_research_window(config, days[-1]["closesAtMs"])],
+        "data_used": [_research_window(config, days[-1]["closesAtMs"], sorted(new_coins))],
         "costs_bps_per_side": config["costs_bps_per_side"],
         "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
         "limits": [

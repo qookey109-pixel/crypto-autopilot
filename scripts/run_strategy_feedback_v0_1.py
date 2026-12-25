@@ -199,11 +199,13 @@ def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, A
 def research_configs(sources: Mapping[str, str]) -> dict[str, dict[str, Any]]:
     """The accounts of the research area, each with the settings that it takes from another."""
 
-    traders, league, scores, heads = (load(sources[name]) for name in (
-        "research_traders", "research_league", "score_models", "research_head_traders"))
+    traders, league, scores, heads, listings = (load(sources[name]) for name in (
+        "research_traders", "research_league", "score_models", "research_head_traders",
+        "research_new_listing"))
+    late = {**listings["analyst"], "kind": "NEW_LISTING_SHORT", "start_utc": listings["start_utc"]}
     return {
         "research traders": traders,
-        "research league": {**league, "head_traders": heads["head_traders"],
+        "research league": {**league, "head_traders": heads["head_traders"], "late_analysts": [late],
                             "head_table": f"strategy-fit-table-{load(heads['table'])['version']}"},
         "score models": {**{k: league[k] for k in ("coins", "costs_bps_per_side")}, **scores},
     }
