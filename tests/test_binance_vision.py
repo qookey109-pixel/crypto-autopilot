@@ -22,7 +22,9 @@ from crypto_autopilot.binance.vision import (
 def make_zip(filename: str, rows: list[str]) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(filename, "\n".join(rows) + "\n")
+        # A fixed date in the entry: the same rows give the same bytes, and the same checksum.
+        entry = zipfile.ZipInfo(filename)
+        archive.writestr(entry, "\n".join(rows) + "\n", compress_type=zipfile.ZIP_DEFLATED)
     return buffer.getvalue()
 
 
