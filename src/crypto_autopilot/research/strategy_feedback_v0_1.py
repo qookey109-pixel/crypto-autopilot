@@ -29,6 +29,7 @@ from crypto_autopilot.research import learned_rank_v0_1 as learned_rank
 from crypto_autopilot.research import low_volume_reversal_v0_1 as low_volume
 from crypto_autopilot.research import new_listing_short_v0_1 as new_listing
 from crypto_autopilot.research import order_flow_rank_v0_1 as order_flow
+from crypto_autopilot.research import score_models_history_v0_1 as score_history
 from crypto_autopilot.research import score_models_v0_1 as score_models
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
@@ -84,6 +85,7 @@ LOW_VOLUME_REPORT = "qookey-low-volume-reversal-report-v0.1"
 DYNAMIC_GRID_REPORT = "qookey-dynamic-grid-report-v0.1"
 LATER_YEARS_REPORT = "qookey-learned-rank-later-years-report-v0.1"
 TREND_ENSEMBLE_REPORT = "qookey-trend-ensemble-report-v0.1"
+SCORE_HISTORY_REPORT = "qookey-score-models-history-report-v0.1"
 # Reports of one account that holds many coins, each with the module that names its settings.
 PORTFOLIOS = {
     ROTATION_REPORT: rotation, LONG_SHORT_REPORT: long_short, FUNDING_RANK_REPORT: funding_rank,
@@ -281,28 +283,35 @@ def _cost_findings(rows: Rows, share: float) -> list[dict[str, Any]]:
     for horizon in dict.fromkeys(row["horizon"] for row in rows.values()):
         costs = [row["cost_breakdown"] for row in rows.values()
                  if row["horizon"] == horizon and "cost_breakdown" in row]
-        # A version that never traded paid nothing and says nothing about its signal.
-        costs = [c for c in costs if c["result_before_costs_usd"] != c["net_result_usd"]]
-        before = [c["result_before_costs_usd"] for c in costs]
-        after = [c["net_result_usd"] for c in costs]
-        measured = {
-            "candidates": len(costs),
-            "profitable_before_costs": sum(v > 0 for v in before),
-            "profitable_after_costs": sum(v > 0 for v in after),
-        }
-        if not costs:
-            continue
-        if sum(v <= 0 for v in before) >= share * len(costs):
-            code = "NO_PROFIT_BEFORE_COSTS"
-        elif sum(b > 0 >= a for b, a in zip(before, after)) >= share * len(costs):
-            code = "COSTS_LARGER_THAN_PROFIT"
-        else:
-            continue
-        measured["median_result_before_costs_usd"] = round(statistics.median(before), 2)
-        measured["median_costs_usd"] = round(
-            statistics.median(b - a for b, a in zip(before, after)), 2)
-        findings.append({"code": code, "horizon": horizon, "measured": measured})
+        findings += _common_cost_cause(
+            [(c["result_before_costs_usd"], c["net_result_usd"]) for c in costs],
+            share, horizon, "usd")
     return findings
+
+
+def _common_cost_cause(
+    results: Iterable[tuple[float, float]], share: float, horizon: str, unit: str
+) -> list[dict[str, Any]]:
+    """Name what most versions share, from the result of each before and after costs."""
+
+    # A version that never traded paid nothing and says nothing about its signal.
+    results = [(before, after) for before, after in results if before != after]
+    if not results:
+        return []
+    if sum(before <= 0 for before, _ in results) >= share * len(results):
+        code = "NO_PROFIT_BEFORE_COSTS"
+    elif sum(before > 0 >= after for before, after in results) >= share * len(results):
+        code = "COSTS_LARGER_THAN_PROFIT"
+    else:
+        return []
+    return [{"code": code, "horizon": horizon, "measured": {
+        "candidates": len(results),
+        "profitable_before_costs": sum(before > 0 for before, _ in results),
+        "profitable_after_costs": sum(after > 0 for _, after in results),
+        f"median_result_before_costs_{unit}": round(
+            statistics.median(before for before, _ in results), 2),
+        f"median_costs_{unit}": round(
+            statistics.median(before - after for before, after in results), 2)}}]
 
 
 def _requests(
@@ -521,6 +530,9 @@ def _explain(
         return _explain_portfolio(report, load_plan(report["run"]["plan"], read), read)
     if schema == LATER_YEARS_REPORT:
         return _explain_later_years(report, plan, read)
+    if schema == SCORE_HISTORY_REPORT:
+        return _explain_score_history(
+            report, load_plan(report["run"]["plan"], read), read, settings["diagnosis"])
     policy = read(shared["selection"]["policy"])
     if schema == SELECTION_REPORT:
         return [_explain_method(report, plan, shared, policy, settings, earlier)]
@@ -908,12 +920,18 @@ def _portfolio_gates(result: Mapping[str, Any], plan: Mapping[str, Any], alpha: 
             "MEAN_RETURN_IS_SIGNIFICANT", result["bootstrap"]["p_value"] <= alpha,
             {"maximum_p_value": alpha}, {"p_value": result["bootstrap"]["p_value"]}, edge),
     }
-    for test in ("ranking", "timing", "moment"):
+    for test, name in (("ranking", "ranking"), ("timing", "timing"), ("moment", "moment"),
+                       ("random_coins", "choice_of_coins")):
         if test in result:
             chance = result[test]["p_value"]
-            rows[f"{test}_is_significant"] = _gate(
-                f"{test.upper()}_IS_SIGNIFICANT", chance <= alpha,
+            rows[f"{name}_is_significant"] = _gate(
+                f"{name.upper()}_IS_SIGNIFICANT", chance <= alpha,
                 {"maximum_p_value": alpha}, {"p_value": chance}, edge)
+    if "enough_trades_in_every_year" in result["checks"]:
+        least, fewest = rule["minimum_trades_per_year"], min(result["year_trades"])
+        rows["enough_trades_in_every_year"] = _gate(
+            "ENOUGH_TRADES_IN_EVERY_YEAR", fewest >= least,
+            {"minimum_trades": least}, {"trades": fewest})
     if "every_coin" in result:
         control = result["every_coin"]
         sharpe, other = result["annualized_sharpe"], control["annualized_sharpe"]
@@ -994,11 +1012,13 @@ def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[
 
 
 def _explain_portfolio(
-    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read,
+    settings: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Explain one portfolio with a target weight for each coin and day.
 
-    All settings share the account, and none of them was selected.
+    All settings share the account, and none of them was selected. Another report can pass
+    the settings of the one version that it tested.
     """
 
     result, strategy, horizon = report["result"], plan["strategy"], "POSITION"
@@ -1007,7 +1027,7 @@ def _explain_portfolio(
         # The control has no Sharpe ratio when its value never changes. That counts as zero.
         control = {"annualized_sharpe": result["always_held_sharpe"] or 0.0}
         result = {**result, "always_held": control}
-    settings = _portfolio_settings(report["schema"], plan)
+    settings = settings or _portfolio_settings(report["schema"], plan)
     years, rejected = report["setting_year_return_pct"], result["outcome"] == "REJECT"
     if (report["settings"] != settings or set(years) != set(settings)
             or report["outcome"] != result["outcome"]):
@@ -1029,6 +1049,9 @@ def _explain_portfolio(
     if "RANKING_IS_SIGNIFICANT" in failed:
         findings.append({"code": "RANKING_NOT_BETTER_THAN_RANDOM_COINS", "horizon": horizon,
                          "measured": {"p_value": result["ranking"]["p_value"]}})
+    if "CHOICE_OF_COINS_IS_SIGNIFICANT" in failed:
+        findings.append({"code": "RANKING_NOT_BETTER_THAN_RANDOM_COINS", "horizon": horizon,
+                         "measured": {"p_value": result["random_coins"]["p_value"]}})
     if "MOMENT_IS_SIGNIFICANT" in failed:
         findings.append({"code": "ENTRY_NOT_BETTER_THAN_RANDOM_MOMENTS", "horizon": horizon,
                          "measured": {"p_value": result["moment"]["p_value"]}})
@@ -1147,6 +1170,138 @@ def _explain_later_years(
         "extra": {**new["extra"],
                   "plan_says_next": plan["after_the_result"]["reject" if rejected else "pass"]},
     }]
+
+
+def _learning_failures(
+    rows: Sequence[Mapping[str, Any]], limits: Mapping[str, Any]
+) -> dict[str, list[str]]:
+    """The conditions that each score model missed on the years that only select a model."""
+
+    luck = max(0.0, *(row["twin_return_pct"] for row in rows))
+    pairs: dict[tuple[Any, ...], list[Mapping[str, Any]]] = {}
+    for row in rows:
+        pairs.setdefault((row["weight_set"], row["period"], row["sides"]), []).append(row)
+    return {row["model"]: [name for name, met in (
+        ("PROFIT_IN_EVERY_YEAR", min(row["year_return_pct"]) > 0),
+        ("ENOUGH_TRADES_IN_EVERY_YEAR",
+         min(row["year_trades"]) >= limits["minimum_trades_per_year"]),
+        ("BETTER_THAN_EVERY_RANDOM_TWIN", row["total_return_pct"] > luck),
+        ("PROFIT_WITH_THE_OTHER_MINIMUM_SCORE", all(
+            other["total_return_pct"] > 0
+            for other in pairs[row["weight_set"], row["period"], row["sides"]]
+            if other is not row)),
+    ) if not met] for row in rows}
+
+
+def _explain_score_history(
+    report: Mapping[str, Any], plan: Mapping[str, Any], read: Read, diagnosis: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Explain the test of the score models on past prices.
+
+    The first years only select a model, so they can never pass. The later years are read for
+    the selected model alone. Without one they stay closed, and the first years are explained.
+    """
+
+    learning, limits = report["learning_years"], plan["limits"]
+    rows, chosen, result = learning["models"], report["selected_model"], report["result"]
+    models = {m.model_id: {"weight_set": m.weight_set, "minimum": m.minimum, "period": m.period,
+                           "sides": m.sides} for m in score_models.models(plan)}
+    if [(row["model"], {k: row[k] for k in models[row["model"]]}) for row in rows] != list(
+            models.items()):
+        raise FeedbackError("the evaluated score models differ from the plan")
+    missed = _learning_failures(rows, limits)
+    if (score_history.select(rows, limits) != chosen or (chosen is None) != all(missed.values())
+            or (result is not None) != report["later_years_opened"]
+            or (result is None) != (chosen is None)
+            or report["outcome"] != (result["outcome"] if result else "REJECT")):
+        raise FeedbackError("the recorded selection does not follow from its numbers")
+    family, horizon = plan["strategy"]["family"], "POSITION"
+    edges = plan["partitions"]["year_boundaries_utc"]
+    split = edges.index(plan["partitions"]["new_years_start_utc"])
+    missing = Counter(name for names in missed.values() for name in names)
+    counts = {"models": len(rows), "models_with_every_condition": sum(
+        not names for names in missed.values()), "models_that_missed": dict(sorted(missing.items()))}
+    gate = _gate("ONE_MODEL_SELECTED_ON_THE_EARLIER_YEARS", chosen is not None,
+                 {"minimum_models_with_every_condition": 1,
+                  "minimum_trades_per_year": limits["minimum_trades_per_year"]}, counts)
+    earlier = {
+        "selected_model": chosen, **counts,
+        "every_coin_year_return_pct": learning["every_coin_year_return_pct"],
+        "best_random_twin_return_pct": max(row["twin_return_pct"] for row in rows),
+        "by_model": {row["model"]: {**{k: row[k] for k in (
+            "year_return_pct", "year_trades", "total_return_pct", "twin_return_pct",
+            "result_parts_pct")}, "missed": missed[row["model"]]} for row in rows}}
+    if chosen is None:
+        findings = _learning_findings(rows, learning, diagnosis, horizon)
+        findings.append({"code": "EVERY_FIXED_VERSION_FAILED", "horizon": horizon,
+                         "measured": {"failed": [gate["gate"]]}})
+        item = {
+            "family": family, "gates": [], "findings": findings, "candidates": (),
+            "horizons": {horizon: {"settings": len(rows)}},
+            "result": {
+                "outcome": "REJECT", "validation_opened": False,
+                "candidates": {row["model"]: {"cost_breakdown": row["result_parts_pct"]}
+                               for row in rows}},
+            "extra": {"group": f"{family}:{horizon}",
+                      "plan_says_next": plan["after_the_result"]["reject"]}}
+    else:
+        one = {chosen: models[chosen]}
+        [item] = _explain_portfolio(
+            {**report, "settings": one,
+             "setting_year_return_pct": {chosen: result["year_return_pct"]}},
+            {**plan, "partitions": {"year_boundaries_utc": edges[split:]}, "strategy": {
+                **plan["strategy"],
+                "versions_on_these_years": plan["strategy"]["versions_on_later_years"]}},
+            read, one)
+        if result["total_return_pct"] <= 0:
+            [row] = [row for row in rows if row["model"] == chosen]
+            item["findings"].insert(0, {
+                "code": "PROFIT_DID_NOT_CONTINUE_ON_NEW_YEARS", "horizon": horizon,
+                "measured": {"known_year_return_pct": row["year_return_pct"],
+                             "new_year_return_pct": result["year_return_pct"]}})
+    data = plan["data"]
+    return [{
+        **item, "gates": [gate, *item["gates"]],
+        "horizons": {horizon: {**item["horizons"][horizon], "earlier_years": earlier}},
+        # Years that stayed closed are not used up.
+        "data_used": [{
+            "provider": data["provider"], "symbols": [c["symbol"] for c in data["coins"]],
+            "start_utc": edges[0], "end_exclusive_utc": edges[split if chosen is None else -1],
+            "role": "DEVELOPMENT"}],
+        # The plan counts the whole comparison as one version on these years.
+        "trials": [f"{family}:{horizon}"],
+    }]
+
+
+def _learning_findings(
+    rows: Sequence[Mapping[str, Any]], learning: Mapping[str, Any], diagnosis: Mapping[str, Any],
+    horizon: str,
+) -> list[dict[str, Any]]:
+    """What most score models have in common when none of them could be selected."""
+
+    parts = [row["result_parts_pct"] for row in rows]
+    findings = _common_cost_cause(
+        [(p["price"] + p["funding"], sum(p.values())) for p in parts],
+        diagnosis["cost_share"], horizon, "pct")
+    market = learning["every_coin_year_return_pct"]
+    follow = sum(bool(_follows_the_market(
+        {**row, "year_buy_and_hold_return_pct": market}, horizon)) for row in rows)
+    if follow >= diagnosis["one_weak_year_share"] * len(rows):
+        findings.append({
+            "code": "PROFIT_ONLY_WHILE_THE_COINS_ROSE", "horizon": horizon,
+            "measured": {"models": len(rows), "models_with_this_pattern": follow,
+                         "year_buy_and_hold_return_pct": market}})
+    better = sum(row["total_return_pct"] > row["twin_return_pct"] for row in rows)
+    if 2 * better <= len(rows):
+        findings.append({
+            "code": "SCORES_NOT_BETTER_THAN_THEIR_RANDOM_TWINS", "horizon": horizon,
+            "measured": {
+                "models": len(rows), "models_better_than_their_twin": better,
+                "median_model_return_pct": round(
+                    statistics.median(row["total_return_pct"] for row in rows), 4),
+                "median_twin_return_pct": round(
+                    statistics.median(row["twin_return_pct"] for row in rows), 4)}})
+    return findings
 
 
 def _coin_gates(
