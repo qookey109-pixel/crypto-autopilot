@@ -89,8 +89,13 @@ function renderBriefRanking(brief) {
     list.replaceChildren(homeNode("li", "", brief?.status === "NOT_BUILT" ? "這個版本還沒有帶入排名。" : "暫時讀不到排名。"));
     return;
   }
-  list.replaceChildren(...league.best.map((row, index) => briefRow(`第 ${index + 1} 名　${row.name}`,
-    row.dayPct === null ? "還沒有滿一天" : `前一天 ${paperPercent(row.dayPct, { signed: true })}`, briefChange(row.returnPct))));
+  list.replaceChildren(...league.best.map((row, index) => {
+    const day = row.dayPct === null ? "還沒有滿一天" : `前一天 ${paperPercent(row.dayPct, { signed: true })}`;
+    const link = homeNode("a", "", ...briefRow(`第 ${index + 1} 名　${TRADER_PEOPLE[row.id]?.[0] ?? row.name}`,
+      `${row.name}　${day}`, briefChange(row.returnPct)).childNodes);
+    link.href = `#traders/${encodeURIComponent(row.id)}`;
+    return homeNode("li", "", link);
+  }));
   note.textContent = `從 ${homeTime(league.startMs).slice(0, 5)} 開始累計，一天從早上 8 點算。${league.analysts} 位中有 ${league.aboveControl} 位贏過「平均分給所有人」（${
     paperPercent(league.controlReturnPct, { signed: true })}）。最後一名是${league.last.name}，${paperPercent(league.last.returnPct, { signed: true })}。`
     + (league.tooFewTrades ? `${league.tooFewTrades} 位平倉未滿 ${league.minimumClosedTrades} 筆，名次只是暫定。` : "");

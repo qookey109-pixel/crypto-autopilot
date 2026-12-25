@@ -80,11 +80,15 @@ function renderSmartMoney(data) {
   fill("smart-warnings", data?.warnings, smartArticle, "最近 60 天沒有新的。");
 }
 
-document.getElementById("smart-more").addEventListener("click", event => {
-  const open = event.currentTarget.getAttribute("aria-expanded") !== "true";
-  event.currentTarget.setAttribute("aria-expanded", String(open));
-  event.currentTarget.textContent = open ? "收起" : "看全部動態、人物和避雷";
-});
+// A phone starts with the short form of the long blocks of the overview.
+for (const more of document.querySelectorAll(".smart-more")) {
+  const label = more.textContent;
+  more.addEventListener("click", () => {
+    const open = more.getAttribute("aria-expanded") !== "true";
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "收起" : label;
+  });
+}
 
 async function loadSmartMoney() {
   let data = null;

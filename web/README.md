@@ -348,6 +348,7 @@ sources. The page reads these projections and adds no result of its own:
   calculated again. The page itself compares the times with the clock, so it also notices when
   the whole site stops. The alert is worked out on every load and leaves when the fault is
   gone. It sends no message. A calculation that is wrong but consistent can still pass.
+  On a phone the analysts, the market charts and most of the smart money open with one tap.
   A source without any data is a fault too, except a contest within 30 hours of its start.
   The tests of yesterday and the qualified strategies come from `strategy.json`.
 - `smart-money.json` for which coins a few well-known people and their companies
