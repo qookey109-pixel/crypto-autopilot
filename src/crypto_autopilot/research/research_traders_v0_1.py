@@ -252,10 +252,24 @@ def candles_sha256(series: RunningSeries, day_ms: int) -> str:
                         for c in series.candles if day_ms <= c.time_ms < day_ms + DAY_MS])
 
 
+ROUNDING_USD = 0.01
+
+
 def differences(record: Mapping[str, Any], again: Mapping[str, Any]) -> list[str]:
-    """Name the traders and twins whose stored day differs from the one calculated now."""
+    """Name the traders and twins whose stored day differs from the one calculated now.
+
+    An open position is valued with its share of rounded fees, which moves with the newest
+    price. That changes an account by less than a cent, so it is no difference.
+    """
     old, new = ({**day["traders"], **day.get("twins", {})} for day in (record, again))
-    return sorted(name for name in {*old, *new} if old.get(name) != new.get(name))
+
+    def same(one: Mapping[str, Any] | None, other: Mapping[str, Any] | None) -> bool:
+        if one is None or other is None:
+            return one is other
+        return (abs(one["equityUsd"] - other["equityUsd"]) < ROUNDING_USD
+                and {**one, "equityUsd": 0} == {**other, "equityUsd": 0})
+
+    return sorted(name for name in {*old, *new} if not same(old.get(name), new.get(name)))
 
 
 def funding_points(symbol: str, rows: Sequence[Sequence[float]]) -> tuple[FundingPoint, ...]:
