@@ -409,21 +409,71 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 
 /* Market-research versus production-decision distinction; no live quote UI. */
 .vnext-market-panel { margin-bottom: 20px; }
+.vnext-market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.vnext-market-grid article { min-width: 0; padding: 17px; border: 1px solid var(--line-strong); background: var(--page); }
+.vnext-market-grid h4 { margin: 7px 0 10px; font-size: clamp(18px, 2vw, 22px); line-height: 1.3; overflow-wrap: anywhere; }
+.vnext-market-grid p { margin: 0; font-size: 14px; line-height: 1.65; }
+.vnext-market-grid .card-kicker { letter-spacing: .09em; font-size: 13px; color: var(--ink); }
+.vnext-market-panel .vnext-evidence-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.vnext-market-panel .vnext-evidence-head h3 { margin: 5px 0 14px; }
+.vnext-market-panel .vnext-trace { padding: 14px 16px; margin-top: 14px; border: 1px solid var(--line-strong); }
+.vnext-market-panel .vnext-trace h4 { margin: 0 0 10px; font-size: 17px; }
+.vnext-market-panel .vnext-trace ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; padding-left: 20px; margin: 0; }
+.vnext-market-panel .vnext-trace li { min-width: 0; padding-left: 2px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.vnext-market-panel .vnext-decision-lineage a { overflow-wrap: anywhere; }
+.vnext-market-panel .vnext-evidence-times { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 14px 0 8px; }
+.vnext-market-panel .vnext-evidence-times div { min-width: 0; }
+.vnext-market-panel .vnext-evidence-times dt { color: var(--muted); font-size: 14px; }
+.vnext-market-panel .vnext-evidence-times dd { margin: 3px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.vnext-market-panel .vnext-evidence-note { margin: 12px 0 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
 .external-research-links { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .external-research-links li { min-width: 0; padding: 12px 14px; border: 1px solid var(--line-strong); background: var(--page); }
 .external-research-links a { display: block; width: fit-content; min-height: 28px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .external-research-links span { display: block; margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 850px) {
+  .vnext-market-grid { grid-template-columns: 1fr; }
+  .vnext-market-panel .vnext-trace ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width: 600px) {
-  .external-research-links { grid-template-columns: 1fr; }
+  .vnext-market-panel .vnext-trace ol, .vnext-market-panel .vnext-evidence-times, .external-research-links { grid-template-columns: 1fr; }
+  .vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: 1fr; }
+  .vnext-market-panel .vnext-evidence-head { flex-direction: column; }
 }
 
 /* Dated GitHub metadata is a separate, non-production provenance surface. */
+.vnext-observed-shadow {
+  margin-top: 14px;
+  padding: 16px 18px;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--ink);
+  background: var(--page);
+}
+.vnext-observed-shadow h4 { margin: 0 0 8px; font-size: 17px; line-height: 1.45; }
+.vnext-observed-shadow p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.vnext-observed-shadow .vnext-evidence-times { margin: 14px 0 9px; }
+.vnext-observed-shadow a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .vnext-observed-shadow { padding: 13px 14px; }
+  .vnext-observed-shadow .vnext-evidence-times { grid-template-columns: minmax(0, 1fr); }
+}
 
 .bar-track { fill: var(--line); }
 .bar-book { fill: var(--long); }
 .bar-trades { fill: var(--short); }
 
 /* Evidence-first context disclosure: compact, keyboard operable and non-live. */
+.vnext-context-disclosure { margin-top: 14px; border: 1px solid var(--line-strong); overflow: clip; }
+.vnext-context-disclosure > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; padding: 14px 16px; font-size: 15px; font-weight: 700; line-height: 1.5; list-style-position: inside; }
+.vnext-context-disclosure > summary span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.vnext-context-grid { padding: 0 14px 14px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.vnext-context-grid article { min-width: 0; background: var(--page); border: 1px solid var(--line-strong); padding: 14px; }
+.vnext-context-grid h4 { font-size: 17px; margin: 7px 0 9px; overflow-wrap: anywhere; }
+.vnext-context-grid p { font-size: 14px; line-height: 1.65; margin: 0; }
+.vnext-context-disclosure .vnext-evidence-note { margin: 0 14px 14px; }
+@media (max-width: 850px) { .vnext-context-grid { grid-template-columns: 1fr; } }
 
 /* VNext decision workspace: semantic dark surfaces, evidence remains unchanged. */
 html { scroll-padding: 16px 0 70px; }
@@ -431,7 +481,8 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .panel a:visited { color: var(--ink); }
 .home-details > summary { border-color: var(--line-strong); }
 .home-details > summary::after { color: var(--ink); }
-.metric-value, .home-value, .home-time, .delivery-metrics strong, time, td { font-variant-numeric: tabular-nums; }
+.metric-value, .home-value, .home-time, .delivery-metrics strong,
+.vnext-market-grid h4, time, td { font-variant-numeric: tabular-nums; }
 code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .panel, .panel-header > * { min-width: 0; }
 .panel p, .panel li, .panel strong, .panel a { overflow-wrap: anywhere; }
@@ -449,6 +500,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .external-research-panel .panel-header { gap: 6px; }
   .external-research-panel .badge { display: none; }
   .delivery-metrics { grid-template-columns: 1fr; }
+  .vnext-market-panel .vnext-trace ol { grid-template-columns: 1fr; }
 }
 
 /* Long research labels must wrap within cards, including 320px screens. */
