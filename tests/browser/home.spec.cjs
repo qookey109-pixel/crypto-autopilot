@@ -194,7 +194,7 @@ test("the risk page states the limits in plain words and drops them when a gate 
   await page.locator("#refresh-button").click();
   const changed = gates.filter({ hasText: "策略自動晉升" });
   await expect(changed.locator(".badge")).toHaveText("需要審查");
-  await expect(changed).not.toContainText("再由人決定");
+  await expect(changed).not.toContainText("自動進入模擬帳戶");
 });
 
 test("the data page counts the pairs and names those that need a review", async ({ page }) => {

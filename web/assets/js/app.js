@@ -107,7 +107,7 @@ function renderCriticalGates(items) {
 // The gates a reader needs, in plain words. Each sentence holds only for the named state.
 const PLAIN_GATES = {
   "真實交易": ["NOT_AUTHORIZED", "真實下單", "停用", "只有虛擬資金，沒有連接任何交易帳戶。"],
-  "策略自動晉升": ["NOT_AUTHORIZED", "策略自動晉升", "停用", "策略要先通過驗證，再由人決定。"],
+  "策略自動晉升": ["NOT_AUTHORIZED", "策略自動晉升", "通過才開放", "通過全部驗證的策略會自動進入模擬帳戶，並通知你。標準不會放寬，沒通過的進不去。"],
   "Replacement Holdout": ["NOT_AUTHORIZED", "封存的驗證資料", "未打開", "留給最後的驗證，目前不准讀取。"],
   "Core100 Model Quality": ["REJECT", "預測模型", "不使用", "訓練完成，但品質沒有達到標準。"],
   "Provider 等價性": ["FAIL", "行情來源互換", "不允許", "Binance 和 Pionex 的行情有差異，兩邊分開保存。"]

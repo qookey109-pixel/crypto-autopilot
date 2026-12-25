@@ -91,6 +91,9 @@ function paperAccountIsSafe(projection) {
     && Number.isInteger(decisions.total);
 }
 
+// The table starts with one day of decisions. styles.css hides the older rows until the button is used.
+const PAPER_DECISIONS_SHOWN = 12;
+
 // The account judges the market once a day (UTC), and only that decision holds the result.
 function paperDayRegime(decision, decisions) {
   const day = value => new Date(value).toISOString().slice(0, 10);
@@ -186,6 +189,7 @@ function renderPaperAccountUnavailable(projection) {
   for (const id of ["account-position-table", "account-trade-table", "account-decision-table"]) {
     setPaperRows(id, [], "暫時無法核對。", reason);
   }
+  document.getElementById("account-decision-more").hidden = true;
 }
 
 function renderPaperAccount(projection) {
@@ -273,6 +277,7 @@ function renderPaperAccount(projection) {
       paperUsd(row.equityUsd), number(row.openPositionCount, 0), run
     ];
   }), "還沒有決策紀錄。");
+  document.getElementById("account-decision-more").hidden = decisions.recent.length <= PAPER_DECISIONS_SHOWN;
 
   renderPaperDay(decisions.recent);
   document.querySelectorAll(".account-chart").forEach(root => renderPaperAccountCurve(projection, root));

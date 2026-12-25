@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v33");
-@import url("./motion.css?v=pages-v33");
+@import url("./variables.css?v=pages-v34");
+@import url("./motion.css?v=pages-v34");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -358,25 +358,7 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
 
-/* Read-only cloud operations summary; preserve the existing research views. */
-.cloud-summary { margin-bottom: 28px; }
-.cloud-summary h2 { font-size: 28px; margin-bottom: 0; }
-.cloud-focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.cloud-focus-grid article { padding: 18px; border: 1px solid var(--line); }
-.cloud-focus-grid h3 { font-size: 17px; }
-.cloud-focus-grid strong { display: block; font-size: 21px; margin-bottom: 12px; }
-.cloud-focus-grid p, .cloud-schedule p { font-size: 16px; }
-.cloud-summary a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.cloud-schedule { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
-.cloud-schedule summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
-.cloud-schedule td, .cloud-schedule th { white-space: normal; min-width: 170px; font-size: 14px; }
-.cloud-schedule td small { display: block; margin-top: 8px; font-size: 14px; }
-@media (max-width: 850px) { .cloud-focus-grid { grid-template-columns: 1fr; } }
-
 /* Four-question overview; preserve the full research surface in disclosure. */
-.home-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.home-heading h2 { margin: 4px 0 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; }
-.home-heading .eyebrow { color: inherit; }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .home-card { display: flex; flex-direction: column; min-width: 0; margin: 0; }
 .home-card h3 { font-size: 18px; margin: 0 0 18px; }
@@ -395,12 +377,9 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 .home-details[open] > summary { border-color: var(--accent); }
 .home-details[open] > summary::after { content: "−"; }
 .home-details-content { padding-top: 24px; }
-.home-details .cloud-schedule { border-top: 0; margin-top: 0; padding-top: 0; }
 .home-details .snapshot-line { margin-top: 28px; }
 @media (max-width: 760px) {
   .home-grid { grid-template-columns: 1fr; gap: 16px; }
-  .home-heading { align-items: flex-start; }
-  .home-heading .badge { font-size: 14px; }
 }
 /* Compact readiness summary; detailed historical panels remain expandable. */
 .readiness-summary { margin-bottom: 1.25rem; }
@@ -429,71 +408,21 @@ td code { overflow-wrap: anywhere; word-break: break-word; }
 
 /* Market-research versus production-decision distinction; no live quote UI. */
 .vnext-market-panel { margin-bottom: 20px; }
-.vnext-market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.vnext-market-grid article { min-width: 0; padding: 17px; border: 1px solid var(--line-strong); background: var(--page); }
-.vnext-market-grid h4 { margin: 7px 0 10px; font-size: clamp(18px, 2vw, 22px); line-height: 1.3; overflow-wrap: anywhere; }
-.vnext-market-grid p { margin: 0; font-size: 14px; line-height: 1.65; }
-.vnext-market-grid .card-kicker { letter-spacing: .09em; font-size: 13px; color: var(--ink); }
-.vnext-market-panel .vnext-evidence-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.vnext-market-panel .vnext-evidence-head h3 { margin: 5px 0 14px; }
-.vnext-market-panel .vnext-trace { padding: 14px 16px; margin-top: 14px; border: 1px solid var(--line-strong); }
-.vnext-market-panel .vnext-trace h4 { margin: 0 0 10px; font-size: 17px; }
-.vnext-market-panel .vnext-trace ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; padding-left: 20px; margin: 0; }
-.vnext-market-panel .vnext-trace li { min-width: 0; padding-left: 2px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
-.vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.vnext-market-panel .vnext-decision-lineage a { overflow-wrap: anywhere; }
-.vnext-market-panel .vnext-evidence-times { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 14px 0 8px; }
-.vnext-market-panel .vnext-evidence-times div { min-width: 0; }
-.vnext-market-panel .vnext-evidence-times dt { color: var(--muted); font-size: 14px; }
-.vnext-market-panel .vnext-evidence-times dd { margin: 3px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.vnext-market-panel .vnext-evidence-note { margin: 12px 0 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
 .external-research-links { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .external-research-links li { min-width: 0; padding: 12px 14px; border: 1px solid var(--line-strong); background: var(--page); }
 .external-research-links a { display: block; width: fit-content; min-height: 28px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .external-research-links span { display: block; margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-@media (max-width: 850px) {
-  .vnext-market-grid { grid-template-columns: 1fr; }
-  .vnext-market-panel .vnext-trace ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
 @media (max-width: 600px) {
-  .vnext-market-panel .vnext-trace ol, .vnext-market-panel .vnext-evidence-times, .external-research-links { grid-template-columns: 1fr; }
-  .vnext-market-panel .vnext-decision-lineage ol { grid-template-columns: 1fr; }
-  .vnext-market-panel .vnext-evidence-head { flex-direction: column; }
+  .external-research-links { grid-template-columns: 1fr; }
 }
 
 /* Dated GitHub metadata is a separate, non-production provenance surface. */
-.vnext-observed-shadow {
-  margin-top: 14px;
-  padding: 16px 18px;
-  min-width: 0;
-  border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--ink);
-  background: var(--page);
-}
-.vnext-observed-shadow h4 { margin: 0 0 8px; font-size: 17px; line-height: 1.45; }
-.vnext-observed-shadow p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
-.vnext-observed-shadow .vnext-evidence-times { margin: 14px 0 9px; }
-.vnext-observed-shadow a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-@media (max-width: 600px) {
-  .vnext-observed-shadow { padding: 13px 14px; }
-  .vnext-observed-shadow .vnext-evidence-times { grid-template-columns: minmax(0, 1fr); }
-}
 
 .bar-track { fill: var(--line); }
 .bar-book { fill: var(--long); }
 .bar-trades { fill: var(--short); }
 
 /* Evidence-first context disclosure: compact, keyboard operable and non-live. */
-.vnext-context-disclosure { margin-top: 14px; border: 1px solid var(--line-strong); overflow: clip; }
-.vnext-context-disclosure > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; padding: 14px 16px; font-size: 15px; font-weight: 700; line-height: 1.5; list-style-position: inside; }
-.vnext-context-disclosure > summary span { font-size: 14px; font-weight: 500; color: var(--muted); }
-.vnext-context-grid { padding: 0 14px 14px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
-.vnext-context-grid article { min-width: 0; background: var(--page); border: 1px solid var(--line-strong); padding: 14px; }
-.vnext-context-grid h4 { font-size: 17px; margin: 7px 0 9px; overflow-wrap: anywhere; }
-.vnext-context-grid p { font-size: 14px; line-height: 1.65; margin: 0; }
-.vnext-context-disclosure .vnext-evidence-note { margin: 0 14px 14px; }
-@media (max-width: 850px) { .vnext-context-grid { grid-template-columns: 1fr; } }
 
 /* VNext decision workspace: semantic dark surfaces, evidence remains unchanged. */
 html { scroll-padding: 16px 0 70px; }
@@ -501,10 +430,9 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .panel a:visited { color: var(--ink); }
 .home-details > summary { border-color: var(--line-strong); }
 .home-details > summary::after { color: var(--ink); }
-.metric-value, .home-value, .home-time, .delivery-metrics strong,
-.vnext-market-grid h4, time, td { font-variant-numeric: tabular-nums; }
+.metric-value, .home-value, .home-time, .delivery-metrics strong, time, td { font-variant-numeric: tabular-nums; }
 code { font-family: var(--font-mono); overflow-wrap: anywhere; }
-.panel, .panel-header > *, .home-heading > * { min-width: 0; }
+.panel, .panel-header > * { min-width: 0; }
 .panel p, .panel li, .panel strong, .panel a { overflow-wrap: anywhere; }
 .external-research-panel { margin-bottom: 20px; padding: 16px 20px; }
 .external-research-panel .panel-header { margin-bottom: 8px; }
@@ -514,16 +442,12 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .external-research-links li { padding: 9px 12px; }
 .external-research-links a { min-height: 44px; display: flex; align-items: center; }
 .external-research-links span { font-size: 14px; }
-.system-shortcut { font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
-@media (max-width: 1100px) {
-}
 @media (max-width: 760px) {
   .external-research-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .external-research-links span { display: none; }
   .external-research-panel .panel-header { gap: 6px; }
   .external-research-panel .badge { display: none; }
   .delivery-metrics { grid-template-columns: 1fr; }
-  .vnext-market-panel .vnext-trace ol { grid-template-columns: 1fr; }
 }
 
 /* Long research labels must wrap within cards, including 320px screens. */
@@ -743,7 +667,10 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .today-columns.smart-columns > section { border-left: 0; }
   .smart-columns > section + section { border-top: 1px solid var(--line); }
 }
-.smart-more { display: none; }
+.smart-more, .smart-more[hidden] { display: none; }
+/* The newest twelve decisions. The button opens the older ones on every screen. */
+.block-body:has(> .table-more[aria-expanded="false"]) #account-decision-table > tr:nth-child(n + 13) { display: none; }
+.table-more:not([hidden]) { width: 100%; min-height: 48px; padding: 12px 0; display: block; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (max-width: 560px) {
   .smart-note { padding-inline: 16px; }
   /* A phone shows the three newest trades. The button opens the rest. */
