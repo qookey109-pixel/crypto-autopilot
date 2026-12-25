@@ -139,6 +139,23 @@ test("explains an analyst that ranks the coins by their funding", async ({ page 
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率排名改變");
 });
 
+test("does not rank an analyst that joined later", async ({ page }, testInfo) => {
+  const row = trader("new-listing-short", "放空剛上市的新幣", "LONG", null, 10_500, 1);
+  const league = { ...LEAGUE, lateTraders: [{ ...row, style: "NEW_LISTING_SHORT", startMs: START + 2 * DAY,
+    hedgePnlUsd: -12.5, days: [], open: [{ ...row.open[0], coin: "NEWCOIN", side: "SHORT" }],
+    closed: [{ ...row.closed[0], side: "SHORT", exitReason: "new_listing" }] }] };
+  const view = await open(page, SAMPLE, league);
+  const rows = view.locator("#trader-table tr");
+  await expect(rows.nth(0)).toContainText("12/25 加入放空剛上市的新幣");
+  await expect(rows.nth(1)).toContainText("第 1 名");
+  await rows.nth(0).locator("button").click();
+  await expect(view.locator("#trader-summary")).toContainText("不和其他分析師排名次");
+  await expect(view.locator("#trader-summary")).toContainText("舊幣那一邊目前損益 −US$12.50");
+  await expect(view.locator("#trader-open-table")).toContainText("NEWCOIN（做空）");
+  await expect(view.locator("#trader-closed-table")).toContainText("放空滿 14 天");
+  await testInfo.attach("late", { body: await view.screenshot(), contentType: "image/png" });
+});
+
 test("compares the score models with the luckiest random twin", async ({ page }, testInfo) => {
   const model = (id, name, equityUsd, period, sides) => ({ ...trader(id, name, "SWING", 48, equityUsd, 31),
     style: "SCORE", weightSet: "trend", minimumScore: 80, period, sides,

@@ -1,0 +1,22 @@
+{
+  "schema": "qookey-research-league-analyst-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-25",
+  "owner_messages": [
+    {"at_utc": "2026-12-25T01:53:50Z", "text": "分析師 PK 多加一位： 可以"}
+  ],
+  "builds_on": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
+  "config": "config/research_new_listing_v0_1.json",
+  "analyst": "new-listing-short",
+  "module": "src/crypto_autopilot/research/new_listing_analyst_v0_1.py",
+  "earlier_result": "research/receipts/2026-12-24-new-listing-short-v0-1-completion.json",
+  "history_stays_closed": "The finished plan closed the short sale of new coins on 2020-08 to 2025-07. This analyst uses the same version on new prices only.",
+  "separate_start": "It starts on 2026-12-26T00:00:00Z. The 13 analysts, the head traders and the control started on 2026-12-24 and do not change.",
+  "allows": [
+    "one_public_catalog_read_per_run_and_the_candles_and_funding_of_new_coins",
+    "virtual_long_and_short_positions_outside_the_paper_account",
+    "its_days_in_the_append_only_branch_of_the_league"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": ["strategy_validation", "strategy_registration", "strategy_promotion", "paper_account_input", "parameter_selection", "holdout_access", "source_switch", "private_api", "real_money_order", "live_trading"]
+}
