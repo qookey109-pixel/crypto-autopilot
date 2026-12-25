@@ -170,6 +170,25 @@ test("draws the entry and the exit of a trade and opens an analyst from the over
   await expect(chart.locator(".trade-mark.short")).toHaveCount(1);
   await expect(chart.locator(".trade-mark.exit")).toHaveCount(2);
   await expect(chart.locator(".trade.chosen")).toHaveClass(/lost/);
+  for (const theme of ["", "th-lime", "th-dark"]) {
+    const contrasts = await chart.evaluate((element, name) => {
+      const root = document.documentElement;
+      const before = root.className;
+      root.className = name;
+      const luminance = colour => colour.match(/[\d.]+/g).slice(0, 3).map(part => part / 255)
+        .map(part => (part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4))
+        .reduce((sum, part, index) => sum + part * [.2126, .7152, .0722][index], 0);
+      const found = [...element.querySelectorAll(".trade-mark")].map(mark => {
+        const { color, backgroundColor } = getComputedStyle(mark);
+        const [dark, light] = [luminance(color), luminance(backgroundColor)].sort((a, b) => a - b);
+        return (light + .05) / (dark + .05);
+      });
+      root.className = before;
+      return found;
+    }, theme);
+    expect(contrasts, theme).toHaveLength(4);
+    expect(Math.min(...contrasts), theme).toBeGreaterThanOrEqual(4.5);
+  }
   await expect(page.locator("#trader-trade-story")).toContainText("原因是停損");
   await testInfo.attach("trade", { body: await page.locator("#trader-trade").screenshot(), contentType: "image/png" });
   await page.locator('#trader-trade-steps [data-step="1"]').click();

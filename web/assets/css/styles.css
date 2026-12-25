@@ -853,8 +853,8 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .plan-chart-plot .trade.chosen { stroke-width: 3; stroke-dasharray: none; }
 .trade-mark { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 1px solid var(--card); border-radius: 50%; color: var(--inverse-text); background: var(--inverse); font-size: 9px; font-style: normal; line-height: 14px; text-align: center; pointer-events: none; }
 .trade-mark.chosen { z-index: 1; width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 13px; line-height: 22px; }
-.trade-mark.long { background: var(--long-text); }
-.trade-mark.short { background: var(--short-text); }
+.trade-mark.long { color: var(--card); background: var(--long-text); }
+.trade-mark.short { color: var(--card); background: var(--short-text); }
 .trade-sign.long { color: var(--long-text); }
 .trade-sign.short { color: var(--short-text); }
 .analyst-list { margin: 0; padding: 8px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; list-style: none; }
