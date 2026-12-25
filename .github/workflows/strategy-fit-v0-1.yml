@@ -33,6 +33,7 @@ jobs:
         run: |
           prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/strategy-fit-v0-1.yml/runs?status=success&per_page=100" --jq '.total_count')
           test "$prior" = "0"
+          python scripts/check_no_archived_result_v0_1.py --workflow strategy-fit-v0-1.yml
 
       - name: Install constrained runtime
         run: python -m pip install -c requirements/ci-constraints.txt .
