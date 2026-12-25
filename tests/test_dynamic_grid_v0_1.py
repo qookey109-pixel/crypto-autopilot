@@ -121,6 +121,31 @@ class GridTests(unittest.TestCase):
         self.assertAlmostEqual(result.daily[1], 0.5)
         self.assertAlmostEqual(result.average_exposure, 1.0)
 
+    def test_funding_is_paid_with_own_money_only(self) -> None:
+        # A price that rises tenfold and falls back again, while longs pay much funding.
+        up = [100 * 10 ** (i / (300 * 96)) for i in range(300 * 96)]
+        series, rate = _series(up + up[::-1], rate=4e-4), 4e-4
+        holding = dynamic.run(series, dynamic.Holding(100.0, FREE))
+        total = math.prod(1 + v for v in holding.daily)
+        self.assertAlmostEqual(total, (1 - rate) ** (600 * 3 - 1), delta=0.002)
+        for lines in (5, 10):
+            account = dynamic.Account(100.0, dynamic.Setting("x", 0.02, lines), COSTS, 0.01)
+            pay, lowest = account.pay, []
+            account.pay = lambda *a: (pay(*a), lowest.append(account.wallet))
+            result = dynamic.run(series, account)
+            self.assertGreaterEqual(min(lowest), 0.0)
+            self.assertAlmostEqual(
+                sum(result.parts.values()), math.prod(1 + v for v in result.daily) - 1)
+        for account in (
+            dynamic.Holding(100.0, COSTS), dynamic.Account(100.0, SETTING, COSTS, 0.01)
+        ):
+            coins = account.coins()
+            account.pay(0.01, 100.0)
+            self.assertAlmostEqual(account.coins(), coins * (1 - 0.01 / 0.999))
+        account = dynamic.Holding(100.0, FREE)
+        account.pay(-0.01, 100.0)
+        self.assertAlmostEqual(account.coins(), 0.0101)
+
     def test_a_grid_earns_nothing_on_average_when_the_price_has_no_direction(self) -> None:
         swing, setting = 0.004, dynamic.Setting("x", 0.01, 5)
         gains = []
