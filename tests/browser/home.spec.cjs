@@ -230,8 +230,8 @@ test("every page shows its content on the first screen and its tabs keep their p
 
 test("the tab bar fades at the right edge only while more tabs are hidden", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("./#strategy");
-  const bar = page.locator('.sub-nav[data-group="strategy"]');
+  await page.goto("./#performance");
+  const bar = page.locator('.sub-nav[data-group="account"]');
   const hidden = () => bar.evaluate(el => el.scrollWidth - el.clientWidth);
   await bar.evaluate(el => { el.style.flex = "0 0 160px"; window.dispatchEvent(new Event("resize")); });
   expect(await hidden()).toBeGreaterThan(4);

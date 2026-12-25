@@ -35,11 +35,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
         projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 31)
-        self.assertEqual(projection["summary"]["versionCount"], 32)
+        self.assertEqual(projection["summary"]["strategyCount"], 32)
+        self.assertEqual(projection["summary"]["versionCount"], 33)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 3, "IN_RESEARCH": 0, "REJECTED": 28, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 3, "IN_RESEARCH": 0, "REJECTED": 29, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)
@@ -138,6 +138,7 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
             ("CRASH_REBOUND", "v0.1"): (1, 5),
             ("LOW_VOLUME_REVERSAL", "v0.1"): (1, 5),
             ("DYNAMIC_GRID", "v0.1"): (4, 5),
+            ("SCORE_MODELS", "v0.1"): (48, 3),
             ("CHANNEL_2140_METHODS", "v0.1"): (16, 2),
             ("VOLUME_THRUST_EARLIER_YEARS", "v0.1"): (4, 3),
             ("ZEC_STRATEGY", "v0.3"): (16, 4),
@@ -244,6 +245,9 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(
             record["research"]["reason"], "5 年中有 4 年獲利，但賺得比直接持有還少")
+        record = records["SCORE_MODELS"]
+        self.assertEqual(record["research"]["state"], "REJECTED")
+        self.assertIn("48 組沒有一組每年都獲利", record["research"]["reason"])
         record = records["TREND_ENSEMBLE"]
         self.assertEqual(record["research"]["state"], "REJECTED")
         self.assertEqual(record["research"]["reason"], "3 年中只有 1 年獲利")

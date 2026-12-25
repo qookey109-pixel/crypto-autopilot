@@ -211,6 +211,7 @@ jobs:
           node --check web/assets/js/market-overview.js
           node --check web/assets/js/forecasts.js
           node --check web/assets/js/research-traders.js
+          node --check web/assets/js/trader-guide.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
           node --test tests/dashboard_paper_readiness.test.cjs
@@ -538,6 +539,7 @@ jobs:
           assert Path('_site/assets/js/forecasts.js').is_file()
           assert Path('_site/data/forecasts.json').is_file()
           assert Path('_site/assets/js/research-traders.js').is_file()
+          assert Path('_site/assets/js/trader-guide.js').is_file()
           for group in ('traders', 'league'):
               view = json.loads(Path(f'_site/data/research-{group}.json').read_text(encoding='utf-8'))
               assert view['schema'] == f'qookey-research-{group}-view-v0.1'

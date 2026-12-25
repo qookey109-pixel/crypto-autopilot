@@ -26,7 +26,7 @@ Q asked which strategy suits a coin and time frame in its present situation. [On
 
 ## Score models — 2026-12-25 Asia/Taipei
 
-Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits.
+Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.
 
 ## Research league — 2026-12-23 Asia/Taipei
 

@@ -23,6 +23,7 @@ DAILY_BRIEF = ROOT / "data" / "daily-brief.json"
 SMART_MONEY_JS = ROOT / "assets" / "js" / "smart-money.js"
 SMART_MONEY = ROOT / "data" / "smart-money.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
+TRADER_GUIDE_JS = ROOT / "assets" / "js" / "trader-guide.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
 RESEARCH_SCORE_MODELS = ROOT / "data" / "research-score-models.json"
@@ -70,6 +71,7 @@ REQUIRED = (
     SMART_MONEY_JS,
     SMART_MONEY,
     RESEARCH_TRADERS_JS,
+    TRADER_GUIDE_JS,
     RESEARCH_TRADERS,
     COIN_DETAIL_JS,
     COIN_PLANS_JS,

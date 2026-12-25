@@ -339,6 +339,7 @@ QUALIFICATION_SOURCES = {
         "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json"
     ),
     "dynamic_grid": "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
+    "score_models": "research/receipts/2026-12-25-score-models-history-v0-1-completion.json",
     "trend_ensemble": "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
     "selection_evaluation": (
         "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
@@ -869,6 +870,48 @@ def _fixed_versions_record(key: str, receipt: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _score_models_record(receipt: dict[str, Any]) -> dict[str, Any]:
+    """The 48 score models on past prices. None was selected, so nothing was validated."""
+    result, source = receipt["result"], receipt["report"]
+    models = _load_report(source["path"], source["sha256"])["learning_years"]["models"]
+    if result["outcome"] != "REJECT" or result["selected_model"] is not None:
+        raise RuntimeError("the record of a selected score model is not defined")
+    best = max(models, key=lambda model: model["total_return_pct"])
+    worst = min(range(3), key=best["year_return_pct"].__getitem__)
+    start, end = receipt["learning_period"]
+    return _qualification_record(
+        receipt["strategy"],
+        "新版 100 分評分，48 組規則（2020 到 2023 年）",
+        "v0.1",
+        ("REJECTED", f"{len(models)} 組沒有一組每年都獲利，也都沒有贏過最好的隨機對照"),
+        receipt["status"],
+        QUALIFICATION_SOURCES["score_models"],
+        evaluated_on=receipt["date"],
+        run_id=receipt["workflow"]["run_id"],
+        metrics={
+            "basis": "總報酬最高的一組在最差一年的成績",
+            "period": f"{start} 至 {end}（不含）",
+            "provider": receipt["source"]["provider"],
+            "costs": "含手續費、滑價與資金費率",
+            "netReturnPct": best["year_return_pct"][worst],
+            "winRatePct": None,
+            "maxDrawdownPct": best["daily_drawdown_pct"],
+            "sharpe": best["annualized_sharpe"],
+            "profitFactor": None,
+            "tradeCount": best["year_trades"][worst],
+        },
+        yearly_results={
+            "source": source["path"],
+            "yearStarts": [f"{year}{start[4:]}" for year in range(int(start[:4]), int(end[:4]))],
+            "groups": [
+                _yearly_group(HORIZON_NAMES[horizon], [
+                    model["year_return_pct"] for model in models if model["period"] == period])
+                for period, horizon in (("1H", "MULTIDAY"), ("4H", "SWING"))
+            ],
+        },
+    )
+
+
 def _paper_record(entry: dict[str, Any]) -> dict[str, Any]:
     """A strategy of the Paper account, with its result on data after its registration."""
     qualification = entry["qualification"]
@@ -1072,6 +1115,7 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
         for family in (*loaded["library"]["families"], *tested)
     ]
     records += [_fixed_versions_record(key, loaded[key]) for key in FIXED_VERSION_EVALUATIONS]
+    records.append(_score_models_record(loaded["score_models"]))
     selection = loaded["selection_evaluation"]
     records.append(
         _qualification_record(

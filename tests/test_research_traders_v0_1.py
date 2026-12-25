@@ -175,3 +175,14 @@ def test_a_failed_coin_keeps_its_candles_and_is_named(tmp_path: Path) -> None:
     assert view["failedCoins"] == ["BBB"] and view["lateCoins"] == ["BBB"]
     with pytest.raises(ValueError, match="no candles"):
         go(tmp_path / "new", START + DAY, None, broken=["BBB"])
+
+
+def test_a_rounded_fraction_of_a_cent_is_no_changed_day() -> None:
+    day = {"traders": {"a": {"candidateId": "x", "equityUsd": 10_109.8922, "closed": []}}}
+
+    def changed(**values) -> list[str]:
+        return traders.differences(day, {"traders": {"a": {**day["traders"]["a"], **values}}})
+
+    assert changed() == changed(equityUsd=10_109.8925) == []
+    assert changed(equityUsd=10_109.95) == changed(closed=[{"coin": "BTC"}]) == ["a"]
+    assert traders.differences(day, {"traders": {}}) == ["a"]
