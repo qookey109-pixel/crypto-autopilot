@@ -8,7 +8,7 @@ const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
-  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉"
+  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
@@ -55,6 +55,7 @@ function traderHolding(row, control) {
     : "一開始把資金平均分給所有分析師，之後不調整。";
   if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
   if (row.style === "FUNDING_RANKING") return "每天比較所有幣過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一。";
+  if (row.style === "NEW_LISTING_SHORT") return `${formatTradeTime(row.startMs)}才加入，所以不和其他分析師排名次。Pionex 有新的幣上市時，在第一個完整交易日之後放空 14 天，同時買進同樣金額的 100 個舊幣，抵銷大盤漲跌。它的五年歷史測試賺錢，但八項只過五項，沒有合格。這種機會大約一個月一次，其他時間持有現金。舊幣那一邊目前損益 ${paperUsd(row.hedgePnlUsd, { signed: true })}。`;
   if (row.style === "SCORE") return `六個項目合計 ${number(row.minimumScore, 0)} 分以上才進場，看 ${TRADER_PERIODS[row.period]} K 線，${row.sides === "BOTH" ? "多空都做" : "只做多"}，一筆最多持有 ${number(row.maximumHoldingHours / 24, 0)} 天。`;
   if (row.maximumHoldingHours === null) return "每天依強弱調整一次持有的幣。";
   return `${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${row.maximumHoldingHours < 48
@@ -68,7 +69,7 @@ function traderWinRate(row, minimum) {
 
 function renderTraderDetail() {
   const { data, id } = traderView;
-  const row = [...data.traders, ...(data.headTraders || []), data.control].find(item => item?.id === id);
+  const row = [...data.traders, ...(data.headTraders || []), ...(data.lateTraders || []), data.control].find(item => item?.id === id);
   const control = row === data.control;
   document.getElementById("trader-name").textContent = row.name;
   document.getElementById("trader-summary").textContent =
@@ -76,7 +77,7 @@ function renderTraderDetail() {
     + (control ? "。" : `，已扣手續費 ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
   document.getElementById("trader-trades").hidden = control;
   const chart = document.getElementById("trader-chart");
-  const points = [{ atMs: data.startMs, value: data.initialEquityUsd },
+  const points = [{ atMs: row.startMs ?? data.startMs, value: data.initialEquityUsd },
     ...row.days.map(day => ({ atMs: day.atMs, value: day.equityUsd }))];
   if (data.dataThroughMs > points.at(-1).atMs) points.push({ atMs: data.dataThroughMs, value: row.equityUsd });
   chart.hidden = points.length < 2;
@@ -113,7 +114,7 @@ function renderTraderTable() {
   const rows = data.traders.filter(row => horizon === "ALL" || row.horizon === horizon);
   const ranks = new Map();
   if (data.control) {
-    rows.push(data.control, ...(data.headTraders || []));
+    rows.push(data.control, ...(data.headTraders || []), ...(data.lateTraders || []));
     if (data.status === "READY") {
       const best = (one, other) => other.returnPct - one.returnPct;
       [...data.traders].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
@@ -122,7 +123,7 @@ function renderTraderTable() {
   }
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
   document.getElementById("trader-table").innerHTML = rows.map(row => `<tr>
-    <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
+    <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
       aria-pressed="${row.id === traderView.id}">${escapeHtml(row.name)}</button></th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-pending" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>

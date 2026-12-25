@@ -1,0 +1,32 @@
+{
+  "schema": "qookey-research-new-listing-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "purpose": "Let the short sale of new coins trade on paper beside the research league, from its own start.",
+  "authority_receipt": "research/receipts/2026-12-25-research-new-listing-short-v0-1-authority.json",
+  "league": "config/research_league_v0_1.json",
+  "start_utc": "2026-12-26T00:00:00Z",
+  "analyst": {
+    "id": "new-listing-short",
+    "name": "放空剛上市的新幣",
+    "plan": "config/new_listing_short_plan_v0_1.json",
+    "candidate_id": "nl-53173c6065ae"
+  },
+  "older_coins": "The 100 coins of the league.",
+  "minimum_change_usd": 1,
+  "why_a_smaller_change": "One new coin is balanced by about 5 dollars in each older coin. The league's limit of 10 dollars would stop the hedge from following.",
+  "new_coin_rule": "A Pionex USDT perpetual of the crypto class that is not in known_perpetuals and has no daily candle before 2026-12-25. The class comes from config/pionex_usdt_pairs_v0_1.json, and unclassified names are left out.",
+  "known_perpetuals_read_on": "2026-12-25, from https://api.pionex.com/api/v1/common/symbols?type=PERP",
+  "known_perpetuals": ["0G", "2Z", "3SITMX", "3SOXXX", "8SNDKX", "A", "AAOIX", "AAPLX", "AAVE", "AAX", "ACT", "ADA", "AERO", "AGT", "AIGENSYN", "AIN", "AIO", "AIXBT", "AKE", "AKT", "ALABX", "ALGO", "ALL", "ALLO", "ALT", "AMATX", "AMDX", "AMZNX", "ANT", "ANTDX", "ANTHROPIC", "ANTOX", "APE", "API3", "APPX", "APR", "APT", "AR", "ARB", "ARC", "ARIA", "ARKM", "ARMX", "ARX", "ASMLX", "ASTER", "ASTSX", "ATH", "ATOM", "AUCTION", "AVAX", "AVGOX", "AVNT", "AXL", "AXS", "AXTIX", "B", "BABAX", "BABY", "BANK", "BARD", "BASED", "BAT", "BCH", "BEAMX", "BEAT", "BERA", "BEX", "BICO", "BILL", "BIO", "BIRB", "BITXX", "BLESS", "BLUAI", "BLUR", "BMNRX", "BNB", "BNCX", "BNOX", "BOME", "BONK", "BR", "BRENTOIL", "BRETT", "BREV", "BROCCOLI", "BSB", "BSPX", "BTC", "BTR", "BTW", "BULLA", "CAKE", "CAP", "CASHCAT", "CATI", "CBRS", "CC", "CEGX", "CF", "CFG", "CFX", "CHIP", "CHZ", "CIFRX", "CKB", "CLANKER", "CLO", "COAI", "COHRX", "COINX", "COLLECT", "COMP", "COPPER", "COTI", "CPERX", "CRCLX", "CRDOX", "CRMLX", "CRMX", "CRO", "CROSS", "CRV", "CRWVX", "CSCOX", "CT", "CTR", "CVX", "CVXX", "CXMTX", "CYS", "DASH", "DATA", "DELLX", "DNA", "DODO", "DOGE", "DOS", "DOT", "DRAMX", "DUSK", "EDEN", "EDGE", "EDU", "EGLD", "EIGEN", "ELSA", "ENA", "ENJ", "ENS", "ENSO", "ERA", "ETC", "ETH", "ETHFI", "ETHUX", "EUL", "EVAA", "EWJX", "EWYX", "EWZX", "FARTCOIN", "FET", "FF", "FHE", "FIL", "FLNCX", "FLOKI", "FLUID", "FOGO", "FOLKS", "FUTUX", "GALA", "GAS", "GENIUS", "GEVX", "GIGGLE", "GLWX", "GMEX", "GMX", "GOOGLX", "GPS", "GRAM", "GRASS", "GRT", "GRVT", "GSGX", "GTLBX", "GWEI", "H", "HANA", "HBAR", "HEMI", "HIMSX", "HOLO", "HOODX", "HPEX", "HUMA", "HYPE", "HYUNDAI", "IBMX", "ICNT", "ICP", "IMX", "INIT", "INJ", "INTCX", "INX", "IO", "IONQX", "IOST", "IOTA", "IRENX", "JASMY", "JELLYJELLY", "JTO", "JUP", "KAIA", "KAITO", "KAS", "KAT", "KAVA", "KERNEL", "KGEN", "KII", "KITE", "KLACX", "KMNO", "KORUX", "KSM", "LA", "LAB", "LAYER", "LDO", "LIGHT", "LINEA", "LINK", "LIT", "LITEX", "LLYX", "LMTX", "LNGX", "LPT", "LRCXX", "LSK", "LTC", "LUNA2", "LUNC", "MAGIC", "MAGMA", "MANA", "MANTA", "MARSCOIN", "MEGA", "MEME", "MERL", "MET", "METAX", "METIS", "MMT", "MNT", "MON", "MOODENG", "MOONSHOT", "MOSX", "MOVE", "MPX", "MRNAX", "MRVLX", "MSFTX", "MSTRX", "MUBARAK", "MUX", "MYX", "NAORIS", "NATGAS", "NBISX", "NEAR", "NEO", "NETX", "NFLXX", "NIGHT", "NIL", "NIOX", "NKEX", "NMR", "NOKX", "NOT", "NOWX", "NTRX", "NVDAX", "NVDLX", "O", "OGN", "OKB", "OKLOX", "ON", "ONDO", "ONDSX", "ONT", "ONX", "OP", "OPEN", "OPENAI", "OPG", "OPN", "ORCA", "ORCLX", "ORDI", "PANWX", "PARTI", "PAXG", "PENDLE", "PENGU", "PENGX", "PEOPLE", "PEPE", "PHA", "PI", "PIEVERSE", "PIPPIN", "PLAY", "PLTRX", "PLUME", "POL", "POLYX", "PONS", "POPCAT", "PORTAL", "POWER", "POWR", "PREDICT", "PROS", "PROVE", "PUMP", "PYTH", "Q", "QCOMX", "QNT", "QNTX", "QQQX", "QTUM", "RATS", "RAVE", "RAY", "RE", "RENDER", "REZ", "RGTIX", "RIVER", "RKLBX", "ROSE", "RSR", "RTXX", "RUNE", "S", "SAGA", "SAHARA", "SAND", "SEI", "SENT", "SHAZX", "SHIB", "SIREN", "SKHX", "SKHY", "SKL", "SKR", "SKY", "SKYAI", "SLVX", "SLX", "SMCIX", "SMHX", "SMSN", "SNDKX", "SNX", "SOL", "SOON", "SOXLX", "SOXSX", "SOXXX", "SPACE", "SPCX", "SPK", "SPX", "SPYX", "SQQQX", "STABLE", "STAR", "STRK", "STX", "STXX", "SUI", "SUN", "SUPER", "SUSHI", "SXT", "SYRUP", "TA", "TAC", "TAKE", "TAO", "THETA", "TIA", "TNSR", "TQQQX", "TRADOOR", "TRB", "TRUMP", "TRUTH", "TRX", "TSLAX", "TSMX", "TST", "TTEX", "TTWOX", "TURBO", "TUT", "TWT", "TXNX", "UAI", "UB", "UNGX", "UNHX", "UNI", "UNITREEX", "UP", "URAX", "URNMX", "US", "USARX", "USD", "USDC", "USELESS", "USOX", "USTC", "USUAL", "VET", "VGKX", "VIRTUAL", "VSHX", "VVV", "W", "WAL", "WDCX", "WIF", "WLD", "WLFI", "WTI", "XAG", "XAN", "XAU", "XAUT", "XDP", "XLM", "XLPX", "XLVX", "XMR", "XPD", "XPIN", "XPL", "XPT", "XRP", "XTZ", "XVG", "XYZX", "YFI", "YGG", "ZAMA", "ZEC", "ZEN", "ZEST", "ZETA", "ZKP", "ZKSYNC", "ZRO", "ZRX", "币安人生", "我踏马来了", "牛来", "龙虾"],
+  "expected_new_coins": "Read once on 2026-12-25: of the crypto perpetuals that trade now, 8 began in the last 95 days, and 3 of them traded at least 100000 dollars on their first whole day. That is about one trade a month. The evaluation on Binance had about seven.",
+  "authority": {
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "parameter_selection": false,
+    "holdout_evaluation": false,
+    "private_api": false,
+    "real_money_order": false,
+    "live_trading": false
+  }
+}
