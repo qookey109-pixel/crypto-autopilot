@@ -1,5 +1,5 @@
 name: Smart money V0.1
-# Reads public trader positions, SEC filings and articles for the overview page. Display only.
+# Reads public trader positions and SEC filings for the overview page. Display only.
 # The hourly coin plan refresh starts it. A missed or late run keeps the last answer, with its time.
 on:
   workflow_dispatch:
