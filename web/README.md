@@ -1,4 +1,4 @@
-# Qookey Crypto Autopilot Dashboard
+# Q 研究 (Crypto Autopilot dashboard)
 
 This directory contains the read-only Traditional Chinese dashboard shell defined by `docs/DASHBOARD_V0_1.md`.
 
@@ -262,13 +262,13 @@ each text has a contrast of at least 4.5 to 1 in every theme on every page.
 up, lines are drawn, rows follow each other when a block first comes on the screen, and the
 ticker runs. Blocks, rows, links and buttons answer a mouse.
 
-The page is still when the system asks for less motion, or when the reader turns 「動態」 off in
-the bar at the bottom. The browser keeps that choice. No content waits out of sight for a
+The movement is always on. The page is still only when the system asks for less motion. No
+content waits out of sight for a
 movement, so the page is complete without the script. A figure always ends on exactly the text
 that the page shows without movement.
 
 The browser tests ask for less motion, so they read the page at rest. `motion.spec.cjs` turns
-the movement on and checks it, together with the switch and the system setting.
+the movement on and checks it, together with the system setting.
 
 
 ## Fonts
