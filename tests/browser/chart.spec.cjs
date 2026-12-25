@@ -22,6 +22,8 @@ const prices = Array.from({ length: 300 }, (_, index) => {
   return [open, Math.max(open, close) + 1, Math.min(open, close) - 1, close].map(value => Number(value.toFixed(2)));
 });
 
+const answered = new WeakSet();
+
 async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
   await page.route("**/data/coin-plans/**", route => {
     const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/coin-plans/")[1]).replace(".json", "");
@@ -46,10 +48,13 @@ async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
     return route.fulfill({ status: 404, body: "" });
   });
   await page.route("**/data/strategy-fit.json", route => route.fulfill({ json: TABLE }));
+  // Binance has no coin here unless the test calls binance() first.
+  if (!answered.has(page)) await binance(page, { status: 400 });
   await page.goto(`./${address}`);
 }
 // Binance answers with a page of bars that ends now, and sends what the test asks it to.
 async function binance(page, { price = 102, status = 200 } = {}) {
+  answered.add(page);
   const asked = [];
   const sockets = [];
   await page.route("https://data-api.binance.vision/**", route => {
@@ -88,7 +93,7 @@ test("the chart has its own page and opens a coin from the address", async ({ pa
   await ready(page);
   await expect(page.locator("#page-title")).toHaveText("K 線圖");
   await expect(page.locator("#chart-heading")).toHaveText("牛来 / USDT");
-  await expect(page.locator("#chart-price")).toHaveText("101.5");
+  await expect(page.locator("#chart-price")).toHaveText("101.50");
   await page.locator("#chart-coin").fill("et");
   await page.locator("#chart-coin").press("Enter");
   await expect(page.locator("#chart-heading")).toHaveText("ETH / USDT");
@@ -416,21 +421,19 @@ test("every period has its bars, and the open one is made of closed hours", asyn
   expect(await page.evaluate(() => { const list = QookeyChart.chart.getDataList(); return list[1].timestamp - list[0].timestamp; })).toBe(HOUR / 2);
 });
 
-test("Binance spot is a choice that is named, live and kept away from the plan", async ({ page }) => {
-  const { asked, sockets } = await binance(page);
+test("Binance spot comes first, is named and follows every trade", async ({ page }) => {
+  const { asked, sockets } = await binance(page, { price: 102.5 });
   const plan = { status: "PLAN", direction: "LONG", family: "BREAKOUT", strategy: "volume-thrust", entry: 101, stop: 90, target: 123, rewardRisk: 2, barCloseMs: now - 5 * 4 * HOUR };
   await open(page, "#chart/BTC", [coin("BTC", { plans: { ...coin("BTC").plans, "4H": plan } })]);
   await ready(page);
   const source = page.locator("#chart-exchange");
-  await expect(source).toHaveValue("perp");
-  expect(asked).toEqual([]);
-  expect(await indicators(page)).toContain("plan");
-  await source.selectOption("binance");
+  await expect(source).toHaveValue("binance");
+  await expect(source.locator("option")).toHaveText(["Binance 現貨", "派網現貨", "派網永續合約"]);
   await expect(page.locator("#chart-kind")).toHaveText("Binance 現貨 · 加密貨幣");
   await expect(page.locator("#chart-source")).toContainText("只用來看圖");
   expect(asked[0].symbol).toBe("BTCUSDT");
-  expect(await indicators(page)).not.toContain("plan");
   await expect(page.locator("#chart-plan")).toContainText("做多 · 放量上漲");
+  await expect(page.locator("#chart-plan")).toContainText("方案的價位是派網永續合約的價格");
   await expect.poll(() => sockets.length).toBe(1);
 
   const { timestamp } = await last(page);
@@ -443,18 +446,24 @@ test("Binance spot is a choice that is named, live and kept away from the plan",
   sockets[0].send(JSON.stringify({ data: { e: "24hrMiniTicker", s: "BTCUSDT", c: "104.5", o: "100", h: "106", l: "99", v: "1", q: "250000000" } }));
   await expect(page.locator("#chart-price")).toHaveText("104.5");
   await expect(page.locator("#chart-facts")).toContainText("+4.50%");
-  await page.reload();
-  await expect(source).toHaveValue("binance");
+  // A trade is newer than both. It moves the price and the open bar, and a late bar does not undo it.
+  sockets[0].send(JSON.stringify({ data: { e: "aggTrade", s: "BTCUSDT", p: "107.5" } }));
+  await expect(page.locator("#chart-price")).toHaveText("107.5");
+  await expect.poll(async () => (await last(page)).high).toBeGreaterThanOrEqual(105);
+  sockets[0].send(JSON.stringify({ data: { e: "24hrMiniTicker", s: "BTCUSDT", c: "104.5", o: "100", h: "108", l: "99", v: "1", q: "250000000" } }));
+  await expect(page.locator("#chart-facts")).toContainText("+7.50%");
+  await expect(page.locator("#chart-price")).toHaveText("107.5");
   await source.selectOption("perp");
-  await expect(page.locator("#chart-price")).not.toHaveText("104.5");
-  expect(await indicators(page)).toContain("plan");
+  await expect(page.locator("#chart-kind")).toHaveText("派網永續合約 · 加密貨幣");
+  await expect(page.locator("#chart-price")).not.toHaveText("107.5");
+  await page.reload();
+  await expect(source).toHaveValue("perp");
 });
 
 test("older Binance bars come when the chart goes back, without the week that is kept", async ({ page }) => {
   const { asked } = await binance(page);
   await open(page);
   await ready(page);
-  await page.locator("#chart-exchange").selectOption("binance");
   await expect(page.locator("#chart-kind")).toContainText("Binance");
   const count = () => page.evaluate(() => QookeyChart.chart.getDataList().length);
   const first = await count();
@@ -479,8 +488,7 @@ for (const [why, answer] of [["does not have the coin", { status: 400 }], ["has 
     await binance(page, answer);
     await open(page);
     await ready(page);
-    await page.locator("#chart-exchange").selectOption("binance");
-    await expect(page.locator("#chart-message")).toContainText("先顯示派網");
+    await expect(page.locator("#chart-message")).toContainText("Binance 現貨沒有 BTC，或是現在讀不到，顯示派網永續合約。");
     await expect(page.locator("#chart-exchange")).toHaveValue("perp");
     await expect(page.locator("#chart-kind")).toHaveText("派網永續合約 · 加密貨幣");
   });
@@ -495,9 +503,12 @@ test("the chart shows the spot market of Pionex, and the perpetual only by choic
     coin("SOL", { spot: { ...spot, symbol: "SOL_USDT" } })]);
   await ready(page);
   const [source, kind, price] = ["#chart-exchange", "#chart-kind", "#chart-price"].map(name => page.locator(name));
+  // Binance does not have this coin, so the spot market of Pionex is next.
   await expect(source).toHaveValue("spot");
+  await source.selectOption("perp");
+  await source.selectOption("spot");
   await expect(kind).toHaveText("派網現貨 · 加密貨幣");
-  await expect(price).toHaveText("102");
+  await expect(price).toHaveText("102.00");
   await expect(page.locator("#chart-facts")).toContainText("+2.00%");
   await expect(page.locator("#chart-facts")).not.toContainText("買賣價差");
   expect((await last(page)).close).toBeCloseTo(prices.at(-1)[3] + 0.5);
@@ -509,18 +520,18 @@ test("the chart shows the spot market of Pionex, and the perpetual only by choic
 
   await source.selectOption("perp");
   await expect(kind).toHaveText("派網永續合約 · 加密貨幣");
-  await expect(price).toHaveText("101.5");
+  await expect(price).toHaveText("101.50");
   await expect(row("BTC").locator(".number").first()).toHaveText("101.5");
   expect((await last(page)).close).toBeCloseTo(prices.at(-1)[3]);
   await source.selectOption("spot");
-  await expect(price).toHaveText("102");
+  await expect(price).toHaveText("102.00");
 
   // A coin without a spot market, and one whose spot bars the cloud has not read yet.
   for (const [id, words] of [["ETH", "派網沒有 ETH 的現貨"], ["SOL", "派網現貨的 K 線還在補"]]) {
     await page.evaluate(name => { window.location.hash = `#chart/${name}`; }, id);
     await expect(page.locator("#chart-message")).toContainText(words);
     await expect(kind).toHaveText("派網永續合約 · 加密貨幣");
-    await expect(price).toHaveText("101.5");
+    await expect(price).toHaveText("101.50");
   }
   await expect(source.locator("option[value=spot]")).toBeEnabled();
 });

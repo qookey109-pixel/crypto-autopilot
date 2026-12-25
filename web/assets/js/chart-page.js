@@ -92,7 +92,7 @@
     side: typeof saved.side === "boolean" ? saved.side : window.innerWidth >= 1000,
     tab: saved.tab === "plan" ? "plan" : "list",
     // The look of the next line is the last one chosen.
-    source: ["perp", "binance"].includes(saved.source) ? saved.source : "spot",
+    source: ["spot", "perp"].includes(saved.source) ? saved.source : "binance",
     line: validStyle(saved.line) ? saved.line : { color: "blue", size: 2, dashed: false }
   };
   let watched = ids(read(WATCHLIST_KEY));
@@ -642,14 +642,14 @@
     const own = details.coin === coin ? details.periods?.[period] : null;
     const plan = coin.plans[period] && { ...coin.plans[period], ...own };
     const live = plan?.status === "PLAN" && !planEnding(plan, value);
-    // The prices of a plan belong to the perpetual of Pionex. Its spot market is close enough to
-    // draw them, and the plan says so.
-    const lines = live && state.planLines && feed.source !== "binance";
-    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own), feed.source].join();
+    // The prices of a plan belong to the perpetual of Pionex. The spot markets are close enough
+    // to draw them, and the plan says so.
+    const lines = live && state.planLines;
+    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own)].join();
     if (now === planShown) return;
     planShown = now;
     element("chart-plan-lines").setAttribute("aria-pressed", String(state.planLines));
-    element("chart-plan-lines").disabled = !live || feed.source === "binance";
+    element("chart-plan-lines").disabled = !live;
     chart.removeIndicator({ name: "qookey-plan" });
     if (lines) chart.createIndicator({ name: "qookey-plan", paneId: "candle_pane", extendData: plan }, true);
     const link = homeNode("a", "", "看方案明細");
@@ -674,6 +674,9 @@
   }
   const tone = change => (change === null || Number(change.toFixed(2)) === 0 ? "" : change > 0 ? "rise" : "fall");
 
+  // Every decimal of the market, as common charting sites show it.
+  const exact = value => value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
   function showPrice() {
     if (!state.coin || !shown()) return;
     const { coin } = state;
@@ -683,12 +686,12 @@
     const { value, isLive, change } = other
       ? { value: other.price, isLive: other === feed.binance, change: other.open > 0 ? (other.price / other.open - 1) * 100 : null } : own;
     const known = Number.isFinite(value);
-    element("chart-price").textContent = known ? planPrice(value) : "—";
+    element("chart-price").textContent = known ? exact(value) : "—";
     element("chart-price").className = tone(change);
     element("chart-price-time").textContent = !known ? "目前沒有報價"
       : isLive ? "即時價格" : other ? "最後一根 K 線的價格" : `${homeTime(index.pricesAtMs)} 的價格`;
     const turnover = other ? other.turnover : market.amount24h;
-    const edge = (name, pick) => (other ? (other[name] > 0 ? planPrice(other[name]) : "—") : day.coin === coin && known && day[name] !== null ? planPrice(pick(day[name], value)) : "—");
+    const edge = (name, pick) => (other ? (other[name] > 0 ? exact(other[name]) : "—") : day.coin === coin && known && day[name] !== null ? exact(pick(day[name], value)) : "—");
     element("chart-facts").replaceChildren(...[
       ["24 小時漲跌", change === null ? "—" : percent(change), tone(change)],
       ["24 小時最高", edge("high", Math.max)],
@@ -697,18 +700,19 @@
       ...(other || market !== coin ? [] : [["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]])
     ].map(([name, text, side = ""]) => homeNode("div", "", homeNode("dt", "", name), homeNode("dd", side, text))));
     for (const row of document.querySelectorAll("#chart-list li")) {
-      const now = priceOf(marketOf(index.coins.find(({ id }) => id === row.dataset.coin)));
+      // The coin on the chart has one price, whatever its source.
+      const now = other && row.dataset.coin === coin.id ? { value, change } : priceOf(marketOf(index.coins.find(({ id }) => id === row.dataset.coin)));
       const [last, move] = row.querySelectorAll(".number");
       last.textContent = Number.isFinite(now.value) ? planPrice(now.value) : "—";
       move.textContent = now.change === null ? "—" : percent(now.change);
       move.className = `number ${tone(now.change)}`;
     }
     showPlan(priceOf(coin).value);
-    if (!other && isLive) growBar(value);
+    if (isLive) growBar(value);
     showLatest(known ? value : null);
   }
 
-  // The open bar of Pionex follows the live price, and the next one begins with it.
+  // The open bar follows the live price, and the next one begins with it.
   function growBar(value) {
     const last = chart.getDataList().at(-1);
     const { period } = state;
@@ -857,7 +861,7 @@
     if (other) followBinance(coin, period, other.months, request);
     showPrice();
     showButtons();
-    say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，先顯示派網。`
+    say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，顯示${pionex === "spot" ? "派網現貨" : "派網永續合約"}。`
       : state.source !== "spot" || pionex === "spot" ? ""
         : coin.spot !== null ? "派網現貨的 K 線還在補，先顯示永續合約。" : `派網沒有 ${coin.id} 的現貨，顯示永續合約。`);
     const last = bars.at(-1);
@@ -878,10 +882,10 @@
   function showSource(coin) {
     const names = { spot: "派網現貨", perp: "派網永續合約", binance: "Binance 現貨" };
     const choice = element("chart-exchange");
-    choice.replaceChildren(...Object.entries(names).map(([source, name]) => new Option(name, source)));
-    choice.options[0].disabled = coin.market === "PERP" && !coin.spot;
-    choice.options[1].disabled = coin.market === "SPOT";
-    choice.options[2].disabled = coin.class !== "crypto";
+    choice.replaceChildren(...["binance", "spot", "perp"].map(source => [source, names[source]]).map(([source, name]) => new Option(name, source)));
+    choice.options[0].disabled = coin.class !== "crypto";
+    choice.options[1].disabled = coin.market === "PERP" && !coin.spot;
+    choice.options[2].disabled = coin.market === "SPOT";
     choice.value = feed.source;
     element("chart-kind").textContent = [names[feed.source], KINDS[coin.class]].filter(Boolean).join(" · ");
   }
@@ -891,6 +895,17 @@
     const { binance, hours } = PERIODS[period];
     const isShown = () => request === wanted && shown();
     let connected = false;
+    // The last trade. It is newer than the bar and the day that Binance sends once in a while.
+    let trade = null;
+    let due = false;
+    const follow = () => {
+      due = false;
+      if (trade === null || !isShown()) return;
+      if (feed.binance) feed.binance = { ...feed.binance, price: trade };
+      element("chart-price").textContent = exact(trade);
+      growBar(trade);
+      showLatest(trade);
+    };
     const add = bar => {
       if (binance === "1M") {
         const at = months.findIndex(month => month.timestamp === bar.timestamp);
@@ -903,13 +918,24 @@
     };
     globalThis.QookeyBinanceSpot.follow({
       id: coin.id, interval: binance,
-      onBar: bar => { if (isShown()) add(bar); },
+      onBar: bar => {
+        if (!isShown()) return;
+        add(bar);
+        if (trade !== null) growBar(trade);
+      },
+      onTrade: price => {
+        trade = price;
+        // Trades can come a hundred times a second. The page draws the last one five times.
+        if (!due) setTimeout(follow, 200);
+        due = true;
+      },
       onDay: now => {
         if (!isShown()) return;
-        feed.binance = now;
+        feed.binance = { ...now, price: trade ?? now.price };
         showPrice();
       },
       onReturn: async () => {
+        trade = null;
         if (!connected) { connected = true; return; }
         const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS).catch(() => null);
         if (!isShown()) return;
