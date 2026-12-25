@@ -1,0 +1,139 @@
+{
+  "schema": "qookey-dynamic-grid-plan-v0.1",
+  "status_date": "2026-12-25",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-25-dynamic-grid-v0-1-authority.json",
+  "purpose": "Show once what a grid that restarts at every break would have earned on Bitcoin and Ether after costs, compared with holding the same coins. It is a control for the other strategies.",
+  "source": {
+    "publication": "Dynamic Grid Trading Strategy: From Zero Expectation to Market Outperformance, arXiv 2506.11921, https://arxiv.org/html/2506.11921v1, read on 2026-12-25",
+    "why_it_is_tested": "The strategy comparison report of 2026-12-22 lists it as the fifth strategy, as a control. The project chat asked for its untested strategies to be tested with unchanged limits.",
+    "its_result": "Bitcoin and Ether, candles of one minute on Binance spot, 2021-01 to 2024-07, 0.08 percent per trade. The text names a yearly return of up to 60 to 70 percent for the best settings, more than holding for Bitcoin and about the same for Ether, and smaller falls. The numbers of single settings are only in figures.",
+    "its_warning": "A fixed grid earns nothing on average before costs. The authors say that the rise of the market in these years is a large part of the result.",
+    "taken": "Lines at equal percentage distances, as many above as below, half of the capital in the coin at the start, equal parts of the remaining coins or cash at each line, a new start with the capital after a break of the top, and a new grid from the earlier profits after a break of the bottom while the old one keeps its coins.",
+    "different_here": [
+      "The source does not say when the coins of a broken grid are sold. Here the old grid waits and sells at its own lines when the price comes back.",
+      "The source does not name its settings in the text. The four settings here were chosen before any result.",
+      "Perpetuals without borrowed money instead of spot, so funding is paid, as in the other plans.",
+      "Candles of 15 minutes instead of one minute. The lines are at least 1 percent apart.",
+      "The usual costs of this project, 0.10 percent per trade."
+    ]
+  },
+  "known_when_written": [
+    "Fourteen other versions were planned on these years, and thirteen of them were rejected. This is the fifteenth. The fourteenth runs at the same time and its result is not known.",
+    "Bounded grids on all Pionex coins were rejected on 2023-08 to 2025-07 as a part of the 2140 plan. They stopped at a loss below the bottom and did not restart.",
+    "The prices of Bitcoin and Ether in these years are public knowledge. They rose several times over. A grid holds about half of its capital in the coin and sells while the price rises, so it is expected to earn less than holding.",
+    "All 240 files of candles and funding were read for gaps and time stamps. None is missing. No return was calculated."
+  ],
+  "data": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "relabeled_as_pionex": false,
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "source_interval": "15m",
+    "start_utc": "2020-08-01T00:00:00Z",
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "maximum_requests": 480,
+    "funding_timestamp_tolerance_ms": 50
+  },
+  "partitions": {
+    "year_boundaries_utc": [
+      "2020-08-01T00:00:00Z",
+      "2021-08-01T00:00:00Z",
+      "2022-08-01T00:00:00Z",
+      "2023-08-01T00:00:00Z",
+      "2024-08-01T00:00:00Z",
+      "2025-08-01T00:00:00Z"
+    ],
+    "pionex_validation_year_opened": false,
+    "replacement_holdout_accessed": false
+  },
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 5.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 15.0
+    },
+    "source": "Pionex taker fee of 0.05 percent. On 2026-12-22 the median half spread was 0.5 to 2.4 bps for the 200 busiest contracts."
+  },
+  "decision": {
+    "edge_policy": "config/strategy_edge_validation_v0_1.json",
+    "periods_per_year": 365,
+    "benchmark": "HOLDING_THE_SAME_COINS",
+    "tests": [
+      "stationary_bootstrap_one_sided_mean"
+    ],
+    "all_checks_must_pass": true,
+    "best_possible_outcome": "PLAN_FOR_ALL_COINS",
+    "threshold_changes_after_results": false,
+    "rerun_with_new_parameters": false
+  },
+  "strategy": {
+    "family": "dynamic_grid",
+    "role": "CONTROL",
+    "settings": 4,
+    "parameters": {
+      "line_distance": [
+        0.01,
+        0.02
+      ],
+      "lines_each_side": [
+        5,
+        10
+      ]
+    },
+    "combination": "Each coin and each setting holds an equal share of the account. No setting is chosen.",
+    "path_inside_a_candle": "A candle that closes higher is taken to go down first, and one that closes lower to go up first.",
+    "versions_on_these_years": 15,
+    "outcome_if_passed": "PLAN_FOR_ALL_COINS"
+  },
+  "rules": {
+    "risk_config": "config/strategy_v0_1.json",
+    "direction": "LONG_ONLY",
+    "size": "The account buys with its own money only.",
+    "smallest_new_grid": 0.01,
+    "why_a_smallest_grid": "After a break of the bottom, the profits open a new grid when they are at least 1 percent of the capital at the start.",
+    "funding": "The coins pay or receive the published funding, taken from the profits.",
+    "stop": "None, as in the source."
+  },
+  "limits": {
+    "compared_with_holding": "It must earn more than holding and have a better return for its swings. This is the test that the report asks for.",
+    "left_out": "The gates on the number of coins and on the best coins need many coins. A pass can therefore only lead to a plan for all coins."
+  },
+  "error_allowance": "This version uses one fifteenth of the policy alpha, because it is the fifteenth one on these years.",
+  "trial_budget": {
+    "scope": "Binance history from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 14,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all fifteen tests as known. A test that uses 2020-08 to 2023-07 counts fifteen earlier versions, and one that uses only 2023-08 to 2025-07 counts six, besides the tests on Pionex."
+  },
+  "known_limits": [
+    "This is Binance history of the two largest coins. It says nothing about smaller coins or about Pionex.",
+    "An order counts as filled when the price reaches its line. In reality others may be served first.",
+    "Paper trading cannot do this today. It opens at most three trades a day and needs a stop for each."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on all coins, with every usual gate. Nothing goes to Paper from this run.",
+    "reject": "Keep the numbers as a control. No other line distance, number of lines or restart rule is tested on these years."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

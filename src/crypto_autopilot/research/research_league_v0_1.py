@@ -25,6 +25,7 @@ from crypto_autopilot.research import funding_rank_v0_1 as funding_rank
 from crypto_autopilot.research import hedged_funding_analyst_v0_1 as hedge
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import research_traders_v0_1 as base
+from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
 from crypto_autopilot.research.short_and_grid_windows_v0_1 import run_window
 from crypto_autopilot.research.trendline_reversal_v0_1 import CONTROL, REVERSAL
 from crypto_autopilot.risk import RiskConfig
@@ -194,16 +195,18 @@ class FundingLane(funding_rank.Lane):
 
 
 def _whole_days(series: base.RunningSeries) -> base.RunningSeries:
-    """Repeat the last price until midnight, so that today can be valued.
+    """Four-hour candles, with the last price repeated until midnight to value today.
 
-    The added candles are only used to value open positions. A day counts for a decision
+    The rotation study counts days in four-hour candles. The added candles are only used to value open positions. A day counts for a decision
     after it has ended, and a stored day needs a real candle after it.
     """
-    missing = -len(series.candles) % DAY_BARS
+    missing = -len(series.candles) % (DAY_MS // STEP_MS)
     last = series.candles[-1]
     added = tuple(Candle(last.time_ms + (i + 1) * STEP_MS, *(last.close,) * 4, 0.0)
                   for i in range(missing))
-    return replace(series, candles=series.candles + added)
+    return replace(
+        series, step_ms=panel.STEP_MS,
+        candles=shared.aggregate(series.candles + added, panel.STEP_MS // STEP_MS))
 
 
 class RankingMarket:
