@@ -358,7 +358,8 @@ def main() -> int:
             raise RuntimeError("research trader fixture must not claim authority")
 
     smart_money = json.loads(SMART_MONEY.read_text(encoding="utf-8"))
-    if smart_money.get("status") != "NOT_BUILT" or smart_money["traders"] or smart_money["publications"]:
+    if smart_money.get("status") != "NOT_BUILT" or any(
+            smart_money[part] for part in ("events", "people", "statements", "warnings")):
         raise RuntimeError("checked-in smart money fixture must not invent activity")
     if smart_money.get("authority") is not False or any(
             value is not False for value in smart_money["safetyBoundary"].values()):

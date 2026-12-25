@@ -1,51 +1,76 @@
 {
-  "schema": "qookey-smart-money-v0.1",
+  "schema": "qookey-smart-money-v0.2",
   "status": "OWNER_REQUESTED_DISPLAY_ONLY",
-  "purpose": "Show on the overview what traders with a record of early entries hold now and where they entered, and what well-known people and companies published. Display only.",
+  "purpose": "Show on the overview which coins a few well-known people and their companies bought or sold lately, what they said, and whom ZachXBT warned about. Display only.",
   "authority_receipt": "research/receipts/2026-12-25-smart-money-v0-1-authority.json",
   "sources": {
-    "traders": "https://api.hyperliquid.xyz/info",
-    "leaderboard": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
-    "filings": "https://data.sec.gov/submissions/",
+    "headlines": {"name": "Lookonchain", "url": "https://www.lookonchain.com/sitemapnews.ashx"},
+    "press": [
+      {"name": "Cointelegraph", "url": "https://cointelegraph.com/rss"},
+      {"name": "Decrypt", "url": "https://decrypt.co/feed"},
+      {"name": "BeInCrypto", "url": "https://beincrypto.com/feed/"},
+      {"name": "The Block", "url": "https://www.theblock.co/rss.xml"},
+      {"name": "crypto.news", "url": "https://crypto.news/feed/"}
+    ],
+    "prices": "https://api.hyperliquid.xyz/info",
     "listed_coins": "PIONEX_PUBLIC"
   },
-  "candidates": {
-    "rule": "The accounts with the largest all-time profit on the public leaderboard that still have money, made a profit in the last month and trade now and then, not like a holder or a market maker.",
-    "changed_once": "The first run on 2026-12-25 looked at 80 accounts of at least 1,000,000 USD. 42 traded too often and most others had no new entry, so the search was widened. The score rules did not change.",
-    "minimum_account_usd": 250000,
-    "minimum_all_time_profit_usd": 1000000,
-    "minimum_month_profit_usd": 0,
-    "minimum_month_volume_to_account": 1,
-    "maximum_month_volume_to_account": 40,
-    "count": 200
-  },
-  "entries": {
-    "rule": "A new position from flat or from the other side. Additions within a day belong to the same entry.",
-    "history_days": 90,
-    "merge_hours": 24,
-    "flat_below_usd": 1000,
-    "minimum_usd": 25000,
-    "maximum_fill_pages": 4
-  },
-  "score": {
-    "rule": "The price three days after an entry, in the direction of the entry, minus what the same coin moved in three days on average. Entries of one day count as one.",
-    "after_hours": 72,
-    "minimum_entries": 12,
-    "minimum_days": 8,
-    "minimum_hit_rate": 0.55,
-    "both_halves_above_zero": true
-  },
-  "selection": {"rule": "The owner wants about six people or fewer on the page: at most four traders and one company.", "count": 4, "renew_after_days": 7},
-  "display": {"recent_entry_days": 7, "recent_entries": 12, "positions_per_trader": 8, "minimum_position_usd": 10000},
-  "companies": [
-    {"id": "strategy", "name": "Strategy（Michael Saylor）", "cik": "0001050446", "coin": "BTC"}
+  "people": [
+    {
+      "id": "hayes", "name": "海耶斯 Arthur Hayes", "names": ["Arthur Hayes"],
+      "style": "BitMEX 創辦人。先寫文章講看法，再集中買幾個小幣，也常很快賣掉。",
+      "basis": "TRACKED_WALLET",
+      "feed": {"name": "Medium", "url": "https://cryptohayes.medium.com/feed"}
+    },
+    {
+      "id": "jin", "name": "Garrett Jin", "names": ["Garrett Jin"],
+      "style": "大額押方向。2025 年 10 月大跌前做空賺很多，2026 年大賠。他說錢是客戶的。",
+      "basis": "TRACKED_WALLET"
+    },
+    {
+      "id": "samani", "name": "Kyle Samani", "names": ["Kyle Samani", "Samani"],
+      "style": "Forward Industries 董事長，長期公開看好 SOL。看他說的和錢包做的是否一致。",
+      "basis": "TRACKED_WALLET"
+    },
+    {
+      "id": "saylor", "name": "塞勒 Michael Saylor（Strategy 公司）",
+      "names": ["Michael Saylor", "Saylor", "Saylor's Strategy", "MicroStrategy", "Strategy"],
+      "style": "只買比特幣，幾乎每週買，跌了也買。看買的量變大還是變小。",
+      "basis": "COMPANY"
+    },
+    {
+      "id": "trump", "name": "川普家族公司（World Liberty、Trump Media）",
+      "names": ["World Liberty Financial", "World Liberty", "WLFI", "Trump Media"],
+      "style": "這是公司的買賣，不是川普本人。他本人的交易申報通常晚一到兩個月。",
+      "basis": "COMPANY"
+    }
   ],
+  "known_events": [
+    {
+      "person": "saylor", "action": "BUY", "coin": "BTC", "amount": 1500, "usd": 68300000,
+      "at": "2026-12-21T13:00:00Z", "title": "Strategy acquired 1,500 BTC at $45,551 per bitcoin",
+      "source": "Strategy", "url": "https://www.strategy.com/purchases"
+    },
+    {
+      "person": "trump", "action": "SELL", "coin": "ETH", "amount": null, "usd": 20000000,
+      "at": "2026-11-28T12:00:00Z", "title": "World Liberty Financial sells ETH and mETH to repay debt",
+      "source": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/crypto/articles/world-liberty-financial-sells-eth-103215133.html"
+    }
+  ],
+  "known_warnings": [
+    {
+      "at": "2026-12-13T12:00:00Z", "title": "ZachXBT Alleges BTW Token Manipulation Behind $45B Valuation",
+      "source": "The Coin Republic",
+      "url": "https://www.thecoinrepublic.com/2026/12/13/zachxbt-alleges-btw-token-manipulation-behind-45b-valuation/"
+    }
+  ],
+  "display": {"keep_days": 60, "events": 8, "statements": 4, "warnings": 4, "same_event_hours": 24},
   "limits": {
+    "requests_per_source_per_run": 1,
+    "price_requests_per_run": 20,
     "hyperliquid_weight_per_minute": 800,
-    "hyperliquid_official_weight_per_minute": 1200,
-    "sec_requests_per_second": 2,
-    "sec_official_requests_per_second": 10,
-    "publications_every_hours": 3
+    "hyperliquid_official_weight_per_minute": 1200
   },
   "monthly_budget_usd": 0,
   "authority": {

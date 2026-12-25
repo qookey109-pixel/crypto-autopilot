@@ -10,11 +10,11 @@
   <meta name="description" content="Q 研究：紙上交易與研究證據控制台。" />
   <title>總覽｜Q 研究</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v27"></script>
-  <script src="./assets/js/motion.js?v=pages-v27"></script>
+  <script src="./assets/js/theme.js?v=pages-v28"></script>
+  <script src="./assets/js/motion.js?v=pages-v28"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v27" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v28" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -176,24 +176,24 @@
       <section class="panel block" id="smart-money" aria-labelledby="smart-money-heading">
         <div class="block-bar"><h2 id="smart-money-heading">聰明錢動態</h2><span id="smart-money-time">讀取中</span><i class="block-marks" aria-hidden="true"></i></div>
         <div class="today-columns smart-columns">
-          <section aria-labelledby="smart-coins-heading">
-            <h3 id="smart-coins-heading">現在的配置<small>依持有人數和金額</small></h3>
-            <ul class="smart-list" id="smart-coins"></ul>
+          <section aria-labelledby="smart-events-heading">
+            <h3 id="smart-events-heading">最近買賣<small>新的在上面，漲跌從消息發布時算</small></h3>
+            <ul class="smart-list" id="smart-events"></ul>
           </section>
-          <section aria-labelledby="smart-entries-heading">
-            <h3 id="smart-entries-heading">最近進場<small>7 天內，價格是進場均價</small></h3>
-            <ul class="smart-list" id="smart-entries"></ul>
+          <section aria-labelledby="smart-people-heading">
+            <h3 id="smart-people-heading">關注的人</h3>
+            <ul class="smart-list" id="smart-people"></ul>
           </section>
-          <section aria-labelledby="smart-public-heading">
-            <h3 id="smart-public-heading">公開公司<small>最新公告</small></h3>
-            <ul class="smart-list" id="smart-public"></ul>
+          <section aria-labelledby="smart-statements-heading">
+            <h3 id="smart-statements-heading">他們說了什麼<small>看法，不是買賣</small></h3>
+            <ul class="smart-list" id="smart-statements"></ul>
+          </section>
+          <section aria-labelledby="smart-warnings-heading">
+            <h3 id="smart-warnings-heading">避雷<small>提到 ZachXBT 的新聞</small></h3>
+            <ul class="smart-list" id="smart-warnings"></ul>
           </section>
         </div>
-        <details class="smart-traders" id="smart-traders" hidden>
-          <summary>看每位交易員的配置和進場價</summary>
-          <div id="smart-trader-list"></div>
-        </details>
-        <p class="smart-note" id="smart-note">只供參考，不是買賣建議，也不會影響模擬帳戶。</p>
+        <p class="smart-note">買賣由程式從新聞標題讀出，可能讀錯，請點進原文確認。錢包屬於誰是追蹤者的說法，避雷的指控也未經證實。跟單不保證賺錢，這裡不是買賣建議，也不會影響模擬帳戶。</p>
       </section>
       <section class="panel block" aria-labelledby="home-market-heading">
         <div class="block-bar"><h2 id="home-market-heading">大盤走勢</h2><span id="home-market-regime">正在讀取帳本</span><i class="block-marks" aria-hidden="true"></i></div>
@@ -852,21 +852,21 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v27" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v27" defer></script>
-  <script src="./assets/js/home.js?v=pages-v27" defer></script>
-  <script src="./assets/js/smart-money.js?v=pages-v27" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v27" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v27" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v27" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v27" defer></script>
-  <script src="./assets/js/binance-spot.js?v=pages-v27" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v27" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v27" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v27" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v27" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v27" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v27" defer></script>
-  <script src="./assets/js/app.js?v=pages-v27" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v28" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v28" defer></script>
+  <script src="./assets/js/home.js?v=pages-v28" defer></script>
+  <script src="./assets/js/smart-money.js?v=pages-v28" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v28" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v28" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v28" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v28" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v28" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v28" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v28" defer></script>
+  <script src="./assets/js/binance-spot.js?v=pages-v28" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v28" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v28" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v28" defer></script>
+  <script src="./assets/js/app.js?v=pages-v28" defer></script>
 </body>
 </html>

@@ -1,17 +1,16 @@
 """Refresh the smart-money part of the dashboard from free public sources.
 
-Hyperliquid publishes the positions and trades of every account. Once a week this looks
-for accounts whose entries were early, and every hour it reads what they hold. It also
-reads new SEC filings. It needs no key and nothing here reaches a strategy
-or the simulated account.
+Every hour this reads public headlines once, keeps the ones about a few well-known people, and
+adds what the coin cost at that time and costs now. It needs no key and nothing here reaches a
+strategy or the simulated account.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -23,18 +22,14 @@ from crypto_autopilot.research import smart_money_v0_1 as smart
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/smart_money_v0_1.json"
-VIEW_SCHEMA = "qookey-smart-money-view-v0.1"
+STATE_SCHEMA = "qookey-smart-money-state-v0.2"
+VIEW_SCHEMA = "qookey-smart-money-view-v0.2"
 SAFETY_BOUNDARY = {
     "strategyInput": False, "paperAccountInput": False, "copyTrading": False,
     "realMoneyOrderAuthorized": False, "liveTradingAuthorized": False,
 }
-ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError)
-# What a request costs before its answer is known, and the answer's rows that cost one more.
-WEIGHTS = {"allMids": (2, None), "clearinghouseState": (2, None),
-           "userFillsByTime": (20, 20), "candleSnapshot": (20, 60)}
-
-# Most fills in one answer.
-FULL_PAGE = 2000
+ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, SyntaxError)  # XML errors are syntax errors.
+CANDLE_WEIGHT = 21
 
 
 def fetch(url: str, body: object = None) -> bytes:
@@ -43,7 +38,7 @@ def fetch(url: str, body: object = None) -> bytes:
     for attempt in range(3):
         try:
             with urlopen(request, timeout=60) as response:  # noqa: S310 - fixed HTTPS hosts
-                return response.read()
+                return response.read(smart.MAXIMUM_BYTES + 1)
         except HTTPError as error:
             if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
                 raise
@@ -54,169 +49,61 @@ def fetch(url: str, body: object = None) -> bytes:
     raise AssertionError
 
 
-class Hyperliquid:
-    """Ask the public info endpoint and stay below its limit of weight per minute."""
-
-    def __init__(self, url: str, weight_per_minute: float,
-                 fetcher: Callable[..., bytes] = fetch, sleep: Callable[[float], None] = time.sleep) -> None:
-        self.url, self.fetch, self.sleep = url, fetcher, sleep
-        self.seconds_per_weight = 60 / weight_per_minute
-        self.weight = 0
-
-    def ask(self, kind: str, **values: object) -> Any:
-        answer = json.loads(self.fetch(self.url, {"type": kind, **values}))
-        base, rows = WEIGHTS[kind]
-        weight = base + (len(answer) // rows if rows else 0)
-        self.weight += weight
-        self.sleep(weight * self.seconds_per_weight)
-        return answer
-
-    def fills(self, address: str, start_ms: int, now_ms: int, maximum_pages: int) -> list[dict] | None:
-        """All fills since a time, or None when there are more than the pages allow.
-
-        The pace of the first page already tells, so a busy account costs one request.
-        """
-        found: dict[object, dict] = {}
-        needed_ms = (now_ms - start_ms) / maximum_pages
-        for _ in range(maximum_pages):
-            page = self.ask("userFillsByTime", user=address, startTime=start_ms, aggregateByTime=True)
-            new = [row for row in page if row["tid"] not in found]
-            if not new:
-                return list(found.values())
-            newest_ms = max(row["time"] for row in page)
-            if not found and len(page) >= FULL_PAGE and newest_ms - min(row["time"] for row in page) < needed_ms:
-                return None
-            found.update((row["tid"], row) for row in new)
-            start_ms = newest_ms
-        return None
-
-    def closes(self, coin: str, start_ms: int, end_ms: int) -> dict[int, float]:
-        rows = self.ask("candleSnapshot", req={
-            "coin": coin, "interval": "4h", "startTime": start_ms, "endTime": end_ms})
-        return {row["t"] + smart.BAR_MS: float(row["c"]) for row in rows
-                if row["t"] + smart.BAR_MS <= end_ms}
-
-
-class Scorer:
-    """Score entries and read the bars of each coin only once."""
-
-    def __init__(self, market: Hyperliquid, config: Mapping[str, Any], now_ms: int) -> None:
-        self.market, self.after = market, config["score"]["after_hours"]
-        self.start = now_ms - config["entries"]["history_days"] * smart.DAY_MS
-        self.now, self.known = now_ms, {}
-
-    def gain(self, entry: smart.Entry) -> float | None:
-        if entry.at_ms + (self.after + 4) * smart.HOUR_MS > self.now:
-            return None
-        if entry.coin not in self.known:
-            try:
-                self.known[entry.coin] = self.market.closes(entry.coin, self.start, self.now)
-            except HTTPError as error:  # A coin that is no longer listed has no bars.
-                if error.code != 500:
-                    raise
-                self.known[entry.coin] = {}
-        return smart.entry_gain(entry, self.known[entry.coin], self.after)
-
-
-def select(market: Hyperliquid, scorer: Scorer, config: Mapping[str, Any], old: Mapping[str, Any],
-           rows: list[dict]) -> dict[str, Any]:
-    """Choose the traders again. One that stays keeps the date of its first choice."""
-    summaries, unread = {}, 0
-    addresses = smart.candidates(rows, config["candidates"])
-    for address in addresses:
-        try:
-            fills = market.fills(address, scorer.start, scorer.now, config["entries"]["maximum_fill_pages"])
-        except OSError:
-            unread += 1
-            if unread > 5:  # The source has trouble. The next run tries again.
-                raise
-            continue
-        if fills is None:  # Nobody can follow this many trades.
-            continue
-        scored = [(entry.at_ms, gain) for entry in smart.find_entries(fills, config["entries"])
-                  if (gain := scorer.gain(entry)) is not None]
-        if scored:
-            summaries[address] = smart.summarize(scored)
-    before = {row["address"]: row["sinceMs"] for row in old.get("traders", [])}
-    chosen = smart.choose(summaries, config["score"], config["selection"]["count"])
-    return {"atMs": scorer.now, "checked": len(addresses),
-            "passed": sum(smart.qualifies(row, config["score"]) for row in summaries.values()),
-            "traders": [{"address": address, "sinceMs": before.get(address, scorer.now),
-                         "record": summaries[address]} for address in chosen]}
-
-
-def read_traders(market: Hyperliquid, config: Mapping[str, Any], state: dict[str, Any], now_ms: int,
-                 listed: set[str]) -> dict[str, Any]:
-    """Update the state and return the part of the view about the traders."""
-    scorer = Scorer(market, config, now_ms)
-    selection = state.get("selection")
-    if not selection or now_ms - selection["atMs"] >= config["selection"]["renew_after_days"] * smart.DAY_MS:
-        rows = json.loads(market.fetch(config["sources"]["leaderboard"]))["leaderboardRows"]
-        selection = state["selection"] = select(market, scorer, config, selection or {}, rows)
-    prices = {coin: float(price) for coin, price in market.ask("allMids").items() if smart.is_perpetual(coin)}
-    display = config["display"]
-    since = now_ms - display["recent_entry_days"] * smart.DAY_MS
-    followed = state.setdefault("followed", {})
-    traders, recent, positions = [], [], {}
-    for number, trader in enumerate(selection["traders"], 1):
-        address = trader["address"]
-        fills = market.fills(address, since, now_ms, config["entries"]["maximum_fill_pages"])
-        entries = smart.find_entries(fills or [], config["entries"])
-        for entry in entries:
-            recent.append({"trader": number, "address": address, **asdict(entry)})
-            # An entry made before the choice says nothing about whether the choice was good. An
-            # old one that is new here is the rest of an entry whose start left the window.
-            key = f"{address}:{entry.coin}:{entry.side}:{entry.at_ms}"
-            if entry.at_ms >= trader["sinceMs"] and (
-                    key in followed or entry.at_ms > now_ms - 2 * smart.DAY_MS):
-                followed.setdefault(key, {"gain": None}).update(asdict(entry))
-        held = smart.read_positions(market.ask("clearinghouseState", user=address), prices, display)
-        opened = {(entry.coin, entry.side): entry.at_ms for entry in entries}
-        for row in held:
-            row["openedAtMs"] = opened.get((row["coin"], row["side"]))
-        positions[address] = held
-        record = trader["record"]
-        traders.append({
-            "number": number, "address": address, "sinceMs": trader["sinceMs"],
-            "record": {key: record[key] for key in ("entries", "days", "hitRate", "medianGain", "meanGain")},
-            "positionCount": len(held), "positions": held[:display["positions_per_trader"]]})
-    for row in followed.values():
-        if row["gain"] is None:
-            row["gain"] = scorer.gain(smart.Entry(*(row[key] for key in ("coin", "side", "at_ms", "price", "usd"))))
-    after = smart.summarize([(row["at_ms"], row["gain"]) for row in followed.values() if row["gain"] is not None])
-    recent.sort(key=lambda row: -row["at_ms"])
-    coins = smart.held_coins(positions)
-    entries = [{"trader": row["trader"], "coin": row["coin"], "side": row["side"], "atMs": row["at_ms"],
-                "price": row["price"], "usd": round(row["usd"]), "priceNow": prices.get(row["coin"])}
-               for row in recent[:display["recent_entries"]]]
-    for row in [*entries, *coins, *(row for trader in traders for row in trader["positions"])]:
-        row["listed"] = row["coin"] in listed
-    return {
-        "readAtMs": now_ms, "selectedAtMs": selection["atMs"], "checked": selection["checked"],
-        "passed": selection["passed"], "traders": traders, "coins": coins, "entries": entries,
-        "afterChoice": {key: after[key] for key in ("entries", "hitRate", "medianGain")},
-    }
-
-
-def read_company(company: Mapping[str, Any], config: Mapping[str, Any],
-                 fetcher: Callable[..., bytes]) -> dict[str, Any]:
-    """The newest report of current events (8-K). SEC serves the report itself only to programs that
-    name a contact, so this reads the public index and links to the report."""
-    recent = json.loads(fetcher(f"{config['sources']['filings']}CIK{company['cik']}.json"))["filings"]["recent"]
-    index = recent["form"].index("8-K")
-    folder = recent["accessionNumber"][index].replace("-", "")
-    return {"id": company["id"], "kind": "FILING", "name": company["name"], "coin": company["coin"],
-            "atMs": utc_ms(recent["acceptanceDateTime"][index]),
-            "url": f"https://www.sec.gov/Archives/edgar/data/{int(company['cik'])}/{folder}/"
-                   f"{recent['primaryDocument'][index]}"}
-
-
-def utc_ms(text: str) -> int:
-    return round(datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() * 1000)
-
-
 def warn(text: str) -> None:
     print(f"::warning::{text}")
+
+
+def read_headlines(config: Mapping[str, Any], fetcher: Callable[..., bytes]) -> tuple[list[dict], list[dict], bool]:
+    """Headlines of the tracker and of the press, and whether the tracker answered."""
+    source = config["sources"]["headlines"]
+    tracker, press, worked = [], [], False
+    try:
+        tracker = smart.read_sitemap(fetcher(source["url"]), source["name"])
+        worked = bool(tracker)
+    except ERRORS as error:
+        warn(f"{source['name']}: {error!r}")
+    for source in config["sources"]["press"]:
+        try:
+            press += smart.read_feed(fetcher(source["url"]), source["name"])
+        except ERRORS as error:
+            warn(f"{source['name']}: {error!r}")
+    return tracker, press, worked
+
+
+def sort_headlines(rows: list[dict], people: list[dict], coins: set[str]) -> tuple[list[dict], list[dict], list[dict]]:
+    """Split headlines into trades, statements and warnings by ZachXBT."""
+    trades, statements, warnings = [], [], []
+    for row in rows:
+        if re.search(r"\bZachXBT\b", row["title"], re.IGNORECASE):
+            warnings.append(row)
+            continue
+        found = smart.mentioned(row["title"], people)
+        if not found:
+            continue
+        person, end = found
+        if trade := smart.read_trade(row["title"], end, coins):
+            trades.append({"person": person["id"], **trade, **row})
+        elif person["basis"] == "TRACKED_WALLET" and smart.is_statement(row["title"], end):
+            statements.append({"person": person["id"], **row})
+    return trades, statements, warnings
+
+
+def newest(known: list[dict], new: list[dict], since_ms: int) -> list[dict]:
+    rows = {row["url"]: row for row in (*known, *new) if row["atMs"] >= since_ms}
+    return sorted(rows.values(), key=lambda row: -row["atMs"])
+
+
+def price_at(coin: str, at_ms: int, config: Mapping[str, Any], fetcher: Callable[..., bytes]) -> float | None:
+    """What the coin cost in the hour of the news."""
+    start = at_ms - at_ms % smart.HOUR_MS
+    rows = json.loads(fetcher(config["sources"]["prices"], {"type": "candleSnapshot", "req": {
+        "coin": coin, "interval": "1h", "startTime": start, "endTime": start}}))
+    return next((float(row["o"]) for row in rows if row["t"] == start), None)
+
+
+def with_time(rows: list[dict]) -> list[dict]:
+    return [{**{key: value for key, value in row.items() if key != "at"}, "atMs": smart.iso_ms(row["at"])}
+            for row in rows]
 
 
 def refresh(folder: Path, *, now_ms: int, config: Mapping[str, Any], fetcher: Callable[..., bytes] = fetch,
@@ -224,45 +111,72 @@ def refresh(folder: Path, *, now_ms: int, config: Mapping[str, Any], fetcher: Ca
             listed: Callable[[], set[str]] | None = None) -> dict[str, Any]:
     state_file, view_file = folder / "state.json", folder / "view.json"
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.is_file() else {}
-    parts = state.setdefault("parts", {})
-    worked = False
-    market = Hyperliquid(config["sources"]["traders"], config["limits"]["hyperliquid_weight_per_minute"],
-                         fetcher, sleep)
+    if state.get("schema") != STATE_SCHEMA:
+        state = {"schema": STATE_SCHEMA, "readAtMs": None, "events": [], "statements": [], "warnings": []}
+    display, limits = config["display"], config["limits"]
+    since = now_ms - display["keep_days"] * smart.DAY_MS
     try:
-        coins = (listed or pionex_coins)()
+        prices = {coin: float(price) for coin, price in json.loads(
+            fetcher(config["sources"]["prices"], {"type": "allMids"})).items() if coin.isalnum()}
+    except ERRORS as error:
+        warn(f"Prices: {error!r}")
+        prices = {}
+    try:
+        pionex = (listed or pionex_coins)()
     except ERRORS as error:
         warn(f"Pionex coin list: {error!r}")
-        coins = set()
-    try:
-        parts["traders"] = read_traders(market, config, state, now_ms, coins)
-        worked = True
-    except ERRORS as error:
-        # The last answer stays on the page with its own time.
-        warn(f"Hyperliquid: {error!r}")
-    wanted = {row["id"] for row in config["companies"]}
-    known = {row["id"]: row for row in parts.get("publications", []) if row["id"] in wanted}
-    if now_ms - state.get("publicationsAtMs", 0) >= config["limits"]["publications_every_hours"] * smart.HOUR_MS - 600_000:
-        for source in config["companies"]:
-            sleep(1 / config["limits"]["sec_requests_per_second"])
+        pionex = set()
+
+    tracker, press, worked = read_headlines(config, fetcher)
+    if worked:
+        state["readAtMs"] = now_ms
+    people = config["people"]
+    trades, statements, warnings = sort_headlines(tracker + press, people, pionex | set(prices))
+    for person in people:
+        if feed := person.get("feed"):
             try:
-                known[source["id"]] = read_company(source, config, fetcher)
-                worked = True
+                statements += [{"person": person["id"], **row} for row in smart.read_feed(fetcher(feed["url"]), feed["name"])]
             except ERRORS as error:
-                warn(f"{source['id']}: {error!r}")
-        state["publicationsAtMs"] = now_ms
-        parts["publications"] = sorted(known.values(), key=lambda row: -row["atMs"])
+                warn(f"{feed['name']}: {error!r}")
+    stored = {row["url"] for row in state["events"]}  # These already have their price.
+    known = [*(row for row in with_time(config["known_events"]) if row["url"] not in stored), *state["events"]]
+    events = [row for row in smart.merge(known, trades, display["same_event_hours"]) if row["atMs"] >= since]
+    state["statements"] = newest(state["statements"], statements, since)
+    state["warnings"] = newest([*with_time(config["known_warnings"]), *state["warnings"]], warnings, since)
+
+    asked = 0
+    for row in reversed(events):
+        if row.get("price") is None and row["coin"] in prices and asked < limits["price_requests_per_run"]:
+            asked += 1
+            try:
+                row["price"] = price_at(row["coin"], row["atMs"], config, fetcher)
+            except ERRORS as error:
+                warn(f"Price of {row['coin']}: {error!r}")
+            sleep(CANDLE_WEIGHT * 60 / limits["hyperliquid_weight_per_minute"])
+    state["events"] = events
+
+    names = {person["id"]: person for person in people}
+    shown = [{**row, "name": names[row["person"]]["name"], "basis": names[row["person"]]["basis"],
+              "price": row.get("price"), "priceNow": prices.get(row["coin"]), "listed": row["coin"] in pionex}
+             for row in sorted(events, key=lambda row: -row["atMs"]) if row["person"] in names]
     view = {
         "schema": VIEW_SCHEMA, "authority": False, "mode": "RESEARCH_DISPLAY_ONLY",
-        "status": "READY" if parts.get("traders") else "NOT_BUILT",
-        "traders": parts.get("traders"), "publications": parts.get("publications", []),
+        "status": "READY" if state["readAtMs"] else "NOT_BUILT", "readAtMs": state["readAtMs"],
+        "events": shown[:display["events"]],
+        "people": [{"id": person["id"], "name": person["name"], "style": person["style"], "basis": person["basis"],
+                    "lastAtMs": next((row["atMs"] for row in shown if row["person"] == person["id"]), None)}
+                   for person in people],
+        "statements": [{**row, "name": names[row["person"]]["name"]} for row in state["statements"]
+                       if row["person"] in names][:display["statements"]],
+        "warnings": state["warnings"][:display["warnings"]],
         "safetyBoundary": SAFETY_BOUNDARY,
     }
     folder.mkdir(parents=True, exist_ok=True)
     for path, value in ((state_file, state), (view_file, view)):
         path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"Hyperliquid weight used: {market.weight}")
+    print(f"Headlines: {len(tracker)} tracker, {len(press)} press. Trades found: {len(trades)}. Prices asked: {asked}")
     if not worked:
-        raise SystemExit("No source answered")
+        raise SystemExit("The tracker did not answer")
     return view
 
 

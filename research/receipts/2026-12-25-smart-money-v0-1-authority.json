@@ -5,14 +5,14 @@
   "requested_at_utc": "2026-12-24T09:27:28Z",
   "request": "幫我看一下 聰明錢的部分 然後我會是希望有 最新資訊 然後可以份在總覽頁 至於人選 感覺可以在挑選一下 研究一下",
   "follow_up": "找對市場比較 敏感 或是有內部消息 會提早 進場 感覺可以看他們的配置 進場點 可以參考這樣 之類的",
-  "reading": "Early entry is judged only from public trades and later prices. No leaked or non-public information is sought or used.",
+  "reading": "Named people and companies. Trades come from public headlines with their links. Who owns a wallet is the tracker's claim. No leaked or non-public information is sought or used.",
   "config": "config/smart_money_v0_1.json",
   "module": "src/crypto_autopilot/research/smart_money_v0_1.py",
   "runner": "scripts/run_smart_money_v0_1.py",
   "workflow": ".github/workflows/smart-money-v0-1.yml",
   "allows": [
-    "read_public_hyperliquid_leaderboard_accounts_fills_and_candles",
-    "read_public_sec_filings_and_article_feeds",
+    "read_public_news_sitemap_and_rss_headlines",
+    "read_public_hyperliquid_prices_and_candles",
     "read_public_pionex_symbols",
     "show_the_result_on_the_overview"
   ],
@@ -28,5 +28,11 @@
     "paid_api",
     "real_money_order",
     "live_trading"
-  ]
+  ],
+  "correction": "不是 我的意思說 聰明錢 例如 你關注到 川普 然後川普 最近進場了哪一隻幣 這樣",
+  "sources_named_by_owner": [
+    "https://x.com/lookonchain",
+    "https://x.com/zachxbt"
+  ],
+  "source_test_approved_at_utc": "2026-12-25T10:06:30Z"
 }

@@ -3,65 +3,52 @@ const { test, expect } = require("@playwright/test");
 const empty = require("../../web/data/smart-money.json");
 
 const hoursAgo = hours => Date.now() - hours * 3_600_000;
-const address = `0x${"ab".repeat(20)}`;
-const held = { coin: "SOL", side: "LONG", usd: 2_400_000, entryPrice: 100, price: 112, gainPct: 12, accountShare: .4,
-  openedAtMs: hoursAgo(30), listed: true };
+const event = changes => ({ person: "hayes", name: "海耶斯 Arthur Hayes", basis: "TRACKED_WALLET", action: "BUY", coin: "VVV",
+  amount: 15_625, usd: null, atMs: hoursAgo(3), price: 30, priceNow: 33, listed: false, title: "Arthur Hayes added 15,625 VVV",
+  source: "Lookonchain", url: "https://www.lookonchain.com/feeds/1", ...changes });
 const view = () => ({
-  ...empty, status: "READY",
-  traders: {
-    readAtMs: hoursAgo(1), selectedAtMs: hoursAgo(40), checked: 80, passed: 9,
-    traders: [{ number: 1, address, sinceMs: hoursAgo(40), positionCount: 3, positions: [held],
-      record: { entries: 21, days: 15, hitRate: .71, medianGain: .018, meanGain: .02 } }],
-    coins: [
-      { coin: "SOL", price: 112, listed: true, long: { traders: 4, usd: 9_000_000, entryPrice: 100 },
-        short: { traders: 1, usd: 500_000, entryPrice: 120 } },
-      { coin: "kPEPE", price: 1, listed: false, long: { traders: 0, usd: 0, entryPrice: null },
-        short: { traders: 2, usd: 300_000, entryPrice: 1.1 } }],
-    entries: [{ trader: 1, coin: "SOL", side: "SHORT", atMs: hoursAgo(3), price: 110, usd: 250_000, priceNow: 112, listed: true }],
-    afterChoice: { entries: 0, hitRate: null, medianGain: null },
-  },
-  publications: [
-    { id: "strategy", kind: "FILING", name: "Strategy", coin: "BTC", atMs: hoursAgo(90),
-      url: "https://www.sec.gov/Archives/a.htm" },
-    { id: "other", kind: "FILING", name: "<b>Other</b>", coin: "ETH", atMs: hoursAgo(200), url: "javascript:alert(1)" }],
+  ...empty, status: "READY", readAtMs: hoursAgo(1),
+  events: [event(), event({ name: "Kyle Samani", action: "SELL", coin: "SOL", amount: 1e5, price: 60, priceNow: 57, listed: true }),
+    event({ name: "Garrett Jin", action: "FROM_EXCHANGE", coin: "USD", amount: null, usd: 6.831e7, price: null, priceNow: null,
+      title: "<b>Jin</b>", url: "javascript:alert(1)" })],
+  people: [{ id: "hayes", name: "海耶斯 Arthur Hayes", style: "先寫文章再買。", basis: "TRACKED_WALLET", lastAtMs: hoursAgo(3) },
+    { id: "jin", name: "Garrett Jin", style: "大額押方向。", basis: "TRACKED_WALLET", lastAtMs: null }],
+  statements: [{ person: "hayes", name: "海耶斯 Arthur Hayes", title: "Santa Baby", atMs: hoursAgo(200), source: "Medium",
+    url: "https://cryptohayes.medium.com/a" }],
+  warnings: [{ title: "ZachXBT accuses a team", atMs: hoursAgo(50), source: "Decrypt", url: "https://decrypt.co/a" }],
 });
 
-test("the overview shows what early traders hold, where they entered and who published", async ({ page }) => {
+test("the overview shows which coin a named person bought or sold, with the source", async ({ page }) => {
   await page.route("**/data/smart-money.json", route => route.fulfill({ json: view() }));
   await page.goto("./");
-  const coins = page.locator("#smart-coins > li");
-  await expect(coins.first()).toContainText("4 人做多");
-  await expect(coins.first()).toContainText("1 人做空，均價 100");
-  await expect(coins.first().locator(".change")).toHaveText("+12.0%");
-  await expect(coins.first().getByRole("link")).toHaveAttribute("href", "#market/SOL");
-  await expect(coins.nth(1)).toContainText("2 人做空");
-  await expect(coins.nth(1).getByRole("link")).toHaveCount(0);
-  // The price rose after a short sale, so the entry stands at a loss.
-  await expect(page.locator("#smart-entries .change")).toHaveText("−1.8%");
-  const people = page.locator("#smart-public > li");
-  await expect(people.first()).toContainText("最新公司公告（持有 BTC）");
-  await expect(people.nth(1)).toContainText("<b>Other</b>");
-  await expect(people.nth(1).getByRole("link")).toHaveCount(0);
-  await expect(page.locator("#smart-note")).toContainText("還不知道這個挑法準不準");
-  await expect(page.locator("#smart-trader-list")).toBeHidden();
-  await page.locator("#smart-traders > summary").click();
-  await expect(page.locator(".smart-trader")).toContainText("進場 21 次，71%");
-  await expect(page.locator(".smart-trader tbody tr")).toContainText("40%");
+  const events = page.locator("#smart-events > li");
+  await expect(events.first()).toContainText("海耶斯 Arthur Hayes 買進 VVV");
+  await expect(events.first()).toContainText("15,625 枚");
+  await expect(events.first()).toContainText("本人未證實");
+  await expect(events.first()).toContainText("Pionex 沒有合約");
+  await expect(events.first().locator(".change")).toHaveText("+10.0%");
+  await expect(events.first().getByRole("link")).toHaveAttribute("href", "https://www.lookonchain.com/feeds/1");
+  await expect(events.nth(1)).toContainText("Kyle Samani 賣出 SOL");
+  await expect(events.nth(1).locator(".change")).toHaveText("−5.0%");
+  await expect(events.nth(2)).toContainText("從交易所提出 穩定幣");
+  await expect(events.nth(2)).toContainText("<b>Jin</b>");
+  await expect(events.nth(2).getByRole("link")).toHaveCount(0);
+  await expect(page.locator("#smart-people > li").nth(1)).toContainText("查不到最近的買賣");
+  await expect(page.locator("#smart-statements")).toContainText("Santa Baby");
+  await expect(page.locator("#smart-warnings")).toContainText("ZachXBT accuses a team");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("smart money that is old, missing or claims authority is never shown as new", async ({ page }) => {
-  let answer = view();
-  answer.traders.readAtMs = hoursAgo(9);
+  let answer = { ...view(), readAtMs: hoursAgo(9) };
   await page.route("**/data/smart-money.json", route => route.fulfill({ json: answer }));
   await page.goto("./");
   await expect(page.locator("#smart-money-time")).toContainText("停在");
   answer = { ...view(), authority: true };
   await page.locator("#refresh-button").click();
-  await expect(page.locator("#smart-coins")).toHaveText("暫時讀不到。");
-  await expect(page.locator("#smart-public")).toHaveText("暫時讀不到。");
-  await expect(page.locator("#smart-traders")).toBeHidden();
+  await expect(page.locator("#smart-events")).toHaveText("暫時讀不到。");
+  await expect(page.locator("#smart-warnings")).toHaveText("暫時讀不到。");
   answer = empty;
   await page.locator("#refresh-button").click();
-  await expect(page.locator("#smart-coins")).toHaveText("第一次資料還在準備。");
+  await expect(page.locator("#smart-events")).toHaveText("第一次資料還在準備。");
 });
