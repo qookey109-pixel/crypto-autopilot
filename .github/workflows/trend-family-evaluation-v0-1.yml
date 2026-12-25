@@ -36,6 +36,7 @@ on:
           - order-flow-rank-v0-1
           - score-models-history-v0-1
           - trend-ensemble-v0-1
+          - venue-funding-gap-v0-1
           - volume-thrust-earlier-years-v0-1
 
 permissions:
@@ -51,7 +52,8 @@ jobs:
   evaluate:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Reading Hyperliquid within its request limit takes over two hours. Others need 30 minutes.
+    timeout-minutes: ${{ inputs.plan == 'venue-funding-gap-v0-1' && 300 || 90 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
