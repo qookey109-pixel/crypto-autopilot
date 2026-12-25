@@ -40,7 +40,9 @@ const LEAGUE = {
   control: { ...trader("equal-split", "對照組：平均分給所有分析師", null, null, 10_000, 0), open: [] },
 };
 
-async function open(page, data) {
+// The published site holds a real league, which would open first.
+async function open(page, data, league = { status: "NOT_BUILT", traders: [] }) {
+  await page.route("**/data/research-league.json", route => route.fulfill({ json: league }));
   await page.route("**/data/research-traders.json", route => route.fulfill({ json: data }));
   await page.goto("./#traders");
   return page.locator("#view-traders");
@@ -84,8 +86,7 @@ test("says when the simulation has not started and hides unsafe data", async ({ 
 });
 
 test("ranks the analysts around the control account", async ({ page }, testInfo) => {
-  await page.route("**/data/research-league.json", route => route.fulfill({ json: LEAGUE }));
-  const view = await open(page, SAMPLE);
+  const view = await open(page, SAMPLE, LEAGUE);
   await expect(view.locator("#trader-status")).toContainText("2 個分析師中有 2 個平倉未滿 30 筆，名次只是暫定。");
   const rows = view.locator("#trader-table tr");
   await expect(rows).toHaveCount(4);
@@ -117,10 +118,10 @@ test("ranks the analysts around the control account", async ({ page }, testInfo)
 
 test("explains a position that is bought on spot and sold as a contract", async ({ page }, testInfo) => {
   const row = trader("hedged-funding", "資金費率對沖", "LONG", null, 10_040, 1);
-  await page.route("**/data/research-league.json", route => route.fulfill({ json: { ...LEAGUE, traders: [{
+  const league = { ...LEAGUE, traders: [{
     ...row, style: "HEDGED", open: [{ ...row.open[0], side: "HEDGED" }],
-    closed: [{ ...row.closed[0], side: "HEDGED", exitReason: "funding" }] }] } }));
-  const view = await open(page, SAMPLE);
+    closed: [{ ...row.closed[0], side: "HEDGED", exitReason: "funding" }] }] };
+  const view = await open(page, SAMPLE, league);
   await view.locator("#trader-table button", { hasText: "資金費率對沖" }).click();
   await expect(view.locator("#trader-summary")).toContainText("買現貨，同時放空一樣多的合約");
   await expect(view.locator("#trader-open-table")).toContainText("BTC（對沖）");
@@ -130,9 +131,9 @@ test("explains a position that is bought on spot and sold as a contract", async 
 
 test("explains an analyst that ranks the coins by their funding", async ({ page }) => {
   const row = trader("funding-rank", "做多低費率、放空高費率", "LONG", null, 10_020, 1);
-  await page.route("**/data/research-league.json", route => route.fulfill({ json: { ...LEAGUE, traders: [{
-    ...row, style: "FUNDING_RANKING", closed: [{ ...row.closed[0], exitReason: "funding_ranking" }] }] } }));
-  const view = await open(page, SAMPLE);
+  const league = { ...LEAGUE, traders: [{
+    ...row, style: "FUNDING_RANKING", closed: [{ ...row.closed[0], exitReason: "funding_ranking" }] }] };
+  const view = await open(page, SAMPLE, league);
   await view.locator("#trader-table button", { hasText: "做多低費率" }).click();
   await expect(view.locator("#trader-summary")).toContainText("買最低的三分之一，放空最高的三分之一");
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率排名改變");
