@@ -346,8 +346,8 @@ sources. The page reads these projections and adds no result of its own:
   the whole site stops. The alert is worked out on every load and leaves when the fault is
   gone. It sends no message. A calculation that is wrong but consistent can still pass.
   The tests of yesterday and the qualified strategies come from `strategy.json`.
-- `smart-money.json` for what traders with a record of early entries hold and what
-  well-known companies and people published. It is empty in the repository. The Pages build
+- `smart-money.json` for which coins a few well-known people and their companies
+  bought or sold, what they said, and news about warnings by ZachXBT. It is empty in the repository. The Pages build
   replaces it with the newest view of `smart-money-v0-1.yml`. See `docs/SMART_MONEY_V0_1.md`.
 - `strategy.json` for the number of strategies in each research state. The Strategy page
   shows the Shadow and Paper counts apart from them.

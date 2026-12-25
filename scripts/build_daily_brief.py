@@ -49,7 +49,7 @@ def updated_at(name: str, data: Mapping[str, Any]) -> int:
     if name == "PAPER":
         return data["decisions"]["recent"][0]["decidedAtMs"]
     if name == "SMART":
-        return data["traders"]["readAtMs"]
+        return data["readAtMs"]
     if name in CONTESTS and data["status"] == "READY":
         # A run that got no new candles still has a new time of its own.
         return min(data["generatedAtMs"], data["dataThroughMs"])
@@ -62,7 +62,7 @@ def read_source(name: str, site: Path) -> tuple[dict[str, Any], dict[str, Any] |
         data = json.loads((site / "data" / f"{FILES[name]}.json").read_text(encoding="utf-8"))
         if data["authority"] is not False or any(data["safetyBoundary"].values()):
             return row, None
-        if data["status"] == "NOT_BUILT" or (name == "SMART" and data["traders"] is None):
+        if data["status"] == "NOT_BUILT":
             return {**row, "state": "MISSING"}, None
         if data["status"] not in ("READY", "WAITING"):
             return {**row, "state": "UNVERIFIED"}, None

@@ -322,7 +322,8 @@ jobs:
       - name: Add the smart money view to the site
         if: github.event_name != 'pull_request'
         run: |
-          if [[ -f smart-money/view.json ]]; then
+          # A view of an older version stays out until the next hourly run replaces it.
+          if grep -qs '"qookey-smart-money-view-v0.2"' smart-money/view.json; then
             cp smart-money/view.json _site/data/smart-money.json
           else
             echo "::warning::No smart money view is stored yet"
@@ -549,7 +550,7 @@ jobs:
           assert not any(brief['safetyBoundary'].values())
           assert Path('_site/assets/js/smart-money.js').is_file()
           smart_money = json.loads(Path('_site/data/smart-money.json').read_text(encoding='utf-8'))
-          assert smart_money['schema'] == 'qookey-smart-money-view-v0.1'
+          assert smart_money['schema'] == 'qookey-smart-money-view-v0.2'
           assert smart_money['authority'] is False
           assert not any(smart_money['safetyBoundary'].values())
           assert Path('_site/assets/js/coin-detail.js').is_file()

@@ -46,7 +46,7 @@ def site(tmp_path: Path):
     def write(**views: dict) -> Path:
         plans = {"authority": False, "safetyBoundary": SAFE, "status": "READY", "generatedAtMs": NOW,
                  "pricesAtMs": NOW, "coins": [{"id": c, "file": c, "price": 100.5, "market": "PERP"} for c in "ABC"]}
-        smart = {"authority": False, "safetyBoundary": SAFE, "status": "READY", "traders": {"readAtMs": NOW}}
+        smart = {"authority": False, "safetyBoundary": SAFE, "status": "READY", "readAtMs": NOW}
         views = {"LEAGUE": contest(*GOOD), "SCORES": contest(*GOOD), "FIXED": contest(*GOOD),
                  "PLANS": plans, "SMART": smart, "PAPER": paper([10_000, 10_000], 0), **views}
         for name, data in views.items():
