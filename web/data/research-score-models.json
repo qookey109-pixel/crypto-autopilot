@@ -1,0 +1,15 @@
+{
+  "schema": "qookey-score-models-view-v0.1",
+  "authority": false,
+  "mode": "RESEARCH_PAPER_ONLY",
+  "status": "NOT_BUILT",
+  "traders": [],
+  "safetyBoundary": {
+    "strategyValidated": false,
+    "paperAccountInput": false,
+    "holdoutEvaluated": false,
+    "strategyPromotionAuthorized": false,
+    "realMoneyOrderAuthorized": false,
+    "liveTradingAuthorized": false
+  }
+}

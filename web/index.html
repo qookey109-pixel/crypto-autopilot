@@ -10,11 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v21"></script>
-  <script src="./assets/js/motion.js?v=pages-v21"></script>
+  <script src="./assets/js/theme.js?v=pages-v22"></script>
+  <script src="./assets/js/motion.js?v=pages-v22"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v21" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v22" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -611,8 +611,13 @@
       <details class="home-details">
         <summary>策略規則與參數</summary>
         <div class="home-details-content">
+      <article class="panel score-models-panel" id="score-models" aria-labelledby="score-models-title" hidden>
+        <div class="panel-header"><div><p class="card-kicker">SCORE MODELS V0.1</p><h3 id="score-models-title">新版 100 分評分模型</h3><p class="panel-intro" id="score-models-intro"></p></div><span class="badge danger">未通過驗證，只供研究</span></div>
+        <div class="table-wrap"><table><thead><tr id="score-models-head"></tr></thead><tbody id="score-models-table"></tbody></table></div>
+        <p class="panel-intro" id="score-models-rule"></p>
+      </article>
       <article class="strategy-summary panel">
-        <div><p class="card-kicker">ACTIVE RESEARCH STRATEGY</p><h2 id="strategy-name">讀取策略投影</h2><p>可證偽的日內永續策略基線；所有參數都是待驗證假設，不是獲利承諾。</p></div>
+        <div><p class="card-kicker">舊版策略設定</p><h2 id="strategy-name">讀取策略投影</h2><p>可證偽的日內永續策略基線；所有參數都是待驗證假設，不是獲利承諾。</p></div>
         <div class="strategy-meta"><span class="badge neutral" id="strategy-mode">—</span><small id="strategy-version">Repository projection</small></div>
       </article>
       <article class="research-loop-summary panel" aria-labelledby="research-loop-title">
@@ -638,7 +643,7 @@
         <article class="panel"><div class="panel-header"><div><p class="card-kicker">MULTI-TIMEFRAME FUNNEL</p><h3>從市場脈絡到進場</h3></div><span class="badge neutral">唯讀策略規格</span></div><div class="strategy-flow"><div class="strategy-step"><span id="strategy-context-timeframe">—</span><strong>市場脈絡</strong><small>SState 與背景機率閘門</small></div><div class="strategy-step"><span id="strategy-setup-timeframe">—</span><strong>趨勢設定</strong><small>EMA20 / EMA50 與延伸檢查</small></div><div class="strategy-step"><span id="strategy-entry-timeframe">—</span><strong>進場觸發</strong><small>回踩、收復、突破與量能</small></div></div></article>
         <article class="panel"><div class="panel-header"><div><p class="card-kicker">SSTATE GATE</p><h3>狀態與機率條件</h3></div><span class="badge pending">BACKGROUND GATE</span></div><div class="strategy-facts"><div><span>允許狀態</span><strong id="strategy-states">—</strong></div><div><span>最低機率</span><strong id="strategy-probability">—</strong></div><div><span>最低樣本</span><strong id="strategy-samples">—</strong></div></div></article>
       </div>
-      <article class="panel strategy-score-panel"><div class="panel-header"><div><p class="card-kicker">OPPORTUNITY SCORE</p><h3>100 分候選訊號模型</h3></div><span class="badge neutral">最低進場分數 <strong id="strategy-min-score">—</strong></span></div><div class="strategy-score-list" id="strategy-score-list"></div></article>
+      <article class="panel strategy-score-panel"><div class="panel-header"><div><p class="card-kicker">OPPORTUNITY SCORE V0.1</p><h3>舊版 100 分模型（沒有用在任何交易）</h3><p class="panel-intro">其中 45 分需要 SState 歷史資料，但一直沒有可用的資料，所以由上面的新版取代。</p></div><span class="badge neutral">最低進場分數 <strong id="strategy-min-score">—</strong></span></div><div class="strategy-score-list" id="strategy-score-list"></div></article>
       <div class="dashboard-grid two-one strategy-grid"><article class="panel"><div class="panel-header"><div><p class="card-kicker">RISK BOUNDARY</p><h3>風險限制</h3></div></div><div class="strategy-facts"><div><span>單筆風險</span><strong id="strategy-risk">—</strong></div><div><span>最大槓桿</span><strong id="strategy-leverage">—</strong></div><div><span>每日新倉上限</span><strong id="strategy-daily-trades">—</strong></div><div><span>每日停止線</span><strong id="strategy-daily-loss">—</strong></div></div></article><article class="panel"><div class="panel-header"><div><p class="card-kicker">EXIT RESEARCH</p><h3>出場假設</h3></div></div><div class="strategy-facts"><div><span>部分止盈</span><strong id="strategy-partial">—</strong></div><div><span>Runner</span><strong id="strategy-runner">—</strong></div><div><span>最大持有</span><strong id="strategy-holding">—</strong></div><div><span>停損依據</span><strong>結構失效＋ATR 緩衝</strong></div></div></article></div>
       <article class="strategy-safety panel"><div><p class="card-kicker">FAIL-CLOSED BOUNDARY</p><h3>研究展示，不是交易授權</h3><p>此頁只呈現 Repository 的版本化策略設定。真實訂單、交易計畫、強制交易配額、馬丁格爾與無限攤平仍維持關閉。</p></div></article>
         </div>
@@ -743,6 +748,7 @@
         <p>這些策略都還沒通過驗證，各自用虛擬資金交易。結果不會進入模擬帳戶，也不會下單。</p>
         <div class="tabs" id="trader-groups" role="group" aria-label="選擇比較的對象">
           <button type="button" data-group="LEAGUE" aria-pressed="false">分析師 PK</button>
+          <button type="button" data-group="SCORES" aria-pressed="false">評分模型 PK</button>
           <button type="button" data-group="FIXED" aria-pressed="true">固定策略</button>
         </div>
         <p class="panel-intro" id="trader-status" aria-live="polite">讀取中。</p>
@@ -841,19 +847,19 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v21" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v21" defer></script>
-  <script src="./assets/js/home.js?v=pages-v21" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v21" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v21" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v21" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v21" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v21" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v21" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v21" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v21" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v21" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v21" defer></script>
-  <script src="./assets/js/app.js?v=pages-v21" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v22" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v22" defer></script>
+  <script src="./assets/js/home.js?v=pages-v22" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v22" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v22" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v22" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v22" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v22" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v22" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v22" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v22" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v22" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v22" defer></script>
+  <script src="./assets/js/app.js?v=pages-v22" defer></script>
 </body>
 </html>

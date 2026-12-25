@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import statistics
 from datetime import datetime, timezone
@@ -21,6 +22,7 @@ SOURCES = {
     "shadow": ROOT / "config" / "binance_spot_shadow_v0_6.json",
     "edge": ROOT / "config" / "strategy_edge_validation_v0_1.json",
     "research_loop": ROOT / "config" / "strategy_research_loop_v0_1.json",
+    "score_models": ROOT / "config" / "score_models_v0_1.json",
 }
 
 
@@ -56,6 +58,7 @@ def build_projection(
     shadow = loaded["shadow"]
     edge = loaded["edge"]
     loop = loaded["research_loop"]
+    scores = loaded["score_models"]
 
     _assert_false(
         technical["authority"],
@@ -154,6 +157,7 @@ def build_projection(
         ),
         "strategy_library.authority",
     )
+    _assert_false(scores["authority"], tuple(scores["authority"]), "score_models.authority")
     if sweep.get("trade_plan_authorized") is not False:
         raise RuntimeError("parameter_sweep.trade_plan_authorized must remain false")
     if loop["composition"].get("automatic_promotion") is not False:
@@ -177,6 +181,16 @@ def build_projection(
         "generatedAtUtc": None if checked_in_fixture else _utc_timestamp(generated_at_utc),
         "sourceConfigs": [str(path.relative_to(ROOT)) for path in SOURCES.values()],
         "baseline": baseline,
+        "scoreModels": {
+            "weightSets": list(scores["weight_sets"].values()),
+            "minimumScores": scores["minimum_scores"],
+            "periods": list(scores["periods"]),
+            "modelCount": math.prod(len(scores[name]) for name in (
+                "weight_sets", "minimum_scores", "periods", "sides")),
+            "exits": scores["exits"],
+            "startUtc": scores["start_utc"],
+            "reviewUtc": scores["review"]["at_utc"],
+        },
         "summary": {
             "candidateCount": loop["candidate_search"]["expected_candidate_count"],
             "familyCount": len(families),

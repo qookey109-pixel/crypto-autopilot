@@ -138,3 +138,38 @@ test("explains an analyst that ranks the coins by their funding", async ({ page 
   await expect(view.locator("#trader-summary")).toContainText("買最低的三分之一，放空最高的三分之一");
   await expect(view.locator("#trader-closed-table")).toContainText("資金費率排名改變");
 });
+
+test("compares the score models with the luckiest random twin", async ({ page }, testInfo) => {
+  const model = (id, name, equityUsd, period, sides) => ({ ...trader(id, name, "SWING", 48, equityUsd, 31),
+    style: "SCORE", weightSet: "trend", minimumScore: 80, period, sides,
+    open: [{ ...trader("z", "", "SWING", 1, 0, 0).open[0], side: "SHORT", score: 83.4 }] });
+  const data = { ...LEAGUE, schema: "qookey-score-models-view-v0.1", headTraders: undefined,
+    traders: [model("a", "順勢 · 80 分 · 1H · 多空", 10_150, "1H", "BOTH"), model("b", "拉回 · 80 分 · 1H · 只做多", 9_900, "1H", "LONG")],
+    luck: { twins: 2, bestReturnPct: 2.4, medianReturnPct: 0.1, modelsAboveBest: 0 },
+    control: { ...LEAGUE.control, id: "random-twins", name: "隨機對照組：48 組的平均" } };
+  await page.route("**/data/research-score-models.json", route => route.fulfill({ json: data }));
+  const view = await open(page, SAMPLE);
+  await view.locator("#trader-groups button", { hasText: "評分模型 PK" }).click();
+  await expect(view.locator("#trader-status")).toContainText("2 個隨機對照中最好的是 +2.40%，目前沒有模型贏過它");
+  const rows = view.locator("#trader-table tr");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("第 1 名順勢 · 80 分");
+  await expect(view.locator("#trader-summary")).toContainText("合計 80 分以上才進場，看 1 小時 K 線，多空都做，一筆最多持有 2 天。");
+  await expect(view.locator("#trader-open-table")).toContainText("BTC（做空）83.4 分");
+  await testInfo.attach("scores", { body: await view.screenshot(), contentType: "image/png" });
+  await rows.nth(1).locator("button").click();
+  await expect(view.locator("#trader-summary")).toContainText("晚 3 天、換成另一個幣");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("explains the new score and marks the old one as unused", async ({ page }, testInfo) => {
+  await page.goto("./#strategy");
+  await page.locator("summary", { hasText: "策略規則與參數" }).click();
+  const panel = page.locator("#score-models");
+  await expect(panel).toContainText("同一套評分有 48 組規則與參數");
+  await expect(panel.locator("tbody tr")).toHaveCount(6);
+  await expect(panel.locator("tbody tr").nth(5)).toContainText("資金費率");
+  await expect(page.locator(".strategy-score-panel")).toContainText("沒有用在任何交易");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await testInfo.attach("score-rules", { body: await panel.screenshot(), contentType: "image/png" });
+});

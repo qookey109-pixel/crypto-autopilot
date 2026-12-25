@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v21");
-@import url("./motion.css?v=pages-v21");
+@import url("./variables.css?v=pages-v22");
+@import url("./motion.css?v=pages-v22");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -1213,4 +1213,11 @@ body:has(#view-chart.active) :is(.ticker, .hero) { display: none; }
   .chart-foot { border-bottom: 1px solid var(--line); }
   .chart-side [data-side-part] { max-height: 480px; }
   .chart-app:fullscreen { overflow-y: auto; }
+}
+.score-models-panel { margin-bottom: 16px; }
+.score-part { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.5; }
+@media (max-width: 720px) {
+  .score-models-panel table { min-width: 0; }
+  .score-models-panel :is(th, td) { padding-inline: 4px; font-size: 13px; }
+  .score-part { display: none; }
 }

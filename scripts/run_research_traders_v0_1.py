@@ -179,6 +179,18 @@ def update_spot(
         return saved
 
 
+def running_series(
+    coin: str, saved: Mapping[str, list], first_ms: int,
+) -> traders.RunningSeries | None:
+    """The stored candles of one coin up to the first missing one."""
+    symbol = f"{coin}_USDT_PERP"
+    candles = traders.unbroken(
+        [Candle(int(row[0]), *row[1:]) for row in saved.get("candles", [])], first_ms)
+    return traders.RunningSeries(
+        symbol, candles, traders.funding_points(symbol, saved.get("funding", []))
+    ) if candles else None
+
+
 def refresh(
     client: PlanClient, folder: Path, config: Mapping[str, Any], now_ms: int,
 ) -> tuple[dict[str, traders.RunningSeries], dict[str, list[Candle]], list[str]]:
@@ -205,13 +217,10 @@ def refresh(
             write(path, saved, separators=(",", ":"))
         except (RunStopped, *PROVIDER_ERRORS):
             failed.append(coin)
-        candles = traders.unbroken(
-            [Candle(int(row[0]), *row[1:]) for row in saved.get("candles", [])], first)
         if coin in hedged:
             spot[coin] = [Candle(int(row[0]), *row[1:]) for row in prices]
-        if candles:
-            series[coin] = traders.RunningSeries(
-                symbol, candles, traders.funding_points(symbol, saved.get("funding", [])))
+        if item := running_series(coin, saved, first):
+            series[coin] = item
     return series, spot, failed
 
 
