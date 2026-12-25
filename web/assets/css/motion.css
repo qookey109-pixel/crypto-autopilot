@@ -75,11 +75,3 @@ html:not(.moving) .ticker [aria-hidden] { display: none; }
   .moving .block a:not(.coin-name, .movers a) { background-image: linear-gradient(var(--lavender), var(--lavender)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .4s var(--ease), color .2s ease; }
   .moving .block a:not(.coin-name, .movers a):hover { color: var(--on-colour); background-size: 100% 100%; }
 }
-
-/* The cross that follows a mouse over the top of the page. */
-.mouse-cross { position: absolute; inset: 0; display: none; overflow: hidden; opacity: 0; pointer-events: none; }
-.mouse-cross i { position: absolute; top: -17px; left: -17px; width: 34px; height: 34px; transform: translate(-34px, -34px); background: linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; }
-@media (hover: hover) and (pointer: fine) {
-  .moving .mouse-cross { display: block; transition: opacity .25s ease; }
-  .moving .masthead:hover .mouse-cross { opacity: .85; }
-}
