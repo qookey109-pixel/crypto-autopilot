@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v26");
-@import url("./motion.css?v=pages-v26");
+@import url("./variables.css?v=pages-v27");
+@import url("./motion.css?v=pages-v27");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -9,7 +9,6 @@ button { color: inherit; }
 /* A lavender ring with a dark edge shows on every surface of every theme. */
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 .sub-nav-item:focus-visible, .plan-row:focus-visible { outline-offset: -4px; box-shadow: inset 0 0 0 2px var(--ink); }
-.status-bar button:focus-visible { box-shadow: none; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02em; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -28,7 +27,7 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .header-inner, .hero, .view, .site-footer, .status-inner { width: min(calc(100% - 96px), var(--page-max-width)); margin-inline: auto; }
 .header-inner { padding: 22px 0 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .brand { color: var(--ink); text-decoration: none; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
-.brand small { display: block; color: var(--hero-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+.brand small { font-size: 17px; font-weight: 500; letter-spacing: 0; }
 .nav-list { display: flex; gap: 8px; }
 .nav-item { min-width: 76px; min-height: 44px; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; border: 0; color: var(--hero-muted); background: transparent; cursor: pointer; text-align: left; font-size: 14px; }
 .nav-item:hover { color: var(--ink); }
@@ -142,7 +141,7 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
   .market-cell:nth-child(n+3) { border-top: 1px solid var(--hero-line); }
 }
 
-/* Always at the bottom of the screen: the state of the system, how far the page is read, the motion. */
+/* Always at the bottom of the screen: the state of the system, how far the page is read. */
 .status-bar { position: sticky; z-index: 20; bottom: 0; color: var(--bar-text); background: var(--bar); font-size: 13px; }
 .read-line { height: 2px; display: block; background: linear-gradient(90deg, var(--long), var(--short), var(--warn)); transform: scaleX(0); transform-origin: left; }
 .status-inner { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; }
@@ -151,7 +150,6 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
 .status-facts > strong { padding-left: 0; border: 0; }
 .status-facts span { color: var(--bar-muted); }
 .status-facts b { font-weight: 400; font-variant-numeric: tabular-nums; }
-#motion-switch { min-height: 44px; padding: 4px 12px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--bar-line); border-radius: 999px; color: var(--bar-text); background: transparent; cursor: pointer; white-space: nowrap; }
 .bar-paper { align-items: center; gap: 8px; white-space: nowrap; }
 .bar-paper .status-dot { background: var(--run-ok); }
 /* The three themes in the header, each as a disc in its own colours. */
@@ -174,7 +172,6 @@ h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -.02
   .header-inner, .hero, .view, .site-footer, .status-inner { width: calc(100% - 32px); }
   .header-inner { position: relative; padding: 12px 0; align-items: center; flex-wrap: wrap; gap: 16px 10px; }
   .brand { margin-right: auto; font-size: 21px; }
-  .brand small { display: none; }
   .nav-marks { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
   .nav-marks i { height: 5px; }
   .menu-button { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--hero-line-strong); border-radius: 50%; color: var(--ink); background: transparent; cursor: pointer; }

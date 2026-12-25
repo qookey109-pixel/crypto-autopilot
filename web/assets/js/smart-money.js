@@ -1,11 +1,11 @@
 // The smart-money part of the overview: what traders with a record of early entries hold, and
-// what well-known people and companies published. Display only. Nothing here reaches a strategy
+// what a well-known company published. Display only. Nothing here reaches a strategy
 // or the simulated account. Loaded before app.js, which supplies fetchJson and formatTradeTime.
 
 const SMART_SIDES = { LONG: ["做多", "long"], SHORT: ["做空", "short"] };
 // The view is refreshed every hour. Later than this means that several runs were missed.
 const SMART_LATE_MS = 6 * 60 * 60 * 1000;
-const SMART_LINK = /^https:\/\/(www\.sec\.gov|cryptohayes\.substack\.com)\//;
+const SMART_LINK = /^https:\/\/www\.sec\.gov\//;
 
 const smartIsSafe = data => data?.schema === "qookey-smart-money-view-v0.1" && data.authority === false
   && data.mode === "RESEARCH_DISPLAY_ONLY" && Array.isArray(data.publications)
@@ -55,7 +55,7 @@ const smartEntry = row => smartCoinRow(row, [smartSide(row.side), homeNode("smal
   smartGain(row.side, row.price, row.priceNow));
 
 function smartPublication(row) {
-  const text = row.kind === "ARTICLE" ? `新文章：${row.title}` : `最新公司公告（持有 ${row.coin}）`;
+  const text = `最新公司公告（持有 ${row.coin}）`;
   const what = homeNode("span", "smart-what", homeNode("strong", "", row.name), homeNode("small", "", text),
     homeNode("small", "", homeTime(row.atMs)));
   if (!SMART_LINK.test(row.url)) return homeNode("li", "", what);
