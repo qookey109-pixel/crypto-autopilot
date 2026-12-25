@@ -62,7 +62,9 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
   await skipLink.focus();
   await expect(skipLink).toBeFocused();
 
-  await expect(page).toHaveTitle(/Qookey Crypto Autopilot/);
+  await expect(page).toHaveTitle("總覽｜Q 研究");
+  await expect(page.locator(".brand")).toHaveText("Q 研究");
+  await expect(page.locator(".brand small")).toBeVisible();
   await expect(page.locator(".paper-pill")).toContainText("PAPER 模擬交易");
   await expect(page.locator("#refresh-button")).toBeEnabled();
   await expect(page.locator("#snapshot-label")).not.toHaveText("狀態快照暫時無法讀取");

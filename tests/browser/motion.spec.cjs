@@ -13,7 +13,6 @@ const serveCoins = page => page.route("**/data/coin-plans/market.json", route =>
   })),
 } }));
 const root = page => page.locator("html");
-const motionSwitch = page => page.getByRole("button", { name: "動態" });
 const track = page => page.locator("#ticker ul");
 // The names of the animations that run now.
 const running = page => page.evaluate(() => document.getAnimations()
@@ -25,30 +24,15 @@ const moves = async (page, wait = 400) => {
   return before !== await place();
 };
 
-test("the reader turns the movement off and it stays off", async ({ page, context }) => {
+test("the page always moves, also for a reader who once turned the movement off", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("qookey-motion", "off"));
   await serveCoins(page);
   await page.goto("./");
-  await expect(motionSwitch(page)).toHaveAttribute("aria-pressed", "true");
-  await expect(motionSwitch(page)).toHaveText("動態開");
+  await expect(root(page)).toHaveClass(/moving/);
   await expect(page.locator("#ticker li:visible")).toHaveCount(2 * COINS);
   await expect(page.locator("#ticker li:not([aria-hidden])")).toHaveCount(COINS);
   expect(await moves(page)).toBe(true);
-  const other = await context.newPage();
-  await other.emulateMedia({ reducedMotion: "no-preference" });
-  await other.goto(new URL("#system", page.url()).href);
-
-  await motionSwitch(page).click();
-  await expect(motionSwitch(page)).toHaveAttribute("aria-pressed", "false");
-  await expect(motionSwitch(page)).toHaveText("動態關");
-  await expect(root(other)).not.toHaveClass(/moving/);
-  await other.close();
-  await page.reload();
-  await expect(motionSwitch(page)).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#ticker li:visible")).toHaveCount(COINS);
-  expect(await running(page)).toEqual([]);
-  await motionSwitch(page).click();
-  await expect(root(page)).toHaveClass(/moving/);
-  expect(await moves(page)).toBe(true);
+  await expect(page.locator(".status-bar button")).toHaveCount(0);
 });
 
 test("nothing moves for a reader whose system asks for less motion", async ({ page }) => {
@@ -59,11 +43,8 @@ test("nothing moves for a reader whose system asks for less motion", async ({ pa
   await expect(root(page)).not.toHaveClass(/moving/);
   await expect(page.locator(".enter")).toHaveCount(0);
   expect(await running(page)).toEqual([]);
-  await expect(motionSwitch(page)).toBeDisabled();
-  await expect(motionSwitch(page)).toHaveAttribute("title", "系統已設定減少動態");
   // The setting of the system can change while the page is open.
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(motionSwitch(page)).toBeEnabled();
   await expect(root(page)).toHaveClass(/moving/);
 });
 
