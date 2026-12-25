@@ -92,7 +92,7 @@
     side: typeof saved.side === "boolean" ? saved.side : window.innerWidth >= 1000,
     tab: saved.tab === "plan" ? "plan" : "list",
     // The look of the next line is the last one chosen.
-    source: saved.source === "binance" ? "binance" : "pionex",
+    source: ["perp", "binance"].includes(saved.source) ? saved.source : "spot",
     line: validStyle(saved.line) ? saved.line : { color: "blue", size: 2, dashed: false }
   };
   let watched = ids(read(WATCHLIST_KEY));
@@ -110,7 +110,7 @@
   // The own file of a coin says which strategy fits its situation. The list does not.
   let details = { coin: null, periods: null };
   // What the chart shows now. binance: the last day there, once its stream has sent it.
-  let feed = { source: "pionex", binance: null };
+  let feed = { source: "spot", binance: null };
   // The library gives this function. It replaces the last bar or adds the next one.
   let pushBar = () => {};
 
@@ -450,12 +450,14 @@
   }
 
   // A coin has a chart file once the cloud has read it again. Until then the plan's 90 bars are used.
+  // Spot bars never come from a plan, because a plan reads the perpetual.
   async function readFile(coin, file) {
     const stored = coin.charts?.includes(file) ? await json(`./data/coin-plans/bars/${coin.file}-${file}.json`) : null;
     if (stored?.schema === BARS_SCHEMA && stored.authority === false && stored.source === "PIONEX_PUBLIC") {
       return { short: false, bars: stored.bars.map(([open, high, low, close, volume], at) =>
         ({ timestamp: stored.startMs + at * stored.stepMs, open, high, low, close, volume })) };
     }
+    if (file.startsWith("SPOT-")) return { short: false, bars: [] };
     const plan = (await json(`./data/coin-plans/${coin.file}.json`))?.periods?.[file];
     return { short: true, bars: (plan?.candles ?? []).map(([timestamp, open, high, low, close]) =>
       ({ timestamp, open, high, low, close, volume: 0 })) };
@@ -463,9 +465,10 @@
 
   // The files hold closed bars. From 4H on, the hourly bars add what came after the last one, so
   // the open bar is on the chart too. It needs hourly bars without a gap up to this hour or the last.
-  async function readPionex(coin, period, hourly) {
+  // market: "SPOT-" for the spot bars of a coin that has a perpetual too. Its weeks are spot anyway.
+  async function readPionex(coin, period, hourly, market) {
     const file = PERIODS[period].file ?? period;
-    const { bars, short } = await readFile(coin, file);
+    const { bars, short } = await readFile(coin, `${file === "1W" ? "" : market}${file}`);
     if (!bars.length) return { bars, short };
     if (period === "15M" || period === "1H") return { bars, short };
     if (period === "30M") return { bars: math.joinBars(bars, period).filter(bar => math.periodEnd(period, bar.timestamp) <= bars.at(-1).timestamp + HOUR_MS / 4), short };
@@ -478,7 +481,7 @@
     const { bars: hours } = await hourly;
     const fresh = hours.length && Date.now() - hours.at(-1).timestamp < 3 * HOUR_MS ? hours : [];
     if (period === "4H") return { bars: add(bars, "4H", fresh), short };
-    const days = add(file === "1D" ? bars : (await readFile(coin, "1D")).bars, "1D", fresh);
+    const days = add(file === "1D" ? bars : (await readFile(coin, `${market}1D`)).bars, "1D", fresh);
     const joined = period === "1W" ? add(bars, "1W", days) : math.joinBars(days, period);
     // Without the newest hours, the highest and lowest price of the open bar are not known.
     return { bars: fresh.length ? joined : joined.filter(bar => math.periodEnd(period, bar.timestamp) <= Date.now()), short };
@@ -639,29 +642,34 @@
     const own = details.coin === coin ? details.periods?.[period] : null;
     const plan = coin.plans[period] && { ...coin.plans[period], ...own };
     const live = plan?.status === "PLAN" && !planEnding(plan, value);
-    // The prices of a plan belong to Pionex.
-    const lines = live && state.planLines && feed.source === "pionex";
+    // The prices of a plan belong to the perpetual of Pionex. Its spot market is close enough to
+    // draw them, and the plan says so.
+    const lines = live && state.planLines && feed.source !== "binance";
     const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own), feed.source].join();
     if (now === planShown) return;
     planShown = now;
     element("chart-plan-lines").setAttribute("aria-pressed", String(state.planLines));
-    element("chart-plan-lines").disabled = !live || feed.source !== "pionex";
+    element("chart-plan-lines").disabled = !live || feed.source === "binance";
     chart.removeIndicator({ name: "qookey-plan" });
     if (lines) chart.createIndicator({ name: "qookey-plan", paneId: "candle_pane", extendData: plan }, true);
     const link = homeNode("a", "", "看方案明細");
     link.href = `#plans/${encodeURIComponent(coin.id)}`;
     element("chart-plan").replaceChildren(...(plan
-      ? [planJudgement({ ...coin, price: value }, period, plan), ...planSummary(plan), homeNode("p", "", link)]
+      ? [planJudgement({ ...coin, price: value }, period, plan), ...planSummary(plan), ...(coin.market === "PERP" ? [homeNode("p", "", "方案的價位是派網永續合約的價格。")] : []), homeNode("p", "", link)]
       : [homeNode("p", "", `${PERIODS[period].label}沒有交易方案，請選 1H、4H、1D 或 1W。`)]));
     element("chart-strategy-fit").replaceChildren(...globalThis.QookeyStrategyFit.brief(period, plan));
   }
 
+  // The market whose price stands in the list: spot, unless the coin has none or the reader
+  // chose the perpetual.
+  const marketOf = coin => (state.source !== "perp" && coin.spot) || coin;
   // The live price of the shared connection when there is one, otherwise the hourly price.
-  function priceOf(coin) {
-    const live = globalThis.QookeyLiveMarket.livePrice(coin.symbol);
+  function priceOf(market) {
+    const live = globalThis.QookeyLiveMarket.livePrice(market.symbol);
     const isLive = Number.isFinite(live?.price) && !(live.timeMs < index.pricesAtMs);
-    const value = isLive ? live.price : coin.price;
-    const change = globalThis.QookeyLiveMarket.quote(coin.id)?.day ?? (coin.open24h > 0 ? (value / coin.open24h - 1) * 100 : null);
+    const value = isLive ? live.price : market.price;
+    // The price of a day ago is as old as the hourly list. After some hours it says nothing.
+    const change = market.open24h > 0 && (!isLive || live.timeMs - index.pricesAtMs < 4 * HOUR_MS) ? (value / market.open24h - 1) * 100 : null;
     return { value, isLive, change: Number.isFinite(value) ? change : null };
   }
   const tone = change => (change === null || Number(change.toFixed(2)) === 0 ? "" : change > 0 ? "rise" : "fall");
@@ -669,7 +677,8 @@
   function showPrice() {
     if (!state.coin || !shown()) return;
     const { coin } = state;
-    const own = priceOf(coin);
+    const market = feed.source === "spot" && coin.spot ? coin.spot : coin;
+    const own = priceOf(market);
     const other = feed.source === "binance" ? feed.binance ?? { price: chart.getDataList().at(-1)?.close } : null;
     const { value, isLive, change } = other
       ? { value: other.price, isLive: other === feed.binance, change: other.open > 0 ? (other.price / other.open - 1) * 100 : null } : own;
@@ -678,23 +687,23 @@
     element("chart-price").className = tone(change);
     element("chart-price-time").textContent = !known ? "目前沒有報價"
       : isLive ? "即時價格" : other ? "最後一根 K 線的價格" : `${homeTime(index.pricesAtMs)} 的價格`;
-    const turnover = other ? other.turnover : globalThis.QookeyLiveMarket.quote(coin.id)?.turnover ?? coin.amount24h;
+    const turnover = other ? other.turnover : market.amount24h;
     const edge = (name, pick) => (other ? (other[name] > 0 ? planPrice(other[name]) : "—") : day.coin === coin && known && day[name] !== null ? planPrice(pick(day[name], value)) : "—");
     element("chart-facts").replaceChildren(...[
       ["24 小時漲跌", change === null ? "—" : percent(change), tone(change)],
       ["24 小時最高", edge("high", Math.max)],
       ["24 小時最低", edge("low", Math.min)],
       ["24 小時成交額", turnover > 0 ? globalThis.QookeyMarketOverview.usd(turnover) : "—"],
-      ...(other ? [] : [["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]])
+      ...(other || market !== coin ? [] : [["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]])
     ].map(([name, text, side = ""]) => homeNode("div", "", homeNode("dt", "", name), homeNode("dd", side, text))));
     for (const row of document.querySelectorAll("#chart-list li")) {
-      const now = priceOf(index.coins.find(({ id }) => id === row.dataset.coin));
+      const now = priceOf(marketOf(index.coins.find(({ id }) => id === row.dataset.coin)));
       const [last, move] = row.querySelectorAll(".number");
       last.textContent = Number.isFinite(now.value) ? planPrice(now.value) : "—";
       move.textContent = now.change === null ? "—" : percent(now.change);
       move.className = `number ${tone(now.change)}`;
     }
-    showPlan(own.value);
+    showPlan(priceOf(coin).value);
     if (!other && isLive) growBar(value);
     showLatest(known ? value : null);
   }
@@ -739,6 +748,7 @@
     const others = index.coins.filter(coin => coin.class === "crypto" && !watched.includes(coin.id))
       .sort((left, right) => (right.amount24h ?? 0) - (left.amount24h ?? 0)).slice(0, Math.max(LIST_LENGTH - own.length, 0));
     element("chart-list-note").textContent = own.length ? "加星號的排在最前面，下面是成交額最大的幣種。" : "按星號加入自選，會排在最前面。";
+    element("chart-list-market").textContent = state.source === "perp" ? "價格是派網永續合約。" : "價格是派網現貨，沒有現貨的標「合約」。";
     element("chart-list").replaceChildren(...[...own, ...others].map((coin, place) => {
       const star = homeNode("button", "star", watched.includes(coin.id) ? "★" : "☆");
       star.type = "button";
@@ -749,7 +759,7 @@
         write(WATCHLIST_KEY, watched);
         showList();
       });
-      const open = homeNode("button", "coin-row-button", globalThis.QookeyLiveMarket.coinMark(coin.id), homeNode("b", "", coin.id),
+      const open = homeNode("button", "coin-row-button", globalThis.QookeyLiveMarket.coinMark(coin.id), homeNode("b", "", coin.id, ...(marketOf(coin) === coin && coin.market === "PERP" && state.source !== "perp" ? [homeNode("small", "", "合約")] : [])),
         homeNode("span", "number"), homeNode("span", "number"));
       open.type = "button";
       open.addEventListener("click", () => chooseCoin(coin.id));
@@ -763,17 +773,17 @@
   function followPrices() {
     if (!index || !state.coin) return;
     const rows = state.side && state.tab === "list" ? [...document.querySelectorAll("#chart-list li")].slice(0, LIST_LENGTH) : [];
-    const symbols = [state.coin.id, ...rows.map(row => row.dataset.coin)].map(id => index.coins.find(coin => coin.id === id)?.symbol).filter(Boolean);
+    const symbols = [state.coin, marketOf(state.coin), ...rows.map(row => marketOf(index.coins.find(coin => coin.id === row.dataset.coin)))].map(market => market.symbol);
     globalThis.QookeyLiveMarket.follow("chart", shown() ? new Set(symbols) : []);
   }
 
-  async function readDay(coin, hourly) {
+  async function readDay(coin, market, hourly) {
     const { bars } = await hourly;
     const recent = bars.slice(-24);
     // A file that is hours old does not know the last day.
     const whole = recent.length === 24 && Date.now() - recent.at(-1).timestamp < 4 * 3_600_000;
-    if (state.coin !== coin) return;
-    day = { coin, high: whole ? Math.max(...recent.map(bar => bar.high)) : null, low: whole ? Math.min(...recent.map(bar => bar.low)) : null };
+    if (state.coin !== coin || day.market !== market) return;
+    day = { coin, market, high: whole ? Math.max(...recent.map(bar => bar.high)) : null, low: whole ? Math.min(...recent.map(bar => bar.low)) : null };
     showPrice();
   }
 
@@ -790,7 +800,12 @@
     const { coin, period } = state;
     stopDrawing();
     selected = null;
-    feed = { source: "pionex", binance: null, open: false };
+    // The bars of the spot market, once the cloud has them. Otherwise those of the perpetual.
+    const file = PERIODS[period].file ?? period;
+    const hasSpot = coin.market === "SPOT" || Boolean(coin.spot && [file, "1H"].every(name => name === "1W" || coin.charts?.includes(`SPOT-${name}`)));
+    const pionex = hasSpot && (state.source !== "perp" || coin.market === "SPOT") ? "spot" : "perp";
+    const market = pionex === "spot" && coin.market === "PERP" ? "SPOT-" : "";
+    feed = { source: pionex, binance: null, open: false };
     element("chart-mark").replaceChildren(globalThis.QookeyLiveMarket.coinMark(coin.id));
     element("chart-heading").textContent = `${coin.id} / USDT`;
     element("chart-coin").value = coin.id;
@@ -799,16 +814,19 @@
     window.history.replaceState(window.history.state, "", `#chart/${encodeURIComponent(coin.id)}`);
     showList();
     globalThis.QookeyBinanceSpot.stop();
-    const hourly = readFile(coin, "1H").catch(() => ({ bars: [] }));
-    if (day.coin !== coin) readDay(coin, hourly);
+    const hourly = readFile(coin, `${market}1H`).catch(() => ({ bars: [] }));
+    if (day.coin !== coin || day.market !== market) {
+      day = { coin: null, market };
+      readDay(coin, market, hourly);
+    }
     // A failed read of the bars is null. The message below says so.
     const [other, periods] = await Promise.all([
       state.source === "binance" ? readBinance(coin, period).catch(() => null) : null, readPlanPeriods(coin)]);
-    const result = other ?? await readPionex(coin, period, hourly).catch(() => null);
+    const result = other ?? await readPionex(coin, period, hourly, market).catch(() => null);
     if (request !== wanted) return;
     details = { coin, periods };
     const now = Date.now();
-    feed = { source: other ? "binance" : "pionex", binance: null,
+    feed = { source: other ? "binance" : pionex, binance: null,
       open: result?.bars.length > 0 && math.periodEnd(period, result.bars.at(-1).timestamp) > now };
     showSource(coin);
     const bars = result?.bars ?? [];
@@ -839,7 +857,9 @@
     if (other) followBinance(coin, period, other.months, request);
     showPrice();
     showButtons();
-    say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，先顯示派網。` : "");
+    say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，先顯示派網。`
+      : state.source !== "spot" || pionex === "spot" ? ""
+        : coin.spot !== null ? "派網現貨的 K 線還在補，先顯示永續合約。" : `派網沒有 ${coin.id} 的現貨，顯示永續合約。`);
     const last = bars.at(-1);
     const end = last && Math.min(math.periodEnd(period, last.timestamp), now);
     element("chart-source").textContent = [
@@ -849,19 +869,21 @@
           result?.short && last ? "這個幣種的完整歷史還在補，先顯示最近 90 根，也還沒有成交量。" : "",
           period === "1W" ? "週線優先用歷史較長的現貨。" : "",
           PERIODS[period].hours < 4 ? "派網的短週期由雲端每小時更新一次，最多會慢一個多小時。要看即時的 K 線，請把來源換成 Binance 現貨。" : "",
-          "來源 Pionex 公開行情。"
+          `來源 Pionex ${pionex === "spot" ? "現貨" : "永續合約"}公開行情。`
         ].join(""),
       "時間是台北時間，日線以上的 K 線從早上 8 點開始。"
     ].join("");
   }
 
   function showSource(coin) {
-    const pionex = coin.market === "SPOT" ? "派網現貨" : "派網永續合約";
+    const names = { spot: "派網現貨", perp: "派網永續合約", binance: "Binance 現貨" };
     const choice = element("chart-exchange");
-    choice.replaceChildren(new Option(pionex, "pionex"), new Option("Binance 現貨", "binance"));
-    choice.options[1].disabled = coin.class !== "crypto";
+    choice.replaceChildren(...Object.entries(names).map(([source, name]) => new Option(name, source)));
+    choice.options[0].disabled = coin.market === "PERP" && !coin.spot;
+    choice.options[1].disabled = coin.market === "SPOT";
+    choice.options[2].disabled = coin.class !== "crypto";
     choice.value = feed.source;
-    element("chart-kind").textContent = [feed.source === "binance" ? "Binance 現貨" : pionex, KINDS[coin.class]].filter(Boolean).join(" · ");
+    element("chart-kind").textContent = [names[feed.source], KINDS[coin.class]].filter(Boolean).join(" · ");
   }
 
   // Binance sends the open bar itself. After a break, the newest page fills what was missed.
@@ -1165,7 +1187,7 @@
     const coin = index.coins.find(item => item.id === id) ?? state.coin
       ?? index.coins.find(item => item.id === "BTC") ?? index.coins[0];
     showPageTime(`${homeTime(index.generatedAtMs)} 更新`, "chart");
-    if (coin === state.coin && !again && feed.source === "pionex") return showPrice();
+    if (coin === state.coin && !again && feed.source !== "binance") return showPrice();
     state.coin = coin;
     if (again) day = { coin: null };
     await show();

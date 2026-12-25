@@ -224,9 +224,11 @@ def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_on
     first_allowed = {name: spec["not_before_utc"] for name, spec in CONFIG["periods"].items()}
     assert first_allowed == {
         "1H": "2026-09-04T00:00:00Z", "4H": "2026-09-04T00:00:00Z", "1D": None, "1W": None}
-    # The chart shows one more period, and never a bar that the plans may not read.
+    # The chart shows one more period and the spot market, never a bar that plans may not read.
     charts = {name: spec["not_before_utc"] for name, spec in CONFIG["charts"].items()}
-    assert charts == {"15M": "2026-09-04T00:00:00Z", **first_allowed}
+    shown = {"15M": "2026-09-04T00:00:00Z", **first_allowed}
+    assert charts == {
+        **shown, **{f"SPOT-{name}": first for name, first in shown.items() if name != "1W"}}
     assert CONFIG["daily_bars_in_frozen_week"]["use"] == "DISPLAY_ONLY"
     receipt = json.loads(
         (ROOT / CONFIG["daily_bars_in_frozen_week"]["receipt"]).read_text(encoding="utf-8"))
@@ -325,7 +327,8 @@ class FakeClient(runner.PlanClient):
 
 def coin(base: str, spot_symbol: str | None = None) -> CoinMarket:
     return CoinMarket(base, f"{base}_USDT_PERP", "PERP", "crypto", spot_symbol,
-                      100.0, 99.0, 1e6, 5, 2.0)
+                      100.0, 99.0, 1e6, 5, 2.0,
+                      *((100.5, 98.0, 2e6) if spot_symbol else ()))
 
 
 def run(client: FakeClient, coins: list[CoinMarket], stored: dict,
@@ -346,7 +349,7 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     charts: dict = {}
     client = FakeClient(answer)
     result = run(client, coins, stored, charts)
-    assert (result["due"], result["refreshed"], result["failed"]) == (15, 15, 0)
+    assert (result["due"], result["refreshed"], result["failed"]) == (19, 19, 0)
     # Weekly bars come from the daily bars of the spot market when there is one.
     assert ("BTC_USDT", "1D", None) in client.asked
     index = runner.publish(tmp_path, config=CONFIG, coins=coins, regime=REGIME, stored=stored,
@@ -365,9 +368,14 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
 
     # The chart page gets every bar that was read, one file for each period.
     names = sorted(path.name for path in (tmp_path / "bars").iterdir())
-    assert names == sorted(f"{base}-{period}.json" for base in ("BTC", rows["牛来"]["file"])
-                           for period in ("15M", "1H", "4H", "1D", "1W"))
-    assert rows["BTC"]["charts"] == ["15M", "1H", "4H", "1D", "1W"]
+    usual, spot = ["15M", "1H", "4H", "1D", "1W"], ["SPOT-15M", "SPOT-1H", "SPOT-4H", "SPOT-1D"]
+    assert names == sorted(
+        [f"BTC-{period}.json" for period in usual + spot]
+        + [f"{rows['牛来']['file']}-{period}.json" for period in usual])
+    assert rows["BTC"]["charts"] == usual + spot
+    assert rows["BTC"]["spot"] == {
+        "symbol": "BTC_USDT", "price": 100.5, "open24h": 98.0, "amount24h": 2_000_000}
+    assert rows["牛来"]["spot"] is None
     assert rows["GONE"]["charts"] == []
     chart = json.loads((tmp_path / "bars/BTC-4H.json").read_text(encoding="utf-8"))
     plan = json.loads((tmp_path / "BTC.json").read_text(encoding="utf-8"))["periods"]["4H"]
@@ -386,8 +394,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
                    charts={}, run=again, prices_at_ms=NOW, now_ms=NOW)
     assert sorted(path.name for path in tmp_path.iterdir()) == [
         "BTC.json", "bars", "index.json", "market.json"]
-    assert sorted(path.name for path in (tmp_path / "bars").iterdir()) == [
-        "BTC-15M.json", "BTC-1D.json", "BTC-1H.json", "BTC-1W.json", "BTC-4H.json"]
+    assert sorted(path.name for path in (tmp_path / "bars").iterdir()) == sorted(
+        f"BTC-{period}.json" for period in usual + spot)
 
 
 def test_a_new_strategy_table_answers_again_without_a_request(tmp_path: Path) -> None:
@@ -489,6 +497,28 @@ def test_charts_grow_back_in_time_and_never_reach_the_frozen_week() -> None:
     assert charts["BTC-4H.json"]["startMs"] == first_allowed
     assert len(charts["BTC-15M.json"]["bars"]) == 1000
     assert {end for *_, end in client.asked} == {None}
+
+
+def test_spot_charts_read_the_spot_pair_after_everything_else() -> None:
+    def answer(symbol, interval, limit, end_ms):
+        return series(flat(300), interval)
+
+    stored: dict = {}
+    charts: dict = {}
+    coins = [coin("ETH", "ETH_USDT"), coin("NEW"),
+             replace(coin("OLD", "OLD_USDT"), symbol="OLD_USDT", market="SPOT")]
+    client = FakeClient(answer)
+    run(client, coins, stored, charts)
+    spot = [name for name in charts if "SPOT" in name]
+    assert sorted(spot) == [f"ETH-SPOT-{name}.json" for name in ("15M", "1D", "1H", "4H")]
+    assert all(charts[name]["source"] == "PIONEX_PUBLIC" for name in spot)
+    assert {("ETH_USDT", interval, None) for interval in ("15M", "60M", "4H", "1D")} <= {
+        *client.asked}
+
+    # One hour later the short bars are read again, and the longer ones after their next close.
+    client = FakeClient(answer, request_limit=0)
+    due = run(client, coins, stored, charts, now=NOW + HOUR)["due"]
+    assert due == 3 * 2 + 2
 
 
 def test_stored_bars_behind_a_gap_are_dropped_and_read_again() -> None:

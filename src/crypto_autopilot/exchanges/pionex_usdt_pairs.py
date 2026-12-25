@@ -49,6 +49,10 @@ class CoinMarket:
     quote_amount_24h: float
     trade_count_24h: int
     spread_bps: float | None
+    # The spot market of a coin whose own market is the perpetual. Only the chart shows it.
+    spot_price: float | None = None
+    spot_open_24h: float | None = None
+    spot_quote_amount_24h: float = 0.0
 
 
 def load_pair_rules(root: str | Path = ".", path: str = CONFIG) -> PairRules:
@@ -118,6 +122,7 @@ def discover_coins(
             if (price is None or spot_price is None
                     or abs(price / spot_price - 1) > SAME_ASSET_PRICE_TOLERANCE):
                 spot_symbol = None
+        spot = ticker.get(spot_symbol or "", {}) if base in perps else {}
         coins.append(CoinMarket(
             base=base,
             symbol=symbol,
@@ -129,5 +134,8 @@ def discover_coins(
             quote_amount_24h=_number(latest.get("amount")) or 0.0,
             trade_count_24h=int(latest.get("count") or 0),
             spread_bps=_spread_bps(book.get(symbol)),
+            spot_price=_number(spot.get("close")),
+            spot_open_24h=_number(spot.get("open")),
+            spot_quote_amount_24h=_number(spot.get("amount")) or 0.0,
         ))
     return tuple(sorted(coins, key=lambda coin: (-coin.quote_amount_24h, coin.base)))

@@ -371,12 +371,15 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
 [KLineChart](https://github.com/klinecharts/KLineChart) 10.1.1 (Apache-2.0), kept in
 `web/assets/vendor` with its licence and loaded only when the page is opened.
 
-- The source is Pionex unless the reader picks another. Its closed bars come from
+- The source is the spot market of Pionex unless the reader picks another, since the owner
+  asked for spot prices on 2026-12-25. A coin without a spot market shows its perpetual, and
+  the page says so. The other choices are the perpetual and Binance spot. The list beside the
+  chart follows the same choice. Closed bars come from
   `coin-plans/bars/`: 15M, 1H and 4H since 2026-09-04, 1D since the listing, and 1W. 30M joins
   the 15M bars; 3D, 1M and 3M join the daily bars. From 4H on, the hourly bars and the live
-  price add the bar that is still open. A coin without a file shows the 90 bars of its plan,
+  price add the bar that is still open. Spot files are named `SPOT-15M` and so on. A coin without a file shows the 90 bars of its plan,
   without volume.
-- The other source is the spot market of Binance, for crypto only. `binance-spot.js` reads it
+- The third source is the spot market of Binance, for crypto only. `binance-spot.js` reads it
   from the browser of the reader, without a key: up to 1,000 bars at a time from
   `data-api.binance.vision`, more when the reader scrolls back, and the open bar and the price
   from `data-stream.binance.vision`. Binance
@@ -387,7 +390,8 @@ sentence says how far it has moved. A plan ends when the price passes its stop o
   closes it when the tab is hidden. When a coin is missing there, or its price is more than 10%
   from Pionex, the chart shows Pionex and says so.
 - Binance is for looking at the chart only. Plans, strategies and the simulated account read
-  Pionex, and the prices of a plan are not drawn on Binance candles. Bars shorter than a day of
+  Pionex, and the prices of a plan are not drawn on Binance candles. On Pionex spot candles they
+  are, and the plan says that they are prices of the perpetual. Bars shorter than a day of
   2026-08-28 to 2026-09-03 are never requested from either source.
 - `chart-math.js` holds the indicators: EMA, SMA, Bollinger Bands, RSI, MACD and a
   nine-count. `tests/fixtures/chart_indicators_v0_1.json` holds them to the formulas of

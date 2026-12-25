@@ -70,6 +70,9 @@ def test_every_live_usdt_coin_appears_once_and_prefers_the_perpetual() -> None:
     assert (coins["BTC"].symbol, coins["BTC"].market) == ("BTC_USDT_PERP", "PERP")
     assert coins["BTC"].spot_symbol == "BTC_USDT"
     assert coins["BTC"].spread_bps == pytest.approx(10)
+    assert (coins["BTC"].price, coins["BTC"].spot_price) == (100, 101)
+    assert (coins["BTC"].quote_amount_24h, coins["BTC"].spot_quote_amount_24h) == (9, 10)
+    assert coins["OLD"].spot_price is None
     assert (coins["OLD"].symbol, coins["OLD"].market) == ("OLD_USDT", "SPOT")
     assert coins["OLD"].spread_bps is None
 

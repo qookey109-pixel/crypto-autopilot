@@ -16,7 +16,11 @@
     "1H": {"interval": "60M", "not_before_utc": "2026-09-04T00:00:00Z", "bars": 1000},
     "4H": {"interval": "4H", "not_before_utc": "2026-09-04T00:00:00Z", "bars": 1500},
     "1D": {"interval": "1D", "not_before_utc": null, "bars": 4000},
-    "1W": {"interval": "1W", "not_before_utc": null, "bars": 1000}
+    "1W": {"interval": "1W", "not_before_utc": null, "bars": 1000},
+    "SPOT-15M": {"interval": "15M", "not_before_utc": "2026-09-04T00:00:00Z", "bars": 1000, "market": "SPOT"},
+    "SPOT-1H": {"interval": "60M", "not_before_utc": "2026-09-04T00:00:00Z", "bars": 1000, "market": "SPOT"},
+    "SPOT-4H": {"interval": "4H", "not_before_utc": "2026-09-04T00:00:00Z", "bars": 1500, "market": "SPOT"},
+    "SPOT-1D": {"interval": "1D", "not_before_utc": null, "bars": 4000, "market": "SPOT"}
   },
   "daily_bars_in_frozen_week": {
     "start_utc": "2026-08-28T00:00:00Z",
@@ -27,9 +31,10 @@
   },
   "refresh": {
     "hourly_1h_coins": 200,
+    "hourly_spot_coins": 100,
     "other_1h_every_bars": 4,
     "requests_per_second": 3.0,
-    "requests_per_run": 1200,
+    "requests_per_run": 1500,
     "stop_after_consecutive_failures": 20,
     "retry_missing_market_hours": 24
   },

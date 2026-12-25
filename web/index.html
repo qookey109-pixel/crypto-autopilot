@@ -10,11 +10,11 @@
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v23"></script>
-  <script src="./assets/js/motion.js?v=pages-v23"></script>
+  <script src="./assets/js/theme.js?v=pages-v24"></script>
+  <script src="./assets/js/motion.js?v=pages-v24"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v23" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v24" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -277,7 +277,7 @@
                   <li>快捷鍵：Alt+T 趨勢線、Alt+H 水平線、Alt+V 垂直線、Alt+F 斐波那契、Esc 取消、Delete 刪除。直接打英文字母可以換幣種。</li>
                   <li>畫線和自選清單保存在這個瀏覽器，換手機或電腦看不到。同一個幣種的線在每個週期都會出現。</li>
                   <li>派網的 24 小時最高和最低來自已收盤的 1 小時 K 線和最新價格。</li>
-                  <li>永續合約和現貨是兩個市場，價格通常差一點。TradingView 的 BINANCE:BTCUSDT 是現貨，把來源換成 Binance 現貨就會一致。</li>
+                  <li>永續合約和現貨是兩個市場，價格通常差一點。派網現貨和 TradingView 的 BINANCE:BTCUSDT 很接近，要完全對上請把來源換成 Binance 現貨。</li>
                   <li>九轉是連續比較收盤價和 4 根之前的收盤價，數到 9 代表同方向走了一段。只畫數滿 9 的，和目前還在數的。</li>
                   <li>2140 直播常用的看法是日線到週線、對數刻度、下降趨勢線、水平頸線、斐波那契和 RSI。這些做法寫成固定規則測試後都不合格，所以只供看圖。</li>
                 </ul>
@@ -307,7 +307,7 @@
             </div>
             <aside class="chart-side" id="chart-side" aria-label="自選清單和方案">
               <div class="chart-group" id="chart-side-tabs"><button type="button" data-side="list" aria-pressed="true">自選清單</button><button type="button" data-side="plan" aria-pressed="false">方案</button></div>
-              <div class="chart-list" data-side-part="list"><p id="chart-list-note"></p><ul id="chart-list"></ul></div>
+              <div class="chart-list" data-side-part="list"><p><span id="chart-list-note"></span><span id="chart-list-market"></span></p><ul id="chart-list"></ul></div>
               <div class="chart-plan" data-side-part="plan" hidden><div id="chart-plan"></div><div id="chart-strategy-fit"></div></div>
             </aside>
           </div>
@@ -849,20 +849,20 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v23" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v23" defer></script>
-  <script src="./assets/js/home.js?v=pages-v23" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v23" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v23" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v23" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v23" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v23" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v23" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v23" defer></script>
-  <script src="./assets/js/binance-spot.js?v=pages-v23" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v23" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v23" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v23" defer></script>
-  <script src="./assets/js/app.js?v=pages-v23" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v24" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v24" defer></script>
+  <script src="./assets/js/home.js?v=pages-v24" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v24" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v24" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v24" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v24" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v24" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v24" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v24" defer></script>
+  <script src="./assets/js/binance-spot.js?v=pages-v24" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v24" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v24" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v24" defer></script>
+  <script src="./assets/js/app.js?v=pages-v24" defer></script>
 </body>
 </html>
