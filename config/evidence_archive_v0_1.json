@@ -1,0 +1,65 @@
+{
+  "schema": "qookey-evidence-archive-v0.1",
+  "status_date": "2026-12-25",
+  "status": "ACTIVE_COPY_ONLY",
+  "authority_receipt": "research/receipts/2026-12-25-evidence-archive-v0-1-authority.json",
+  "purpose": "Keep research and audit results after GitHub deletes the run files and logs. A copy never changes a result.",
+  "branch": "evidence-archive-v0-1",
+  "keep_artifacts": [
+    "acceptance-",
+    "binance-spot-r2-",
+    "binance-usdm-core100-fingerprint-",
+    "bnx-",
+    "cloud-paper-billing-history-",
+    "context-forward-capture-",
+    "family-evaluation-",
+    "forecast-history-trial-",
+    "live-paper-run-",
+    "paper-run-package-",
+    "pionex-alternative-assets-observability-",
+    "pionex-paper-training-",
+    "pionex-validation-materialization-",
+    "prospective-shadow-",
+    "provider-metadata-capture-",
+    "research-signal-",
+    "resource-hub-changed-candidates-",
+    "strategy-fit-",
+    "strategy-shadow-",
+    "zec-"
+  ],
+  "keep_artifacts_when_cited": [
+    "cloud-paper-full-cycle-r2-",
+    "cloud-paper-r2-protocol-profile-",
+    "cloud-paper-storage-profile-",
+    "cloud-paper-synthetic-usage-",
+    "research-automation-health-",
+    "resource-hub-source-state-",
+    "v0-11-synthetic-failure-rehearsal-"
+  ],
+  "skip_artifacts": {
+    "codeql-security-visibility-": "Every push makes a new one.",
+    "dashboard-": "Screenshots and builds of the site. The code makes them again.",
+    "dependency-security-": "Every push makes a new one.",
+    "github-pages": "The published site. The code makes it again.",
+    "quality-visibility-": "Every push makes a new one."
+  },
+  "cited_in": ["*.md", "docs", "research", "config"],
+  "no_log_for": [
+    "ci.yml",
+    "cloud-project-maintenance-v0-1.yml",
+    "dashboard-github-pages.yml",
+    "research-automation-health-v0-2.yml",
+    "security-visibility-codeql.yml",
+    "security-visibility-dependencies.yml",
+    "v0-10-critical-path-freeze-guard.yml"
+  ],
+  "limits": {
+    "log_retention_days": 90,
+    "compress_above_bytes": 65536,
+    "max_file_bytes": 20971520,
+    "max_tracked_bytes": 1073741824,
+    "max_runs_per_job": 700,
+    "keep_free_api_requests": 350
+  },
+  "monthly_budget_usd": 0
+}

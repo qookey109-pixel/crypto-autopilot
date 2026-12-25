@@ -1,0 +1,23 @@
+{
+  "schema": "qookey-evidence-archive-authority-v0.1",
+  "status": "ACTIVE_COPY_ONLY",
+  "approved_at_utc": "2026-12-25T17:19:53Z",
+  "approval": "The owner read in the project chat that GitHub deletes run files after 90 days and that important results belong in the repository, and answered that this is what the 10 GB of the project are for.",
+  "config": "config/evidence_archive_v0_1.json",
+  "workflow": ".github/workflows/evidence-archive-v0-1.yml",
+  "writes": "ADDITIONS_TO_THE_EVIDENCE_ARCHIVE_BRANCH_ONLY",
+  "new_timer": false,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "deletion_of_runs_or_artifacts",
+    "threshold_change",
+    "holdout_access",
+    "market_data_request",
+    "r2_access",
+    "strategy_registration",
+    "promotion",
+    "paper_submission",
+    "real_money_order",
+    "live_trading"
+  ]
+}
