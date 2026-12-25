@@ -1,10 +1,13 @@
 version: 2
 updates:
+  # Frozen validation receipts pin these Python versions, so routine bumps can
+  # never pass. The zero limit stops routine pull requests only; Dependabot
+  # security updates are not affected by it.
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     versioning-strategy: "increase-if-necessary"
 
   - package-ecosystem: "github-actions"
@@ -12,3 +15,12 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
+    groups:
+      # The init and analyze steps must run the same CodeQL version.
+      codeql:
+        patterns:
+          - "github/codeql-action*"
+    ignore:
+      # Frozen workflows pin setup-python v6.
+      - dependency-name: "actions/setup-python"
+        update-types: ["version-update:semver-major"]
