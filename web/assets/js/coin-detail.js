@@ -3,6 +3,7 @@
 // which calls open() on every change of page. Display only: nothing here can place an order.
 globalThis.QookeyCoinDetail = (() => {
   const CHANGES = [["hour", "1 小時"], ["fourHours", "4 小時"], ["day", "1 天"], ["week", "1 週"]];
+  const SOURCES = { binance: "Binance 現貨", spot: "派網現貨", perp: "派網永續合約" };
   const market = globalThis.QookeyLiveMarket;
   const dialog = document.getElementById("coin-dialog");
   const body = document.getElementById("coin-dialog-body");
@@ -21,7 +22,7 @@ globalThis.QookeyCoinDetail = (() => {
     if (!quote) return [];
     const week = [...quote.closes, quote.price];
     return [
-      [`24 小時成交額（${quote.spot ? "現貨" : "合約"}）`, quote.turnover ? QookeyMarketOverview.usd(quote.turnover) : "—"],
+      [`24 小時成交額（${SOURCES[quote.source]}）`, quote.turnover ? QookeyMarketOverview.usd(quote.turnover) : "—"],
       ["24 小時前價格", quote.open === null ? "—" : market.formatPrice(quote.open)],
       ...(quote.closes.length > 1 ? [
         ["近 7 日最高（4 小時收盤）", market.formatPrice(Math.max(...week))],
@@ -77,7 +78,7 @@ globalThis.QookeyCoinDetail = (() => {
       time.className = quote?.live ? "live" : "";
       time.textContent = !quote ? "目前沒有報價"
         : quote.live ? `即時成交 ${planClock.format(market.livePrice(quote.symbol).timeMs)}` : `每小時更新 ${homeTime(quote.listAtMs)}`;
-      about.textContent = quote ? `${quote.spot ? "派網現貨" : "派網永續合約"} · ${PLAN_CLASSES[quote.kind] ?? PLAN_CLASSES.unclassified} · 成交額第 ${quote.rank} 名` : "";
+      about.textContent = quote ? `${SOURCES[quote.source]} · ${PLAN_CLASSES[quote.kind] ?? PLAN_CLASSES.unclassified} · 派網成交額第 ${quote.rank} 名` : "";
       for (const [key, , tag] of tags) market.showChange(tag, quote?.[key] ?? null);
       figures.replaceChildren(facts(marketFacts(quote)));
       // The plan below belongs to the perpetual, which has a price of its own.
@@ -111,7 +112,7 @@ globalThis.QookeyCoinDetail = (() => {
     let judgement = planJudgement(coin, chosen, plan);
     root.replaceChildren(...(plan.candles?.length > 1 ? [chart] : []), judgement, position, ...planSummary(plan),
       ...(plan.facts ? [homeNode("h4", "", `技術狀態（${PLAN_PERIODS[chosen].label}）`), facts(planFacts(plan.facts, coin))] : []),
-      ...(plan.barCloseMs ? [homeNode("p", "chart-source", `K 線到 ${homeTime(plan.barCloseMs)} 收盤。台北時間，來源 Pionex 公開行情。${coin.market === "PERP" ? "這張圖和方案的價位是永續合約，和上面的現貨價格會差一點。" : ""}只供參考，不會下單。`)] : []));
+      ...(plan.barCloseMs ? [homeNode("p", "chart-source", `K 線到 ${homeTime(plan.barCloseMs)} 收盤。台北時間，來源 Pionex 公開行情。${coin.market === "PERP" ? "這張圖和方案的價位是派網永續合約，和上面的價格會差一點。" : ""}只供參考，不會下單。`)] : []));
     const showNow = chart.isConnected
       ? renderPlanChart(chart, { id, period: chosen, data: plan, plan, price: coin.price }) : () => {};
     fillPeriod = () => {

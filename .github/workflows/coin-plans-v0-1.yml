@@ -80,6 +80,11 @@ jobs:
         run: >-
           python scripts/run_coin_plans_v0_1.py --state coin-plans --ledger paper-ledger
           ${REQUEST_LIMIT:+--request-limit "${REQUEST_LIMIT}"}
+      # Prices for the market pages only. Without them the pages show Pionex.
+      - name: Read the Binance spot prices
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/read_binance_spot_prices_v0_1.py --state coin-plans
   next:
     needs: refresh
     if: ${{ !cancelled() && needs.refresh.result != 'skipped' }}
