@@ -121,7 +121,7 @@ test("the header holds the themes at every width and PAPER is always named once"
 test("the bottom bar stays on screen and shows the state and how far the page is read", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./", { waitUntil: "networkidle" });
-  const bar = page.getByRole("region", { name: "網站狀態和動態" });
+  const bar = page.getByRole("region", { name: "網站狀態" });
   await expect(bar).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#read-share")).toHaveText("0%");
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
