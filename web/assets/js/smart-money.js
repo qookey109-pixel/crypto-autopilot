@@ -50,8 +50,8 @@ function smartHeld(row) {
     smartGain(side, main.entryPrice, row.price));
 }
 
-const smartEntry = row => smartCoinRow(row, [smartSide(row.side)],
-  `${homeTime(row.atMs)}　${smartPrice(row.price)}　${smartUsd(row.usd)}　${row.trader} 號`,
+const smartEntry = row => smartCoinRow(row, [smartSide(row.side), homeNode("small", "", `　${row.trader} 號`)],
+  `${homeTime(row.atMs)}　${smartPrice(row.price)}　${smartUsd(row.usd)}`,
   smartGain(row.side, row.price, row.priceNow));
 
 function smartPublication(row) {
@@ -67,7 +67,7 @@ function smartPublication(row) {
 function smartTrader(trader) {
   const { record } = trader;
   const table = homeNode("table", "");
-  const head = homeNode("tr", "", ...["幣種", "部位", "占帳戶", "進場均價", "現價", "漲跌"].map(text => {
+  const head = homeNode("tr", "", ...["幣種", "部位", "占帳戶", "進場均價", "現價", "目前賺賠"].map(text => {
     const cell = homeNode("th", "", text);
     cell.scope = "col";
     return cell;
