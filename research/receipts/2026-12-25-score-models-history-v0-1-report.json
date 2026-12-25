@@ -1,0 +1,1456 @@
+{
+  "authority": {
+    "execution_authorized": false,
+    "holdout_access_authorized": false,
+    "live_trading_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "provider_access_authorized": false,
+    "r2_access_authorized": false,
+    "real_money_order_authorized": false,
+    "schedule_authorized": false,
+    "strategy_registration_authorized": false,
+    "workflow_created": false
+  },
+  "coverage": {
+    "bitcoin_hours_without_a_price": 0,
+    "coins_per_month": {
+      "highest": 100,
+      "lowest": 3
+    },
+    "coins_traded_in_some_month": 320,
+    "coins_with_candles": 463,
+    "splits_at_a_new_price_unit": 0
+  },
+  "later_years_opened": false,
+  "learning_years": {
+    "best_twin_return_pct": 353.02392496699423,
+    "every_coin_year_return_pct": [
+      348.21830612182697,
+      -45.19361764868163,
+      -35.23196203030102
+    ],
+    "models": [
+      {
+        "annualized_sharpe": -1.3406279411294766,
+        "daily_drawdown_pct": 99.99232718405952,
+        "minimum": 70.0,
+        "model": "balanced-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -152.9555474504787,
+          "funding": -34.102368400000586,
+          "price": -216.05758038213182,
+          "slippage": -152.84751866027096
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.97724979149854,
+        "twin_return_pct": -99.89175001923881,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -58.85464673409151,
+          -98.32994468788696,
+          -96.6891940226242
+        ],
+        "year_trades": [
+          2279,
+          2658,
+          2720
+        ]
+      },
+      {
+        "annualized_sharpe": -1.0399099197707649,
+        "daily_drawdown_pct": 99.94725652537434,
+        "minimum": 70.0,
+        "model": "balanced-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -191.27397332151702,
+          "funding": -1.1970844000002134,
+          "price": -89.23285685374157,
+          "slippage": -191.37614418254856
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.9431727813208,
+        "twin_return_pct": -99.87682745470109,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -95.52867329556445,
+          -92.22441481783706,
+          -83.65492514680068
+        ],
+        "year_trades": [
+          3103,
+          3206,
+          3250
+        ]
+      },
+      {
+        "annualized_sharpe": 0.14921552679645161,
+        "daily_drawdown_pct": 99.10530021361565,
+        "minimum": 70.0,
+        "model": "balanced-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -40.34007551417093,
+          "funding": -56.588934599998495,
+          "price": 200.59139955580304,
+          "slippage": -40.44037121394417
+        },
+        "sides": "LONG",
+        "total_return_pct": -91.591150979057,
+        "twin_return_pct": -96.95608979955753,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          7.803068136535907,
+          -37.01135337554351,
+          -87.61650718786129
+        ],
+        "year_trades": [
+          649,
+          656,
+          708
+        ]
+      },
+      {
+        "annualized_sharpe": 0.37825193559326215,
+        "daily_drawdown_pct": 93.62326277904027,
+        "minimum": 70.0,
+        "model": "balanced-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -48.317322028753,
+          "funding": -25.351591600000383,
+          "price": 230.6980001631445,
+          "slippage": -48.437347297163555
+        },
+        "sides": "BOTH",
+        "total_return_pct": -76.70543358904379,
+        "twin_return_pct": -99.5070048932566,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -71.25605376877337,
+          -1.8886680003566636,
+          -17.398284404907884
+        ],
+        "year_trades": [
+          798,
+          797,
+          815
+        ]
+      },
+      {
+        "annualized_sharpe": -1.1333376892210885,
+        "daily_drawdown_pct": 99.26835530370451,
+        "minimum": 80.0,
+        "model": "balanced-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -89.8855091724867,
+          "funding": 12.209998200001026,
+          "price": -139.16572871889073,
+          "slippage": -89.81592630811704
+        },
+        "sides": "LONG",
+        "total_return_pct": -98.62604928161575,
+        "twin_return_pct": -95.83647285060532,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -11.999587455867811,
+          -87.48536213515692,
+          -87.524206996549
+        ],
+        "year_trades": [
+          1038,
+          1718,
+          1744
+        ]
+      },
+      {
+        "annualized_sharpe": -0.581481222603119,
+        "daily_drawdown_pct": 99.27508392269834,
+        "minimum": 80.0,
+        "model": "balanced-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -150.87135535934496,
+          "funding": 42.81610419999989,
+          "price": 25.390505355782285,
+          "slippage": -150.82498570768018
+        },
+        "sides": "BOTH",
+        "total_return_pct": -98.94662851833536,
+        "twin_return_pct": -99.15985411168286,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -59.19849443950971,
+          -85.8931195544726,
+          -81.699018503889
+        ],
+        "year_trades": [
+          2186,
+          2684,
+          2676
+        ]
+      },
+      {
+        "annualized_sharpe": -0.05460356785122526,
+        "daily_drawdown_pct": 96.5350572877933,
+        "minimum": 80.0,
+        "model": "balanced-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -25.532700068627594,
+          "funding": -4.574709599999062,
+          "price": 50.958316482154444,
+          "slippage": -25.558179226865914
+        },
+        "sides": "LONG",
+        "total_return_pct": -80.62576628212616,
+        "twin_return_pct": -49.81743997703333,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          230.2977269579555,
+          -80.361416919753,
+          -70.13181730111789
+        ],
+        "year_trades": [
+          327,
+          452,
+          497
+        ]
+      },
+      {
+        "annualized_sharpe": 0.36799183796785656,
+        "daily_drawdown_pct": 92.08122507029934,
+        "minimum": 80.0,
+        "model": "balanced-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -39.73823388348316,
+          "funding": 11.655868399999619,
+          "price": 191.3965747858146,
+          "slippage": -39.757793525800786
+        },
+        "sides": "BOTH",
+        "total_return_pct": -68.61116901848607,
+        "twin_return_pct": -97.51320515808618,
+        "weight_set": "balanced",
+        "year_return_pct": [
+          -16.903215864067022,
+          -52.43102240148503,
+          -20.5914789618322
+        ],
+        "year_trades": [
+          581,
+          723,
+          682
+        ]
+      },
+      {
+        "annualized_sharpe": -1.0485819713584197,
+        "daily_drawdown_pct": 99.96981708016233,
+        "minimum": 70.0,
+        "model": "trend-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -154.05914936022427,
+          "funding": -63.73761680000102,
+          "price": -47.6659631729607,
+          "slippage": -154.03531637862056
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.89649504885344,
+        "twin_return_pct": -99.60880523624164,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -63.928564918436614,
+          -95.46145117256128,
+          -93.67761859257833
+        ],
+        "year_trades": [
+          2411,
+          2613,
+          2684
+        ]
+      },
+      {
+        "annualized_sharpe": -0.4476354848972924,
+        "daily_drawdown_pct": 99.09869769351396,
+        "minimum": 70.0,
+        "model": "trend-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -190.66402007191977,
+          "funding": -34.92712540000026,
+          "price": 215.9839756629871,
+          "slippage": -190.77464044214693
+        },
+        "sides": "BOTH",
+        "total_return_pct": -98.94952710001287,
+        "twin_return_pct": -99.81230843053513,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -59.44953691120768,
+          -90.49869678634109,
+          -72.73497772325865
+        ],
+        "year_trades": [
+          3145,
+          3163,
+          3220
+        ]
+      },
+      {
+        "annualized_sharpe": -0.27000933911788666,
+        "daily_drawdown_pct": 99.62624620805407,
+        "minimum": 70.0,
+        "model": "trend-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -38.25718994851594,
+          "funding": -73.85279839999825,
+          "price": 32.653413687205614,
+          "slippage": -38.273516655355124
+        },
+        "sides": "LONG",
+        "total_return_pct": -98.3748697778953,
+        "twin_return_pct": -97.81930958849806,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -19.960256760104823,
+          -85.13761015395063,
+          -86.33864329222205
+        ],
+        "year_trades": [
+          642,
+          596,
+          675
+        ]
+      },
+      {
+        "annualized_sharpe": 0.0455291960275458,
+        "daily_drawdown_pct": 96.11042476310332,
+        "minimum": 70.0,
+        "model": "trend-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -46.029506069770804,
+          "funding": -54.19695340000047,
+          "price": 146.95765165058623,
+          "slippage": -45.980694123188606
+        },
+        "sides": "BOTH",
+        "total_return_pct": -95.45721914123719,
+        "twin_return_pct": -99.77984442885844,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -91.98167917363294,
+          72.39907802683321,
+          -67.13728661044782
+        ],
+        "year_trades": [
+          798,
+          729,
+          777
+        ]
+      },
+      {
+        "annualized_sharpe": -1.1365324704310475,
+        "daily_drawdown_pct": 99.86264953805963,
+        "minimum": 80.0,
+        "model": "trend-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -126.16415684403235,
+          "funding": -40.039246000000595,
+          "price": -105.57494256212661,
+          "slippage": -126.11136937273821
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.75283047111735,
+        "twin_return_pct": -98.9254484918966,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -75.14948057172955,
+          -91.68509980651669,
+          -88.03803800242981
+        ],
+        "year_trades": [
+          1934,
+          2155,
+          2225
+        ]
+      },
+      {
+        "annualized_sharpe": -0.9449451885930759,
+        "daily_drawdown_pct": 99.94850860771734,
+        "minimum": 80.0,
+        "model": "trend-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -178.28089837874919,
+          "funding": -17.353613399999958,
+          "price": -61.13204829759914,
+          "slippage": -178.29202161844913
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.93339033763098,
+        "twin_return_pct": -99.87811871986072,
+        "weight_set": "trend",
+        "year_return_pct": [
+          -90.52399219302659,
+          -91.95785011325567,
+          -91.25943192955252
+        ],
+        "year_trades": [
+          2808,
+          3003,
+          3103
+        ]
+      },
+      {
+        "annualized_sharpe": -0.08045318036766055,
+        "daily_drawdown_pct": 99.0323339204677,
+        "minimum": 80.0,
+        "model": "trend-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -33.94034829633444,
+          "funding": -54.347110999999046,
+          "price": 114.69428810924202,
+          "slippage": -33.99769544038518
+        },
+        "sides": "LONG",
+        "total_return_pct": -93.02260066168378,
+        "twin_return_pct": -92.19864589031307,
+        "weight_set": "trend",
+        "year_return_pct": [
+          189.95583500578027,
+          -79.40839007830644,
+          -88.31385086489266
+        ],
+        "year_trades": [
+          584,
+          534,
+          577
+        ]
+      },
+      {
+        "annualized_sharpe": 0.6447161279036877,
+        "daily_drawdown_pct": 87.64339851348664,
+        "minimum": 80.0,
+        "model": "trend-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -45.60472297269323,
+          "funding": -53.636490800000615,
+          "price": 374.3481716377099,
+          "slippage": -45.59331172113902
+        },
+        "sides": "BOTH",
+        "total_return_pct": -36.411469857748955,
+        "twin_return_pct": -97.34259454204675,
+        "weight_set": "trend",
+        "year_return_pct": [
+          1.3889301636048401,
+          -43.113450550344965,
+          10.250014215665427
+        ],
+        "year_trades": [
+          756,
+          765,
+          760
+        ]
+      },
+      {
+        "annualized_sharpe": -1.0795164834690418,
+        "daily_drawdown_pct": 99.99216558547033,
+        "minimum": 70.0,
+        "model": "pullback-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -173.1978942638314,
+          "funding": -55.9819832000011,
+          "price": -71.04910262496117,
+          "slippage": -173.16236971249884
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.97787752485814,
+        "twin_return_pct": -99.9717713770794,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -74.57576159686425,
+          -98.33300645218202,
+          -94.78022425926223
+        ],
+        "year_trades": [
+          2700,
+          2937,
+          3029
+        ]
+      },
+      {
+        "annualized_sharpe": -2.3828310882341217,
+        "daily_drawdown_pct": 99.99904252312005,
+        "minimum": 70.0,
+        "model": "pullback-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -192.14378255446783,
+          "funding": -7.729616800000137,
+          "price": -524.8847040382285,
+          "slippage": -192.18884461935122
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.99891638951327,
+        "twin_return_pct": -99.27889489897626,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -99.67266906752104,
+          -91.37109211036065,
+          -96.16354314439559
+        ],
+        "year_trades": [
+          3168,
+          3235,
+          3202
+        ]
+      },
+      {
+        "annualized_sharpe": 0.01207270638919493,
+        "daily_drawdown_pct": 99.86620144753344,
+        "minimum": 70.0,
+        "model": "pullback-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -43.230913901698685,
+          "funding": -68.12584319999797,
+          "price": 225.17130295072428,
+          "slippage": -43.34349955316916
+        },
+        "sides": "LONG",
+        "total_return_pct": -98.57725123218214,
+        "twin_return_pct": -97.8622936693491,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -81.34370182409263,
+          -72.46960551125264,
+          -72.29932771619114
+        ],
+        "year_trades": [
+          704,
+          728,
+          725
+        ]
+      },
+      {
+        "annualized_sharpe": 0.11376853754555802,
+        "daily_drawdown_pct": 91.09374850392479,
+        "minimum": 70.0,
+        "model": "pullback-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -46.54924586328108,
+          "funding": -32.27190620000033,
+          "price": 145.6393042765649,
+          "slippage": -46.61939289136107
+        },
+        "sides": "BOTH",
+        "total_return_pct": -84.51908559568211,
+        "twin_return_pct": -94.33072787147044,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -65.59938036060548,
+          -14.339523829508016,
+          -47.46486412887773
+        ],
+        "year_trades": [
+          746,
+          787,
+          791
+        ]
+      },
+      {
+        "annualized_sharpe": -1.0098395654667829,
+        "daily_drawdown_pct": 99.92668874974612,
+        "minimum": 80.0,
+        "model": "pullback-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -136.00071047667493,
+          "funding": -45.446602800000576,
+          "price": -62.609640994164394,
+          "slippage": -135.9694056561631
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.7864458560233,
+        "twin_return_pct": -99.5451254415573,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -46.48243732509169,
+          -94.3422034051776,
+          -92.94715487864585
+        ],
+        "year_trades": [
+          1932,
+          2424,
+          2449
+        ]
+      },
+      {
+        "annualized_sharpe": -1.0365560666401756,
+        "daily_drawdown_pct": 99.82110646736601,
+        "minimum": 80.0,
+        "model": "pullback-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -180.38678430623548,
+          "funding": 2.1439321999997816,
+          "price": -30.63127244612509,
+          "slippage": -180.35129820899104
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.78333488677792,
+        "twin_return_pct": -99.83056110142024,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -85.46999138151712,
+          -87.36378183657607,
+          -88.19934806477072
+        ],
+        "year_trades": [
+          2913,
+          3042,
+          3066
+        ]
+      },
+      {
+        "annualized_sharpe": -0.06595465544806385,
+        "daily_drawdown_pct": 98.96705889965267,
+        "minimum": 80.0,
+        "model": "pullback-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -34.52088318813179,
+          "funding": -60.47405599999838,
+          "price": 116.34543216791722,
+          "slippage": -34.57905590421211
+        },
+        "sides": "LONG",
+        "total_return_pct": -95.6561251361044,
+        "twin_return_pct": -94.8740620207885,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -63.65425477367008,
+          -29.73778804010705,
+          -82.99009414433681
+        ],
+        "year_trades": [
+          535,
+          589,
+          600
+        ]
+      },
+      {
+        "annualized_sharpe": 0.035976768456814065,
+        "daily_drawdown_pct": 92.65356974372291,
+        "minimum": 80.0,
+        "model": "pullback-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -42.79351201984014,
+          "funding": -22.93723420000025,
+          "price": 98.454931867524,
+          "slippage": -42.80701256538846
+        },
+        "sides": "BOTH",
+        "total_return_pct": -88.93247079193914,
+        "twin_return_pct": -99.78869970390802,
+        "weight_set": "pullback",
+        "year_return_pct": [
+          -55.149331371843644,
+          -50.510792396156766,
+          -50.13782084617724
+        ],
+        "year_trades": [
+          692,
+          725,
+          722
+        ]
+      },
+      {
+        "annualized_sharpe": -1.672669389432195,
+        "daily_drawdown_pct": 99.99606297127906,
+        "minimum": 70.0,
+        "model": "breakout-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -155.76145664275302,
+          "funding": -37.382084200000826,
+          "price": -321.48600085163787,
+          "slippage": -155.60071364230964
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.99120797229789,
+        "twin_return_pct": -99.48493749585941,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -73.76418923480479,
+          -99.08791847396276,
+          -96.32581602412493
+        ],
+        "year_trades": [
+          2367,
+          2674,
+          2759
+        ]
+      },
+      {
+        "annualized_sharpe": -1.773856457516288,
+        "daily_drawdown_pct": 99.99739212344656,
+        "minimum": 70.0,
+        "model": "breakout-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -190.38378003635566,
+          "funding": -22.773782999999938,
+          "price": -350.7592644108308,
+          "slippage": -190.44782708110068
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.99707508632976,
+        "twin_return_pct": -99.61956610404864,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -97.9529446559921,
+          -97.72074257704756,
+          -93.73111807351225
+        ],
+        "year_trades": [
+          3097,
+          3190,
+          3230
+        ]
+      },
+      {
+        "annualized_sharpe": -0.06798815740923297,
+        "daily_drawdown_pct": 99.29607271242368,
+        "minimum": 70.0,
+        "model": "breakout-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -41.384831416171174,
+          "funding": -56.014262199998676,
+          "price": 91.09321036387115,
+          "slippage": -41.43037802134849
+        },
+        "sides": "LONG",
+        "total_return_pct": -96.20583833627279,
+        "twin_return_pct": -92.31263256232569,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -7.772075278437452,
+          -60.978414152790684,
+          -89.45738177406326
+        ],
+        "year_trades": [
+          699,
+          659,
+          710
+        ]
+      },
+      {
+        "annualized_sharpe": 0.20841679766957324,
+        "daily_drawdown_pct": 93.58309170142198,
+        "minimum": 70.0,
+        "model": "breakout-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -49.21140456018294,
+          "funding": -50.854019000000136,
+          "price": 168.46129689866822,
+          "slippage": -49.308041023998214
+        },
+        "sides": "BOTH",
+        "total_return_pct": -90.09638037591795,
+        "twin_return_pct": -96.94282952533383,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -67.14539469746536,
+          -21.931598853556,
+          -61.38798977706844
+        ],
+        "year_trades": [
+          827,
+          823,
+          806
+        ]
+      },
+      {
+        "annualized_sharpe": -1.625210376477416,
+        "daily_drawdown_pct": 99.98074025074145,
+        "minimum": 80.0,
+        "model": "breakout-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -127.4781051553506,
+          "funding": -25.441578800000002,
+          "price": -276.4498090479325,
+          "slippage": -127.33988025081283
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.9545752055316,
+        "twin_return_pct": -99.262885816037,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -81.00017597880702,
+          -96.19362207693858,
+          -93.71896104838942
+        ],
+        "year_trades": [
+          1885,
+          2210,
+          2289
+        ]
+      },
+      {
+        "annualized_sharpe": -1.2534234251721674,
+        "daily_drawdown_pct": 99.96046854354846,
+        "minimum": 80.0,
+        "model": "breakout-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -174.675551977474,
+          "funding": -16.0522891999998,
+          "price": -136.06742269521052,
+          "slippage": -174.65237225812433
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.94607614006208,
+        "twin_return_pct": -99.51712081931792,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -89.91249199651465,
+          -94.10787675314751,
+          -90.92753592455165
+        ],
+        "year_trades": [
+          2706,
+          2977,
+          3053
+        ]
+      },
+      {
+        "annualized_sharpe": -0.13986404786802967,
+        "daily_drawdown_pct": 99.51022536693934,
+        "minimum": 80.0,
+        "model": "breakout-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -34.638709748789736,
+          "funding": -42.27392099999891,
+          "price": 72.09425445544994,
+          "slippage": -34.67475687601364
+        },
+        "sides": "LONG",
+        "total_return_pct": -92.99219427716122,
+        "twin_return_pct": -96.27431701186545,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          293.03196592408807,
+          -81.0395470166578,
+          -90.59615481215243
+        ],
+        "year_trades": [
+          546,
+          566,
+          619
+        ]
+      },
+      {
+        "annualized_sharpe": 0.07942685722535488,
+        "daily_drawdown_pct": 97.86389284649954,
+        "minimum": 80.0,
+        "model": "breakout-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -45.84582278125993,
+          "funding": -36.249904000000086,
+          "price": 85.79565459494091,
+          "slippage": -45.83750700096496
+        },
+        "sides": "BOTH",
+        "total_return_pct": -93.78799253108345,
+        "twin_return_pct": -99.70406043502761,
+        "weight_set": "breakout",
+        "year_return_pct": [
+          -55.14384539537326,
+          -39.33023025171693,
+          -77.17359163540478
+        ],
+        "year_trades": [
+          731,
+          786,
+          776
+        ]
+      },
+      {
+        "annualized_sharpe": -1.283738147705986,
+        "daily_drawdown_pct": 99.98727539106125,
+        "minimum": 70.0,
+        "model": "strength-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -147.69249152382804,
+          "funding": -60.100978200000824,
+          "price": -187.41816990506624,
+          "slippage": -147.5987824388595
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.97382307323873,
+        "twin_return_pct": -99.66989263027261,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -83.88210544279615,
+          -98.06719101533251,
+          -91.59725059375191
+        ],
+        "year_trades": [
+          2185,
+          2627,
+          2581
+        ]
+      },
+      {
+        "annualized_sharpe": -0.9282441713031787,
+        "daily_drawdown_pct": 99.83257083918899,
+        "minimum": 70.0,
+        "model": "strength-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -185.80557020569924,
+          "funding": -25.291709800000145,
+          "price": 24.53829921090468,
+          "slippage": -185.79275623233852
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.76054097397345,
+        "twin_return_pct": -99.95032444294397,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -93.62979999943344,
+          -72.73310003061368,
+          -86.21386969626414
+        ],
+        "year_trades": [
+          3006,
+          3141,
+          3144
+        ]
+      },
+      {
+        "annualized_sharpe": 0.20516237247904218,
+        "daily_drawdown_pct": 98.76988272543669,
+        "minimum": 70.0,
+        "model": "strength-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -40.25531001004336,
+          "funding": -72.29377319999834,
+          "price": 230.99082550969618,
+          "slippage": -40.37080542279392
+        },
+        "sides": "LONG",
+        "total_return_pct": -92.60967920033373,
+        "twin_return_pct": -99.38202420366696,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -49.6709784070736,
+          -5.911673444289056,
+          -84.3933727164476
+        ],
+        "year_trades": [
+          613,
+          689,
+          706
+        ]
+      },
+      {
+        "annualized_sharpe": 0.25769106984163176,
+        "daily_drawdown_pct": 86.87062927970666,
+        "minimum": 70.0,
+        "model": "strength-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -46.62190390379385,
+          "funding": -31.99352140000025,
+          "price": 181.2126361492151,
+          "slippage": -46.66449674777651
+        },
+        "sides": "BOTH",
+        "total_return_pct": -82.36617943230557,
+        "twin_return_pct": -99.27648208471349,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -65.59462598368917,
+          13.137966901175524,
+          -54.698585387319255
+        ],
+        "year_trades": [
+          758,
+          789,
+          782
+        ]
+      },
+      {
+        "annualized_sharpe": -1.232314954586417,
+        "daily_drawdown_pct": 99.94582413605568,
+        "minimum": 80.0,
+        "model": "strength-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -123.53154147898897,
+          "funding": -34.941795400000856,
+          "price": -173.4722366605077,
+          "slippage": -123.4448053606453
+        },
+        "sides": "LONG",
+        "total_return_pct": -99.88381342005833,
+        "twin_return_pct": -98.61811739212519,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -74.79328076113703,
+          -93.46927386568706,
+          -92.94205658963945
+        ],
+        "year_trades": [
+          1835,
+          2260,
+          2089
+        ]
+      },
+      {
+        "annualized_sharpe": -1.170549902452791,
+        "daily_drawdown_pct": 99.97234639362493,
+        "minimum": 80.0,
+        "model": "strength-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -174.94067206788628,
+          "funding": -9.868830399999863,
+          "price": -148.06255743118857,
+          "slippage": -174.99035635688594
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.96036632166883,
+        "twin_return_pct": -97.98451294863534,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -96.73446630253584,
+          -90.89984473345429,
+          -86.66289997337913
+        ],
+        "year_trades": [
+          2755,
+          2996,
+          2994
+        ]
+      },
+      {
+        "annualized_sharpe": -0.2629096531593047,
+        "daily_drawdown_pct": 99.54606145343678,
+        "minimum": 80.0,
+        "model": "strength-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -36.8536968863747,
+          "funding": -53.763700399998726,
+          "price": 24.259599435515604,
+          "slippage": -36.865826686088354
+        },
+        "sides": "LONG",
+        "total_return_pct": -97.6995623790603,
+        "twin_return_pct": -94.65733648449593,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -28.689516869039178,
+          -69.86331915052122,
+          -89.29561640880806
+        ],
+        "year_trades": [
+          566,
+          624,
+          653
+        ]
+      },
+      {
+        "annualized_sharpe": -0.17900147500859545,
+        "daily_drawdown_pct": 98.2057683013976,
+        "minimum": 80.0,
+        "model": "strength-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -47.429913935906924,
+          "funding": -45.64722560000022,
+          "price": 16.995346905340618,
+          "slippage": -47.503884493510625
+        },
+        "sides": "BOTH",
+        "total_return_pct": -98.17704926245685,
+        "twin_return_pct": -99.48010051713129,
+        "weight_set": "strength",
+        "year_return_pct": [
+          -78.71995759134347,
+          -66.03703175155576,
+          -74.77699625044907
+        ],
+        "year_trades": [
+          794,
+          802,
+          772
+        ]
+      },
+      {
+        "annualized_sharpe": -0.9712739743238392,
+        "daily_drawdown_pct": 99.53078875356873,
+        "minimum": 70.0,
+        "model": "funding-70-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -90.1563860057576,
+          "funding": 55.12330520000022,
+          "price": -157.15017756789894,
+          "slippage": -90.07781091696376
+        },
+        "sides": "LONG",
+        "total_return_pct": -98.79153408306244,
+        "twin_return_pct": -96.20459779826663,
+        "weight_set": "funding",
+        "year_return_pct": [
+          -39.22129640859937,
+          -83.84747293777902,
+          -87.69044093436501
+        ],
+        "year_trades": [
+          900,
+          1667,
+          1947
+        ]
+      },
+      {
+        "annualized_sharpe": -1.1529694747867971,
+        "daily_drawdown_pct": 99.9540452862901,
+        "minimum": 70.0,
+        "model": "funding-70-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -172.19093720004838,
+          "funding": 120.97852159999867,
+          "price": -267.4298765983589,
+          "slippage": -172.22130762981195
+        },
+        "sides": "BOTH",
+        "total_return_pct": -99.95343887719123,
+        "twin_return_pct": -99.78160149421036,
+        "weight_set": "funding",
+        "year_return_pct": [
+          -98.14593844977666,
+          -85.25927482092828,
+          -82.96349725029431
+        ],
+        "year_trades": [
+          2762,
+          2904,
+          2941
+        ]
+      },
+      {
+        "annualized_sharpe": -0.03575676025467285,
+        "daily_drawdown_pct": 95.53057682057474,
+        "minimum": 70.0,
+        "model": "funding-70-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -24.858336450013326,
+          "funding": 36.731776200001,
+          "price": 21.54200748040831,
+          "slippage": -24.869107453750726
+        },
+        "sides": "LONG",
+        "total_return_pct": -83.50686867677386,
+        "twin_return_pct": 67.42931306377291,
+        "weight_set": "funding",
+        "year_return_pct": [
+          32.46990337989766,
+          -25.85128230470748,
+          -83.20877997222415
+        ],
+        "year_trades": [
+          255,
+          436,
+          552
+        ]
+      },
+      {
+        "annualized_sharpe": -0.16927927156239947,
+        "daily_drawdown_pct": 97.3308875413977,
+        "minimum": 70.0,
+        "model": "funding-70-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -42.989304459008224,
+          "funding": 100.37311579999883,
+          "price": -111.05846651974775,
+          "slippage": -43.05358262538268
+        },
+        "sides": "BOTH",
+        "total_return_pct": -96.7100748799543,
+        "twin_return_pct": -93.85673302647251,
+        "weight_set": "funding",
+        "year_return_pct": [
+          -91.02331897535099,
+          7.3032974847976995,
+          -65.84477491106622
+        ],
+        "year_trades": [
+          687,
+          726,
+          733
+        ]
+      },
+      {
+        "annualized_sharpe": 0.4098810673659232,
+        "daily_drawdown_pct": 56.90203762659127,
+        "minimum": 80.0,
+        "model": "funding-80-1h-long",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -37.48927969312713,
+          "funding": 49.045989600000176,
+          "price": 96.09671430469186,
+          "slippage": -37.537328050275434
+        },
+        "sides": "LONG",
+        "total_return_pct": 23.23721410492705,
+        "twin_return_pct": -58.08597004690513,
+        "weight_set": "funding",
+        "year_return_pct": [
+          27.819259210296423,
+          0.8724645941426079,
+          -4.418697610518851
+        ],
+        "year_trades": [
+          498,
+          688,
+          687
+        ]
+      },
+      {
+        "annualized_sharpe": 0.0348232006503291,
+        "daily_drawdown_pct": 93.96862332469033,
+        "minimum": 80.0,
+        "model": "funding-80-1h-both",
+        "period": "1H",
+        "result_parts_pct": {
+          "fees": -94.35018562740231,
+          "funding": 102.72044059999996,
+          "price": 93.34095294913246,
+          "slippage": -94.38916432797889
+        },
+        "sides": "BOTH",
+        "total_return_pct": -82.24523896797177,
+        "twin_return_pct": -91.13763210001129,
+        "weight_set": "funding",
+        "year_return_pct": [
+          -66.21892465793005,
+          -43.06662941926353,
+          -7.6845341993251655
+        ],
+        "year_trades": [
+          1845,
+          1599,
+          1271
+        ]
+      },
+      {
+        "annualized_sharpe": 0.41573661891487973,
+        "daily_drawdown_pct": 79.98405890039595,
+        "minimum": 80.0,
+        "model": "funding-80-4h-long",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -12.00939517863131,
+          "funding": 47.19897580000033,
+          "price": 70.83517002627052,
+          "slippage": -12.044812763643154
+        },
+        "sides": "LONG",
+        "total_return_pct": 18.358734114397656,
+        "twin_return_pct": 353.02392496699423,
+        "weight_set": "funding",
+        "year_return_pct": [
+          215.3896517508341,
+          -63.25632606949525,
+          2.133988834592593
+        ],
+        "year_trades": [
+          161,
+          217,
+          221
+        ]
+      },
+      {
+        "annualized_sharpe": -0.27429039948810574,
+        "daily_drawdown_pct": 98.96146565717643,
+        "minimum": 80.0,
+        "model": "funding-80-4h-both",
+        "period": "4H",
+        "result_parts_pct": {
+          "fees": -26.804114230777433,
+          "funding": 94.85787739999935,
+          "price": -172.3378000221469,
+          "slippage": -26.9258355611931
+        },
+        "sides": "BOTH",
+        "total_return_pct": -96.6021283202672,
+        "twin_return_pct": -84.76298446102737,
+        "weight_set": "funding",
+        "year_return_pct": [
+          -90.9823911950001,
+          -75.26423078971159,
+          52.33165567505698
+        ],
+        "year_trades": [
+          524,
+          455,
+          355
+        ]
+      }
+    ],
+    "models_with_profit": 2
+  },
+  "outcome": "REJECT",
+  "provider": "binance_usdm",
+  "relabeled_as_pionex": false,
+  "result": null,
+  "run": {
+    "main_sha": "167f1c160ecc8e8bf30dd4dfc59f91ca904661e0",
+    "plan": "config/score_models_history_plan_v0_1.json",
+    "provider_requests": 50516,
+    "run_id": "51728603399",
+    "sources": [
+      {
+        "candles": 2121390,
+        "coin_months": 12508,
+        "hours_sha256": "a81aec4e7c0b9e88be08ba5065ab721e7c9a9c6932e99ccb5bedbecec7864463",
+        "missing_months": [
+          "AERGOUSDT 2025-04: BinanceVisionEvidenceError",
+          "AGIXUSDT 2025-07: not published",
+          "ALPACAUSDT 2025-07: not published",
+          "AMBUSDT 2025-07: not published",
+          "BADGERUSDT 2025-07: not published",
+          "BALUSDT 2025-07: not published",
+          "BLZUSDT 2025-07: not published",
+          "BNXUSDT 2022-04: not published",
+          "BNXUSDT 2022-05: not published",
+          "BNXUSDT 2022-06: not published",
+          "BNXUSDT 2022-07: not published",
+          "BNXUSDT 2022-08: not published",
+          "BNXUSDT 2022-09: not published",
+          "BNXUSDT 2022-10: not published",
+          "BNXUSDT 2022-11: not published",
+          "BNXUSDT 2022-12: not published",
+          "BNXUSDT 2023-01: not published",
+          "BNXUSDT 2025-07: not published",
+          "BONDUSDT 2025-07: not published",
+          "BTCSTUSDT 2022-01: not published",
+          "COMBOUSDT 2025-07: not published",
+          "CVXUSDT 2025-07: BinanceVisionEvidenceError",
+          "DARUSDT 2025-07: not published",
+          "DGBUSDT 2025-07: not published",
+          "FLMUSDT 2023-09: BinanceFundingEvidenceError",
+          "FTMUSDT 2025-07: not published",
+          "FTTUSDT 2022-11: BinanceFundingEvidenceError",
+          "FTTUSDT 2025-07: not published",
+          "GLMRUSDT 2025-07: not published",
+          "ICPUSDT 2021-05: not published",
+          "ICPUSDT 2021-06: not published",
+          "ICPUSDT 2021-07: not published",
+          "ICPUSDT 2021-08: not published",
+          "ICPUSDT 2021-09: not published",
+          "ICPUSDT 2021-10: not published",
+          "ICPUSDT 2021-11: not published",
+          "ICPUSDT 2021-12: not published",
+          "ICPUSDT 2022-01: not published",
+          "ICPUSDT 2022-02: not published",
+          "ICPUSDT 2022-03: not published",
+          "ICPUSDT 2022-04: not published",
+          "ICPUSDT 2022-05: not published",
+          "ICPUSDT 2022-06: not published",
+          "ICPUSDT 2022-07: not published",
+          "ICPUSDT 2022-08: not published",
+          "IDEXUSDT 2025-07: not published",
+          "JUPUSDT 2024-01: not published",
+          "KEYUSDT 2025-07: not published",
+          "KLAYUSDT 2025-07: not published",
+          "LENDUSDT 2020-11: not published",
+          "LINAUSDT 2025-07: not published",
+          "LITUSDT 2025-07: not published",
+          "LOOMUSDT 2025-07: not published",
+          "MAVIAUSDT 2025-03: BinanceVisionEvidenceError",
+          "MDTUSDT 2025-07: not published",
+          "NULSUSDT 2025-07: not published",
+          "OCEANUSDT 2025-07: not published",
+          "OMGUSDT 2021-11: BinanceFundingEvidenceError",
+          "OMGUSDT 2025-07: not published",
+          "ORBSUSDT 2025-07: not published",
+          "PUMPUSDT 2025-07: BinanceVisionEvidenceError",
+          "QTUMUSDT 2020-02: not published",
+          "RADUSDT 2025-07: not published",
+          "RAYUSDT 2025-07: not published",
+          "REEFUSDT 2025-07: not published",
+          "RENUSDT 2025-07: not published",
+          "SCUSDT 2025-07: not published",
+          "SIGNUSDT 2025-04: BinanceFundingEvidenceError",
+          "SLPUSDT 2025-07: BinanceVisionEvidenceError",
+          "SNTUSDT 2025-07: not published",
+          "STMXUSDT 2023-07: BinanceFundingEvidenceError",
+          "STMXUSDT 2025-07: not published",
+          "STPTUSDT 2025-07: not published",
+          "STRAXUSDT 2025-07: not published",
+          "TLMUSDT 2021-07: not published",
+          "TLMUSDT 2021-08: not published",
+          "TLMUSDT 2021-09: not published",
+          "TLMUSDT 2021-10: not published",
+          "TLMUSDT 2021-11: not published",
+          "TLMUSDT 2021-12: not published",
+          "TLMUSDT 2022-01: not published",
+          "TLMUSDT 2022-02: not published",
+          "TLMUSDT 2022-03: not published",
+          "TLMUSDT 2022-04: not published",
+          "TLMUSDT 2022-05: not published",
+          "TLMUSDT 2022-06: not published",
+          "TLMUSDT 2022-07: not published",
+          "TLMUSDT 2022-08: not published",
+          "TLMUSDT 2022-09: not published",
+          "TLMUSDT 2022-10: not published",
+          "TLMUSDT 2022-11: not published",
+          "TLMUSDT 2022-12: not published",
+          "TLMUSDT 2023-01: not published",
+          "TLMUSDT 2023-02: not published",
+          "TROYUSDT 2025-07: not published",
+          "TUSDT 2025-04: BinanceFundingEvidenceError",
+          "UNFIUSDT 2025-07: not published",
+          "VIDTUSDT 2025-07: not published",
+          "WAVESUSDT 2025-07: not published",
+          "XEMUSDT 2025-07: not published",
+          "YGGUSDT 2023-08: BinanceFundingEvidenceError"
+        ],
+        "rows_sha256": "a58c2fd2a6139f6c9416eb8173274f0be15d4fe47bdea1b687ce3a7e3d48c3f4"
+      }
+    ]
+  },
+  "schema": "qookey-score-models-history-report-v0.1",
+  "selected_model": null
+}

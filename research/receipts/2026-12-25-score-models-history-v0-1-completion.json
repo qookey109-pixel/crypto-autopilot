@@ -1,0 +1,104 @@
+{
+  "schema": "qookey-score-models-history-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-25",
+  "strategy": "SCORE_MODELS",
+  "repository_main_at_execution": "167f1c160ecc8e8bf30dd4dfc59f91ca904661e0",
+  "plan": "config/score_models_history_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-25-score-models-history-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51728603399,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-25-score-models-history-v0-1-report.json",
+    "sha256": "5a2a9fabed22d23c8283b1ad940658eb492ec980a7806a642393a82bdaff64c5",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "relabeled_as_pionex": false,
+    "provider_requests": 50516,
+    "candles": 2121390,
+    "coin_months": 12508,
+    "rows_sha256": "a58c2fd2a6139f6c9416eb8173274f0be15d4fe47bdea1b687ce3a7e3d48c3f4",
+    "hours_sha256": "a81aec4e7c0b9e88be08ba5065ab721e7c9a9c6932e99ccb5bedbecec7864463",
+    "missing_coin_months": 101
+  },
+  "coverage": {
+    "bitcoin_hours_without_a_price": 0,
+    "coins_per_month": {
+      "highest": 100,
+      "lowest": 3
+    },
+    "coins_traded_in_some_month": 320,
+    "coins_with_candles": 463,
+    "splits_at_a_new_price_unit": 0
+  },
+  "learning_period": [
+    "2020-08-01",
+    "2023-08-01"
+  ],
+  "later_period": [
+    "2023-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "model_count": 48,
+    "selected_model": null,
+    "later_years_opened": false,
+    "models_with_profit": 2,
+    "models_passing_each_condition": {
+      "profit_in_every_year": 0,
+      "enough_trades_in_every_year": 48,
+      "more_than_every_random_twin": 0,
+      "neighbour_also_profits": 2
+    },
+    "models_above_their_own_twin": 19,
+    "models_with_profit_before_costs": 23,
+    "best_twin_return_pct": 353.02392496699423,
+    "best_model": {
+      "model": "funding-80-1h-long",
+      "total_return_pct": 23.23721410492705,
+      "year_return_pct": [
+        27.819259210296423,
+        0.8724645941426079,
+        -4.418697610518851
+      ],
+      "year_trades": [
+        498,
+        688,
+        687
+      ],
+      "annualized_sharpe": 0.4098810673659232,
+      "daily_drawdown_pct": 56.90203762659127,
+      "twin_return_pct": -58.08597004690513,
+      "result_parts_pct": {
+        "fees": -37.48927969312713,
+        "funding": 49.045989600000176,
+        "price": 96.09671430469186,
+        "slippage": -37.537328050275434
+      }
+    }
+  },
+  "trial_budget": {
+    "versions_on_2020_08_to_2023_07": 16,
+    "models_compared_on_2020_08_to_2023_07": 48,
+    "versions_on_2023_08_to_2025_07": 6,
+    "note": "No model was selected, so the later years were not opened and count six earlier versions, as the plan says."
+  },
+  "decision": "The score is closed on 2020-08 to 2025-07. 46 of the 48 models lost money over the three years, and none earned money in each of them. The two with a profit earned 23.2 and 18.4 percent, while the best random twin earned 353 percent. 23 models earned money on average before costs, so costs explain a part of the losses. No other weight, minimum, stop, target or holding time is tested on these years. The paper contest goes on until its review on 2027-02-20, because it reads new Pionex prices, but this result gives no reason to expect a good model.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
