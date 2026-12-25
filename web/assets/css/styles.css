@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v23");
-@import url("./motion.css?v=pages-v23");
+@import url("./variables.css?v=pages-v24");
+@import url("./motion.css?v=pages-v24");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -735,16 +735,16 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .day-dot.review { border-color: var(--warn-text); background: var(--warn); }
 .today-strategies { margin-top: 10px; }
 .today-strategies p { margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
-.movers { margin: 8px 0 0; padding: 0; list-style: none; }
-.movers li { color: var(--muted); }
-.movers li, .movers a { min-height: 52px; display: flex; align-items: center; gap: 12px; }
-.movers a { width: 100%; padding: 0 6px; color: inherit; text-decoration: none; }
-.movers li + li { border-top: 1px solid var(--line); }
-.movers strong { margin-right: auto; color: var(--ink); font-weight: 600; }
-.movers li:hover { background: var(--hover); box-shadow: inset 4px 0 0 var(--lavender); }
+.movers, .smart-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.movers li, .smart-list li { color: var(--muted); }
+.movers li, .movers a, .smart-list li, .smart-list a { min-height: 52px; display: flex; align-items: center; gap: 12px; }
+.movers a, .smart-list a { width: 100%; padding: 0 6px; color: inherit; text-decoration: none; }
+.movers li + li, .smart-list li + li { border-top: 1px solid var(--line); }
+.movers strong, .smart-list strong { margin-right: auto; color: var(--ink); font-weight: 600; }
+.movers li:hover, .smart-list li:hover { background: var(--hover); box-shadow: inset 4px 0 0 var(--lavender); }
 /* A change in percent. A larger one has a deeper colour behind it. */
 .change { --depth: .1; display: inline-block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.movers .change, .live-market .change, .plan-row-price .change, .plan-coin .change { padding: 3px 8px; border-radius: 4px; font-size: 14px; line-height: 1.4; }
+.movers .change, .live-market .change, .plan-row-price .change, .plan-coin .change, .smart-list .change { padding: 3px 8px; border-radius: 4px; font-size: 14px; line-height: 1.4; }
 .change.rise { color: var(--rise-deep); background: rgba(var(--rise-tint), var(--depth)); }
 .change.fall { color: var(--fall-deep); background: rgba(var(--fall-tint), var(--depth)); }
 @media (max-width: 1000px) {
@@ -761,6 +761,30 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .today-account h3 { margin-left: 0; }
   .block-body { padding: 18px 16px; }
 }
+/* Overview: what traders with early entries hold, and what well-known people published. */
+.smart-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.today-columns.smart-columns > :first-child { border-left: 0; }
+.smart-list li, .smart-list a { padding: 8px 6px; }
+.smart-list li:has(> a) { padding: 0; }
+.smart-list .smart-what { min-width: 0; margin-right: auto; display: grid; gap: 2px; }
+.smart-list strong { margin: 0; overflow-wrap: anywhere; }
+.smart-list small, .smart-trader small { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.smart-side { font-size: 14px; font-weight: 500; }
+.smart-side.long { color: var(--long-text); }
+.smart-side.short { color: var(--short-text); }
+.smart-traders { border-top: 1px solid var(--line); }
+.smart-traders > summary { min-height: 48px; padding: 12px 24px; cursor: pointer; font-size: 15px; font-weight: 500; }
+.smart-traders > summary:hover { background: var(--hover); }
+.smart-trader { padding: 14px 24px; border-top: 1px solid var(--line); }
+.smart-trader h4 { margin: 0 0 4px; font-size: 15px; }
+.smart-trader .table-wrap { margin-top: 8px; }
+.smart-note { margin: 0; padding: 12px 24px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 1000px) {
+  .smart-columns { grid-template-columns: minmax(0, 1fr); }
+  .today-columns.smart-columns > section { border-left: 0; }
+  .smart-columns > section + section { border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) { .smart-traders > summary, .smart-trader, .smart-note { padding-inline: 16px; } }
 .panel-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .panel-links a { margin-right: 10px; }
 .panel-links .text-action { min-height: 44px; border: 1px solid var(--line-strong); }
