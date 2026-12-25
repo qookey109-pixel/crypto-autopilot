@@ -20,6 +20,10 @@ Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CO
 
 [Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
 
+## Evidence archive — 2026-12-25 Asia/Taipei
+
+GitHub deletes run files and logs after at most 90 days. [Evidence archive V0.1](docs/EVIDENCE_ARCHIVE_V0_1.md) copies the results that matter to the append-only `evidence-archive-v0-1` branch once a day. When a link to a run in these documents no longer opens, look up the same run ID there. It reads no market data and changes no result.
+
 ## Which strategy fits the present situation — 2026-12-23 Asia/Taipei
 
 Q asked which strategy suits a coin and time frame in its present situation. [One comparison](docs/STRATEGY_FIT_V0_1.md) of 30 finished strategies in 6 situations on 1H, 4H and 1D found none that fits by the rule fixed beforehand. The website therefore says not to trade, names what came closest and shows every past result after costs. The table qualifies no strategy and feeds no Paper account.

@@ -1,0 +1,35 @@
+name: Evidence archive V0.1
+# GitHub deletes run files and logs after at most 90 days. This copies the results that matter
+# to the append-only branch evidence-archive-v0-1. It follows the daily Resource Hub check, so
+# it needs no timer of its own.
+on:
+  workflow_run:
+    workflows: ["Resource Hub Supply Chain V0.2"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: evidence-archive-v0-1
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Archive the results that expire first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_evidence_archive_v0_1.py
