@@ -5,10 +5,12 @@ the table costs no extra request. This is a display, never an input to a strateg
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 
 from crypto_autopilot.exchanges.pionex_usdt_pairs import CoinMarket
 from crypto_autopilot.historical import INTERVAL_MS
+from crypto_autopilot.models import Candle
 
 MINUTE_MS = 60_000
 HOUR_MS = INTERVAL_MS["60M"]
@@ -37,12 +39,34 @@ def recent_prices(
     return [[minute, points[minute]] for minute in sorted(points) if first <= minute <= last]
 
 
+def spot_view(
+    coin: CoinMarket, spot_bars: Callable[[str, str], Sequence[Candle]],
+) -> tuple[CoinMarket, dict[str, dict]] | None:
+    """Return the spot market of a coin and its bars, when the coin has both markets.
+
+    The owner asked for spot prices on 2026-12-25. Until the spot bars have been read, the
+    perpetual stays, so that a price and its changes always come from one market.
+    """
+    if coin.market != "PERP" or not coin.spot_symbol or coin.spot_price is None:
+        return None
+    periods = {
+        name: {"candles": [[bar.time_ms, bar.open, bar.high, bar.low, bar.close]
+                           for bar in spot_bars(coin.base, name)]}
+        for name in ("1H", "4H")}
+    if not all(period["candles"] for period in periods.values()):
+        return None
+    return replace(
+        coin, symbol=coin.spot_symbol, market="SPOT", price=coin.spot_price,
+        open_24h=coin.spot_open_24h, quote_amount_24h=coin.spot_quote_amount_24h), periods
+
+
 def market_row(
     coin: CoinMarket, periods: Mapping[str, Mapping], previous: Mapping | None,
     *, previous_at_ms: int, at_ms: int,
 ) -> dict[str, object]:
     seen: list[Sequence[float]] = []
-    if previous:
+    # An earlier price of the other market would show a change that never happened.
+    if previous and previous["symbol"] == coin.symbol:
         seen = [*previous["recent"], [previous_at_ms // MINUTE_MS, previous["price"]]]
     week = _closes(periods.get("4H"), INTERVAL_MS["4H"])[-WEEK_CLOSES:]
     # A coin that stopped trading keeps its old bars. They are not the last seven days.
@@ -65,11 +89,19 @@ def market_row(
 def market_rows(
     coins: Sequence[CoinMarket], stored: Mapping[str, Mapping[str, Mapping]],
     previous: Mapping | None, *, at_ms: int,
+    spot_bars: Callable[[str, str], Sequence[Candle]] = lambda base, period: (),
 ) -> list[dict[str, object]]:
-    """Return a row for each coin that has a price, in the given order."""
+    """Return a row for each coin that has a price, in the given order.
+
+    A row shows the spot market where there is one. ``turnover24h`` adds the perpetual.
+    """
     known = {row["id"]: row for row in (previous or {}).get("coins", ())}
-    return [
-        market_row(coin, stored.get(coin.base, {}), known.get(coin.base),
-                   previous_at_ms=(previous or {}).get("pricesAtMs", 0), at_ms=at_ms)
-        for coin in coins if coin.price is not None
-    ]
+    rows = []
+    for coin in coins:
+        shown, periods = spot_view(coin, spot_bars) or (coin, stored.get(coin.base, {}))
+        if shown.price is not None:
+            rows.append({
+                **market_row(shown, periods, known.get(coin.base),
+                             previous_at_ms=(previous or {}).get("pricesAtMs", 0), at_ms=at_ms),
+                "turnover24h": round(coin.quote_amount_24h + coin.spot_quote_amount_24h)})
+    return rows

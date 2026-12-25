@@ -518,7 +518,14 @@ def publish(
         "safetyBoundary": SAFETY_BOUNDARY,
     }
     _write(output / "index.json", index)
-    priced = market_rows(coins, stored, load_market(output), at_ms=prices_at_ms)
+    files = ChartFiles(config["charts"], dict(charts), output / BARS_FOLDER)
+
+    def spot_bars(base: str, period: str) -> Sequence[Candle]:
+        chart = files.read(base, f"SPOT-{period}")
+        return chart_candles(chart) if chart else ()
+
+    priced = market_rows(
+        coins, stored, load_market(output), at_ms=prices_at_ms, spot_bars=spot_bars)
     _write(output / "market.json", {
         "schema": MARKET_SCHEMA,
         "authority": False,
