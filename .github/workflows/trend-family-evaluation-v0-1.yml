@@ -71,6 +71,7 @@ jobs:
         run: |
           prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trend-family-evaluation-v0-1.yml/runs?status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title == env.TITLE)] | length')
           test "$prior" = "0"
+          python scripts/check_no_archived_result_v0_1.py --workflow trend-family-evaluation-v0-1.yml --title "$TITLE"
 
       - name: Install constrained runtime
         run: python -m pip install -c requirements/ci-constraints.txt .

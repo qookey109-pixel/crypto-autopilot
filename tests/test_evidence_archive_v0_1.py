@@ -5,6 +5,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +15,10 @@ import pytest
 from scripts import run_evidence_archive_v0_1 as archive
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_no_archived_result_v0_1 as once  # noqa: E402
+
 SETTINGS = json.loads((ROOT / archive.CONFIG).read_text(encoding="utf-8"))
 NOW = datetime(2026, 12, 25, 18, tzinfo=timezone.utc)
 
@@ -174,3 +179,45 @@ def test_workflow_only_adds_to_its_own_branch() -> None:
     assert f'workflows: ["{title.splitlines()[0].removeprefix("name: ")}"]' in text
     receipt = json.loads((ROOT / SETTINGS["authority_receipt"]).read_text(encoding="utf-8"))
     assert receipt["config"] == archive.CONFIG and receipt["monthly_budget_usd"] == 0
+
+
+ONCE = ("trend-family-evaluation-v0-1.yml", "strategy-fit-v0-1.yml", "forecast-history-trial-v0-1.yml")
+
+
+def test_an_archived_success_blocks_a_second_try(remote: str, tmp_path: Path) -> None:
+    path = f".github/workflows/{ONCE[0]}"
+    github = GitHub({"actions/runs/1": workflow_run(1, path=path, display_title="Family evaluation a"),
+                     "actions/runs/2": workflow_run(2, path=path, display_title="Family evaluation b",
+                                                    conclusion="failure")})
+    go(remote, tmp_path / "a", github, [], {1, 2, 3})
+
+    def check(title: str) -> int:
+        return once.main(["--workflow", ONCE[0], "--title", title], remote)
+
+    assert check("Family evaluation a") == 1
+    # A run that stopped before a result may be started again.
+    assert check("Family evaluation b") == 0
+    assert once.main(["--workflow", ONCE[0]], remote) == 1
+    with pytest.raises(ValueError, match="can not be trusted"):
+        once.main(["--workflow", ONCE[1]], remote)
+
+
+def test_an_unreadable_archive_blocks_the_run(remote: str, tmp_path: Path) -> None:
+    for place in (remote, str(tmp_path / "missing")):
+        with pytest.raises(subprocess.CalledProcessError):
+            once.main(["--workflow", ONCE[0]], place)
+
+
+def test_every_test_that_may_run_once_asks_both_lists() -> None:
+    found = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "Stop if a result already exists" in text:
+            found.append(path.name)
+            step = text.split("Stop if a result already exists")[1].split("      - name:")[0]
+            assert 'test "$prior" = "0"' in step
+            assert f"check_no_archived_result_v0_1.py --workflow {path.name}" in step
+            assert "|| " not in step and "continue-on-error" not in step
+            uploads = re.findall(r"          name: (\S+)", text)
+            assert uploads and all(name.startswith(tuple(SETTINGS["keep_artifacts"])) for name in uploads)
+    assert sorted(ONCE) == found
