@@ -32,6 +32,7 @@ from crypto_autopilot.research import order_flow_rank_v0_1 as order_flow
 from crypto_autopilot.research import score_models_history_v0_1 as score_history
 from crypto_autopilot.research import score_models_v0_1 as score_models
 from crypto_autopilot.research import trendline_break_earlier_years_v0_1 as trendline_break
+from crypto_autopilot.research import venue_funding_gap_v0_1 as venue_gap
 from crypto_autopilot.research.fibonacci_pullback_evaluation_v0_1 import (
     FIBONACCI,
     compare_levels,
@@ -74,6 +75,13 @@ IDEA_YEARS_REPORT = "qookey-generated-idea-earlier-years-report-v0.1"
 HEDGED_REPORT = "qookey-hedged-funding-report-v0.1"
 FUNDING_PORTFOLIO_REPORT = "qookey-funding-portfolio-report-v0.1"
 HEDGED_FORWARD_REPORT = "qookey-hedged-funding-forward-report-v0.1"
+VENUE_GAP_REPORT = "qookey-venue-funding-gap-report-v0.1"
+# Reports of one account in ten slots that is paid by funding, each with the name of its version.
+FUNDING_PORTFOLIOS = {
+    FUNDING_PORTFOLIO_REPORT: "FUNDING_PORTFOLIO",
+    HEDGED_FORWARD_REPORT: "FUNDING_PORTFOLIO_ON_NEW_PRICES",
+    VENUE_GAP_REPORT: "VENUE_FUNDING_GAP",
+}
 ROTATION_REPORT = "qookey-coin-rotation-report-v0.1"
 LONG_SHORT_REPORT = "qookey-coin-long-short-report-v0.1"
 FUNDING_RANK_REPORT = "qookey-funding-rank-report-v0.1"
@@ -110,7 +118,8 @@ FIXED_VERSION_FIGURES = (
     "total_return_pct", "always_hedged_total_return_pct", "always_hedged_year_return_pct",
     "dollar_interest_total_return_pct", "annualized_sharpe", "daily_drawdown_pct",
     "worst_day_pct", "average_exposure", "result_parts", "coins_that_left",
-    "charge_for_coins_that_left_pct",
+    "charge_for_coins_that_left_pct", "average_days_held",
+    "share_of_trades_short_on_the_second_exchange",
 )
 PORTFOLIO_FIGURES = (
     "year_return_pct", "year_buy_and_hold_return_pct", "year_return_with_delisted_coins_pct",
@@ -509,10 +518,11 @@ def _explain(
     if schema == EARLIER_YEARS_REPORT:
         registry_config = read(plan["trial_registry"]["registry_config"])
         return _explain_fixed_versions(
-            report, plan, earlier_years.members(plan, registry_config), read)
+            report, plan, _parameters(earlier_years.members(plan, registry_config)), read)
     if schema == TRENDLINE_BREAK_REPORT:
         full = load_plan(report["run"]["plan"], read)
-        return _explain_fixed_versions(report, full, trendline_break.members(full), read)
+        return _explain_fixed_versions(
+            report, full, _parameters(trendline_break.members(full)), read)
     if schema == IDEA_YEARS_REPORT:
         full = load_plan(report["run"]["plan"], read)
         found = generated_idea.members(full)
@@ -520,10 +530,10 @@ def _explain(
             raise FeedbackError("the evaluated idea differs from the plan")
         # The Pionex batch recorded the idea under this family, so both use one name.
         named = {**full, "strategy": {**full["strategy"], "family": found[0].family}}
-        return _explain_fixed_versions(report, named, found, read)
+        return _explain_fixed_versions(report, named, _parameters(found), read)
     if schema == HEDGED_REPORT:
         return _explain_hedged_funding(report, plan, read)
-    if schema in (FUNDING_PORTFOLIO_REPORT, HEDGED_FORWARD_REPORT):
+    if schema in FUNDING_PORTFOLIOS:
         return _explain_funding_portfolio(
             report, load_plan(report["run"]["plan"], read), read)
     if schema in (*PORTFOLIOS, TREND_ENSEMBLE_REPORT):
@@ -733,8 +743,19 @@ def _follows_the_market(result: Mapping[str, Any], horizon: str) -> list[dict[st
              "measured": {"year_return_pct": years, "year_buy_and_hold_return_pct": market}}]
 
 
+def _parameters(members: Iterable[StrategyCandidate]) -> dict[str, dict[str, Any]]:
+    return {c.candidate_id: dict(c.parameters) for c in members}
+
+
+def _plan_settings(module: Any, plan: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """The settings of a plan whose module names them itself."""
+
+    return {s.setting_id: {k: getattr(s, k) for k in plan["strategy"]["parameters"]}
+            for s in module.settings(plan)}
+
+
 def _explain_fixed_versions(
-    report: Mapping[str, Any], plan: Mapping[str, Any], members: Sequence[StrategyCandidate],
+    report: Mapping[str, Any], plan: Mapping[str, Any], settings: Mapping[str, Mapping[str, Any]],
     read: Read,
 ) -> list[dict[str, Any]]:
     """Explain versions that were fixed before the run. Nothing was selected.
@@ -744,7 +765,6 @@ def _explain_fixed_versions(
 
     strategy, versions = plan["strategy"], report["versions"]
     family, horizon = strategy["family"], strategy["horizon"]
-    settings = {c.candidate_id: dict(c.parameters) for c in members}
     returns = report["setting_year_return_pct"]
     if (report["settings"] != settings or set(versions) != set(strategy["versions"])
             or any(set(returns.get(name, ())) != set(settings) for name in versions)):
@@ -810,15 +830,19 @@ def _explain_hedged(
     report: Mapping[str, Any], plan: Mapping[str, Any], read: Read, name: str,
     symbols: Sequence[str],
 ) -> dict[str, Any]:
-    """Explain one version that buys spot and shorts the perpetual, whatever its account."""
+    """Explain one version whose two legs cancel the price, whatever its markets and account."""
 
     result, horizon = report["result"], "POSITION"
+    if report["schema"] == VENUE_GAP_REPORT:
+        settings = _plan_settings(venue_gap, plan)
+    else:
+        settings = _parameters(hedged.settings(plan))
     [item] = _explain_fixed_versions(
         {**report, "versions": {name: result},
          "setting_year_return_pct": {name: report["setting_year_return_pct"]}},
         {**plan, "data": {**plan["data"], "coins": [{"symbol": s} for s in symbols]},
          "strategy": {**plan["strategy"], "horizon": horizon, "versions": [name]}},
-        hedged.settings(plan), read)
+        settings, read)
     parts = result["result_parts"]
     item["findings"] += _part_findings(
         parts, parts["funding_usd"] + parts["price_gap_usd"], parts["costs_usd"], horizon)
@@ -855,10 +879,11 @@ def _explain_funding_portfolio(
     """Explain the version whose one account goes to the coins with the highest funding.
 
     Its second test uses prices from after the plan, with two quarters in place of the years.
+    Another version earns the gap between two exchanges, so its second leg is a perpetual too.
     """
 
     data, result, forward = plan["data"], report["result"], report["schema"] == HEDGED_FORWARD_REPORT
-    name = "FUNDING_PORTFOLIO_ON_NEW_PRICES" if forward else "FUNDING_PORTFOLIO"
+    name = FUNDING_PORTFOLIOS[report["schema"]]
     # The plan takes the gates of the first version, but not their share of the policy alpha.
     gates = {k: v for k, v in plan["gates"].items() if k != "share_of_policy_alpha"}
     symbols = data["symbols"] if forward else [c["symbol"] for c in data["coins"]]
@@ -874,6 +899,13 @@ def _explain_funding_portfolio(
             "measured": {**measured, "charge": result["charge_for_coins_that_left_pct"],
                          "coins_that_left": result["coins_that_left"]}})
     [perpetual] = item["data_used"]
+    if report["schema"] == VENUE_GAP_REPORT:
+        second = data["second_venue"]
+        if report["second_provider"] != second["provider"]:
+            raise FeedbackError("the second exchange differs from the plan")
+        return [{**item, "more_data": [{
+            **perpetual, "provider": second["provider"], "symbols": [
+                second["names"].get(symbol, symbol.removesuffix("USDT")) for symbol in symbols]}]}]
     if forward:
         pairs = [symbol.removesuffix("_PERP") for symbol in symbols]
         # A reader would otherwise take the two results of `year_return_pct` for years.
@@ -1008,7 +1040,7 @@ def _portfolio_settings(schema: str, plan: Mapping[str, Any]) -> dict[str, dict[
     grid = plan["strategy"]["parameters"]
     if schema == TREND_ENSEMBLE_REPORT:
         return {f"trend-{days}d": {"lookback_days": days} for days in grid["lookback_days"]}
-    return {s.setting_id: {k: getattr(s, k) for k in grid} for s in PORTFOLIOS[schema].settings(plan)}
+    return _plan_settings(PORTFOLIOS[schema], plan)
 
 
 def _explain_portfolio(
