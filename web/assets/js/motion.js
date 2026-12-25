@@ -69,19 +69,6 @@
     });
   }
 
-  // A thin cross follows a mouse over the coloured top of the page.
-  function followMouse(area) {
-    const cross = document.createElement("div");
-    cross.className = "mouse-cross";
-    cross.append(document.createElement("i"));
-    area.append(cross);
-    area.addEventListener("pointermove", event => {
-      if (event.pointerType !== "mouse" || !moving()) return;
-      const box = area.getBoundingClientRect();
-      cross.firstChild.style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px)`;
-    });
-  }
-
   readChoice();
   apply();
   reduced.addEventListener("change", apply);
@@ -95,7 +82,6 @@
       try { window.localStorage.setItem(KEY, off ? "off" : "on"); } catch { /* private mode */ }
       apply();
     });
-    followMouse(document.querySelector(".masthead"));
     // The figures arrive a moment after the page.
     const hero = document.querySelector(".hero");
     new MutationObserver(() => { if (hero.classList.contains("enter")) countIn(hero); })
