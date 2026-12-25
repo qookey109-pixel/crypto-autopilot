@@ -1,0 +1,34 @@
+{
+  "schema": "qookey-score-models-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-25",
+  "owner_messages": [
+    {"at_utc": "2026-12-24T06:56:01Z", "text": "100 分候選訊號模型 這還在裡面嗎？ 感覺也可以改"},
+    {"at_utc": "2026-12-24T07:06:39Z", "text": "策略規則與參數 應該是可以在更新"},
+    {"at_utc": "2026-12-24T07:08:31Z", "text": "或是說 有很多 策略規則與參數 然後去測試  就像這個 這個也給我進度"}
+  ],
+  "builds_on": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
+  "config": "config/score_models_v0_1.json",
+  "module": "src/crypto_autopilot/research/score_models_v0_1.py",
+  "runner": "scripts/run_score_models_v0_1.py",
+  "workflow": ".github/workflows/research-traders-v0-1.yml",
+  "unchanged": "config/strategy_v0_1.json keeps its content, because finished evaluations are bound to it and the engine reads its risk limits.",
+  "allows": [
+    "read_the_stored_candles_and_funding_of_the_research_league",
+    "virtual_long_and_short_trades_outside_the_paper_account",
+    "append_complete_days_to_branch_research_score_models_v0_1"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

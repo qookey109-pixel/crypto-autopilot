@@ -5,7 +5,8 @@ They are not interchangeable and are not added together into an invented score.
 
 | Layer | Source | Current state | Purpose |
 | --- | --- | --- | --- |
-| Paper baseline | `config/strategy_v0_1.json` | PAPER / LONG_ONLY | SState admission, 100-point entry quality, structural risk and exits |
+| Paper baseline | `config/strategy_v0_1.json` | PAPER / LONG_ONLY | SState admission, 100-point entry quality, structural risk and exits. No account trades its score, because 45 of the 100 points need SState history that does not exist; the engine still reads its risk limits |
+| Score models | `config/score_models_v0_1.json` | RESEARCH_ONLY | 48 versions of a new 100-point score from Pionex data, each on virtual money beside a random twin, from 2026-12-26 ([details](SCORE_MODELS_V0_1.md)) |
 | Paper successor | `config/post_window_paper_training_v0_2.json` | PREPARED_WAITING_FOR_HOLDOUT_AUTHORITY | resume current-market simulation with the existing broker after the scientific access gates are satisfied |
 | Technical analysis | `config/technical_analysis_v0_2.json` | RESEARCH_ONLY | causal 4H/60M/15M indicators and market structure |
 | Shadow ablation | `config/binance_spot_shadow_v0_6.json` | PREPARED_NOT_ACTIVE | compare eight feature groups without automatic promotion |

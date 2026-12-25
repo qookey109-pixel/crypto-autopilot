@@ -1,0 +1,74 @@
+{
+  "schema": "qookey-score-models-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "purpose": "Replace the 100-point model of config/strategy_v0_1.json, which nothing trades, by scores that Pionex data can fill, and let many weights and parameters compete on paper.",
+  "authority_receipt": "research/receipts/2026-12-25-score-models-v0-1-authority.json",
+  "provider": "PIONEX_PUBLIC",
+  "branch": "research-score-models-v0-1",
+  "market_config": "config/research_league_v0_1.json",
+  "market_rule": "The coins, order rules, costs and stored candles are those of the research league. This contest sends no request of its own.",
+  "start_utc": "2026-12-26T00:00:00Z",
+  "end_utc": "2027-06-21T00:00:00Z",
+  "virtual_equity_usd": 10000,
+  "components": {
+    "trend": "Quarter each: EMA20 beyond EMA50, EMA50 beyond EMA200, EMA20 moving the right way over 5 bars, close beyond EMA20",
+    "momentum": "Move of the close over 20 bars, full at 4 ATR14",
+    "entry": "Quarter each: EMA20 touched within 5 bars, close beyond EMA20, close beyond the extreme of the previous bar, close within 2 ATR14 of EMA20",
+    "volume": "Volume against the 20 bars before, full at 3 standard deviations, only when the bar closes the right way",
+    "strength": "Return over 7 days minus that of BTC: half at equal, full at 10 percentage points better, zero at 10 worse",
+    "funding": "Funding paid per day over the last 3 days: half at zero, full when the other side pays 0.1 percent a day, zero when this side pays it"
+  },
+  "component_rule": "Each part is between 0 and 1 and is multiplied by its weight. A short uses the mirror image of every part. Only closed bars and payments made before the close count.",
+  "dropped_from_the_old_model": {
+    "sstate_quality": "No historical SState output exists",
+    "historical_probability": "No historical SState output exists",
+    "reward_risk": "The exit rule fixes it, so every trade has the same"
+  },
+  "weight_sets": {
+    "balanced": {"name": "平均", "trend": 20, "momentum": 15, "entry": 20, "volume": 15, "strength": 15, "funding": 15},
+    "trend": {"name": "順勢", "trend": 40, "momentum": 20, "entry": 10, "volume": 10, "strength": 10, "funding": 10},
+    "pullback": {"name": "拉回", "trend": 20, "momentum": 5, "entry": 45, "volume": 10, "strength": 10, "funding": 10},
+    "breakout": {"name": "放量突破", "trend": 10, "momentum": 30, "entry": 10, "volume": 30, "strength": 10, "funding": 10},
+    "strength": {"name": "強弱", "trend": 10, "momentum": 15, "entry": 10, "volume": 10, "strength": 45, "funding": 10},
+    "funding": {"name": "資金費率", "trend": 15, "momentum": 10, "entry": 10, "volume": 10, "strength": 15, "funding": 40}
+  },
+  "minimum_scores": [70, 80],
+  "periods": {
+    "1H": {"interval": "1h", "maximum_holding_hours": 48},
+    "4H": {"interval": "4h", "maximum_holding_hours": 240}
+  },
+  "sides": ["LONG", "BOTH"],
+  "model_rule": "Every combination of weight set, minimum score, period and sides, fixed before the start: 6 x 2 x 2 x 2 = 48. The minimum scores were set on invented prices, by the number of trades only.",
+  "entry_rule": "A position opens at the next open after the score first reaches the minimum. When places are short, the higher score comes first.",
+  "exits": {"stop_atr14_multiple": 2.5, "target_r_multiple": 2.0},
+  "random_twins": {
+    "rule": "Each model has a twin that makes the same trades 3 days later in another coin, so its choice means nothing. The best twin shows what luck alone reaches among 48 tries.",
+    "delay_hours": 72,
+    "coin_offset": 37
+  },
+  "control": {
+    "id": "random-twins",
+    "name": "隨機對照組：48 組的平均"
+  },
+  "review": {
+    "at_utc": "2027-02-20T00:00:00Z",
+    "rule": "Read once, at this time. A model is worth one formal test on data it has not seen when it closed at least 30 trades, earned money after costs, beat every random twin, and the same model with the other minimum score earned money too. It does not qualify a strategy, and the limits of the formal test stay as they are."
+  },
+  "minimum_closed_trades_to_compare": 30,
+  "limits": {
+    "maximum_branch_bytes": 52428800
+  },
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "training_or_parameter_selection": false,
+    "source_switch": false,
+    "holdout_access": false,
+    "r2_access": false,
+    "private_provider_access": false,
+    "real_money_orders": false
+  }
+}
