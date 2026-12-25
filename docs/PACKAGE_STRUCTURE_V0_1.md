@@ -47,7 +47,6 @@ Only the following Python files may remain immediately below
 - `risk.py`
 - `sstate_adapter.py`
 - `sstate_evidence.py`
-- `strategy.py`
 - `technical.py`
 - `universe.py`
 

@@ -180,7 +180,12 @@ def build_projection(
         "locale": "zh-Hant-TW",
         "generatedAtUtc": None if checked_in_fixture else _utc_timestamp(generated_at_utc),
         "sourceConfigs": [str(path.relative_to(ROOT)) for path in SOURCES.values()],
-        "baseline": baseline,
+        "riskLimits": {
+            "maxNewTradesPerDay": baseline["max_new_trades_per_day"],
+            "riskFractionPerTrade": baseline["risk"]["risk_fraction_per_trade"],
+            "maxLeverage": baseline["risk"]["max_leverage"],
+            "dailyLossLimitR": baseline["risk"]["daily_loss_limit_r"],
+        },
         "scoreModels": {
             "weightSets": list(scores["weight_sets"].values()),
             "minimumScores": scores["minimum_scores"],
@@ -203,12 +208,6 @@ def build_projection(
             "shadowFeatureGroupCount": len(feature_groups),
         },
         "analysisLayers": [
-            {
-                "id": "baseline",
-                "name": "Paper 策略基線",
-                "status": "PAPER_BASELINE",
-                "detail": "Legacy Paper baseline 仍為 LONG_ONLY；不代表目前多資產、多策略研究架構只支援做多。",
-            },
             {
                 "id": "opportunity_engine",
                 "name": "Daily Opportunity Engine V0.1",
@@ -276,7 +275,6 @@ def build_projection(
 
 QUALIFICATION_SCHEMA = "qookey-strategy-qualification-projection-v0.1"
 QUALIFICATION_SOURCES = {
-    "baseline": "config/strategy_v0_1.json",
     "library": "config/strategy_library_v0_1.json",
     "family_validation": "config/strategy_family_validation_v0_1.json",
     "paper_registry": "config/paper_strategy_registry_v0_2.json",
@@ -1086,16 +1084,6 @@ def build_qualification(sources: dict[str, dict[str, Any]] | None = None) -> dic
             evaluated_on=selection["date"],
             run_id=selection["workflow"]["run_id"],
             metrics=_selection_metrics(selection),
-        )
-    )
-    records.append(
-        _qualification_record(
-            "SSTATE_INTRADAY_BASELINE",
-            "SState 日內基線",
-            loaded["baseline"]["version"],
-            ("PENDING_VERIFICATION", "部分進場與停損規則尚未定義，無法完整回測"),
-            "UNDEFINED_RULES",
-            "docs/STRATEGY_REPLAY_READINESS_V0_1.md",
         )
     )
     for key, version, latest, yearly_results in (

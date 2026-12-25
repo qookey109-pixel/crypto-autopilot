@@ -34,6 +34,7 @@ on:
           - low-volume-reversal-v0-1
           - new-listing-short-v0-1
           - order-flow-rank-v0-1
+          - score-models-history-v0-1
           - trend-ensemble-v0-1
           - volume-thrust-earlier-years-v0-1
 

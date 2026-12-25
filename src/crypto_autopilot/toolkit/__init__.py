@@ -1,5 +1,4 @@
 from .core import (
-    evaluate_strategy,
     get_indicators,
     list_capabilities,
     run_paper_backtest,
@@ -16,7 +15,6 @@ from .research import (
 __all__ = [
     "build_research_report",
     "compare_backtests",
-    "evaluate_strategy",
     "get_indicators",
     "list_capabilities",
     "list_capabilities_v0_2",

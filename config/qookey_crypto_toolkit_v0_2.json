@@ -10,7 +10,6 @@
   },
   "tools": [
     "get_indicators",
-    "evaluate_strategy",
     "size_long_trade",
     "run_paper_backtest",
     "validate_candles",

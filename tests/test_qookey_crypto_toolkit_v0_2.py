@@ -58,7 +58,7 @@ class QookeyCryptoToolkitV02Tests(unittest.TestCase):
         v01_names = {tool["name"] for tool in v01["tools"]}
         v02_names = {tool["name"] for tool in v02["tools"]}
         self.assertEqual(v01["schema"], "qookey-crypto-toolkit-capabilities-v0.1")
-        self.assertEqual(len(v01_names), 4)
+        self.assertEqual(len(v01_names), 3)
         self.assertTrue(v01_names < v02_names)
         self.assertEqual(
             v02_names - v01_names,

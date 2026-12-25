@@ -500,7 +500,7 @@ jobs:
           assert all(value is False for value in coin_plans['safetyBoundary'].values())
           assert strategy['schema'] == 'qookey-dashboard-strategy-projection-v0.1'
           assert strategy['authority'] is False
-          assert strategy['baseline']['mode'] == 'paper'
+          assert strategy['riskLimits']['maxLeverage'] == 3
           assert strategy['summary']['candidateCount'] == 120
           assert strategy['summary']['edgeMethodCount'] == 6
           assert all(value is False for value in strategy['safetyBoundary'].values())

@@ -178,7 +178,15 @@ def test_run_reads_stored_candles_and_records_complete_days(tmp_path: Path) -> N
     assert len(view["traders"]) == 8 and view["control"]["id"] == "random-twins"
     assert view["worthATest"] is None and view["luck"]["twins"] == 8
     assert json.loads((tmp_path / "state/view.json").read_text(encoding="utf-8")) == view
-    assert contest.run(CONFIG, **options)["record"]["addedDays"] == []
+    stored = json.loads(subprocess.run(
+        ["git", "-C", str(remote), "show", "research-score-models-v0-1:days/2026-12-26.json"],
+        check=True, capture_output=True, text=True).stdout)
+    assert set(stored["twins"]) == {f"{row['id']}-twin" for row in view["traders"]}
+    _, twins = scores.simulate(series(now), CONFIG, start_ms=START, end_ms=now, risk=RISK)
+    assert stored["twins"] == {row["id"]: next(
+        day["equityUsd"] for day in row["days"] if day["atMs"] == START + DAY) for row in twins}
+    again = contest.run(CONFIG, **options)["record"]
+    assert again["addedDays"] == [] and again["changedDays"] == []
     (tmp_path / "market" / f"{COINS[0]}.json").unlink()
     with pytest.raises(ValueError, match="No stored candles"):
         contest.run(CONFIG, **options)

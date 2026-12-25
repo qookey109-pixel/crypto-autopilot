@@ -162,14 +162,15 @@ test("compares the score models with the luckiest random twin", async ({ page },
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("explains the new score and marks the old one as unused", async ({ page }, testInfo) => {
+test("explains the new score and no longer shows the old one", async ({ page }, testInfo) => {
   await page.goto("./#strategy");
   await page.locator("summary", { hasText: "策略規則與參數" }).click();
   const panel = page.locator("#score-models");
   await expect(panel).toContainText("同一套評分有 48 組規則與參數");
   await expect(panel.locator("tbody tr")).toHaveCount(6);
   await expect(panel.locator("tbody tr").nth(5)).toContainText("資金費率");
-  await expect(page.locator(".strategy-score-panel")).toContainText("沒有用在任何交易");
+  await expect(page.locator(".strategy-risk-panel")).toContainText("3x");
+  await expect(page.locator("body")).not.toContainText("舊版 100 分模型");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await testInfo.attach("score-rules", { body: await panel.screenshot(), contentType: "image/png" });
 });

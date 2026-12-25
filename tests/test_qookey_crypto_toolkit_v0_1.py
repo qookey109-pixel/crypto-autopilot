@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 
 from crypto_autopilot.toolkit import (
-    evaluate_strategy,
     get_indicators,
     list_capabilities,
     run_paper_backtest,
@@ -19,7 +18,6 @@ class QookeyCryptoToolkitV01Tests(unittest.TestCase):
             {tool["name"] for tool in result["tools"]},
             {
                 "get_indicators",
-                "evaluate_strategy",
                 "size_long_trade",
                 "run_paper_backtest",
             },
@@ -52,36 +50,7 @@ class QookeyCryptoToolkitV01Tests(unittest.TestCase):
         self.assertIsNotNone(latest["bollinger_position"])
         self.assertTrue(all(value is False for value in result["authority"].values()))
 
-    def test_strategy_and_risk_facades_preserve_core_decisions(self) -> None:
-        strategy = evaluate_strategy(
-            {
-                "symbol": "BTCUSDT",
-                "sstate": {
-                    "state": "S3",
-                    "probability": 0.80,
-                    "samples": 100,
-                    "available": True,
-                },
-                "setup": {
-                    "ema20_above_ema50": True,
-                    "ema20_slope_positive": True,
-                    "close_above_ema20": True,
-                    "not_overextended": True,
-                },
-                "entry": {
-                    "pullback_seen": True,
-                    "reclaimed_ema20": True,
-                    "broke_previous_high": True,
-                    "volume_confirmed": True,
-                },
-                "reward_risk": 2.5,
-                "liquidity_ok": True,
-                "funding_ok": True,
-            }
-        )
-        self.assertTrue(strategy["decision"]["eligible"])
-        self.assertEqual(strategy["decision"]["reason"], "eligible")
-
+    def test_risk_facade_preserves_core_decisions(self) -> None:
         risk = size_long_trade_tool(
             {
                 "equity_usd": 10_000.0,

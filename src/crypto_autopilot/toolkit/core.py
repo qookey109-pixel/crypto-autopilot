@@ -9,15 +9,8 @@ from crypto_autopilot.backtest import (
     LongTradePlan,
     run_long_backtest,
 )
-from crypto_autopilot.models import (
-    Candle,
-    EntryFeatures,
-    OpportunityInput,
-    SStateContext,
-    SetupFeatures,
-)
+from crypto_autopilot.models import Candle
 from crypto_autopilot.risk import RiskConfig, size_long_trade
-from crypto_autopilot.strategy import evaluate_opportunity
 from crypto_autopilot.technical import build_technical_series
 
 from .registry import SAFETY_BOUNDARY, list_capabilities
@@ -104,50 +97,6 @@ def get_indicators(
     return response
 
 
-def evaluate_strategy(payload: dict[str, Any]) -> dict[str, Any]:
-    sstate = payload["sstate"]
-    setup = payload["setup"]
-    entry = payload["entry"]
-    opportunity = OpportunityInput(
-        symbol=str(payload["symbol"]),
-        sstate=SStateContext(
-            state=str(sstate["state"]),
-            probability=(
-                None if sstate.get("probability") is None else float(sstate["probability"])
-            ),
-            samples=int(sstate["samples"]),
-            available=bool(sstate.get("available", True)),
-        ),
-        setup=SetupFeatures(
-            ema20_above_ema50=bool(setup["ema20_above_ema50"]),
-            ema20_slope_positive=bool(setup["ema20_slope_positive"]),
-            close_above_ema20=bool(setup["close_above_ema20"]),
-            not_overextended=bool(setup["not_overextended"]),
-        ),
-        entry=EntryFeatures(
-            pullback_seen=bool(entry["pullback_seen"]),
-            reclaimed_ema20=bool(entry["reclaimed_ema20"]),
-            broke_previous_high=bool(entry["broke_previous_high"]),
-            volume_confirmed=bool(entry["volume_confirmed"]),
-        ),
-        reward_risk=float(payload["reward_risk"]),
-        liquidity_ok=bool(payload["liquidity_ok"]),
-        funding_ok=bool(payload["funding_ok"]),
-    )
-    decision = evaluate_opportunity(
-        opportunity,
-        minimum_probability=float(payload.get("minimum_probability", 0.60)),
-        minimum_samples=int(payload.get("minimum_samples", 50)),
-        minimum_score=float(payload.get("minimum_score", 80.0)),
-    )
-    return {
-        "schema": "qookey-crypto-toolkit-strategy-v0.1",
-        "status": "PASS",
-        "decision": asdict(decision),
-        "authority": dict(SAFETY_BOUNDARY),
-    }
-
-
 def size_long_trade_tool(payload: dict[str, Any]) -> dict[str, Any]:
     decision = size_long_trade(
         equity_usd=float(payload["equity_usd"]),
@@ -224,7 +173,6 @@ def run_paper_backtest(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 __all__ = [
-    "evaluate_strategy",
     "get_indicators",
     "list_capabilities",
     "run_paper_backtest",

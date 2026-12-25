@@ -10,7 +10,6 @@ from typing import Any
 from crypto_autopilot.toolkit import (
     build_research_report,
     compare_backtests,
-    evaluate_strategy,
     get_indicators,
     list_capabilities_v0_2,
     run_paper_backtest,
@@ -46,7 +45,6 @@ def main() -> int:
     validate.add_argument("--interval", required=True)
 
     for command, help_text in (
-        ("strategy", "Evaluate the deterministic strategy gate"),
         ("risk", "Calculate paper-only risk sizing"),
         ("backtest", "Run the deterministic paper-only backtest"),
         ("stress", "Stress a paper backtest across bounded execution-cost scenarios"),
@@ -72,8 +70,6 @@ def main() -> int:
         if not isinstance(candles, list):
             raise ValueError("validation input requires a candles list")
         _emit(validate_candles(candles, interval=args.interval))
-    elif args.command == "strategy":
-        _emit(evaluate_strategy(payload))
     elif args.command == "risk":
         _emit(size_long_trade_tool(payload))
     elif args.command == "backtest":

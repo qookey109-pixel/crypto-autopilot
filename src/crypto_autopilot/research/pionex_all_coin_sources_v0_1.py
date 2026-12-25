@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import time
 from array import array
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from http.client import HTTPException
@@ -31,7 +31,11 @@ from crypto_autopilot.research.pionex_all_coin_evaluation_v0_1 import (
     STEP_MS,
     contiguous_series,
 )
-from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
+from crypto_autopilot.research.trend_family_evaluation_v0_1 import (
+    SymbolSeries,
+    aggregate,
+    utc_ms,
+)
 
 PAGE = 500
 FUNDING_STEP_MS = 8 * 60 * 60_000
@@ -76,25 +80,50 @@ class HalfHourCandle(Candle):
     closes: array[float]
 
 
-def with_half_hours(quarters: Sequence[Candle]) -> list[Candle]:
-    """Merge complete runs of sixteen 15-minute candles. An incomplete one is left out."""
+@dataclass(frozen=True, slots=True)
+class HourCandle(Candle):
+    """A 4-hour candle with the open, high, low, close and volume of each of its hours in turn."""
 
-    size, output, i = STEP_MS // QUARTER_MS, [], 0
+    hours: array[float]
+
+
+def _whole_steps(quarters: Sequence[Candle]) -> Iterator[Sequence[Candle]]:
+    """Complete runs of sixteen 15-minute candles. An incomplete one is left out."""
+
+    size, i = STEP_MS // QUARTER_MS, 0
     while i + size <= len(quarters):
-        first = quarters[i]
-        if first.time_ms % STEP_MS or quarters[i + size - 1].time_ms - first.time_ms != (
+        group = quarters[i : i + size]
+        if group[0].time_ms % STEP_MS or group[-1].time_ms - group[0].time_ms != (
             STEP_MS - QUARTER_MS
         ):
             i += 1
             continue
-        group = quarters[i : i + size]
-        output.append(HalfHourCandle(
-            first.time_ms, first.open, max(c.high for c in group), min(c.low for c in group),
-            group[-1].close, sum(c.volume for c in group),
-            array("d", [c.open for c in group[::2]]), array("d", [c.close for c in group[1::2]]),
-        ))
+        yield group
         i += size
+
+
+def with_hours(quarters: Sequence[Candle]) -> list[Candle]:
+    """Merge 15-minute candles into 4-hour ones that keep their hours."""
+
+    output = []
+    for group in _whole_steps(quarters):
+        hours = aggregate(group, 4)
+        output.append(HourCandle(
+            group[0].time_ms, group[0].open, max(c.high for c in hours),
+            min(c.low for c in hours), group[-1].close, sum(c.volume for c in hours),
+            array("d", [v for c in hours for v in (c.open, c.high, c.low, c.close, c.volume)]),
+        ))
     return output
+
+
+def with_half_hours(quarters: Sequence[Candle]) -> list[Candle]:
+    """Merge 15-minute candles into 4-hour ones that keep the opens and closes of half hours."""
+
+    return [HalfHourCandle(
+        group[0].time_ms, group[0].open, max(c.high for c in group), min(c.low for c in group),
+        group[-1].close, sum(c.volume for c in group),
+        array("d", [c.open for c in group[::2]]), array("d", [c.close for c in group[1::2]]),
+    ) for group in _whole_steps(quarters)]
 
 
 class PionexHistory(Protocol):
@@ -276,7 +305,7 @@ def load_delisted(
     `daily_files` names the days that a coin's monthly files miss. They are read
     from the daily files, and a missing daily file stops the run. `taker_values` keeps how
     much of the traded value takers bought. `half_hours` reads 15-minute files and keeps the
-    half hours of each 4-hour candle.
+    half hours of each 4-hour candle, and `hours` keeps its hours in the same way.
     """
 
     start = data["start_utc"][:7]
@@ -288,6 +317,8 @@ def load_delisted(
             return with_taker_values(key, archive, bars.candles)
         if check.get("half_hours"):
             return with_half_hours(bars.candles)
+        if check.get("hours"):
+            return with_hours(bars.candles)
         return list(bars.candles)
 
     def one(coin: Mapping[str, str]) -> tuple[tuple[SymbolSeries, ...], int, list[str]]:

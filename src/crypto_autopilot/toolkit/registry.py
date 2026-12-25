@@ -23,14 +23,6 @@ _V0_1_TOOL_SPECS = (
         requires_secrets=False,
     ),
     ToolSpec(
-        name="evaluate_strategy",
-        category="strategy",
-        description="Run the existing deterministic V0.1 research strategy gate.",
-        side_effects="none",
-        requires_network=False,
-        requires_secrets=False,
-    ),
-    ToolSpec(
         name="size_long_trade",
         category="risk",
         description="Calculate paper-only LONG risk sizing under the existing risk caps.",
@@ -100,7 +92,7 @@ SAFETY_BOUNDARY = {
 
 
 def list_capabilities() -> dict[str, object]:
-    """Preserve the V0.1 capability contract for existing callers."""
+    """List the V0.1 tools. The old 100-point strategy gate was removed on 2026-12-25."""
     return {
         "schema": "qookey-crypto-toolkit-capabilities-v0.1",
         "status": "RESEARCH_ONLY",

@@ -8,9 +8,8 @@ consumers. It does not produce BUY/SELL labels, modify strategy thresholds,
 authorize trade plans, access holdout or production R2 data, or authorize live
 trading.
 
-The existing V0.1 `TechnicalSnapshot` fields and `strategy.py` separation are
-preserved. Technical calculations remain upstream of the existing strategy and
-risk gates.
+The existing V0.1 `TechnicalSnapshot` fields are preserved. Technical
+calculations remain upstream of the strategies and risk gates.
 
 ```text
 provider candles

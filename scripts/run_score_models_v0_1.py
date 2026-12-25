@@ -71,7 +71,8 @@ def run(
     if remote is not None:
         with tempfile.TemporaryDirectory() as folder:
             view["record"] = runner.record_days(
-                remote, Path(folder) / "record", config, [*rows, control], series, provenance)
+                remote, Path(folder) / "record", config, [*rows, control], series, provenance,
+                twins)
     runner.write(state / "view.json", view, separators=(",", ":"))
     return view
 

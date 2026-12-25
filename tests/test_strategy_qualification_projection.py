@@ -35,11 +35,11 @@ class StrategyQualificationProjectionTests(unittest.TestCase):
         sources["paper_registry"].update(status="EMPTY_NO_ELIGIBLE_STRATEGIES", strategies=[])
         projection = builder.build_qualification(sources)
         self.assertIs(projection["authority"], False)
-        self.assertEqual(projection["summary"]["strategyCount"], 32)
-        self.assertEqual(projection["summary"]["versionCount"], 33)
+        self.assertEqual(projection["summary"]["strategyCount"], 31)
+        self.assertEqual(projection["summary"]["versionCount"], 32)
         self.assertEqual(
             projection["summary"]["latestResearchCounts"],
-            {"PENDING_VERIFICATION": 4, "IN_RESEARCH": 0, "REJECTED": 28, "RESEARCH_QUALIFIED": 0},
+            {"PENDING_VERIFICATION": 3, "IN_RESEARCH": 0, "REJECTED": 28, "RESEARCH_QUALIFIED": 0},
         )
         self.assertEqual(projection["summary"]["paperAdmittedCount"], 0)
         self.assertEqual(projection["paperRegistry"]["admittedCount"], 0)

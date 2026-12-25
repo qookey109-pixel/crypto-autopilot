@@ -223,18 +223,27 @@ def overview(rows: Sequence[Mapping[str, Any]], capital: float) -> dict[str, Any
 
 def day_record(
     rows: Sequence[Mapping[str, Any]], day_ms: int, sources: Mapping[str, str],
+    twins: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
-    """What all traders had done by the end of one UTC day, and that day's exits."""
+    """What all traders had done by the end of one UTC day, and that day's exits.
+
+    Of random twins only the value is kept, because it is all that a review compares.
+    """
     closes = day_ms + DAY_MS
+
+    def equity(row: Mapping[str, Any]) -> float:
+        return next(day["equityUsd"] for day in row["days"] if day["atMs"] == closes)
+
     return {
         "schema": "qookey-research-traders-day-v0.1", "closesAtMs": closes,
         "validated": False, "candlesSha256": dict(sources),
         "traders": {row["id"]: {
             "candidateId": row["candidateId"],
-            "equityUsd": next(day["equityUsd"] for day in row["days"] if day["atMs"] == closes),
+            "equityUsd": equity(row),
             "closed": [trade for trade in row["closed"]
                        if day_ms < trade["exitedAtMs"] <= closes],
         } for row in rows},
+        **({"twins": {row["id"]: equity(row) for row in twins}} if twins else {}),
     }
 
 
@@ -244,8 +253,8 @@ def candles_sha256(series: RunningSeries, day_ms: int) -> str:
 
 
 def differences(record: Mapping[str, Any], again: Mapping[str, Any]) -> list[str]:
-    """Name the traders whose stored day differs from the one calculated now."""
-    old, new = record["traders"], again["traders"]
+    """Name the traders and twins whose stored day differs from the one calculated now."""
+    old, new = ({**day["traders"], **day.get("twins", {})} for day in (record, again))
     return sorted(name for name in {*old, *new} if old.get(name) != new.get(name))
 
 

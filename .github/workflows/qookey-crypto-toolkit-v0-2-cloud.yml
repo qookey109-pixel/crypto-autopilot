@@ -12,7 +12,6 @@ on:
           - capabilities
           - validate
           - indicators
-          - strategy
           - risk
           - backtest
           - stress
@@ -124,7 +123,7 @@ jobs:
                 --interval "$TOOLKIT_INTERVAL" \
                 > toolkit-cloud-output/result.json
               ;;
-            strategy|risk|backtest|stress|compare|report)
+            risk|backtest|stress|compare|report)
               python scripts/qookey_crypto_toolkit_v0_2.py "$TOOLKIT_COMMAND" \
                 --input "$TOOLKIT_INPUT_PATH" \
                 > toolkit-cloud-output/result.json

@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from crypto_autopilot.toolkit import (
-    evaluate_strategy,
     get_indicators,
     list_capabilities,
     run_paper_backtest,
@@ -42,7 +41,6 @@ def main() -> int:
     indicators.add_argument("--include-series", action="store_true")
 
     for command, help_text in (
-        ("strategy", "Evaluate the deterministic strategy gate"),
         ("risk", "Calculate paper-only risk sizing"),
         ("backtest", "Run the deterministic paper-only backtest"),
     ):
@@ -66,8 +64,6 @@ def main() -> int:
                 include_series=args.include_series,
             )
         )
-    elif args.command == "strategy":
-        _emit(evaluate_strategy(payload))
     elif args.command == "risk":
         _emit(size_long_trade_tool(payload))
     elif args.command == "backtest":

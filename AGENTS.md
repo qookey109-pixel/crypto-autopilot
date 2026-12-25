@@ -9,8 +9,8 @@ Read these first, in order:
 3. `README.md`
 4. the current versioned protocol/config and receipt for the stage being changed
 5. `config/cloud_free_tier_policy_v0_1.json` for cloud/runtime work
-6. `docs/STRATEGY_V0_1.md`
-7. `config/strategy_v0_1.json`
+6. `docs/STRATEGY_INDEX_V0_1.md`
+7. `config/strategy_v0_1.json` (risk limits only; its 100-point score is retired)
 
 Repository `main` is the formal current authority. Resolve `main` live at read time. If chat history, an issue comment, a dashboard fixture, or an older receipt conflicts with current merged authority, preserve the historical evidence but follow the latest valid versioned authority for new work.
 

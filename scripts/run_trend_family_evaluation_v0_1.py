@@ -50,6 +50,7 @@ from crypto_autopilot.research import (
     pionex_all_coin_evaluation_v0_1,
     pionex_all_coin_sources_v0_1,
     price_family_evaluation_v0_2,
+    score_models_history_v0_1,
     trend_ensemble_v0_1,
     trend_family_evaluation_v0_1,
     trendline_break_earlier_years_v0_1,
@@ -156,6 +157,10 @@ PLANS = {
     "order-flow-rank-v0-1": (
         "config/order_flow_rank_plan_v0_1.json",
         order_flow_rank_v0_1.evaluate,
+    ),
+    "score-models-history-v0-1": (
+        "config/score_models_history_plan_v0_1.json",
+        score_models_history_v0_1.evaluate,
     ),
     "trend-ensemble-v0-1": (
         "config/trend_ensemble_plan_v0_1.json",
@@ -424,6 +429,11 @@ def run_every_binance_coin(
             [s.symbol, sha256_bytes(b"".join(
                 part.tobytes() for c in s.candles for part in (c.opens, c.closes)
             ))]
+            for s in series
+        ])
+    if data.get("hours"):
+        receipt["hours_sha256"] = sha256_json([
+            [s.symbol, sha256_bytes(b"".join(c.hours.tobytes() for c in s.candles))]
             for s in series
         ])
     return report, receipts, len(requests)
