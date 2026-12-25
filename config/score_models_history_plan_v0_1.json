@@ -1,0 +1,97 @@
+{
+  "schema": "qookey-score-models-history-plan-v0.1",
+  "status_date": "2026-12-25",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-25-score-models-history-v0-1-authority.json",
+  "purpose": "Learn from past prices whether any of the 48 score models of the paper contest is worth more than luck, so that the owner does not have to wait two months for a first answer.",
+  "shared_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "candidate_plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+  "taken_from_shared_plan": [
+    "data, with 463 perpetuals from 2020-01 to 2025-07, those that disappeared later included",
+    "partitions, all five years",
+    "eligibility",
+    "costs_bps_per_side",
+    "gates, of which only best_coins_removed applies",
+    "decision"
+  ],
+  "data_changes": {
+    "source_interval": "15m",
+    "hours": true
+  },
+  "why_data_changes": "Half of the models read candles of one hour. The same months and coins are read as 15-minute files and merged into hours, which are kept inside candles of four hours. The monthly volume rule works on the 4-hour candles as before.",
+  "sections_from": {
+    "rules": "config/score_models_history_plan_v0_1.json",
+    "weight_sets": "config/score_models_v0_1.json",
+    "minimum_scores": "config/score_models_v0_1.json",
+    "periods": "config/score_models_v0_1.json",
+    "sides": "config/score_models_v0_1.json",
+    "exits": "config/score_models_v0_1.json",
+    "random_twins": "config/score_models_v0_1.json",
+    "account_rules": "config/research_league_v0_1.json"
+  },
+  "known_when_written": [
+    "The models were written on 2026-12-25 for the paper contest. No return of any of them on real prices was calculated before this plan.",
+    "Fifteen other versions were planned on these years, and none of the finished ones passed. Trends, breakouts, pullbacks, relative strength and funding were among them, so the parts of the score are not new ideas.",
+    "The tests on Pionex also covered 2023-08 to 2025-07 with Pionex prices. The later years are therefore not blind for the general course of the market.",
+    "The last years of the coins that collapsed are public knowledge. Nothing was adapted to them."
+  ],
+  "strategy": {
+    "family": "score_models",
+    "settings": 48,
+    "combination": "All 48 models trade 2020-08 to 2023-07. At most one is selected and trades 2023-08 to 2025-07. The results of the other models in the later years are not calculated.",
+    "selection": "Among the models that earned money in each of the three years after costs, closed at least the minimum number of trades in each, earned more than every random twin, and whose neighbour with the other minimum score earned money too, take the one with the highest Sharpe ratio. If there is none, the result is REJECT and the later years stay closed.",
+    "selection_is_no_pass": "The first three years can never count as a pass. Only the later years decide.",
+    "versions_on_these_years": 16,
+    "versions_on_later_years": 7,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "rules": {
+    "risk_config": "config/strategy_v0_1.json",
+    "coins_per_month": 100,
+    "coins": "The contest trades 100 coins that Pionex lists today. Here the 100 coins with the highest median daily volume of the 30 days before each month are used, so that no later knowledge enters.",
+    "score": "The code of the contest calculates it, for hours and for four hours.",
+    "account": "The rules of the contest: 20 percent of the closed money for each position, at most ten at once and ten new ones a day, one per coin. All positions together can be twice the account.",
+    "exit": "Stop, target and longest holding time of the contest, checked on candles of one hour. A stop counts before a target in the same hour, and a gap beyond the stop is filled at the open.",
+    "last_price": "A coin that stops trading is sold at its last price. Positions that are open at the end of a period are sold there.",
+    "funding": "Longs pay and shorts receive the published funding, or the reverse when it is negative."
+  },
+  "limits": {
+    "minimum_trades_per_year": 30,
+    "minimum_held_coins_in_total": 30,
+    "random_coins_test": "Every trade keeps its moment and side but gets a random coin of the same month.",
+    "better_sharpe_than_always_held": "The control holds all coins of the month in equal parts, so a comparison of total returns would only measure the size.",
+    "left_out": "There is no gate for the share of coins with a profit, because the target is twice the stop and most trades are expected to lose. The gate without the five best coins covers that risk."
+  },
+  "error_allowance": "The one selected model uses one seventh of the policy alpha, because it is the seventh version on 2023-08 to 2025-07.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2020-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 15,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all sixteen tests as known, and that this one compared 48 models on 2020-08 to 2023-07. A test that uses 2020-08 to 2023-07 counts sixteen earlier versions, and one that uses only 2023-08 to 2025-07 counts seven, besides the tests on Pionex. When no model is selected here, the later years count six."
+  },
+  "known_limits": [
+    "This is Binance history. A pass says nothing yet about trading on Pionex.",
+    "The coins, their number of listings and the size of orders differ from the paper contest.",
+    "The volume of one exchange enters the score. Volume on Pionex may look different.",
+    "A coin's last hours before its delisting are left out when they do not fill a 4-hour candle."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same model once on the closed year from 2025-08 to 2026-07. Only a second pass leads to Shadow. Nothing goes to Paper from this run.",
+    "reject": "No other weight, minimum, stop, target or holding time of this score is tested on these years. The paper contest goes on unchanged until its review, because it reads new prices of Pionex."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}
