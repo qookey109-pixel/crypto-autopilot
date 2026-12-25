@@ -663,6 +663,8 @@ test("the state comes first and System navigation works by keyboard", async ({ p
 });
 
 test("surfaces preserve readable contrast and contain every view on narrow phones", async ({ page, baseURL }) => {
+  // It opens 48 pages one after another. Three specs share the runner, so 30 seconds can be too short.
+  test.setTimeout(90_000);
   // A pull request build has no run records, so the job list needs a report here.
   const runs = { ...require("../../web/data/cloud-runs.json"), observedAtUtc: new Date().toISOString() };
   await page.route("**/data/cloud-runs.json", route => route.fulfill({ json: runs }));
