@@ -111,3 +111,14 @@ test("a day without tests names the newest one", async ({ page }) => {
   await expect(page.locator("#brief-tests > li").first()).toHaveText("昨天沒有新的測試結果。");
   await expect(page.locator("#brief-tests > li").nth(1)).toContainText("最近一次 12/20");
 });
+
+test("a phone folds the two long lists and opens them with one tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { brief: view() });
+  await expect(page.locator("#brief-ranking > li").first()).toBeVisible();
+  for (const [title, list] of [["昨天測了什麼", "#brief-tests"], ["有沒有東西壞掉", "#brief-system"]]) {
+    await expect(page.locator(list)).toBeHidden();
+    await page.locator("summary", { hasText: title }).click();
+    await expect(page.locator(list)).toBeVisible();
+  }
+});

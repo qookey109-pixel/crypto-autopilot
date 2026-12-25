@@ -202,3 +202,7 @@ function rereadDailyBrief() {
 }
 setInterval(rereadDailyBrief, 60_000);
 document.addEventListener("visibilitychange", rereadDailyBrief);
+// The first line already sums up the tests and the state, so a phone starts with both lists folded.
+if (matchMedia("(max-width: 560px)").matches) {
+  for (const fold of document.querySelectorAll(".brief-fold")) fold.open = false;
+}
