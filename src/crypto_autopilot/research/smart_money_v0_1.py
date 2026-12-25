@@ -1,163 +1,125 @@
-"""Choose traders by how prices moved after their entries, and describe what they hold.
+"""Read from public headlines what well-known people bought or sold.
 
-Pure calculations on public account data. The result is shown on the dashboard. No
-strategy and no simulated account reads it.
+A headline is what a news source says. It does not prove who owns a wallet, so every result
+keeps the headline and its link.
 """
 from __future__ import annotations
 
-from collections import defaultdict
+import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
-from math import sqrt
-from statistics import fmean, median, stdev
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree
 
 HOUR_MS = 3_600_000
 DAY_MS = 24 * HOUR_MS
-BAR_MS = 4 * HOUR_MS
+MAXIMUM_BYTES = 5_000_000
+
+NEWS = "{http://www.google.com/schemas/sitemap-news/0.9}"
+SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+
+COIN_NAMES = {"BITCOIN": "BTC", "BITCOINS": "BTC", "ETHER": "ETH", "ETHEREUM": "ETH", "SOLANA": "SOL",
+              "STABLECOINS": "USD", "USDT": "USD", "USDC": "USD", "USD1": "USD"}
+UNITS = {"": 1, "K": 1e3, "M": 1e6, "MILLION": 1e6, "B": 1e9, "BILLION": 1e9}
+
+# The first kind that matches wins, so a sale is not hidden by the transfer that led to it.
+ACTIONS = (
+    ("SELL", r"sells|sold|dumps|dumped|offloads|offloaded"),
+    ("BUY", r"buys|bought|purchases|purchased|acquires|acquired|adds|added|accumulates|accumulated"),
+    ("LONG", r"longs|longed|opens? (?:an? )?(?:\S+ )?long|opened (?:an? )?(?:\S+ )?long"),
+    ("SHORT", r"shorts|shorted|opens? (?:an? )?(?:\S+ )?short|opened (?:an? )?(?:\S+ )?short"),
+    ("TO_EXCHANGE", r"deposits|deposited|sends|sent|transfers|transferred|moves|moved"),
+    ("FROM_EXCHANGE", r"withdraws|withdrew"),
+)
+# Something that did not happen, or that someone only asks or expects.
+UNSURE = re.compile(r"\?|\b(?:not|never|stops?|stopped|halts?|paus\w+|den(?:y|ies|ied)|may|might|could|would|will|"
+                    r"if|plans?|planned|expect\w*|consider\w*|rumou?r\w*|shares|stock)\b", re.IGNORECASE)
+SAYS = re.compile(r":|\b(?:says?|said|calls?|believes?|predicts?|warns?|bullish|bearish|recommend\w*)\b", re.IGNORECASE)
+
+NUMBER = r"(?P<number>\d[\d,]*(?:\.\d+)?)\s?(?P<unit>[KMB]\b|million\b|billion\b)?"
+COUNT_OF_COIN = re.compile(rf"(?P<dollar>\$?){NUMBER}\s+(?:worth of\s+|in\s+|of\s+)?(?:units of\s+|tokens of\s+)?"
+                           r"\$?(?P<coin>[A-Za-z][A-Za-z0-9]{1,11})\b", re.IGNORECASE)
 
 
-@dataclass(frozen=True)
-class Entry:
-    coin: str
-    side: str
-    at_ms: int
-    price: float
-    usd: float
+def read_sitemap(body: bytes, source: str) -> list[dict]:
+    """The headlines of a news sitemap."""
+    return [{"title": row.findtext(f".//{NEWS}title", "").strip(), "url": row.findtext(f"{SITEMAP}loc", "").strip(),
+             "atMs": iso_ms(row.findtext(f".//{NEWS}publication_date", "")), "source": source}
+            for row in parse(body).iter(f"{SITEMAP}url")]
 
 
-def is_perpetual(coin: str) -> bool:
-    """Spot looks like @107 or PURR/USDC, other operators like xyz:TSLA, predictions like #1998."""
-    return not any(mark in coin for mark in "@/:#")
+def read_feed(body: bytes, source: str) -> list[dict]:
+    """The headlines of an RSS feed."""
+    return [{"title": row.findtext("title", "").strip(), "url": row.findtext("link", "").strip().split("?")[0],
+             "atMs": round(parsedate_to_datetime(row.findtext("pubDate", "")).timestamp() * 1000), "source": source}
+            for row in parse(body).iter("item")]
 
 
-def candidates(rows: Iterable[Mapping], rules: Mapping) -> list[str]:
-    """Return the addresses worth a closer look, largest all-time profit first."""
-    found = []
-    for row in rows:
-        windows = dict(row["windowPerformances"])
-        account = float(row["accountValue"])
-        profit = float(windows["allTime"]["pnl"])
-        month = windows["month"]
-        if (account >= rules["minimum_account_usd"]
-                and profit >= rules["minimum_all_time_profit_usd"]
-                and float(month["pnl"]) > rules["minimum_month_profit_usd"]
-                and account * rules["minimum_month_volume_to_account"] <= float(month["vlm"])
-                <= account * rules["maximum_month_volume_to_account"]):
-            found.append((-profit, row["ethAddress"].lower()))
-    return [address for _, address in sorted(found)[:rules["count"]]]
+def parse(body: bytes) -> ElementTree.Element:
+    if len(body) > MAXIMUM_BYTES or b"<!ENTITY" in body:
+        raise ValueError("Unexpected document")
+    return ElementTree.fromstring(body)
 
 
-def find_entries(fills: Iterable[Mapping], rules: Mapping) -> list[Entry]:
-    """Join the fills that open a position into entries, oldest first."""
-    groups: list[dict] = []
-    current: dict[tuple[str, str], dict] = {}
-    for fill in sorted(fills, key=lambda row: (row["time"], row["tid"])):
-        coin = fill["coin"]
-        if not is_perpetual(coin):
-            continue
-        price, start = float(fill["px"]), float(fill["startPosition"])
-        end = start + float(fill["sz"]) * (1 if fill["side"] == "B" else -1)
-        # Size that reduces a position is no entry. A flip opens only the part beyond zero.
-        opened = abs(end) if start * end < 0 else abs(end) - abs(start)
-        if opened <= 0:
-            continue
-        key = coin, "LONG" if end > 0 else "SHORT"
-        group = current.get(key)
-        if group is None or fill["time"] - group["at_ms"] >= rules["merge_hours"] * HOUR_MS:
-            if start * end > 0 and abs(start) * price >= rules["flat_below_usd"]:
-                continue  # Adds to a position from before.
-            group = current[key] = {"key": key, "at_ms": fill["time"], "size": 0.0, "usd": 0.0}
-            groups.append(group)
-        group["size"] += opened
-        group["usd"] += opened * price
-    return [Entry(*group["key"], group["at_ms"], group["usd"] / group["size"], group["usd"])
-            for group in groups if group["usd"] >= rules["minimum_usd"]]
+def iso_ms(text: str) -> int:
+    return round(datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() * 1000)
 
 
-def entry_gain(entry: Entry, closes: Mapping[int, float], after_hours: int) -> float | None:
-    """How much further the price went than the coin's average move, or None if unknown.
-
-    `closes` maps the end of each four-hour bar to its close.
-    """
-    after = after_hours * HOUR_MS
-    end = -(-(entry.at_ms + after) // BAR_MS) * BAR_MS
-    if end not in closes:
+def mentioned(title: str, people: Iterable[Mapping]) -> tuple[Mapping, int] | None:
+    """The person a headline names first, and where the name ends."""
+    found = [(match.start(), -match.end(), person) for person in people for name in person["names"]
+             if (match := re.search(rf"(?<![\w-]){re.escape(name)}(?!\w)", title))]
+    if not found:
         return None
-    usual = fmean(closes[time + after] / price - 1 for time, price in closes.items()
-                  if time + after in closes)
-    direction = 1 if entry.side == "LONG" else -1
-    return direction * (closes[end] / entry.price - 1 - usual)
+    _, end, person = min(found, key=lambda row: row[:2])
+    return person, -end
 
 
-def summarize(scored: Sequence[tuple[int, float]]) -> dict:
-    """Describe (time, gain) pairs. Entries of one day are often one decision, so they share a vote."""
-    days = defaultdict(list)
-    for at_ms, gain in scored:
-        days[at_ms // DAY_MS].append(gain)
-    daily = [fmean(days[day]) for day in sorted(days)]
-    spread = stdev(daily) if len(daily) > 1 else 0.0
-    return {
-        "entries": len(scored),
-        "days": len(daily),
-        "hitRate": sum(gain > 0 for _, gain in scored) / len(scored) if scored else None,
-        "medianGain": median(gain for _, gain in scored) if scored else None,
-        "meanGain": fmean(daily) if daily else None,
-        "certainty": fmean(daily) / (spread / sqrt(len(daily))) if spread else 0.0,
-        "halves": [fmean(part) for part in (daily[:len(daily) // 2], daily[len(daily) // 2:]) if part],
-    }
-
-
-def qualifies(summary: Mapping, rules: Mapping) -> bool:
-    return (summary["entries"] >= rules["minimum_entries"] and summary["days"] >= rules["minimum_days"]
-            and summary["hitRate"] >= rules["minimum_hit_rate"] and summary["medianGain"] > 0
-            and min(summary["halves"]) > 0)
-
-
-def choose(summaries: Mapping[str, Mapping], rules: Mapping, count: int) -> list[str]:
-    passed = [address for address, summary in summaries.items() if qualifies(summary, rules)]
-    return sorted(passed, key=lambda address: (-summaries[address]["certainty"], address))[:count]
-
-
-def read_positions(state: Mapping, prices: Mapping[str, float], rules: Mapping) -> list[dict]:
-    """The open perpetual positions of one account, largest first."""
-    account = float(state["marginSummary"]["accountValue"])
-    rows = []
-    for item in state["assetPositions"]:
-        position = item["position"]
-        size, usd = float(position["szi"]), float(position["positionValue"])
-        coin = position["coin"]
-        if not size or usd < rules["minimum_position_usd"] or coin not in prices:
+def read_trade(title: str, name_end: int, coins: set[str]) -> dict | None:
+    """What the named person did with which coin, or None when the headline does not say so plainly."""
+    rest = title[name_end:]
+    if UNSURE.search(rest):
+        return None
+    for action, words in ACTIONS:
+        verb = re.search(rf"\b(?:{words})\b", rest, re.IGNORECASE)
+        if not verb:
             continue
-        entry = float(position["entryPx"])
-        rows.append({
-            "coin": coin, "side": "LONG" if size > 0 else "SHORT", "usd": round(usd),
-            "entryPrice": entry, "price": prices[coin],
-            "gainPct": (prices[coin] / entry - 1) * (100 if size > 0 else -100),
-            "accountShare": usd / account if account > 0 else None,
-        })
-    return sorted(rows, key=lambda row: -row["usd"])
+        for match in COUNT_OF_COIN.finditer(rest, verb.end()):
+            name = match["coin"].upper()
+            coin = COIN_NAMES.get(name, name)
+            if coin not in coins and coin != "USD":
+                continue
+            if coin == "USD" and action not in {"TO_EXCHANGE", "FROM_EXCHANGE"}:
+                continue
+            value = float(match["number"].replace(",", "")) * UNITS[(match["unit"] or "").upper()]
+            dollars = bool(match["dollar"]) or coin == "USD"
+            return {"action": action, "coin": coin, "amount": None if dollars else value,
+                    "usd": value if dollars else None}
+    return None
 
 
-def held_coins(positions: Mapping[str, Sequence[Mapping]]) -> list[dict]:
-    """The coins that the traders hold, most holders first and then the largest positions."""
-    held = defaultdict(list)
-    for rows in positions.values():
-        for row in rows:
-            held[row["coin"]].append(row)
-    coins = []
-    for coin, rows in held.items():
-        sides = {}
-        for side in ("LONG", "SHORT"):
-            part = [row for row in rows if row["side"] == side]
-            usd = sum(row["usd"] for row in part)
-            size = sum(row["usd"] / row["price"] for row in part)
-            sides[side.lower()] = {
-                "traders": len(part), "usd": usd,
-                "entryPrice": sum(row["usd"] / row["price"] * row["entryPrice"] for row in part) / size
-                if size else None,
-            }
-        coins.append({"coin": coin, "price": rows[0]["price"], **sides})
-    return sorted(coins, key=lambda row: (
-        -max(row["long"]["traders"], row["short"]["traders"]),
-        -(row["long"]["usd"] + row["short"]["usd"])))
+def is_statement(title: str, name_end: int) -> bool:
+    return bool(SAYS.search(title[name_end:]))
 
+
+def merge(known: Sequence[Mapping], new: Iterable[Mapping], same_hours: float) -> list[dict]:
+    """Add new events. Two reports of one trade count once, and the earlier one stays."""
+    events: list[dict] = []
+    for row in sorted((*known, *new), key=lambda row: row["atMs"]):
+        if any(row["url"] == old["url"] or is_same(row, old, same_hours) for old in events):
+            continue
+        events.append(dict(row))
+    return events
+
+
+def is_same(row: Mapping, old: Mapping, same_hours: float) -> bool:
+    if (row["person"], row["coin"]) != (old["person"], old["coin"]) or row["atMs"] - old["atMs"] > same_hours * HOUR_MS:
+        return False
+    # Coins that go to an exchange and their sale are often reported as two events.
+    leaving = {"SELL", "TO_EXCHANGE"}
+    if row["action"] != old["action"] and not {row["action"], old["action"]} <= leaving:
+        return False
+    for key in ("amount", "usd"):
+        if row[key] is not None and old[key] is not None:
+            return row[key] == old[key]
+    return row["source"] != old["source"]
