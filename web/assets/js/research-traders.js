@@ -113,7 +113,7 @@ async function renderTraderTrade() {
   document.getElementById("trader-trade-place").textContent = `第 ${place + 1} 筆，共 ${trades.length} 筆`;
   document.getElementById("trader-trade-story").textContent = tradeStory(chosen);
   document.querySelectorAll("#trader-trade-periods button").forEach(button =>
-    button.setAttribute("aria-pressed", String(button.dataset.period === period)));
+    button.setAttribute("aria-pressed", String(button.dataset.tradePeriod === period)));
   const link = document.getElementById("trader-trade-link");
   link.href = `#chart/${encodeURIComponent(chosen.coin)}`;
   const chart = document.getElementById("trader-trade-chart");
@@ -365,7 +365,7 @@ document.getElementById("trader-trade-steps").addEventListener("click", event =>
 document.getElementById("trader-trade-periods").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
-  traderView.period = button.dataset.period;
+  traderView.period = button.dataset.tradePeriod;
   renderTraderTrade();
 });
 

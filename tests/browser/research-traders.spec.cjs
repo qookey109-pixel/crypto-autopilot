@@ -175,7 +175,7 @@ test("draws the entry and the exit of a trade and opens an analyst from the over
   await page.locator('#trader-trade-steps [data-step="1"]').click();
   await expect(page.locator("#trader-trade-place")).toHaveText("第 2 筆，共 2 筆");
   await expect(chart.locator(".trade.chosen")).toHaveClass(/won/);
-  await page.locator('#trader-trade-periods [data-period="4H"]').click();
+  await page.locator('#trader-trade-periods [data-trade-period="4H"]').click();
   await expect(page.locator("#trader-trade-note")).toContainText("這個週期目前沒有這個幣的 K 線");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
