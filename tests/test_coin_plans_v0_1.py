@@ -224,6 +224,9 @@ def test_shipped_scope_is_display_only_and_keeps_the_frozen_week_closed_below_on
     first_allowed = {name: spec["not_before_utc"] for name, spec in CONFIG["periods"].items()}
     assert first_allowed == {
         "1H": "2026-09-04T00:00:00Z", "4H": "2026-09-04T00:00:00Z", "1D": None, "1W": None}
+    # The chart shows one more period, and never a bar that the plans may not read.
+    charts = {name: spec["not_before_utc"] for name, spec in CONFIG["charts"].items()}
+    assert charts == {"15M": "2026-09-04T00:00:00Z", **first_allowed}
     assert CONFIG["daily_bars_in_frozen_week"]["use"] == "DISPLAY_ONLY"
     receipt = json.loads(
         (ROOT / CONFIG["daily_bars_in_frozen_week"]["receipt"]).read_text(encoding="utf-8"))
@@ -326,10 +329,10 @@ def coin(base: str, spot_symbol: str | None = None) -> CoinMarket:
 
 
 def run(client: FakeClient, coins: list[CoinMarket], stored: dict,
-        charts: dict | None = None, table: dict = TABLE) -> dict:
+        charts: dict | None = None, table: dict = TABLE, now: int = NOW, **options) -> dict:
     return runner.refresh(config=CONFIG, client=client, coins=coins, regime=REGIME,
                           stored=stored, charts={} if charts is None else charts, table=table,
-                          clock_ms=lambda: NOW)
+                          clock_ms=lambda: now, **options)
 
 
 def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) -> None:
@@ -343,7 +346,7 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     charts: dict = {}
     client = FakeClient(answer)
     result = run(client, coins, stored, charts)
-    assert (result["due"], result["refreshed"], result["failed"]) == (12, 12, 0)
+    assert (result["due"], result["refreshed"], result["failed"]) == (15, 15, 0)
     # Weekly bars come from the daily bars of the spot market when there is one.
     assert ("BTC_USDT", "1D", None) in client.asked
     index = runner.publish(tmp_path, config=CONFIG, coins=coins, regime=REGIME, stored=stored,
@@ -363,8 +366,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     # The chart page gets every bar that was read, one file for each period.
     names = sorted(path.name for path in (tmp_path / "bars").iterdir())
     assert names == sorted(f"{base}-{period}.json" for base in ("BTC", rows["牛来"]["file"])
-                           for period in ("1H", "4H", "1D", "1W"))
-    assert rows["BTC"]["charts"] == ["1H", "4H", "1D", "1W"]
+                           for period in ("15M", "1H", "4H", "1D", "1W"))
+    assert rows["BTC"]["charts"] == ["15M", "1H", "4H", "1D", "1W"]
     assert rows["GONE"]["charts"] == []
     chart = json.loads((tmp_path / "bars/BTC-4H.json").read_text(encoding="utf-8"))
     plan = json.loads((tmp_path / "BTC.json").read_text(encoding="utf-8"))["periods"]["4H"]
@@ -375,7 +378,8 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
         assert chart["startMs"] + (len(chart["bars"]) - index_from_end) * 4 * HOUR == time_ms
 
     kept = runner.load_chart_names(tmp_path)
-    again = run(FakeClient(answer), coins, runner.load_state(tmp_path), kept)
+    again = run(FakeClient(answer), coins, runner.load_state(tmp_path), kept,
+                folder=tmp_path / "bars")
     assert (again["due"], again["requests"]) == (0, 0)
 
     runner.publish(tmp_path, config=CONFIG, coins=coins[:1], regime=None, stored=stored,
@@ -383,7 +387,7 @@ def test_refresh_publishes_every_coin_and_reads_nothing_twice(tmp_path: Path) ->
     assert sorted(path.name for path in tmp_path.iterdir()) == [
         "BTC.json", "bars", "index.json", "market.json"]
     assert sorted(path.name for path in (tmp_path / "bars").iterdir()) == [
-        "BTC-1D.json", "BTC-1H.json", "BTC-1W.json", "BTC-4H.json"]
+        "BTC-15M.json", "BTC-1D.json", "BTC-1H.json", "BTC-1W.json", "BTC-4H.json"]
 
 
 def test_a_new_strategy_table_answers_again_without_a_request(tmp_path: Path) -> None:
@@ -447,11 +451,62 @@ def test_a_missing_chart_file_is_read_again_after_the_due_plans() -> None:
     assert "ETH-4H.json" not in charts
 
 
+def test_charts_grow_back_in_time_and_never_reach_the_frozen_week() -> None:
+    first_allowed = int(datetime(2026, 9, 4, tzinfo=UTC).timestamp() * 1000)
+    listed = int(datetime(2023, 1, 10, tzinfo=UTC).timestamp() * 1000)
+    now = int(datetime(2026, 12, 25, tzinfo=UTC).timestamp() * 1000)
+    asked = []
+
+    def answer(symbol, interval, limit, end_ms):
+        step = INTERVAL_MS[interval]
+        last = ((end_ms or now) // step) * step
+        times = [last - at * step for at in reversed(range(limit))]
+        if interval != "1D":
+            asked.append((interval, times[0]))
+        return [Candle(at, 100.0, 101.0, 99.0, 100.0, 1.0) for at in times if at >= listed]
+
+    stored: dict = {}
+    charts: dict = {}
+    client = FakeClient(answer)
+    result = run(client, [coin("BTC")], stored, charts, now=now)
+    # The weekly file has read every page there is, so four are left.
+    assert result["history"] == {"due": 4, "refreshed": 4, "failed": 0, "leftForNextRun": 0}
+    assert all(chart["complete"] for chart in charts.values())
+    assert (charts["BTC-15M.json"]["startMs"], len(charts["BTC-15M.json"]["bars"])) == (
+        now - 1000 * 900_000, 1000)
+    assert charts["BTC-4H.json"]["startMs"] == first_allowed
+    assert charts["BTC-1D.json"]["startMs"] == listed
+    assert min(start for _, start in asked) >= first_allowed
+    # A plan still reads the newest 500 bars, as before.
+    assert stored["BTC"]["1D"]["bars"] == 499
+
+    # The next hour adds only new bars and keeps the older ones.
+    later = now + 24 * HOUR
+    now += 24 * HOUR
+    client = FakeClient(answer)
+    assert run(client, [coin("BTC")], stored, charts, now=later)["history"]["due"] == 0
+    assert charts["BTC-1D.json"]["startMs"] == listed
+    assert charts["BTC-4H.json"]["startMs"] == first_allowed
+    assert len(charts["BTC-15M.json"]["bars"]) == 1000
+    assert {end for *_, end in client.asked} == {None}
+
+
+def test_stored_bars_behind_a_gap_are_dropped_and_read_again() -> None:
+    files = runner.ChartFiles(CONFIG["charts"], {}, None)
+    bars = series(flat(20), "4H")
+    files.write("BTC", "4H", bars[:8], complete=True)
+    files.add_newest("BTC", "4H", bars[10:], complete=False)
+    chart = files.read("BTC", "4H")
+    assert (chart["startMs"], len(chart["bars"]), chart["complete"]) == (bars[10].time_ms, 10, False)
+    files.add_newest("BTC", "4H", bars[15:], complete=False)
+    assert len(files.read("BTC", "4H")["bars"]) == 10
+
+
 def test_request_limit_leaves_the_rest_for_the_next_run(tmp_path: Path) -> None:
     client = FakeClient(lambda *_: series(flat(300)), request_limit=2)
     result = run(client, [coin("BTC")], {})
     assert (result["requests"], result["stoppedBy"]) == (2, "REQUEST_LIMIT")
-    assert result["refreshed"] + result["leftForNextRun"] == 4
+    assert result["refreshed"] + result["leftForNextRun"] == 5
 
 
 def test_failed_read_keeps_the_previous_plan() -> None:
@@ -461,7 +516,7 @@ def test_failed_read_keeps_the_previous_plan() -> None:
     old = {"status": "WAIT", "checkedCloseMs": 0}
     stored = {"BTC": {"1H": old}}
     result = run(FakeClient(answer), [coin("BTC")], stored)
-    assert (result["failed"], result["refreshed"]) == (4, 0)
+    assert (result["failed"], result["refreshed"]) == (5, 0)
     assert stored == {"BTC": {"1H": old}}
 
 

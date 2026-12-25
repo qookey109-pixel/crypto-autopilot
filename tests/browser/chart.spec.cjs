@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { TABLE, NONE } = require("./strategy-fit.fixture.cjs");
 
 const HOUR = 3_600_000;
-const STEPS = { "1H": HOUR, "4H": 4 * HOUR, "1D": 24 * HOUR, "1W": 168 * HOUR };
+const STEPS = { "15M": HOUR / 4, "1H": HOUR, "4H": 4 * HOUR, "1D": 24 * HOUR, "1W": 168 * HOUR };
 const now = Date.now();
 const coin = (id, extra = {}) => ({
   id, file: id, symbol: `${id}_USDT_PERP`, market: "PERP", class: "crypto", price: 101.5, open24h: 100,
@@ -27,7 +27,7 @@ async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
     const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/coin-plans/")[1]).replace(".json", "");
     if (name === "market") return route.fallback();
     if (name === "index") return route.fulfill({ json: { ...INDEX, coins } });
-    const [, file, period] = name.match(/^bars\/(.+)-(\w\w)$/) ?? [];
+    const [, file, period] = name.match(/^bars\/(.+)-(\w+)$/) ?? [];
     if (file && file !== "NEW") {
       const step = STEPS[period];
       return route.fulfill({ json: {
@@ -48,6 +48,25 @@ async function open(page, address = "#chart/BTC", coins = INDEX.coins) {
   await page.route("**/data/strategy-fit.json", route => route.fulfill({ json: TABLE }));
   await page.goto(`./${address}`);
 }
+// Binance answers with a page of bars that ends now, and sends what the test asks it to.
+async function binance(page, { price = 102, status = 200 } = {}) {
+  const asked = [];
+  const sockets = [];
+  await page.route("https://data-api.binance.vision/**", route => {
+    const query = Object.fromEntries(new URL(route.request().url()).searchParams);
+    asked.push(query);
+    if (status !== 200) return route.fulfill({ status, json: { code: -1121, msg: "Invalid symbol." } });
+    const step = { "15m": HOUR / 4, "4h": 4 * HOUR, "1d": 24 * HOUR }[query.interval];
+    const last = Math.floor(Number(query.endTime) / step) * step;
+    const first = Math.max(last - 999 * step, Number(query.startTime ?? 0));
+    const rows = [];
+    for (let at = Math.ceil(first / step) * step; at <= last; at += step) rows.push([at, `${price}`, `${price + 1}`, `${price - 1}`, `${price}`, "7", at + step - 1]);
+    return route.fulfill({ json: rows });
+  });
+  await page.routeWebSocket("wss://data-stream.binance.vision/**", socket => { sockets.push(socket); });
+  return { asked, sockets };
+}
+const last = page => page.evaluate(() => QookeyChart.chart.getDataList().at(-1));
 const ready = page => expect(page.locator("#chart-source")).toContainText("收盤");
 const lines = page => page.evaluate(() => JSON.parse(localStorage.getItem("qookey-chart-lines") ?? "{}"));
 const drawn = page => page.evaluate(() => QookeyChart.chart.getOverlays({ groupId: "drawn" }).map(line => line.name));
@@ -96,7 +115,7 @@ test("indicators, their numbers, the scale and the period stay after a reload", 
   await page.locator("#chart-type").selectOption("ohlc");
   await page.locator("#chart-log").click();
   await page.locator('[data-period="3D"]').click();
-  await expect(page.locator("#chart-source")).toContainText("三日線由日線合併");
+  await expect(page.locator("#chart-source")).toContainText("（三日線）");
   await page.reload();
   await ready(page);
   expect(await indicators(page)).toEqual(["ema", "macd", "nine", "rsi", "volume"]);
@@ -104,7 +123,7 @@ test("indicators, their numbers, the scale and the period stay after a reload", 
   await expect(page.locator("#chart-log")).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => QookeyChart.chart.getStyles().candle.type)).toBe("ohlc");
   await expect(page.locator('[data-period="3D"]')).toHaveAttribute("aria-pressed", "true");
-  // 300 daily bars hold 99 or 100 complete groups of three.
+  // 300 daily bars and the open day are 101 or 102 groups of three, open ones included.
   expect(await page.evaluate(() => QookeyChart.chart.getDataList().length)).toBeGreaterThanOrEqual(99);
 });
 
@@ -313,7 +332,7 @@ test("the row at the top has the figures of the last day", async ({ page }) => {
   await expect(page.locator("#chart-facts")).toContainText("+1.50%");
   await expect(page.locator("#chart-facts")).toContainText(`24 小時最高${Math.max(...recent.map(bar => bar[1]))}`);
   await expect(page.locator("#chart-facts")).toContainText(`24 小時最低${Math.min(...recent.map(bar => bar[2]))}`);
-  await expect(page.locator("#chart-kind")).toHaveText("永續合約 · 加密貨幣");
+  await expect(page.locator("#chart-kind")).toHaveText("派網永續合約 · 加密貨幣");
 });
 
 test("a range shows its bars, and typing a letter looks for a coin", async ({ page, isMobile }) => {
@@ -368,3 +387,101 @@ test("the chart fills the screen on a computer and never widens the page", async
   const [chart, bar] = await Promise.all(["#chart-panel", ".status-bar"].map(name => page.locator(name).boundingBox()));
   expect(Math.abs(chart.y + chart.height - bar.y)).toBeLessThan(2);
 });
+
+test("every period has its bars, and the open one is made of closed hours", async ({ page }) => {
+  await open(page);
+  await ready(page);
+  await expect(page.locator("[data-period]")).toHaveText(["15m", "30m", "1H", "4H", "1D", "3D", "1W", "1M", "3M"]);
+  // The hours that closed today are in the open day. In the first hour of a day there is none.
+  const closed = Math.floor(now / HOUR) % 24;
+  const period = name => page.locator(`[data-period="${name}"]`).click();
+  await period("1D");
+  await expect(page.locator("#chart-source")).toContainText("（日線）");
+  const today = Math.floor(now / (24 * HOUR)) * 24 * HOUR;
+  const bar = await last(page);
+  expect(bar.timestamp).toBe(closed ? today : today - 24 * HOUR);
+  if (closed) {
+    expect(bar.open).toBe(prices[300 - closed][0]);
+    expect(bar.volume).toBe(closed * 10);
+    await expect(page.locator("#chart-source")).toContainText("還沒收盤");
+  }
+  await period("1MO");
+  await expect(page.locator("#chart-source")).toContainText("（月線）");
+  expect(new Date((await last(page)).timestamp).getUTCDate()).toBe(1);
+  await period("3MO");
+  await expect(page.locator("#chart-source")).toContainText("（三月線）");
+  expect(new Date((await last(page)).timestamp).getUTCMonth() % 3).toBe(0);
+  await period("30M");
+  await expect(page.locator("#chart-source")).toContainText("（30 分鐘）");
+  expect(await page.evaluate(() => { const list = QookeyChart.chart.getDataList(); return list[1].timestamp - list[0].timestamp; })).toBe(HOUR / 2);
+});
+
+test("Binance spot is a choice that is named, live and kept away from the plan", async ({ page }) => {
+  const { asked, sockets } = await binance(page);
+  const plan = { status: "PLAN", direction: "LONG", family: "BREAKOUT", strategy: "volume-thrust", entry: 101, stop: 90, target: 123, rewardRisk: 2, barCloseMs: now - 5 * 4 * HOUR };
+  await open(page, "#chart/BTC", [coin("BTC", { plans: { ...coin("BTC").plans, "4H": plan } })]);
+  await ready(page);
+  const source = page.locator("#chart-exchange");
+  await expect(source).toHaveValue("pionex");
+  expect(asked).toEqual([]);
+  expect(await indicators(page)).toContain("plan");
+  await source.selectOption("binance");
+  await expect(page.locator("#chart-kind")).toHaveText("Binance 現貨 · 加密貨幣");
+  await expect(page.locator("#chart-source")).toContainText("只用來看圖");
+  expect(asked[0].symbol).toBe("BTCUSDT");
+  expect(await indicators(page)).not.toContain("plan");
+  await expect(page.locator("#chart-plan")).toContainText("做多 · 放量上漲");
+  await expect.poll(() => sockets.length).toBe(1);
+
+  const { timestamp } = await last(page);
+  const count = await page.evaluate(() => QookeyChart.chart.getDataList().length);
+  const candle = (t, c) => sockets[0].send(JSON.stringify({ data: { e: "kline", s: "BTCUSDT", k: { t, o: "102", h: "105", l: "101", c, v: "9" } } }));
+  candle(timestamp, "104.5");
+  await expect.poll(async () => (await last(page)).close).toBe(104.5);
+  candle(timestamp + 4 * HOUR, "103");
+  await expect.poll(() => page.evaluate(() => QookeyChart.chart.getDataList().length)).toBe(count + 1);
+  sockets[0].send(JSON.stringify({ data: { e: "24hrMiniTicker", s: "BTCUSDT", c: "104.5", o: "100", h: "106", l: "99", v: "1", q: "250000000" } }));
+  await expect(page.locator("#chart-price")).toHaveText("104.5");
+  await expect(page.locator("#chart-facts")).toContainText("+4.50%");
+  await page.reload();
+  await expect(source).toHaveValue("binance");
+  await source.selectOption("pionex");
+  await expect(page.locator("#chart-price")).not.toHaveText("104.5");
+  expect(await indicators(page)).toContain("plan");
+});
+
+test("older Binance bars come when the chart goes back, without the week that is kept", async ({ page }) => {
+  const { asked } = await binance(page);
+  await open(page);
+  await ready(page);
+  await page.locator("#chart-exchange").selectOption("binance");
+  await expect(page.locator("#chart-kind")).toContainText("Binance");
+  const count = () => page.evaluate(() => QookeyChart.chart.getDataList().length);
+  const first = await count();
+  // As many pages as it takes to pass that week, however long ago it is when this test runs.
+  await expect.poll(async () => {
+    await page.evaluate(() => QookeyChart.chart.scrollToDataIndex(0));
+    return page.evaluate(() => QookeyChart.chart.getDataList()[0].timestamp);
+  }, { timeout: 20_000 }).toBeLessThan(Date.UTC(2026, 7, 28));
+  expect(await count()).toBeGreaterThan(first);
+  const from = Date.UTC(2026, 7, 28);
+  const until = Date.UTC(2026, 8, 4);
+  for (const { startTime, endTime } of asked) {
+    expect(Number(endTime) < from || Number(startTime) >= until).toBe(true);
+  }
+  const times = await page.evaluate(() => QookeyChart.chart.getDataList().map(bar => bar.timestamp));
+  expect(times.filter(time => time >= from && time < until)).toEqual([]);
+  expect(new Set(times).size).toBe(times.length);
+});
+
+for (const [why, answer] of [["does not have the coin", { status: 400 }], ["has another coin of that name", { price: 3 }]]) {
+  test(`the chart stays with Pionex when Binance ${why}`, async ({ page }) => {
+    await binance(page, answer);
+    await open(page);
+    await ready(page);
+    await page.locator("#chart-exchange").selectOption("binance");
+    await expect(page.locator("#chart-message")).toContainText("先顯示派網");
+    await expect(page.locator("#chart-exchange")).toHaveValue("pionex");
+    await expect(page.locator("#chart-kind")).toHaveText("派網永續合約 · 加密貨幣");
+  });
+}

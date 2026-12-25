@@ -50,7 +50,10 @@ BARS_SCHEMA = "qookey-coin-bars-v0.1"
 BARS_FOLDER = "bars"
 WORKERS = 4
 PAGE_BARS = 500
-WEEKLY_PAGES = 4
+# A weekly plan uses the last four pages of daily bars. Its chart shows every week there is.
+WEEKLY_PLAN_DAYS = 4 * PAGE_BARS
+WEEKLY_PAGES = 8
+WEEKLY_PLAN_BARS = WEEKLY_PLAN_DAYS // 7
 # The Paper account reads the market state once a day and decides at most twelve times a day.
 REGIME_LOOKBACK_SLOTS = 36
 SAFETY_BOUNDARY = {
@@ -125,9 +128,13 @@ def read_coins(client: PlanClient, root: Path, pairs: str) -> tuple[CoinMarket, 
         tickers=tickers, books=books, rules=load_pair_rules(root, pairs))
 
 
-def read_candles(client: PlanClient, coin: CoinMarket, interval: str) -> Sequence[Candle]:
+def read_candles(
+    client: PlanClient, coin: CoinMarket, interval: str,
+) -> tuple[Sequence[Candle], Sequence[Candle]]:
+    """Return the bars for the plan and those for the chart."""
     if interval != "1W":
-        return client.get_klines(coin.symbol, interval, limit=PAGE_BARS)
+        page = client.get_klines(coin.symbol, interval, limit=PAGE_BARS)
+        return page, page
     # Pionex has no weekly bars. The spot market usually has the longer history.
     symbol = coin.spot_symbol or coin.symbol
     daily: list[Candle] = []
@@ -138,7 +145,7 @@ def read_candles(client: PlanClient, coin: CoinMarket, interval: str) -> Sequenc
         if len(page) < PAGE_BARS:
             break
         end_ms = page[0].time_ms - 1
-    return weekly_from_daily(daily)
+    return weekly_from_daily(daily[-WEEKLY_PLAN_DAYS:]), weekly_from_daily(daily)
 
 
 def read_regime(checkout: Path | None) -> MarketRegimeSnapshot | None:
@@ -196,6 +203,82 @@ def load_chart_names(state: Path) -> dict[str, dict | None]:
     return {path.name: None for path in (state / BARS_FOLDER).glob("*.json")}
 
 
+def start_ms(spec: Mapping) -> int | None:
+    """Return the first moment that a period may read."""
+    if not spec["not_before_utc"]:
+        return None
+    return int(datetime.fromisoformat(spec["not_before_utc"]).timestamp() * 1000)
+
+
+class ChartFiles:
+    """The chart files of the previous run and those that this run changes.
+
+    ``complete`` in a file says that Pionex or our own limits hold nothing older for it.
+    """
+
+    def __init__(self, specs: Mapping, charts: dict[str, dict | None], folder: Path | None) -> None:
+        self.specs = specs
+        self.charts = charts
+        self.folder = folder
+
+    def read(self, base: str, period: str) -> dict | None:
+        name = bars_file_name(base, period)
+        if (payload := self.charts.get(name)) is not None or self.folder is None:
+            return payload
+        try:
+            return json.loads((self.folder / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def write(self, base: str, period: str, candles: Sequence[Candle], *, complete: bool) -> None:
+        spec = self.specs[period]
+        self.charts[bars_file_name(base, period)] = {
+            "schema": BARS_SCHEMA, "authority": False, "source": "PIONEX_PUBLIC",
+            "id": base, "period": period, "complete": complete or len(candles) >= spec["bars"],
+            **chart_bars(candles[-spec["bars"]:], spec["interval"])}
+
+    def add_newest(
+        self, base: str, period: str, candles: Sequence[Candle], *, complete: bool,
+    ) -> None:
+        """Put newly read bars after the stored ones. A gap between them drops the stored ones."""
+        stored = self.read(base, period)
+        if stored:
+            older = [bar for bar in chart_candles(stored) if bar.time_ms < candles[0].time_ms]
+            if older and older[-1].time_ms + stored["stepMs"] == candles[0].time_ms:
+                candles = (*older, *candles)
+                complete = stored.get("complete", False)
+        self.write(base, period, candles, complete=complete)
+
+    def add_older(self, client: PlanClient, coin: CoinMarket, period: str, *, now_ms: int) -> None:
+        """Read back in time until the file is complete. Every page that was read is kept."""
+        spec = self.specs[period]
+        interval, first = spec["interval"], start_ms(spec)
+        stored = self.read(coin.base, period)
+        assert stored is not None
+        candles = chart_candles(stored)
+        complete = False
+        while not complete:
+            limit = PAGE_BARS
+            if first is not None:
+                # Never ask for a bar before the first allowed one.
+                limit = min(limit, (candles[0].time_ms - first) // stored["stepMs"])
+            page: Sequence[Candle] = ()
+            if limit > 0:
+                try:
+                    page = client.get_klines(
+                        coin.symbol, interval, limit=limit, end_time_ms=candles[0].time_ms - 1)
+                except PionexAPIError as error:
+                    # Pionex keeps only the last 10,000 bars of an interval below one day.
+                    if "INVALID_TIME" not in str(error):
+                        raise
+            joined = usable_candles(
+                (*page, *candles), interval, now_ms=now_ms, not_before_ms=first)
+            complete = (len(page) < PAGE_BARS or len(joined) < len(page) + len(candles)
+                        or len(joined) >= spec["bars"])
+            candles = joined
+            self.write(coin.base, period, candles, complete=complete)
+
+
 def _write(path: Path, payload: Mapping[str, object]) -> None:
     path.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n",
@@ -234,6 +317,7 @@ def renew_answers(
                     or plan.get("fit", {}).get("version") == table["version"]):
                 continue
             candles = chart_candles(json.loads(path.read_text(encoding="utf-8")))
+            candles = candles[-(WEEKLY_PLAN_BARS if period == "1W" else PAGE_BARS):]
             fit = answer(coin, period, candles)
             if fit["reason"] in (strategy_fit.FITS, strategy_fit.NONE_FITS):
                 plan = {
@@ -257,15 +341,13 @@ def refresh(
     charts: dict[str, dict | None],
     table: Mapping,
     clock_ms,
+    folder: Path | None = None,
 ) -> dict[str, object]:
     """Refresh the due periods in ``stored`` and ``charts`` and return what happened."""
     rules = PlanRules.from_config(config)
     intervals = {name: spec["interval"] for name, spec in config["periods"].items()}
-    not_before = {
-        name: (int(datetime.fromisoformat(spec["not_before_utc"]).timestamp() * 1000)
-               if spec["not_before_utc"] else None)
-        for name, spec in config["periods"].items()
-    }
+    not_before = {name: start_ms(spec) for name, spec in config["charts"].items()}
+    files = ChartFiles(config["charts"], charts, folder)
     market = {coin.base: coin for coin in coins}
     limits = config["refresh"]
     regime_ready = regime_usable(regime, now_ms=clock_ms(), rules=rules)
@@ -277,6 +359,19 @@ def refresh(
         other_hourly_bars=limits["other_1h_every_bars"],
         missing_retry_ms=limits["retry_missing_market_hours"] * 3_600_000,
         regime_ready=regime_ready)
+    # Periods that only the chart shows follow the plans. They are read as often as 1H.
+    for period, spec in config["charts"].items():
+        if period in intervals:
+            continue
+        hour_ms = 3_600_000
+        for rank, coin in enumerate(coins):
+            if stored.get(coin.base, {}).get("1H", {}).get("status") == "NO_DATA":
+                continue
+            chart = files.read(coin.base, period)
+            every = hour_ms * (1 if rank < limits["hourly_1h_coins"] else limits["other_1h_every_bars"])
+            if chart is None or (last_close_ms(spec["interval"], clock_ms())
+                                 - chart["startMs"] - len(chart["bars"]) * chart["stepMs"]) >= every:
+                due.append((coin.base, period))
     # A period without a chart file is read again after everything else. That fills the
     # charts over a few runs, because the request limit of a run stays the same.
     listed = set(due)
@@ -290,39 +385,64 @@ def refresh(
 
     def update(item: tuple[str, str]) -> str:
         base, period = item
-        coin, interval = market[base], intervals[period]
+        coin, interval = market[base], config["charts"][period]["interval"]
         now_ms = clock_ms()
         try:
-            candles = read_candles(client, coin, interval)
+            candles, shown = read_candles(client, coin, interval)
         except RunStopped:
             return "LEFT_FOR_NEXT_RUN"
         except PionexAPIError as error:
             if "INVALID_SYMBOL" not in str(error):
                 return "FAILED"
-            candles = ()
+            candles = shown = ()
         except (OSError, ValueError, KeyError, TypeError):
             return "FAILED"
-        candles = usable_candles(
-            candles, interval, now_ms=now_ms, not_before_ms=not_before[period])
+        # A short answer means that the market has no older bars.
+        whole = period == "1W" or len(shown) < PAGE_BARS
+        candles, shown = (usable_candles(
+            bars, interval, now_ms=now_ms, not_before_ms=not_before[period])
+            for bars in (candles, shown))
+        if shown:
+            files.add_newest(base, period, shown, complete=whole)
+        if period not in intervals:
+            return "REFRESHED"
         result = evaluate_period(
             candles, interval, regime=regime, crypto=coin.asset_class == "crypto",
             quote_amount=coin.quote_amount_24h, spread_bps=coin.spread_bps,
             now_ms=now_ms, rules=rules, fit=answer(coin, period, candles))
         result["checkedCloseMs"] = last_close_ms(interval, now_ms)
         stored.setdefault(base, {})[period] = result
-        if candles:
-            charts[bars_file_name(base, period)] = {
-                "schema": BARS_SCHEMA, "authority": False, "source": "PIONEX_PUBLIC",
-                "id": base, "period": period, **chart_bars(candles, interval)}
+        return "REFRESHED"
+
+    def lengthen(item: tuple[str, str]) -> str:
+        base, period = item
+        coin, now_ms = market[base], clock_ms()
+        try:
+            if period == "1W":
+                _, shown = read_candles(client, coin, "1W")
+                shown = usable_candles(shown, "1W", now_ms=now_ms)
+                files.write(base, period, shown, complete=True)
+            else:
+                files.add_older(client, coin, period, now_ms=now_ms)
+        except RunStopped:
+            return "LEFT_FOR_NEXT_RUN"
+        except (PionexAPIError, OSError, ValueError, KeyError, TypeError):
+            return "FAILED"
         return "REFRESHED"
 
     with ThreadPoolExecutor(WORKERS) as pool:
         outcomes = Counter(pool.map(update, due))
+        # What is left of the request limit reads older bars, the most traded coins first.
+        short = [(coin.base, period) for coin in coins for period in config["charts"]
+                 if (chart := files.read(coin.base, period)) and not chart.get("complete")]
+        history = Counter(pool.map(lengthen, short))
     return {
         "due": len(due),
         "refreshed": outcomes["REFRESHED"],
         "failed": outcomes["FAILED"],
         "leftForNextRun": outcomes["LEFT_FOR_NEXT_RUN"],
+        "history": {"due": len(short), "refreshed": history["REFRESHED"],
+                    "failed": history["FAILED"], "leftForNextRun": history["LEFT_FOR_NEXT_RUN"]},
         "requests": client.requests,
         "stoppedBy": client.stopped_by,
     }
@@ -364,7 +484,7 @@ def publish(
         rows.append({
             **row,
             "plans": {name: summary(item) for name, item in periods.items()},
-            "charts": [name for name in periods if bars_file_name(coin.base, name) in charts],
+            "charts": [name for name in config["charts"] if bars_file_name(coin.base, name) in charts],
         })
     index = {
         "schema": SCHEMA,
@@ -402,7 +522,7 @@ def publish(
     for name, payload in charts.items():
         if payload is not None:
             _write(folder / name, payload)
-    wanted = {bars_file_name(coin.base, name) for coin in coins for name in config["periods"]}
+    wanted = {bars_file_name(coin.base, name) for coin in coins for name in config["charts"]}
     for path in folder.glob("*.json"):
         if path.name not in wanted:
             path.unlink()
@@ -437,7 +557,8 @@ def main() -> None:
     stored = load_state(args.state)
     charts = load_chart_names(args.state)
     run = refresh(config=config, client=client, coins=coins, regime=regime,
-                  stored=stored, charts=charts, table=table, clock_ms=clock_ms)
+                  stored=stored, charts=charts, table=table, clock_ms=clock_ms,
+                  folder=args.state / BARS_FOLDER)
     run["answeredAgain"] = renew_answers(
         config=config, coins=coins, stored=stored, folder=args.state / BARS_FOLDER, table=table)
     index = publish(args.state, config=config, coins=coins, regime=regime,

@@ -27,6 +27,7 @@ STRATEGY_FIT_JS = ROOT / "assets" / "js" / "strategy-fit.js"
 STRATEGY_CHART_JS = ROOT / "assets" / "js" / "strategy-chart.js"
 CHART_MATH_JS = ROOT / "assets" / "js" / "chart-math.js"
 CHART_PAGE_JS = ROOT / "assets" / "js" / "chart-page.js"
+BINANCE_SPOT_JS = ROOT / "assets" / "js" / "binance-spot.js"
 CHART_LIBRARY = ROOT / "assets" / "vendor" / "klinecharts-10.1.1.min.js"
 STYLES = ROOT / "assets" / "css" / "styles.css"
 ACTIVE_IMAGE = ROOT / "assets" / "images" / "cloud-garden-v4.jpg"
@@ -66,6 +67,7 @@ REQUIRED = (
     STRATEGY_CHART_JS,
     CHART_MATH_JS,
     CHART_PAGE_JS,
+    BINANCE_SPOT_JS,
     CHART_LIBRARY,
     ROOT / "assets" / "vendor" / "LICENSE-klinecharts.txt",
     ROOT / "data" / "dashboard.json",

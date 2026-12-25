@@ -7,14 +7,22 @@
   const LINES_KEY = "qookey-chart-lines";
   const WATCHLIST_KEY = "qookey-watchlist";
   const DRAWN = "drawn";
-  // 3D has no file of its own. It is joined from the daily bars.
+  // file: the bars that Pionex periods are made of. Other periods have a file of their own.
+  // binance: the name of the same bars there. 3M joins its months.
   const PERIODS = {
-    "1H": { type: "hour", span: 1, hours: 1, label: "1 小時" },
-    "4H": { type: "hour", span: 4, hours: 4, label: "4 小時" },
-    "1D": { type: "day", span: 1, hours: 24, label: "日線" },
-    "3D": { type: "day", span: 3, hours: 72, label: "三日線", from: "1D" },
-    "1W": { type: "week", span: 1, hours: 168, label: "週線" }
+    "15M": { name: "15m", type: "minute", span: 15, hours: 0.25, label: "15 分鐘", binance: "15m" },
+    "30M": { name: "30m", type: "minute", span: 30, hours: 0.5, label: "30 分鐘", file: "15M", binance: "30m" },
+    "1H": { type: "hour", span: 1, hours: 1, label: "1 小時", binance: "1h" },
+    "4H": { type: "hour", span: 4, hours: 4, label: "4 小時", binance: "4h" },
+    "1D": { type: "day", span: 1, hours: 24, label: "日線", binance: "1d" },
+    "3D": { type: "day", span: 3, hours: 72, label: "三日線", file: "1D", binance: "3d" },
+    "1W": { type: "week", span: 1, hours: 168, label: "週線", binance: "1w" },
+    "1MO": { name: "1M", type: "month", span: 1, hours: 730, label: "月線", file: "1D", binance: "1M" },
+    "3MO": { name: "3M", type: "month", span: 3, hours: 2190, label: "三月線", file: "1D", binance: "1M" }
   };
+  const HOUR_MS = 3_600_000;
+  // The same name can be another coin on Binance, so the two prices have to agree.
+  const SAME_COIN = 0.1;
   // numbers: the settings a reader can change. pane: the indicator has its own area below the candles.
   const INDICATORS = {
     ema: { label: "EMA 均線", numbers: [20, 50, 200] },
@@ -84,6 +92,7 @@
     side: typeof saved.side === "boolean" ? saved.side : window.innerWidth >= 1000,
     tab: saved.tab === "plan" ? "plan" : "list",
     // The look of the next line is the last one chosen.
+    source: saved.source === "binance" ? "binance" : "pionex",
     line: validStyle(saved.line) ? saved.line : { color: "blue", size: 2, dashed: false }
   };
   let watched = ids(read(WATCHLIST_KEY));
@@ -100,10 +109,14 @@
   let planShown = "";
   // The own file of a coin says which strategy fits its situation. The list does not.
   let details = { coin: null, periods: null };
+  // What the chart shows now. binance: the last day there, once its stream has sent it.
+  let feed = { source: "pionex", binance: null };
+  // The library gives this function. It replaces the last bar or adds the next one.
+  let pushBar = () => {};
 
   const saveSettings = () => write(SETTINGS_KEY, {
     period: state.period, shown: [...state.shown], numbers: state.numbers, log: state.log, magnet: state.magnet,
-    planLines: state.planLines, candles: state.candles, side: state.side, tab: state.tab, line: state.line
+    planLines: state.planLines, candles: state.candles, side: state.side, tab: state.tab, line: state.line, source: state.source
   });
   const say = text => { element("chart-message").textContent = text; };
 
@@ -437,18 +450,48 @@
   }
 
   // A coin has a chart file once the cloud has read it again. Until then the plan's 90 bars are used.
-  async function readBars(coin, period) {
-    const file = PERIODS[period].from ?? period;
+  async function readFile(coin, file) {
     const stored = coin.charts?.includes(file) ? await json(`./data/coin-plans/bars/${coin.file}-${file}.json`) : null;
-    let bars;
     if (stored?.schema === BARS_SCHEMA && stored.authority === false && stored.source === "PIONEX_PUBLIC") {
-      bars = stored.bars.map(([open, high, low, close, volume], at) =>
-        ({ timestamp: stored.startMs + at * stored.stepMs, open, high, low, close, volume }));
-    } else {
-      const plan = (await json(`./data/coin-plans/${coin.file}.json`))?.periods?.[file];
-      bars = (plan?.candles ?? []).map(([timestamp, open, high, low, close]) => ({ timestamp, open, high, low, close, volume: 0 }));
+      return { short: false, bars: stored.bars.map(([open, high, low, close, volume], at) =>
+        ({ timestamp: stored.startMs + at * stored.stepMs, open, high, low, close, volume })) };
     }
-    return { bars: PERIODS[period].from ? math.joinBars(bars, PERIODS[period].span) : bars, short: !stored };
+    const plan = (await json(`./data/coin-plans/${coin.file}.json`))?.periods?.[file];
+    return { short: true, bars: (plan?.candles ?? []).map(([timestamp, open, high, low, close]) =>
+      ({ timestamp, open, high, low, close, volume: 0 })) };
+  }
+
+  // The files hold closed bars. From 4H on, the hourly bars add what came after the last one, so
+  // the open bar is on the chart too. It needs hourly bars without a gap up to this hour or the last.
+  async function readPionex(coin, period, hourly) {
+    const file = PERIODS[period].file ?? period;
+    const { bars, short } = await readFile(coin, file);
+    if (!bars.length) return { bars, short };
+    if (period === "15M" || period === "1H") return { bars, short };
+    if (period === "30M") return { bars: math.joinBars(bars, period).filter(bar => math.periodEnd(period, bar.timestamp) <= bars.at(-1).timestamp + HOUR_MS / 4), short };
+    const add = (known, name, more) => {
+      if (!known.length) return known;
+      const from = math.periodEnd(name, known.at(-1).timestamp);
+      const next = more.filter(bar => bar.timestamp >= from);
+      return next[0]?.timestamp === from ? [...known, ...math.joinBars(next, name)] : known;
+    };
+    const { bars: hours } = await hourly;
+    const fresh = hours.length && Date.now() - hours.at(-1).timestamp < 3 * HOUR_MS ? hours : [];
+    if (period === "4H") return { bars: add(bars, "4H", fresh), short };
+    const days = add(file === "1D" ? bars : (await readFile(coin, "1D")).bars, "1D", fresh);
+    const joined = period === "1W" ? add(bars, "1W", days) : math.joinBars(days, period);
+    // Without the newest hours, the highest and lowest price of the open bar are not known.
+    return { bars: fresh.length ? joined : joined.filter(bar => math.periodEnd(period, bar.timestamp) <= Date.now()), short };
+  }
+
+  // Binance sends pages of 1,000 bars, and older ones when the reader goes back in time.
+  async function readBinance(coin, period) {
+    if (coin.class !== "crypto") return null;
+    const { binance, hours } = PERIODS[period];
+    const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS);
+    const last = page?.bars.at(-1);
+    if (!last || (coin.price > 0 && Math.abs(last.close / coin.price - 1) > SAME_COIN)) return null;
+    return { ...page, months: page.bars, bars: math.joinBars(page.bars, period) };
   }
 
   function drawnLines() {
@@ -596,19 +639,20 @@
     const own = details.coin === coin ? details.periods?.[period] : null;
     const plan = coin.plans[period] && { ...coin.plans[period], ...own };
     const live = plan?.status === "PLAN" && !planEnding(plan, value);
-    const lines = live && state.planLines;
-    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own)].join();
+    // The prices of a plan belong to Pionex.
+    const lines = live && state.planLines && feed.source === "pionex";
+    const now = [coin.id, period, index.generatedAtMs, live, lines, Boolean(own), feed.source].join();
     if (now === planShown) return;
     planShown = now;
     element("chart-plan-lines").setAttribute("aria-pressed", String(state.planLines));
-    element("chart-plan-lines").disabled = !live;
+    element("chart-plan-lines").disabled = !live || feed.source !== "pionex";
     chart.removeIndicator({ name: "qookey-plan" });
     if (lines) chart.createIndicator({ name: "qookey-plan", paneId: "candle_pane", extendData: plan }, true);
     const link = homeNode("a", "", "看方案明細");
     link.href = `#plans/${encodeURIComponent(coin.id)}`;
     element("chart-plan").replaceChildren(...(plan
       ? [planJudgement({ ...coin, price: value }, period, plan), ...planSummary(plan), homeNode("p", "", link)]
-      : [homeNode("p", "", "三日線沒有交易方案，請選其他週期。")]));
+      : [homeNode("p", "", `${PERIODS[period].label}沒有交易方案，請選 1H、4H、1D 或 1W。`)]));
     element("chart-strategy-fit").replaceChildren(...globalThis.QookeyStrategyFit.brief(period, plan));
   }
 
@@ -625,20 +669,23 @@
   function showPrice() {
     if (!state.coin || !shown()) return;
     const { coin } = state;
-    const { value, isLive, change } = priceOf(coin);
+    const own = priceOf(coin);
+    const other = feed.source === "binance" ? feed.binance ?? { price: chart.getDataList().at(-1)?.close } : null;
+    const { value, isLive, change } = other
+      ? { value: other.price, isLive: other === feed.binance, change: other.open > 0 ? (other.price / other.open - 1) * 100 : null } : own;
     const known = Number.isFinite(value);
     element("chart-price").textContent = known ? planPrice(value) : "—";
     element("chart-price").className = tone(change);
     element("chart-price-time").textContent = !known ? "目前沒有報價"
-      : isLive ? "即時價格" : `${homeTime(index.pricesAtMs)} 的價格`;
-    const turnover = globalThis.QookeyLiveMarket.quote(coin.id)?.turnover ?? coin.amount24h;
-    const edge = (name, pick) => (day.coin === coin && known && day[name] !== null ? planPrice(pick(day[name], value)) : "—");
+      : isLive ? "即時價格" : other ? "最後一根 K 線的價格" : `${homeTime(index.pricesAtMs)} 的價格`;
+    const turnover = other ? other.turnover : globalThis.QookeyLiveMarket.quote(coin.id)?.turnover ?? coin.amount24h;
+    const edge = (name, pick) => (other ? (other[name] > 0 ? planPrice(other[name]) : "—") : day.coin === coin && known && day[name] !== null ? planPrice(pick(day[name], value)) : "—");
     element("chart-facts").replaceChildren(...[
       ["24 小時漲跌", change === null ? "—" : percent(change), tone(change)],
       ["24 小時最高", edge("high", Math.max)],
       ["24 小時最低", edge("low", Math.min)],
       ["24 小時成交額", turnover > 0 ? globalThis.QookeyMarketOverview.usd(turnover) : "—"],
-      ["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]
+      ...(other ? [] : [["買賣價差", Number.isFinite(coin.spreadBps) ? `${(coin.spreadBps / 100).toFixed(3)}%` : "—"]])
     ].map(([name, text, side = ""]) => homeNode("div", "", homeNode("dt", "", name), homeNode("dd", side, text))));
     for (const row of document.querySelectorAll("#chart-list li")) {
       const now = priceOf(index.coins.find(({ id }) => id === row.dataset.coin));
@@ -647,23 +694,38 @@
       move.textContent = now.change === null ? "—" : percent(now.change);
       move.className = `number ${tone(now.change)}`;
     }
-    showPlan(value);
+    showPlan(own.value);
+    if (!other && isLive) growBar(value);
     showLatest(known ? value : null);
+  }
+
+  // The open bar of Pionex follows the live price, and the next one begins with it.
+  function growBar(value) {
+    const last = chart.getDataList().at(-1);
+    const { period } = state;
+    const now = Date.now();
+    if (!last || !feed.open) return;
+    const start = math.periodStart(period, now);
+    if (start === last.timestamp) {
+      pushBar({ ...last, close: value, high: Math.max(last.high, value), low: Math.min(last.low, value) });
+    } else if (start === math.periodEnd(period, last.timestamp) && now - start < 120_000) {
+      pushBar({ timestamp: start, open: value, high: value, low: value, close: value, volume: 0 });
+    }
   }
 
   // The price line, its time and the clock at the bottom. This runs every second.
   function showLatest(value) {
-    const { hours } = PERIODS[state.period];
+    const { period } = state;
     const bars = chart?.getDataList() ?? [];
-    const step = hours * 3_600_000;
     const now = Date.now();
     element("chart-clock").textContent = `${clock.format(now)} 台北`;
     if (!bars.length || value === null) return;
     const last = bars.at(-1);
-    const left = Math.ceil((step - (now - last.timestamp) % step) / 1000);
+    const left = Math.ceil((math.periodEnd(period, now) - now) / 1000);
+    const isOpen = math.periodEnd(period, last.timestamp) > now;
     const parts = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map(part => String(part).padStart(2, "0")).join(":");
     const points = [{ timestamp: last.timestamp, value }];
-    const extendData = { rising: value >= last.close, left: left >= 86_400 ? `${Math.floor(left / 86_400)}天 ${parts}` : parts };
+    const extendData = { rising: value >= (isOpen ? last.open : last.close), left: left >= 86_400 ? `${Math.floor(left / 86_400)}天 ${parts}` : parts };
     if (!chart.overrideOverlay({ id: "latest-price", points, extendData })) {
       chart.createOverlay({ id: "latest-price", name: "qookeyPrice", points, extendData, lock: true });
     }
@@ -705,8 +767,8 @@
     globalThis.QookeyLiveMarket.follow("chart", shown() ? new Set(symbols) : []);
   }
 
-  async function readDay(coin) {
-    const { bars } = await readBars(coin, "1H").catch(() => ({ bars: [] }));
+  async function readDay(coin, hourly) {
+    const { bars } = await hourly;
     const recent = bars.slice(-24);
     // A file that is hours old does not know the last day.
     const whole = recent.length === 24 && Date.now() - recent.at(-1).timestamp < 4 * 3_600_000;
@@ -728,19 +790,27 @@
     const { coin, period } = state;
     stopDrawing();
     selected = null;
+    feed = { source: "pionex", binance: null, open: false };
     element("chart-mark").replaceChildren(globalThis.QookeyLiveMarket.coinMark(coin.id));
     element("chart-heading").textContent = `${coin.id} / USDT`;
-    element("chart-kind").textContent = [coin.market === "SPOT" ? "現貨" : "永續合約", KINDS[coin.class]].filter(Boolean).join(" · ");
     element("chart-coin").value = coin.id;
     element("chart-body").setAttribute("aria-busy", "true");
     element("chart-canvas").setAttribute("aria-label", `${coin.id} ${PERIODS[period].label} K 線圖`);
     window.history.replaceState(window.history.state, "", `#chart/${encodeURIComponent(coin.id)}`);
     showList();
-    if (day.coin !== coin) readDay(coin);
+    globalThis.QookeyBinanceSpot.stop();
+    const hourly = readFile(coin, "1H").catch(() => ({ bars: [] }));
+    if (day.coin !== coin) readDay(coin, hourly);
     // A failed read of the bars is null. The message below says so.
-    const [result, periods] = await Promise.all([readBars(coin, period).catch(() => null), readPlanPeriods(coin)]);
+    const [other, periods] = await Promise.all([
+      state.source === "binance" ? readBinance(coin, period).catch(() => null) : null, readPlanPeriods(coin)]);
+    const result = other ?? await readPionex(coin, period, hourly).catch(() => null);
     if (request !== wanted) return;
     details = { coin, periods };
+    const now = Date.now();
+    feed = { source: other ? "binance" : "pionex", binance: null,
+      open: result?.bars.length > 0 && math.periodEnd(period, result.bars.at(-1).timestamp) > now };
+    showSource(coin);
     const bars = result?.bars ?? [];
     element("chart-body").removeAttribute("aria-busy");
     element("chart-empty").hidden = bars.length > 0;
@@ -749,22 +819,82 @@
     chart.removeOverlay();
     decimals = bars.length ? countDecimals(bars) : 2;
     // Setting the period reads the bars once more. Both calls end with the same bars.
-    chart.setDataLoader({ getBars: ({ type, callback }) => callback(type === "init" ? bars : [], false) });
+    let oldest = other?.months[0].timestamp;
+    chart.setDataLoader({
+      getBars: async ({ type, callback }) => {
+        if (type === "init") return callback(bars, { forward: other?.more === true, backward: false });
+        const page = type === "forward" && other
+          ? await globalThis.QookeyBinanceSpot.read(coin.id, PERIODS[period].binance, PERIODS[period].hours * HOUR_MS, oldest).catch(() => null) : null;
+        if (request !== wanted) return undefined;
+        oldest = page?.bars[0]?.timestamp ?? oldest;
+        return callback(page?.bars ?? [], { forward: page?.bars.length > 0 && page.more, backward: false });
+      },
+      subscribeBar: ({ callback }) => { pushBar = callback; },
+      unsubscribeBar: () => { pushBar = () => {}; }
+    });
     chart.setSymbol({ ticker: coin.id, pricePrecision: decimals, volumePrecision: 2 });
     chart.setPeriod({ type: PERIODS[period].type, span: PERIODS[period].span });
     if (bars.length) restoreLines(read(LINES_KEY)[coin.id]);
     if (history.coin !== coin.id) history = { coin: coin.id, states: [JSON.stringify(drawnLines())], place: 0 };
+    if (other) followBinance(coin, period, other.months, request);
     showPrice();
     showButtons();
-    say("");
+    say(state.source === "binance" && !other ? `Binance 現貨沒有 ${coin.id}，或是現在讀不到，先顯示派網。` : "");
     const last = bars.at(-1);
-    const step = bars.length > 1 ? last.timestamp - bars.at(-2).timestamp : 0;
+    const end = last && Math.min(math.periodEnd(period, last.timestamp), now);
     element("chart-source").textContent = [
-      last ? `${bars.length} 根 K 線（${PERIODS[period].label}），到 ${homeTime(last.timestamp + step)} 收盤。虛線是最新價格，下面的時間是離這根收盤還有多久。還沒收盤的 K 線不會畫出來。` : "",
-      result?.short && last ? "這個幣種的完整歷史還在補，先顯示最近 90 根，也還沒有成交量。" : "",
-      period === "3D" ? "三日線由日線合併，分組的起始日可能和其他看盤軟體不同。" : "",
-      "台北時間，來源 Pionex 公開行情。"
+      last ? `${formatTradeTime(bars[0].timestamp).split(" ")[0]} 起，${bars.length} 根 K 線（${PERIODS[period].label}），到 ${homeTime(end)}。${feed.open ? "最後一根還沒收盤。" : ""}虛線是最新價格，下面的時間是離這根收盤還有多久。` : "",
+      other ? "來源 Binance 現貨公開行情，往左拖會讀更早的 K 線。8 月 28 日到 9 月 3 日比日線短的 K 線保留給策略測試，所以不顯示。只用來看圖，方案、策略和模擬帳戶都只用派網。"
+        : [
+          result?.short && last ? "這個幣種的完整歷史還在補，先顯示最近 90 根，也還沒有成交量。" : "",
+          period === "1W" ? "週線優先用歷史較長的現貨。" : "",
+          PERIODS[period].hours < 4 ? "派網的短週期由雲端每小時更新一次，最多會慢一個多小時。要看即時的 K 線，請把來源換成 Binance 現貨。" : "",
+          "來源 Pionex 公開行情。"
+        ].join(""),
+      "時間是台北時間，日線以上的 K 線從早上 8 點開始。"
     ].join("");
+  }
+
+  function showSource(coin) {
+    const pionex = coin.market === "SPOT" ? "派網現貨" : "派網永續合約";
+    const choice = element("chart-exchange");
+    choice.replaceChildren(new Option(pionex, "pionex"), new Option("Binance 現貨", "binance"));
+    choice.options[1].disabled = coin.class !== "crypto";
+    choice.value = feed.source;
+    element("chart-kind").textContent = [feed.source === "binance" ? "Binance 現貨" : pionex, KINDS[coin.class]].filter(Boolean).join(" · ");
+  }
+
+  // Binance sends the open bar itself. After a break, the newest page fills what was missed.
+  function followBinance(coin, period, months, request) {
+    const { binance, hours } = PERIODS[period];
+    const isShown = () => request === wanted && shown();
+    let connected = false;
+    const add = bar => {
+      if (binance === "1M") {
+        const at = months.findIndex(month => month.timestamp === bar.timestamp);
+        if (at >= 0) months[at] = bar;
+        else if (bar.timestamp > months.at(-1).timestamp) months.push(bar);
+        pushBar(math.joinBars(months, period).at(-1));
+      } else {
+        pushBar(bar);
+      }
+    };
+    globalThis.QookeyBinanceSpot.follow({
+      id: coin.id, interval: binance,
+      onBar: bar => { if (isShown()) add(bar); },
+      onDay: now => {
+        if (!isShown()) return;
+        feed.binance = now;
+        showPrice();
+      },
+      onReturn: async () => {
+        if (!connected) { connected = true; return; }
+        const page = await globalThis.QookeyBinanceSpot.read(coin.id, binance, hours * HOUR_MS).catch(() => null);
+        if (!isShown()) return;
+        const last = chart.getDataList().at(-1).timestamp;
+        for (const bar of page?.bars ?? []) if (math.periodStart(period, bar.timestamp) >= last) add(bar);
+      }
+    });
   }
 
   function chooseCoin(text) {
@@ -802,7 +932,7 @@
         if (state.period === period) showRange(count);
       })));
     element("chart-periods").replaceChildren(...Object.keys(PERIODS).map(period => {
-      const item = button(period, { period }, () => choosePeriod(period));
+      const item = button(PERIODS[period].name ?? period, { period }, () => choosePeriod(period));
       item.setAttribute("aria-label", PERIODS[period].label);
       return item;
     }));
@@ -833,6 +963,11 @@
         return input;
       }));
     }));
+    element("chart-exchange").addEventListener("change", event => {
+      state.source = event.target.value;
+      saveSettings();
+      show();
+    });
     const types = element("chart-type");
     types.replaceChildren(...Object.entries(CANDLES).map(([type, label]) => new Option(label, type, false, type === state.candles)));
     types.addEventListener("change", () => {
@@ -998,7 +1133,10 @@
     })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     // The other pages need the live connection for their own coins.
-    new MutationObserver(followPrices).observe(element("view-chart"), { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => {
+      followPrices();
+      if (!shown()) globalThis.QookeyBinanceSpot.stop();
+    }).observe(element("view-chart"), { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", fitScreen);
     document.addEventListener("qookey-prices", showPrice);
     setInterval(() => { if (!document.hidden) showPrice(); }, 1000);
@@ -1027,7 +1165,7 @@
     const coin = index.coins.find(item => item.id === id) ?? state.coin
       ?? index.coins.find(item => item.id === "BTC") ?? index.coins[0];
     showPageTime(`${homeTime(index.generatedAtMs)} 更新`, "chart");
-    if (coin === state.coin && !again) return showPrice();
+    if (coin === state.coin && !again && feed.source === "pionex") return showPrice();
     state.coin = coin;
     if (again) day = { coin: null };
     await show();

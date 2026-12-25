@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' wss://qookey-pionex-relay.q-oo109.workers.dev https://qookey-pionex-relay.q-oo109.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' wss://qookey-pionex-relay.q-oo109.workers.dev https://qookey-pionex-relay.q-oo109.workers.dev https://data-api.binance.vision wss://data-stream.binance.vision; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#ffe27a" />
   <meta name="description" content="Qookey Crypto Autopilot 紙上交易與研究證據控制台。" />
   <title>Qookey Crypto Autopilot｜Research Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141518'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='27' font-weight='700' fill='white'%3EQ%3C/text%3E%3C/svg%3E" />
-  <script src="./assets/js/theme.js?v=pages-v20"></script>
-  <script src="./assets/js/motion.js?v=pages-v20"></script>
+  <script src="./assets/js/theme.js?v=pages-v21"></script>
+  <script src="./assets/js/motion.js?v=pages-v21"></script>
   <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v20" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=pages-v21" />
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要內容</a>
@@ -250,6 +250,7 @@
         <div class="chart-body" id="chart-body" hidden>
           <div class="chart-options">
             <form class="search-line" id="chart-coin-form"><label class="sr-only" for="chart-coin">幣種</label><input id="chart-coin" list="chart-coins" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" title="直接打字也可以換幣種" /><datalist id="chart-coins"></datalist></form>
+            <select id="chart-exchange" aria-label="K 線來源"></select>
             <div class="chart-group" id="chart-periods" role="group" aria-label="週期"></div>
             <select id="chart-type" aria-label="K 線樣式"></select>
             <details class="chart-menu">
@@ -275,7 +276,8 @@
                   <li>選一個畫線工具，再到圖上點位置。點一下畫好的線，可以拖動、改顏色和粗細，或刪除。</li>
                   <li>快捷鍵：Alt+T 趨勢線、Alt+H 水平線、Alt+V 垂直線、Alt+F 斐波那契、Esc 取消、Delete 刪除。直接打英文字母可以換幣種。</li>
                   <li>畫線和自選清單保存在這個瀏覽器，換手機或電腦看不到。同一個幣種的線在每個週期都會出現。</li>
-                  <li>24 小時最高和最低來自已收盤的 1 小時 K 線和最新價格。</li>
+                  <li>派網的 24 小時最高和最低來自已收盤的 1 小時 K 線和最新價格。</li>
+                  <li>永續合約和現貨是兩個市場，價格通常差一點。TradingView 的 BINANCE:BTCUSDT 是現貨，把來源換成 Binance 現貨就會一致。</li>
                   <li>九轉是連續比較收盤價和 4 根之前的收盤價，數到 9 代表同方向走了一段。只畫數滿 9 的，和目前還在數的。</li>
                   <li>2140 直播常用的看法是日線到週線、對數刻度、下降趨勢線、水平頸線、斐波那契和 RSI。這些做法寫成固定規則測試後都不合格，所以只供看圖。</li>
                 </ul>
@@ -841,19 +843,20 @@
     <div class="block-bar"><h2>幣種資料</h2><i class="block-marks" aria-hidden="true"></i><button class="text-action" type="button" id="coin-dialog-close">關閉 <span aria-hidden="true">×</span></button></div>
     <div class="block-body" id="coin-dialog-body"></div>
   </dialog>
-  <script src="./assets/js/charts.js?v=pages-v20" defer></script>
-  <script src="./assets/js/paper-account.js?v=pages-v20" defer></script>
-  <script src="./assets/js/home.js?v=pages-v20" defer></script>
-  <script src="./assets/js/strategy-fit.js?v=pages-v20" defer></script>
-  <script src="./assets/js/coin-plans.js?v=pages-v20" defer></script>
-  <script src="./assets/js/strategy-chart.js?v=pages-v20" defer></script>
-  <script src="./assets/js/market-overview.js?v=pages-v20" defer></script>
-  <script src="./assets/js/live-market.js?v=pages-v20" defer></script>
-  <script src="./assets/js/coin-detail.js?v=pages-v20" defer></script>
-  <script src="./assets/js/chart-math.js?v=pages-v20" defer></script>
-  <script src="./assets/js/chart-page.js?v=pages-v20" defer></script>
-  <script src="./assets/js/forecasts.js?v=pages-v20" defer></script>
-  <script src="./assets/js/research-traders.js?v=pages-v20" defer></script>
-  <script src="./assets/js/app.js?v=pages-v20" defer></script>
+  <script src="./assets/js/charts.js?v=pages-v21" defer></script>
+  <script src="./assets/js/paper-account.js?v=pages-v21" defer></script>
+  <script src="./assets/js/home.js?v=pages-v21" defer></script>
+  <script src="./assets/js/strategy-fit.js?v=pages-v21" defer></script>
+  <script src="./assets/js/coin-plans.js?v=pages-v21" defer></script>
+  <script src="./assets/js/strategy-chart.js?v=pages-v21" defer></script>
+  <script src="./assets/js/market-overview.js?v=pages-v21" defer></script>
+  <script src="./assets/js/live-market.js?v=pages-v21" defer></script>
+  <script src="./assets/js/coin-detail.js?v=pages-v21" defer></script>
+  <script src="./assets/js/chart-math.js?v=pages-v21" defer></script>
+  <script src="./assets/js/binance-spot.js?v=pages-v21" defer></script>
+  <script src="./assets/js/chart-page.js?v=pages-v21" defer></script>
+  <script src="./assets/js/forecasts.js?v=pages-v21" defer></script>
+  <script src="./assets/js/research-traders.js?v=pages-v21" defer></script>
+  <script src="./assets/js/app.js?v=pages-v21" defer></script>
 </body>
 </html>
