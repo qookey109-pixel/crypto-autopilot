@@ -1,6 +1,6 @@
 /* Movement. Every rule needs .moving on the root element. motion.js sets it unless the system
-   asks for less motion or the reader turned 動態 off. It also puts .enter for a few seconds on
-   a part of the page that comes on the screen. */
+   asks for less motion. It also puts .enter for a few seconds on a part of the page that comes
+   on the screen. */
 
 /* The top of the page: a line is drawn, then the texts rise one after the other. */
 .moving .hero.enter .hero-rule { animation: draw-rule .9s var(--ease) backwards; }
