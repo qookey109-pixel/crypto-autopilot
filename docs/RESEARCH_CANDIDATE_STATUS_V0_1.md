@@ -48,6 +48,22 @@ This inventory follows the [delivery priorities](PAPER_AI_DELIVERY_GOALS_V0_1.md
 
 - **Active addresses over market cap** — Buy the fifth of the coins with the most active addresses for their size and short the opposite fifth. [An earlier draft of the source](https://acfr.aut.ac.nz/__data/assets/pdf_file/0008/690326/CKTZ_CryptoFactors_0907_RoF-format.pdf) reports 1.35 percent a week after 2018 (t 2.21), without costs. The public Coin Metrics files hold both columns for 54 of the 463 planned coins from 2020-08 to 2025-07, with 25 at the start. The idea was tried on made-up prices of those 54 coins with their real listing months, the existing account, costs and all eight checks, as the seventeenth version on these years. With the published strength 10 of 40 markets passed. With the 2.3 percent and wider swings of [a later study](https://arxiv.org/pdf/2510.14435) 1 of 24 passed, and without an effect none of 24. A test would most likely miss a real effect, so none is planned. No real price was compared with the addresses. When each daily value is published and whether it is revised later could not be confirmed. Reconsider only with many more coins.
 
+- **Basis of dated futures** — Buy a coin and short its quarterly future, so that the price gap at the start is the profit at delivery. Binance publishes files of 222 coin-margined quarterly contracts since 2020, for at most ten coins at a time. [A public history](https://algosys.ai/academy/trading/bitcoin-futures-basis) puts the median yearly basis of Bitcoin at 12.9 percent in 2021, 1.7 in 2022, 5.3 in 2023, 10.4 in 2024, 6.2 in 2025 and 3.8 in 2026, before fees and margin. [A report of August 2026](https://www.fxstreet.com/cryptocurrencies/news/the-bitcoin-futures-yield-collapse-once-over-20-now-less-than-treasury-notes-202608031149) puts it below two-year Treasury notes for more than five months. After costs it earns less than idle dollars now, so a pass on old years could not be used. Pionex lists perpetuals but no dated futures were found there. Reconsider when the basis stays above 10 percent a year. No price file was read.
+- **Hour of the day** — [Holding Bitcoin from 22:00 to 24:00 UTC](https://quantpedia.com/strategies/intraday-seasonality-in-bitcoin) is reported at 33 percent a year for 2015 to 2021, without a statement on costs. One trade a day at the 10 bps per side of this project costs 73 percent a year. No test is planned.
+
+### What a new idea needs to pass (2026-12-26)
+
+Significance alone sets a floor. For a normal return the yearly Sharpe ratio after costs that passes with a chance of one half, or of four fifths, is:
+
+| Test | One half | Four fifths |
+| --- | --- | --- |
+| Binance 2020-08 to 2025-07 as the seventeenth version (0.05/17) | 1.2 | 1.6 |
+| Six months of new prices, first version (0.05) | 2.3 | 3.5 |
+| One year of new prices | 1.6 | 2.5 |
+| Two years of new prices | 1.2 | 1.8 |
+
+The other checks, such as a profit in every year, come on top. Compare a published figure with this table, after the costs of this project, before planning a run. Each further version on the same years raises the floor.
+
 ## One-step CPU comparison preflight (2026-12-17)
 
 The [synthetic interface](../src/crypto_autopilot/research/ai_lab_v0_1.py) accepts a single past close window through `prepare_request`. Pass only that request to a forecaster. Keep future labels, the full input digest and the [scoring step](../tests/test_ai_lab_v0_1.py) separate. Use an experiment fingerprint independent of target data. `compare_submissions` checks the complete ordered sequence before scoring. Matching a fingerprint cannot prove which code ran. The following are source inspections only. All three candidates remain pending.
