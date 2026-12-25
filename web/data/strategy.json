@@ -184,17 +184,18 @@
       "research/receipts/2026-12-24-crash-rebound-v0-1-completion.json",
       "research/receipts/2026-12-25-low-volume-reversal-v0-1-completion.json",
       "research/receipts/2026-12-25-dynamic-grid-v0-1-completion.json",
+      "research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.json",
       "research/receipts/2026-12-25-score-models-history-v0-1-completion.json",
       "research/receipts/2026-12-23-trend-ensemble-v0-1-completion.json",
       "research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
     ],
     "summary": {
-      "strategyCount": 32,
-      "versionCount": 33,
+      "strategyCount": 33,
+      "versionCount": 34,
       "latestResearchCounts": {
         "PENDING_VERIFICATION": 3,
         "IN_RESEARCH": 0,
-        "REJECTED": 29,
+        "REJECTED": 30,
         "RESEARCH_QUALIFIED": 0
       },
       "shadowPassedCount": 0,
@@ -2465,6 +2466,61 @@
                   "medianPct": 33.013244758033125,
                   "highestPct": 33.524791392787925,
                   "profitableCount": 4
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "strategyId": "VENUE_FUNDING_GAP",
+        "name": "同一個幣在兩家交易所一多一空，賺取費率差（2023 到 2025 年）",
+        "version": "v0.1",
+        "latest": true,
+        "research": {
+          "state": "REJECTED",
+          "reason": "2 年都有獲利，但交易成本再高一些就會虧損",
+          "sourceStatus": "COMPLETE_REJECTED",
+          "evaluatedOn": "2026-12-26",
+          "evidence": "research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.json",
+          "runId": 51808546129
+        },
+        "shadow": "NO_EVIDENCE",
+        "paper": "NOT_ADMITTED",
+        "metrics": {
+          "basis": "最好的版本（在費率高的一邊放空，最多十個幣）在最差一年的成績，交易數是每種設定的平均",
+          "period": "2023-08-01 至 2025-08-01（不含）",
+          "provider": "binance_usdm",
+          "costs": "含手續費、滑價與資金費率",
+          "netReturnPct": 1.7401458615504017,
+          "winRatePct": null,
+          "maxDrawdownPct": 0.8409379898547176,
+          "sharpe": 7.800645890607908,
+          "profitFactor": null,
+          "tradeCount": 203
+        },
+        "yearlyResults": {
+          "source": "research/receipts/2026-12-26-venue-funding-gap-v0-1-report.json",
+          "yearStarts": [
+            "2023-08-01",
+            "2024-08-01"
+          ],
+          "groups": [
+            {
+              "name": "長線（日 K 線）：在費率高的一邊放空，最多十個幣",
+              "candidateCount": 8,
+              "years": [
+                {
+                  "lowestPct": 9.684214023029103,
+                  "medianPct": 10.799917376904112,
+                  "highestPct": 11.501497848719545,
+                  "profitableCount": 8
+                },
+                {
+                  "lowestPct": -2.5426213550747034,
+                  "medianPct": 2.354585301988543,
+                  "highestPct": 4.092818503660811,
+                  "profitableCount": 7
                 }
               ]
             }

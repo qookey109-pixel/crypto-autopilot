@@ -1,0 +1,120 @@
+{
+  "schema": "qookey-fixed-versions-evaluation-completion-v0.1",
+  "status": "COMPLETE_REJECTED",
+  "date": "2026-12-26",
+  "strategy": "VENUE_FUNDING_GAP",
+  "repository_main_at_execution": "b6630d44a0d38e93dc4d9b851eb6601001fe6d3e",
+  "plan": "config/venue_funding_gap_plan_v0_1.json",
+  "authority_receipt": "research/receipts/2026-12-25-venue-funding-gap-v0-1-authority.json",
+  "workflow": {
+    "path": ".github/workflows/trend-family-evaluation-v0-1.yml",
+    "run_id": 51808546129,
+    "run_attempt": 1,
+    "conclusion": "success",
+    "earlier_runs_without_a_result": []
+  },
+  "report": {
+    "path": "research/receipts/2026-12-26-venue-funding-gap-v0-1-report.json",
+    "sha256": "fe75956f56d4f0dedf9adbd28dfb3207ea65c3a5644c67e8591a217f7a00aa62",
+    "copied_from": "run log"
+  },
+  "source": {
+    "provider": "binance_usdm",
+    "second_provider": "hyperliquid_public_info",
+    "relabeled_as_pionex": false,
+    "provider_requests": 17874,
+    "coin_months": 3584,
+    "candles": 629172,
+    "rows_sha256": "d02ac66d4c9b6ed7cfd1fe8bd1d0ff04289f95197269a034036fbea146d47502",
+    "missing_coin_months": 11,
+    "second_requests": 3538,
+    "second_payments": 1639475,
+    "second_missing_payments": 325,
+    "second_coins_with_enough_volume": 150,
+    "second_rows_sha256": "a11e4767170811b4557a99682246dbf55eb8defd3ce43eff4d8abafb64b0ea8b"
+  },
+  "coverage": {
+    "coins_on_both_exchanges": 145,
+    "coins_with_candles": 181,
+    "splits_at_a_new_price_unit": 0,
+    "tradable_by_year": [
+      {
+        "fewest": 5,
+        "median": 42,
+        "most": 65
+      },
+      {
+        "fewest": 41,
+        "median": 52,
+        "most": 78
+      }
+    ]
+  },
+  "update_period": [
+    "2023-08-01",
+    "2025-08-01"
+  ],
+  "result": {
+    "outcome": "REJECT",
+    "setting_count": 8,
+    "versions": {
+      "VENUE_FUNDING_GAP": {
+        "outcome": "REJECT",
+        "year_return_pct": [
+          10.705410404831216,
+          1.7401458615504017
+        ],
+        "total_return_pct": 12.631846022503247,
+        "total_return_with_stress_costs_pct": -0.8563368335184673,
+        "total_return_without_best_coins_pct": 10.678047759330656,
+        "always_hedged_year_return_pct": [
+          2.0832893174645095,
+          2.3723612598742783
+        ],
+        "always_hedged_total_return_pct": 4.505073726037279,
+        "dollar_interest_total_return_pct": 9.935292728339483,
+        "best_coins": [
+          "FTMUSDT",
+          "DOGEUSDT",
+          "CFXUSDT",
+          "1000PEPEUSDT",
+          "RUNEUSDT"
+        ],
+        "annualized_sharpe": 7.800645890607908,
+        "daily_drawdown_pct": 0.8409379898547176,
+        "worst_day_pct": -0.10718348713884968,
+        "average_exposure": 0.888047195622435,
+        "average_days_held": 18.789073806078147,
+        "share_of_trades_short_on_the_second_exchange": 0.7109261939218524,
+        "year_trades_per_setting": [
+          142.75,
+          202.75
+        ],
+        "result_parts": {
+          "costs_usd": 922.2367286727646,
+          "funding_usd": 2094.472311727122,
+          "liquidations": 0.0,
+          "price_gap_usd": 36.17639914727532
+        },
+        "alpha_used": 0.0071428571428571435,
+        "share_of_coins_with_profit": 0.6538461538461539,
+        "coins_judged": 78,
+        "bootstrap_p_value": 0.001,
+        "failed_checks": [
+          "profit_after_stress_costs"
+        ],
+        "settings_with_profit_in_every_year": 7
+      }
+    }
+  },
+  "decision": "The funding gap of two exchanges is closed on these years. The plan fixed this before the run: no other setting, exchange pair or number of slots is tested on them. The only failed check is the profit after stress costs.",
+  "authority": {
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "model_promotion_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false,
+    "holdout_accessed": false,
+    "r2_accessed": false
+  }
+}
