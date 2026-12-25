@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T20:50:11Z",
+  "display_title": "dashboard: show current Cloud Paper billing evidence",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-billing-dashboard-evidence",
+  "head_sha": "76ccdb33b9d401de9026e6533fb303d9a333c7c6",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36924477359",
+  "id": 36924477359,
+  "log": {
+    "bytes": 22916,
+    "path": "logs/36924477359.log.gz",
+    "sha256": "3b7fe71320d6621f6a70baa21f93cb07d0962e2d03e7301c8f4a1306a5c731b6"
+  },
+  "name": "Dashboard Static Smoke",
+  "path": ".github/workflows/dashboard-static-smoke.yml",
+  "run_attempt": 1,
+  "run_number": 159,
+  "run_started_at": "2026-10-01T20:50:11Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T20:50:25Z"
+}

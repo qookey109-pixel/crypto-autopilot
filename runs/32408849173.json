@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-20T19:28:26Z",
+  "display_title": "maintenance: freeze V0.10 capture-window incident operations",
+  "event": "pull_request",
+  "head_branch": "maintenance/v0-10-capture-window-operations-20260821",
+  "head_sha": "9c2109e8273e0c8248d7030a2e200f5b4b1f284e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32408849173",
+  "id": 32408849173,
+  "log": null,
+  "name": "Validate V0.10 Capture Window Operations",
+  "path": ".github/workflows/validate-v0-10-capture-window-operations.yml",
+  "run_attempt": 1,
+  "run_number": 2,
+  "run_started_at": "2026-08-20T19:28:26Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T18:54:22Z"
+}

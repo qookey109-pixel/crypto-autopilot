@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-09-12T07:59:55Z",
+  "display_title": "CTK 15m Archive Diagnosis V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "e44b810069fc25e34ab5485d0e915d4b010f7b2d",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34682130869",
+  "id": 34682130869,
+  "log": null,
+  "name": "CTK 15m Archive Diagnosis V0.1",
+  "path": ".github/workflows/ctk-archive-diagnosis-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-12T07:59:55Z",
+  "status": "completed",
+  "updated_at": "2026-09-12T08:00:06Z"
+}

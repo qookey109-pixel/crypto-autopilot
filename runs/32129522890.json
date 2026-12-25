@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T10:59:56Z",
+  "display_title": "Add Binance long-horizon funding V0.1",
+  "event": "pull_request",
+  "head_branch": "feature/binance-funding-materialization-v0-1",
+  "head_sha": "5b7274fab4ee4f5c4f88c88fe90a78cb79b06036",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32129522890",
+  "id": 32129522890,
+  "log": null,
+  "name": "Binance Funding Source Proof",
+  "path": ".github/workflows/binance-funding-source-proof.yml",
+  "run_attempt": 1,
+  "run_number": 12,
+  "run_started_at": "2026-08-18T10:59:56Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T07:23:15Z"
+}

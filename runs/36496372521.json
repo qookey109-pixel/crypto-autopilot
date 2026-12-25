@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T23:08:20Z",
+  "display_title": "feat: add bounded Cloud Paper billing evidence snapshot (#630)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "e2e4a911b1fa62c35c6e16a3eb4850e68d23f090",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36496372521",
+  "id": 36496372521,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 317,
+  "run_started_at": "2026-09-28T23:08:20Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T23:08:59Z"
+}

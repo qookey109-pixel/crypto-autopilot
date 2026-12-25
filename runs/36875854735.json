@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T14:22:42Z",
+  "display_title": "fix: preserve Cloud Paper reports across R2 JSON roundtrips (#709)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "bcbbb63bf6ee49c38bcdb34d8616d7312d7c1317",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36875854735",
+  "id": 36875854735,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2707,
+  "run_started_at": "2026-10-01T14:22:42Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T14:24:13Z"
+}

@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-09-18T01:53:50Z",
+  "display_title": "authorize one-shot ZEC real-history read-only research",
+  "event": "push",
+  "head_branch": "codex/bitget-zec-real-history-readonly-v0-1-20260918",
+  "head_sha": "79024974bce30b88f2b89f201f075fe79de873ba",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/35297163219",
+  "id": 35297163219,
+  "log": null,
+  "name": "Bitget MACD ZEC Real History Read-Only V0.1",
+  "path": ".github/workflows/bitget-macd-zec-real-readonly-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-18T01:53:50Z",
+  "status": "completed",
+  "updated_at": "2026-09-18T01:54:24Z"
+}

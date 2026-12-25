@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T09:11:27Z",
+  "display_title": "Add Binance maximum-available coverage discovery",
+  "event": "pull_request",
+  "head_branch": "proof/binance-max-coverage-discovery-v0-1",
+  "head_sha": "9b7cf7a43703f23c3ac3034d1931fd76b6a1c79f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32120274866",
+  "id": 32120274866,
+  "log": null,
+  "name": "Binance Maximum Coverage Discovery",
+  "path": ".github/workflows/binance-max-coverage-discovery.yml",
+  "run_attempt": 1,
+  "run_number": 5,
+  "run_started_at": "2026-08-18T09:11:27Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T07:03:55Z"
+}

@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T12:41:25Z",
+  "display_title": "feat: compact Cloud Paper report step reference (#661)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "4b12f0c9ad508e09d712320111f2e12423b69aca",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36716389930",
+  "id": 36716389930,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 400,
+  "run_started_at": "2026-09-30T12:41:25Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T12:42:07Z"
+}

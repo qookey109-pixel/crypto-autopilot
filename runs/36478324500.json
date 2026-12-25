@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T20:19:04Z",
+  "display_title": "feat: define Cloud Paper storage capacity policy",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "c0041d89a58b2f8c5a0e27341d2365691eafa5e3",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36478324500",
+  "id": 36478324500,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 590,
+  "run_started_at": "2026-09-28T20:19:04Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T20:20:45Z"
+}

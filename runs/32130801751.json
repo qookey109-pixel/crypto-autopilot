@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T11:15:09Z",
+  "display_title": "Add Binance funding coverage discovery V0.1",
+  "event": "pull_request",
+  "head_branch": "feature/binance-funding-coverage-v0-1",
+  "head_sha": "029648e6a474f380d0ba43e0cc86ec47e2076ea1",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32130801751",
+  "id": 32130801751,
+  "log": null,
+  "name": "Funding Coverage Edge Diagnostic",
+  "path": ".github/workflows/hype-funding-edge-diagnostic.yml",
+  "run_attempt": 1,
+  "run_number": 4,
+  "run_started_at": "2026-08-18T11:15:09Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T07:26:29Z"
+}

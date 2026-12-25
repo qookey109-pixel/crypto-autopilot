@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T20:53:03Z",
+  "display_title": "dashboard: show current Cloud Paper billing evidence",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "454b023808cbe2e52e9065b3d10ae12baae427dc",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36924826272",
+  "id": 36924826272,
+  "name": "V0.10 Critical Path Freeze Guard",
+  "path": ".github/workflows/v0-10-critical-path-freeze-guard.yml",
+  "run_attempt": 1,
+  "run_number": 549,
+  "run_started_at": "2026-10-01T20:53:03Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T20:53:12Z"
+}

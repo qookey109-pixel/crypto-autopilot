@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-29T14:37:41Z",
+  "display_title": "Cloud Paper Usage Audit Readiness V0.2",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "21d37a44c6f3c5bba340908705488a05e7a5f7c7",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36584082320",
+  "id": 36584082320,
+  "log": {
+    "bytes": 17511,
+    "path": "logs/36584082320.log.gz",
+    "sha256": "ee81eab1e870519f00974111578974ddc9af45aa8a90b1acb39e0eaf289fe2cc"
+  },
+  "name": "Cloud Paper Usage Audit Readiness V0.2",
+  "path": ".github/workflows/cloud-paper-usage-audit-readiness-v0-2.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-29T14:37:41Z",
+  "status": "completed",
+  "updated_at": "2026-09-29T14:37:53Z"
+}

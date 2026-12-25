@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T09:37:15Z",
+  "display_title": "docs: assess compliant market data sources v0.3",
+  "event": "pull_request",
+  "head_branch": "codex/market-data-source-assessment-v0-3",
+  "head_sha": "b5dbfa5837c378ea61997a402d17d9d81ce24a82",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36843908975",
+  "id": 36843908975,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2660,
+  "run_started_at": "2026-10-01T09:37:15Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T09:38:29Z"
+}

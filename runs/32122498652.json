@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-08-18T09:36:37Z",
+  "display_title": "Add staged Binance multi-year expansion planning",
+  "event": "pull_request",
+  "head_branch": "plan/binance-staged-multiyear-expansion-v0-1",
+  "head_sha": "697d33ca01b4b2ef22dc807a67f5c9f6bc1f9182",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32122498652",
+  "id": 32122498652,
+  "log": null,
+  "name": "Binance Staged Expansion Plan",
+  "path": ".github/workflows/binance-staged-expansion-plan.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-18T09:36:37Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T07:08:21Z"
+}

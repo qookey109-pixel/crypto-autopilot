@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T14:01:46Z",
+  "display_title": "refactor: persist run steps by verified immutable tick reference",
+  "event": "pull_request",
+  "head_branch": "codex/compact-step-tick-reference-v0-2",
+  "head_sha": "49e27a3257f9163c9c39e996b57ca850af273f9f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36726000835",
+  "id": 36726000835,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 720,
+  "run_started_at": "2026-09-30T14:01:46Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T14:02:47Z"
+}

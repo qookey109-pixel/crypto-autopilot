@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-18T02:15:05Z",
+  "display_title": "authorize one-shot public ZEC Binance Vision read-only research v0.2",
+  "event": "push",
+  "head_branch": "codex/bitget-zec-real-history-readonly-v0-1-20260918",
+  "head_sha": "251206ba3d32c327abe09d225f7e256ddebc46c7",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/35298599786",
+  "id": 35298599786,
+  "log": null,
+  "name": "Bitget MACD ZEC Binance Vision Read-Only V0.2",
+  "path": ".github/workflows/bitget-macd-zec-binance-vision-readonly-v0-2.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-18T02:15:05Z",
+  "status": "completed",
+  "updated_at": "2026-09-18T02:27:36Z"
+}

@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-10-01T17:08:32Z",
+  "display_title": "docs: refresh live Cloud Paper status after PR 710",
+  "event": "pull_request",
+  "head_branch": "codex/status-sync-710",
+  "head_sha": "d8b70e28e036b88d0a4f47e8cb4b0689e4235f48",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36897191065",
+  "id": 36897191065,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2712,
+  "run_started_at": "2026-10-01T17:08:32Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T17:09:42Z"
+}

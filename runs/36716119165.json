@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T12:38:59Z",
+  "display_title": "feat: compact Cloud Paper report step reference",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-compact-report-v0-2",
+  "head_sha": "ebf812426dffb0e600fdcb2dcabf05e3f3642be6",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36716119165",
+  "id": 36716119165,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2592,
+  "run_started_at": "2026-09-30T12:38:59Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T12:40:26Z"
+}

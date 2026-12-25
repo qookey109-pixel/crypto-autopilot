@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T02:41:26Z",
+  "display_title": "docs: refresh complete Cloud Paper delivery goal",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-goal-reconcile-20260930",
+  "head_sha": "7b957c496782ad2f46aa08c436b6766c0816ecff",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36660991267",
+  "id": 36660991267,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 678,
+  "run_started_at": "2026-09-30T02:41:26Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T02:42:27Z"
+}

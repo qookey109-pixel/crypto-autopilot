@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-09-12T15:38:58Z",
+  "display_title": "Binance USD-M Crypto Core 100 History V0.1.2 — RETIRED / REPAIR ONLY",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "b4adddad2c5c14aed2c01338b075a323d846653d",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34702866751",
+  "id": 34702866751,
+  "log": null,
+  "name": "Binance USD-M Crypto Core 100 History V0.1.2",
+  "path": ".github/workflows/binance-usdm-detailed-history-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 42,
+  "run_started_at": "2026-09-12T15:38:58Z",
+  "status": "completed",
+  "updated_at": "2026-09-12T15:44:36Z"
+}

@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T18:37:42Z",
+  "display_title": "ci: guard Cloud Paper D1 workflow inventory (#609)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "0de21f67bd8f122933164f4b1f4a91179d9d3d40",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36466532665",
+  "id": 36466532665,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 562,
+  "run_started_at": "2026-09-28T18:37:42Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T18:40:30Z"
+}

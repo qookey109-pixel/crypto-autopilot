@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T23:25:01Z",
+  "display_title": "docs: sync live status after PR 734",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "8b657c24255bc140f5420f4010e4955dcdca5c8c",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36940683505",
+  "id": 36940683505,
+  "name": "V0.10 Critical Path Freeze Guard",
+  "path": ".github/workflows/v0-10-critical-path-freeze-guard.yml",
+  "run_attempt": 1,
+  "run_number": 560,
+  "run_started_at": "2026-10-01T23:25:01Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T23:25:10Z"
+}

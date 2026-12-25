@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T10:20:35Z",
+  "display_title": "Record merged Cloud Paper V0.3 status synchronization (#700)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "068a09b99dd2fbd11f71a7eda4ab47db8223a5af",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36848531664",
+  "id": 36848531664,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 485,
+  "run_started_at": "2026-10-01T10:20:35Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T10:21:10Z"
+}

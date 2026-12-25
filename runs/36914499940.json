@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T19:28:09Z",
+  "display_title": "feat: prepare shared D1 admission lifecycle v0.3",
+  "event": "pull_request",
+  "head_branch": "codex/shared-d1-lifecycle-v0-3",
+  "head_sha": "f1d8d65bf053349b76d2edcfb104e6eafddc533b",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36914499940",
+  "id": 36914499940,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 857,
+  "run_started_at": "2026-10-01T19:28:09Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T19:29:03Z"
+}

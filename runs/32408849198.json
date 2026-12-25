@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-20T19:28:26Z",
+  "display_title": "maintenance: freeze V0.10 capture-window incident operations",
+  "event": "pull_request",
+  "head_branch": "maintenance/v0-10-capture-window-operations-20260821",
+  "head_sha": "9c2109e8273e0c8248d7030a2e200f5b4b1f284e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32408849198",
+  "id": 32408849198,
+  "log": null,
+  "name": "Provider Equivalence V0.8 Render Metadata Capture Scaffold",
+  "path": ".github/workflows/provider-equivalence-v0-8-render-metadata-capture.yml",
+  "run_attempt": 1,
+  "run_number": 37,
+  "run_started_at": "2026-08-20T19:28:26Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T18:54:20Z"
+}

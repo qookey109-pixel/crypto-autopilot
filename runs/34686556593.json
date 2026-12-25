@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-12T09:42:37Z",
+  "display_title": "Merge PR #284: characterize CTK lifecycle archive shape v0.3",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "2ff32d55fbcddd54053c1338467e835b11a7c5a8",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34686556593",
+  "id": 34686556593,
+  "name": "Dashboard GitHub Pages",
+  "path": ".github/workflows/dashboard-github-pages.yml",
+  "run_attempt": 1,
+  "run_number": 384,
+  "run_started_at": "2026-09-12T09:42:37Z",
+  "status": "completed",
+  "updated_at": "2026-09-12T09:43:09Z"
+}

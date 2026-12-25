@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T18:39:27Z",
+  "display_title": "feat: add bounded shared writer admission capacity v0.2",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "523b2cbed62ad451f06f1decdd2e5469bd3e49e5",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36908452036",
+  "id": 36908452036,
+  "name": "V0.10 Critical Path Freeze Guard",
+  "path": ".github/workflows/v0-10-critical-path-freeze-guard.yml",
+  "run_attempt": 1,
+  "run_number": 540,
+  "run_started_at": "2026-10-01T18:39:27Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T18:39:35Z"
+}

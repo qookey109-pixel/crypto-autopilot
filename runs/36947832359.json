@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-02T00:48:28Z",
+  "display_title": "docs: sync live status after Cloud Maintenance fix",
+  "event": "pull_request",
+  "head_branch": "codex/live-checkpoint-742-20261002",
+  "head_sha": "2e8549cdf715514d6b7a3c8db033f6d30d1ffb59",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36947832359",
+  "id": 36947832359,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2796,
+  "run_started_at": "2026-10-02T00:48:28Z",
+  "status": "completed",
+  "updated_at": "2026-10-02T00:49:29Z"
+}

@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-09-10T01:07:10Z",
+  "display_title": "Provider Equivalence V0.12 Successor Metadata Capture",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "f9f9d7f71953195277e487f9ffde94d3cc075af9",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34424167855",
+  "id": 34424167855,
+  "log": null,
+  "name": "Provider Equivalence V0.12 Successor Metadata Capture",
+  "path": ".github/workflows/provider-equivalence-v0-12-successor-metadata-capture.yml",
+  "run_attempt": 1,
+  "run_number": 45,
+  "run_started_at": "2026-09-10T01:07:10Z",
+  "status": "completed",
+  "updated_at": "2026-12-25T09:09:23Z"
+}

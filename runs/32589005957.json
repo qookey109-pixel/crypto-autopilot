@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-22T17:51:39Z",
+  "display_title": "Binance Spot R2 Monthly Governance V0.5",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "b371b9664be1ec517ab1cd7d321673c70f87c4c3",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32589005957",
+  "id": 32589005957,
+  "log": null,
+  "name": "Binance Spot R2 Monthly Governance V0.5",
+  "path": ".github/workflows/binance-spot-r2-monthly-governance-v0-5.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-22T17:51:39Z",
+  "status": "completed",
+  "updated_at": "2026-12-20T02:15:45Z"
+}

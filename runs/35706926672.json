@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-22T08:49:39Z",
+  "display_title": "Merge pull request #440 from qookey109-pixel/maintenance/liquidation-…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "4767ae2651d80b9465affc416ac71efa1022d6b4",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/35706926672",
+  "id": 35706926672,
+  "name": "V0.10 Critical Path Freeze Guard",
+  "path": ".github/workflows/v0-10-critical-path-freeze-guard.yml",
+  "run_attempt": 1,
+  "run_number": 274,
+  "run_started_at": "2026-09-22T08:49:39Z",
+  "status": "completed",
+  "updated_at": "2026-09-22T08:49:49Z"
+}

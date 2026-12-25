@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T19:47:52Z",
+  "display_title": "fix: enforce canonical UTC day for shared writer budgets",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "2ad53494fb0bb114ae9cfd93cf8d30a0352f5e1c",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36916920187",
+  "id": 36916920187,
+  "name": "V0.10 Critical Path Freeze Guard",
+  "path": ".github/workflows/v0-10-critical-path-freeze-guard.yml",
+  "run_attempt": 1,
+  "run_number": 545,
+  "run_started_at": "2026-10-01T19:47:52Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T19:48:04Z"
+}

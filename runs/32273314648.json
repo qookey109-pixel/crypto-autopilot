@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-19T15:59:30Z",
+  "display_title": "Merge pull request #122 from qookey109-pixel/cloud/v0-8-secret-handsh…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "5991931fac032e7a509a72ac9d9a4d551c531d87",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32273314648",
+  "id": 32273314648,
+  "log": null,
+  "name": "Validate V0.8 Shared Relay Secret Preflight",
+  "path": ".github/workflows/validate-v0-8-shared-secret-preflight.yml",
+  "run_attempt": 1,
+  "run_number": 5,
+  "run_started_at": "2026-08-19T15:59:30Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T12:36:28Z"
+}

@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T23:21:53Z",
+  "display_title": "Cloud Paper Billing Evidence Readiness V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "d4580c1142f9ddadb92cacc810f29bc1988a39df",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36497596228",
+  "id": 36497596228,
+  "log": {
+    "bytes": 2901,
+    "path": "logs/36497596228.log.gz",
+    "sha256": "5a1b8cb7117242922b61bbbae3962a2bbbccb7271c37678594cacb52666bf121"
+  },
+  "name": "Cloud Paper Billing Evidence Readiness V0.1",
+  "path": ".github/workflows/cloud-paper-billing-evidence-readiness-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-28T23:21:53Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T23:22:03Z"
+}

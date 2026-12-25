@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T16:25:47Z",
+  "display_title": "Add gated Binance Funding R2 materializer V0.1",
+  "event": "pull_request",
+  "head_branch": "feature/binance-funding-r2-materializer-v0-1-main",
+  "head_sha": "d352ea69907feb1fdb184c2acbcbcbd36ca59430",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32160244675",
+  "id": 32160244675,
+  "log": null,
+  "name": "Binance Funding R2 Cadence Diagnostic",
+  "path": ".github/workflows/binance-funding-r2-cadence-diagnostic.yml",
+  "run_attempt": 1,
+  "run_number": 5,
+  "run_started_at": "2026-08-18T16:25:47Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T08:36:14Z"
+}

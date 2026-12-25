@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-29T02:43:41Z",
+  "display_title": "Cloud Paper One-Time Billing Evidence V0.1",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "414cf9a0a3b60612f9d1e09d7c5d29d76b05455e",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36513941565",
+  "id": 36513941565,
+  "log": {
+    "bytes": 21929,
+    "path": "logs/36513941565.log.gz",
+    "sha256": "3d42110cdaf5f118431a08d1044104ec31510490fa96ab23a0ceb2464bd01988"
+  },
+  "name": "Cloud Paper One-Time Billing Evidence V0.1",
+  "path": ".github/workflows/cloud-paper-billing-evidence-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-29T02:43:41Z",
+  "status": "completed",
+  "updated_at": "2026-09-29T02:43:53Z"
+}

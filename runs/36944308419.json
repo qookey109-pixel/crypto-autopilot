@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-02T00:06:32Z",
+  "display_title": "Merge pull request #739 from qookey109-pixel/codex/cloud-paper-live-s…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "beb82489479c014d38cd1737f2d1854ab9913532",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36944308419",
+  "id": 36944308419,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 595,
+  "run_started_at": "2026-10-02T00:06:32Z",
+  "status": "completed",
+  "updated_at": "2026-10-02T00:07:13Z"
+}

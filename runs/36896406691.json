@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T17:02:12Z",
+  "display_title": "feat: assemble guarded Cloud Paper runtime adapters (#710)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "94177124088dbce3ea37b7c4aa1c9b659ee6038c",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36896406691",
+  "id": 36896406691,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 518,
+  "run_started_at": "2026-10-01T17:02:12Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T17:02:40Z"
+}

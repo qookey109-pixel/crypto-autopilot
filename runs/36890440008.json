@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T16:14:04Z",
+  "display_title": "feat: assemble guarded Cloud Paper runtime adapters",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-runtime-adapters",
+  "head_sha": "49efe9cf4e71b111dd8ce4ff48bd09f65e927fcd",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36890440008",
+  "id": 36890440008,
+  "name": "Dashboard GitHub Pages",
+  "path": ".github/workflows/dashboard-github-pages.yml",
+  "run_attempt": 1,
+  "run_number": 1229,
+  "run_started_at": "2026-10-01T16:14:04Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T16:16:45Z"
+}

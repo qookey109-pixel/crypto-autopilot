@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-09-11T04:48:38Z",
+  "display_title": "Pionex Historical Reach Discovery V0.3",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "6a7aad2aa4c9d8445209d77b32a4c1698d9984ef",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34563589773",
+  "id": 34563589773,
+  "log": null,
+  "name": "Pionex Historical Reach Discovery V0.3",
+  "path": ".github/workflows/pionex-historical-reach-v0-3.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-11T04:48:38Z",
+  "status": "completed",
+  "updated_at": "2026-09-11T04:49:07Z"
+}

@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-19T03:25:52Z",
+  "display_title": "診斷 GitHub macOS/Windows/Ubuntu → Binance USD-M transport",
+  "event": "pull_request",
+  "head_branch": "diagnostic/v0-2-binance-runner-transport-matrix-20260819",
+  "head_sha": "e8e807a264b15188cb88bbc9378723cd0928ecef",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32212113839",
+  "id": 32212113839,
+  "log": null,
+  "name": "Diagnose Binance USD-M Runner Transport Matrix",
+  "path": ".github/workflows/diagnose-binance-usdm-runner-transport-matrix.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-19T03:25:52Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T10:21:24Z"
+}

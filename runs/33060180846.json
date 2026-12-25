@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-08-27T09:47:47Z",
+  "display_title": "Provider Equivalence V0.10 Render Metadata Capture",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "49c6bedb1e79e20963519b7f344762129669feb9",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/33060180846",
+  "id": 33060180846,
+  "log": null,
+  "name": "Provider Equivalence V0.10 Render Metadata Capture",
+  "path": ".github/workflows/provider-equivalence-v0-10-render-metadata-capture.yml",
+  "run_attempt": 1,
+  "run_number": 21,
+  "run_started_at": "2026-08-27T09:47:47Z",
+  "status": "completed",
+  "updated_at": "2026-12-21T00:46:53Z"
+}

@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-10T18:21:24Z",
+  "display_title": "Pionex Bounded Capacity Pilot V0.2",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "9319455c2e392b9dc3b42ba3c570d8e6321e6623",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34513815680",
+  "id": 34513815680,
+  "log": null,
+  "name": "Pionex Bounded Capacity Pilot V0.2",
+  "path": ".github/workflows/pionex-historical-research-execution-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 4,
+  "run_started_at": "2026-09-10T18:21:24Z",
+  "status": "completed",
+  "updated_at": "2026-12-25T16:01:19Z"
+}

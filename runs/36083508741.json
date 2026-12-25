@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-25T01:47:07Z",
+  "display_title": "Merge pull request #498 from qookey109-pixel/codex/cloud-only-mainten…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "cd39f99909c5dadba7f446ccb1ccb61947ca569f",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36083508741",
+  "id": 36083508741,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 268,
+  "run_started_at": "2026-09-25T01:47:07Z",
+  "status": "completed",
+  "updated_at": "2026-09-25T01:48:50Z"
+}

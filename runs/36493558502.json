@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T22:38:11Z",
+  "display_title": "guard Cloud Paper D1 REST source boundary",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-d1-source-boundary-20260929",
+  "head_sha": "3e2c67b0848eb541c43f54a47f7c6edb267a5632",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36493558502",
+  "id": 36493558502,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2501,
+  "run_started_at": "2026-09-28T22:38:11Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T22:39:30Z"
+}

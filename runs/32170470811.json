@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T18:20:32Z",
+  "display_title": "診斷目前 R2 Bucket 實際容量",
+  "event": "pull_request",
+  "head_branch": "diagnostic/r2-bucket-usage-20260819",
+  "head_sha": "615fdcbd4a88f018212f06ca41eb3c7aab1e8463",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32170470811",
+  "id": 32170470811,
+  "log": null,
+  "name": "Diagnose R2 Bucket Usage",
+  "path": ".github/workflows/diagnose-r2-bucket-usage.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-18T18:20:32Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T08:59:01Z"
+}

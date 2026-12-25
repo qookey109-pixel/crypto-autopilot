@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-10-01T19:45:47Z",
+  "display_title": "fix: enforce canonical UTC day for shared writer budgets",
+  "event": "pull_request",
+  "head_branch": "codex/shared-writer-utc-day-guard",
+  "head_sha": "36c8f6f62ed24e97ef4c7106153c3ed73e303ec9",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36916665652",
+  "id": 36916665652,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 549,
+  "run_started_at": "2026-10-01T19:45:47Z",
+  "status": "completed",
+  "updated_at": "2026-10-01T19:46:19Z"
+}

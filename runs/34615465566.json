@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-11T15:19:44Z",
+  "display_title": "BTC Fixed Sample Simulation V0.1 — RETIRED",
+  "event": "workflow_run",
+  "head_branch": "main",
+  "head_sha": "25cdf4a9cf66749885fb7b5c33046330870d19d8",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/34615465566",
+  "id": 34615465566,
+  "log": null,
+  "name": "BTC Fixed Sample Simulation V0.1",
+  "path": ".github/workflows/simulation-btc-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-09-11T15:19:44Z",
+  "status": "completed",
+  "updated_at": "2026-09-11T15:20:04Z"
+}

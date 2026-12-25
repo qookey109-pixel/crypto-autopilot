@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T11:47:02Z",
+  "display_title": "chore: profile synthetic Cloud Paper persistence size",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-storage-profile",
+  "head_sha": "75e766a534e29b89be1ab96dce860964bfe66ef8",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36710655801",
+  "id": 36710655801,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2585,
+  "run_started_at": "2026-09-30T11:47:02Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T11:48:25Z"
+}

@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T06:55:40Z",
+  "display_title": "Add Binance Vision to R2 bounded proof",
+  "event": "pull_request",
+  "head_branch": "proof/binance-vision-r2-v0-1",
+  "head_sha": "394b3b4f52475f49aca0a3db91b20f30ef1a6a2d",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32109048193",
+  "id": 32109048193,
+  "log": null,
+  "name": "Binance Vision R2 Proof",
+  "path": ".github/workflows/binance-vision-r2-proof.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-18T06:55:40Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T06:39:01Z"
+}

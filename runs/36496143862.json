@@ -1,0 +1,24 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T23:05:50Z",
+  "display_title": "feat: add bounded Cloud Paper billing evidence snapshot",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-billing-snapshot-20260929",
+  "head_sha": "e204e4062b448f2d19a5bf98afbe3986dc1dded9",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36496143862",
+  "id": 36496143862,
+  "log": {
+    "bytes": 19184,
+    "path": "logs/36496143862.log.gz",
+    "sha256": "73a61d1c97447304e3566ca836d4b1329ec06ee806053a40a201910b849ed602"
+  },
+  "name": "BTC Fixed Sample Simulation V0.1 — RETIRED",
+  "path": ".github/workflows/simulation-btc-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 125,
+  "run_started_at": "2026-09-28T23:05:50Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T23:06:00Z"
+}

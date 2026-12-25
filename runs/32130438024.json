@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-08-18T11:10:47Z",
+  "display_title": "Add Binance funding coverage discovery V0.1",
+  "event": "pull_request",
+  "head_branch": "feature/binance-funding-coverage-v0-1",
+  "head_sha": "96576468a3ae4af5d957e85e570a862d5b20a668",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32130438024",
+  "id": 32130438024,
+  "log": null,
+  "name": "Binance Funding Coverage Discovery",
+  "path": ".github/workflows/binance-funding-coverage.yml",
+  "run_attempt": 1,
+  "run_number": 2,
+  "run_started_at": "2026-08-18T11:10:47Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T07:25:42Z"
+}

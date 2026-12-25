@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T21:55:00Z",
+  "display_title": "docs: sync Cloud Paper status after PR #624 (#625)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "5efdc045690b320aed47a68e5ff52f0119f912a0",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36489202158",
+  "id": 36489202158,
+  "name": "Security Visibility — Dependencies & SBOM",
+  "path": ".github/workflows/security-visibility-dependencies.yml",
+  "run_attempt": 1,
+  "run_number": 300,
+  "run_started_at": "2026-09-28T21:55:00Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T21:55:30Z"
+}

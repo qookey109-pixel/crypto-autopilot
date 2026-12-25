@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-30T04:11:52Z",
+  "display_title": "docs: consolidate verified Cloud Paper goal and delivery order (#652)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "095aba2c80b9ad710523875b1f45381646e61b75",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36667740375",
+  "id": 36667740375,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2569,
+  "run_started_at": "2026-09-30T04:11:52Z",
+  "status": "completed",
+  "updated_at": "2026-09-30T04:13:10Z"
+}

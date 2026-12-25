@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "failure",
+  "created_at": "2026-08-19T03:13:47Z",
+  "display_title": "Merge pull request #95 from qookey109-pixel/implementation/v0-2-forwa…",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "f5df54d8e834f1a702eab4ab06d23837cbab02bc",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32211389329",
+  "id": 32211389329,
+  "log": null,
+  "name": "Provider Equivalence V0.2 Metadata Capture",
+  "path": ".github/workflows/provider-equivalence-v0-2-metadata-capture.yml",
+  "run_attempt": 1,
+  "run_number": 2,
+  "run_started_at": "2026-08-19T03:13:47Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T10:20:12Z"
+}

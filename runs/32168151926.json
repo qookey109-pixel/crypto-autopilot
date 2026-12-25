@@ -1,0 +1,20 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-08-18T17:54:59Z",
+  "display_title": "執行 Binance Funding V0.2 精確 R2 Materialization (#78)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "1b4addbc07dc2fbb37d09a6b620cc48a8be9849a",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/32168151926",
+  "id": 32168151926,
+  "log": null,
+  "name": "Binance Funding R2 V0.2 Materialization",
+  "path": ".github/workflows/binance-funding-r2-v0-2-materialize.yml",
+  "run_attempt": 1,
+  "run_number": 1,
+  "run_started_at": "2026-08-18T17:54:59Z",
+  "status": "completed",
+  "updated_at": "2026-12-19T08:54:31Z"
+}

@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T23:05:50Z",
+  "display_title": "feat: add bounded Cloud Paper billing evidence snapshot",
+  "event": "pull_request",
+  "head_branch": "codex/cloud-paper-billing-snapshot-20260929",
+  "head_sha": "e204e4062b448f2d19a5bf98afbe3986dc1dded9",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36496143925",
+  "id": 36496143925,
+  "name": "Security Visibility — CodeQL",
+  "path": ".github/workflows/security-visibility-codeql.yml",
+  "run_attempt": 1,
+  "run_number": 629,
+  "run_started_at": "2026-09-28T23:05:50Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T23:06:48Z"
+}

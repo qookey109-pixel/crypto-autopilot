@@ -1,0 +1,19 @@
+{
+  "archived_at": "2026-12-25T18:04:01Z",
+  "artifacts": [],
+  "conclusion": "success",
+  "created_at": "2026-09-28T07:05:37Z",
+  "display_title": "feat: add Cloud Paper non-access preflight (#569)",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "abe94ebbe138445a8d64a15a8165148d84c09e52",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36389778241",
+  "id": 36389778241,
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "run_attempt": 1,
+  "run_number": 2347,
+  "run_started_at": "2026-09-28T07:05:37Z",
+  "status": "completed",
+  "updated_at": "2026-09-28T07:06:57Z"
+}
