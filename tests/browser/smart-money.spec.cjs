@@ -33,10 +33,28 @@ test("the overview shows which coin a named person bought or sold, with the sour
   await expect(events.nth(2)).toContainText("從交易所提出 穩定幣");
   await expect(events.nth(2)).toContainText("<b>Jin</b>");
   await expect(events.nth(2).getByRole("link")).toHaveCount(0);
+  const more = page.locator("#smart-more");
+  if (await more.isVisible()) await more.click();
   await expect(page.locator("#smart-people > li").nth(1)).toContainText("查不到最近的買賣");
   await expect(page.locator("#smart-statements")).toContainText("Santa Baby");
   await expect(page.locator("#smart-warnings")).toContainText("ZachXBT accuses a team");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("a phone shows the three newest trades until the rest is asked for", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const full = view();
+  full.events = Array.from({ length: 8 }, () => event({ title: "Arthur Hayes adds another 15,625 VVV tokens to his position, at an average entry price of $31.08." }));
+  await page.route("**/data/smart-money.json", route => route.fulfill({ json: full }));
+  await page.goto("./", { waitUntil: "networkidle" });
+  await expect(page.locator("#smart-events > li:visible")).toHaveCount(3);
+  await expect(page.locator("#smart-people")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(5);
+  await page.getByRole("button", { name: "看全部動態" }).click();
+  await expect(page.locator("#smart-events > li:visible")).toHaveCount(8);
+  await expect(page.locator("#smart-warnings")).toBeVisible();
+  await page.getByRole("button", { name: "收起" }).click();
+  await expect(page.locator("#smart-people")).toBeHidden();
 });
 
 test("smart money that is old, missing or claims authority is never shown as new", async ({ page }) => {
