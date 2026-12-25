@@ -1,0 +1,1120 @@
+{
+  "schema": "qookey-venue-funding-gap-plan-v0.1",
+  "status_date": "2026-12-25",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2026-12-25-venue-funding-gap-v0-1-authority.json",
+  "purpose": "Test once whether the difference between the funding of one coin on two exchanges pays for holding equal and opposite positions on both.",
+  "why_a_new_direction": [
+    "53 results are rejected. Most of them bet on a direction or rank coins by price, and their profits end in 2021.",
+    "The two hedged funding tests came closest. They earn the whole funding rate of one exchange, which was low after 2021.",
+    "This strategy earns a gap between two rates. It can earn while funding itself is low or negative, and either exchange can be the short side. No earlier test used prices or funding of a second exchange."
+  ],
+  "source": {
+    "publications": [
+      "The Two-Tiered Structure of Cryptocurrency Funding Rate Markets, Mathematics 2026, https://www.mdpi.com/2227-7390/14/2/346: 26 exchanges in eight days of 2025. Wide gaps are common between central and decentralized exchanges, but only 8 of the 20 widest paid after costs.",
+      "mtrinkner, crypto-funding, https://github.com/mtrinkner/crypto-funding: Hyperliquid against dYdX, 2024 to 2026, with borrowed size. 6.5 percent a year above Treasury bills before trading costs and 1.1 percent after them. All three of its own checks failed."
+    ],
+    "reading": "The public evidence is mixed, and costs decide. A pass is possible but not expected."
+  },
+  "known_when_written": [
+    "The settings, slots and checks are those of the hedged funding tests. None was changed for this idea.",
+    "Of the second exchange, daily candles were read once to count the coins and their dollar volume, and time stamps of candles and payments of seven coins were checked for gaps. No gap, funding sum or return was calculated.",
+    "It is public knowledge that funding on Hyperliquid was often higher than on Binance in 2024. The rules are therefore not blind to the market.",
+    "Six earlier versions used 2023-08 to 2025-07 on Binance, and several plans used the same years on Pionex. All were rejected.",
+    "The module was tried on made-up prices of 60 coins. None of 16 markets without a lasting gap passed. With gaps that usually reach 30 or 45 percent a year, all 16 passed, and with 20 percent none of 8, because the higher costs then take the profit."
+  ],
+  "data": {
+    "provider": "binance_usdm",
+    "delivery": "binance_vision_public_monthly",
+    "relabeled_as_pionex": false,
+    "source_interval": "4h",
+    "start_utc": "2023-04-01T00:00:00Z",
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "coin_rule": "Every coin of config/learned_rank_later_years_plan_v0_1.json that Hyperliquid also listed before 2025-08, including coins that disappeared later on either exchange. Hyperliquid writes k where Binance writes 1000.",
+    "funding_timestamp_tolerance_ms": 50,
+    "maximum_missing_month_share": 0.05,
+    "maximum_open_to_previous_close_ratio": 2.0,
+    "gaps": "A missing month splits a coin into separate parts. A missing candle of the second exchange stays missing. Nothing is filled in.",
+    "failed_request": "STOP_WITHOUT_RESULT",
+    "r2_access": false,
+    "raw_data_persisted": false,
+    "second_venue": {
+      "provider": "hyperliquid_public_info",
+      "url": "https://api.hyperliquid.xyz/info",
+      "interval": "8h",
+      "why_8_hours": "The exchange serves its last 5000 candles only. Candles of 8 hours reach back to 2023, those of 4 hours do not.",
+      "start_utc": "2023-05-12T00:00:00Z",
+      "why_this_start": "The first full day with candles and payments.",
+      "funding_start_utc": "2023-07-20T00:00:00Z",
+      "why_this_funding_start": "In June 2023 the exchange paid every 8 hours for some weeks. The payments are read from the time after that, 12 days before the first possible trade.",
+      "funding_timestamp_tolerance_ms": 120000,
+      "maximum_missing_payment_share": 0.02,
+      "weight_per_minute": 1000,
+      "weight_limit_of_the_provider": 1200,
+      "weight_source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits",
+      "maximum_requests": 4500,
+      "names": {
+        "1000BONKUSDT": "kBONK",
+        "1000FLOKIUSDT": "kFLOKI",
+        "1000LUNCUSDT": "kLUNC",
+        "1000PEPEUSDT": "kPEPE",
+        "1000SHIBUSDT": "kSHIB"
+      }
+    },
+    "coin_count": 182,
+    "coins": [
+      {
+        "symbol": "1000BONKUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "1000FLOKIUSDT",
+        "first_month": "2023-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "1000LUNCUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "first_month": "2023-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "1000SHIBUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AAVEUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ACEUSDT",
+        "first_month": "2023-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ADAUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AEROUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AI16ZUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AIUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AIXBTUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ALGOUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ALTUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ANIMEUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "APEUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "APTUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ARKUSDT",
+        "first_month": "2023-09",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ARUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ATOMUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AVAXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "AXSUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BABYUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BADGERUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BANANAUSDT",
+        "first_month": "2024-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BCHUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BERAUSDT",
+        "first_month": "2025-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BIGTIMEUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BIOUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BLURUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BLZUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BNBUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BNTUSDT",
+        "first_month": "2023-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BOMEUSDT",
+        "first_month": "2024-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BRETTUSDT",
+        "first_month": "2024-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BSVUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "BTCUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CAKEUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CATIUSDT",
+        "first_month": "2024-09",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CELOUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CFXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CHILLGUYUSDT",
+        "first_month": "2024-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "COMPUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CRVUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "CYBERUSDT",
+        "first_month": "2023-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "DASHUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "DOGEUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "DOTUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "DYDXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "DYMUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "EIGENUSDT",
+        "first_month": "2024-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ENAUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ENSUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ETCUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ETHFIUSDT",
+        "first_month": "2024-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ETHUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FARTCOINUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FETUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FILUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FTMUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FTTUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "FXSUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GALAUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GASUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GMTUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GMXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GOATUSDT",
+        "first_month": "2024-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GRASSUSDT",
+        "first_month": "2024-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "GRIFFAINUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "HBARUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "HMSTRUSDT",
+        "first_month": "2024-09",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "HYPERUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ICPUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ILVUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "IMXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "INITUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "INJUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "IOTAUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "IOUSDT",
+        "first_month": "2024-06",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "IPUSDT",
+        "first_month": "2025-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "JTOUSDT",
+        "first_month": "2023-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "JUPUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "KAITOUSDT",
+        "first_month": "2025-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "KASUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LAYERUSDT",
+        "first_month": "2025-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LDOUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LINKUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LISTAUSDT",
+        "first_month": "2024-06",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LOOMUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "LTCUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MANTAUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MATICUSDT",
+        "first_month": "2023-04",
+        "last_month": "2024-09"
+      },
+      {
+        "symbol": "MAVIAUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MAVUSDT",
+        "first_month": "2023-06",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MELANIAUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MEMEUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MEUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MEWUSDT",
+        "first_month": "2024-06",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MINAUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MKRUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MOODENGUSDT",
+        "first_month": "2024-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MORPHOUSDT",
+        "first_month": "2024-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MOVEUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "MYROUSDT",
+        "first_month": "2024-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NEARUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NEIROETHUSDT",
+        "first_month": "2024-09",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NEOUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NILUSDT",
+        "first_month": "2025-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NOTUSDT",
+        "first_month": "2024-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "NTRNUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "OGNUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "OMNIUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "OMUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ONDOUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "OPUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ORBSUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ORDIUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PAXGUSDT",
+        "first_month": "2025-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PENDLEUSDT",
+        "first_month": "2023-07",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PENGUUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PEOPLEUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PIXELUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PNUTUSDT",
+        "first_month": "2024-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "POLUSDT",
+        "first_month": "2024-09",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "POLYXUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "POPCATUSDT",
+        "first_month": "2024-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PROMPTUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PUMPUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "PYTHUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "RDNTUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "RENDERUSDT",
+        "first_month": "2024-07",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "REZUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "RNDRUSDT",
+        "first_month": "2023-04",
+        "last_month": "2024-07"
+      },
+      {
+        "symbol": "RSRUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "RUNEUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SAGAUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SANDUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SCRUSDT",
+        "first_month": "2024-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SEIUSDT",
+        "first_month": "2023-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SNXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SOLUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SPXUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "STGUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "STRAXUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "STXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SUIUSDT",
+        "first_month": "2023-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SUPERUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "SUSHIUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TAOUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TIAUSDT",
+        "first_month": "2023-10",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TNSRUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TONUSDT",
+        "first_month": "2024-03",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TRBUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TRUMPUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TRXUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TSTUSDT",
+        "first_month": "2025-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "TURBOUSDT",
+        "first_month": "2024-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "UMAUSDT",
+        "first_month": "2023-05",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "UNIUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "USTCUSDT",
+        "first_month": "2023-11",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "USUALUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "VINEUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "VIRTUALUSDT",
+        "first_month": "2024-12",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "VVVUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "WCTUSDT",
+        "first_month": "2025-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "WIFUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "WLDUSDT",
+        "first_month": "2023-07",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "WUSDT",
+        "first_month": "2024-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "XAIUSDT",
+        "first_month": "2024-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "XLMUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "XMRUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "XRPUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "YGGUSDT",
+        "first_month": "2023-08",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZENUSDT",
+        "first_month": "2023-04",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZEREBROUSDT",
+        "first_month": "2025-01",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZETAUSDT",
+        "first_month": "2024-02",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZKUSDT",
+        "first_month": "2024-06",
+        "last_month": "2025-07"
+      },
+      {
+        "symbol": "ZROUSDT",
+        "first_month": "2024-06",
+        "last_month": "2025-07"
+      }
+    ]
+  },
+  "partitions": {
+    "year_boundaries_utc": [
+      "2023-08-01T00:00:00Z",
+      "2024-08-01T00:00:00Z",
+      "2025-08-01T00:00:00Z"
+    ],
+    "why_two_years": "The second exchange has no funding before 2023-05.",
+    "closed_year": "2025-08-01 to 2026-07-31 is not downloaded.",
+    "replacement_holdout_accessed": false
+  },
+  "eligibility": {
+    "decided": "MONTHLY_FROM_EARLIER_DAYS_ONLY",
+    "minimum_history_days": 90,
+    "volume_median_days": 30,
+    "minimum_median_daily_volume_usd": 100000
+  },
+  "costs_bps_per_side": {
+    "base": {
+      "fee": 5.0,
+      "slippage": 5.0,
+      "second_fee": 5.0,
+      "second_slippage": 10.0
+    },
+    "stress": {
+      "fee": 10.0,
+      "slippage": 15.0,
+      "second_fee": 10.0,
+      "second_slippage": 25.0
+    },
+    "source": "The first leg pays the taker fee of Pionex. Hyperliquid takes 0.045 percent from takers without a discount, and less before 2025-05, rounded up here. The slippage of the second leg is the one of the spot leg in config/hedged_funding_plan_v0_1.json, because its order books are thinner. It is an assumption.",
+    "round_trip": "Opening and closing both legs costs four fills, 50 bps of one leg or 25 bps of the account at base cost."
+  },
+  "trial_registry": {
+    "registry_config": "config/strategy_research_loop_v0_1.json",
+    "registry_sha256": "a72fd246aad74b8715d1128064be35362cdc2176a738fb9256c2c66e9c76b654",
+    "candidate_count_by_family": {
+      "trend_following": 24,
+      "breakout": 36,
+      "mean_reversion": 36
+    }
+  },
+  "strategy": {
+    "family": "venue_funding_gap",
+    "settings": 8,
+    "parameters": {
+      "lookback_days": [
+        3,
+        7
+      ],
+      "entry_yearly_rate": [
+        0.1,
+        0.2
+      ],
+      "exit_yearly_rate": [
+        0.0,
+        0.05
+      ]
+    },
+    "slots": 10,
+    "combination": "Each setting holds an equal share of the money. No setting is chosen.",
+    "account": "Each setting splits its money into ten equal slots at the start of a year. One slot holds both legs of one coin. A slot keeps its own result until the year ends, and an empty slot is cash.",
+    "entry": "At the daily close, the funding of the last lookback_days on the second exchange minus that on the first, scaled to a year, is at least entry_yearly_rate in either direction. The leg with the higher funding is sold short and the other is bought at the next open. When more coins qualify than slots are free, the widest gap goes first.",
+    "exit": "The same gap, in the direction of the position, falls below exit_yearly_rate at a daily close. Both legs close at the next open. Both also close when one market has no candle.",
+    "control": "always_hedged is short on the second exchange and long on the first for every tradable coin in equal parts, all the time.",
+    "versions_on_these_years": 7,
+    "outcome_if_passed": "PIONEX_CLOSED_YEAR_TEST"
+  },
+  "dollar_interest": {
+    "yearly": {
+      "2023": 0.0507,
+      "2024": 0.0497,
+      "2025": 0.0407
+    },
+    "source": "Average 3-month Treasury bill rate of each calendar year, https://fred.stlouisfed.org/data/RIFSGFSM03NA",
+    "why": "A strategy that earns less than idle dollars is not worth its risk."
+  },
+  "rules": {
+    "risk_config": "config/strategy_v0_1.json",
+    "sizing": "Half of a slot is the margin on each exchange, and each leg is as large as its margin. Nothing is borrowed.",
+    "rebalance_move": 0.3,
+    "rebalance_rule": "When the price has moved 30 percent since the legs were last set, both margins return to half of the slot and the change is traded at full cost.",
+    "margin_share_lost_at_liquidation": 0.9,
+    "liquidation_rule": "When the worst price of an 8-hour candle would use up 90 percent of a margin, that leg loses all of its margin and the other is closed at the end of the candle.",
+    "maximum_price_gap_at_entry": 0.05,
+    "second_venue_volume_median_days": 30,
+    "second_venue_minimum_median_daily_volume_usd": 1000000,
+    "why_one_million": "Prices of thin markets are old trades, and a gap between two old prices looks like profit. The limit was fixed from volumes alone.",
+    "minimum_hourly_payments_per_day": 20,
+    "funding_days_before_first_trade": 10,
+    "missing_market_discount": 0.01,
+    "missing_market_rule": "When one market ends, both legs close at their last prices and one leg loses 1 percent more.",
+    "funding_rule": "A payment goes to the position that was open before that moment. A position opened at the same moment gets nothing."
+  },
+  "gates": {
+    "minimum_trades_per_year": 30,
+    "minimum_trades_per_judged_coin": 1,
+    "minimum_judged_coins": 30,
+    "minimum_share_of_coins_with_profit": 0.55,
+    "best_coins_removed": 5,
+    "note": "The ten checks and limits are those of config/funding_portfolio_earlier_years_plan_v0_1.json."
+  },
+  "error_allowance": "This version uses one seventh of the policy alpha, because it is the seventh one on these years.",
+  "trial_budget": {
+    "scope": "Binance history of all coins from 2023-08 to 2025-07",
+    "used_by_this_plan": 1,
+    "used_before": 6,
+    "pionex_trials_used": 0,
+    "later_tests_on_these_years": "Must name all seven tests as known, besides the tests on Pionex."
+  },
+  "decision": {
+    "edge_policy": "config/strategy_edge_validation_v0_1.json",
+    "periods_per_year": 365,
+    "best_possible_outcome": "PIONEX_CLOSED_YEAR_TEST",
+    "threshold_changes_after_results": false,
+    "rerun_with_new_parameters": false
+  },
+  "known_limits": [
+    "This is history of Binance and Hyperliquid with the costs of Pionex. A pass says nothing yet about trading on Pionex.",
+    "The history cannot show a failure of either exchange or a stopped withdrawal. Two exchanges double that risk.",
+    "Money moves between the exchanges at once here. In reality it takes minutes to hours, and a margin can run out before.",
+    "The two legs are filled at the same moment here. Real fills can be seconds apart.",
+    "Prices inside 8 hours are seen only as the highest and lowest one.",
+    "The Paper account cannot do this today, because it has no short position and one market only. A pass needs that extension, reviewed by itself, before any Paper use."
+  ],
+  "after_the_result": {
+    "pass": "Plan the same version once on the closed year from 2025-08 to 2026-07, with Pionex as the first exchange. Only a second pass leads to Shadow.",
+    "reject": "Close the funding gap between two exchanges on these years. No other setting, exchange pair or number of slots is tested on them."
+  },
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "schedule_authorized": false,
+    "provider_access_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

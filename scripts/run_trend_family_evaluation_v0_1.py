@@ -7,7 +7,8 @@ import argparse
 import json
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from functools import partial
 from http.client import HTTPException
 from pathlib import Path
 from typing import Any
@@ -55,6 +56,7 @@ from crypto_autopilot.research import (
     trend_family_evaluation_v0_1,
     trendline_break_earlier_years_v0_1,
     trendline_reversal_v0_1,
+    venue_funding_gap_v0_1,
 )
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import SymbolSeries, utc_ms
 
@@ -166,6 +168,10 @@ PLANS = {
         "config/trend_ensemble_plan_v0_1.json",
         trend_ensemble_v0_1.evaluate,
     ),
+    "venue-funding-gap-v0-1": (
+        "config/venue_funding_gap_plan_v0_1.json",
+        venue_funding_gap_v0_1.evaluate,
+    ),
     "volume-thrust-earlier-years-v0-1": (
         "config/volume_thrust_earlier_years_plan_v0_1.json",
         generated_idea_earlier_years_v0_1.evaluate,
@@ -255,10 +261,22 @@ def require_authority(proposal: dict[str, Any], environment: dict[str, str]) -> 
         raise NotAuthorizedError("only the first attempt on hosted main may run")
 
 
-def fetch(url: str) -> bytes:
-    """Read one public file. A lost connection or a busy server is tried again."""
+def ask(url: str, body: Mapping[str, Any]) -> Any:
+    """Ask a public endpoint that takes its question as JSON."""
 
-    request = Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"})
+    headers = {"Content-Type": "application/json", "User-Agent": "historical-evaluation/0.1"}
+    return json.loads(_read(Request(url, json.dumps(body).encode("utf-8"), headers)))
+
+
+def fetch(url: str) -> bytes:
+    """Read one public file."""
+
+    return _read(Request(url, headers={"User-Agent": "qookey-trend-evaluation/0.1"}))
+
+
+def _read(request: Request) -> bytes:
+    """A lost connection or a busy server is tried again."""
+
     for wait in (5, 30, 120, 300, None):
         try:
             with urlopen(request, timeout=45) as response:  # noqa: S310 - fixed public host
@@ -412,6 +430,12 @@ def run_every_binance_coin(
         spot, spot_receipt = funding_portfolio_v0_1.load_binance_spot(read, data)
         receipts.append(spot_receipt)
         policies = {**policies, "spot": spot}
+    if "second_venue" in data:
+        venue, venue_receipt = venue_funding_gap_v0_1.load_second_venue(
+            partial(ask, data["second_venue"]["url"]), data, proposal["rules"]
+        )
+        receipts.append(venue_receipt)
+        policies = {**policies, "second_venue": venue}
     report = evaluate(series=series, proposal=proposal, **policies)
     rows = [
         [s.symbol, [[c.time_ms, c.open, c.high, c.low, c.close, c.volume] for c in s.candles],
@@ -436,7 +460,7 @@ def run_every_binance_coin(
             [s.symbol, sha256_bytes(b"".join(c.hours.tobytes() for c in s.candles))]
             for s in series
         ])
-    return report, receipts, len(requests)
+    return report, receipts, len(requests) + sum(r.get("requests", 0) for r in receipts)
 
 
 def main() -> int:
