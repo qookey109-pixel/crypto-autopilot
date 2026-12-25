@@ -306,4 +306,4 @@ jobs:
           name: dashboard-zh-hant-authority-snapshot-${{ github.run_id }}
           path: artifacts/dashboard-site
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 7
