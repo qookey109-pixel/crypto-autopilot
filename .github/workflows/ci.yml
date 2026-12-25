@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t workflows < <(
-            git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" -- \
+            git diff --name-only --diff-filter=d "${BASE_SHA}" "${HEAD_SHA}" -- \
               '.github/workflows/*.yml' '.github/workflows/*.yaml'
           )
           if (( ${#workflows[@]} == 0 )); then
