@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v31");
-@import url("./motion.css?v=pages-v31");
+@import url("./variables.css?v=pages-v30");
+@import url("./motion.css?v=pages-v30");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -744,6 +744,31 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .smart-columns > section + section { border-top: 1px solid var(--line); }
 }
 @media (max-width: 560px) { .smart-note { padding-inline: 16px; } }
+/* Overview: the daily brief, and the alert that stands above everything while a fault lasts. */
+.brief-alert { margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--fall); border-left-width: 6px; background: var(--card); color: var(--ink); }
+.brief-alert h2 { margin: 0 0 6px; color: var(--fall); font-size: 18px; letter-spacing: 0; }
+.brief-alert ul { margin: 0; padding: 0; list-style: none; }
+.brief-alert li { padding: 4px 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 15px; line-height: 1.55; }
+.brief-lead { margin: 0; padding: 16px 24px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.6; }
+.today-columns.brief-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.today-columns.brief-columns > :first-child { border-left: 0; }
+.brief-fold > summary { min-height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+.brief-fold > summary::-webkit-details-marker { display: none; }
+.brief-fold > summary::after { content: "＋"; margin-right: 6px; color: var(--muted); font-size: 18px; line-height: 1; }
+.brief-fold[open] > summary::after { content: "−"; }
+.brief-note { margin: 10px 6px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+#daily-brief .badge, #daily-brief .change { flex: none; }
+@media (max-width: 1000px) {
+  .today-columns.brief-columns { grid-template-columns: minmax(0, 1fr); }
+  .today-columns.brief-columns > section { border-left: 0; }
+  .brief-columns > section + section { border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+  .brief-lead { padding-inline: 16px; }
+  #daily-brief .block-marks { display: none; }
+  #daily-brief .view-link { margin-left: auto; white-space: nowrap; }
+  .brief-fold > summary { min-height: 44px; }
+}
 .panel-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .panel-links a { margin-right: 10px; }
 .panel-links .text-action { min-height: 44px; border: 1px solid var(--line-strong); }
