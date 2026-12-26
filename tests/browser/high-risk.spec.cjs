@@ -26,6 +26,11 @@ const SAMPLE = {
   mix: { id: "three-way-mix", name: "組合：三種不同的策略各三分之一", returnPct: 0.4, equityUsd: 10_040,
     maxDrawdownPct: 0.2, closedCount: 0, days: [{ atMs: START + DAY, equityUsd: 10_040 }], open: [], closed: [],
     parts: [{ id: "hedged-funding", name: "資金費率對沖", returnPct: 0.1 }] },
+  fixedRisk: { status: "READY", startMs: START + 2 * DAY, reviewAtMs: START + 93 * DAY, worthATest: null,
+    random: { accounts: 20, medianReturnPct: -1, bestReturnPct: 2.5 },
+    account: { ...account("", "", 1, 1.1, null), id: "fixed-risk-pullback", name: "冠軍回檔：每筆只冒 0.5% 風險",
+      closed: [{ coin: "SOL", side: "LONG", enteredAtMs: START + 3 * DAY, exitedAtMs: START + 4 * DAY, entryPrice: 150,
+        exitPrice: 146, exitReason: "stop", notionalUsd: 1_900, feesUsd: 2, fundingUsd: 0, netPnlUsd: -52, r: -1.04 }] } },
   safetyBoundary: { strategyValidated: false, paperAccountInput: false },
 };
 
@@ -56,6 +61,11 @@ test("an account opens its trades and the mix says how it was chosen", async ({ 
   await expect(view.locator("#risk-open-table")).toContainText("BTC（做空）");
   await expect(view.locator("#risk-closed-table")).toContainText("爆倉");
   await expect(view.locator("#risk-chart")).toBeVisible();
+  await view.getByRole("button", { name: /^冠軍回檔/ }).click();
+  await expect(view.locator("#risk-summary")).toContainText("還沒有人在幣圈驗證過");
+  await expect(view.locator("#risk-closed-table")).toContainText("停損");
+  await expect(view.locator("#risk-table tr").nth(2)).toContainText("用停損");
+  await expect(view.locator("#risk-table tr").nth(2).locator("td").last()).toHaveText("+2.50%");
   await view.getByRole("button", { name: /^組合/ }).click();
   await expect(view.locator("#risk-summary")).toContainText("沒有通過驗證");
   await expect(view.locator("#risk-trades")).toBeHidden();
@@ -64,7 +74,7 @@ test("an account opens its trades and the mix says how it was chosen", async ({ 
 test("before the start and without a safe result no number is shown", async ({ page }) => {
   const idle = { ...account("btc-long", "一直做多 BTC", 3, 0, null), closedCount: 0, maxDrawdownPct: 0,
     medianPositionPct: null, bestPositionPct: null, open: [], closed: [], days: [] };
-  const waiting = { ...SAMPLE, status: "WAITING", accounts: [idle], mix: null };
+  const waiting = { ...SAMPLE, status: "WAITING", accounts: [idle], mix: null, fixedRisk: undefined };
   const view = await open(page, waiting);
   await expect(view.locator("#risk-status")).toContainText("開始模擬");
   await expect(view.locator("#risk-table tr td").nth(1)).toHaveText("還沒有");

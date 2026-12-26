@@ -34,7 +34,7 @@ A [single test](research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.j
 
 ## High-risk contracts — 2026-12-26 Asia/Taipei
 
-Q wants simulated trading that earns money and named very high returns for contracts as a rough direction. From 2026-12-28T00:00Z, [leveraged accounts](docs/HIGH_RISK_CONTRACTS_V0_1.md) trade three plain ideas at 3, 5 and 10 times leverage on virtual money. The site shows each return beside the share of liquidated positions and beside random accounts. An unleveraged mix of three league analysts runs next to them. They are research only and never reach the Paper account.
+Q wants simulated trading that earns money and named very high returns for contracts as a rough direction. From 2026-12-28T00:00Z, [leveraged accounts](docs/HIGH_RISK_CONTRACTS_V0_1.md) trade three plain ideas at 3, 5 and 10 times leverage on virtual money. The site shows each return beside the share of liquidated positions and beside random accounts. An unleveraged mix of three league analysts runs next to them. They are research only and never reach the Paper account. From 2026-12-30T00:00Z one more account buys pullbacks in strong coins and risks half a percent on each trade, so that a controlled risk stands beside the high leverage.
 
 ## Score models — 2026-12-25 Asia/Taipei
 

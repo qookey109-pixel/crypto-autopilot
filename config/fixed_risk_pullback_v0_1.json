@@ -1,0 +1,59 @@
+{
+  "schema": "qookey-fixed-risk-pullback-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "name": "冠軍回檔：每筆只冒 0.5% 風險",
+  "purpose": "Show beside the leveraged accounts what a fixed small risk on each trade does.",
+  "authority_receipt": "research/receipts/2026-12-26-fixed-risk-pullback-v0-1-authority.json",
+  "provider": "PIONEX_PUBLIC",
+  "branch": "research-fixed-risk-pullback-v0-1",
+  "market_config": "config/research_league_v0_1.json",
+  "market_rule": "The coins, costs and stored candles are those of the research league. This simulation sends no request of its own.",
+  "start_utc": "2026-12-30T00:00:00Z",
+  "end_utc": "2027-06-21T00:00:00Z",
+  "virtual_equity_usd": 10000,
+  "rules": {
+    "strength_days": 20,
+    "minimum_gain": 0.3,
+    "slow_ema_days": 21,
+    "fast_ema_days": 9,
+    "touch_bars": 3,
+    "minimum_stop": 0.01,
+    "maximum_stop": 0.04,
+    "risk_per_trade": 0.005,
+    "maximum_exposure": 2.8
+  },
+  "rules_in_words": {
+    "coin": "The last daily close is at least 30 percent above the close 20 days before and above a rising 21-day average.",
+    "entry": "One of the last three 4-hour candles touched the nine-day average of the last closed day, and the newest one closed above it. The purchase is at the next open. The strongest coin goes first, with one position for each coin.",
+    "stop": "The lowest price of these three candles. A distance below 1 or above 4 percent is skipped.",
+    "size": "The stop loses half a percent of the account before costs. All positions together are at most 2.8 times the account, and the last one is made smaller to fit.",
+    "exit": "The stop, or the open after a daily close below the nine-day average. No target."
+  },
+  "source": "Public statements about the winner of the 2025 United States Investing Championship, who trades American stocks, collected by another thread of this project. The risk, the limit of 280 percent, buying strong names on a pullback and the nine-day average come from there. The 20 days, the 30 percent, the touch rule and the smallest distance were chosen here. Nobody tested the idea on coins, and it resembles two ideas that this project rejected. No past price was used to choose a number.",
+  "random": {
+    "accounts": 20,
+    "maximum_delay_bars": 42,
+    "rule": "Twenty accounts take every entry of this account a random 1 to 42 four-hour bars later, with the same coin, the same stop distance and the same exits. The delay comes from a fixed seed."
+  },
+  "minimum_closed_trades_to_compare": 30,
+  "review": {
+    "at_utc": "2027-03-31T00:00:00Z",
+    "rule": "Read once. The idea is worth one formal test on other data only if it closed at least 30 trades, gained money after costs and beat all 20 random accounts. It never qualifies a strategy."
+  },
+  "limits": {
+    "maximum_branch_bytes": 52428800
+  },
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "training_or_parameter_selection": false,
+    "source_switch": false,
+    "holdout_access": false,
+    "r2_access": false,
+    "private_provider_access": false,
+    "real_money_orders": false
+  }
+}

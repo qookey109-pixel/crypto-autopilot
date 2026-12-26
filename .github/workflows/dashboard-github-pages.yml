@@ -88,6 +88,7 @@ on:
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
       - "config/high_risk_contracts_v0_1.json"
+      - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   pull_request:
     paths:
@@ -153,6 +154,7 @@ on:
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
       - "config/high_risk_contracts_v0_1.json"
+      - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   workflow_dispatch:
 

@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v37");
-@import url("./motion.css?v=pages-v37");
+@import url("./variables.css?v=pages-v38");
+@import url("./motion.css?v=pages-v38");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }

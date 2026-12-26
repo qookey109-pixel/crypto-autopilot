@@ -26,6 +26,7 @@ STEP, DAY = risk.STEP_MS, risk.DAY_MS
 START = utc_ms(FULL["start_utc"])
 FIRST = START - 15 * DAY
 COINS = ("BTC", "AAA", "BBB", "CCC")
+FIXED = {**contest.load_config(contest.PULLBACK), "coins": list(COINS)}
 CONFIG = {**FULL, "coins": list(COINS), "random": {**FULL["random"], "accounts": 3},
           "liquidation": {**FULL["liquidation"], "rates": dict.fromkeys(COINS, 0.02)}}
 CANDLES = {coin: walk(seed, 40, FIRST) for seed, coin in enumerate(COINS)}
@@ -204,10 +205,12 @@ def test_the_run_writes_a_view_and_records_complete_days(tmp_path, monkeypatch) 
     league = tmp_path / "league.json"
     league.write_text(json.dumps(league_view(2)), encoding="utf-8")
     options = {"market": tmp_path, "league": league, "state": tmp_path / "state", "now_ms": now,
-               "remote": str(remote), "provenance": {"mainSha": "a"}}
+               "remote": str(remote), "provenance": {"mainSha": "a"}, "fixed": FIXED}
     view = contest.run(CONFIG, **options)
     assert view == json.loads((tmp_path / "state/view.json").read_text(encoding="utf-8"))
     assert view["status"] == "READY" and len(view["accounts"]) == 9 and len(view["random"]) == 3
+    assert view["fixedRisk"]["status"] == "READY" and not view["fixedRisk"]["account"]["days"]
+    assert view["fixedRisk"]["record"]["branch"] == FIXED["branch"]
     assert view["mix"]["returnPct"] > 0 and view["worthATest"] is None
     assert contest.run(CONFIG, **options)["record"]["changedDays"] == []
     names = subprocess.run(
@@ -228,6 +231,6 @@ def test_a_run_before_the_start_waits_without_a_record(tmp_path, monkeypatch) ->
         row["days"] = [{"atMs": now, "equityUsd": 5000}]
     league.write_text(json.dumps(before), encoding="utf-8")
     view = contest.run(CONFIG, market=tmp_path, league=league, state=tmp_path / "state",
-                       now_ms=now, remote=str(remote), provenance={})
-    assert view["status"] == "WAITING" and view["mix"] is None
+                       now_ms=now, remote=str(remote), provenance={}, fixed=FIXED)
+    assert view["status"] == view["fixedRisk"]["status"] == "WAITING" and view["mix"] is None
     assert view["record"]["addedDays"] == []
