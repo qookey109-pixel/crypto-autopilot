@@ -784,7 +784,7 @@ jobs:
       - name: Deploy to GitHub Pages
         if: steps.freshness.outputs.deploy_required == 'true'
         id: deployment
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
   # Each package holds the whole site, about 35 MB, and a new one comes every hour. Pages has its
   # own copy once it is deployed, so the package goes at once and the free storage stays free.
