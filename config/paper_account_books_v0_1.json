@@ -1,0 +1,39 @@
+{
+  "schema": "qookey-paper-account-books-v0.1",
+  "status": "ACTIVE_VIRTUAL_ONLY",
+  "status_date": "2026-12-26",
+  "purpose": "One simulated book for each strategy that trades many coins and passed the account Shadow window. The shared Paper account holds one basket of long positions at a time, so such a strategy cannot trade in it.",
+  "authority_receipt": "research/receipts/2026-12-26-paper-account-books-v0-1-authority.json",
+  "branch": "paper-account-books-v0-1",
+  "virtual_equity_usd": 10000,
+  "maximum_strategies": 5,
+  "start": "FIRST_FULL_UTC_DAY_AFTER_MAIN_HELD_THE_REGISTRATION",
+  "valuation": "Every day is valued at its close as if all positions had been sold, after fees, slippage and funding.",
+  "periods": "A book starts its slots again at every quarter, as the frozen plan does, with the money that it has then.",
+  "risk": {
+    "source": "config/paper_account_risk_v0_1.json",
+    "at_drawdown_limit": "CLOSE_EVERYTHING_AND_STAY_IN_CASH_UNTIL_REVIEWED",
+    "why_stricter": "The shared account keeps its positions with their stops at the limit. These strategies have no stop for each position, so the whole book is sold at that close.",
+    "exposure": "The gross and single-coin limits of config/portfolio_admission_v0_1.json apply to every day."
+  },
+  "requests": {
+    "source": "PIONEX_PUBLIC",
+    "without_a_strategy": 0,
+    "about_per_strategy_and_day": 1100,
+    "requests_per_second": 3
+  },
+  "limits": {
+    "maximum_branch_bytes": 52428800
+  },
+  "strategies": [],
+  "monthly_budget_usd": 0,
+  "authority": {
+    "virtual_books_authorized": true,
+    "public_pionex_read_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "private_provider_access_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  }
+}

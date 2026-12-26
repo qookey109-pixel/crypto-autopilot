@@ -1,0 +1,16 @@
+{
+  "schema": "qookey-paper-books-projection-v0.1",
+  "authority": false,
+  "mode": "PAPER_ONLY",
+  "status": "NOT_BUILT",
+  "initialEquityUsd": 10000,
+  "registered": [],
+  "books": [],
+  "unverified": [],
+  "safetyBoundary": {
+    "holdoutEvaluated": false,
+    "strategyPromotionAuthorized": false,
+    "realMoneyOrderAuthorized": false,
+    "liveTradingAuthorized": false
+  }
+}

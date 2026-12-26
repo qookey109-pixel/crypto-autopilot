@@ -1,0 +1,32 @@
+{
+  "schema": "qookey-paper-account-books-authority-v0.1",
+  "status": "ACTIVE",
+  "date": "2026-12-26",
+  "owner_message": {
+    "at_utc": "2026-12-26T03:16:19Z",
+    "text": "現在 還有什麼要做的嗎"
+  },
+  "decided_by": "The owner asked what is left to do. The project's coordinating agent chose this gap. It carries out two earlier decisions of the owner and spends no money.",
+  "carries_out": [
+    "research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json",
+    "research/receipts/2026-12-26-account-shadow-v0-1-authority.json"
+  ],
+  "config": "config/paper_account_books_v0_1.json",
+  "allows": [
+    "a_virtual_book_for_each_strategy_that_passed_the_account_shadow",
+    "virtual_short_and_two_leg_positions_in_these_books",
+    "append_complete_days_to_branch_paper_account_books_v0_1"
+  ],
+  "unchanged": [
+    "the shared Paper account, its ledger, its schedule and its limits",
+    "every threshold of the research and Shadow stages",
+    "no strategy is registered by this change"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "holdout_access",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

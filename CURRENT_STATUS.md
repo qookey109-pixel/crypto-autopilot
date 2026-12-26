@@ -38,7 +38,7 @@ Q wants simulated trading that earns money and named very high returns for contr
 
 ## Many-coin strategies are judged as one account — 2026-12-26 Asia/Taipei
 
-Q decided that a strategy which trades at least ten coins at once passes Shadow by [its whole account](docs/ACCOUNT_SHADOW_VALIDATION_V0_1.md) and no longer by every coin. The 60 days and the thresholds stay, and the account must also earn money without its five best coins. The check handles long, short and two-leg positions. No strategy is registered yet, and the Paper account still holds long positions only.
+Q decided that a strategy which trades at least ten coins at once passes Shadow by [its whole account](docs/ACCOUNT_SHADOW_VALIDATION_V0_1.md) and no longer by every coin. The 60 days and the thresholds stay, and the account must also earn money without its five best coins. The check handles long, short and two-leg positions. No strategy is registered yet. A strategy that passes gets [its own simulated book](docs/PAPER_ACCOUNT_BOOKS_V0_1.md) of US$10,000 virtual money by itself, through a pull request that must pass all tests. The shared Paper account is unchanged and holds long positions only.
 
 ## Score models — 2026-12-25 Asia/Taipei
 

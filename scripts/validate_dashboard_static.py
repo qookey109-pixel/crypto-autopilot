@@ -49,6 +49,8 @@ HISTORY_PROGRESS = ROOT / "data" / "history-progress.json"
 CLOUD_RUNS = ROOT / "data" / "cloud-runs.json"
 CLOUD_PAPER_LOOP = ROOT / "data" / "cloud-paper-loop.json"
 PAPER_ACCOUNT = ROOT / "data" / "paper-account.json"
+PAPER_BOOKS_JS = ROOT / "assets" / "js" / "paper-books.js"
+PAPER_BOOKS = ROOT / "data" / "paper-books.json"
 COIN_PLANS = ROOT / "data" / "coin-plans" / "index.json"
 COIN_MARKET = ROOT / "data" / "coin-plans" / "market.json"
 BINANCE_PRICES = ROOT / "data" / "coin-plans" / "binance.json"
@@ -75,6 +77,8 @@ REQUIRED = (
     RESEARCH_TRADERS_JS,
     HIGH_RISK_JS,
     HIGH_RISK,
+    PAPER_BOOKS_JS,
+    PAPER_BOOKS,
     TRADER_GUIDE_JS,
     RESEARCH_TRADERS,
     COIN_DETAIL_JS,
@@ -368,6 +372,12 @@ def main() -> int:
         raise RuntimeError("checked-in leveraged account fixture must not invent results")
     if high_risk.get("authority") is not False or any(high_risk["safetyBoundary"].values()):
         raise RuntimeError("leveraged accounts must not claim authority")
+
+    books = json.loads(PAPER_BOOKS.read_text(encoding="utf-8"))
+    if books.get("status") != "NOT_BUILT" or books["books"] or books["registered"]:
+        raise RuntimeError("checked-in simulated books must not invent results")
+    if books.get("authority") is not False or any(books["safetyBoundary"].values()):
+        raise RuntimeError("simulated books must not claim authority")
 
     check = json.loads(SITE_CHECK.read_text(encoding="utf-8"))
     if check.get("status") != "NOT_BUILT" or check["sources"] or check["anomalies"]:

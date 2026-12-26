@@ -42,6 +42,8 @@ on:
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
       - "scripts/build_paper_account_projection.py"
+      - "scripts/build_paper_books_projection.py"
+      - "src/crypto_autopilot/paper/account_books_v0_1.py"
       - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
@@ -88,6 +90,7 @@ on:
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
       - "config/high_risk_contracts_v0_1.json"
+      - "config/paper_account_books_v0_1.json"
       - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   pull_request:
@@ -110,6 +113,8 @@ on:
       - "scripts/apply_dashboard_current_operations_v0_3.py"
       - "scripts/build_cloud_run_status.py"
       - "scripts/build_paper_account_projection.py"
+      - "scripts/build_paper_books_projection.py"
+      - "src/crypto_autopilot/paper/account_books_v0_1.py"
       - "src/crypto_autopilot/research/paper_pilot_status.py"
       - "scripts/build_delivery_overview.py"
       - "research/status/simulation-readiness-v0-1.json"
@@ -154,6 +159,7 @@ on:
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
       - "config/high_risk_contracts_v0_1.json"
+      - "config/paper_account_books_v0_1.json"
       - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   workflow_dispatch:
@@ -201,6 +207,7 @@ jobs:
           node --check web/assets/js/motion.js
           node --check web/assets/js/app.js
           node --check web/assets/js/paper-account.js
+          node --check web/assets/js/paper-books.js
           node --check web/assets/js/coin-detail.js
           node --check web/assets/js/coin-plans.js
           node --check web/assets/js/smart-money.js
@@ -261,6 +268,20 @@ jobs:
           PYTHONPATH=src python scripts/build_paper_account_projection.py \
             --checkout "${RUNNER_TEMP}/paper-ledger" \
             --output _site/data/paper-account.json
+
+      - name: Project the simulated books of the many-coin strategies
+        shell: bash
+        run: |
+          set -euo pipefail
+          books=()
+          # The branch appears with the first closed day of the first strategy.
+          if [[ -n "$(git ls-remote origin refs/heads/paper-account-books-v0-1)" ]]; then
+            git fetch --no-tags --depth 1 origin paper-account-books-v0-1
+            git worktree add --detach "${RUNNER_TEMP}/paper-books" FETCH_HEAD
+            books=(--checkout "${RUNNER_TEMP}/paper-books")
+          fi
+          PYTHONPATH=src python scripts/build_paper_books_projection.py \
+            "${books[@]}" --output _site/data/paper-books.json
 
       # Pull requests keep the empty checked-in page, so their tests never depend on the market.
       - name: Read the newest coin plans

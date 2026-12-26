@@ -20,7 +20,8 @@ from crypto_autopilot.exchanges.pionex_public import PionexPublicClient
 from crypto_autopilot.research import account_shadow_v0_1 as account
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"execution_authorized", "public_pionex_read_authorized", "automatic_start_authorized"}
+ALLOWED = {"execution_authorized", "public_pionex_read_authorized", "automatic_start_authorized",
+           "strategy_registration_authorized"}
 
 
 def _load(path: str) -> dict[str, Any]:
@@ -32,14 +33,16 @@ def _git(root: Path, *arguments: str) -> str:
                           text=True).stdout
 
 
-def registered_ms(entry: dict[str, Any], root: Path = ROOT) -> int:
+def registered_ms(
+    entry: dict[str, Any], root: Path = ROOT, registry: str = account.REGISTRY
+) -> int:
     """When main first held this exact entry, without a break until now."""
 
     found = None
-    log = _git(root, "log", "--first-parent", "--format=%H %cI", "--", account.REGISTRY)
+    log = _git(root, "log", "--first-parent", "--format=%H %cI", "--", registry)
     for line in log.splitlines():
         sha, moment = line.split()
-        shown = json.loads(_git(root, "show", f"{sha}:{account.REGISTRY}"))
+        shown = json.loads(_git(root, "show", f"{sha}:{registry}"))
         if entry not in shown["strategies"]:
             break
         found = int(datetime.fromisoformat(moment).timestamp() * 1000)
@@ -70,9 +73,9 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, sort_keys=True))
-    for item in reports:
-        if item["state"] == account.PASSED:
-            print(f"::warning::{item['name']} passed the account Shadow window")
+    passed = any(item["state"] == account.PASSED for item in reports)
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as result:
+        result.write(f"passed={str(passed).lower()}\n")
 
 
 if __name__ == "__main__":
