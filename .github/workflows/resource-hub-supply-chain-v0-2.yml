@@ -64,11 +64,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p resource-hub-input resource-hub-output previous-state
-          curl --fail --silent --show-error --location \
+          # GitHub sometimes answers 503 for a moment. Curl repeats only such errors.
+          curl --fail --silent --show-error --location --retry 5 \
             --header 'Accept: application/vnd.github+json' \
             --header "Authorization: Bearer ${GITHUB_TOKEN}" \
             https://api.github.com/repos/qookey109-pixel/ai-resource-hub/commits/main \
-            > resource-hub-input/commit.json
+            --output resource-hub-input/commit.json
           HUB_SHA="$(python - <<'PY'
           import json
           import re
@@ -154,10 +155,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 5 \
             --header "Authorization: Bearer ${GITHUB_TOKEN}" \
             "https://raw.githubusercontent.com/qookey109-pixel/ai-resource-hub/${HUB_SHA}/data/resources.json" \
-            > resource-hub-input/resources.json
+            --output resource-hub-input/resources.json
 
       - name: Compare source and evaluate only when changed
         env:

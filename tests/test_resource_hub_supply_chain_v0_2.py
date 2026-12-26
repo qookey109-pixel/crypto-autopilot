@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import subprocess
+import textwrap
 from copy import deepcopy
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from threading import Thread
 
 import pytest
 
@@ -157,3 +163,61 @@ def test_workflow_expands_variables_and_never_silently_loses_dedupe_state() -> N
         "          path: resource-hub-output/state.json\n"
         "          retention-days: 30"
     ) in text
+
+
+@pytest.mark.parametrize(
+    ("answers", "succeeds"),
+    [([503, 200], True), ([404, 200], False)],
+)
+def test_catalog_download_repeats_only_a_moment_without_service(
+    tmp_path: Path, answers: list[int], succeeds: bool
+) -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert text.count("curl ") == text.count("--location --retry 5") == 2
+    step = text.split("- name: Fetch catalog at exact source commit", 1)[1]
+    script = textwrap.dedent(step.split("run: |\n", 1)[1].split("\n\n", 1)[0])
+    pending = list(answers)
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(pending.pop(0))
+            self.end_headers()
+            self.wfile.write(b'{"resources": []}')
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        script, replaced = re.subn(
+            r"https://raw\.githubusercontent\.com",
+            f"http://127.0.0.1:{server.server_port}",
+            script,
+        )
+        assert replaced == 1
+        (tmp_path / "resource-hub-input").mkdir()
+        result = subprocess.run(
+            ["bash", "-c", script],
+            cwd=tmp_path,
+            env={
+                "PATH": os.environ["PATH"],
+                "HUB_SHA": "a" * 40,
+                "GITHUB_TOKEN": "synthetic",
+                "NO_PROXY": "127.0.0.1",
+            },
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert (result.returncode == 0) is succeeds
+    output = tmp_path / "resource-hub-input/resources.json"
+    if succeeds:
+        assert json.loads(output.read_text()) == {"resources": []}
+        assert pending == []
+    else:
+        assert pending == [200]
