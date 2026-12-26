@@ -36,6 +36,10 @@ A [single test](research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.j
 
 Q wants simulated trading that earns money and named very high returns for contracts as a rough direction. From 2026-12-28T00:00Z, [leveraged accounts](docs/HIGH_RISK_CONTRACTS_V0_1.md) trade three plain ideas at 3, 5 and 10 times leverage on virtual money. The site shows each return beside the share of liquidated positions and beside random accounts. An unleveraged mix of three league analysts runs next to them. They are research only and never reach the Paper account. From 2026-12-30T00:00Z one more account buys pullbacks in strong coins and risks half a percent on each trade, so that a controlled risk stands beside the high leverage.
 
+## Many-coin strategies are judged as one account — 2026-12-26 Asia/Taipei
+
+Q decided that a strategy which trades at least ten coins at once passes Shadow by [its whole account](docs/ACCOUNT_SHADOW_VALIDATION_V0_1.md) and no longer by every coin. The 60 days and the thresholds stay, and the account must also earn money without its five best coins. The check handles long, short and two-leg positions. No strategy is registered yet, and the Paper account still holds long positions only.
+
 ## Score models — 2026-12-25 Asia/Taipei
 
 Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.

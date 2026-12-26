@@ -1,0 +1,52 @@
+name: Account Shadow Validation V0.1
+# Judges strategies that trade many coins as one account. A late run changes no result, because
+# every window is fixed by the registration.
+on:
+  # This one runs every day, so no further cron is needed.
+  workflow_run:
+    workflows: ["Resource Hub Supply Chain V0.2"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: account-shadow-validation-v0-1
+  cancel-in-progress: false
+jobs:
+  # Only on Tuesdays, because a finished window reads thousands of public pages each time.
+  timer:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      due: ${{ steps.day.outputs.due }}
+    steps:
+      - id: day
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$(date -u +%u)" == 2 ]]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+  evaluate:
+    needs: timer
+    if: needs.timer.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      # Full history shows when each registration reached main.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt .
+      - run: python scripts/run_account_shadow_validation_v0_1.py --output account-shadow/report.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: strategy-shadow-account-${{ github.run_id }}
+          path: account-shadow/report.json
+          retention-days: 90
+          if-no-files-found: error

@@ -1,0 +1,51 @@
+{
+  "schema": "qookey-account-shadow-validation-v0.1",
+  "status_date": "2026-12-26",
+  "status": "ACTIVE_RESEARCH_ONLY",
+  "purpose": "Judge a research-qualified strategy that trades many coins at once by its whole account, on market data from after its registration. Long, short and two-leg positions count alike.",
+  "authority_receipt": "research/receipts/2026-12-26-account-shadow-v0-1-authority.json",
+  "registry": "config/account_shadow_registry_v0_1.json",
+  "single_coin_contract": "config/strategy_shadow_validation_v0_1.json",
+  "applies_to": {
+    "minimum_symbols": 10,
+    "why": "Removing the five best coins says something only when many others remain. A strategy with fewer coins keeps the rule that every coin must pass."
+  },
+  "clock": {
+    "registration": "TIME_OF_THE_MAIN_COMMIT_THAT_FIRST_HELD_THE_REGISTRATION",
+    "window_days": 60,
+    "window_start": "FIRST_FULL_UTC_DAY_AFTER_THE_REGISTRATION",
+    "read_delay_hours": 6,
+    "results_before_window_end": "HIDDEN",
+    "window_extension_after_results": false
+  },
+  "data": {
+    "source": "The loader, coins, costs and rules of the strategy's own frozen plan. Nothing is read before the window is over.",
+    "history_days_before_the_window": 120,
+    "earliest_start_utc": "2026-09-04T00:00:00Z",
+    "why_this_start": "The first day after the sealed holdout week."
+  },
+  "decision": {
+    "minimum_annualized_sharpe": 0.0,
+    "return_after_stress_costs_must_be_positive": true,
+    "best_coins_removed": 5,
+    "return_without_the_best_coins_must_be_positive": true,
+    "periods_per_year": 365,
+    "minimum_trades_per_year": 30,
+    "unchanged_from": "config/strategy_shadow_validation_v0_1.json, applied to the account in place of each coin. The check without the best coins is new and makes the rule stricter.",
+    "best_possible_state": "PASSED"
+  },
+  "after_a_pass": "The Paper account holds neither short nor two-leg positions yet, so a pass does not register the strategy by itself. The account needs that extension first.",
+  "authority": {
+    "execution_authorized": true,
+    "public_pionex_read_authorized": true,
+    "automatic_start_authorized": true,
+    "r2_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "model_promotion_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

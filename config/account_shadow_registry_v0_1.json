@@ -1,0 +1,5 @@
+{
+  "schema": "qookey-account-shadow-registry-v0.1",
+  "strategies": [],
+  "note": "Holds research-qualified strategies that trade many coins and are watched on new market data as one account. A tested pull request adds an entry."
+}
