@@ -45,14 +45,48 @@ const SAFE_BOUNDARY = {
   liveTradingAuthorized: false,
 };
 
-test("dashboard loads governed data and all primary views", async ({ page, baseURL }) => {
+// GitHub Pages sometimes answers 502, 503 or 504 for a moment. Such a file counts as bad
+// only if it is still not served when asked again. Every other error counts at once.
+async function badAfterRetry(request, responses, intervals = [1_000, 2_000, 5_000]) {
+  const bad = [];
+  for (const { status, url } of responses) {
+    let latest = status;
+    for (const wait of intervals) {
+      if (![502, 503, 504].includes(latest)) break;
+      await new Promise(resolve => setTimeout(resolve, wait));
+      latest = (await request.get(url)).status();
+    }
+    if (latest >= 400) bad.push(`${latest} ${url}`);
+  }
+  return bad;
+}
+
+test("a moment without service is asked again, a missing file is not", async () => {
+  const asked = [];
+  const server = answers => ({
+    get: async url => {
+      asked.push(url);
+      const status = answers.shift();
+      return { status: () => status };
+    },
+  });
+  expect(await badAfterRetry(server([503, 200]), [{ status: 503, url: "a" }], [1, 1, 1])).toEqual([]);
+  expect(asked).toEqual(["a", "a"]);
+  expect(await badAfterRetry(server([503, 503, 503]), [{ status: 503, url: "b" }], [1, 1, 1])).toEqual(["503 b"]);
+  expect(await badAfterRetry(server([404]), [{ status: 503, url: "c" }], [1, 1, 1])).toEqual(["404 c"]);
+  asked.length = 0;
+  expect(await badAfterRetry(server([200]), [{ status: 404, url: "d" }], [1, 1, 1])).toEqual(["404 d"]);
+  expect(asked).toEqual([]);
+});
+
+test("dashboard loads governed data and all primary views", async ({ page, request, baseURL }) => {
   const pageErrors = [];
   const badResponses = [];
   const normalizedBaseURL = new URL(baseURL).href;
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("response", response => {
     if (response.status() >= 400 && response.url().startsWith(normalizedBaseURL)) {
-      badResponses.push(`${response.status()} ${response.url()}`);
+      badResponses.push({ status: response.status(), url: response.url() });
     }
   });
 
@@ -92,7 +126,7 @@ test("dashboard loads governed data and all primary views", async ({ page, baseU
   await expect(page.locator("#page-title")).toHaveText("總覽");
 
   expect(pageErrors).toEqual([]);
-  expect(badResponses).toEqual([]);
+  expect(await badAfterRetry(request, badResponses)).toEqual([]);
 });
 
 test("VNext market research is clearly non-live and fits a 390px phone", async ({ page, baseURL }) => {

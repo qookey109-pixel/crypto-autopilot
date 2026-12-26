@@ -1,32 +1,14 @@
-## Current merged release checkpoint — 2026-10-27 Asia/Taipei
+# Current status — machine summary dated 2026-10-27
 
-## Core100 weekly check repair — 2026-12-22 Asia/Taipei
+## At a glance — 2026-12-26 Asia/Taipei
 
-The weekly failures since October 4 began as a GitHub runner-image rotation and later also included real Python and glibc moves. [Runtime policy V0.1](docs/CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md) pins the baseline's OS family and Python patch and tolerates only the image build number and kernel release. Any other difference still fails. No natural run under this policy had completed when this note was written. Model quality remains `REJECT`, and no retraining or baseline change is authorized.
+- **Mode:** simulated money only. Real orders are closed and the budget is US$0.
+- **Qualified strategies:** none. The Paper, Shadow and account Shadow registries are empty.
+- **Paper account:** running since 2026-12-22 and still at its first US$10,000. Every decision so far is `NO_TRADE`, as it must be with an empty registry.
+- **Core100:** training is complete, model quality is `REJECT`.
+- **Research accounts:** the traders, the league and the score models run on virtual money. None qualifies a strategy.
 
-## Strategy Shadow stage — 2026-12-22 Asia/Taipei
-
-A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before the Paper account. It replays the frozen entry rule for 60 days on the existing Shadow collection, and a workflow checks it every Monday. Since the [owner decision of 2026-12-23](research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json) a full pass registers the strategy for the Paper account by itself, through a pull request that must pass all tests. The gates are not lowered, and real orders stay forbidden. The Shadow registry is empty and only a synthetic strategy has been tested. The owner extended the collection window from 2027-01-04 to [2027-07-04T08:00:00Z](config/prospective_shadow_collection_runtime_v0_2.json), at the same frequency and US$0.
-
-## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
-
-The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. No cycle had run when this note was written. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
-
-The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
-
-Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md#a-ledger-for-each-strategy), tagged short, swing or long, so that strategies can be compared. The account stays the only place where they are combined, under its overall limits. Only synthetic strategies have been tested. With the empty registry there is no ledger and no added request.
-
-## Strategy feedback — 2026-12-22 Asia/Taipei
-
-[Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
-
-## Evidence archive — 2026-12-25 Asia/Taipei
-
-GitHub deletes run files and logs after at most 90 days. [Evidence archive V0.1](docs/EVIDENCE_ARCHIVE_V0_1.md) copies the results that matter to the append-only `evidence-archive-v0-1` branch once a day. When a link to a run in these documents no longer opens, look up the same run ID there. It reads no market data and changes no result.
-
-## Which strategy fits the present situation — 2026-12-23 Asia/Taipei
-
-Q asked which strategy suits a coin and time frame in its present situation. [One comparison](docs/STRATEGY_FIT_V0_1.md) of 30 finished strategies in 6 situations on 1H, 4H and 1D found none that fits by the rule fixed beforehand. The website therefore says not to trade, names what came closest and shows every past result after costs. The table qualifies no strategy and feeds no Paper account.
+Sections run from the newest date to the oldest. Later dates win over earlier ones, and live `main` wins over this page.
 
 ## Funding gap of two exchanges — 2026-12-26 Asia/Taipei
 
@@ -40,13 +22,41 @@ Q wants simulated trading that earns money and named very high returns for contr
 
 Q decided that a strategy which trades at least ten coins at once passes Shadow by [its whole account](docs/ACCOUNT_SHADOW_VALIDATION_V0_1.md) and no longer by every coin. The 60 days and the thresholds stay, and the account must also earn money without its five best coins. The check handles long, short and two-leg positions. No strategy is registered yet. A strategy that passes gets [its own simulated book](docs/PAPER_ACCOUNT_BOOKS_V0_1.md) of US$10,000 virtual money by itself, through a pull request that must pass all tests. The shared Paper account is unchanged and holds long positions only.
 
+## Evidence archive — 2026-12-25 Asia/Taipei
+
+GitHub deletes run files and logs after at most 90 days. [Evidence archive V0.1](docs/EVIDENCE_ARCHIVE_V0_1.md) copies the results that matter to the append-only `evidence-archive-v0-1` branch once a day. When a link to a run in these documents no longer opens, look up the same run ID there. It reads no market data and changes no result.
+
 ## Score models — 2026-12-25 Asia/Taipei
 
 Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.
 
+## Which strategy fits the present situation — 2026-12-23 Asia/Taipei
+
+Q asked which strategy suits a coin and time frame in its present situation. [One comparison](docs/STRATEGY_FIT_V0_1.md) of 30 finished strategies in 6 situations on 1H, 4H and 1D found none that fits by the rule fixed beforehand. The website therefore says not to trade, names what came closest and shows every past result after costs. The table qualifies no strategy and feeds no Paper account.
+
 ## Research league — 2026-12-23 Asia/Taipei
 
 Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. Two head traders start with them. For each coin and time frame they name the present situation and trade only the strategy that the fixed fit table gives for it. The strict one holds cash where none fits, and the bold one takes the closest. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.
+
+## Core100 weekly check repair — 2026-12-22 Asia/Taipei
+
+The weekly failures since October 4 began as a GitHub runner-image rotation and later also included real Python and glibc moves. [Runtime policy V0.1](docs/CORE100_RUNTIME_COMPARISON_POLICY_V0_1.md) pins the baseline's OS family and Python patch and tolerates only the image build number and kernel release. Any other difference still fails. An automatic run under this policy, [on 2026-12-23](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51283529451), returned `NO_CHANGE`. Model quality remains `REJECT`, and no retraining or baseline change is authorized.
+
+## Strategy Shadow stage — 2026-12-22 Asia/Taipei
+
+A research-qualified strategy now has a [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) before the Paper account. It replays the frozen entry rule for 60 days on the existing Shadow collection, and a workflow checks it every Monday. Since the [owner decision of 2026-12-23](research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json) a full pass registers the strategy for the Paper account by itself, through a pull request that must pass all tests. The gates are not lowered, and real orders stay forbidden. The Shadow registry is empty and only a synthetic strategy has been tested. The owner extended the collection window from 2027-01-04 to [2027-07-04T08:00:00Z](config/prospective_shadow_collection_runtime_v0_2.json), at the same frequency and US$0.
+
+## GitHub Paper recurring account — 2026-12-22 Asia/Taipei
+
+The owner approved the [recurring cash-only account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md). Its workflow wakes at minute 37 of every second UTC hour, records one decision with its evidence on the `paper-continuous-v0-1` branch and verifies it from a fresh clone. The first decision was recorded on 2026-12-22. The strategy registry is empty, so decisions are `NO_TRADE` or `REVIEW_REQUIRED`. Core100 remains REJECT. No real funds, orders, Cloudflare access or new cost.
+
+The path from a registered strategy through [account limits](config/paper_account_risk_v0_1.json) to simulated entries and exits is connected and tested with a synthetic strategy only. It adds an account drawdown stop at 10%, a proposed value that the owner has not chosen. Registration remains the owner's decision.
+
+Each registered strategy also gets [its own virtual ledger](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md#a-ledger-for-each-strategy), tagged short, swing or long, so that strategies can be compared. The account stays the only place where they are combined, under its overall limits. Only synthetic strategies have been tested. With the empty registry there is no ledger and no added request.
+
+## Strategy feedback — 2026-12-22 Asia/Taipei
+
+[Strategy feedback V0.1](docs/STRATEGY_FEEDBACK_V0_1.md) explains each finished family evaluation and each new conclusion about the Paper account on the append-only `strategy-feedback-v0-1` branch. It follows existing workflows and adds no timer. The first input is the rejected [trend-family run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51014757482). A record is research input only. It cannot change a threshold, register a strategy or open held-back data.
 
 ## Research traders — 2026-12-22 Asia/Taipei
 
@@ -54,7 +64,7 @@ Q approved a separate research area for strategies that have not passed validati
 
 ## Per-coin plans — 2026-12-22 Asia/Taipei
 
-The [coin plan view](docs/COIN_PLAN_VIEW_V0_1.md) runs the existing strategy router over every live Pionex USDT coin at 1H, 4H, 1D and 1W and shows the result on the dashboard. It is a display of families that have not passed validation. It is not a Paper input, backtest, training data or order. The workflow is scheduled for minute 7 of every hour, and each run also asks for the next one through the wait timer of the `hourly-timer` environment. It reads public Pionex data within a fixed request limit and stores its pages in the GitHub Actions cache only. Until the owner sets that wait timer, GitHub starts the schedule only every three to six hours. The owner allowed the 1D and 1W plans to read the daily bars of the frozen week for display. The replacement holdout stays `FROZEN_UNOPENED`, and shorter bars from that week are not read. [The first full run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51023897425) refreshed 637 coins with no failed read. No scheduled run had completed when this note was written.
+The [coin plan view](docs/COIN_PLAN_VIEW_V0_1.md) runs the existing strategy router over every live Pionex USDT coin at 1H, 4H, 1D and 1W and shows the result on the dashboard. It is a display of families that have not passed validation. It is not a Paper input, backtest, training data or order. The workflow is scheduled for minute 7 of every hour, and each run also asks for the next one through the wait timer of the `hourly-timer` environment. It reads public Pionex data within a fixed request limit and stores its pages in the GitHub Actions cache only. Until the owner sets that wait timer, GitHub starts the schedule only every three to six hours. The owner allowed the 1D and 1W plans to read the daily bars of the frozen week for display. The replacement holdout stays `FROZEN_UNOPENED`, and shorter bars from that week are not read. [The first full run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51023897425) refreshed 637 coins with no failed read. Scheduled runs have completed since, for example [on 2026-12-26](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51950368492).
 
 ## Current safety clarification — 2026-11-06
 
@@ -66,40 +76,7 @@ Evidence basis: reviewed parent `90501bf923c7a53bd06166367fcc69d83f9a12aa`; reso
 
 Cloud Paper remains `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`, D1 is unprovisioned, and the formal strategy registry is empty. Independent current-job identity, all-writer budget coverage, fresh account evidence and controlled main acceptance remain incomplete. Core100 model quality remains `REJECT`; no bootstrap rerun, holdout, source switch, promotion or real-money trading follows from these engineering checks.
 
-
-
-**2026-10-29 — configured-target and recovery checkpoint**
-
-Evidence basis: parent main `fbbecc953488fbeac02c38e78160071125f6acf0`, not a latest-main claim. Resolve live main before acting.
-
-- [#838](https://github.com/qookey109-pixel/crypto-autopilot/pull/838) prepares a separate disabled prepaid recovery writer for the Cloud Paper namespace; it can repair a verified missing coordinator result seal, not reconstruct a missing Cloud Paper result pointer or recover an old settlement. Complete inventory, serialized ownership and fresh workload authority remain prerequisites; each listed kind is limited to four objects.
-- [#839](https://github.com/qookey109-pixel/crypto-autopilot/pull/839) adds fail-closed Pionex tape validation to the disabled prepaid composition; [#840](https://github.com/qookey109-pixel/crypto-autopilot/pull/840) tests invalid tape in a synthetic prepaid-admitted second slot after an open position was seeded directly. These are mocked engineering evidence, not a production D1 or market proof.
-- [#841](https://github.com/qookey109-pixel/crypto-autopilot/pull/841) binds disabled shared research signal adapters to configured R2 account and bucket before admission and rechecks the target before later operations. Its PR and postmerge Python 3.12/3.13, CodeQL and dependency checks passed; postmerge freeze guard passed. PR workflow-static passed and push workflow-static was skipped. Target equality does not prove R2 usage evidence, D1 and the prepaid meter belong to the same account.
-- Latest observed Health [40771464779](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40771464779) reports Core100 training FAILED; model quality remains REJECT. Do not rerun the consumed bootstrap.
-- Billing Metadata Diagnostic V0.5 remains pending an updated, currently valid Billing Read Token. The earlier token screenshot had expiry 2026-10-07; whether the secret was subsequently updated is UNKNOWN. The owner's delegated first-attempt decision is already recorded. First dispatch consumes the scope even on failure; do not repeat it or treat the value-free diagnostic as proof of zero cost.
-- PAPER remains NOT_WIRED / NOT_RUN / NOT_CONFIGURED; D1 is not provisioned. All-writer shared admission, complete account cost/headroom, protected finite claims, bounded long-term recovery and controlled main acceptance remain unverified. No production activation or Cloudflare request is included in this checkpoint.
-
-
-**2026-10-28 20:16 Asia/Taipei — recovery and operations checkpoint**
-
-Evidence basis: parent main `e1dbe098cdb3faf2a3ceeba6b7d0cc7d4b455db0`, not a claim about current main after this document is merged. Resolve live main and workflow history before acting.
-
-- [#834](https://github.com/qookey109-pixel/crypto-autopilot/pull/834) connects the disabled prepaid PAPER factory to guarded result seals; [#835](https://github.com/qookey109-pixel/crypto-autopilot/pull/835) connects bounded seal recovery to a fresh prepaid recovery writer ticket and shared envelope; [#836](https://github.com/qookey109-pixel/crypto-autopilot/pull/836) stops on a listed object disappearing before read. Their exact-head and postmerge Python 3.12/3.13, CodeQL and dependency checks passed; postmerge freeze checks passed. Workflow-static passed on PR heads and was skipped on push.
-- These are synthetic SQLite/mock HTTP/S3 engineering checks, not production access or activation. Shared recovery still requires complete inventory, serialized namespace ownership, fresh budget evidence and separate authority. It stops when a listed kind exceeds four objects; historical PAPER settlement recovery remains blocked pending a fresh distinct workload design.
-- Latest observed natural Health [40661025947](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40661025947), source `9a92ecd8920fd8984593371b857322d90b068321`, reports one alert: Core100 training FAILED; schedule coverage and secret-free evidence upload passed. This does not clear runtime drift or Core100 model-quality REJECT. Do not rerun consumed bootstrap or infer model qualification.
-- At this checkpoint the repository dispatch history contained 68 workflow_dispatch runs and no Billing Metadata Diagnostic V0.5 run. The owner's delegated first-attempt decision is recorded in the [receipt](research/receipts/2026-10-27-billing-v0-5-owner-delegated-decision-v0-1.json). Token validity is UNKNOWN. The GitHub connector has no first-dispatch operation; the authorized first click can be performed from [the existing workflow](https://github.com/qookey109-pixel/crypto-autopilot/actions/workflows/cloud-paper-billing-metadata-diagnostic-v0-5.yml), selecting main and `confirm_one_time_read_only`. First dispatch consumes the scope even if it fails; inspect the exact run before any further action.
-- Production PAPER remains NOT_WIRED / NOT_RUN / NOT_CONFIGURED. D1 provisioning, all-writer shared admission, complete current account cost/headroom, protected finite claims, scalable recovery and controlled main acceptance remain unverified. Website deployment and a successful synthetic test do not prove PAPER activation.
-
-CLOUD_ONLY / 0 USD target / PAPER-LIVE-PAPER ONLY. Holdout, source switch, promotion and real-money trading remain closed.
-
-**2026-10-28 recent Shadow pair:** [Read-only audit #40630387558](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40630387558), job `122625139161`, independently checked two existing natural archives ([#40522128947](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40522128947), [#40580450824](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40580450824)). Ten capture-time replays and 40 sampled future-mutation checks passed; 1,170 overlapping 60M candles matched. The actual capture interval was approximately 369 minutes (rounded down), so continuity is `REVIEW_REQUIRED`; maximum source lag was approximately 42 minutes (rounded down). OI change and liquidation imbalance were missing in all ten market snapshots. This is a separate two-run subset, not a revised continuous 16/21 count, historical source-vintage proof, P&L, strategy qualification or PAPER execution. Temporary PR #829 overall CI failed its workflow inventory gate (100 recorded / 101 actual); see [dated receipt](research/receipts/2026-10-28-shadow-recent-pair-audit-v0-1.json).
-
-
-**2026-10-28 research replay update:** [Read-only audit #40618806942](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40618806942), job `122587526045`, authenticated an existing Shadow original ZIP from [run #40162915838](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40162915838), then computed five capture-time 60M snapshots and passed 20 sampled future-candle mutation checks. This is a single observed archive and a computational prefix check, not proof of earlier point-in-time data vintage, historical entry availability, 15M/4H coverage, costs, predictive edge or PAPER execution. Full temporary PR #825 CI failed its workflow inventory gate (100 recorded / 101 actual) and was not merged; the audit job result is recorded separately in [the dated receipt](research/receipts/2026-10-28-shadow-existing-causal-replay-audit-v0-1.json).
-
-
-**2026-10-28 maintenance update:** Two distinct natural Health sources [40559516917](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40559516917) and [40596590186](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40596590186), both attempt 1 and concluded failure, led to Maintenance [40559619536](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40559619536) and [40596672170](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40596672170). Both inspect and propose succeeded; each structured output records its exact source, `NO_CHANGE` and `commits_created=0`. This satisfies the two-distinct-natural-source maintenance/dedup evidence criterion only; Health remains ALERT with Core100 training failure and model quality REJECT. The previous checkpoint below is historical. The generated blocks are reconciled byte-for-byte from PR #822 at head `178cab76d8d91a3f51c40e416167a1acceb1e40f`, a 2026-10-27 snapshot; that bot PR had no check runs and its contents are validated by this successor's CI. Read live main and fresh runs for current state.
-
+## Shared budget and Paper engineering checkpoint — 2026-10-27 Asia/Taipei
 
 **CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / 0 USD target / PAPER-LIVE-PAPER ONLY.**
 Evidence basis: reviewed parent main `c42eb8a85fb81fea499ca4a91550c8b5ee02878f`; this is **not** a latest-main claim. Resolve `main` live at read time. Machine summary: [dated current checkpoint](research/status/vnext-delivery-checkpoint-2026-10-27-v0-1.json); older machine navigation/checkpoints keep their original dates.
@@ -173,17 +150,19 @@ Detailed evidence:
 - [ZEC V0.4 completion](research/receipts/2026-09-21-zec-v0-4-development-completion-v0-1.json)
 - [Live Paper coordinator V0.2](config/live_paper_run_coordinator_v0_2.json) and [slot claim V0.1](config/live_paper_run_claim_v0_1.json)
 
-## Current work, in order
+## Dates ahead
 
-| Priority | Work | Completion evidence / boundary |
+| When | What happens | Where |
 | --- | --- | --- |
-| 1 | Pages / Health reliability checkpoint | TD-010 complete: Pages `35843351924` succeeded naturally, followed by Health `35870216734` with `PASS` and zero alerts. Continue normal monitoring; do not create substitute dispatch evidence. |
-| 2 | Cloud-only continuation | Local reconciliation is EXCLUDED_BY_USER, not a pending cloud task. Preserve the historical receipt; do not inspect, synchronize, delete or request local files. |
-| 3 | Core100 fingerprint V0.2 | PRs #501–#505 merged the preparation, authority, and reviewed successor implementation. One-time run `36110721415` completed with report `PASS` and published the V0.2 baseline; its model-quality gate is `REJECT`, so no model promotion or threshold change follows. The run is consumed and must not be rerun. |
-| 4 | PR delivery checkpoint | PR #509 merged Cloud Maintenance natural-acceptance evidence at `1e5234fc`; PR #510 merged the evidence/data organization index at `463b9393`; PR #512 merged dependency audit / CycloneDX SBOM visibility at `25537c61`. #512 exact-head CI passed Python 3.12/3.13, workflow-static, dependency-security and CodeQL; post-merge main passed Python 3.12/3.13, Freeze Guard, dependency-security and CodeQL. The main-push dependency-security run `36214047453` produced artifact `10896777315` with digest `sha256:cd4709f02c413289a6058e7f6365d0f1eedf8c87c903ece232e6655abfede14c`. Recheck live PR heads, bases and checks before future delivery actions. |
-| 5 | Tidy historical Actions registrations | The [operating map](docs/GITHUB_ACTIONS_OPERATING_MAP.md) separates current workflow files, removed-file registrations and dynamic Dependabot. Preserve historical run evidence. |
+| Every Monday | The Shadow stage checks each registered candidate. The registry is empty. | [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) |
+| 2026-12-28T00:00Z | The leveraged virtual accounts start. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
+| 2026-12-30T00:00Z | The account that risks half a percent on each trade starts. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
+| 2027-02-20 | The 48 score models are read once. | [Score models](docs/SCORE_MODELS_V0_1.md) |
+| 2027-07-04T08:00Z | The Shadow collection ends. | [Collection window](config/prospective_shadow_collection_runtime_v0_2.json) |
 
-The [technical-debt register](docs/TECH_DEBT_REGISTER_2026_09_17.md) remains the cleanup register. This checklist is its current navigation, not a second issue tracker. Use the single [Work Item intake](.github/ISSUE_TEMPLATE/work-item.yml) for planning; issue state grants no authority. Large-module refactoring, new strategy families and new schedules stay deferred until their stated gates are met. The 261-error type baseline is historical; fetch current CI visibility before quoting a current count or choosing another typing slice.
+The earlier list of finished work is in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).
+
+The [technical-debt register](docs/TECH_DEBT_REGISTER_2026_09_17.md) remains the cleanup register. This page is its navigation, not a second issue tracker. Use the single [Work Item intake](.github/ISSUE_TEMPLATE/work-item.yml) for planning; issue state grants no authority. Large-module refactoring, new strategy families and new schedules stay deferred until their stated gates are met. The 261-error type baseline is historical; fetch current CI visibility before quoting a current count or choosing another typing slice.
 
 ## Established reliability behavior
 
