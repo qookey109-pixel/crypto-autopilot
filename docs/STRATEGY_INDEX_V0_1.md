@@ -7,6 +7,8 @@ They are not interchangeable and are not added together into an invented score.
 | --- | --- | --- | --- |
 | Risk limits | `config/strategy_v0_1.json` | PAPER | only its risk limits are used. The SState admission, 100-point score and exits of the old baseline were [retired](STRATEGY_V0_1.md) on 2026-12-25, because 45 of the 100 points need SState history that does not exist |
 | Score models | `config/score_models_v0_1.json` | RESEARCH_ONLY | 48 versions of a new 100-point score from Pionex data, each on virtual money beside a random twin, from 2026-12-26 ([details](SCORE_MODELS_V0_1.md)) |
+| High-risk contracts | `config/high_risk_contracts_v0_1.json` | RESEARCH_ONLY | Three plain ideas at 3, 5 and 10 times leverage beside 60 random accounts, and an unleveraged mix of three league analysts, on virtual money from 2026-12-28 ([details](HIGH_RISK_CONTRACTS_V0_1.md)) |
+| Fixed-risk pullback | `config/fixed_risk_pullback_v0_1.json` | RESEARCH_ONLY | A pullback in strong coins that risks half a percent on each trade, beside 20 random accounts, on virtual money from 2026-12-30 ([details](HIGH_RISK_CONTRACTS_V0_1.md#冠軍回檔)) |
 | Paper successor | `config/post_window_paper_training_v0_2.json` | PREPARED_WAITING_FOR_HOLDOUT_AUTHORITY | resume current-market simulation with the existing broker after the scientific access gates are satisfied |
 | Technical analysis | `config/technical_analysis_v0_2.json` | RESEARCH_ONLY | causal 4H/60M/15M indicators and market structure |
 | Shadow ablation | `config/binance_spot_shadow_v0_6.json` | PREPARED_NOT_ACTIVE | compare eight feature groups without automatic promotion |

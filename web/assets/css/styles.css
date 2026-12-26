@@ -1,5 +1,5 @@
-@import url("./variables.css?v=pages-v36");
-@import url("./motion.css?v=pages-v36");
+@import url("./variables.css?v=pages-v38");
+@import url("./motion.css?v=pages-v38");
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
@@ -787,7 +787,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .market-row { background: var(--hover); }
 .trader-select[aria-pressed="true"] { font-weight: 700; text-decoration-thickness: 3px; }
 .trader-boundary { margin: 14px 0; padding: 12px 16px; border: 1px solid var(--line-strong); background: var(--page); font-size: 15px; }
-#trader-table td:nth-child(2) { white-space: nowrap; }
+#trader-table td:nth-child(2), #risk-table td { white-space: nowrap; }
 @media (max-width: 560px) {
   /* The return is what a phone compares. The kind is in the buttons above, the equity in the details below. */
   #trader-table :is(td:nth-child(2), td:nth-child(3)), table:has(> #trader-table) thead th:is(:nth-child(2), :nth-child(3)) { display: none; }

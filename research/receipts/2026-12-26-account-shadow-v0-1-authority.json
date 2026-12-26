@@ -1,0 +1,27 @@
+{
+  "schema": "qookey-account-shadow-authority-v0.1",
+  "status": "ACTIVE",
+  "date": "2026-12-26",
+  "owner_decision": {
+    "question": "要讓同時交易很多幣的策略，改用整個帳戶的成績來驗證嗎？",
+    "answer": "用整個帳戶判定",
+    "answered_at_utc": "2026-12-26T02:38:49Z"
+  },
+  "contract": "config/account_shadow_validation_v0_1.json",
+  "applies_to": "Strategies that trade at least ten coins at once. Every other strategy keeps the rule that each coin must pass.",
+  "unchanged": [
+    "the 60-day window on data from after the registration",
+    "an annualized Sharpe ratio of at least 0",
+    "a profit after stress costs",
+    "at least 5 trades in the window",
+    "the historical evaluation that must pass first"
+  ],
+  "tightened": "The account must still earn money without its five best coins.",
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "holdout_access",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

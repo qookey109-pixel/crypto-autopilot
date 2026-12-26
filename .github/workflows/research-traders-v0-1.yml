@@ -81,6 +81,63 @@ jobs:
         with:
           path: research-league
           key: research-league-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+  # Leveraged accounts with their own money, page and branch. They use the candles that the
+  # league saved today, so they send no request. One run a day is enough.
+  high-risk:
+    needs: league
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: done
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-high-risk
+          key: research-high-risk-v0-1-${{ needs.league.outputs.date }}-${{ hashFiles('config/high_risk_contracts_v0_1.json', 'config/fixed_risk_pullback_v0_1.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: research-high-risk-v0-1-${{ needs.league.outputs.date }}-${{ hashFiles('config/high_risk_contracts_v0_1.json', 'config/fixed_risk_pullback_v0_1.json') }}-
+          lookup-only: true
+      - id: market
+        if: steps.done.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league-market
+          key: research-league-market-v0-1-${{ needs.league.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: research-league-market-v0-1-${{ needs.league.outputs.date }}-
+          # Without the candles of today no account trades, so the job must not report success.
+          fail-on-cache-miss: true
+      # The mix follows three analysts, so it needs the values that this run just wrote.
+      - if: steps.done.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-league
+          key: research-league-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: research-league-v0-1-${{ github.run_id }}-
+          fail-on-cache-miss: true
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: steps.market.outputs.cache-matched-key != ''
+        with:
+          python-version: '3.13'
+      - if: steps.market.outputs.cache-matched-key != ''
+        run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Trade the stored candles on paper
+        if: steps.market.outputs.cache-matched-key != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_high_risk_contracts_v0_1.py --state research-high-risk \
+            --market research-league-market --league research-league/view.json --record
+      # The dashboard build reads the newest entry.
+      - if: steps.market.outputs.cache-matched-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-high-risk
+          key: ${{ steps.done.outputs.cache-primary-key }}
   # The score models use the candles that the league saved today, so they send no request.
   # One run a day is enough. The time of the run does not change the result.
   score-models:

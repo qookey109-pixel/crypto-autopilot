@@ -87,6 +87,8 @@ on:
       - "PROJECT_STATUS.md"
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
+      - "config/high_risk_contracts_v0_1.json"
+      - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   pull_request:
     paths:
@@ -151,6 +153,8 @@ on:
       - "PROJECT_STATUS.md"
       - "config/strategy_v0_1.json"
       - "config/score_models_v0_1.json"
+      - "config/high_risk_contracts_v0_1.json"
+      - "config/fixed_risk_pullback_v0_1.json"
       - ".github/workflows/dashboard-github-pages.yml"
   workflow_dispatch:
 
@@ -212,6 +216,7 @@ jobs:
           node --check web/assets/js/market-overview.js
           node --check web/assets/js/forecasts.js
           node --check web/assets/js/research-traders.js
+          node --check web/assets/js/high-risk.js
           node --check web/assets/js/trader-guide.js
           node --check web/assets/js/current-operations.js
           node scripts/test_dashboard_cloud_runs.cjs
@@ -349,6 +354,23 @@ jobs:
             cp research-score-models/view.json _site/data/research-score-models.json
           else
             echo "::warning::No score model result is stored yet"
+          fi
+
+      - name: Read the newest leveraged accounts
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-high-risk
+          key: research-high-risk-v0-1-newest
+          restore-keys: research-high-risk-v0-1-
+
+      - name: Add the leveraged accounts to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f research-high-risk/view.json ]]; then
+            cp research-high-risk/view.json _site/data/research-high-risk.json
+          else
+            echo "::warning::No leveraged account result is stored yet"
           fi
 
       # It reads the files above, so it runs after them. A fault in it never stops the site.
