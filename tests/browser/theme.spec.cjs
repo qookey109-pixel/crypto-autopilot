@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const VIEWS = ["overview", "market", "plans", "chart", "performance", "positions", "trades", "strategy", "traders",
+const VIEWS = ["overview", "market", "plans", "chart", "performance", "positions", "trades", "strategy", "traders", "high-risk",
   "forecasts", "system", "data-health", "gates"];
 const pressed = page => page.locator('button[data-theme][aria-pressed="true"]');
 const barColour = page => page.locator('meta[name="theme-color"]');

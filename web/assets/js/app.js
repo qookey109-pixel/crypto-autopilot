@@ -1539,6 +1539,7 @@ const titles = {
   "data-health": "資料健康度",
   strategy: "策略",
   traders: "分析師 PK",
+  "high-risk": "高風險合約",
   positions: "模擬持倉",
   trades: "模擬交易",
   performance: "績效中心",
@@ -1619,6 +1620,7 @@ function activateView(view, { updateHistory = false } = {}) {
   if (view === "chart") QookeyChart.open();
   if (view === "forecasts") loadForecasts();
   if (view === "traders") loadResearchTraders();
+  if (view === "high-risk") loadHighRisk();
   if (view === "system" && !updateHistory) {
     document.querySelector("#system")?.focus({ preventScroll: true });
   }
@@ -1666,6 +1668,7 @@ document.querySelector("#refresh-button").addEventListener("click", () => {
   if (viewFromLocation() === "chart") QookeyChart.open({ again: true });
   if (viewFromLocation() === "forecasts") loadForecasts();
   if (viewFromLocation() === "traders") loadResearchTraders();
+  if (viewFromLocation() === "high-risk") loadHighRisk();
 });
 activateView(viewFromLocation());
 loadData();

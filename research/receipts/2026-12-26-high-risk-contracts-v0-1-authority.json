@@ -1,0 +1,44 @@
+{
+  "schema": "qookey-high-risk-contracts-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2026-12-26",
+  "owner_messages": [
+    {
+      "at_utc": "2026-12-26T02:27:37Z",
+      "text": "然後 我希望 在模擬交易下 結果是真的可以賺到錢的  現貨年化報酬 我覺得 可以100%以上 \n合約 一定更高"
+    },
+    {
+      "at_utc": "2026-12-26T02:28:26Z",
+      "text": "我只是說個大概"
+    },
+    {
+      "at_utc": "2026-12-26T02:29:02Z",
+      "text": "合約 也是 可能500% 年化 甚至 幾十倍都有可能也可以"
+    }
+  ],
+  "meaning": "The owner named returns to aim for, not this design. Building it with virtual money in the research area follows the owner's standing wish for bold research accounts. The project's coordinating agent chose it, and it can be switched off at any time.",
+  "builds_on": "research/receipts/2026-12-23-research-league-v0-1-authority.json",
+  "config": "config/high_risk_contracts_v0_1.json",
+  "module": "src/crypto_autopilot/research/high_risk_contracts_v0_1.py",
+  "runner": "scripts/run_high_risk_contracts_v0_1.py",
+  "workflow": ".github/workflows/research-traders-v0-1.yml",
+  "allows": [
+    "read_the_stored_candles_funding_and_daily_values_of_the_research_league",
+    "virtual_leveraged_long_and_short_positions_outside_the_paper_account",
+    "append_complete_days_to_branch_research_high_risk_v0_1"
+  ],
+  "unchanged": "The leverage cap of config/strategy_v0_1.json, the Paper account, every gate and the running contests.",
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

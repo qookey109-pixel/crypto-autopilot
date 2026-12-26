@@ -32,6 +32,10 @@ Q asked which strategy suits a coin and time frame in its present situation. [On
 
 A [single test](research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.json) held a coin short on the exchange with the higher funding and long on the other, Binance and Hyperliquid 2023-08 to 2025-07. It earned 10.7 and 1.7 percent in the two years and passed nine of ten checks, but lost 0.9 percent in total with the stress costs. The result is REJECT, and the plan allows no other version on these years.
 
+## High-risk contracts — 2026-12-26 Asia/Taipei
+
+Q wants simulated trading that earns money and named very high returns for contracts as a rough direction. From 2026-12-28T00:00Z, [leveraged accounts](docs/HIGH_RISK_CONTRACTS_V0_1.md) trade three plain ideas at 3, 5 and 10 times leverage on virtual money. The site shows each return beside the share of liquidated positions and beside random accounts. An unleveraged mix of three league analysts runs next to them. They are research only and never reach the Paper account.
+
 ## Score models — 2026-12-25 Asia/Taipei
 
 Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.

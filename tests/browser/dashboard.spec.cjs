@@ -11,6 +11,7 @@ const VIEWS = [
   ["trades", "模擬帳戶"],
   ["strategy", "策略研究"],
   ["traders", "模擬帳戶"],
+  ["high-risk", "模擬帳戶"],
   ["system", "系統"],
   ["data-health", "系統"],
   ["gates", "系統"],

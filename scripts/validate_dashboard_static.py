@@ -27,6 +27,8 @@ TRADER_GUIDE_JS = ROOT / "assets" / "js" / "trader-guide.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
 RESEARCH_SCORE_MODELS = ROOT / "data" / "research-score-models.json"
+HIGH_RISK_JS = ROOT / "assets" / "js" / "high-risk.js"
+HIGH_RISK = ROOT / "data" / "research-high-risk.json"
 COIN_DETAIL_JS = ROOT / "assets" / "js" / "coin-detail.js"
 COIN_PLANS_JS = ROOT / "assets" / "js" / "coin-plans.js"
 STRATEGY_FIT_JS = ROOT / "assets" / "js" / "strategy-fit.js"
@@ -71,6 +73,8 @@ REQUIRED = (
     SMART_MONEY_JS,
     SMART_MONEY,
     RESEARCH_TRADERS_JS,
+    HIGH_RISK_JS,
+    HIGH_RISK,
     TRADER_GUIDE_JS,
     RESEARCH_TRADERS,
     COIN_DETAIL_JS,
@@ -358,6 +362,12 @@ def main() -> int:
             research_traders["safetyBoundary"].values()
         ):
             raise RuntimeError("research trader fixture must not claim authority")
+
+    high_risk = json.loads(HIGH_RISK.read_text(encoding="utf-8"))
+    if high_risk.get("status") != "NOT_BUILT" or high_risk["accounts"] or high_risk["mix"]:
+        raise RuntimeError("checked-in leveraged account fixture must not invent results")
+    if high_risk.get("authority") is not False or any(high_risk["safetyBoundary"].values()):
+        raise RuntimeError("leveraged accounts must not claim authority")
 
     check = json.loads(SITE_CHECK.read_text(encoding="utf-8"))
     if check.get("status") != "NOT_BUILT" or check["sources"] or check["anomalies"]:

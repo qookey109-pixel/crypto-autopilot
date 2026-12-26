@@ -211,7 +211,7 @@ test("the data page counts the pairs and names those that need a review", async 
 test("every page shows its content on the first screen and its tabs keep their place", async ({ page }) => {
   for (const [width, height, content] of [[390, 844, 640], [1280, 764, 480]]) {
     await page.setViewportSize({ width, height });
-    for (const view of ["plans", "performance", "positions", "trades", "strategy", "traders", "forecasts", "system", "data-health", "gates"]) {
+    for (const view of ["plans", "performance", "positions", "trades", "strategy", "traders", "high-risk", "forecasts", "system", "data-health", "gates"]) {
       await page.goto(`./#${view}`, { waitUntil: "networkidle" });
       // The plans page also chooses its period in the coloured part.
       const top = (await page.locator(`#view-${view}`).boundingBox()).y;
