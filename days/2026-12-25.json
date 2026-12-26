@@ -1,0 +1,812 @@
+{
+ "candlesSha256": {
+  "BNB": "9ca6c0e81babc69baf9a9be28097ea5d24f9eba336311e9dbd13007799a65ac2",
+  "BTC": "f16bc88c94cedccd21ac89db36a6147ae1670d70487fa12a58e814aca537d076",
+  "BTW": "3baff9f57569ada342f3c9de6cd081d18362cd79cdbbe296e79b23c7ec9b0a7f",
+  "ETH": "590bd6b9e86f5677c4d1f1665a5c3577383c84b194ac3a900a5feb47110c61b9",
+  "HYPE": "0b06ab96258ff9ac0afb590ef481ba5304f770fe153f8865591770739010a86a",
+  "INJ": "2262d3bf87b639ea2617e2103d7eb5e06dbfa2b7ab021034b3abfceef4a8d740",
+  "KAT": "83a3494ea58a94b141fa3033f7f7d11d87e71491a17d8a7a5568c320c7ca3b48",
+  "LTC": "6f5ec8e430010beb35ba479750b632e591a3159994e231ed476cecc8181e8024",
+  "NEAR": "e5f17871f6312fb44305171d9cabd33d29fd1c2d3abed5a28785d570217eaad7",
+  "PIEVERSE": "92e0cb04a68d95e061f763de29005c56071c9291d67726fc07848e6f532fcc51",
+  "POWER": "d937a9776c873e88da4beca09a9baadcfff7096834337f36e8a393522158ba69",
+  "QNT": "8f4711b4b025c6ce816b9932b4dc93d6eacdd068fc9633dcbeb7685042af712f",
+  "SKYAI": "03ca56ded460f0f27e724cbf9e2b030a471b978a489acf8a01d107e5c51c24e0",
+  "SOL": "c0e16ea2b56390e6b20330bda06f6aa1ff0be607706a0a48aae8d953a1879139",
+  "STRK": "1e40f5f6d2710bd68fd2606505f7519e76363e07c114850d6c7ed325d2a32a0d",
+  "UNI": "e94482c264acd0e0a0d29e6df44e41c1efab745c23e097679f455442e40baa2f",
+  "VVV": "9c0cf1c7de9cc488b298aa52e1c432c984e3de79a1b49318c4047b59cc99a64d",
+  "WLD": "c6c70b6a3d6bc98ff7064a46dc2ce7ab82a6d32e7acad39bd391b2f0afa08476",
+  "XRP": "b62d8e168f73552ea79a7d2055f17b38e2b4cf25f92613ec1ebb4ec23dd65777",
+  "ZEC": "bc17da7e563cf0755ac4cdfd7381956895525abdc4678ae2ba9a42e95bacfe1c"
+ },
+ "closesAtMs": 1798243200000,
+ "run": {
+  "configSha256": "6dd246fafdaa1c3ddc4b139598eac620dcc999aaaea75365d2864e813a3b47f7",
+  "githubRunId": "51869395114",
+  "mainSha": "de43639650bb99b9f606e363b12a9f36ed299814"
+ },
+ "schema": "qookey-research-traders-day-v0.1",
+ "traders": {
+  "breakout-15m": {
+   "candidateId": "sr-v0-1-0072-2996e703801b",
+   "closed": [
+    {
+     "coin": "SKYAI",
+     "enteredAtMs": 1798166700000,
+     "entryPrice": 0.09535907,
+     "exitPrice": 0.08739812,
+     "exitReason": "stop",
+     "exitedAtMs": 1798171200000,
+     "feesUsd": 0.0575,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.0685,
+     "notionalUsd": 60.02,
+     "r": -1.01
+    },
+    {
+     "coin": "ETH",
+     "enteredAtMs": 1798188300000,
+     "entryPrice": 1587.627462,
+     "exitPrice": 1621.74817233,
+     "exitReason": "target",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.4514,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 9.1467,
+     "notionalUsd": 446.6,
+     "r": 1.84
+    },
+    {
+     "coin": "HYPE",
+     "enteredAtMs": 1798151400000,
+     "entryPrice": 70.7171406,
+     "exitPrice": 69.88602,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.3016,
+     "fundingUsd": 0.0455,
+     "netPnlUsd": -3.9132,
+     "notionalUsd": 303.42,
+     "r": -0.78
+    },
+    {
+     "coin": "ZEC",
+     "enteredAtMs": 1798151400000,
+     "entryPrice": 809.851938,
+     "exitPrice": 821.845598,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.1449,
+     "fundingUsd": 0.0288,
+     "netPnlUsd": 1.9567,
+     "notionalUsd": 143.85,
+     "r": 0.39
+    },
+    {
+     "coin": "UNI",
+     "enteredAtMs": 1798195500000,
+     "entryPrice": 4.60092,
+     "exitPrice": 4.53515815,
+     "exitReason": "stop",
+     "exitedAtMs": 1798199100000,
+     "feesUsd": 0.3545,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.4584,
+     "notionalUsd": 357.08,
+     "r": -1.08
+    },
+    {
+     "coin": "SOL",
+     "enteredAtMs": 1798191900000,
+     "entryPrice": 62.2654506,
+     "exitPrice": 61.57398323,
+     "exitReason": "stop",
+     "exitedAtMs": 1798204500000,
+     "feesUsd": 0.4539,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.5228,
+     "notionalUsd": 456.45,
+     "r": -1.11
+    },
+    {
+     "coin": "BNB",
+     "enteredAtMs": 1798192800000,
+     "entryPrice": 471.49428,
+     "exitPrice": 467.21845952,
+     "exitReason": "stop",
+     "exitedAtMs": 1798205400000,
+     "feesUsd": 0.5643,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.7052,
+     "notionalUsd": 566.89,
+     "r": -1.13
+    },
+    {
+     "coin": "INJ",
+     "enteredAtMs": 1798191900000,
+     "entryPrice": 5.226045,
+     "exitPrice": 5.16240101,
+     "exitReason": "stop",
+     "exitedAtMs": 1798205400000,
+     "feesUsd": 0.4179,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.5383,
+     "notionalUsd": 420.46,
+     "r": -1.1
+    },
+    {
+     "coin": "BTW",
+     "enteredAtMs": 1798187400000,
+     "entryPrice": 0.99299756,
+     "exitPrice": 0.91302219,
+     "exitReason": "stop",
+     "exitedAtMs": 1798207200000,
+     "feesUsd": 0.0597,
+     "fundingUsd": -0.1081,
+     "netPnlUsd": -4.963,
+     "notionalUsd": 62.22,
+     "r": -0.99
+    }
+   ],
+   "equityUsd": 9989.0621
+  },
+  "breakout-1h": {
+   "candidateId": "sr-v0-1-0080-db342e6b888e",
+   "closed": [
+    {
+     "coin": "BNB",
+     "enteredAtMs": 1798196400000,
+     "entryPrice": 473.404662,
+     "exitPrice": 466.29840301,
+     "exitReason": "stop",
+     "exitedAtMs": 1798205400000,
+     "feesUsd": 0.335,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.4015,
+     "notionalUsd": 337.52,
+     "r": -1.08
+    }
+   ],
+   "equityUsd": 9991.7966
+  },
+  "breakout-4h": {
+   "candidateId": "sr-v0-1-0087-462618ba7e58",
+   "closed": [],
+   "equityUsd": 9986.091
+  },
+  "mean-reversion-15m": {
+   "candidateId": "sr-v0-1-0030-b6e5e8694c3e",
+   "closed": [
+    {
+     "coin": "KAT",
+     "enteredAtMs": 1798162200000,
+     "entryPrice": 0.00237948,
+     "exitPrice": 0.00237552,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798167600000,
+     "feesUsd": 0.3901,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -1.0384,
+     "notionalUsd": 390.41,
+     "r": -0.21
+    },
+    {
+     "coin": "BTW",
+     "enteredAtMs": 1798165800000,
+     "entryPrice": 0.8041608,
+     "exitPrice": 0.84215454,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798171200000,
+     "feesUsd": 0.0526,
+     "fundingUsd": -0.8055,
+     "netPnlUsd": 3.1803,
+     "notionalUsd": 51.38,
+     "r": 0.64
+    },
+    {
+     "coin": "POWER",
+     "enteredAtMs": 1798177500000,
+     "entryPrice": 0.13684736,
+     "exitPrice": 0.13714257,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798182900000,
+     "feesUsd": 0.2901,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 0.335,
+     "notionalUsd": 289.8,
+     "r": 0.07
+    },
+    {
+     "coin": "STRK",
+     "enteredAtMs": 1798179300000,
+     "entryPrice": 0.06391278,
+     "exitPrice": 0.06371725,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798184700000,
+     "feesUsd": 0.141,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -0.573,
+     "notionalUsd": 141.21,
+     "r": -0.11
+    },
+    {
+     "coin": "POWER",
+     "enteredAtMs": 1798195500000,
+     "entryPrice": 0.13260652,
+     "exitPrice": 0.13778844,
+     "exitReason": "target",
+     "exitedAtMs": 1798197300000,
+     "feesUsd": 0.1493,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 5.573,
+     "notionalUsd": 146.44,
+     "r": 1.14
+    },
+    {
+     "coin": "HYPE",
+     "enteredAtMs": 1798197300000,
+     "entryPrice": 69.4798932,
+     "exitPrice": 69.83603,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798202700000,
+     "feesUsd": 0.4529,
+     "fundingUsd": 0.0226,
+     "netPnlUsd": 1.84,
+     "notionalUsd": 451.74,
+     "r": 0.37
+    },
+    {
+     "coin": "POWER",
+     "enteredAtMs": 1798198200000,
+     "entryPrice": 0.13314662,
+     "exitPrice": 0.13163367,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798203600000,
+     "feesUsd": 0.1173,
+     "fundingUsd": 0.0561,
+     "netPnlUsd": -1.5141,
+     "notionalUsd": 117.99,
+     "r": -0.31
+    },
+    {
+     "coin": "HYPE",
+     "enteredAtMs": 1798204500000,
+     "entryPrice": 69.1328238,
+     "exitPrice": 68.9692034,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798209900000,
+     "feesUsd": 0.4259,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -1.435,
+     "notionalUsd": 426.37,
+     "r": -0.29
+    },
+    {
+     "coin": "WLD",
+     "enteredAtMs": 1798204500000,
+     "entryPrice": 0.25695138,
+     "exitPrice": 0.25854828,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798209900000,
+     "feesUsd": 0.2742,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 1.4247,
+     "notionalUsd": 273.37,
+     "r": 0.28
+    },
+    {
+     "coin": "ZEC",
+     "enteredAtMs": 1798204500000,
+     "entryPrice": 803.680704,
+     "exitPrice": 801.73962,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798209900000,
+     "feesUsd": 0.2224,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -0.7602,
+     "notionalUsd": 222.68,
+     "r": -0.15
+    },
+    {
+     "coin": "NEAR",
+     "enteredAtMs": 1798209900000,
+     "entryPrice": 2.220444,
+     "exitPrice": 2.2185562,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798215300000,
+     "feesUsd": 0.3359,
+     "fundingUsd": 0.0336,
+     "netPnlUsd": -0.6551,
+     "notionalUsd": 336.01,
+     "r": -0.13
+    },
+    {
+     "coin": "UNI",
+     "enteredAtMs": 1798210800000,
+     "entryPrice": 4.4388876,
+     "exitPrice": 4.4231152,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798216200000,
+     "feesUsd": 0.3343,
+     "fundingUsd": 0.0335,
+     "netPnlUsd": -1.5579,
+     "notionalUsd": 334.94,
+     "r": -0.31
+    },
+    {
+     "coin": "QNT",
+     "enteredAtMs": 1798211700000,
+     "entryPrice": 118.753746,
+     "exitPrice": 119.316132,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798217100000,
+     "feesUsd": 0.3146,
+     "fundingUsd": 0.0314,
+     "netPnlUsd": 1.1405,
+     "notionalUsd": 313.89,
+     "r": 0.23
+    },
+    {
+     "coin": "SOL",
+     "enteredAtMs": 1798211700000,
+     "entryPrice": 60.81216,
+     "exitPrice": 60.882821,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798217100000,
+     "feesUsd": 0.3952,
+     "fundingUsd": 0.0395,
+     "netPnlUsd": 0.0242,
+     "notionalUsd": 394.92,
+     "r": 0.0
+    },
+    {
+     "coin": "LTC",
+     "enteredAtMs": 1798212600000,
+     "entryPrice": 42.038406,
+     "exitPrice": 42.111576,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798218000000,
+     "feesUsd": 0.4493,
+     "fundingUsd": 0.0449,
+     "netPnlUsd": 0.2871,
+     "notionalUsd": 448.89,
+     "r": 0.06
+    },
+    {
+     "coin": "ZEC",
+     "enteredAtMs": 1798213500000,
+     "entryPrice": 790.10799,
+     "exitPrice": 799.130142,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798218900000,
+     "feesUsd": 0.1967,
+     "fundingUsd": 0.0196,
+     "netPnlUsd": 2.0169,
+     "notionalUsd": 195.57,
+     "r": 0.4
+    },
+    {
+     "coin": "LTC",
+     "enteredAtMs": 1798230600000,
+     "entryPrice": 41.538306,
+     "exitPrice": 41.94161,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798236000000,
+     "feesUsd": 0.5788,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 5.0141,
+     "notionalUsd": 576.04,
+     "r": 0.99
+    }
+   ],
+   "equityUsd": 9995.7453
+  },
+  "mean-reversion-1h": {
+   "candidateId": "sr-v0-1-0042-554ed08fa4f5",
+   "closed": [
+    {
+     "coin": "LTC",
+     "enteredAtMs": 1798232400000,
+     "entryPrice": 41.428284,
+     "exitPrice": 42.25479735,
+     "exitReason": "target",
+     "exitedAtMs": 1798236900000,
+     "feesUsd": 0.2325,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 4.3593,
+     "notionalUsd": 230.16,
+     "r": 0.87
+    }
+   ],
+   "equityUsd": 10004.3593
+  },
+  "mean-reversion-4h": {
+   "candidateId": "sr-v0-1-0053-edffbd3fccad",
+   "closed": [],
+   "equityUsd": 10000.0
+  },
+  "momentum-calm-4h": {
+   "candidateId": "sg-v0-1-3858e7574ff5091b",
+   "closed": [],
+   "equityUsd": 9998.7855
+  },
+  "momentum-long-trend-4h": {
+   "candidateId": "sg-v0-1-743ae9c9206508d5",
+   "closed": [],
+   "equityUsd": 9998.0217
+  },
+  "range-bounce-4h": {
+   "candidateId": "sg-v0-1-c71597865b6116cb",
+   "closed": [],
+   "equityUsd": 10003.1676
+  },
+  "squeeze-release-calm-1h": {
+   "candidateId": "sg-v0-1-c89c40b2f2d00748",
+   "closed": [
+    {
+     "coin": "PIEVERSE",
+     "enteredAtMs": 1798059600000,
+     "entryPrice": 4.0643127,
+     "exitPrice": 3.77587206,
+     "exitReason": "stop",
+     "exitedAtMs": 1798170300000,
+     "feesUsd": 0.0681,
+     "fundingUsd": 0.0593,
+     "netPnlUsd": -5.1405,
+     "notionalUsd": 70.64,
+     "r": -1.03
+    },
+    {
+     "coin": "UNI",
+     "enteredAtMs": 1798196400000,
+     "entryPrice": 4.5869172,
+     "exitPrice": 4.43293805,
+     "exitReason": "stop",
+     "exitedAtMs": 1798211700000,
+     "feesUsd": 0.1473,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.1763,
+     "notionalUsd": 149.81,
+     "r": -1.04
+    }
+   ],
+   "equityUsd": 10009.1715
+  },
+  "trend-following-15m": {
+   "candidateId": "sr-v0-1-0006-c3d4951cb3af",
+   "closed": [
+    {
+     "coin": "SKYAI",
+     "enteredAtMs": 1798169400000,
+     "entryPrice": 0.09728945,
+     "exitPrice": 0.08867522,
+     "exitReason": "stop",
+     "exitedAtMs": 1798171200000,
+     "feesUsd": 0.0535,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.0133,
+     "notionalUsd": 56.02,
+     "r": -1.01
+    },
+    {
+     "coin": "HYPE",
+     "enteredAtMs": 1798146000000,
+     "entryPrice": 69.128823,
+     "exitPrice": 70.2439484,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798190100000,
+     "feesUsd": 0.3422,
+     "fundingUsd": 0.0509,
+     "netPnlUsd": 5.0825,
+     "notionalUsd": 339.44,
+     "r": 1.01
+    },
+    {
+     "coin": "ETH",
+     "enteredAtMs": 1798152300000,
+     "entryPrice": 1553.580654,
+     "exitPrice": 1599.42717913,
+     "exitReason": "target",
+     "exitedAtMs": 1798192800000,
+     "feesUsd": 0.3409,
+     "fundingUsd": 0.0117,
+     "netPnlUsd": 9.56,
+     "notionalUsd": 335.9,
+     "r": 1.88
+    },
+    {
+     "coin": "BNB",
+     "enteredAtMs": 1798151400000,
+     "entryPrice": 465.052992,
+     "exitPrice": 474.7712471,
+     "exitReason": "target",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.4723,
+     "fundingUsd": 0.0952,
+     "netPnlUsd": 9.1996,
+     "notionalUsd": 467.39,
+     "r": 1.81
+    },
+    {
+     "coin": "LTC",
+     "enteredAtMs": 1798151400000,
+     "entryPrice": 42.418482,
+     "exitPrice": 42.711456,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.3593,
+     "fundingUsd": 0.0424,
+     "netPnlUsd": 2.0712,
+     "notionalUsd": 358.03,
+     "r": 0.42
+    },
+    {
+     "coin": "QNT",
+     "enteredAtMs": 1798162200000,
+     "entryPrice": 119.283852,
+     "exitPrice": 122.5598853,
+     "exitReason": "target",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.3553,
+     "fundingUsd": 0.035,
+     "netPnlUsd": 9.2353,
+     "notionalUsd": 350.48,
+     "r": 1.86
+    },
+    {
+     "coin": "UNI",
+     "enteredAtMs": 1798152300000,
+     "entryPrice": 4.4328864,
+     "exitPrice": 4.57256684,
+     "exitReason": "target",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.3202,
+     "fundingUsd": 0.0631,
+     "netPnlUsd": 9.5508,
+     "notionalUsd": 315.27,
+     "r": 1.87
+    },
+    {
+     "coin": "INJ",
+     "enteredAtMs": 1798152300000,
+     "entryPrice": 5.1830364,
+     "exitPrice": 5.2629472,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798196400000,
+     "feesUsd": 0.284,
+     "fundingUsd": -0.0136,
+     "netPnlUsd": 4.0742,
+     "notionalUsd": 281.79,
+     "r": 0.81
+    },
+    {
+     "coin": "WLD",
+     "enteredAtMs": 1798154100000,
+     "entryPrice": 0.2605521,
+     "exitPrice": 0.26254748,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798198200000,
+     "feesUsd": 0.2272,
+     "fundingUsd": -0.0093,
+     "netPnlUsd": 1.5152,
+     "notionalUsd": 226.29,
+     "r": 0.3
+    },
+    {
+     "coin": "NEAR",
+     "enteredAtMs": 1798155000000,
+     "entryPrice": 2.2414482,
+     "exitPrice": 2.2685462,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798199100000,
+     "feesUsd": 0.2505,
+     "fundingUsd": 0.0498,
+     "netPnlUsd": 2.7096,
+     "notionalUsd": 248.97,
+     "r": 0.55
+    },
+    {
+     "coin": "BTW",
+     "enteredAtMs": 1798187400000,
+     "entryPrice": 0.99299756,
+     "exitPrice": 0.91302219,
+     "exitReason": "stop",
+     "exitedAtMs": 1798207200000,
+     "feesUsd": 0.0591,
+     "fundingUsd": -0.1071,
+     "netPnlUsd": -4.9129,
+     "notionalUsd": 61.6,
+     "r": -0.99
+    },
+    {
+     "coin": "PIEVERSE",
+     "enteredAtMs": 1798188300000,
+     "entryPrice": 3.99049794,
+     "exitPrice": 4.07308522,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798232400000,
+     "feesUsd": 0.1632,
+     "fundingUsd": 0.0323,
+     "netPnlUsd": 3.1477,
+     "notionalUsd": 161.54,
+     "r": 0.63
+    },
+    {
+     "coin": "BTW",
+     "enteredAtMs": 1798218000000,
+     "entryPrice": 0.93403677,
+     "exitPrice": 0.86545638,
+     "exitReason": "stop",
+     "exitedAtMs": 1798235100000,
+     "feesUsd": 0.0645,
+     "fundingUsd": -0.1304,
+     "netPnlUsd": -4.8468,
+     "notionalUsd": 66.91,
+     "r": -0.99
+    },
+    {
+     "coin": "ETH",
+     "enteredAtMs": 1798228800000,
+     "entryPrice": 1576.255188,
+     "exitPrice": 1601.65624716,
+     "exitReason": "target",
+     "exitedAtMs": 1798236900000,
+     "feesUsd": 0.6182,
+     "fundingUsd": 0.0,
+     "netPnlUsd": 9.2638,
+     "notionalUsd": 613.22,
+     "r": 1.79
+    },
+    {
+     "coin": "KAT",
+     "enteredAtMs": 1798192800000,
+     "entryPrice": 0.00240948,
+     "exitPrice": 0.00241052,
+     "exitReason": "max_holding_time",
+     "exitedAtMs": 1798236900000,
+     "feesUsd": 0.5266,
+     "fundingUsd": 0.079,
+     "netPnlUsd": -0.3792,
+     "notionalUsd": 526.44,
+     "r": -0.08
+    }
+   ],
+   "equityUsd": 10123.2021
+  },
+  "trend-following-1h": {
+   "candidateId": "sr-v0-1-0014-06261edeeae4",
+   "closed": [
+    {
+     "coin": "LTC",
+     "enteredAtMs": 1798056000000,
+     "entryPrice": 42.568512,
+     "exitPrice": 41.34484272,
+     "exitReason": "stop",
+     "exitedAtMs": 1798231500000,
+     "feesUsd": 0.1726,
+     "fundingUsd": 0.0623,
+     "netPnlUsd": -5.2689,
+     "notionalUsd": 175.12,
+     "r": -1.05
+    }
+   ],
+   "equityUsd": 10015.5721
+  },
+  "trend-following-4h": {
+   "candidateId": "sr-v0-1-0021-e10ec762bb8d",
+   "closed": [],
+   "equityUsd": 10026.1035
+  },
+  "trend-pullback-1h": {
+   "candidateId": "sg-v0-1-5bea5b95fecb1433",
+   "closed": [
+    {
+     "coin": "BTC",
+     "enteredAtMs": 1798002000000,
+     "entryPrice": 47221.64244,
+     "exitPrice": 50398.56412625,
+     "exitReason": "target",
+     "exitedAtMs": 1798192800000,
+     "feesUsd": 0.1518,
+     "fundingUsd": 0.0971,
+     "netPnlUsd": 9.6316,
+     "notionalUsd": 146.86,
+     "r": 1.93
+    },
+    {
+     "coin": "ZEC",
+     "enteredAtMs": 1798030800000,
+     "entryPrice": 728.655702,
+     "exitPrice": 826.30581589,
+     "exitReason": "target",
+     "exitedAtMs": 1798194600000,
+     "feesUsd": 0.0791,
+     "fundingUsd": 0.0445,
+     "netPnlUsd": 9.8151,
+     "notionalUsd": 74.16,
+     "r": 1.96
+    },
+    {
+     "coin": "ETH",
+     "enteredAtMs": 1798002000000,
+     "entryPrice": 1523.084556,
+     "exitPrice": 1622.67269439,
+     "exitReason": "target",
+     "exitedAtMs": 1798195500000,
+     "feesUsd": 0.156,
+     "fundingUsd": 0.0566,
+     "netPnlUsd": 9.6646,
+     "notionalUsd": 151.06,
+     "r": 1.93
+    },
+    {
+     "coin": "VVV",
+     "enteredAtMs": 1798146000000,
+     "entryPrice": 33.6157218,
+     "exitPrice": 32.14180054,
+     "exitReason": "stop",
+     "exitedAtMs": 1798209900000,
+     "feesUsd": 0.1142,
+     "fundingUsd": 0.0234,
+     "netPnlUsd": -5.2575,
+     "notionalUsd": 116.77,
+     "r": -1.03
+    },
+    {
+     "coin": "STRK",
+     "enteredAtMs": 1798174800000,
+     "entryPrice": 0.06566313,
+     "exitPrice": 0.06091455,
+     "exitReason": "stop",
+     "exitedAtMs": 1798219800000,
+     "feesUsd": 0.0681,
+     "fundingUsd": 0.0106,
+     "netPnlUsd": -5.1908,
+     "notionalUsd": 70.69,
+     "r": -1.02
+    }
+   ],
+   "equityUsd": 10073.3078
+  },
+  "trendline-2140-4h": {
+   "candidateId": "sr-v0-1-0001-ca2f68628656",
+   "closed": [],
+   "equityUsd": 10000.0
+  },
+  "volume-thrust-long-trend-1h": {
+   "candidateId": "sg-v0-1-b95f15ff712d5994",
+   "closed": [
+    {
+     "coin": "PIEVERSE",
+     "enteredAtMs": 1798156800000,
+     "entryPrice": 3.9997998,
+     "exitPrice": 3.76130928,
+     "exitReason": "stop",
+     "exitedAtMs": 1798170300000,
+     "feesUsd": 0.0816,
+     "fundingUsd": 0.0,
+     "netPnlUsd": -5.0974,
+     "notionalUsd": 84.12,
+     "r": -1.02
+    },
+    {
+     "coin": "SKYAI",
+     "enteredAtMs": 1798167600000,
+     "entryPrice": 0.09816963,
+     "exitPrice": 0.07372465,
+     "exitReason": "stop",
+     "exitedAtMs": 1798176600000,
+     "feesUsd": 0.0174,
+     "fundingUsd": 0.001,
+     "netPnlUsd": -4.9712,
+     "notionalUsd": 19.89,
+     "r": -1.0
+    }
+   ],
+   "equityUsd": 10002.1335
+  }
+ },
+ "validated": false
+}
