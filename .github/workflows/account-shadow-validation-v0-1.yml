@@ -1,6 +1,7 @@
 name: Account Shadow Validation V0.1
-# Judges strategies that trade many coins as one account. A late run changes no result, because
-# every window is fixed by the registration.
+# Judges strategies that trade many coins as one account, registers those that passed, and adds
+# the closed days to their simulated books. A late run changes no result, because every window
+# and every day is fixed.
 on:
   # This one runs every day, so no further cron is needed.
   workflow_run:
@@ -33,6 +34,8 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+    outputs:
+      passed: ${{ steps.evaluate.outputs.passed }}
     steps:
       # Full history shows when each registration reached main.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -43,10 +46,78 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -c requirements/ci-constraints.txt .
-      - run: python scripts/run_account_shadow_validation_v0_1.py --output account-shadow/report.json
+      - id: evaluate
+        run: python scripts/run_account_shadow_validation_v0_1.py --output account-shadow/report.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: strategy-shadow-account-${{ github.run_id }}
           path: account-shadow/report.json
           retention-days: 90
           if-no-files-found: error
+
+  promote:
+    needs: evaluate
+    if: needs.evaluate.outputs.passed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt .
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: strategy-shadow-account-${{ github.run_id }}
+          path: account-shadow
+      - name: Register the passed strategies for their simulated books
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          names="$(python scripts/promote_account_shadow_v0_1.py \
+            --report account-shadow/report.json --day "$(date -u +%F)" --summary "$RUNNER_TEMP/body.md")"
+          branch="promotion/${names// /+}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add config research/receipts
+          git commit --message "Open simulated books for $names after a passed Shadow window"
+          gh auth setup-git
+          # An unfinished pull request for the same strategies stops here.
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --assignee "$GITHUB_REPOSITORY_OWNER" \
+            --title "Open simulated books for $names" --body-file "$RUNNER_TEMP/body.md"
+          # GitHub starts no workflow for a pull request that a workflow opened.
+          gh workflow run ci.yml --ref "$branch"
+          gh pr merge "$branch" --auto --squash
+
+  # Every day. Without a registered strategy it stops before any request.
+  books:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      # Full history shows when each registration reached main.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt .
+      - name: Add the closed days to the simulated books
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_paper_account_books_v0_1.py

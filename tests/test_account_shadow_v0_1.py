@@ -11,6 +11,7 @@ import pytest
 
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import account_shadow_v0_1 as shadow
+from crypto_autopilot.research.account_replay_v0_1 import AccountRun
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,18 +28,19 @@ COINS = {f"C{n}": 10.0 - n for n in range(12)}
 
 
 def replay(daily=0.001, stress=0.0005, trimmed=0.0005, trades=40.0, asked=None):
-    def run(cost: str, without: frozenset[str]) -> shadow.AccountRun:
+    def run(start: int, end: int, cost: str, without: frozenset[str]) -> AccountRun:
+        assert (start, end) == (START, START + 60 * DAY)
         if asked is not None:
             asked.append((cost, without))
         value = trimmed if without else stress if cost == "stress" else daily
         # Two different days, because a Sharpe ratio needs some movement.
-        return shadow.AccountRun((value * 2, 0.0) * 30, trades, COINS)
+        return AccountRun((value * 2, 0.0) * 30, trades, COINS)
     return run
 
 
 def test_the_account_is_judged_and_not_each_coin() -> None:
     asked: list = []
-    found = shadow.judge(replay(asked=asked), CONTRACT)
+    found = shadow.judge(replay(asked=asked), START, START + 60 * DAY, CONTRACT)
     assert min(COINS.values()) < 0 and found["state"] == shadow.PASSED
     assert found["best_coins"] == ["C0", "C1", "C2", "C3", "C4"]
     assert asked == [("base", frozenset()), ("stress", frozenset()),
@@ -56,7 +58,7 @@ def test_the_account_is_judged_and_not_each_coin() -> None:
     ({"trades": 5.0}, shadow.PASSED),
 ])
 def test_each_threshold_decides(changes: dict, state: str) -> None:
-    assert shadow.judge(replay(**changes), CONTRACT)["state"] == state
+    assert shadow.judge(replay(**changes), START, START + 60 * DAY, CONTRACT)["state"] == state
 
 
 def test_the_thresholds_are_those_of_the_rule_for_single_coins() -> None:
@@ -75,8 +77,8 @@ def test_nothing_is_read_before_the_window_is_over() -> None:
     entry = {"strategy_id": "x", "name": "X", "sha256": {}}
     seen = []
 
-    def build(client, plan, start, end):
-        seen.append((plan["data"]["start_utc"], plan["data"]["end_exclusive_utc"], start, end))
+    def build(client, plan):
+        seen.append((plan["data"]["start_utc"], plan["data"]["end_exclusive_utc"]))
         return replay()
 
     def run(now: int) -> dict:
@@ -88,7 +90,7 @@ def test_nothing_is_read_before_the_window_is_over() -> None:
     assert early["window"] == {"start_ms": START, "end_ms": START + 60 * DAY, "days_observed": 60}
     assert run(START - 1)["window"]["days_observed"] == 0
     assert run(START + 60 * DAY + 6 * 3_600_000)["state"] == shadow.PASSED
-    assert seen == [("2027-03-06T00:00:00Z", "2027-09-02T00:00:00Z", START, START + 60 * DAY)]
+    assert seen == [("2027-03-06T00:00:00Z", "2027-09-02T00:00:00Z")]
     first = shadow.plan_for_window(PLAN, utc_ms("2026-10-01T00:00:00Z"), START, CONTRACT)
     assert first["data"]["start_utc"] == "2026-09-04T00:00:00Z"  # Never the sealed week.
 
@@ -97,7 +99,7 @@ def registered(root: Path) -> dict:
     """A copy of the bound files with a research receipt that qualified."""
 
     paths = [shadow.CONTRACT, PLAN_PATH, *PLAN["frozen_code_sha256"],
-             "src/crypto_autopilot/research/account_shadow_v0_1.py"]
+             "src/crypto_autopilot/research/hedged_funding_account_v0_1.py"]
     for path in paths:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes((ROOT / path).read_bytes())
@@ -199,4 +201,4 @@ def test_the_check_follows_a_workflow_that_has_a_schedule() -> None:
     text = (folder / "account-shadow-validation-v0-1.yml").read_text(encoding="utf-8")
     source = (folder / "resource-hub-supply-chain-v0-2.yml").read_text(encoding="utf-8")
     assert f'workflows: ["{source.splitlines()[0].removeprefix("name: ")}"]' in text
-    assert "- cron: " in source and "secrets." not in text and "contents: write" not in text
+    assert "- cron: " in source and "secrets." not in text

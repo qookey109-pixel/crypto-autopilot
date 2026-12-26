@@ -34,18 +34,19 @@
     "unchanged_from": "config/strategy_shadow_validation_v0_1.json, applied to the account in place of each coin. The check without the best coins is new and makes the rule stricter.",
     "best_possible_state": "PASSED"
   },
-  "after_a_pass": "The Paper account holds neither short nor two-leg positions yet, so a pass does not register the strategy by itself. The account needs that extension first.",
+  "after_a_pass": "The strategy is registered for its own simulated book (config/paper_account_books_v0_1.json) without a further approval, under the promotion receipt.",
   "authority": {
     "execution_authorized": true,
     "public_pionex_read_authorized": true,
     "automatic_start_authorized": true,
     "r2_access_authorized": false,
     "holdout_access_authorized": false,
-    "strategy_registration_authorized": false,
+    "strategy_registration_authorized": true,
     "model_promotion_authorized": false,
     "paper_submission_authorized": false,
     "real_money_order_authorized": false,
     "live_trading_authorized": false
   },
-  "monthly_budget_usd": 0
+  "monthly_budget_usd": 0,
+  "promotion_receipt": "research/receipts/2026-12-23-automatic-paper-promotion-v0-1-authority.json"
 }

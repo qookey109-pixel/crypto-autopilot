@@ -14,19 +14,18 @@ import hashlib
 import json
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.paper.qualified_entries_v0_1 import read_receipt
 from crypto_autopilot.research import daily_breakout_earlier_years_v0_1 as fixed
-from crypto_autopilot.research import funding_portfolio_v0_1 as portfolio
-from crypto_autopilot.research import hedged_funding_forward_v0_1 as forward
-from crypto_autopilot.research import hedged_funding_v0_1 as hedged
+from crypto_autopilot.research import hedged_funding_account_v0_1
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import pionex_all_coin_sources_v0_1 as sources
 from crypto_autopilot.research import trend_family_evaluation_v0_1 as shared
+from crypto_autopilot.research.account_replay_v0_1 import Replay
 from crypto_autopilot.research.strategy_shadow_v0_1 import (
     COLLECTING,
     NOT_ENOUGH_TRADES,
@@ -40,66 +39,33 @@ CONTRACT = "config/account_shadow_validation_v0_1.json"
 REGISTRY = "config/account_shadow_registry_v0_1.json"
 REGISTRY_SCHEMA = "qookey-account-shadow-registry-v0.1"
 
-
-@dataclass(frozen=True, slots=True)
-class AccountRun:
-    """One account over the window: its daily returns, its trades and the result of each coin."""
-
-    daily_returns: tuple[float, ...]
-    trades: float
-    by_coin: Mapping[str, float]
-
-
-# Runs the frozen strategy with "base" or "stress" costs and without the named coins.
-Replay = Callable[[str, frozenset[str]], AccountRun]
-
-
-def hedged_funding(
-    client: sources.PionexHistory, plan: Mapping[str, Any], start_ms: int, end_ms: int
-) -> Replay:
-    """Spot and an equal short of the coins with the highest funding, as in the frozen plan."""
-
-    data = plan["data"]
-    series, _, _ = sources.load_pionex(client, data)
-    spot, _, _ = hedged.load_spot(client, data)
-    parts = fixed.split_at_redenominations(
-        [portfolio.on_the_minute(item) for item in series],
-        float(data["maximum_open_to_previous_close_ratio"]),
-    )
-    account = portfolio.Portfolio(panel.eligible_coins(parts, plan["eligibility"]), spot, plan)
-    members = hedged.settings(plan)
-    left = len(forward.coins_that_left(data["symbols"], series, spot, end_ms))
-    charge = float(plan["rules"]["missing_spot_exit_discount"]) * left / account.slots
-
-    def replay(cost: str, without: frozenset[str]) -> AccountRun:
-        years = [account.year(member, start_ms, end_ms, cost=cost, without=without)
-                 for member in members]
-        daily = list(fixed._mean([year.daily() for year in years]))
-        # A coin that left counts like in the plan: every setting held it and sold at a discount.
-        daily[-1] -= charge
-        rows = portfolio._by_coin(years, account.slots, len(members))
-        return AccountRun(tuple(daily), sum(row["trades"] for row in rows.values()),
-                          {symbol: row["net_result_usd"] for symbol, row in rows.items()})
-
-    return replay
-
-
-# The strategies that can be registered. Each takes a client and its own plan.
-REPLAYS: Mapping[str, Callable[..., Replay]] = {"hedged-funding": hedged_funding}
+# The strategies that can be registered. Each reads its data with a client and its own plan.
+Loader = Callable[[sources.PionexHistory, Mapping[str, Any]], Replay]
+REPLAYS: Mapping[str, Loader] = {"hedged-funding": hedged_funding_account_v0_1.load}
 
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def source_path(loader: Loader) -> str:
+    """The file of a loader, as a path in the repository."""
+
+    return f"src/{loader.__module__.replace('.', '/')}.py"
+
+
 def load_registered(
     registry: Mapping[str, Any], root: Path,
-    replays: Mapping[str, Callable[..., Replay]] = REPLAYS,
+    replays: Mapping[str, Loader] = REPLAYS, *, schema: str = REGISTRY_SCHEMA,
+    may_change: frozenset[str] = frozenset(),
 ) -> list[tuple[Mapping[str, Any], dict[str, Any]]]:
-    """Return each registration with its plan. Any change since the registration stops the run."""
+    """Return each registration with its plan. Any change since the registration stops the run.
+
+    A later stage passes the files that no longer matter to it as `may_change`.
+    """
 
     entries = registry.get("strategies")
-    if (registry.get("schema") != REGISTRY_SCHEMA or not isinstance(entries, list)
+    if (registry.get("schema") != schema or not isinstance(entries, list)
             or len({entry["strategy_id"] for entry in entries}) != len(entries)):
         raise ShadowRejected("ACCOUNT_SHADOW_REGISTRY_INVALID")
     contract = json.loads((root / CONTRACT).read_text(encoding="utf-8"))
@@ -108,12 +74,13 @@ def load_registered(
         if entry["strategy_id"] not in replays:
             raise ShadowRejected("STRATEGY_REPLAY_MISSING")
         plan = json.loads((root / entry["plan"]).read_text(encoding="utf-8"))
-        # The plan names the code that decides the result. This file adapts it to one window.
-        own = "src/crypto_autopilot/research/account_shadow_v0_1.py"
-        bound = {CONTRACT, own, entry["plan"], *plan["frozen_code_sha256"]}
+        # The plan names the code that decides the result. The loader runs it over a period.
+        bound = {CONTRACT, source_path(replays[entry["strategy_id"]]), entry["plan"],
+                 *plan["frozen_code_sha256"]}
         if set(entry["sha256"]) != bound:
             raise ShadowRejected("ACCOUNT_SHADOW_REGISTRATION_INCOMPLETE")
-        if any(file_sha256(root / path) != value for path, value in entry["sha256"].items()):
+        if any(file_sha256(root / path) != value for path, value in entry["sha256"].items()
+               if path not in may_change):
             raise ShadowRejected("CODE_OR_PLAN_CHANGED_AFTER_REGISTRATION")
         if len(set(plan["data"]["symbols"])) < contract["applies_to"]["minimum_symbols"]:
             raise ShadowRejected("TOO_FEW_COINS_FOR_THE_ACCOUNT_RULE")
@@ -144,15 +111,18 @@ def plan_for_window(
     return {**plan, "data": {**plan["data"], **dates}}
 
 
-def judge(replay: Replay, contract: Mapping[str, Any]) -> dict[str, Any]:
+def judge(
+    replay: Replay, start_ms: int, end_ms: int, contract: Mapping[str, Any]
+) -> dict[str, Any]:
     """Apply the thresholds to the account. Few trades never hide a loss."""
 
     rules, none = contract["decision"], frozenset[str]()
-    base = replay("base", none)
+    base = replay(start_ms, end_ms, "base", none)
     ranked = sorted(base.by_coin, key=lambda coin: (-base.by_coin[coin], coin))
     best = ranked[: rules["best_coins_removed"]]
-    stressed = panel._compound_pct(replay("stress", none).daily_returns)
-    trimmed = panel._compound_pct(replay("base", frozenset(best)).daily_returns)
+    stressed = panel._compound_pct(replay(start_ms, end_ms, "stress", none).daily_returns)
+    trimmed = panel._compound_pct(
+        replay(start_ms, end_ms, "base", frozenset(best)).daily_returns)
     sharpe = fixed._sharpe(base.daily_returns, rules["periods_per_year"])
     checks = {
         "sharpe_not_below_minimum":
@@ -179,7 +149,7 @@ def judge(replay: Replay, contract: Mapping[str, Any]) -> dict[str, Any]:
 def evaluate(
     entry: Mapping[str, Any], plan: Mapping[str, Any], registered_ms: int, *, now_ms: int,
     contract: Mapping[str, Any], client: sources.PionexHistory,
-    replays: Mapping[str, Callable[..., Replay]] = REPLAYS,
+    replays: Mapping[str, Loader] = REPLAYS,
 ) -> dict[str, Any]:
     """Report the dates while the window is open, and one fixed result afterwards."""
 
@@ -193,7 +163,14 @@ def evaluate(
         "state": COLLECTING, "result": None,
     }
     if now_ms < end + contract["clock"]["read_delay_hours"] * HOUR_MS:
-        return report
+        return with_id(report)
     dated = plan_for_window(plan, start, end, contract)
-    result = judge(replays[entry["strategy_id"]](client, dated, start, end), contract)
-    return {**report, "state": result["state"], "result": result}
+    result = judge(replays[entry["strategy_id"]](client, dated), start, end, contract)
+    return with_id({**report, "state": result["state"], "result": result})
+
+
+def with_id(report: Mapping[str, Any]) -> dict[str, Any]:
+    """The report with a hash of its content, so that a receipt cannot be edited unseen."""
+
+    body = {key: value for key, value in report.items() if key != "report_id"}
+    return {**body, "report_id": sha256_json(body)}
