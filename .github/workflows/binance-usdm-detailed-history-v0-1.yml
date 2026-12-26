@@ -78,7 +78,7 @@ jobs:
 
       - name: Upload secret-free repair report
         if: ${{ !cancelled() && hashFiles('detailed-history-output/report.json') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bnx-1h-repair-v0-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: detailed-history-output/report.json
@@ -146,7 +146,7 @@ jobs:
 
       - name: Upload secret-free repair report
         if: ${{ !cancelled() && hashFiles('detailed-history-output/report.json') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bnx-repair-bundle-v0-3-${{ github.run_id }}-${{ github.run_attempt }}
           path: detailed-history-output/report.json
@@ -175,7 +175,7 @@ jobs:
         run: python scripts/diagnose_bnx_archive.py
       - name: Preserve aggregate diagnosis
         if: ${{ !cancelled() && hashFiles('bnx-diagnosis-output/report.json') != '' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bnx-archive-diagnosis-${{ github.run_id }}
           path: bnx-diagnosis-output/report.json

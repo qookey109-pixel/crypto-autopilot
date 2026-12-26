@@ -134,7 +134,7 @@ jobs:
         run: python scripts/measure_cloud_paper_storage_v0_1.py --output cloud-paper-storage-profile/report.json
       - name: Upload synthetic Cloud Paper storage profile
         if: ${{ matrix.python-version == '3.12' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
         with:
           name: cloud-paper-storage-profile-${{ github.run_id }}-${{ github.run_attempt }}
           path: cloud-paper-storage-profile/report.json
@@ -146,7 +146,7 @@ jobs:
           python scripts/measure_cloud_paper_r2_protocol_profile_v0_1.py > cloud-paper-r2-protocol-profile.json
       - name: Upload synthetic Cloud Paper R2 protocol profile
         if: ${{ matrix.python-version == '3.12' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
         with:
           name: cloud-paper-r2-protocol-profile-${{ github.run_id }}-${{ github.run_attempt }}
           path: cloud-paper-r2-protocol-profile.json
@@ -157,7 +157,7 @@ jobs:
         run: python scripts/measure_cloud_paper_full_cycle_r2_v0_1.py --output cloud-paper-full-cycle-r2/report.json
       - name: Upload synthetic full-cycle R2 profile
         if: ${{ matrix.python-version == '3.12' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: cloud-paper-full-cycle-r2-${{ github.run_id }}-${{ github.run_attempt }}
           path: cloud-paper-full-cycle-r2/report.json
@@ -168,7 +168,7 @@ jobs:
         run: python -m scripts.cloud_paper_usage_synthetic_evidence_v0_1 --synthetic-only --output cloud-paper-synthetic-usage
       - name: Upload synthetic Paper usage receipts
         if: ${{ matrix.python-version == '3.12' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: cloud-paper-synthetic-usage-${{ github.run_id }}-${{ github.run_attempt }}
           path: cloud-paper-synthetic-usage
@@ -224,7 +224,7 @@ jobs:
       - name: Upload informational quality visibility report
         if: ${{ always() && matrix.python-version == '3.13' }}
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
         with:
           name: quality-visibility-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

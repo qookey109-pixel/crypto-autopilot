@@ -721,7 +721,7 @@ jobs:
 
       - name: Upload PR Playwright failure evidence
         if: failure() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dashboard-playwright-pr-${{ github.run_id }}
           path: playwright-results
@@ -730,7 +730,7 @@ jobs:
 
       - name: Upload PR build evidence
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dashboard-pages-build-${{ github.run_id }}
           path: _site
@@ -849,7 +849,7 @@ jobs:
 
       - name: Upload production Playwright failure evidence
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dashboard-playwright-production-${{ github.run_id }}
           path: playwright-results
