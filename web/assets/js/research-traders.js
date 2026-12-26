@@ -228,6 +228,15 @@ function renderTraderDetail() {
   chooseTrade(0);
 }
 
+// What the same coins returned without any strategy, or null before there is a price.
+function marketRow(data) {
+  if (data.status !== "READY" || !Number.isFinite(data.buyAndHoldPct)) return null;
+  return {
+    name: `平均買進同樣 ${data.coins.length} 個幣，未扣成本`, returnPct: data.buyAndHoldPct,
+    equityUsd: data.initialEquityUsd * (1 + data.buyAndHoldPct / 100)
+  };
+}
+
 function renderTraderTable() {
   const { data, horizon } = traderView;
   document.querySelectorAll("#trader-horizons button").forEach(button =>
@@ -243,8 +252,15 @@ function renderTraderTable() {
     }
   }
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
+  // Holding the same coins is the bar to clear, so it stands in the list and not only below it.
+  const held = marketRow(data);
+  if (held) rows.splice(data.control ? rows.filter(row => row.returnPct >= held.returnPct).length : rows.length, 0, held);
   const scale = percentScale(rows.map(row => row.returnPct));
-  document.getElementById("trader-table").innerHTML = rows.map(row => `<tr>
+  document.getElementById("trader-table").innerHTML = rows.map(row => row === held ? `<tr class="market-row">
+    <th scope="row">什麼都不做<small class="trader-strategy">${escapeHtml(row.name)}</small></th>
+    <td>大盤</td><td>${paperUsd(row.equityUsd)}</td>
+    <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
+    <td>不適用</td><td>不適用</td><td>不適用</td><td>不適用</td></tr>` : `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
       aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
@@ -405,6 +421,9 @@ async function loadHomeAnalysts() {
   if (block.hidden) return;
   const ranked = [...data.traders].sort((one, other) => other.returnPct - one.returnPct);
   const others = [...(data.headTraders || []), ...(data.lateTraders || [])];
+  const market = marketRow(data);
+  document.getElementById("home-analyst-market").textContent = market
+    ? `什麼都不做，${market.name}：${paperPercent(market.returnPct, { signed: true })}。${ranked.length} 位中有 ${ranked.filter(row => row.returnPct > market.returnPct).length} 位贏過它。` : "";
   const scale = percentScale([...ranked, ...others].map(row => row.returnPct));
   document.getElementById("home-analyst-list").replaceChildren(
     ...ranked.map((row, index) => homeAnalyst(row, String(index + 1), scale)),
