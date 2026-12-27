@@ -58,7 +58,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "research-automation-health-v0-2.yml",
@@ -114,7 +115,8 @@
       ],
       "allowed_conclusions": [
         "success"
-      ]
+      ],
+      "accept_workflow_started_runs": true
     },
     {
       "workflow": "dashboard-github-pages.yml",
