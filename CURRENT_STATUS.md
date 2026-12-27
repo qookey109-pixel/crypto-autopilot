@@ -14,6 +14,10 @@ Sections run from the newest date to the oldest. Later dates win over earlier on
 
 Q approved that the daily market state of the [Paper account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md#daily-market-context) stays valid until the next read, for at most 24 hours instead of one. Every two-hourly decision can now open a position, and no longer only the one that reads the state. Risk limits, the daily position limit and the empty registry stay as they are, so the account still holds cash.
 
+## Failed daily jobs run once more — 2026-12-27 Asia/Taipei
+
+The hourly refresh now [starts the Resource Hub watch and the signal quality check once more](research/receipts/2026-12-27-daily-job-automatic-retry-v0-1-authority.json) when their scheduled run failed at least two hours ago. A retry that fails waits for the next day. The daily signal collection writes to R2 and is not repeated.
+
 ## Funding gap of two exchanges — 2026-12-26 Asia/Taipei
 
 A [single test](research/receipts/2026-12-26-venue-funding-gap-v0-1-completion.json) held a coin short on the exchange with the higher funding and long on the other, Binance and Hyperliquid 2023-08 to 2025-07. It earned 10.7 and 1.7 percent in the two years and passed nine of ten checks, but lost 0.9 percent in total with the stress costs. The result is REJECT, and the plan allows no other version on these years.

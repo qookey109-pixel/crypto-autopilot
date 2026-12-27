@@ -1,0 +1,40 @@
+{
+  "schema": "qookey-daily-job-automatic-retry-v0.1-authority-receipt",
+  "status": "AUTHORIZED_ON_MAIN_MERGE",
+  "recorded_date": "2026-12-27",
+  "repository": "qookey109-pixel/crypto-autopilot",
+  "owner_request": "On 2026-12-27 the owner was told that a failed daily job waits a whole day, was offered an automatic retry of at most once a day, and asked in the project chat to go on.",
+  "reason": "On 2026-12-26 one short GitHub outage failed the Resource Hub watch, and Health stayed red until the next daily run.",
+  "change": {
+    "start": "The hourly coin refresh starts the job on main with the workflow token when its newest automatic run is a scheduled one that failed at least 2 hours ago.",
+    "evidence": "Health counts a first attempt that a workflow started like a scheduled one. Runs started by a person, and reruns, do not count."
+  },
+  "workflows": [
+    "resource-hub-supply-chain-v0-2.yml",
+    "research-signal-quality-v0-1.yml"
+  ],
+  "limits": {
+    "minimum_hours_since_the_failure": 2,
+    "maximum_retries_per_scheduled_run": 1
+  },
+  "excluded": {
+    "research-signal-layer-v0-2.yml": "It writes to R2 and its policy sets no retries."
+  },
+  "unchanged": [
+    "schedule",
+    "job_rules",
+    "request_limits_per_run",
+    "health_age_limits"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "r2_write",
+    "provider_access",
+    "holdout_access",
+    "training",
+    "model_promotion",
+    "source_switch",
+    "real_money_order",
+    "live_trading"
+  ]
+}

@@ -77,6 +77,32 @@ def test_a_late_shadow_collection_is_started(runs: list[dict[str, Any]], due: bo
     assert checks.is_due(expectation(checks.SHADOW), runs, NOW) is due
 
 
+@pytest.mark.parametrize("workflow", checks.DAILY)
+@pytest.mark.parametrize(("runs", "due"), [
+    ([run(2, "failure"), run(26)], True),
+    ([run(1.9, "failure"), run(26)], False),
+    ([run(5)], False),
+    ([run(3, "failure", "workflow_dispatch"), run(6, "failure")], False),    # retried already
+    ([run(3, "success", "workflow_dispatch"), run(6, "failure")], False),
+    ([run(0.1, None, "workflow_dispatch"), run(6, "failure")], False),       # still running
+    ([run(3, "failure", "workflow_dispatch", "a-person"), run(6, "failure")], True),
+    ([], False),
+])
+def test_a_failed_daily_job_is_retried_once(
+    workflow: str, runs: list[dict[str, Any]], due: bool,
+) -> None:
+    assert checks.is_due(expectation(workflow), runs, NOW) is due
+
+
+def test_daily_receipt_states_the_shipped_rule() -> None:
+    receipt = json.loads((ROOT / "research/receipts/2026-12-27-daily-job-automatic-retry-v0-1-authority.json")
+                         .read_text(encoding="utf-8"))
+    assert tuple(receipt["workflows"]) == checks.DAILY
+    assert checks.DAILY_RETRY_AFTER == timedelta(hours=receipt["limits"]["minimum_hours_since_the_failure"])
+    assert all(ROWS[workflow]["accept_workflow_started_runs"] is True for workflow in checks.DAILY)
+    assert not set(receipt["excluded"]) & set(checks.DAILY)
+
+
 def test_no_shadow_collection_starts_after_its_window() -> None:
     closed = dataclasses.replace(
         expectation(checks.SHADOW), active_until_utc=NOW.isoformat())
@@ -96,7 +122,7 @@ def test_shadow_receipt_states_the_shipped_rule() -> None:
     assert days * 24 / hours < contract["source"]["maximum_captures_per_run"]
 
 
-@pytest.mark.parametrize("workflow", [checks.CORE100, checks.SHADOW, checks.HEALTH])
+@pytest.mark.parametrize("workflow", [checks.CORE100, checks.SHADOW, checks.HEALTH, *checks.DAILY])
 def test_nothing_starts_that_health_would_not_count(workflow: str) -> None:
     assert not checks.is_due(expectation(workflow, counted=False), [run(65, "failure")], NOW)
 
@@ -105,6 +131,6 @@ def test_refresh_starts_the_checks_outside_the_chain() -> None:
     workflow = (ROOT / ".github/workflows/coin-plans-v0-1.yml").read_text(encoding="utf-8")
     assert "run: python3 scripts/start_due_checks_v0_1.py" in workflow
     assert "needs: checks" not in workflow
-    for name in (checks.CORE100, checks.SHADOW, checks.HEALTH):
+    for name in (checks.CORE100, checks.SHADOW, checks.HEALTH, *checks.DAILY):
         text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
         assert "  workflow_dispatch:" in text

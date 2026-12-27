@@ -1,5 +1,7 @@
 """Start the Core100 check, the Shadow collection and the Health check when GitHub's schedule is late.
 
+A read-only daily job whose scheduled run failed is started once more.
+
 The hourly coin plan refresh runs this. Its workflow token starts the runs, so Health can
 tell them from runs that a person starts.
 """
@@ -29,6 +31,10 @@ POLICY = ROOT / "config/research_automation_health_v0_2.json"
 CORE100 = "binance-usdm-detailed-training-v0-1.yml"
 SHADOW = "prospective-shadow-collection-v0-1.yml"
 HEALTH = "research-automation-health-v0-2.yml"
+# These only read. The daily signal collection writes to R2 and is never repeated here.
+DAILY = ("resource-hub-supply-chain-v0-2.yml", "research-signal-quality-v0-1.yml")
+# Long enough for a short outage to end, and early enough to matter before the next day.
+DAILY_RETRY_AFTER = timedelta(hours=2)
 CORE100_RETRY_AFTER = timedelta(hours=24)
 # The refresh comes about once an hour, a few minutes early or late. A full two hours would
 # often leave Health to the third one.
@@ -56,6 +62,10 @@ def is_due(expectation: WorkflowExpectation, runs: Sequence[Mapping[str, Any]], 
         return age >= HEALTH_AFTER
     if expectation.workflow == SHADOW:
         return age >= SHADOW_AFTER
+    if expectation.workflow in DAILY:
+        # Only a scheduled run gets a retry, so a retry that fails is not repeated.
+        return (newest.get("event") == "schedule" and age >= DAILY_RETRY_AFTER
+                and newest.get("conclusion") not in expectation.allowed_conclusions)
     # After a success the weekly schedule is enough.
     return newest.get("conclusion") not in expectation.allowed_conclusions and age >= CORE100_RETRY_AFTER
 
@@ -79,7 +89,7 @@ def start(repository: str, workflow: str, token: str) -> None:
 def main() -> int:
     repository, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
     rows = {row["workflow"]: row for row in json.loads(POLICY.read_text(encoding="utf-8"))["workflows"]}
-    for workflow in (CORE100, SHADOW, HEALTH):
+    for workflow in (CORE100, SHADOW, HEALTH, *DAILY):
         expectation = expectation_from_config(rows[workflow])
         runs = fetch_workflow_runs(
             repository=repository, workflow=workflow, token=token,
