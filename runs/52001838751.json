@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-27T07:05:45Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-26T20:08:40Z",
+      "digest": "sha256:39094901a0b620d918ec6847daa51b24ae5d83967eb27b2bbedd361dd6b0d6be",
+      "expires_at": "2027-03-26T20:08:20Z",
+      "files": [
+        {
+          "bytes": 139449,
+          "path": "artifacts/52001838751/prospective-shadow-v0-1-52001838751-1/report.json.gz",
+          "sha256": "8e6426fb7816874f3f6c48e98a98375baf05612128ebd470b6e95b416705f34e"
+        }
+      ],
+      "id": 17932272933,
+      "name": "prospective-shadow-v0-1-52001838751-1"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-26T20:08:20Z",
+  "display_title": "Prospective Shadow Collection V0.1",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_sha": "88322b986a9f2572a85f4da791d86ee331914d51",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/52001838751",
+  "id": 52001838751,
+  "name": "Prospective Shadow Collection V0.1",
+  "path": ".github/workflows/prospective-shadow-collection-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 236,
+  "run_started_at": "2026-12-26T20:08:20Z",
+  "status": "completed",
+  "updated_at": "2026-12-26T20:08:43Z"
+}
