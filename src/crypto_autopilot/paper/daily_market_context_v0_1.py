@@ -6,8 +6,9 @@ from closed Pionex 1D bars of the fixed 23-market universe. The existing regime
 rules then compare the newest day with the day 20 bars earlier.
 
 The window is an indicator lookback, like the candles of any other indicator. All
-of it counts as known only from the moment it was read. Missing data gives no
-regime. Nothing is filled in, and no past decision is changed.
+of it counts as known only from the moment it was read. A regime then serves the
+decisions of the next 24 hours, until a newer one replaces it. Missing data gives no
+new regime. Nothing is filled in, and no past decision is changed.
 """
 from __future__ import annotations
 
@@ -31,7 +32,9 @@ from crypto_autopilot.features.regime import (
 )
 from crypto_autopilot.models import Candle
 from crypto_autopilot.paper.candle_gap_feed_v0_1 import checked_candles
-from crypto_autopilot.paper.cloud_market_v0_1 import EARLIEST_CANDLE_MS, HOUR_MS
+from crypto_autopilot.paper.cloud_market_v0_1 import (
+    EARLIEST_CANDLE_MS, HOUR_MS, REGIME_VALID_HOURS,
+)
 
 DAY_MS = 86_400_000
 REGIME_DAYS = 21
@@ -121,19 +124,34 @@ def breadth_bars(day: int, get_klines: Klines, members: Sequence[str]) -> dict[s
     }
 
 
+def _still_valid(previous: Mapping[str, object], now: int) -> MarketRegimeSnapshot | None:
+    """Return the regime that the previous decision stored, unless it is too old."""
+    stored = previous.get("regime")
+    if stored is None:
+        return None
+    regime = MarketRegimeSnapshot(**stored)
+    return regime if 0 <= now - regime.available_at_ms <= REGIME_VALID_HOURS * HOUR_MS else None
+
+
 def update_daily_context(
     previous: Mapping[str, object], *, clock: Callable[[], int], get_klines: Klines,
     members: Sequence[str], fetch: Callable[[int, int], bytes] = fetch_market_caps,
 ) -> tuple[dict[str, object], MarketRegimeSnapshot | None]:
-    """Return the record to store, and the regime in the one cycle that first reads a day."""
+    """Return the record to store, and the newest regime that is still valid.
+
+    One cycle a day reads a new regime. The others repeat it from the previous
+    decision with the time of that read, so repeating never makes it younger.
+    """
     now = clock()
+    valid = _still_valid(previous, now)
+    kept = {"last_regime_day": previous.get("last_regime_day"),
+            **({"regime": asdict(valid)} if valid else {})}
     today = now // DAY_MS * DAY_MS
     day = today - DAY_MS
-    last = previous.get("last_regime_day")
-    if last == day_name(day):
-        return {"status": "ALREADY_USED_TODAY", "last_regime_day": last}, None
+    if kept["last_regime_day"] == day_name(day):
+        return {"status": "ALREADY_USED_TODAY", **kept}, valid
     if now - today > LATEST_READ_MS:
-        return {"status": "TOO_LATE_TODAY", "last_regime_day": last}, None
+        return {"status": "TOO_LATE_TODAY", **kept}, valid
     days = [day - (REGIME_DAYS - 1 - i) * DAY_MS for i in range(REGIME_DAYS)]
     try:
         body = fetch(days[0], day)
@@ -152,7 +170,7 @@ def update_daily_context(
             for time_ms, row, ratio in zip(days, rows, breadth, strict=True)
         ], "1D")[-1]
     except CONTEXT_ERRORS as error:
-        return {"status": "FAILED", "reason": _reason(error), "last_regime_day": last}, None
+        return {"status": "FAILED", "reason": _reason(error), **kept}, valid
     encoded = json.dumps({symbol: [astuple(bar) for bar in bars[symbol]]
                           for symbol in sorted(bars)}).encode()
     return {

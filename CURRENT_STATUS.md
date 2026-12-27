@@ -1,6 +1,6 @@
 # Current status — machine summary dated 2026-10-27
 
-## At a glance — 2026-12-26 Asia/Taipei
+## At a glance — 2026-12-27 Asia/Taipei
 
 - **Mode:** simulated money only. Real orders are closed and the budget is US$0.
 - **Qualified strategies:** none. The Paper, Shadow and account Shadow registries are empty.
@@ -9,6 +9,10 @@
 - **Research accounts:** the traders, the league and the score models run on virtual money. None qualifies a strategy.
 
 Sections run from the newest date to the oldest. Later dates win over earlier ones, and live `main` wins over this page.
+
+## Paper regime lasts a day — 2026-12-27 Asia/Taipei
+
+Q approved that the daily market state of the [Paper account](docs/GITHUB_PAPER_CONTINUOUS_V0_1.md#daily-market-context) stays valid until the next read, for at most 24 hours instead of one. Every two-hourly decision can now open a position, and no longer only the one that reads the state. Risk limits, the daily position limit and the empty registry stay as they are, so the account still holds cash.
 
 ## Funding gap of two exchanges — 2026-12-26 Asia/Taipei
 
