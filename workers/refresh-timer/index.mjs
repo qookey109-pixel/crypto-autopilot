@@ -5,7 +5,7 @@ const WORKFLOW =
   "https://api.github.com/repos/qookey109-pixel/crypto-autopilot/actions/workflows/coin-plans-v0-1.yml";
 const MINUTE = 60_000;
 // A healthy chain always has a run that has not ended: it waits up to 50 minutes, then works
-// for at most 75. An older one is stuck and does not count.
+// for at most 90. An older one is stuck and does not count.
 const STUCK_AFTER = 180 * MINUTE;
 const DUE_AFTER = 55 * MINUTE;
 

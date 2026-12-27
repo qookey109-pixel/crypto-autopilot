@@ -246,6 +246,27 @@ def workflow_script(step: str, end: str) -> str:
         workflow.split(step, 1)[1].split("        run: |\n", 1)[1].split(end, 1)[0])
 
 
+@pytest.mark.parametrize(("minute", "waits"), [
+    (5, 0), (50, 15), (47, 18), (35, 30),   # back to minute 5 of the hour
+    (34, None), (12, None),                 # too far away: refresh now, the next one is nearer
+])
+def test_a_refresh_off_the_hour_returns_to_minute_five(
+    tmp_path: Path, minute: int, waits: int | None,
+) -> None:
+    now = 1_798_160_400 + minute * 60
+    for name, body in (("date", f"echo {now}"), ("sleep", 'echo "$1" > slept')):
+        (tmp_path / name).write_text(f"#!/bin/bash\n{body}\n", encoding="utf-8")
+        (tmp_path / name).chmod(0o755)
+    subprocess.run(
+        ["bash", "-e", "-c", workflow_script("      - id: timer\n", "  refresh:\n")],
+        cwd=tmp_path, check=True, env={
+            "PATH": f"{tmp_path}:{os.environ['PATH']}", "ASKED_AT": str(now - 3000),
+            "GITHUB_OUTPUT": str(tmp_path / "output")})
+    slept = tmp_path / "slept"
+    assert (int(slept.read_text()) if slept.exists() else None) == (None if waits is None else waits * 60)
+    assert (tmp_path / "output").read_text() == "due=true\n"
+
+
 @pytest.mark.parametrize(("others", "asks"), [
     ([], True),
     ([(4, "completed"), (6, "completed")], True),

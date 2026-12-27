@@ -20,7 +20,7 @@ jobs:
   timer:
     if: inputs.asked_at && github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     environment:
       name: hourly-timer
       deployment: false
@@ -40,8 +40,10 @@ jobs:
           fi
           # Bars close on the hour and a Paper slot begins at minute 7. When that is near, start
           # at minute 5, so the refresh ends when the Paper account can start without waiting.
+          # GitHub's late schedule can move the chain to minute 47. Waiting up to 30 minutes
+          # brings it back at once. With 15 it stayed off the hour for four to five hours.
           left=$(( (3900 - now % 3600) % 3600 ))
-          if (( left <= 900 )); then sleep "${left}"; fi
+          if (( left <= 1800 )); then sleep "${left}"; fi
           echo "due=true" >> "${GITHUB_OUTPUT}"
   refresh:
     needs: timer
