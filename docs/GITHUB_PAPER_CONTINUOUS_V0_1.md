@@ -78,16 +78,17 @@ view after each run.
 - Twelve cycles per UTC day, so at most 276 regular public requests per day. The
   daily market context below adds its own. Positions add at most six per cycle.
 - 200 MiB of tracked evidence. The runner stops at the cap. It never deletes. A
-  cycle adds about 45 to 90 KB, so the cap is about one year away. The run shows a
-  warning from 80%. GitHub advises to keep a repository below 1 GB.
+  cycle adds about 80 to 90 KB, so the cap is about six to seven months away.
+  The run shows a warning from 80%. GitHub advises to keep a repository below 1 GB.
 - No secrets, Cloudflare, private API, orders, holdout, training or retries.
 
 ## Daily market context
 
-`daily_market_context_v0_1.py` gives one decision per day the state of the whole
-market. The owner approved it on December 22. All other reports still say
-`REGIME_UNAVAILABLE`. To stop it, set `market_context_enabled` to `false` in one
-reviewed pull request. The account then continues without these requests.
+`daily_market_context_v0_1.py` reads the state of the whole market once a day.
+The owner approved it on December 22, and approved its use for up to 24 hours on
+[December 27](../research/receipts/2026-12-27-paper-regime-validity-v0-1-authority.json).
+A report without a valid state says `REGIME_UNAVAILABLE`. To stop it, set
+`market_context_enabled` to `false` in one reviewed pull request. The account then continues without these requests.
 
 **Source.** [Coin Metrics Community data](https://kb.talostrading.com/coinmetrics/packages/coin-metrics-community-data)
 needs no key or account. Its license, CC BY-NC 4.0, allows public storage with
@@ -103,16 +104,22 @@ an approximation of the whole market, and the regime rules only use its change
 over 20 days. Breadth uses 40 closed Pionex 1D bars of each of the 23 fixed markets.
 
 **When it counts.** The first cycle in the first 12 hours of a UTC day reads the
-day that just closed. The regime counts as known from that read, and one older than
-an hour is still rejected. It is therefore available in one cycle per day.
+day that just closed. The regime counts as known from that read. The later cycles
+repeat it from the previous report, with the time of that read, until a newer one
+replaces it. One older than 24 hours is rejected. An entry late in the day therefore
+rests on a market state that is up to 24 hours old, while its prices and signal are
+current. Until December 27 the limit was one hour, so 52 of the first 57 decisions
+had no regime.
 
-**If something is missing.** One missing coin, day or bar means no regime. The report
+**If something is missing.** One missing coin, day or bar means no new regime. The report
 stores a fixed reason code, the cycle still records its decision, and the next
-wake-up may try again until noon UTC. Nothing is filled in.
+wake-up may try again until noon UTC. The last regime stays in use until it is 24
+hours old, and then there is none. Nothing is filled in.
 
 The 21-day window is an indicator lookback, like the candles the runner already
-reads. It is not a backfill: no past slot or decision is added or changed. Each
-report that uses a regime stores the 21 days, the response hash and the result.
+reads. It is not a backfill: no past slot or decision is added or changed. The
+report that reads a regime stores the 21 days, the response hash and the result.
+The later ones store the result.
 
 This adds at most 23 Pionex requests and 1 Coin Metrics request to a cycle. They
 are not part of `provider_requests`, which counts the eight regular ones.
@@ -139,9 +146,9 @@ A strategy that passes every gate is registered without a further approval, as t
 The weekly Shadow check opens the pull request with the registry entry and the receipt,
 and it merges after all tests pass. This account itself never promotes a strategy.
 
-New entries need the daily market context, so they are possible in one cycle per
-day. Open positions are managed in every cycle, also without market data for new
-entries, after a drawdown stop, or after the strategy has left the registry. While
+New entries need a market regime of the last 24 hours, so every cycle can open one
+after a successful daily read. Open positions are managed in every cycle, also
+without market data for new entries, after a drawdown stop, or after the strategy has left the registry. While
 one position is open, no new one is added.
 
 ## A ledger for each strategy

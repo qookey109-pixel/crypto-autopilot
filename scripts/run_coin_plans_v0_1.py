@@ -158,7 +158,7 @@ def read_candles(
 def read_regime(checkout: Path | None) -> MarketRegimeSnapshot | None:
     """Return the newest market state in the verified Paper decisions, if there is one.
 
-    Only the first decision of a day holds it. The later ones just name that day.
+    The first decision of a day reads it, and the later ones repeat it while it is valid.
     """
     if checkout is None:
         return None

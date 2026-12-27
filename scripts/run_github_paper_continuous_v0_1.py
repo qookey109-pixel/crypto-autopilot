@@ -39,7 +39,7 @@ from crypto_autopilot.paper.cloud_loop_v0_1 import (
 )
 from crypto_autopilot.paper.cloud_loop_v0_3 import run_cloud_step
 from crypto_autopilot.paper.cloud_market_v0_1 import (
-    MarketCapture, MarketInputRejected, analyze_capture, capture_market,
+    REGIME_VALID_HOURS, MarketCapture, MarketInputRejected, analyze_capture, capture_market,
 )
 from crypto_autopilot.paper.cloud_pionex_client_v0_1 import (
     CloudPaperPionexPublicClient, CloudPaperTransportBlocked,
@@ -92,6 +92,7 @@ SCOPE = {
     "late_wake_up": "RECORD_CURRENT_SLOT_NO_BACKFILL",
     "max_provider_requests_per_cycle": MAX_REQUESTS,
     "max_context_requests_per_cycle": {"pionex": MAX_CONTEXT_REQUESTS, "coinmetrics": 1},
+    "market_context_valid_hours": REGIME_VALID_HOURS,
     "max_position_requests_per_cycle": MAX_POSITION_REQUESTS,
     "max_cycles_per_utc_day": MAX_CYCLES_PER_DAY,
     "max_tracked_bytes": MAX_BYTES,

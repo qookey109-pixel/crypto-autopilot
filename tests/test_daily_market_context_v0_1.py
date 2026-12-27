@@ -5,6 +5,7 @@ import io
 import json
 import sys
 import unittest
+from dataclasses import asdict
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import URLError
@@ -96,6 +97,26 @@ class DailyContextTests(unittest.TestCase):
         self.assertEqual(read(noon)[0]["status"], "READY")
         self.assertEqual(read(START + DAY_MS, used)[0]["last_regime_day"], "2026-12-22")
 
+    def test_a_regime_is_repeated_for_24_hours_without_becoming_younger(self) -> None:
+        stored, regime = read(START)
+
+        def down(first_ms: int, last_ms: int) -> bytes:
+            raise RuntimeError("COINMETRICS_REQUEST_FAILED")
+
+        later, repeated = read(START + 2 * HOUR_MS, stored, market=DeniedMarket(), fetch=denied)
+        self.assertEqual(repeated, regime)
+        self.assertEqual(later, {"status": "ALREADY_USED_TODAY", "last_regime_day": YESTERDAY,
+                                 "regime": asdict(regime)})
+        # The next day could not be read. The stored regime ends 24 hours after its read.
+        for age, expected in ((DAY_MS, regime), (DAY_MS + 1, None)):
+            with self.subTest(age=age):
+                record, repeated = read(START + age, json.loads(json.dumps(later)), fetch=down)
+                self.assertEqual((record["status"], repeated), ("FAILED", expected))
+                self.assertEqual("regime" in record, expected is not None)
+        # A new read replaces it.
+        _, newer = read(START + DAY_MS, later)
+        self.assertEqual(newer.available_at_ms, START + DAY_MS)
+
     def test_incomplete_or_invalid_data_gives_no_regime(self) -> None:
         def changed(change):
             return lambda first, last: caps(first, last, change)
@@ -160,7 +181,7 @@ class RunnerContextTests(unittest.TestCase):
         )
         return {**result, "report": self.report(result["commit"], result["slot"])}
 
-    def test_regime_reaches_the_decision_once_and_stays_in_the_ledger(self) -> None:
+    def test_regime_serves_the_later_decisions_of_the_day(self) -> None:
         first = self.cycle(START)
         self.assertEqual((first["decision"], first["market_context"]), ("NO_TRADE", "READY"))
         self.assertNotIn("REGIME_UNAVAILABLE", first["report"]["reason_codes"])
@@ -170,7 +191,14 @@ class RunnerContextTests(unittest.TestCase):
 
         second = self.cycle(START + 2 * HOUR_MS, denied)
         self.assertEqual(second["market_context"], "ALREADY_USED_TODAY")
-        self.assertIn("REGIME_UNAVAILABLE", second["report"]["reason_codes"])
+        self.assertNotIn("REGIME_UNAVAILABLE", second["report"]["reason_codes"])
+        # The third cycle reads it from the second one.
+        third = self.cycle(START + 4 * HOUR_MS, denied)
+        for result in (second, third):
+            market = result["report"]["market"]
+            self.assertEqual(market["context_status"], "AVAILABLE")
+            self.assertEqual(market["daily_context"]["regime"]["available_at_ms"], START)
+            self.assertNotIn("days", market["daily_context"])
 
     def test_failure_is_recorded_and_the_next_cycle_may_read_again(self) -> None:
         def down(first_ms: int, last_ms: int) -> bytes:

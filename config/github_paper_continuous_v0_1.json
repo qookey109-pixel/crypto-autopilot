@@ -17,6 +17,7 @@
     "pionex": 23,
     "coinmetrics": 1
   },
+  "market_context_valid_hours": 24,
   "max_position_requests_per_cycle": 6,
   "max_cycles_per_utc_day": 12,
   "max_tracked_bytes": 209715200,

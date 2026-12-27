@@ -25,6 +25,8 @@ from crypto_autopilot.technical import TechnicalSnapshot, latest_closed_snapshot
 from crypto_autopilot.universe import UniverseCandidate, rank_perpetual_universe
 
 HOUR_MS = 3_600_000
+# A regime is read once a day and serves every decision until the next one.
+REGIME_VALID_HOURS = 24
 EARLIEST_CANDLE_MS = 1_788_480_000_000  # 2026-09-04T00:00:00Z
 MINIMUM_BARS = 200
 # A new coin is skipped until it has enough bars. That is not a data fault.
@@ -202,7 +204,8 @@ def analyze_capture(
             "technical": asdict(snapshot),
         }
     if regime is not None and (
-        not regime.ready or not 0 <= capture.as_of_ms - regime.available_at_ms <= HOUR_MS
+        not regime.ready
+        or not 0 <= capture.as_of_ms - regime.available_at_ms <= REGIME_VALID_HOURS * HOUR_MS
     ):
         regime = None
     opportunities = rank_daily_opportunities(

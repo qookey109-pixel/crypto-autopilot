@@ -1,0 +1,32 @@
+{
+  "schema": "qookey-paper-regime-validity-authority-v0.1",
+  "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
+  "date": "2026-12-27",
+  "request": "The owner approved in the project chat to extend how long the daily market state stays valid from 1 hour to at most 24 hours.",
+  "config": "config/github_paper_continuous_v0_1.json",
+  "runner": "scripts/run_github_paper_continuous_v0_1.py",
+  "replaces": {
+    "market_context_valid_hours": {
+      "from": 1,
+      "to": 24
+    }
+  },
+  "unchanged": {
+    "market_context_reads_per_day": 1,
+    "regime_rules": "UNCHANGED",
+    "account_risk": "config/paper_account_risk_v0_1.json",
+    "maximum_cycles_per_utc_day": 12,
+    "recorded_decisions": "UNCHANGED"
+  },
+  "registered_strategies": 0,
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_registration",
+    "automatic_promotion",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading"
+  ]
+}

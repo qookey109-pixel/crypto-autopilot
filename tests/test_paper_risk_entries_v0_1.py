@@ -143,13 +143,14 @@ class PaperPathTests(unittest.TestCase):
             self.registry, self.root, {STRATEGY: rule})
 
     def cycle(self, hours: float, market=Market, *, policy=POLICY, registered=True,
-              pairs=runner.PAIRS, **prices):
+              pairs=runner.PAIRS, regime_age_ms=0, **prices):
         now = START + round(hours * HOUR_MS)
         registry = self.registry if registered else runner.REGISTRY
         result = paper.run_cycle(
             self.remote, self.work(), client=market(now, **prices), registry=registry,
             pairs=pairs, provenance=runner.PROVENANCE,
-            clock=lambda: now, daily_context=lambda previous: ({"status": "READY"}, regime(now)),
+            clock=lambda: now, daily_context=lambda previous: (
+                {"status": "READY"}, regime(now - regime_age_ms)),
             strategies=self.strategies if registered else (), risk_policy=policy,
         )
         verified = paper.verify_cycle(self.remote, self.work(), result["commit"],
@@ -159,6 +160,14 @@ class PaperPathTests(unittest.TestCase):
 
     def lose(self, hours: float, **options):
         return self.cycle(hours, bars={30: (335, 335, 333, 334.5)}, **options)
+
+    def test_a_regime_allows_entries_for_24_hours(self) -> None:
+        day = 24 * HOUR_MS
+        late = self.cycle(0, regime_age_ms=day + 1)
+        self.assertEqual((late["decision"], late["open_positions"]), ("NO_TRADE", 0))
+        self.assertIn("REGIME_UNAVAILABLE", late["reasons"])
+        opened = self.cycle(2, regime_age_ms=day)
+        self.assertEqual((opened["decision"], opened["open_positions"]), ("COMMITTED", 1))
 
     def test_entry_is_sized_by_risk_and_the_target_closes_it(self) -> None:
         opened = self.cycle(0)
