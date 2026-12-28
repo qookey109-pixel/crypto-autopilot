@@ -1,0 +1,34 @@
+{
+  "archived_at": "2026-12-28T07:59:36Z",
+  "artifacts": [
+    {
+      "created_at": "2026-12-28T06:40:50Z",
+      "digest": "sha256:31582114fb324a8b434abd1162ad27be33c6892b2295a7f8c0042455442ed4f6",
+      "expires_at": "2027-03-28T06:39:14Z",
+      "files": [
+        {
+          "bytes": 2538,
+          "path": "artifacts/52241154478/strategy-shadow-52241154478/report.json",
+          "sha256": "5e4af044cfc09380014625daecc22b5b985bb17fc34a3daca8427ccc041ab404"
+        }
+      ],
+      "id": 18028286295,
+      "name": "strategy-shadow-52241154478"
+    }
+  ],
+  "conclusion": "success",
+  "created_at": "2026-12-28T06:39:14Z",
+  "display_title": "Strategy Shadow Validation V0.1",
+  "event": "workflow_run",
+  "head_branch": "main",
+  "head_sha": "8b2e0671a2e24ce2d48b5656759fdb9abf38ec78",
+  "html_url": "https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/52241154478",
+  "id": 52241154478,
+  "name": "Strategy Shadow Validation V0.1",
+  "path": ".github/workflows/strategy-shadow-validation-v0-1.yml",
+  "run_attempt": 1,
+  "run_number": 20,
+  "run_started_at": "2026-12-28T06:39:14Z",
+  "status": "completed",
+  "updated_at": "2026-12-28T06:40:52Z"
+}
