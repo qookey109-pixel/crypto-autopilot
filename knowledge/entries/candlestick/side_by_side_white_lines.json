@@ -1,0 +1,181 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.side_by_side_white_lines",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "並列白線",
+    "en": "Gap side-by-side white lines"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 3,
+    "needs_gap": true
+  },
+  "talib": "CDLGAPSIDESIDEWHITE",
+  "text": {
+    "recognise": "跳空之後連續兩根大小相近、開盤位置相近的白 K，缺口沒有被補。",
+    "meaning": "缺口守住，教科書視為順著跳空方向續勢。",
+    "fails": "收盤補掉缺口。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義只出現 2 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段明確走勢，順著它走。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：上升後出現，66% 繼續往上；整體表現排 46（共 103 種，1 最好）。",
+        "agrees_with_textbook": true,
+        "url": "https://thepatternsite.com/SidebySideWhiteLinesBull.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlgapsidesidewhite.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/SidebySideWhiteLinesBull.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLGAPSIDESIDEWHITE",
+            "sign": 1
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLGAPSIDESIDEWHITE",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLGAPSIDESIDEWHITE",
+                "sign": 1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLGAPSIDESIDEWHITE",
+                "sign": -1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

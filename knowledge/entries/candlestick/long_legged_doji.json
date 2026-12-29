@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.long_legged_doji",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "長腳十字",
+    "en": "Long-legged doji"
+  },
+  "tags": {
+    "type": [
+      "INDECISION"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [],
+    "bars": 1,
+    "needs_gap": false
+  },
+  "talib": "CDLLONGLEGGEDDOJI",
+  "text": {
+    "recognise": "十字線，至少一邊的影線很長。",
+    "meaning": "波動大但沒有結果，表示強烈猶豫。",
+    "fails": "單獨出現不構成訊號。",
+    "use": "只當背景訊息：提醒目前沒有方向。規則檔不提供進場。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 28,239 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "任何行情都會出現，沒有特別適合的。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：不限先前走勢，51% 繼續往上；整體表現排 37（共 103 種，1 最好）。接近丟硬幣。",
+        "agrees_with_textbook": null,
+        "url": "https://www.thepatternsite.com/LongLegDoji.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdllongleggeddoji.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://www.thepatternsite.com/LongLegDoji.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "candle": {
+            "function": "CDLLONGLEGGEDDOJI"
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

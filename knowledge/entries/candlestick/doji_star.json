@@ -1,0 +1,186 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.doji_star",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "十字星",
+    "en": "Doji star"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 2,
+    "needs_gap": true
+  },
+  "talib": "CDLDOJISTAR",
+  "text": {
+    "recognise": "長 K 之後，順勢跳空出現一根十字線。",
+    "meaning": "走勢加速後突然打平，教科書視為可能轉向，還需要第三根確認。",
+    "fails": "下一根繼續順著原走勢收過十字線的極值。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義出現 0 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段明確走勢才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。他的結果和教科書方向相反，分類時請特別留意。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：上升後出現，69% 繼續往上；整體表現排 51（共 103 種，1 最好）。",
+        "agrees_with_textbook": false,
+        "url": "https://thepatternsite.com/DojiStarBear.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdldojistar.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/DojiStarBear.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLDOJISTAR",
+            "sign": 1
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLDOJISTAR",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLDOJISTAR",
+                "sign": 1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 2
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 7
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLDOJISTAR",
+                "sign": -1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 2
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 7
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

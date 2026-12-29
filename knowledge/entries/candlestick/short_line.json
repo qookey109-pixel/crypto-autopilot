@@ -1,0 +1,66 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.short_line",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "短 K 線",
+    "en": "Short line candle"
+  },
+  "tags": {
+    "type": [
+      "INDECISION"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [],
+    "bars": 1,
+    "needs_gap": false
+  },
+  "talib": "CDLSHORTLINE",
+  "text": {
+    "recognise": "實體和影線都比最近平均短。",
+    "meaning": "市場安靜，沒有方向。主要用來當其他型態的零件。",
+    "fails": "單獨出現不構成訊號。",
+    "use": "只當背景訊息：提醒目前沒有方向。規則檔不提供進場。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 97,849 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "任何行情都會出現，沒有特別適合的。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "讀到的來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlshortline.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "candle": {
+            "function": "CDLSHORTLINE"
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.kicking_by_length",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "反衝（以長者為準）",
+    "en": "Kicking by length"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 2,
+    "needs_gap": true
+  },
+  "talib": "CDLKICKINGBYLENGTH",
+  "text": {
+    "recognise": "外形和反衝相同，但方向由兩根裡比較長的那根決定。",
+    "meaning": "TA-Lib 的另一種讀法，會和反衝在同一根出現。",
+    "fails": "收盤補掉缺口。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義只出現 1 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "教科書說不限走勢。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "讀到的來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlkickingbylength.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLKICKINGBYLENGTH",
+            "sign": 1
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLKICKINGBYLENGTH",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLKICKINGBYLENGTH",
+            "sign": 1
+          }
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLKICKINGBYLENGTH",
+            "sign": -1
+          }
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

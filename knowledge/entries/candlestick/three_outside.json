@@ -1,0 +1,191 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.three_outside",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "三外部（外困三日）",
+    "en": "Three outside up / down"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 3,
+    "needs_gap": true
+  },
+  "talib": "CDL3OUTSIDE",
+  "text": {
+    "recognise": "前兩根是吞噬，第三根再往吞噬的方向收得更遠。",
+    "meaning": "等於吞噬加一根確認。",
+    "fails": "收盤回到吞噬那根 K 的另一端之外。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義出現 0 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段明確走勢才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：下跌後出現，75% 往上反轉；整體表現排 34（共 103 種，1 最好）。",
+        "agrees_with_textbook": true,
+        "url": "https://thepatternsite.com/ThreeOutsideUp.html"
+      },
+      {
+        "text": "Bulkowski 的歷史統計：上升後出現，69% 往下反轉；整體表現排 39（共 103 種，1 最好）。",
+        "agrees_with_textbook": true,
+        "url": "https://thepatternsite.com/ThreeOutsideDown.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdl3outside.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/ThreeOutsideUp.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/ThreeOutsideDown.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDL3OUTSIDE",
+            "sign": 1
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDL3OUTSIDE",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDL3OUTSIDE",
+                "sign": 1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDL3OUTSIDE",
+                "sign": -1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

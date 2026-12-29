@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.ladder_bottom",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "梯底",
+    "en": "Ladder bottom"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 5,
+    "needs_gap": true
+  },
+  "talib": "CDLLADDERBOTTOM",
+  "text": {
+    "recognise": "下跌中三根一路走低的長黑 K，第四根黑 K 帶上影，第五根白 K 開在第四根實體之上、收在它的高點之上。",
+    "meaning": "賣方在第四根已經被試探，第五根翻轉，教科書視為看漲反轉。",
+    "fails": "收盤跌破第四根的低點。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義只出現 1 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段下跌才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：下跌後出現，56% 往上反轉；整體表現排 41（共 103 種，1 最好）。",
+        "agrees_with_textbook": true,
+        "url": "https://thepatternsite.com/LadderBottom.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlladderbottom.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/LadderBottom.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLLADDERBOTTOM",
+            "sign": 1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLLADDERBOTTOM",
+                "sign": 1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 5
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 10
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 5,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

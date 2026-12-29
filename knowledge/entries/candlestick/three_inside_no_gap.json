@@ -1,0 +1,452 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.three_inside_no_gap",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "三內部（無跳空版）",
+    "en": "Three inside without gaps"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR",
+      "EMA"
+    ],
+    "bars": 3,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "長 K（實體至少 0.5 倍 ATR）後一根反向 K，實體不超出長 K，可以貼齊邊界；第三根同樣反向並收過第一根的開盤。",
+    "meaning": "孕線加上確認。",
+    "fails": "收盤越過這三根的極值。",
+    "crypto_note": "這是本專案替沒有跳空的市場放寬的版本，不是教科書定義。嚴格版是 candlestick.three_inside。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段明確走勢。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "放寬後就不再是原本統計的那個型態，所以來源的數字不能套用在這裡。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/ThreeInsideUp.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/ThreeInsideDown.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "<": [
+                {
+                  "series": "body",
+                  "shift": 2
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 2,
+                  "multiply": -0.5
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "body",
+                  "shift": 1
+                },
+                0
+              ]
+            },
+            {
+              "all": [
+                {
+                  "<=": [
+                    {
+                      "series": "close",
+                      "shift": 1
+                    },
+                    {
+                      "series": "open",
+                      "shift": 2
+                    }
+                  ]
+                },
+                {
+                  ">=": [
+                    {
+                      "series": "open",
+                      "shift": 1
+                    },
+                    {
+                      "series": "close",
+                      "shift": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "body"
+                },
+                0
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "body",
+                  "shift": 2
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 2,
+                  "multiply": 0.5
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "body",
+                  "shift": 1
+                },
+                0
+              ]
+            },
+            {
+              "all": [
+                {
+                  ">=": [
+                    {
+                      "series": "close",
+                      "shift": 1
+                    },
+                    {
+                      "series": "open",
+                      "shift": 2
+                    }
+                  ]
+                },
+                {
+                  "<=": [
+                    {
+                      "series": "open",
+                      "shift": 1
+                    },
+                    {
+                      "series": "close",
+                      "shift": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "body"
+                },
+                0
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "all": [
+                {
+                  "<": [
+                    {
+                      "series": "body",
+                      "shift": 2
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "shift": 2,
+                      "multiply": -0.5
+                    }
+                  ]
+                },
+                {
+                  ">": [
+                    {
+                      "series": "body",
+                      "shift": 1
+                    },
+                    0
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "<=": [
+                        {
+                          "series": "close",
+                          "shift": 1
+                        },
+                        {
+                          "series": "open",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      ">=": [
+                        {
+                          "series": "open",
+                          "shift": 1
+                        },
+                        {
+                          "series": "close",
+                          "shift": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  ">": [
+                    {
+                      "series": "body"
+                    },
+                    0
+                  ]
+                },
+                {
+                  ">": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "all": [
+                {
+                  ">": [
+                    {
+                      "series": "body",
+                      "shift": 2
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "shift": 2,
+                      "multiply": 0.5
+                    }
+                  ]
+                },
+                {
+                  "<": [
+                    {
+                      "series": "body",
+                      "shift": 1
+                    },
+                    0
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      ">=": [
+                        {
+                          "series": "close",
+                          "shift": 1
+                        },
+                        {
+                          "series": "open",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      "<=": [
+                        {
+                          "series": "open",
+                          "shift": 1
+                        },
+                        {
+                          "series": "close",
+                          "shift": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "<": [
+                    {
+                      "series": "body"
+                    },
+                    0
+                  ]
+                },
+                {
+                  "<": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.high_wave",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "高浪線",
+    "en": "High-wave candle"
+  },
+  "tags": {
+    "type": [
+      "INDECISION"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [],
+    "bars": 1,
+    "needs_gap": false
+  },
+  "talib": "CDLHIGHWAVE",
+  "text": {
+    "recognise": "實體很小，上下影線都很長。",
+    "meaning": "上下都試過又回到原點，表示猶豫，沒有方向。",
+    "fails": "單獨出現不構成訊號。",
+    "use": "只當背景訊息：提醒目前沒有方向。規則檔不提供進場。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 8,968 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "任何行情都會出現，沒有特別適合的。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：不限先前走勢，51% 反轉；整體表現排 67（共 103 種，1 最好）。接近丟硬幣。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/HighWave.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlhighwave.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/HighWave.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "candle": {
+            "function": "CDLHIGHWAVE"
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}
