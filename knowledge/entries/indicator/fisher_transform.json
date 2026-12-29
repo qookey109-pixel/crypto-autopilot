@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.fisher_transform",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "費雪變換",
+    "en": "Fisher transform"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "費雪變換"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "FISHER",
+  "text": {
+    "recognise": "把價格在區間裡的位置轉成接近常態分布的數字，讓轉折更尖。",
+    "meaning": "穿過觸發線當訊號。",
+    "fails": "沒有波動時會慢慢回到零，沒有意義。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/fisher.html",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589141/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "FISHER"
+            },
+            {
+              "talib": "FISHER",
+              "output": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "FISHER"
+            },
+            {
+              "talib": "FISHER",
+              "output": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

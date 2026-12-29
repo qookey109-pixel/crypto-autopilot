@@ -1,0 +1,87 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.weighted_close",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "加權收盤價",
+    "en": "Weighted close"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "加權收盤價"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "WCLPRICE",
+  "text": {
+    "recognise": "收盤算兩次的高低收平均。規則檔記錄它穿過 SMA20。",
+    "meaning": "更重視收盤的典型價。",
+    "fails": "主要是其他指標的材料。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/wclprice.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "WCLPRICE"
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "WCLPRICE"
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

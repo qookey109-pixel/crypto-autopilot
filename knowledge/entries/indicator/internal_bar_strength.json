@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.internal_bar_strength",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "K 內位置（IBS）",
+    "en": "Internal bar strength"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "K 內位置（IBS）"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "IBS",
+  "text": {
+    "recognise": "收盤在這根高低範圍裡的位置，0 到 1。",
+    "meaning": "收在最低附近常被拿來賭短線反彈。",
+    "fails": "只看一根 K。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ibs.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "IBS"
+            },
+            0.2
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "IBS"
+            },
+            0.8
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

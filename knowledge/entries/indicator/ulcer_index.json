@@ -1,0 +1,75 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.ulcer_index",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "潰瘍指數",
+    "en": "Ulcer index"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "潰瘍指數"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ULCER",
+  "text": {
+    "recognise": "從最近高點跌下來多深、多久。規則檔記錄它升過 5。",
+    "meaning": "越高代表抱著越難受。0 代表一路創高。",
+    "fails": "只看下跌，不是買賣訊號。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ulcer.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ulcer-index.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000773115/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "ULCER"
+            },
+            5
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

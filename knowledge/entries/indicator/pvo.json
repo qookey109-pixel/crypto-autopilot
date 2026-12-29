@@ -1,0 +1,75 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.pvo",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "百分比成交量震盪",
+    "en": "Percentage volume oscillator"
+  },
+  "tags": {
+    "type": [
+      "VOLUME"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "百分比成交量震盪"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "PVO",
+  "text": {
+    "recognise": "成交量的快慢均線差，換成 %。",
+    "meaning": "大於零代表量比平常大，用來確認突破。",
+    "fails": "成交量沒有趨勢，所以很跳。不分方向。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/pvo.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/percentage-volume-oscillator-pvo.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000591350/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "PVO"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

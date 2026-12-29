@@ -1,0 +1,78 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.accelerator_oscillator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "加速震盪",
+    "en": "Accelerator oscillator"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "加速震盪"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "AC",
+  "text": {
+    "recognise": "AO 減掉它自己的 5 期平均。",
+    "meaning": "比 AO 更早看到力道改變。",
+    "fails": "更容易被雜訊影響。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ac.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "AC"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "AC"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

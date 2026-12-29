@@ -22,7 +22,7 @@ KIND_NAMES = {
     "INDICATOR": "指標",
 }
 TYPE_NAMES = {
-    "REVERSAL": "反轉", "CONTINUATION": "續勢", "INDECISION": "猶豫", "BREAKOUT": "突破",
+    "REVERSAL": "反轉", "CONTINUATION": "續勢", "INDECISION": "觀望", "BREAKOUT": "突破",
     "TREND": "趨勢", "MEAN_REVERSION": "回歸", "MOMENTUM": "動能", "VOLATILITY": "波動",
     "VOLUME": "成交量", "CYCLE": "週期", "STATISTIC": "統計", "PRICE": "價格",
 }

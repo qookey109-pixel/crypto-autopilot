@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.macd",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "MACD",
+    "en": "MACD"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "MACD"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MACD",
+  "text": {
+    "recognise": "EMA12 減 EMA26，再和自己的 9 期平均比。規則檔記錄柱狀圖穿越零。",
+    "meaning": "零線看大方向，訊號線交叉看動能轉折，也可以看背離。",
+    "fails": "沒有上下限，不適合判斷過熱。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/macd.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/macd-moving-average-convergence-divergence-oscillator.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502344/",
+      "read": false
+    },
+    {
+      "site": "Fidelity",
+      "url": "https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/learning-center/Understanding-Indicators-TA.pdf",
+      "read": true
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/oscillators-macd-rsi-stochastics",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "macd_histogram"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "macd_histogram"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

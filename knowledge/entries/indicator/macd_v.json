@@ -1,0 +1,90 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.macd_v",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "波動標準化 MACD",
+    "en": "MACD-V"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "波動標準化 MACD"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MACDV",
+  "text": {
+    "recognise": "把 MACD 除以 ATR，讓不同幣種可以比較。",
+    "meaning": "高於 150 過熱，低於 −150 過冷，正負 50 之間是盤整。",
+    "fails": "門檻是照原作者的市場定的。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/macdv.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/macd-v.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "MACDV"
+            },
+            {
+              "talib": "MACDV",
+              "output": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "MACDV"
+            },
+            {
+              "talib": "MACDV",
+              "output": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

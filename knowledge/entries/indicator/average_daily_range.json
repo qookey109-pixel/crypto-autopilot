@@ -1,0 +1,75 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.average_daily_range",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "平均高低範圍",
+    "en": "Average daily range"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "平均高低範圍"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ADR",
+  "text": {
+    "recognise": "平均每根的高低差，不含跳空。規則檔記錄這根範圍超過平均。",
+    "meaning": "估計今天大概還有多少空間。",
+    "fails": "不含跳空，會低估風險。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/adr.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000695003/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "series": "bar_range"
+              },
+              {
+                "talib": "ADR",
+                "shift": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

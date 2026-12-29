@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.intraday_momentum",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "日內動量指數",
+    "en": "Intraday momentum index"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "日內動量指數"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "IMI",
+  "text": {
+    "recognise": "像 RSI，但用每根開盤到收盤的漲跌。",
+    "meaning": "30 以下過冷，70 以上過熱。",
+    "fails": "強趨勢中會鈍化。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/imi.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "IMI"
+            },
+            30
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "IMI"
+            },
+            70
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

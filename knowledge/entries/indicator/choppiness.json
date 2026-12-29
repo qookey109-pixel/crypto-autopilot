@@ -1,0 +1,72 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.choppiness",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "波動指數（CHOP）",
+    "en": "Choppiness index"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "波動指數（CHOP）"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "CHOP",
+  "text": {
+    "recognise": "市場是在走趨勢還是來回震盪，不分方向。規則檔記錄它降到 38.2 以下。",
+    "meaning": "低代表有方向，高（61.8 以上）代表震盪。",
+    "fails": "有跳空時可以超過 100。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/chop.html",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000501980/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            "<": [
+              {
+                "talib": "CHOP"
+              },
+              38.2
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

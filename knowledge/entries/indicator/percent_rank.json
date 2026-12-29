@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.percent_rank",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "百分位排名",
+    "en": "Percent rank"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "百分位排名"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "PERCENTRANK",
+  "text": {
+    "recognise": "現在的價格贏過最近 100 根的幾 %。",
+    "meaning": "10 以下是最近的低檔，90 以上是高檔。",
+    "fails": "趨勢中高檔還會更高。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/percentrank.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "PERCENTRANK"
+            },
+            10
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "PERCENTRANK"
+            },
+            90
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

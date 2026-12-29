@@ -11,6 +11,7 @@ They are not interchangeable and are not added together into an invented score.
 | Fixed-risk pullback | `config/fixed_risk_pullback_v0_1.json` | RESEARCH_ONLY | A pullback in strong coins that risks half a percent on each trade, beside 20 random accounts, on virtual money from 2026-12-30 ([details](HIGH_RISK_CONTRACTS_V0_1.md#冠軍回檔)) |
 | Paper successor | `config/post_window_paper_training_v0_2.json` | PREPARED_WAITING_FOR_HOLDOUT_AUTHORITY | resume current-market simulation with the existing broker after the scientific access gates are satisfied |
 | Technical analysis | `config/technical_analysis_v0_2.json` | RESEARCH_ONLY | causal 4H/60M/15M indicators and market structure |
+| Knowledge base | `knowledge/index.json` | RESEARCH_ONLY | candlesticks, chart patterns, base strategies and indicators as rule files with tested code; no entry has passed a historical test and no analyst or Paper job uses them ([details](KNOWLEDGE_BASE_V0_1.md)) |
 | Shadow ablation | `config/binance_spot_shadow_v0_6.json` | PREPARED_NOT_ACTIVE | compare eight feature groups without automatic promotion |
 | Research loop | `config/strategy_research_loop_v0_1.json` | PREPARED_RESEARCH_ONLY | 120 preregistered candidates over four families and three horizons |
 | Strategy generation | `config/strategy_generation_v0_1.json` (BTC, ETH, SOL), `config/strategy_generation_v0_2.json` (all Pionex coins) | RESEARCH_ONLY | draw new ideas from a fixed list, screen them on synthetic candles and record every one; submits at most 24 candidates per batch under the trial cap of that history |

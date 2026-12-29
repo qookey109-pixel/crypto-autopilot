@@ -1,0 +1,84 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.trima",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "三角移動平均",
+    "en": "Triangular moving average"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "三角移動平均"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "TRIMA",
+  "text": {
+    "recognise": "權重集中在中間的平均。規則檔記錄收盤穿越 20 期線。",
+    "meaning": "很平滑，適合看週期的中線。",
+    "fails": "是最落後的平均之一。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/trima.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "TRIMA",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "TRIMA",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

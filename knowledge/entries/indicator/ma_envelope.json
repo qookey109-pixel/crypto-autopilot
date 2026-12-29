@@ -1,0 +1,96 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.ma_envelope",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "均線包絡線",
+    "en": "Moving average envelope"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "均線包絡線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MAENV",
+  "text": {
+    "recognise": "SMA20 上下固定百分比，規則檔用 5%。",
+    "meaning": "超出包絡線代表離平均太遠。",
+    "fails": "百分比固定，不會跟著波動改，每個幣都要自己調。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/maenv.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/moving-average-envelopes.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502260/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "MAENV",
+              "params": {
+                "percentup": 5.0,
+                "percentdn": 5.0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "MAENV",
+              "output": 2,
+              "params": {
+                "percentup": 5.0,
+                "percentdn": 5.0
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

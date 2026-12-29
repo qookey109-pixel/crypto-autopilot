@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.ema",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "指數移動平均",
+    "en": "Exponential moving average"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "指數移動平均"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "EMA",
+  "text": {
+    "recognise": "越近的價格權重越大的平均，反應比 SMA 快。規則檔記錄收盤穿越 EMA20。",
+    "meaning": "比 SMA 早一點看到方向改變。",
+    "fails": "反應快，盤整時假訊號也更多。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ema.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/moving-averages-simple-and-exponential.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000592270/",
+      "read": false
+    },
+    {
+      "site": "Fidelity",
+      "url": "https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/learning-center/Understanding-Indicators-TA.pdf",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

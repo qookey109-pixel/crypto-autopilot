@@ -607,6 +607,48 @@ def daily_pivot(b: Bars, level: str = "P") -> Series:
 
 
 @_register
+def volume_profile(
+    b: Bars, level: str = "POC", period: int = 100, bins: int = 24, share: float = 0.7
+) -> Series:
+    """Busiest price (POC) and the edges of the value area over the last bars.
+
+    Each candle's volume is booked at its typical price, because trades inside a candle are not
+    known. This is an estimate and not the profile that a venue draws from its trades.
+    """
+
+    if level not in ("POC", "VAH", "VAL"):
+        raise KnowledgeError(f"unknown profile level: {level}")
+    typical = _column(b, "hlc3")
+    output: Series = [None] * len(b)
+    for i in range(period - 1, len(b)):
+        span = range(i - period + 1, i + 1)
+        floor, roof = min(b.low[k] for k in span), max(b.high[k] for k in span)
+        width = (roof - floor) / bins
+        if width <= 0:
+            output[i] = b.close[i]
+            continue
+        booked = [0.0] * bins
+        for k in span:
+            booked[min(int((typical[k] - floor) / width), bins - 1)] += b.volume[k]
+        low = high = booked.index(max(booked))
+        if level == "POC":
+            output[i] = floor + (low + 0.5) * width
+            continue
+        held, wanted = booked[low], share * sum(booked)
+        while held < wanted and (low > 0 or high < bins - 1):
+            below = booked[low - 1] if low > 0 else -1.0
+            above = booked[high + 1] if high < bins - 1 else -1.0
+            if above >= below:
+                high += 1
+                held += above
+            else:
+                low -= 1
+                held += below
+        output[i] = floor + (high + 1) * width if level == "VAH" else floor + low * width
+    return output
+
+
+@_register
 def rating(b: Bars) -> Series:
     """Votes of twelve averages and six oscillators, -1 to 1. Our reduced technical rating."""
     average_votes = [

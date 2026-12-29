@@ -1,0 +1,67 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.kurtosis",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "峰態",
+    "en": "Kurtosis"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "峰態"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "KURTOSIS",
+  "text": {
+    "recognise": "極端值有多常出現。規則檔記錄它高於 3。",
+    "meaning": "高代表要小心突然的大波動。",
+    "fails": "樣本少時很不穩定。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/kurtosis.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "talib": "KURTOSIS"
+              },
+              3
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

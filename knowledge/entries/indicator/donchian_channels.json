@@ -1,0 +1,97 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.donchian_channels",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "唐奇安通道",
+    "en": "Donchian channels"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "唐奇安通道"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "DONCHIAN",
+  "text": {
+    "recognise": "最近 20 根的最高點和最低點。規則檔用前 20 根，不含這一根。",
+    "meaning": "創新高或新低代表趨勢可能開始。",
+    "fails": "假突破多。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/donchian.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/price-channels.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502253/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

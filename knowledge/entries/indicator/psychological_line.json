@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.psychological_line",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "心理線",
+    "en": "Psychological line"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "心理線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "PSY",
+  "text": {
+    "recognise": "最近 12 根裡上漲的比例。",
+    "meaning": "75 以上太多人追，25 以下太悲觀。",
+    "fails": "不看漲跌幅度。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/psy.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "PSY"
+            },
+            25
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "PSY"
+            },
+            75
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

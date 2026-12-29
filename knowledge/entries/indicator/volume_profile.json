@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.volume_profile",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "成交量分佈",
+    "en": "Volume profile"
+  },
+  "tags": {
+    "type": [
+      "VOLUME",
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "成交量分佈"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "最近 100 根的成交量分到 24 個價格區間。量最多的價位叫 POC，涵蓋七成成交量的範圍叫價值區。規則檔記錄收盤穿出價值區。",
+    "meaning": "量大的價位常當支撐壓力，量小的價位容易快速通過。",
+    "fails": "只描述過去。K 線不知道裡面每筆成交的價位，所以這是用典型價估計的。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-by-price.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502040/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "volume_profile",
+              "params": {
+                "level": "VAH"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "volume_profile",
+              "params": {
+                "level": "VAL"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

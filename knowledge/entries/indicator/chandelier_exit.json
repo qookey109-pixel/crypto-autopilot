@@ -1,0 +1,90 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.chandelier_exit",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "吊燈停損",
+    "en": "Chandelier exit"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "吊燈停損"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "CE",
+  "text": {
+    "recognise": "從最近 22 根最高點往下掛 3 倍 ATR，當多單的停損；空單相反。",
+    "meaning": "收盤越過它，表示該重新檢查這個部位。",
+    "fails": "盤整時價格會來回越過。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ce.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/chandelier-exit.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000773013/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "CE",
+              "output": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "CE"
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

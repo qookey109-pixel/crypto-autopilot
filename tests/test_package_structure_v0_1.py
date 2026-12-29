@@ -46,6 +46,7 @@ DOMAIN_PACKAGES = {
     "exchanges",
     "features",
     "history",
+    "knowledge",
     "paper",
     "portfolio",
     "providers",

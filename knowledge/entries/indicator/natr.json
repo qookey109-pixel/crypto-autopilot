@@ -1,0 +1,70 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.natr",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "標準化波幅",
+    "en": "Normalized ATR"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "標準化波幅"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "NATR",
+  "text": {
+    "recognise": "ATR 除以收盤，換成 %。",
+    "meaning": "不同幣可以比較誰波動大。",
+    "fails": "不分方向。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/natr.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "NATR"
+            },
+            {
+              "talib": "NATR",
+              "params": {
+                "timeperiod": 50
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

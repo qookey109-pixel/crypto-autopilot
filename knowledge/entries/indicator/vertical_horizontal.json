@@ -1,0 +1,67 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.vertical_horizontal",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "垂直水平過濾",
+    "en": "Vertical horizontal filter"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "垂直水平過濾"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "VHF",
+  "text": {
+    "recognise": "最大漲跌範圍除以每根變動總和。規則檔記錄它升過 0.4。",
+    "meaning": "高代表有趨勢，適合用均線；低適合用震盪指標。",
+    "fails": "門檻沒有公認標準。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/vhf.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "talib": "VHF"
+              },
+              0.4
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

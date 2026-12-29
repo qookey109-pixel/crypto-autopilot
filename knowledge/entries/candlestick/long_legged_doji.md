@@ -2,7 +2,7 @@
 
 <!-- 由 scripts/build_knowledge_base.py 產生。請改同名的 .json，不要改這個檔。 -->
 
-- **類別：** K 線型態，猶豫
+- **類別：** K 線型態，觀望
 - **方向：** 不分方向
 - **用到的指標：** 無
 - **TA-Lib：** `CDLLONGLEGGEDDOJI`

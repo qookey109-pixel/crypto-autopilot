@@ -1,0 +1,80 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.central_pivot_range",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "中央樞軸區",
+    "en": "Central pivot range"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "中央樞軸區"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "CPR",
+  "text": {
+    "recognise": "用前一根 K 的高、低、收算出三條價位。",
+    "meaning": "收在上面偏多，下面偏空，區間很窄時常有行情。",
+    "fails": "只用一根 K 的資料。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cpr.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "CPR",
+              "shift": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "CPR",
+              "output": 2,
+              "shift": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

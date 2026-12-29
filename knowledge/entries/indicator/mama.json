@@ -1,0 +1,85 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.mama",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "MESA 自適應平均",
+    "en": "MESA adaptive moving average"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "CYCLE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "MESA 自適應平均"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MAMA",
+  "text": {
+    "recognise": "依價格週期調整快慢的平均（MAMA）和跟在後面的慢線（FAMA）。看兩條線交叉。",
+    "meaning": "MAMA 在 FAMA 上面偏多。",
+    "fails": "兩條線一開始從零算起，前面一段數值不能用。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/mama.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "MAMA"
+            },
+            {
+              "talib": "MAMA",
+              "output": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "MAMA"
+            },
+            {
+              "talib": "MAMA",
+              "output": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

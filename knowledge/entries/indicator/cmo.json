@@ -1,0 +1,82 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.cmo",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "錢德動量",
+    "en": "Chande momentum oscillator"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "錢德動量"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "CMO",
+  "text": {
+    "recognise": "漲跌差除以漲跌和，−100 到 100。",
+    "meaning": "+50 以上過熱，−50 以下過冷。",
+    "fails": "強趨勢中會一直偏一邊。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cmo.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589109/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "CMO"
+            },
+            -50
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "CMO"
+            },
+            50
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

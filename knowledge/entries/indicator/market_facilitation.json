@@ -1,0 +1,83 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.market_facilitation",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "市場促進指數",
+    "en": "Market facilitation index"
+  },
+  "tags": {
+    "type": [
+      "VOLUME"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "市場促進指數"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MARKETFI",
+  "text": {
+    "recognise": "高低範圍除以成交量。規則檔記錄它和成交量同時增加。",
+    "meaning": "兩個都增加，代表有新的人進場推動。",
+    "fails": "不分方向。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/marketfi.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "talib": "MARKETFI"
+                  },
+                  {
+                    "talib": "MARKETFI",
+                    "shift": 1
+                  }
+                ]
+              },
+              {
+                ">": [
+                  "volume",
+                  {
+                    "series": "volume",
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

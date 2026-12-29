@@ -1,0 +1,83 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.awesome_oscillator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "動量震盪指標（AO）",
+    "en": "Awesome oscillator"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "動量震盪指標（AO）"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "AO",
+  "text": {
+    "recognise": "中間價的 5 期平均減 34 期平均。",
+    "meaning": "大於零短期強於長期。",
+    "fails": "就是一種均線差，落後。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ao.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000501826/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "AO"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "AO"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

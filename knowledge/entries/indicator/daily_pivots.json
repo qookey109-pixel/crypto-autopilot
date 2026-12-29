@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.daily_pivots",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "日樞軸點",
+    "en": "Daily pivot points"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "日樞軸點"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "用前一個 UTC 日的高、低、收算出中心 P，以及 R1、R2、S1、S2。只能用在比一天短的 K 線。",
+    "meaning": "在 P 上面偏多，R1、S1 當目標或支撐壓力。",
+    "fails": "只看前一天，不管現在發生什麼事。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。",
+    "crypto_note": "股票用交易日，這裡用 UTC 日，也就是台灣早上 8 點換日。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/pivot-points.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000521824/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "daily_pivot",
+              "params": {
+                "level": "P"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "daily_pivot",
+              "params": {
+                "level": "P"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

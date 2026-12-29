@@ -1,0 +1,95 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.stoch_rsi",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "隨機 RSI",
+    "en": "StochRSI"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "隨機 RSI"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "STOCHRSI",
+  "text": {
+    "recognise": "RSI 在自己最近範圍裡的位置。",
+    "meaning": "比 RSI 更敏感，80 以上和 20 以下是極端。",
+    "fails": "非常跳動，要用其他東西確認。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整比較有用，強趨勢中容易太早反手。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/stochrsi.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/stochrsi.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502333/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "STOCHRSI",
+              "output": 1,
+              "params": {
+                "fastk_period": 14
+              }
+            },
+            20
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "STOCHRSI",
+              "output": 1,
+              "params": {
+                "fastk_period": 14
+              }
+            },
+            80
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

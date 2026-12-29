@@ -1,0 +1,87 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.ease_of_movement",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "簡易波動",
+    "en": "Ease of movement"
+  },
+  "tags": {
+    "type": [
+      "VOLUME"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "簡易波動"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "EMV",
+  "text": {
+    "recognise": "價格移動多少，和用掉的成交量比。",
+    "meaning": "大於零代表輕鬆上漲。",
+    "fails": "原始值很跳，只適合當確認。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/emv.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ease-of-movement-emv.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502256/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "EMV"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "EMV"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}
