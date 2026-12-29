@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.rounding_bottom",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "圓弧底",
+    "en": "Rounding bottom"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "下跌、走平、再慢慢漲回起跌點，像一個碗。我們的程式要求 20 到 150 根、低點在中間一半、至少四成時間在下面三分之一，收盤站上左邊的起跌點才算完成。停損放在碗的中間，因為碗底太遠。",
+    "meaning": "賣壓慢慢換成買盤。目標價是突破點加上碗的深度。",
+    "fails": "收盤跌回碗的一半以下。V 形反彈不算。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN"
+    ],
+    "textbook_text": "長期下跌之後。StockCharts 說週線最適合看。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向上突破後約 65% 走到型態高度的目標價；整體表現排 7（共 39，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/rounding-bottom.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "rounding_bottom",
+            "direction": "LONG"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "rounding_bottom",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars",
+          "stop"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.breakaway_gap",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "突破缺口",
+    "en": "Breakaway gap"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR",
+      "成交量"
+    ],
+    "bars": null,
+    "needs_gap": true
+  },
+  "talib": null,
+  "text": {
+    "recognise": "整根 K 跳空離開前 20 根的範圍，而且放量。我們的程式要求缺口至少 0.25 倍 ATR、成交量至少是前 20 根平均的 1.5 倍。普通、逃逸和竭盡缺口要事後才分得出來，沒有寫成規則。",
+    "meaning": "離開盤整區、展開新走勢，缺口常常久久不補。",
+    "fails": "收盤把缺口補滿。",
+    "crypto_note": "加密貨幣全天交易，K 線之間很少有缺口，所以這條幾乎不會觸發。交易所停機或小幣薄量時可能出現，但那種缺口多半是資料或流動性問題。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整之後。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "讀到的來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/gaps-and-gap-analysis.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000675999/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "breakaway_gap",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "breakaway_gap",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "breakaway_gap",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "max_hold_bars",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "breakaway_gap",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "max_hold_bars",
+          "target"
+        ]
+      }
+    ]
+  }
+}

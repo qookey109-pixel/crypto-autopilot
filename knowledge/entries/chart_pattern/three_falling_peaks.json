@@ -1,0 +1,98 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.three_falling_peaks",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "三個降低的山頂",
+    "en": "Three falling peaks"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "三個高點一個比一個低，外形相近。我們的程式要求每次至少降低型態高度的 5%，收盤跌破型態最低的低點才算完成。",
+    "meaning": "賣方越來越早出手。目標價是跌破點減掉型態高度。",
+    "fails": "收盤站上最後一個山頂。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "通常出現在上升之後。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向下突破後只有 23% 走到目標價，22% 沒跌過 5%，平均跌 15%；整體表現排 21（共 36，1 最好）。用整個高度當目標太遠。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/3fp.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/3fp.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "three_falling_peaks",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "three_falling_peaks",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

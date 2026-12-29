@@ -1,0 +1,133 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.broadening",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "擴散（喇叭口）",
+    "en": "Broadening formation"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL",
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "高點越來越高、低點越來越低，像張開的喇叭。來源要求至少五次碰線。我們的程式往哪邊收盤突破就跟哪邊，停損放在另一側最遠的轉折。",
+    "meaning": "雙方都越來越激動，波動放大。",
+    "fails": "收盤回到另一側最遠的轉折之外。停損很遠，風險比多數型態大。"
+  },
+  "suited_market": {
+    "textbook": [
+      "VOLATILE"
+    ],
+    "textbook_text": "波動擴大的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向上突破後約 65% 到 66% 走到型態高度的目標價；整體表現排 15 到 22（共 39，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      },
+      {
+        "text": "Bulkowski 的歷史統計：向下突破後約 41% 到 42% 走到型態高度的目標價；整體表現排 23 到 28（共 36，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/broadening-top-or-megaphone-top.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "broadening",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "broadening",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "broadening",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "broadening",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

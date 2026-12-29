@@ -1,0 +1,133 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.flag",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "旗形",
+    "en": "Flag"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一段又急又長的走勢（旗桿）後，出現一小段平行、稍微逆勢的整理。我們的程式要求旗桿在 8 根內走至少 4 倍 ATR，整理 4 到 19 根、回吐不超過旗桿一半、高低範圍沒有明顯變窄，收盤突破整理區才算完成。",
+    "meaning": "走勢中途休息，視為續勢。目標價是突破點加上旗桿長度。StockCharts 說旗桿要放量、整理時量縮。",
+    "fails": "整理回吐超過旗桿一半，或整理太久。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有明確快速走勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：上升和下降旗形都約有 46% 走到整根旗桿的目標價，也就是不到一半。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/flag-pennant.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000653209/",
+      "read": false
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/trend-and-continuation-patterns",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "flag",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "flag",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "flag",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "flag",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

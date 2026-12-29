@@ -42,7 +42,8 @@ def path_candles(points: list[tuple[int, float]], noise: float = 0.15) -> list[C
     for (start, first), (end, last) in zip(points, points[1:]):
         for i in range(start, end):
             close = first + (last - first) * (i + 1 - start) / (end - start)
-            high, low = max(previous, close) + noise, min(previous, close) - noise
+            wick = noise * (2 if i + 1 == end else 1)  # a turn has the longest shadow
+            high, low = max(previous, close) + wick, min(previous, close) - wick
             output.append(Candle(len(output) * HOUR, previous, high, low, close, 100.0))
             previous = close
     return output

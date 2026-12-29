@@ -84,3 +84,44 @@
 | [雙鴉](entries/candlestick/two_crows.md) | 反轉 | 放空 | EMA、ATR | `CDL2CROWS` | 上漲 | 未測 | 要跳空，加密貨幣很少出現 |
 | [獨特三河床](entries/candlestick/unique_three_river.md) | 反轉 | 做多 | EMA、ATR | `CDLUNIQUE3RIVER` | 下跌 | 未測 | 要跳空，加密貨幣很少出現；股票統計和教科書方向相反 |
 | [向上跳空雙鴉](entries/candlestick/upside_gap_two_crows.md) | 反轉 | 放空 | EMA、ATR | `CDLUPSIDEGAP2CROWS` | 上漲 | 未測 | 要跳空，加密貨幣很少出現；股票統計和教科書方向相反 |
+
+## 圖表型態（36）
+
+| 名稱 | 類型 | 方向 | 指標 | TA-Lib | 教科書說的行情 | 歷史測試 | 備註 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [上升三角](entries/chart_pattern/ascending_triangle.md) | 續勢、突破 | 做多 | ATR | 無 | 上漲 | 未測 | 無 |
+| [突破缺口](entries/chart_pattern/breakaway_gap.md) | 突破 | 做多、放空 | ATR、成交量 | 無 | 盤整 | 未測 | 要跳空，加密貨幣很少出現 |
+| [擴散（喇叭口）](entries/chart_pattern/broadening.md) | 反轉、突破 | 做多、放空 | ATR | 無 | 波動大 | 未測 | 無 |
+| [碰撞反轉底](entries/chart_pattern/bump_and_run_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌、波動大 | 未測 | 無 |
+| [碰撞反轉頂](entries/chart_pattern/bump_and_run_top.md) | 反轉 | 放空 | ATR | 無 | 上漲、波動大 | 未測 | 無 |
+| [下降通道突破](entries/chart_pattern/channel_down.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [上升通道跌破](entries/chart_pattern/channel_up.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [杯柄](entries/chart_pattern/cup_with_handle.md) | 續勢 | 做多 | ATR | 無 | 上漲 | 未測 | 無 |
+| [下降三角](entries/chart_pattern/descending_triangle.md) | 續勢、突破 | 放空 | ATR | 無 | 下跌 | 未測 | 無 |
+| [鑽石](entries/chart_pattern/diamond.md) | 反轉、突破 | 做多、放空 | ATR | 無 | 波動大 | 未測 | 無 |
+| [雙底（W 底）](entries/chart_pattern/double_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [雙頂（M 頭）](entries/chart_pattern/double_top.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [公允價值缺口（FVG）](entries/chart_pattern/fair_value_gap.md) | 續勢、動能 | 做多、放空 | ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [下降楔形](entries/chart_pattern/falling_wedge.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [旗形](entries/chart_pattern/flag.md) | 續勢 | 做多、放空 | ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [諧波型態](entries/chart_pattern/harmonic.md) | 反轉 | 做多、放空 | ATR | 無 | 盤整、上漲、下跌 | 未測 | 無 |
+| [頭肩底](entries/chart_pattern/head_shoulders_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [頭肩頂](entries/chart_pattern/head_shoulders_top.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [高而緊的旗形](entries/chart_pattern/high_tight_flag.md) | 續勢 | 做多 | ATR | 無 | 上漲、波動大 | 未測 | 無 |
+| [倒杯柄](entries/chart_pattern/inverted_cup_with_handle.md) | 續勢 | 放空 | ATR | 無 | 下跌 | 未測 | 無 |
+| [島狀反轉](entries/chart_pattern/island_reversal.md) | 反轉 | 做多、放空 | ATR | 無 | 上漲、下跌 | 未測 | 要跳空，加密貨幣很少出現 |
+| [流動性掃單](entries/chart_pattern/liquidity_sweep.md) | 反轉 | 做多、放空 | ATR | 無 | 盤整 | 未測 | 無 |
+| [等距下跌](entries/chart_pattern/measured_move_down.md) | 續勢 | 放空 | ATR | 無 | 下跌 | 未測 | 無 |
+| [等距上漲](entries/chart_pattern/measured_move_up.md) | 續勢 | 做多 | ATR | 無 | 上漲 | 未測 | 無 |
+| [訂單塊](entries/chart_pattern/order_block.md) | 續勢、動能 | 做多、放空 | ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [三角旗](entries/chart_pattern/pennant.md) | 續勢 | 做多、放空 | ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [矩形（箱型）](entries/chart_pattern/rectangle.md) | 續勢、突破 | 做多、放空 | ATR | 無 | 盤整 | 未測 | 無 |
+| [上升楔形](entries/chart_pattern/rising_wedge.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [圓弧底](entries/chart_pattern/rounding_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [圓弧頂](entries/chart_pattern/rounding_top.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [對稱三角](entries/chart_pattern/symmetrical_triangle.md) | 續勢、突破 | 做多、放空 | ATR | 無 | 上漲、下跌、波動小 | 未測 | 無 |
+| [三個降低的山頂](entries/chart_pattern/three_falling_peaks.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+| [三個墊高的谷底](entries/chart_pattern/three_rising_valleys.md) | 反轉、續勢 | 做多 | ATR | 無 | 下跌、上漲 | 未測 | 無 |
+| [趨勢線突破](entries/chart_pattern/trendline_break.md) | 反轉 | 做多、放空 | ATR | 無 | 下跌、上漲 | 不合格 | 無 |
+| [三重底](entries/chart_pattern/triple_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
+| [三重頂](entries/chart_pattern/triple_top.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |

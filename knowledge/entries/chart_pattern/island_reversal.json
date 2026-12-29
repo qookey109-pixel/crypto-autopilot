@@ -1,0 +1,119 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.island_reversal",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "島狀反轉",
+    "en": "Island reversal"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": true
+  },
+  "talib": null,
+  "text": {
+    "recognise": "順勢跳空後走幾根，再反方向跳空，中間那幾根像孤島。我們的程式要求島不超過 15 根，兩個缺口都至少 0.5 倍 ATR，而且價位有重疊。沒有檢查先前走勢。",
+    "meaning": "最後一批追價的人全部被套。",
+    "fails": "收盤把第二個缺口補滿。",
+    "crypto_note": "加密貨幣全天交易，K 線之間很少有缺口，所以這條幾乎不會觸發。交易所停機或小幣薄量時可能出現，但那種缺口多半是資料或流動性問題。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "走勢的末端。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向上約 82%、向下約 62% 走到目標價，但各有 31% 和 34% 走不到 5%；整體表現排 38（共 39）和 31（共 36），幾乎墊底。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/islandrev.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/islandrev.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "island_reversal",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "island_reversal",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "island_reversal",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "island_reversal",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

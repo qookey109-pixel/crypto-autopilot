@@ -1,0 +1,100 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.three_rising_valleys",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "三個墊高的谷底",
+    "en": "Three rising valleys"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL",
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "三個低點一個比一個高，外形相近。我們的程式要求每次至少墊高型態高度的 5%，而且跌進來的起點高於整個型態，收盤站上型態最高的高點才算完成。",
+    "meaning": "買方越來越早接手。目標價是突破點加上型態高度。",
+    "fails": "收盤跌破最後一個谷底。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN",
+      "UP"
+    ],
+    "textbook_text": "Bulkowski 說通常出現在上升之後；我們的程式抓的是下跌後開始墊高的情況。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向上突破後 57% 走到目標價，10% 沒漲過 5%，平均漲 48%；整體表現排 6（共 39，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/3rv.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/3rv.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "three_rising_valleys",
+            "direction": "LONG"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "three_rising_valleys",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.order_block",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "訂單塊",
+    "en": "Order block"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一根實體佔六成以上的大 K 收盤突破前 10 根的範圍，而且它前一根是反向 K。那根反向 K 的高低範圍就是訂單塊。",
+    "meaning": "大動作之前最後一根反向 K，被當成之後的支撐或壓力。這條規則在突破那根收盤後進場。",
+    "fails": "收盤越過訂單塊的另一端。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "走勢剛啟動時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [
+      "docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md"
+    ],
+    "note": "這是 crypto 10/6 自己定下的研究定義，不在你給的網站裡。沒有測過能不能賺錢。每個人對訂單塊的定義都不同，這是刻意收窄的一種。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "order_block",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "order_block",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "order_block",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "order_block",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      }
+    ]
+  }
+}

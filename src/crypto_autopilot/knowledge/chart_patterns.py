@@ -398,7 +398,7 @@ def _is_round(view: _View, left: int, right: int, rim: float, bottom: float) -> 
     lows = view.low[left : right + 1]
     place = lows.index(min(lows)) / (right - left)
     near = sum(v <= bottom + (rim - bottom) / 3 for v in view.close[left : right + 1])
-    return 0.25 <= place <= 0.75 and near >= 0.3 * (right - left + 1)
+    return 0.25 <= place <= 0.75 and near >= 0.4 * (right - left + 1)
 
 
 def _cup(
@@ -438,7 +438,7 @@ def _cup(
                 break
             lowest = min(lowest, view.low[i])
             # A handle deeper than half of the cup is no handle.
-            if view.high[i] > right.price or right.price - lowest > 0.5 * depth:
+            if right.price - lowest > 0.5 * depth:
                 break
 
 
@@ -782,7 +782,7 @@ DETECTORS: dict[str, tuple[Callable[..., list[ChartEvent]], dict[str, Any]]] = {
 
 
 def chart_events(bars: Bars, pattern: str, **params: Any) -> tuple[ChartEvent, ...]:
-    """Every completed pattern, in time order. One bar counts once for each direction."""
+    """Every completed pattern in time order, at most one for each bar and direction."""
 
     if pattern not in DETECTORS:
         raise KnowledgeError(f"unknown chart pattern: {pattern}")
@@ -792,8 +792,17 @@ def chart_events(bars: Bars, pattern: str, **params: Any) -> tuple[ChartEvent, .
         raise KnowledgeError(f"unknown parameters for {pattern}: {sorted(unknown)}")
     key = ("chart", pattern, tuple(sorted(params.items())))
     if key not in bars.cache:
-        kept: dict[tuple[int, str], ChartEvent] = {}
-        for event in function(bars, **{**defaults, **params}):
-            kept.setdefault((event.index, event.direction), replace(event, pattern=pattern))
-        bars.cache[key] = tuple(sorted(kept.values(), key=lambda e: (e.index, e.direction)))
+        kept: list[ChartEvent] = []
+        last: dict[str, ChartEvent] = {}
+        found = function(bars, **{**defaults, **params})
+        for event in sorted(found, key=lambda e: (e.index, e.direction)):
+            before = last.get(event.direction)
+            if before is not None:
+                # The same shape drawn from one swing later breaks its line a few bars later.
+                shared = len(set(before.points) & set(event.points))
+                if event.index == before.index or (shared >= 2 and event.index - before.index < 6):
+                    continue
+            last[event.direction] = event
+            kept.append(replace(event, pattern=pattern))
+        bars.cache[key] = tuple(kept)
     return bars.cache[key]

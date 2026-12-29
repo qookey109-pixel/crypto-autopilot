@@ -1,0 +1,119 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.liquidity_sweep",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "流動性掃單",
+    "en": "Liquidity sweep and reclaim"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "這根 K 的低點跌破前 20 根的最低點，收盤又回到那個低點之上，就看漲；高點那邊相反。同一根兩邊都掃過就不算。",
+    "meaning": "把停損單掃掉之後價格又回來。",
+    "fails": "收盤再次越過這根 K 的極值。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "區間的邊緣。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [
+      "docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md"
+    ],
+    "note": "這是 crypto 10/6 自己定下的研究定義，不在你給的網站裡。沒有測過能不能賺錢。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "liquidity_sweep",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "liquidity_sweep",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "liquidity_sweep",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "liquidity_sweep",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      }
+    ]
+  }
+}

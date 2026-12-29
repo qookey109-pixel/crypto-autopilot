@@ -1,0 +1,121 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.fair_value_gap",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "公允價值缺口（FVG）",
+    "en": "Fair value gap"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "連續三根 K，第三根的低點高於第一根的高點，中間留下沒有重疊的區域，就看漲；相反就看跌。我們的程式另外要求這個區域至少 0.25 倍 ATR。它不需要跳空，一根大 K 就能造成。",
+    "meaning": "價格走得太快，一段區間幾乎沒有成交。",
+    "fails": "收盤回到第一根 K 的另一端之外。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "走勢剛啟動時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [
+      "docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md"
+    ],
+    "note": "這是 crypto 10/6 自己定下的研究定義，不在你給的網站裡。沒有測過能不能賺錢。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "fair_value_gap",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "fair_value_gap",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "fair_value_gap",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "fair_value_gap",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "target"
+        ]
+      }
+    ]
+  }
+}

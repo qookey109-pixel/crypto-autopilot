@@ -42,4 +42,4 @@ jobs:
         run: python scripts/build_knowledge_base.py --check
 
       - name: Test every entry
-        run: python -m pytest tests/test_knowledge_base_v0_1.py -q
+        run: python -m pytest tests -q -k knowledge
