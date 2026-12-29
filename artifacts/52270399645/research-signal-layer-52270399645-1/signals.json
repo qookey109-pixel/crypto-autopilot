@@ -1,0 +1,60 @@
+{
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "external_source_fetch": true,
+    "live_trading": false,
+    "production_r2_write": true,
+    "real_money_order": false
+  },
+  "generated_at_utc": "2026-12-28T09:54:35.002178Z",
+  "kol_forecasts": [],
+  "mode": "RESEARCH_ONLY",
+  "run_id": "github-52270399645-1",
+  "schema": "research-signal-layer-run-v0.2",
+  "source_snapshots": [
+    {
+      "body_sha256": "7b4b71aca9a97f19722251fec371c288d061b1e454acc296c1e764a2aa1a626f",
+      "bytes": 413191,
+      "content_type": "text/html; charset=utf-8",
+      "description": "Capafy 是面向 Claude Agent、Codex、Hermes、OpenClaw 與 DeepSeek Harness Skills 的 AI Agent 商店。探索專家 Skill、在線執行，或上傳你自己的 Skill 開始獲利。",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1798451674764,
+      "source_id": "capafy_category_11",
+      "source_url": "https://capafy.ai/zh-hant/?category=11",
+      "status": "PARSED",
+      "title": "Capafy | Agent Skills 市集 | 發現頂尖專家 Skills"
+    },
+    {
+      "body_sha256": "a255fd5066f653b729dd1875a3ae13dbd064c42d8d54308286a4a4c66ac21653",
+      "bytes": 296982,
+      "content_type": "text/html; charset=utf-8",
+      "description": "I built this Skill for research-only Bitcoin market-cycle monitoring using public/free data and indicators such as MA200, RSI, Fear & Greed…",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1798451674963,
+      "source_id": "capafy_btc_cycle_radar",
+      "source_url": "https://capafy.ai/zh-hant/agent/bitcoin-cycle-radar-btc-health-buzz/8672024464",
+      "status": "PARSED",
+      "title": "Bitcoin Cycle Radar — BTC Health & Buzz - Capafy"
+    },
+    {
+      "body_sha256": null,
+      "bytes": 0,
+      "content_type": null,
+      "description": null,
+      "error": "HTTP Error 403: Forbidden",
+      "forecast_count": 0,
+      "http_status": null,
+      "retrieved_at_ms": 1798451674963,
+      "source_id": "x_aleabitoreddit",
+      "source_url": "https://x.com/aleabitoreddit",
+      "status": "FETCH_FAILED",
+      "title": null
+    }
+  ],
+  "status": "PASS"
+}

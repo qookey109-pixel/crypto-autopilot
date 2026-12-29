@@ -1,0 +1,97 @@
+{
+  "archives_checked": 20,
+  "archives_rejected": [],
+  "continuity": {
+    "context_warmup_state": "INSUFFICIENT",
+    "distinct_context_observations": 20,
+    "execution_authority": false,
+    "full_schedule_coverage_proven": false,
+    "github_run_metadata_authenticated": false,
+    "maximum_source_lag_minutes": 55,
+    "mode": "CALLER_SUPPLIED_CONTENT_SELF_CONSISTENCY_ONLY",
+    "model_quality_promotion_authorized": false,
+    "observed_first_capture_timestamp_ms": 1798137927778,
+    "observed_gap_count": 8,
+    "observed_gaps": [
+      {
+        "after_run": 51739200101,
+        "before_run": 51692500325,
+        "elapsed_minutes": 368
+      },
+      {
+        "after_run": 51790287931,
+        "before_run": 51739200101,
+        "elapsed_minutes": 406
+      },
+      {
+        "after_run": 51889597380,
+        "before_run": 51849550962,
+        "elapsed_minutes": 362
+      },
+      {
+        "after_run": 51946041793,
+        "before_run": 51905756584,
+        "elapsed_minutes": 378
+      },
+      {
+        "after_run": 52064811547,
+        "before_run": 52026361663,
+        "elapsed_minutes": 367
+      },
+      {
+        "after_run": 52106779104,
+        "before_run": 52064811547,
+        "elapsed_minutes": 385
+      },
+      {
+        "after_run": 52216213667,
+        "before_run": 52168414877,
+        "elapsed_minutes": 400
+      },
+      {
+        "after_run": 52301977822,
+        "before_run": 52241097703,
+        "elapsed_minutes": 392
+      }
+    ],
+    "observed_last_capture_timestamp_ms": 1798484569960,
+    "outcome_predictive_edge_proven": false,
+    "production_eligibility_proven": false,
+    "report_count": 20,
+    "research_only": true,
+    "run_ids": [
+      51646476979,
+      51692500325,
+      51739200101,
+      51790287931,
+      51809137642,
+      51849550962,
+      51889597380,
+      51905756584,
+      51946041793,
+      51964236142,
+      52001838751,
+      52026361663,
+      52064811547,
+      52106779104,
+      52129426115,
+      52168414877,
+      52216213667,
+      52241097703,
+      52301977822,
+      52364208260
+    ],
+    "schema": "qookey-shadow-batch-continuity-diagnostic-v0.1",
+    "shared_overlapping_candles_consistent": 20435,
+    "signal_outcome_evaluation_performed": false,
+    "source_archive_digests_authenticated": false,
+    "status": "REVIEW_REQUIRED",
+    "symbol_rotation_allowed": true
+  },
+  "run": {
+    "main_sha": "8b2e0671a2e24ce2d48b5656759fdb9abf38ec78",
+    "run_id": "52364297317"
+  },
+  "status": "NO_REGISTERED_STRATEGY",
+  "strategies": []
+}
