@@ -1,0 +1,272 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.last_stochastic",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "最後隨機法",
+    "en": "The last stochastic technique"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "隨機指標",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "39 期隨機指標在 50 以上，而且收盤高過前 5 根的最高收盤；放空相反。",
+    "meaning": "把隨機指標當趨勢用，不看超買超賣。",
+    "fails": "兩邊來回穿越 50。",
+    "entry": "兩個條件第一次同時成立的下一根開盤做多。原文用「前一週最高收盤」，換成 5 根。",
+    "exit": "隨機指標跌破 50 而且收盤低於前 5 根最低收盤。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。",
+    "crypto_note": "原文的一週是 5 個交易日。加密貨幣一週有 7 天，用日線時可以把 5 改成 7。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "較長的趨勢。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/the-last-stochastic-technique.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "stochastic_k",
+                    "params": {
+                      "period": 39,
+                      "smooth": 3
+                    }
+                  },
+                  50
+                ]
+              },
+              {
+                ">": [
+                  "close",
+                  {
+                    "series": "highest",
+                    "params": {
+                      "period": 5,
+                      "source": "close"
+                    },
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "stochastic_k",
+                    "params": {
+                      "period": 39,
+                      "smooth": 3
+                    }
+                  },
+                  50
+                ]
+              },
+              {
+                "<": [
+                  "close",
+                  {
+                    "series": "lowest",
+                    "params": {
+                      "period": 5,
+                      "source": "close"
+                    },
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "stochastic_k",
+                    "params": {
+                      "period": 39,
+                      "smooth": 3
+                    }
+                  },
+                  50
+                ]
+              },
+              {
+                ">": [
+                  "close",
+                  {
+                    "series": "highest",
+                    "params": {
+                      "period": 5,
+                      "source": "close"
+                    },
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "all": [
+            {
+              "<": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 39,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "lowest",
+                  "params": {
+                    "period": 5,
+                    "source": "close"
+                  },
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "stochastic_k",
+                    "params": {
+                      "period": 39,
+                      "smooth": 3
+                    }
+                  },
+                  50
+                ]
+              },
+              {
+                "<": [
+                  "close",
+                  {
+                    "series": "lowest",
+                    "params": {
+                      "period": 5,
+                      "source": "close"
+                    },
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 39,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "highest",
+                  "params": {
+                    "period": 5,
+                    "source": "close"
+                  },
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      }
+    ]
+  }
+}

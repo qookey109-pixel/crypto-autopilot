@@ -1,0 +1,260 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.bollinger_squeeze",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "布林帶收縮突破",
+    "en": "Bollinger band squeeze"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "布林帶",
+      "帶寬",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "布林帶寬度縮到最近 100 根裡最窄的 10%，5 根內收盤突破上軌或下軌。",
+    "meaning": "波動縮到極小後通常會放大，收縮本身不告訴你方向。",
+    "fails": "突破後收盤又回到帶內，也就是假突破。",
+    "entry": "收盤突破上軌的下一根開盤做多，跌破下軌放空。來源建議再看壓力或支撐有沒有一起突破。",
+    "exit": "收盤反向穿過中線，或達到停損距離的 3 倍。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "QUIET",
+      "RANGE"
+    ],
+    "textbook_text": "低波動盤整的末端。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_GENERATION_V0_1.md"
+    ],
+    "note": "crypto 的「波動壓縮後突破」做多測過：BTC、ETH、SOL 的 1 小時線，以及全 Pionex 幣種的 4 小時線兩次，都沒通過。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/bollinger-band-squeeze.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<=": [
+                    {
+                      "series": "bandwidth_rank",
+                      "params": {
+                        "period": 20,
+                        "window": 100
+                      }
+                    },
+                    0.1
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "bollinger",
+                  "params": {
+                    "period": 20,
+                    "deviations": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<=": [
+                    {
+                      "series": "bandwidth_rank",
+                      "params": {
+                        "period": 20,
+                        "window": 100
+                      }
+                    },
+                    0.1
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "bollinger",
+                  "params": {
+                    "period": 20,
+                    "deviations": -2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<=": [
+                    {
+                      "series": "bandwidth_rank",
+                      "params": {
+                        "period": 20,
+                        "window": 100
+                      }
+                    },
+                    0.1
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "bollinger",
+                  "params": {
+                    "period": 20,
+                    "deviations": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<=": [
+                    {
+                      "series": "bandwidth_rank",
+                      "params": {
+                        "period": 20,
+                        "window": 100
+                      }
+                    },
+                    0.1
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "bollinger",
+                  "params": {
+                    "period": 20,
+                    "deviations": -2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

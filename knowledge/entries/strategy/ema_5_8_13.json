@@ -1,0 +1,329 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.ema_5_8_13",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "5-8-13 均線短線",
+    "en": "5-8-13 EMA crossover"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "EMA5 穿過 EMA8，而且兩條都在 EMA13 的同一側。",
+    "meaning": "很短線的動能轉強。",
+    "fails": "EMA5 馬上穿回 EMA8。來源提醒波動大時假訊號多。",
+    "entry": "條件成立的下一根開盤進場。來源建議再用 RSI、隨機指標或資金流確認，規則檔沒有加。",
+    "exit": "EMA5 反向穿過 EMA8。",
+    "stop": "最近 10 根的極值再讓 0.1 倍 ATR。來源說放在最近的波段低點，10 根是我們的設定。",
+    "crypto_note": "訊號很密，手續費和滑價會吃掉大部分結果。crypto 先前的紀錄是 15 分鐘 K 線的想法全部因成本淘汰。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "短線有方向時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/moving-average-trading-strategies/using-the-5-8-13-ema-crossover-for-short-term-trades.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 5
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 8
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 5
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 8
+                  }
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 13
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 5
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 8
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

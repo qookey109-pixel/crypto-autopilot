@@ -1,0 +1,294 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.ichimoku_pullback",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "一目均衡表回檔",
+    "en": "Ichimoku cloud pullback"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "一目均衡表",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "價格在雲的下緣之上，回檔跌破基準線（26），再站回轉換線（9）。放空相反。參數 9、26、52。",
+    "meaning": "雲定大方向，兩條線抓回檔的起點和終點。",
+    "fails": "收盤跌破雲的另一邊。",
+    "entry": "收盤站回轉換線的下一根開盤做多，前 10 根內要跌破過基準線。10 根是我們的設定。",
+    "exit": "獲利 2 倍 ATR 後用 2 倍 ATR 移動停損（原文建議之一），或收盤穿過雲。",
+    "stop": "最近 10 根的極值再讓 0.1 倍 ATR。原文是訊號前的低點。",
+    "crypto_note": "9、26、52 是替有休市的股市設的，加密貨幣全天交易，這組數字沒有特別的理由。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "強趨勢。震盪大的標的容易來回被洗。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/ichimoku-cloud-trading-strategies.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589152/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "close",
+                {
+                  "series": "cloud",
+                  "params": {
+                    "edge": "bottom"
+                  }
+                }
+              ]
+            },
+            {
+              "within": {
+                "bars": 10,
+                "condition": {
+                  "<": [
+                    "close",
+                    {
+                      "series": "midpoint",
+                      "params": {
+                        "period": 26
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "midpoint",
+                  "params": {
+                    "period": 9
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "close",
+                {
+                  "series": "cloud",
+                  "params": {
+                    "edge": "top"
+                  }
+                }
+              ]
+            },
+            {
+              "within": {
+                "bars": 10,
+                "condition": {
+                  ">": [
+                    "close",
+                    {
+                      "series": "midpoint",
+                      "params": {
+                        "period": 26
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "midpoint",
+                  "params": {
+                    "period": 9
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "close",
+                {
+                  "series": "cloud",
+                  "params": {
+                    "edge": "bottom"
+                  }
+                }
+              ]
+            },
+            {
+              "within": {
+                "bars": 10,
+                "condition": {
+                  "<": [
+                    "close",
+                    {
+                      "series": "midpoint",
+                      "params": {
+                        "period": 26
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "midpoint",
+                  "params": {
+                    "period": 9
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "cloud",
+              "params": {
+                "edge": "bottom"
+              }
+            }
+          ]
+        },
+        "trail": {
+          "activate_atr": 2,
+          "distance_atr": 2
+        },
+        "added_by_us": [
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "close",
+                {
+                  "series": "cloud",
+                  "params": {
+                    "edge": "top"
+                  }
+                }
+              ]
+            },
+            {
+              "within": {
+                "bars": 10,
+                "condition": {
+                  ">": [
+                    "close",
+                    {
+                      "series": "midpoint",
+                      "params": {
+                        "period": 26
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "midpoint",
+                  "params": {
+                    "period": 9
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "cloud",
+              "params": {
+                "edge": "top"
+              }
+            }
+          ]
+        },
+        "trail": {
+          "activate_atr": 2,
+          "distance_atr": 2
+        },
+        "added_by_us": [
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

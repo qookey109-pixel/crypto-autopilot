@@ -1,0 +1,212 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.outside_bar",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "外包 K",
+    "en": "Outside bar"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "這根的高點高過前一根、低點低過前一根，看收紅收黑決定方向。",
+    "meaning": "兩邊都試過之後選了一邊。",
+    "fails": "收盤越過這根的另一端。",
+    "entry": "外包 K 收漲就在下一根開盤做多，收跌放空。",
+    "exit": "達到停損距離的 2 倍，最多 10 根。",
+    "stop": "外包 K 的另一端再讓 0.1 倍 ATR。"
+  },
+  "suited_market": {
+    "textbook": [
+      "VOLATILE"
+    ],
+    "textbook_text": "來源沒有限定行情。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599887/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "high",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "low",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "high",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "low",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "high",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "low",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 1,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "high",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "low",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 1,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

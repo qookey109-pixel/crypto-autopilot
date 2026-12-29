@@ -1,0 +1,180 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.price_ma_cross",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "價格穿越均線",
+    "en": "Price / moving average cross"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "SMA"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤從 SMA20 的一邊走到另一邊。",
+    "meaning": "價格重新站上（或跌破）最近的平均成本。",
+    "fails": "收盤又回到均線另一邊。",
+    "entry": "收盤站上 SMA20 的下一根開盤做多，跌破放空。來源列的長度是短線 5 到 10、中期 20 到 50、長期 100 到 200。",
+    "exit": "收盤反向穿過 SMA20。",
+    "stop": "SMA20 外側 1 倍 ATR。來源只說放在均線稍微外面。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。來源明說要避開盤整和劇烈震盪。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/moving-average-trading-strategies/how-to-trade-price-to-moving-average-crossovers.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599885/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 20
+            },
+            "plus": {
+              "series": "atr",
+              "params": {
+                "period": 14
+              },
+              "multiply": -1
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 20
+            },
+            "plus": {
+              "series": "atr",
+              "params": {
+                "period": 14
+              },
+              "multiply": 1
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      }
+    ]
+  }
+}

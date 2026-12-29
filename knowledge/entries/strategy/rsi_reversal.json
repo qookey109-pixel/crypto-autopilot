@@ -1,0 +1,172 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.rsi_reversal",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "RSI 超賣回升",
+    "en": "RSI reversal"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "RSI",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "RSI14 從 30 以下回到 30 以上，或從 70 以上回到 70 以下。",
+    "meaning": "過度的賣壓或買氣開始退。等它回來才進，比在超賣區裡接刀保守。",
+    "fails": "強趨勢中 RSI 會長時間待在極端區，回來一下又繼續。",
+    "entry": "RSI 站回 30 以上的下一根開盤做多；跌回 70 以下放空。TradingView 頁面沒寫預設的 30 和 70，這是 CME 課程用的數字。",
+    "exit": "RSI 走到另一端，或達到停損距離的 2 倍。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整。強趨勢中容易逆勢。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_GENERATION_V0_1.md"
+    ],
+    "note": "crypto 的「RSI 回升」做多測過 4 小時和日線：4 小時扣成本前就虧，日線沒有一組參數兩年都賺。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000645066/",
+      "read": true
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/oscillators-macd-rsi-stochastics",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            30
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            70
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            30
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            70
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            70
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "rsi",
+              "params": {
+                "period": 14
+              }
+            },
+            30
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.nr7_breakout",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "NR7 窄幅突破",
+    "en": "NR7 breakout"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "某根的高低範圍是最近 7 根裡最小的，下一根收盤突破它。",
+    "meaning": "波動縮到最小之後常常放大。",
+    "fails": "突破後馬上回到窄幅 K 裡面。",
+    "entry": "窄幅 K 之後那根收盤高過它的高點，下一根開盤做多；跌破低點放空。原文是盤中穿過就進。",
+    "exit": "達到停損距離的 1 倍，最多 5 根。原作者 Crabel 很快獲利了結，常在第一天收盤就出場。",
+    "stop": "離訊號收盤 2 倍 ATR14，和來源相同。"
+  },
+  "suited_market": {
+    "textbook": [
+      "QUIET"
+    ],
+    "textbook_text": "波動縮小時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/narrow-range-day-nr7.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 3
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 4
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 5
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 3
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 4
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 5
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 3
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 4
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 5
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "target",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 2
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 3
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 4
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 5
+                        }
+                      ]
+                    },
+                    {
+                      "<": [
+                        {
+                          "series": "bar_range"
+                        },
+                        {
+                          "series": "bar_range",
+                          "shift": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "target",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

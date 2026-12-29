@@ -1,0 +1,181 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.channel_breakout",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "通道突破（唐奇安）",
+    "en": "Donchian channel breakout"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "唐奇安通道",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤突破前 20 根的最高點或最低點。",
+    "meaning": "創新高的東西常常繼續創新高，賭少數大趨勢。",
+    "fails": "突破後收盤回到通道內。假突破很常見。",
+    "entry": "收盤高過前 20 根最高點的下一根開盤做多，低於最低點放空。TradingView 的「通道突破」預設 5 根、用掛單成交；「價格通道」是同一個想法；StockCharts 引用的唐奇安四週規則也是。",
+    "exit": "收盤反向突破前 10 根的極值。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN",
+      "VOLATILE"
+    ],
+    "textbook_text": "趨勢啟動時。盤整最差。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+      "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
+      "docs/STRATEGY_INDEX_V0_1.md",
+      "research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json"
+    ],
+    "note": "這是 crypto 現有的突破家族（20 或 55 根，可加放量），也是分析師小衝、大山和多個固定策略用的想法。做多在三種歷史上都測過，沒有任何一組參數通過。日線突破在 Binance 2020-08 到 2023-07 只有第一年賺。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599828/",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000601862/",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/swing-charting.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 10
+              },
+              "shift": 1
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 10
+              },
+              "shift": 1
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

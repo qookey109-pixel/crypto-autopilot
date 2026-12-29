@@ -1,0 +1,1300 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.guppy_ribbon",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "顧比均線",
+    "en": "Guppy multiple moving average"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "短期組 EMA 3、5、8、10、12、15 整組走到長期組 EMA 30、35、40、45、50、60 的另一邊。",
+    "meaning": "短線交易者和長線投資人的方向一致。兩組分得越開，趨勢越強。",
+    "fails": "短期組又縮回長期組裡面。",
+    "entry": "短期六條第一次全部站上長期組時，下一根開盤做多；相反放空。來源沒有寫精確的觸發點。",
+    "exit": "EMA15 反向穿過 EMA30。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。兩組黏在一起代表盤整，不要用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/moving-average-trading-strategies/guppy-multiple-moving-average-an-ma-ribbon-designed-to-tip-the-markets-hand.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 35
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 40
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 45
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 50
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 35
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 40
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 45
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 50
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 35
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 40
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 45
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 50
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 15
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 30
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "exit_when",
+          "stop"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 35
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 40
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 45
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 50
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 3
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 5
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 8
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 10
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 12
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 15
+                    }
+                  },
+                  {
+                    "series": "ema",
+                    "params": {
+                      "period": 60
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 15
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 30
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "exit_when",
+          "stop"
+        ]
+      }
+    ]
+  }
+}

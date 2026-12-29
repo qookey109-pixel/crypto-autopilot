@@ -1,0 +1,172 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.supertrend",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "超級趨勢",
+    "en": "Supertrend"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "超級趨勢",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "超級趨勢線從價格上方翻到下方就看漲，相反看跌。",
+    "meaning": "線是用 ATR 算出來的移動停損，翻邊代表停損被打到、方向改變。",
+    "fails": "盤整時會一直翻邊。",
+    "entry": "翻到下方的下一根開盤做多，翻到上方放空。參數用常見的 ATR10、3 倍，來源頁面沒列預設值。",
+    "exit": "線再次翻邊。",
+    "stop": "訊號當時的超級趨勢線。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "TradingView 這一頁寫的翻轉方向和一般定義相符。頁面沒有績效數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000645068/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "supertrend",
+            "params": {
+              "period": 10,
+              "multiple": 3
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "supertrend",
+            "params": {
+              "period": 10,
+              "multiple": 3
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "supertrend_side",
+              "params": {
+                "period": 10,
+                "multiple": 3
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

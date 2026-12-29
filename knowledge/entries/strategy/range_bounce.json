@@ -1,0 +1,185 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.range_bounce",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "區間邊緣反彈",
+    "en": "Range bounce"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "區間高低點",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "價格原本在前 20 根區間最低的 20% 裡，收盤回到這一區上方；放空相反。",
+    "meaning": "區間下緣有人接。",
+    "fails": "跌破區間低點。",
+    "entry": "收盤離開最低 20% 的下一根開盤做多。",
+    "exit": "達到停損距離的 1 倍，最多 30 根。",
+    "stop": "離訊號收盤 2.5 倍 ATR14。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "沒有趨勢的區間。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_GENERATION_V0_1.md"
+    ],
+    "note": "分析師阿彈用的想法。做多在 BTC、ETH、SOL 的 4 小時線沒通過，日線測了兩批，扣成本前就虧。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/STRATEGY_GENERATION_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1,
+              "multiply": 0.8,
+              "plus": {
+                "series": "highest",
+                "params": {
+                  "period": 20
+                },
+                "shift": 1,
+                "multiply": 0.2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1,
+              "multiply": 0.8,
+              "plus": {
+                "series": "lowest",
+                "params": {
+                  "period": 20
+                },
+                "shift": 1,
+                "multiply": 0.2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "lowest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1,
+              "multiply": 0.8,
+              "plus": {
+                "series": "highest",
+                "params": {
+                  "period": 20
+                },
+                "shift": 1,
+                "multiply": 0.2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 30,
+        "added_by_us": [
+          "short",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "highest",
+              "params": {
+                "period": 20
+              },
+              "shift": 1,
+              "multiply": 0.8,
+              "plus": {
+                "series": "lowest",
+                "params": {
+                  "period": 20
+                },
+                "shift": 1,
+                "multiply": 0.2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 30,
+        "added_by_us": [
+          "short",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

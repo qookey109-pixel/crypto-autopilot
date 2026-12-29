@@ -1,0 +1,164 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.keltner_breakout",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "肯特納通道突破",
+    "en": "Keltner channel breakout"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤突破 EMA20 加減 2 倍 ATR 的通道。",
+    "meaning": "走得比平常的波動還遠，當成趨勢啟動。",
+    "fails": "收盤馬上回到通道內。",
+    "entry": "收盤站上上軌的下一根開盤做多，跌破下軌放空。倍數 2 是我們的設定，來源沒列。",
+    "exit": "收盤反向穿過中線。TradingView 原版是等反方向突破才翻單，會抱比較久。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN",
+      "VOLATILE"
+    ],
+    "textbook_text": "趨勢啟動時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000644929/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "keltner",
+              "params": {
+                "period": 20,
+                "multiple": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "keltner",
+              "params": {
+                "period": 20,
+                "multiple": -2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "keltner",
+              "params": {
+                "period": 20,
+                "multiple": 2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "keltner",
+              "params": {
+                "period": 20,
+                "multiple": -2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

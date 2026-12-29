@@ -1,0 +1,284 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.daily_pivot_bounce",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "日樞軸反彈",
+    "en": "Daily pivot bounce"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "日樞軸點",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "用前一個 UTC 日的高、低、收算出樞軸 P 和 S1、R1。價格從上面碰到 P 又收在 P 之上，就看漲；相反看跌。",
+    "meaning": "很多短線交易者看同一組價位，P 常常變成支撐或壓力。",
+    "fails": "收盤穿過 P 走到另一邊。",
+    "entry": "碰到 P 又收回來的下一根開盤進場。只能用在比一天短的 K 線。",
+    "exit": "走到 R1 停利（放空則是 S1），最多 24 根。來源頁面把做多的停利寫成 S2，方向不合理，所以改用 R1。",
+    "stop": "S1（放空則是 R1）。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "當天沒有大趨勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000594526/",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000521824/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "<=": [
+                "low",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "close",
+                  "shift": 1
+                },
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">=": [
+                "high",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "close",
+                  "shift": 1
+                },
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "<=": [
+                "low",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "close",
+                  "shift": 1
+                },
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "daily_pivot",
+            "params": {
+              "level": "S1"
+            }
+          }
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "daily_pivot",
+            "params": {
+              "level": "R1"
+            }
+          }
+        },
+        "max_hold_bars": 24,
+        "added_by_us": [
+          "entry",
+          "max_hold_bars",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">=": [
+                "high",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "close",
+                  "shift": 1
+                },
+                {
+                  "series": "daily_pivot",
+                  "params": {
+                    "level": "P"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "daily_pivot",
+            "params": {
+              "level": "R1"
+            }
+          }
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "daily_pivot",
+            "params": {
+              "level": "S1"
+            }
+          }
+        },
+        "max_hold_bars": 24,
+        "added_by_us": [
+          "entry",
+          "max_hold_bars",
+          "target"
+        ]
+      }
+    ]
+  }
+}

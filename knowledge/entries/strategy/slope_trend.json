@@ -1,0 +1,160 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.slope_trend",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "斜率趨勢",
+    "en": "Slope performance trend"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "線性迴歸斜率",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "最近 100 根收盤的線性迴歸斜率由負轉正；放空相反。",
+    "meaning": "長期方向改變。",
+    "fails": "斜率在零附近來回。",
+    "entry": "斜率轉正的下一根開盤做多。原文用月線 12 個月，還要求相對大盤的斜率也為正；這裡只有單一幣種，拿掉了相對強弱。",
+    "exit": "斜率反向穿過零。",
+    "stop": "離訊號收盤 3 倍 ATR14，是本專案補的。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "長期趨勢。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [
+      "docs/STRATEGY_INDEX_V0_1.md"
+    ],
+    "note": "原文是美股類股輪動的長線模型。crypto 測過以強弱輪動幣種（買最強的幣），不合格，那是另一種規則。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/slope-performance-trend.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters",
+          "short"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "linear_slope",
+              "params": {
+                "period": 100
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters",
+          "short"
+        ]
+      }
+    ]
+  }
+}
