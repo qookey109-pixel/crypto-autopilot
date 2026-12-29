@@ -292,16 +292,33 @@ test("a finger scrolls the page over the chart and moves the chart sideways", as
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(top - 60);
   expect(await page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBe(from);
   // The page glides on after the finger lifts. A touch during the glide only stops it.
+  // Wait for scrollend (or 500ms with no scroll movement) so compositor inertia has finished.
   await page.evaluate(() => new Promise(done => {
-    let last = window.scrollY, still = 0;
-    const check = () => {
-      still = window.scrollY === last ? still + 1 : 0;
-      last = window.scrollY;
-      if (still >= 15) done(); else requestAnimationFrame(check);
+    let last = window.scrollY;
+    let timer;
+    const finish = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onEnd);
+      clearTimeout(timer);
+      requestAnimationFrame(() => requestAnimationFrame(done));
     };
-    requestAnimationFrame(check);
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (window.scrollY === last) finish();
+        else { last = window.scrollY; reset(); }
+      }, 500);
+    };
+    const onScroll = () => { last = window.scrollY; reset(); };
+    const onEnd = () => finish();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", onEnd, { once: true });
+    reset();
   }));
-  y = Math.round((await page.locator("#chart-canvas").boundingBox()).y + 180);
+  const settled = await page.locator("#chart-canvas").boundingBox();
+  const safeTop = Math.max(settled.y, 0);
+  const safeBottom = Math.min(settled.y + settled.height, await page.evaluate(() => window.innerHeight));
+  y = Math.round((safeTop + safeBottom) / 2);
   await swipe(150, 0);
   await expect.poll(() => page.evaluate(() => QookeyChart.chart.getVisibleRange().from)).toBeLessThan(from);
 });
