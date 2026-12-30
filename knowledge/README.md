@@ -1,18 +1,31 @@
-# 型態與策略知識庫 V0.1
+# 交易知識庫
 
 <!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
 
-給 crypto 的分析師查用的型態、基底策略和指標。每條有三份：
+先選一個問題。要查型態和指標的計算方式，從四類規則開始。要判斷一次研究是否可靠，請看下面的六類研究筆記。
 
-1. **說明**（`.md`）：怎麼認、什麼時候失效，策略另外寫進場、出場、停損和適合的行情。
-2. **規則檔**（同名的 `.json`）：固定格式，程式可以直接讀。
-3. **程式碼**（`src/crypto_autopilot/knowledge/`）：算出訊號、停損和停利，附測試。
+## 規則目錄
 
-**收錄不代表會賺錢。** 沒有任何一條通過這個專案的歷史驗證。「測過，不合格」是本專案測過同一規則或很接近的規則；其餘都還沒測。
-現有的分析師和模擬交易都沒有用到這裡的內容。
+[K 線型態（66）](#candlestick) · [圖表型態（36）](#chart_pattern) · [基底策略（42）](#strategy) · [指標（127）](#indicator)
 
-怎麼使用、格式和限制見 [docs/KNOWLEDGE_BASE_V0_1.md](../docs/KNOWLEDGE_BASE_V0_1.md)。
-給程式讀的總目錄是 [index.json](index.json)。
+每條有說明、JSON 規則與測試。收錄不表示獲利，尚無條目通過專案的歷史驗證。「不合格」指原規則或近似做法未通過，方向與測試範圍以各條證據為準。
+
+## 研究筆記
+
+| 主題 | 問題數 | 從這裡開始 |
+| --- | ---: | --- |
+| [機器學習與量化預測](research/prediction.md) | 4 | 從一根已收盤的 K 線到一筆可驗證的預測，先分清輸入、答案和真正可得的收益。 |
+| [交易執行與成交模擬](research/execution.md) | 5 | 逐步重建委託、成交、撤單與費用。以下為比較用假設，不會變更專案的模擬成交設定。 |
+| [資金與風險管理](research/risk.md) | 4 | 區分看錯一次、幾筆同向持倉及整段資產曲線的損失。數字只供驗算，不設定風險參數。 |
+| [市場結構與事件分析](research/market.md) | 5 | 同一段走勢可以有不同的解釋。把交易日界線、觀察時點、分母和資料來源寫清楚。 |
+| [回測與統計驗證](research/validation.md) | 4 | 保留當時可取得的資訊，事先定義比較基準和試驗次數，讓結果能重算。 |
+| [失敗案例與失效條件](research/failures.md) | 6 | 從症狀找到應查的資料。標明「專案紀錄」的數字來自既有研究，其餘為教學算例。未通過的結果維持原判。 |
+
+[43 欄模型輸入對照](research/features.md) · [規則索引](index.json) · [研究索引](research/index.json) · [格式與使用說明](../docs/KNOWLEDGE_BASE_V0_1.md)
+
+研究筆記只提供方法、算例與來源。既有條目以連結引用，筆記和模型欄位不計入可執行規則，也不連動模擬交易。
+
+<a id="candlestick"></a>
 
 ## K 線型態（66）
 
@@ -85,6 +98,8 @@
 | [獨特三河床](entries/candlestick/unique_three_river.md) | 反轉 | 做多 | EMA、ATR | `CDLUNIQUE3RIVER` | 下跌 | 未測 | 要跳空，加密貨幣很少出現；股票統計和教科書方向相反 |
 | [向上跳空雙鴉](entries/candlestick/upside_gap_two_crows.md) | 反轉 | 放空 | EMA、ATR | `CDLUPSIDEGAP2CROWS` | 上漲 | 未測 | 要跳空，加密貨幣很少出現；股票統計和教科書方向相反 |
 
+<a id="chart_pattern"></a>
+
 ## 圖表型態（36）
 
 | 名稱 | 類型 | 方向 | 指標 | TA-Lib | 教科書說的行情 | 歷史測試 | 備註 |
@@ -125,6 +140,8 @@
 | [趨勢線突破](entries/chart_pattern/trendline_break.md) | 反轉 | 做多、放空 | ATR | 無 | 下跌、上漲 | 不合格 | 無 |
 | [三重底](entries/chart_pattern/triple_bottom.md) | 反轉 | 做多 | ATR | 無 | 下跌 | 未測 | 無 |
 | [三重頂](entries/chart_pattern/triple_top.md) | 反轉 | 放空 | ATR | 無 | 上漲 | 未測 | 無 |
+
+<a id="strategy"></a>
 
 ## 基底策略（42）
 
@@ -172,6 +189,8 @@
 | [波動擴大](entries/strategy/volatility_expansion.md) | 波動、趨勢 | 做多、放空 | ATR、EMA | 無 | 波動大 | 未測 | 無 |
 | [放量上漲](entries/strategy/volume_thrust.md) | 動能、成交量 | 做多、放空 | 成交量、ATR、EMA | 無 | 上漲、下跌、波動大 | 不合格 | 無 |
 | [急跌回歸（Z 分數）](entries/strategy/zscore_reversion.md) | 回歸 | 做多、放空 | SMA、標準差、ATR | 無 | 盤整 | 不合格 | 無 |
+
+<a id="indicator"></a>
 
 ## 指標（127）
 
