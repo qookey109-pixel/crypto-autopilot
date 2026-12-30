@@ -112,7 +112,7 @@
 
 **判讀限制**　以整段後來的最佳價取代固定時點，或把中間價變動直接當成可實現的平倉利潤。
 
-延伸查閱　[Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [成交後價格變化的衡量](https://www.acadian-asset.com/au/-/media/files/perspective-pdfs/acadian---perspectives---coi-in-order-routing.pdf#page=4)
+延伸查閱　[Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [成交後價格變化的衡量](https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing)
 
 <a id="note-topk_precision"></a>
 
