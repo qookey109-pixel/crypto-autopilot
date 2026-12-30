@@ -1,0 +1,98 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.inverted_cup_with_handle",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "倒杯柄",
+    "en": "Inverted cup with handle"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "杯柄上下顛倒：圓弧形的頂，右邊接一段小反彈。我們的程式用和杯柄相同的條件，收盤跌破右杯緣才算完成。",
+    "meaning": "慢慢出貨後再往下。目標價是跌破點減掉杯子高度。",
+    "fails": "收盤站上柄的高點。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN"
+    ],
+    "textbook_text": "下跌走勢的中途。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：約 62% 走到柄高度的目標價；整體表現排 6（共 36，1 最好）。他用柄的高度，我們的規則用整個杯子，所以我們的目標較遠。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000732559/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "inverted_cup_with_handle",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "inverted_cup_with_handle",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

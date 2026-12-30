@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.bump_and_run_top",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "碰撞反轉頂",
+    "en": "Bump-and-run reversal top"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "先沿一條上升線穩穩漲（導入段），再突然加速遠離這條線（碰撞段），最後收盤跌破這條線。我們的程式要求導入段至少 15 根，碰撞段離線的距離至少是導入段的兩倍。",
+    "meaning": "投機推高後回到原本的線下面。目標價是跌破點減掉導入段的高度。",
+    "fails": "收盤又站回線上，並越過最近的高點。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "VOLATILE"
+    ],
+    "textbook_text": "急漲之後。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向下突破後約 44% 走到型態高度的目標價；整體表現排 3（共 36，1 最好）。失敗率是向下突破裡最低的。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/bump-and-run-reversal.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "bump_and_run_top",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "bump_and_run_top",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

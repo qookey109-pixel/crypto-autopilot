@@ -1,0 +1,335 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.stochastic_pop",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "隨機爆發",
+    "en": "Stochastic pop and drop"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "隨機指標",
+      "ADX",
+      "成交量"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "長期隨機（70）在 50 以上、ADX 低於 20（剛盤整完），短期隨機（14）衝過 80，而且量比平均大。放空相反。",
+    "meaning": "在大方向往上的盤整裡，第一波衝出來的動能。",
+    "fails": "短期隨機掉回 50。",
+    "entry": "14 期隨機衝過 80 的下一根開盤做多。",
+    "exit": "14 期隨機跌破 50。",
+    "stop": "最近 10 根的極值再讓 0.1 倍 ATR。來源說放在盤整支撐下面，10 根是我們的設定。"
+  },
+  "suited_market": {
+    "textbook": [
+      "QUIET",
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "大方向明確、短期盤整的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/stochastic-pop-and-drop.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 70,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "adx",
+                      "params": {
+                        "period": 14
+                      }
+                    },
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                80
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                1
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 70,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "adx",
+                      "params": {
+                        "period": 14
+                      }
+                    },
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                20
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                1
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 70,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "adx",
+                      "params": {
+                        "period": 14
+                      }
+                    },
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                80
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                1
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "stochastic_k",
+              "params": {
+                "period": 14,
+                "smooth": 3
+              }
+            },
+            50
+          ]
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 70,
+                    "smooth": 3
+                  }
+                },
+                50
+              ]
+            },
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "adx",
+                      "params": {
+                        "period": 14
+                      }
+                    },
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                20
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                1
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 10,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "stochastic_k",
+              "params": {
+                "period": 14,
+                "smooth": 3
+              }
+            },
+            50
+          ]
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

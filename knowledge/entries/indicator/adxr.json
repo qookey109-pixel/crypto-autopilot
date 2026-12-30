@@ -1,0 +1,67 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.adxr",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "平均趨向評級",
+    "en": "ADX rating"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "平均趨向評級"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ADXR",
+  "text": {
+    "recognise": "現在的 ADX 和一段時間前的 ADX 平均。",
+    "meaning": "比 ADX 更平滑，用來比較哪個幣趨勢較強。",
+    "fails": "比 ADX 還慢。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/adxr.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "talib": "ADXR"
+              },
+              25
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

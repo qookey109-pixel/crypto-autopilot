@@ -1,0 +1,93 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.measured_move_up",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "等距上漲",
+    "en": "Measured move up"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "漲一段、回檔 33% 到 67%、再漲。我們的程式要求前面有過下跌，收盤站上第一段的高點就算完成。",
+    "meaning": "假設第二段和第一段一樣長：目標價是回檔低點加上第一段的長度。",
+    "fails": "收盤跌破回檔低點。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "剛由跌轉漲的走勢。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：第二段約有 60% 走到和第一段一樣長。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/measured-move-bullish.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "measured_move_up",
+            "direction": "LONG"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "measured_move_up",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

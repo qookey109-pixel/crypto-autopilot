@@ -1,0 +1,94 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.tema",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "三重指數移動平均",
+    "en": "Triple EMA"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "三重指數移動平均"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "TEMA",
+  "text": {
+    "recognise": "用三層 EMA 抵銷更多落後。規則檔記錄收盤穿越 20 期線。",
+    "meaning": "用法和 EMA 一樣，訊號更早。",
+    "fails": "濾掉的雜訊更少，策略可能要跟著調整。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/tema.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/triple-exponential-moving-average-tema.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000591346/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "TEMA",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "TEMA",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.fractals",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "威廉分形",
+    "en": "Williams fractals"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "威廉分形"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "FRACTAL",
+  "text": {
+    "recognise": "左右各 2 根都比它低的高點，或都比它高的低點。要等右邊 2 根收完才會標出來。",
+    "meaning": "用來標波段高低點、放停損。",
+    "fails": "標出來時已經晚了 2 根。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/fractal.html",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000591663/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          ">": [
+            {
+              "talib": "FRACTAL",
+              "output": 1
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          ">": [
+            {
+              "talib": "FRACTAL"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

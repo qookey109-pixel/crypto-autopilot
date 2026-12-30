@@ -1,0 +1,83 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.relative_volatility",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "相對波動率指數",
+    "en": "Relative volatility index"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "相對波動率指數"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "RVI",
+  "text": {
+    "recognise": "像 RSI，但用標準差代替漲跌幅。",
+    "meaning": "50 以上支持做多，以下支持做空，主要當確認。",
+    "fails": "自己不能單獨當訊號。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/rvi.html",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000594684/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "RVI"
+            },
+            50
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "RVI"
+            },
+            50
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

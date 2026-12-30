@@ -1,0 +1,168 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.fibonacci_retracement",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "費波納契回撤",
+    "en": "Fibonacci retracement"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "費波納契回撤"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "最近一個波段高點和低點之間的 38.2%、50%、61.8% 位置。規則檔記錄價格回到 50% 附近又往回收。",
+    "meaning": "回檔到這些位置時，很多人會等反轉。",
+    "fails": "比例沒有必然的道理，看的人多才有用。畫線的起點不同，結果就不同。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-annotation-tools/fibonacci-retracements.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000585089/",
+      "read": false
+    },
+    {
+      "site": "Fidelity",
+      "url": "https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/learning-center/Understanding-Indicators-TA.pdf",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "<=": [
+                "low",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  },
+                  "multiply": 0.5,
+                  "plus": {
+                    "series": "swing",
+                    "params": {
+                      "side": "low"
+                    },
+                    "multiply": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  },
+                  "multiply": 0.382,
+                  "plus": {
+                    "series": "swing",
+                    "params": {
+                      "side": "low"
+                    },
+                    "multiply": 0.618
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">=": [
+                "high",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  },
+                  "multiply": 0.5,
+                  "plus": {
+                    "series": "swing",
+                    "params": {
+                      "side": "low"
+                    },
+                    "multiply": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  },
+                  "multiply": 0.618,
+                  "plus": {
+                    "series": "swing",
+                    "params": {
+                      "side": "low"
+                    },
+                    "multiply": 0.382
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

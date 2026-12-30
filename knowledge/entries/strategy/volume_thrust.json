@@ -1,0 +1,268 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.volume_thrust",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "放量上漲",
+    "en": "Volume thrust"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "VOLUME"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "成交量",
+      "ATR",
+      "EMA"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一根實體至少 1 倍 ATR 的 K，成交量比最近 20 根平均高 1 個標準差以上，而且在 EMA200 的同一側。",
+    "meaning": "有量的大動作比沒量的可信。",
+    "fails": "下一根就把漲幅吐回去。",
+    "entry": "條件成立的下一根開盤進場。",
+    "exit": "達到停損距離的 3 倍，最多 60 根。",
+    "stop": "離訊號收盤 3 倍 ATR14。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN",
+      "VOLATILE"
+    ],
+    "textbook_text": "趨勢中的放量。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_GENERATION_V0_1.md",
+      "config/volume_thrust_earlier_years_plan_v0_1.json"
+    ],
+    "note": "分析師大聲用的想法。做多在全 Pionex 幣種 4 小時線四組參數兩年都賺，但差距太大；換到 Binance 2020-08 到 2023-07 再測只有第一年賺，已結案。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/STRATEGY_GENERATION_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">=": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  }
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "series": "zscore",
+                  "params": {
+                    "period": 20,
+                    "source": "volume"
+                  }
+                },
+                1
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<=": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "multiply": -1
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "series": "zscore",
+                  "params": {
+                    "period": 20,
+                    "source": "volume"
+                  }
+                },
+                1
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">=": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  }
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "series": "zscore",
+                  "params": {
+                    "period": 20,
+                    "source": "volume"
+                  }
+                },
+                1
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 3
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "short",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<=": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "multiply": -1
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "series": "zscore",
+                  "params": {
+                    "period": 20,
+                    "source": "volume"
+                  }
+                },
+                1
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 3
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "short",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

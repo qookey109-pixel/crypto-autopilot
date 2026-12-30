@@ -1,0 +1,85 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.adx",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "平均趨向指標",
+    "en": "Average directional index"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "平均趨向指標"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ADX",
+  "text": {
+    "recognise": "趨勢有多強，0 到 100，不分方向。規則檔記錄它升過 25。",
+    "meaning": "20 到 25 以上代表有趨勢。",
+    "fails": "平滑很多次，所以很慢。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/adx.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/average-directional-index-adx.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589099/",
+      "read": false
+    },
+    {
+      "site": "Fidelity",
+      "url": "https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/learning-center/Understanding-Indicators-TA.pdf",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "series": "adx",
+                "params": {
+                  "period": 14
+                }
+              },
+              25
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

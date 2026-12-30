@@ -1,0 +1,195 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.marubozu",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "光頭光腳",
+    "en": "Marubozu"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 1,
+    "needs_gap": false
+  },
+  "talib": "CDLMARUBOZU",
+  "text": {
+    "recognise": "長實體，上下幾乎沒有影線。",
+    "meaning": "從開盤到收盤都是同一邊掌控，教科書視為順勢。",
+    "fails": "收盤回到這根 K 的一半。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 55,282 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "有明確走勢時當順勢訊號。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：不限先前走勢（白 K），56% 延續原走勢；整體表現排 71（共 103 種，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/WhiteMarubozu.html"
+      },
+      {
+        "text": "Bulkowski 的歷史統計：不限先前走勢（黑 K），53% 延續原走勢；整體表現排 57（共 103 種，1 最好）。接近丟硬幣。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/BlackMarubozu.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlmarubozu.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/WhiteMarubozu.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/BlackMarubozu.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "candle": {
+            "function": "CDLMARUBOZU",
+            "sign": 1
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLMARUBOZU",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLMARUBOZU",
+                "sign": 1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 1
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 6
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 1,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLMARUBOZU",
+                "sign": -1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 1
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 6
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 1,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

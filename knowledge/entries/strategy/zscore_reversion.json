@@ -1,0 +1,164 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.zscore_reversion",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "急跌回歸（Z 分數）",
+    "en": "Z-score reversion"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "SMA",
+      "標準差",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤第一次掉到最近 40 根平均的 2 個標準差以下。",
+    "meaning": "跌得太急，賭它彈回平均。",
+    "fails": "繼續往下跌，沒有彈。",
+    "entry": "條件第一次成立的下一根開盤做多。放空方向是本專案照鏡像補的。",
+    "exit": "回到訊號當時的 40 根平均就停利，最多 5 根。",
+    "stop": "離訊號收盤 2.5 倍 ATR14。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+      "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
+      "docs/STRATEGY_INDEX_V0_1.md"
+    ],
+    "note": "這是 crypto 現有的均值回歸家族，也是分析師阿撿用的想法。做多在 BTC、ETH、SOL 和全部 Pionex 幣種都測過，沒有任何一組參數通過。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/web/assets/js/trader-guide.js",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "<=": [
+              {
+                "series": "zscore",
+                "params": {
+                  "period": 40
+                }
+              },
+              -2
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            ">=": [
+              {
+                "series": "zscore",
+                "params": {
+                  "period": 40
+                }
+              },
+              2
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "<=": [
+              {
+                "series": "zscore",
+                "params": {
+                  "period": 40
+                }
+              },
+              -2
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 40
+            }
+          }
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "short"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            ">=": [
+              {
+                "series": "zscore",
+                "params": {
+                  "period": 40
+                }
+              },
+              2
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 40
+            }
+          }
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "short"
+        ]
+      }
+    ]
+  }
+}

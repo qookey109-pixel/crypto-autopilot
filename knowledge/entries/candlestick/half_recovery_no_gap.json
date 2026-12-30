@@ -1,0 +1,388 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.half_recovery_no_gap",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "刺透／烏雲（無跳空版）",
+    "en": "Piercing / dark cloud without gaps"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR",
+      "EMA"
+    ],
+    "bars": 2,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "第一根長 K 實體至少 0.7 倍 ATR，第二根反向 K 收回第一根實體的一半以上，但沒有完全吞掉。不要求跳空。",
+    "meaning": "一根就收復一半以上的失地。",
+    "fails": "收盤越過這兩根的極值。",
+    "crypto_note": "這是本專案替沒有跳空的市場放寬的版本，不是教科書定義。嚴格版是 candlestick.piercing 和 candlestick.dark_cloud_cover。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段明確走勢。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "放寬後就不再是原本統計的那個型態，所以來源的數字不能套用在這裡。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/Piercing.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/DarkCloudCover.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "<": [
+                {
+                  "series": "body",
+                  "shift": 1
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 1,
+                  "multiply": -0.7
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "multiply": 0.5
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 1,
+                  "multiply": 0.5,
+                  "plus": {
+                    "series": "close",
+                    "shift": 1,
+                    "multiply": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "body",
+                  "shift": 1
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 1,
+                  "multiply": 0.7
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "body"
+                },
+                {
+                  "series": "atr",
+                  "params": {
+                    "period": 14
+                  },
+                  "multiply": -0.5
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 1,
+                  "multiply": 0.5,
+                  "plus": {
+                    "series": "close",
+                    "shift": 1,
+                    "multiply": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "open",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "all": [
+                {
+                  "<": [
+                    {
+                      "series": "body",
+                      "shift": 1
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "shift": 1,
+                      "multiply": -0.7
+                    }
+                  ]
+                },
+                {
+                  ">": [
+                    {
+                      "series": "body"
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "multiply": 0.5
+                    }
+                  ]
+                },
+                {
+                  ">": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 1,
+                      "multiply": 0.5,
+                      "plus": {
+                        "series": "close",
+                        "shift": 1,
+                        "multiply": 0.5
+                      }
+                    }
+                  ]
+                },
+                {
+                  "<": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 2
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 7
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "all": [
+                {
+                  ">": [
+                    {
+                      "series": "body",
+                      "shift": 1
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "shift": 1,
+                      "multiply": 0.7
+                    }
+                  ]
+                },
+                {
+                  "<": [
+                    {
+                      "series": "body"
+                    },
+                    {
+                      "series": "atr",
+                      "params": {
+                        "period": 14
+                      },
+                      "multiply": -0.5
+                    }
+                  ]
+                },
+                {
+                  "<": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 1,
+                      "multiply": 0.5,
+                      "plus": {
+                        "series": "close",
+                        "shift": 1,
+                        "multiply": 0.5
+                      }
+                    }
+                  ]
+                },
+                {
+                  ">": [
+                    "close",
+                    {
+                      "series": "open",
+                      "shift": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 2
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 7
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

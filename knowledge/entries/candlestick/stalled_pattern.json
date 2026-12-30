@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.stalled_pattern",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "停頓（深思）",
+    "en": "Stalled pattern / deliberation"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 3,
+    "needs_gap": false
+  },
+  "talib": "CDLSTALLEDPATTERN",
+  "text": {
+    "recognise": "上升中兩根長白 K 之後，第三根白 K 很小，開在前一根收盤附近。",
+    "meaning": "漲勢突然慢下來，教科書視為看跌警訊。",
+    "fails": "收盤站上第三根的高點。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 2,271 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "需要先有一段上升才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。他的結果和教科書方向相反，分類時請特別留意。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：上升後出現，77% 繼續往上；整體表現排 93（共 103 種，1 最好）。",
+        "agrees_with_textbook": false,
+        "url": "https://thepatternsite.com/Deliberation.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlstalledpattern.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/Deliberation.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLSTALLEDPATTERN",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLSTALLEDPATTERN",
+                "sign": -1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

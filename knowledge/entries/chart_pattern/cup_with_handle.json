@@ -1,0 +1,103 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.cup_with_handle",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "杯柄",
+    "en": "Cup with handle"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一個圓弧形的杯子，兩邊杯緣差不多高，右邊再接一段小回檔（柄）。我們的程式要求杯子 20 到 150 根、低點在中間一半的位置、至少四成時間待在下面三分之一、杯緣相差不超過 15% 深度、柄回檔不超過一半，收盤站上右杯緣才算完成。",
+    "meaning": "慢慢換手後再往上。目標價是突破點加上杯子深度。",
+    "fails": "收盤跌破柄的低點。V 形急跌急漲不算杯子。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "教科書要求先有一段上升。我們的程式沒有檢查這一點。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計（913 筆）：61% 走到目標價，5% 沒漲過 5%，平均漲 54%，62% 突破後會先回測；整體表現排 3（共 39，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/cup.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/cup.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/cup-with-handle.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000732556/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "cup_with_handle",
+            "direction": "LONG"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "cup_with_handle",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.macd_zero_swing",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "MACD 零線加波段突破",
+    "en": "MACD zero-line cross with swing break"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "MACD",
+      "波段高低點"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "MACD 線先穿過零，之後價格再突破同方向最近的波段高點或低點。",
+    "meaning": "先有動能，再用價格確認，過濾掉一部分假的零線穿越。",
+    "fails": "突破後收盤又回到波段點內。",
+    "entry": "MACD 穿過零線後 20 根內，收盤突破最近一個已確認的波段高點，下一根開盤做多；相反放空。20 根是我們的設定。",
+    "exit": "MACD 反向穿過零線。來源建議不要只靠這個，可以另外抓目標。",
+    "stop": "最近的波段低點（放空則是高點）。來源說之後沿著波段低點往上移，規則檔沒有移。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN",
+      "RANGE"
+    ],
+    "textbook_text": "盤整突破或已有趨勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/macd-zero-line-crosses-with-swing-points.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 20,
+                "condition": {
+                  "crosses_above": [
+                    {
+                      "series": "macd",
+                      "params": {
+                        "fast": 12,
+                        "slow": 26
+                      }
+                    },
+                    0
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "macd",
+                  "params": {
+                    "fast": 12,
+                    "slow": 26
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 20,
+                "condition": {
+                  "crosses_below": [
+                    {
+                      "series": "macd",
+                      "params": {
+                        "fast": 12,
+                        "slow": 26
+                      }
+                    },
+                    0
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "macd",
+                  "params": {
+                    "fast": 12,
+                    "slow": 26
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "low"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 20,
+                "condition": {
+                  "crosses_above": [
+                    {
+                      "series": "macd",
+                      "params": {
+                        "fast": 12,
+                        "slow": 26
+                      }
+                    },
+                    0
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "macd",
+                  "params": {
+                    "fast": 12,
+                    "slow": 26
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "swing",
+            "params": {
+              "side": "low"
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "macd",
+              "params": {
+                "fast": 12,
+                "slow": 26
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "parameters",
+          "exit_when"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 20,
+                "condition": {
+                  "crosses_below": [
+                    {
+                      "series": "macd",
+                      "params": {
+                        "fast": 12,
+                        "slow": 26
+                      }
+                    },
+                    0
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "macd",
+                  "params": {
+                    "fast": 12,
+                    "slow": 26
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "low"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "swing",
+            "params": {
+              "side": "high"
+            }
+          }
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "macd",
+              "params": {
+                "fast": 12,
+                "slow": 26
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "parameters",
+          "exit_when"
+        ]
+      }
+    ]
+  }
+}

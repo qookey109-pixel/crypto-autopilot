@@ -1,0 +1,270 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.stochastic_cross",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "慢速隨機交叉",
+    "en": "Stochastic slow cross"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "隨機指標",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "%K 在 20 以下穿過 %D 往上，或在 80 以上往下。長度 14、平滑 3、訊號 3。",
+    "meaning": "收盤從區間底部開始離開。",
+    "fails": "強趨勢中 %K 會一直黏在 80 以上或 20 以下。",
+    "entry": "在 20 以下交叉往上的下一根開盤做多，80 以上往下放空。來源頁面只解釋指標，沒寫進場規則，這是最常見的用法。",
+    "exit": "%K 走到另一端，或達到停損距離的 2 倍。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "盤整。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000592285/",
+      "read": true
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/oscillators-macd-rsi-stochastics",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                {
+                  "series": "stochastic_d",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3,
+                    "signal": 3
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                20
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                {
+                  "series": "stochastic_d",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3,
+                    "signal": 3
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                80
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                {
+                  "series": "stochastic_d",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3,
+                    "signal": 3
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                20
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          ">": [
+            {
+              "series": "stochastic_k",
+              "params": {
+                "period": 14,
+                "smooth": 3
+              }
+            },
+            80
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "exit_when",
+          "stop",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                {
+                  "series": "stochastic_d",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3,
+                    "signal": 3
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "stochastic_k",
+                  "params": {
+                    "period": 14,
+                    "smooth": 3
+                  }
+                },
+                80
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "<": [
+            {
+              "series": "stochastic_k",
+              "params": {
+                "period": 14,
+                "smooth": 3
+              }
+            },
+            20
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "exit_when",
+          "stop",
+          "target"
+        ]
+      }
+    ]
+  }
+}

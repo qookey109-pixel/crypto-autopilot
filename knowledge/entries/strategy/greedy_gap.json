@@ -1,0 +1,187 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.greedy_gap",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "貪婪策略",
+    "en": "Greedy strategy"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": true
+  },
+  "talib": null,
+  "text": {
+    "recognise": "開盤直接跳到前一根高點之上而且收漲；放空相反。",
+    "meaning": "追著跳空的方向一路加碼。",
+    "fails": "出現反向顏色的 K。",
+    "entry": "跳空那根收漲後，下一根開盤進場一次。原版每出現同色 K 就再加碼，那會讓部位一路變大，所以拿掉了。",
+    "exit": "出現反向顏色的 K，或達到停損距離的 1 倍。",
+    "stop": "離訊號收盤 2.5 倍 ATR14。原版固定 10 個跳動點，換成幣價沒有意義。",
+    "crypto_note": "要跳空才會觸發，加密貨幣很少有，幾乎不會出現訊號。"
+  },
+  "suited_market": {
+    "textbook": [
+      "VOLATILE"
+    ],
+    "textbook_text": "有跳空的市場。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599876/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "open",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "open",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "open",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "exit_when": {
+          "<": [
+            "close",
+            "open"
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "stop",
+          "target"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "open",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "exit_when": {
+          ">": [
+            "close",
+            "open"
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "stop",
+          "target"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.pennant",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "三角旗",
+    "en": "Pennant"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "和旗形一樣先有急走勢，但整理是一個小三角形，範圍越來越窄。我們的程式和旗形用同樣的旗桿條件，差別是整理後半段的高低範圍不到前半段的 70%。",
+    "meaning": "走勢中途休息，視為續勢。目標價是突破點加上旗桿長度。",
+    "fails": "整理回吐超過旗桿一半，或整理太久。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有明確快速走勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：走到整根旗桿目標價的，上升約 35%、下降約 32%。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/flag-pennant.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000653215/",
+      "read": false
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/trend-and-continuation-patterns",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "pennant",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "pennant",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "pennant",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "pennant",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

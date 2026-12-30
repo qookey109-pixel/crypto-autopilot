@@ -1,0 +1,84 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.elder_ray",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "牛熊力量",
+    "en": "Elder ray"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "牛熊力量"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ERI",
+  "text": {
+    "recognise": "最高價和最低價各自離 EMA13 多遠。",
+    "meaning": "低點也在均線上面，多方很強；高點也在均線下面，空方很強。",
+    "fails": "需要另外看均線方向。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/eri.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000717955/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "ERI",
+              "output": 1
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "ERI"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

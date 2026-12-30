@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.in_neck",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "頸內線",
+    "en": "In-neck"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 2,
+    "needs_gap": true
+  },
+  "talib": "CDLINNECK",
+  "text": {
+    "recognise": "下跌中長黑 K 之後，白 K 開在前一根低點之下，只收到前一根收盤附近稍微進去一點。",
+    "meaning": "反彈無力，教科書視為續跌。",
+    "fails": "收盤漲過黑 K 的一半。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義出現 0 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN"
+    ],
+    "textbook_text": "需要先有一段下跌，順著它走。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：下跌後出現，53% 繼續往下；整體表現排 17（共 103 種，1 最好）。接近丟硬幣。",
+        "agrees_with_textbook": null,
+        "url": "https://www.thepatternsite.com/InNeck.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlinneck.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://www.thepatternsite.com/InNeck.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLINNECK",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLINNECK",
+                "sign": -1
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 2
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 7
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

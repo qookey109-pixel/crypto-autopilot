@@ -1,0 +1,67 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.dominant_cycle",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "主導週期長度",
+    "en": "Dominant cycle period"
+  },
+  "tags": {
+    "type": [
+      "CYCLE"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "主導週期長度"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "HT_DCPERIOD",
+  "text": {
+    "recognise": "估計價格目前以幾根為一個循環。規則檔記錄它縮到 15 根以下。",
+    "meaning": "可以拿來決定其他指標要用多長。",
+    "fails": "市場不一定有循環，它還是會給一個數字。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ht_dcperiod.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            "<": [
+              {
+                "talib": "HT_DCPERIOD"
+              },
+              15
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

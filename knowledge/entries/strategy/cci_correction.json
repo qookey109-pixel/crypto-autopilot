@@ -1,0 +1,313 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.cci_correction",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "CCI 回檔",
+    "en": "CCI correction"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "CCI",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "長期 CCI（100）衝過 +100 定出多方，短期 CCI（20）先掉到 −100 以下、再站回零。放空相反。",
+    "meaning": "大方向往上時，等短線回檔結束再進。",
+    "fails": "短期 CCI 又跌破 −100。",
+    "entry": "短期 CCI 站回零的下一根開盤做多。原文用週線和日線各算一次，這裡用同一張圖的 100 期代替週線，這也是原文提到的替代做法。",
+    "exit": "短期 CCI 跌破 −100，或達到停損距離的 2 倍。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "大趨勢中的回檔。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/cci-correction.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 60,
+                "condition": {
+                  ">": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 100
+                      }
+                    },
+                    100
+                  ]
+                }
+              }
+            },
+            {
+              "within": {
+                "bars": 15,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    -100
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                {
+                  "series": "cci",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 60,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 100
+                      }
+                    },
+                    -100
+                  ]
+                }
+              }
+            },
+            {
+              "within": {
+                "bars": 15,
+                "condition": {
+                  ">": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    100
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                {
+                  "series": "cci",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                0
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 60,
+                "condition": {
+                  ">": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 100
+                      }
+                    },
+                    100
+                  ]
+                }
+              }
+            },
+            {
+              "within": {
+                "bars": 15,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    -100
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                {
+                  "series": "cci",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "cci",
+              "params": {
+                "period": 20
+              }
+            },
+            -100
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 60,
+                "condition": {
+                  "<": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 100
+                      }
+                    },
+                    -100
+                  ]
+                }
+              }
+            },
+            {
+              "within": {
+                "bars": 15,
+                "condition": {
+                  ">": [
+                    {
+                      "series": "cci",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    100
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                {
+                  "series": "cci",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "cci",
+              "params": {
+                "period": 20
+              }
+            },
+            100
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

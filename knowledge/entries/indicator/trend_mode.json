@@ -1,0 +1,66 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.trend_mode",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "趨勢／週期模式",
+    "en": "Trend or cycle mode"
+  },
+  "tags": {
+    "type": [
+      "CYCLE",
+      "TREND"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "趨勢／週期模式"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "HT_TRENDMODE",
+  "text": {
+    "recognise": "判斷現在是趨勢（1）還是週期（0）。規則檔記錄切到趨勢。",
+    "meaning": "幫忙決定用趨勢策略還是回歸策略。",
+    "fails": "前面一段不穩定，切換也會誤判。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ht_trendmode.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "HT_TRENDMODE"
+            },
+            0.5
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

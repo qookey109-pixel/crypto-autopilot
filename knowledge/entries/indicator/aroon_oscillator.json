@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.aroon_oscillator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "阿隆震盪",
+    "en": "Aroon oscillator"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "阿隆震盪"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "AROONOSC",
+  "text": {
+    "recognise": "阿隆上線減下線。",
+    "meaning": "大於零偏多，小於零偏空。",
+    "fails": "和阿隆相同。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/aroonosc.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000773004/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "AROONOSC",
+              "params": {
+                "timeperiod": 25
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "AROONOSC",
+              "params": {
+                "timeperiod": 25
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

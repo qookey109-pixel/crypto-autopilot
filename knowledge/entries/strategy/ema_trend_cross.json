@@ -1,0 +1,201 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.ema_trend_cross",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "均線趨勢跟隨",
+    "en": "EMA trend cross"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "快的 EMA20 穿過慢的 EMA100。",
+    "meaning": "短期平均走到長期平均的另一邊，當成新趨勢開始。",
+    "fails": "快線很快又穿回去，盤整時會連續被來回洗。",
+    "entry": "EMA20 由下往上穿過 EMA100 的那根收盤後，下一根開盤做多；相反放空。",
+    "exit": "停利是停損距離的 2 倍，或均線反向穿回。",
+    "stop": "離訊號收盤 2.5 倍 ATR14。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有明顯長趨勢時。盤整最差。",
+    "tested": "只測過做多，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
+      "research/receipts/2026-12-22-pionex-all-coin-evaluation-v0-1-completion.json",
+      "docs/STRATEGY_INDEX_V0_1.md"
+    ],
+    "note": "crypto 的趨勢跟隨家族（EMA10/20 配 EMA50/100、確認 1 或 2 根，只做多）在 BTC、ETH、SOL 和全部 Pionex 幣種都測過，沒有任何一組參數通過。放空沒測過。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599886/",
+      "read": false
+    },
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/STRATEGY_INDEX_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "short"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            },
+            {
+              "series": "ema",
+              "params": {
+                "period": 100
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "short"
+        ]
+      }
+    ]
+  }
+}

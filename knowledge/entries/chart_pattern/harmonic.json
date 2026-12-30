@@ -1,0 +1,120 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.harmonic",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "諧波型態",
+    "en": "Harmonic patterns"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "五個轉折 X、A、B、C、D，各段長度符合固定的費波納契比例。沿用 crypto 現有程式的比例表，包含 Gartley、Bat、Butterfly 和 Crab 四種。D 點要等右邊三根 K 收完才確認。",
+    "meaning": "D 點附近可能是反轉的位置。它只給位置，不是進場訊號。目標價抓 A 到 D 的 61.8%。",
+    "fails": "收盤越過 D 點和 X 點較遠的那個。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE",
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "來源沒有限定行情。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [
+      "docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md"
+    ],
+    "note": "來源只列出 Gartley 的比例，其他三種用的是 crypto 既有的比例表。沒有統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/harmonic-patterns.md",
+      "read": true
+    },
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "harmonic",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "harmonic",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "harmonic",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "harmonic",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

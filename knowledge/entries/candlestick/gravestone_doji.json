@@ -1,0 +1,127 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.gravestone_doji",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "墓碑十字",
+    "en": "Gravestone doji"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "NEUTRAL",
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 1,
+    "needs_gap": false
+  },
+  "talib": "CDLGRAVESTONEDOJI",
+  "text": {
+    "recognise": "開盤、收盤和最低價幾乎一樣，只有長上影。",
+    "meaning": "盤中衝高又全部跌回，上升後出現時教科書視為可能見頂。",
+    "fails": "收盤站上上影線的高點。",
+    "crypto_note": "不靠跳空也會出現：30 萬根開盤等於前收的合成 K 線裡出現 9,415 次。這是次數，和賺不賺無關。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "需要先有一段上升才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：不限先前走勢，51% 往下反轉；整體表現排 77（共 103 種，1 最好）。接近丟硬幣。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/Gravestone.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlgravestonedoji.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/Gravestone.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "candle": {
+            "function": "CDLGRAVESTONEDOJI"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLGRAVESTONEDOJI"
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 1
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 6
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 1,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.parabolic_sar",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "拋物線 SAR",
+    "en": "Parabolic SAR"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "拋物線 SAR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "SAR",
+  "text": {
+    "recognise": "跟在價格後面、越走越快的停損點。",
+    "meaning": "點在價格下面是多方，上面是空方。",
+    "fails": "沒有趨勢時一直翻邊。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/sar.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/parabolic-sar.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502597/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

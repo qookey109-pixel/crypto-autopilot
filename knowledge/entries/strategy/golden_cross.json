@@ -1,0 +1,179 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.golden_cross",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "黃金交叉／死亡交叉",
+    "en": "Golden / death cross"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "SMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "SMA50 穿過 SMA200。",
+    "meaning": "長期走勢可能轉向。訊號很慢，常常已經走了一大段。",
+    "fails": "交叉後價格馬上回到 SMA200 的另一邊。",
+    "entry": "SMA50 由下往上穿過 SMA200，下一根開盤做多；死亡交叉放空。來源說它可以當進場的一部分，沒有給精確規則。",
+    "exit": "收盤反向穿過 SMA50。",
+    "stop": "離訊號收盤 3 倍 ATR14，是本專案補的。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "長期下跌打底後，或盤整後轉強。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/moving-average-trading-strategies/trading-using-the-golden-cross.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599879/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 200
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 200
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 200
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            },
+            {
+              "series": "sma",
+              "params": {
+                "period": 200
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 50
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry"
+        ]
+      }
+    ]
+  }
+}

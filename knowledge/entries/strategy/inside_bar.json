@@ -1,0 +1,264 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.inside_bar",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "內包 K 突破",
+    "en": "Inside bar breakout"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一根 K 完全縮在前一根的高低範圍內，下一根收盤突破它。",
+    "meaning": "波動先縮再放，跟著放出來的方向。",
+    "fails": "突破後收盤又回到內包 K 裡面。TradingView 也提醒假突破很多。",
+    "entry": "內包 K 之後那根收盤高過內包 K 的高點，下一根開盤做多；跌破低點放空。來源也提到可以直接掛單，會早一點但更容易被騙。",
+    "exit": "達到停損距離的 2 倍，最多 10 根。",
+    "stop": "內包 K 和突破那根的極值再讓 0.1 倍 ATR。"
+  },
+  "suited_market": {
+    "textbook": [
+      "QUIET",
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "走勢中途的短暫休息。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000591665/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        "high",
+                        {
+                          "series": "high",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      ">": [
+                        "low",
+                        {
+                          "series": "low",
+                          "shift": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        "high",
+                        {
+                          "series": "high",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      ">": [
+                        "low",
+                        {
+                          "series": "low",
+                          "shift": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        "high",
+                        {
+                          "series": "high",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      ">": [
+                        "low",
+                        {
+                          "series": "low",
+                          "shift": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "high",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "short",
+          "target",
+          "stop",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "before": {
+                "bars": 1,
+                "condition": {
+                  "all": [
+                    {
+                      "<": [
+                        "high",
+                        {
+                          "series": "high",
+                          "shift": 1
+                        }
+                      ]
+                    },
+                    {
+                      ">": [
+                        "low",
+                        {
+                          "series": "low",
+                          "shift": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "low",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 2,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "short",
+          "target",
+          "stop",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.technical_rating",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "技術評級（精簡版）",
+    "en": "Technical ratings, reduced"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "SMA",
+      "EMA",
+      "RSI",
+      "隨機指標",
+      "CCI",
+      "威廉指標",
+      "動量",
+      "MACD",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "12 條均線和 6 個震盪指標各投一票，平均高於 0.5 算強力買進，低於 −0.5 算強力賣出。",
+    "meaning": "多個指標同時偏向一邊。它們大多從同一個價格算出來，所以不是 18 個獨立的意見。",
+    "fails": "評級很快掉回中間。",
+    "entry": "第一次進入強力區的下一根開盤進場。TradingView 用的指標更多，我們的票數比較少，數字不會一樣。",
+    "exit": "獲利達 5 倍 ATR 後，用 2 倍 ATR 的移動停損跟著走，和來源相同。",
+    "stop": "3 倍 ATR14，和來源相同。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000628415/",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000614331/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "series": "rating"
+              },
+              0.5
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "<": [
+              {
+                "series": "rating"
+              },
+              -0.5
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "series": "rating"
+              },
+              0.5
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "trail": {
+          "activate_atr": 5,
+          "distance_atr": 2
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "<": [
+              {
+                "series": "rating"
+              },
+              -0.5
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "trail": {
+          "activate_atr": 5,
+          "distance_atr": 2
+        },
+        "added_by_us": [
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

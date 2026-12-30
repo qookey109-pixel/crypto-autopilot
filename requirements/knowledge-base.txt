@@ -1,0 +1,5 @@
+# TA-Lib for the candlestick and indicator entries of the knowledge base (knowledge/).
+# Kept out of pyproject.toml and ci-constraints.txt: the shared CI and every Paper job run
+# without it, and the entries that need it fail closed there.
+TA-Lib==0.8.4
+numpy==2.2.6

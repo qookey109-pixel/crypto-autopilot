@@ -1,0 +1,94 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.heikin_ashi",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "平均 K 線",
+    "en": "Heikin-Ashi"
+  },
+  "tags": {
+    "type": [
+      "PRICE",
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "平均 K 線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "HA",
+  "text": {
+    "recognise": "把開高低收平均後重畫的 K 線。規則檔記錄顏色改變。",
+    "meaning": "連續同色代表趨勢順，沒有反向影線更強。",
+    "fails": "畫出來的價格不是真的成交價，不能拿來算進場和停損。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/ha.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-types/heikin-ashi-candlesticks.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            ">": [
+              {
+                "talib": "HA",
+                "output": 3
+              },
+              {
+                "talib": "HA"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "<": [
+              {
+                "talib": "HA",
+                "output": 3
+              },
+              {
+                "talib": "HA"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

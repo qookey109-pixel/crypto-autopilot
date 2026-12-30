@@ -1,0 +1,99 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.high_tight_flag",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "高而緊的旗形",
+    "en": "High and tight flag"
+  },
+  "tags": {
+    "type": [
+      "CONTINUATION"
+    ],
+    "directions": [
+      "LONG"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "短時間漲將近一倍後橫著整理，幾乎不回吐。來源的說法是兩個月內漲 90% 以上、整理不超過 5 週。我們的程式在 60 根內漲 90% 以上、整理最多 34 根、回吐不超過 35%。這些根數是照日線設的，換週期要改參數。",
+    "meaning": "極強的走勢短暫休息。目標價是突破點加上旗桿長度，非常遠。",
+    "fails": "收盤跌破整理區的低點。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "VOLATILE"
+    ],
+    "textbook_text": "小幣暴漲時才會出現，次數很少。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 舊版書說突破後平均漲 69%；他後來更新，在上漲排名裡只排 30（共 39，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/id75.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/HTFExample.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "high_tight_flag",
+            "direction": "LONG"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "high_tight_flag",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

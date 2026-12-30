@@ -1,0 +1,165 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.bollinger_reversion",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "布林帶回歸",
+    "en": "Bollinger band reversion"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "布林帶",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤跌出下軌後又站回來；放空是漲出上軌後又跌回來。",
+    "meaning": "價格偏離平均太遠，賭它回到中線。",
+    "fails": "沿著軌道一路走的強趨勢，每次都像要回來卻沒有。",
+    "entry": "收盤由下往上穿回下軌，下一根開盤做多。TradingView 有兩個版本：一個在跌破下軌時就買，另一個等站回，這裡用後者。",
+    "exit": "回到中線（SMA20）停利，最多 20 根。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE",
+      "QUIET"
+    ],
+    "textbook_text": "盤整。布林帶打開的趨勢行情不要用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "TradingView 的說明文字和它的程式碼方向寫得不一致，這裡依程式碼。很接近的均值回歸規則見 strategy.zscore_reversion，已經測過不合格。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589104/",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599826/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "bollinger",
+              "params": {
+                "period": 20,
+                "deviations": -2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "bollinger",
+              "params": {
+                "period": 20,
+                "deviations": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "bollinger",
+              "params": {
+                "period": 20,
+                "deviations": -2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 20
+            }
+          }
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "short"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "bollinger",
+              "params": {
+                "period": 20,
+                "deviations": 2
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "SERIES",
+          "value": {
+            "series": "sma",
+            "params": {
+              "period": 20
+            }
+          }
+        },
+        "max_hold_bars": 20,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars",
+          "short"
+        ]
+      }
+    ]
+  }
+}

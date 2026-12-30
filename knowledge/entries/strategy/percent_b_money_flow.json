@@ -1,0 +1,221 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.percent_b_money_flow",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "%B 加資金流",
+    "en": "%B money flow"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "布林帶 %B",
+      "MFI",
+      "拋物線 SAR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "%B 高於 0.8 而且 MFI 高於 80；放空是低於 0.2 和 20。",
+    "meaning": "價格靠近上軌，資金也跟著進，視為新趨勢的開始，不是過熱。",
+    "fails": "MFI 掉回中間，價格跌回中線。",
+    "entry": "兩個條件第一次同時成立的下一根開盤進場。",
+    "exit": "收盤反向穿過拋物線 SAR。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。來源建議用 SAR 當移動停損，我們把它寫成出場條件。"
+  },
+  "suited_market": {
+    "textbook": [
+      "QUIET",
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "原本沒有趨勢（ADX 低）、剛要展開的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/percent-b-money-flow.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "percent_b",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  0.8
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "mfi",
+                    "params": {
+                      "period": 14
+                    }
+                  },
+                  80
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "percent_b",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  0.2
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "mfi",
+                    "params": {
+                      "period": 14
+                    }
+                  },
+                  20
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "percent_b",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  0.8
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "mfi",
+                    "params": {
+                      "period": 14
+                    }
+                  },
+                  80
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "series": "percent_b",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  0.2
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "mfi",
+                    "params": {
+                      "period": 14
+                    }
+                  },
+                  20
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

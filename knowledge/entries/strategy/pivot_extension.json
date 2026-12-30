@@ -1,0 +1,179 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.pivot_extension",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "波段轉折延伸",
+    "en": "Pivot extension"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "波段高低點",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "左邊 4 根、右邊 2 根都比它高的低點，就是波段低點；高點相反。",
+    "meaning": "低點確認後，賭接下來往上。",
+    "fails": "價格跌破那個波段低點。",
+    "entry": "波段低點確認（右邊 2 根收完）的下一根開盤做多，波段高點確認後放空。4 和 2 是常見設定，來源要使用者自己填。",
+    "exit": "出現反向的波段轉折，或達到停損距離的 2 倍。",
+    "stop": "最近 7 根的極值再讓 0.1 倍 ATR，也就是包含那個波段點。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "來回震盪時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599888/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "low",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "high",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "low",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 7,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "high",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "high",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 7,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "exit_when": {
+          "<=": [
+            {
+              "series": "swing_age",
+              "params": {
+                "side": "low",
+                "left": 4,
+                "right": 2
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "target",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.bar_up_down",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "跳高收紅／跳低收黑",
+    "en": "BarUpDn"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": true
+  },
+  "talib": null,
+  "text": {
+    "recognise": "這根開在前一根收盤之上而且收漲；放空相反。",
+    "meaning": "開盤就有人願意買更貴，收盤還守住。",
+    "fails": "下一根就回到前一根收盤之下。",
+    "entry": "條件成立的下一根開盤進場。",
+    "exit": "達到停損距離的 1 倍，最多 5 根。來源沒有出場規則，只有單日虧損 1% 就全部停手的保護。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。",
+    "crypto_note": "加密貨幣開盤幾乎等於前一根收盤，所以「開得比較高」常常只差一個最小跳動，訊號接近隨機。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "來源沒有限定行情。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599823/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            },
+            {
+              ">": [
+                "open",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            },
+            {
+              "<": [
+                "open",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            },
+            {
+              ">": [
+                "open",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            },
+            {
+              "<": [
+                "open",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 1
+        },
+        "max_hold_bars": 5,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

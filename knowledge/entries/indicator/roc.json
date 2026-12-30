@@ -1,0 +1,94 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.roc",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "變動率",
+    "en": "Rate of change"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "變動率"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ROC",
+  "text": {
+    "recognise": "和 N 根前比漲跌幾 %。",
+    "meaning": "大於零上漲，小於零下跌。",
+    "fails": "短週期會在零附近一直來回。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/roc.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/rate-of-change-roc.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502343/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "rate_of_change",
+              "params": {
+                "period": 12
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "rate_of_change",
+              "params": {
+                "period": 12
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

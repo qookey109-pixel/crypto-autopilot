@@ -1,0 +1,108 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.head_shoulders_top",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "頭肩頂",
+    "en": "Head and shoulders top"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "上升後三個高點，中間（頭）最高，兩邊（肩）較低而且差不多。連接兩個回檔低點就是頸線，可以傾斜。我們的程式要求肩比頭低至少頭高的 20%，兩肩相差不超過 30%，收盤跌破頸線才算完成。",
+    "meaning": "最後一次創高後，買方已經推不出新高。目標價是頸線減掉頭到頸線的距離。",
+    "fails": "收盤站上右肩的高點。TradingView 也用這一點判定型態失敗。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "需要先有一段上升。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向下突破後約 51% 走到型態高度的目標價；整體表現排 9（共 36，1 最好）。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/measure.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/measure.html",
+      "read": true
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/id75.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/head-and-shoulders-top.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000653213/",
+      "read": true
+    },
+    {
+      "site": "CME Group",
+      "url": "https://www.cmegroup.com/education/courses/technical-analysis/technical-patterns-reversals",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "head_shoulders_top",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "head_shoulders_top",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

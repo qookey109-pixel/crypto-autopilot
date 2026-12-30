@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.median",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "中位數線",
+    "en": "Median"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "中位數線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "MEDIAN",
+  "text": {
+    "recognise": "最近 N 根收盤的中位數。",
+    "meaning": "不太受單根異常影響的均線。",
+    "fails": "會一階一階跳，不平滑。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/median.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000644897/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "MEDIAN",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "MEDIAN",
+              "params": {
+                "timeperiod": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

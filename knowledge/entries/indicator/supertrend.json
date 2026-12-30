@@ -1,0 +1,84 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.supertrend",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "超級趨勢",
+    "en": "Supertrend"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "超級趨勢"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "SUPERTREND",
+  "text": {
+    "recognise": "用 ATR 算出來的移動停損線，價格收過去就翻邊。",
+    "meaning": "線在下面偏多，在上面偏空。",
+    "fails": "盤整時一直翻邊。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/supertrend.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000634738/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "series": "supertrend_side"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "series": "supertrend_side"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

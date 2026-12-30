@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.gator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "鱷魚震盪",
+    "en": "Gator oscillator"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "NEUTRAL"
+    ],
+    "indicators": [
+      "鱷魚震盪"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "GATOR",
+  "text": {
+    "recognise": "鱷魚三條線之間的距離。規則檔記錄兩邊都在擴大。",
+    "meaning": "擴大代表趨勢展開，縮小代表要休息。",
+    "fails": "和鱷魚一樣慢。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/gator.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "NEUTRAL",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "talib": "GATOR"
+                  },
+                  {
+                    "talib": "GATOR",
+                    "shift": 1
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "talib": "GATOR",
+                    "output": 1
+                  },
+                  {
+                    "talib": "GATOR",
+                    "output": 1,
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

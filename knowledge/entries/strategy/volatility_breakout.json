@@ -1,0 +1,171 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.volatility_breakout",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "波動擴張收盤",
+    "en": "Volty expansion close"
+  },
+  "tags": {
+    "type": [
+      "BREAKOUT",
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "這根收盤比前一根收盤多走 1.5 倍以上的 ATR5。",
+    "meaning": "一根就走出平常好幾倍的距離，當成波動啟動。",
+    "fails": "下一根就把這段走回來。",
+    "entry": "條件成立的下一根開盤順著方向進場。原版是用掛單在盤中成交，這裡改成等收盤。長度 5 和倍數 1.5 是我們的設定。",
+    "exit": "達到停損距離的 2 倍，最多 10 根。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "VOLATILE"
+    ],
+    "textbook_text": "波動剛放大時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法。crypto 另有「波動擴大」的想法（ATR7 對長期 ATR），只在合成價格上篩過，沒有送去真實歷史測試。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599890/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          ">": [
+            "close",
+            {
+              "series": "close",
+              "shift": 1,
+              "plus": {
+                "series": "atr",
+                "params": {
+                  "period": 5
+                },
+                "shift": 1,
+                "multiply": 1.5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "<": [
+            "close",
+            {
+              "series": "close",
+              "shift": 1,
+              "plus": {
+                "series": "atr",
+                "params": {
+                  "period": 5
+                },
+                "shift": 1,
+                "multiply": -1.5
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          ">": [
+            "close",
+            {
+              "series": "close",
+              "shift": 1,
+              "plus": {
+                "series": "atr",
+                "params": {
+                  "period": 5
+                },
+                "shift": 1,
+                "multiply": 1.5
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "<": [
+            "close",
+            {
+              "series": "close",
+              "shift": 1,
+              "plus": {
+                "series": "atr",
+                "params": {
+                  "period": 5
+                },
+                "shift": 1,
+                "multiply": -1.5
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.rolling_sharpe",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "滾動夏普值",
+    "en": "Rolling Sharpe ratio"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "滾動夏普值"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "SHARPE",
+  "text": {
+    "recognise": "最近 20 根的平均報酬除以波動。",
+    "meaning": "大於零代表最近抱著是賺的，越高越穩。",
+    "fails": "只看過去。TA-Lib 預設一年 252 天，加密貨幣要改 365。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/sharpe.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "SHARPE"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "SHARPE"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

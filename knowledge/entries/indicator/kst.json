@@ -1,0 +1,94 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.kst",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "確知指標（KST）",
+    "en": "Know sure thing"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "確知指標（KST）"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "KST",
+  "text": {
+    "recognise": "四種長度的變動率加權相加。",
+    "meaning": "穿過訊號線或零線代表動能轉向。",
+    "fails": "沒有上下限，不適合看過熱。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/kst.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/prings-know-sure-thing-kst.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502329/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "KST"
+            },
+            {
+              "talib": "KST",
+              "output": 1
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "KST"
+            },
+            {
+              "talib": "KST",
+              "output": 1
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

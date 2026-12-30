@@ -1,0 +1,128 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "candlestick.upside_gap_two_crows",
+  "kind": "CANDLESTICK",
+  "name": {
+    "zh": "向上跳空雙鴉",
+    "en": "Upside gap two crows"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "EMA",
+      "ATR"
+    ],
+    "bars": 3,
+    "needs_gap": true
+  },
+  "talib": "CDLUPSIDEGAP2CROWS",
+  "text": {
+    "recognise": "上升中長白 K，跳空向上一根小黑 K，第三根黑 K 包住第二根，但收盤還在第一根白 K 之上。",
+    "meaning": "兩次都收黑，教科書視為看跌反轉。",
+    "fails": "收盤站上第三根的高點。",
+    "crypto_note": "這個型態要靠跳空。加密貨幣全天交易，下一根開盤通常等於前一根收盤：在 30 萬根開盤等於前收的合成 K 線裡，TA-Lib 的定義出現 0 次，所以實際上很少會出現。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "需要先有一段上升才有東西可以反轉。盤整時不適用。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "Bulkowski 的數字來自股票歷史，不是加密貨幣，而且是方向的比例，不是獲利。他的結果和教科書方向相反，分類時請特別留意。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：上升後出現，60% 繼續往上；整體表現排 74（共 103 種，1 最好）。",
+        "agrees_with_textbook": false,
+        "url": "https://www.thepatternsite.com/UpGapTwoCrows.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/cdlupsidegap2crows.html",
+      "read": false
+    },
+    {
+      "site": "ThePatternSite",
+      "url": "https://www.thepatternsite.com/UpGapTwoCrows.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/candlestick-pattern-dictionary.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "candle": {
+            "function": "CDLUPSIDEGAP2CROWS",
+            "sign": -1
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "candle": {
+                "function": "CDLUPSIDEGAP2CROWS",
+                "sign": -1
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 3
+                },
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 10
+                  },
+                  "shift": 8
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 3,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 10,
+        "added_by_us": [
+          "stop",
+          "target",
+          "max_hold_bars",
+          "prior_trend_ema10"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.trendline_break",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "趨勢線突破",
+    "en": "Trendline break"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "高點和低點都越來越低時，連接最近兩個高點畫下降線，收盤站上這條線就做多。上升時相反。我們的程式的停損在這段走勢的極值，停利抓這段幅度的一半。",
+    "meaning": "走勢的節奏被打破，可能反轉。",
+    "fails": "收盤越過這段走勢的極值。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN",
+      "UP"
+    ],
+    "textbook_text": "有明確走勢、開始放緩的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_INDEX_V0_1.md",
+      "config/trendline_reversal_evaluation_plan_v0_1.json",
+      "config/trendline_break_earlier_years_plan_v0_1.json"
+    ],
+    "note": "這個專案測過很接近的規則：2140 頻道的趨勢線反轉，以及不看 RSI 的日線趨勢線突破，兩次都不合格。那兩次只做多，細節也和這條不同。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/trend-lines.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000741165/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "trendline_break",
+            "direction": "LONG"
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "trendline_break",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "chart": {
+            "pattern": "trendline_break",
+            "direction": "LONG"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "target",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "trendline_break",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "target",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

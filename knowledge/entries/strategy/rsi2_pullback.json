@@ -1,0 +1,227 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.rsi2_pullback",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "RSI(2) 回檔",
+    "en": "Connors RSI(2)"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "RSI",
+      "SMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "價格在 SMA200 之上，但 RSI(2) 掉到 5 以下；放空相反（95 以上）。",
+    "meaning": "長期往上時的急速短線回檔，賭它很快彈回。",
+    "fails": "價格跌破 SMA200，或跌了不彈。",
+    "entry": "條件第一次成立的下一根開盤做多；相反放空。",
+    "exit": "收盤站上 SMA5（放空則是跌破），最多 15 根。",
+    "stop": "離訊號收盤 3 倍 ATR14。原作者 Connors 不用停損，這是本專案補的，這樣每筆的風險才算得出來。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "長趨勢中的短回檔。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/rsi-2.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "first": {
+                "<=": [
+                  {
+                    "series": "rsi",
+                    "params": {
+                      "period": 2
+                    }
+                  },
+                  5
+                ]
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "sma",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "rsi",
+                    "params": {
+                      "period": 2
+                    }
+                  },
+                  95
+                ]
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "sma",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "first": {
+                "<=": [
+                  {
+                    "series": "rsi",
+                    "params": {
+                      "period": 2
+                    }
+                  },
+                  5
+                ]
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "sma",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          ">": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 5
+              }
+            }
+          ]
+        },
+        "max_hold_bars": 15,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "rsi",
+                    "params": {
+                      "period": 2
+                    }
+                  },
+                  95
+                ]
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "sma",
+                  "params": {
+                    "period": 200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 3
+        },
+        "exit_when": {
+          "<": [
+            "close",
+            {
+              "series": "sma",
+              "params": {
+                "period": 5
+              }
+            }
+          ]
+        },
+        "max_hold_bars": 15,
+        "added_by_us": [
+          "stop",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

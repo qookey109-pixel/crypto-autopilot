@@ -1,0 +1,208 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.trendline_reversal",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "趨勢線反轉加 RSI",
+    "en": "Trendline reversal with RSI"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "趨勢線",
+      "RSI"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "高低點一路降低時，收盤突破連接兩個高點的下降線，而且 RSI 比 10 根前高。放空相反。",
+    "meaning": "走勢放緩、動能先轉，再用突破確認。",
+    "fails": "收盤跌破這段走勢的低點。",
+    "entry": "突破趨勢線的下一根開盤做多。crypto 原本的條件是 RSI 低點墊高，這裡簡化成 RSI 比 10 根前高。",
+    "exit": "這段跌幅的一半，最多 60 根。crypto 測過 78.6% 和 100%。",
+    "stop": "這段走勢的最低點再讓 0.1 倍 ATR。"
+  },
+  "suited_market": {
+    "textbook": [
+      "DOWN",
+      "UP"
+    ],
+    "textbook_text": "趨勢末端。",
+    "tested": "只測過做多的原版，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_INDEX_V0_1.md",
+      "config/trendline_reversal_evaluation_plan_v0_1.json"
+    ],
+    "note": "來自 2140 頻道的做法。crypto 測過做多的原版，沒有候選兩年都賺。這條是簡化版，細節不同。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/web/assets/js/trader-guide.js",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "chart": {
+                "pattern": "trendline_break",
+                "direction": "LONG"
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  }
+                },
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "chart": {
+                "pattern": "trendline_break",
+                "direction": "SHORT"
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  }
+                },
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 10
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "chart": {
+                "pattern": "trendline_break",
+                "direction": "LONG"
+              }
+            },
+            {
+              ">": [
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  }
+                },
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 10
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "short",
+          "parameters",
+          "max_hold_bars"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "chart": {
+                "pattern": "trendline_break",
+                "direction": "SHORT"
+              }
+            },
+            {
+              "<": [
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  }
+                },
+                {
+                  "series": "rsi",
+                  "params": {
+                    "period": 14
+                  },
+                  "shift": 10
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "short",
+          "parameters",
+          "max_hold_bars"
+        ]
+      }
+    ]
+  }
+}

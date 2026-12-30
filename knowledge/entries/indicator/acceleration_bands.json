@@ -1,0 +1,79 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.acceleration_bands",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "加速帶",
+    "en": "Acceleration bands"
+  },
+  "tags": {
+    "type": [
+      "VOLATILITY"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "加速帶"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ACCBANDS",
+  "text": {
+    "recognise": "依每根 K 的高低範圍放寬的通道。",
+    "meaning": "收在帶外代表走勢加速。",
+    "fails": "一根大影線會讓通道突然變寬。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/accbands.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "talib": "ACCBANDS"
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "talib": "ACCBANDS",
+              "output": 2
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

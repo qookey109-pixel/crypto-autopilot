@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.zigzag",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "之字線",
+    "en": "ZigZag"
+  },
+  "tags": {
+    "type": [
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "之字線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ZIGZAG",
+  "text": {
+    "recognise": "只連接超過 5% 的轉折，把小波動濾掉。規則檔記錄方向翻轉的那一根。",
+    "meaning": "看清楚波段結構。",
+    "fails": "一般圖上的之字線最後一段會重畫，是事後諸葛。TA-Lib 的輸出不會改動過去的值，但確認比較晚。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/zigzag.html",
+      "read": true
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/zigzag.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000591664/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "ZIGZAG",
+              "output": 1
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "ZIGZAG",
+              "output": 1
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

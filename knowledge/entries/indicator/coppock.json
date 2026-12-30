@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.coppock",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "估波曲線",
+    "en": "Coppock curve"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "估波曲線"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "COPPOCK",
+  "text": {
+    "recognise": "兩個長期變動率相加再平滑。原本用月線找大底。",
+    "meaning": "由負轉正是買進訊號。",
+    "fails": "賣出訊號不可靠。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/coppock.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/coppock-curve.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000589114/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "COPPOCK"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "COPPOCK"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

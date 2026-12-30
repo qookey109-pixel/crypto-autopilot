@@ -1,0 +1,137 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.parabolic_sar",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "拋物線 SAR 翻轉",
+    "en": "Parabolic SAR"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "拋物線 SAR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "SAR 的點從價格上方跳到下方就看漲，相反看跌。起始 0.02、每次加 0.02、上限 0.2。",
+    "meaning": "走勢停頓太久就自動翻邊，所以永遠在場。",
+    "fails": "盤整時連續翻邊。",
+    "entry": "翻到下方的下一根開盤做多，翻到上方放空。",
+    "exit": "再次翻邊。",
+    "stop": "訊號當時的 SAR。翻轉後的 SAR 在前一段走勢的極值，所以一開始可能很遠。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明做法，沒有提供可以查證的績效。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000645065/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "parabolic_sar"
+          }
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "stop": {
+          "type": "SERIES",
+          "value": {
+            "series": "parabolic_sar"
+          }
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "parabolic_sar"
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop"
+        ]
+      }
+    ]
+  }
+}

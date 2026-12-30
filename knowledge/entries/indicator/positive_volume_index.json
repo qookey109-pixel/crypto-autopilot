@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.positive_volume_index",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "正成交量指數",
+    "en": "Positive volume index"
+  },
+  "tags": {
+    "type": [
+      "VOLUME"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "正成交量指數"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "PVI",
+  "text": {
+    "recognise": "只在成交量比前一根多時才累計漲跌。",
+    "meaning": "說法是量增時的走勢代表一般大眾。",
+    "fails": "那個說法沒有在這裡查證。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/pvi.html",
+      "read": false
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000773006/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "PVI"
+            },
+            {
+              "talib": "PVI",
+              "shift": 50
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "PVI"
+            },
+            {
+              "talib": "PVI",
+              "shift": 50
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

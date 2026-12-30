@@ -1,0 +1,95 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.vwap",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "成交量加權平均價",
+    "en": "Volume-weighted average price"
+  },
+  "tags": {
+    "type": [
+      "VOLUME",
+      "PRICE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "成交量加權平均價"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "VWAP",
+  "text": {
+    "recognise": "用成交量加權的平均成交價。規則檔用最近 24 根滾動計算。",
+    "meaning": "在上面代表多數人賺錢，偏多。",
+    "fails": "資料越積越多就越慢。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。",
+    "crypto_note": "原本每個交易日重算。加密貨幣沒有收盤，所以用固定根數滾動，數字會和看盤軟體不同。TA-Lib 的版本從第一根一路累計。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/vwap.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-weighted-average-price-vwap.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000502018/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "rolling_vwap",
+              "params": {
+                "period": 24
+              }
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "rolling_vwap",
+              "params": {
+                "period": 24
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

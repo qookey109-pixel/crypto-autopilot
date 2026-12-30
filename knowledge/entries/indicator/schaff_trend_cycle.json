@@ -1,0 +1,79 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.schaff_trend_cycle",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "沙夫趨勢週期",
+    "en": "Schaff trend cycle"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "CYCLE"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "沙夫趨勢週期"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "STC",
+  "text": {
+    "recognise": "把 MACD 送進隨機指標兩次，得到 0 到 100。",
+    "meaning": "從 25 以下往上偏多，從 75 以上往下偏空。",
+    "fails": "前面的值受暖機資料影響。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/stc.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "STC"
+            },
+            25
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "STC"
+            },
+            75
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

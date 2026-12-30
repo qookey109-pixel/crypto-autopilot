@@ -1,0 +1,87 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.chaikin_oscillator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "蔡金擺動",
+    "en": "Chaikin oscillator"
+  },
+  "tags": {
+    "type": [
+      "VOLUME"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "蔡金擺動"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ADOSC",
+  "text": {
+    "recognise": "累積派發線的快慢均線差。",
+    "meaning": "大於零代表買壓增加。",
+    "fails": "和價格隔了三層，容易來回。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/adosc.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/chaikin-oscillator.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000501979/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "ADOSC"
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "ADOSC"
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

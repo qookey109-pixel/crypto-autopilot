@@ -1,0 +1,83 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.forecast_oscillator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "預測震盪",
+    "en": "Forecast oscillator"
+  },
+  "tags": {
+    "type": [
+      "STATISTIC"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "預測震盪"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "FOSC",
+  "text": {
+    "recognise": "價格和線性迴歸預測值差幾 %。",
+    "meaning": "大於零代表比直線延伸走得更強。",
+    "fails": "在零附近非常頻繁地穿越。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "ANY"
+    ],
+    "textbook_text": "不限，看你拿它配什麼。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "列出的頁面在寫這條時沒有讀過，內容是一般常見的用法。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/fosc.html",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "crosses_above": [
+            {
+              "talib": "FOSC",
+              "params": {
+                "timeperiod": 14
+              }
+            },
+            0
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "crosses_below": [
+            {
+              "talib": "FOSC",
+              "params": {
+                "timeperiod": 14
+              }
+            },
+            0
+          ]
+        }
+      }
+    ],
+    "setups": []
+  }
+}

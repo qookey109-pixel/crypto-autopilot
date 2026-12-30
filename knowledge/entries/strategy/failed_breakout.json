@@ -1,0 +1,228 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.failed_breakout",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "假突破反向",
+    "en": "Failed breakout reversal"
+  },
+  "tags": {
+    "type": [
+      "MEAN_REVERSION"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "波段高低點",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤突破最近的波段高點，但 5 根內又收回高點之下，就放空；跌破低點又收回來就做多。",
+    "meaning": "跟著突破進場的人被套，會反向平倉。",
+    "fails": "收盤再次站上那個波段高點。",
+    "entry": "收回波段點內的下一根開盤反向進場。",
+    "exit": "達到停損距離的 2 倍，最多 30 根。crypto 原版抓突破前那段漲幅的 78.6%。",
+    "stop": "最近 6 根的極值再讓 0.1 倍 ATR，也就是這次突破的最高價。"
+  },
+  "suited_market": {
+    "textbook": [
+      "RANGE"
+    ],
+    "textbook_text": "區間上下緣。",
+    "tested": "只測過放空，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md",
+      "config/channel_2140_methods_evaluation_plan_v0_1.json"
+    ],
+    "note": "分析師小疑用的想法。crypto 測過放空：4 小時線扣成本前就虧，日線第二年虧。做多方向沒測過，是照鏡像補的。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "crypto-autopilot",
+      "url": "https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "crosses_below": [
+                    "close",
+                    {
+                      "series": "swing",
+                      "params": {
+                        "side": "low"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "low"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "crosses_above": [
+                    "close",
+                    {
+                      "series": "swing",
+                      "params": {
+                        "side": "high"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "crosses_below": [
+                    "close",
+                    {
+                      "series": "swing",
+                      "params": {
+                        "side": "low"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_above": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "low"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 6,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 30,
+        "added_by_us": [
+          "target",
+          "max_hold_bars",
+          "short"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "within": {
+                "bars": 5,
+                "condition": {
+                  "crosses_above": [
+                    "close",
+                    {
+                      "series": "swing",
+                      "params": {
+                        "side": "high"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "crosses_below": [
+                "close",
+                {
+                  "series": "swing",
+                  "params": {
+                    "side": "high"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 6,
+          "buffer_atr": 0.1
+        },
+        "target": {
+          "type": "R_MULTIPLE",
+          "multiple": 2
+        },
+        "max_hold_bars": 30,
+        "added_by_us": [
+          "target",
+          "max_hold_bars",
+          "short"
+        ]
+      }
+    ]
+  }
+}

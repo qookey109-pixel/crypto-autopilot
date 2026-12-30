@@ -1,0 +1,130 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "indicator.alligator",
+  "kind": "INDICATOR",
+  "name": {
+    "zh": "威廉鱷魚",
+    "en": "Williams Alligator"
+  },
+  "tags": {
+    "type": [
+      "TREND"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "威廉鱷魚"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": "ALLIGATOR",
+  "text": {
+    "recognise": "三條往前移的平滑均線：下巴、牙齒、嘴唇。看三條線的排列。",
+    "meaning": "纏在一起是睡覺（沒趨勢），依序張開是有趨勢。",
+    "fails": "三條都很慢，趨勢確認時已走一段。",
+    "use": "指標只給讀數。規則檔列出讀數成立的條件，沒有進場、停損和停利，要和策略或型態一起用。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時比較有用，盤整會來回打臉。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源沒有提供統計數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TA-Lib",
+      "url": "https://ta-lib.org/functions/alligator.html",
+      "read": false
+    },
+    {
+      "site": "StockCharts ChartSchool",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/alligator.md",
+      "read": true
+    },
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000592305/",
+      "read": false
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 2
+                  },
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 1
+                  }
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 1
+                  },
+                  {
+                    "talib": "ALLIGATOR"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "<": [
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 2
+                  },
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 1
+                  }
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "talib": "ALLIGATOR",
+                    "output": 1
+                  },
+                  {
+                    "talib": "ALLIGATOR"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": []
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "chart_pattern.rounding_top",
+  "kind": "CHART_PATTERN",
+  "name": {
+    "zh": "圓弧頂",
+    "en": "Rounding top"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "SHORT"
+    ],
+    "indicators": [
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "上升、走平、再慢慢跌回起漲點，像倒過來的碗。我們的程式用和圓弧底相同的條件，收盤跌破左邊的起漲點才算完成。",
+    "meaning": "買盤慢慢退場。目標價是跌破點減掉弧頂高度。",
+    "fails": "收盤漲回弧頂的一半以上。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP"
+    ],
+    "textbook_text": "長期上升之後。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "數字來自股票的多頭行情，不是加密貨幣。達標率不等於獲利，也沒說停損先到的情況。",
+    "source_statistics": [
+      {
+        "text": "Bulkowski 的歷史統計：向下跌破後只有 14% 走到目標價，20% 沒跌過 5%，平均跌 17%；用整個高度當目標太遠。向上突破反而表現較好，排 2（共 39，1 最好），這條規則沒有收。",
+        "agrees_with_textbook": null,
+        "url": "https://thepatternsite.com/roundingtop.html"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "site": "ThePatternSite",
+      "url": "https://thepatternsite.com/roundingtop.html",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "rounding_top",
+            "direction": "SHORT"
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "chart": {
+            "pattern": "rounding_top",
+            "direction": "SHORT"
+          }
+        },
+        "stop": {
+          "type": "CHART"
+        },
+        "target": {
+          "type": "CHART"
+        },
+        "max_hold_bars": 60,
+        "added_by_us": [
+          "max_hold_bars",
+          "stop"
+        ]
+      }
+    ]
+  }
+}

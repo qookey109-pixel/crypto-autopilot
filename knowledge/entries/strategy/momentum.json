@@ -1,0 +1,211 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.momentum",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "動量",
+    "en": "Momentum"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "動量",
+      "EMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "收盤和 12 根前比，由低變高；放空相反。",
+    "meaning": "價格開始往一個方向累積。",
+    "fails": "動量馬上翻回零的另一邊。",
+    "entry": "12 根動量由負轉正、而且這根收漲，下一根開盤做多；相反放空。12 是 TradingView 指標常見長度，頁面沒列。",
+    "exit": "動量反向穿過零。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。來源沒寫停損。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "有趨勢時。",
+    "tested": "只測過做多的相近版本，不合格。"
+  },
+  "evidence": {
+    "crypto_history": "REJECTED",
+    "references": [
+      "docs/STRATEGY_GENERATION_V0_1.md"
+    ],
+    "note": "crypto 的動能規則稍微不同（漲幅第一次超過 2 到 3 倍 ATR，再加長期趨勢或低波動條件），做多測過 4 小時和日線，都沒通過。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://tw.tradingview.com/support/solutions/43000599883/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "momentum",
+                  "params": {
+                    "period": 12
+                  }
+                },
+                0
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "momentum",
+                  "params": {
+                    "period": 12
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "crosses_above": [
+                {
+                  "series": "momentum",
+                  "params": {
+                    "period": 12
+                  }
+                },
+                0
+              ]
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            {
+              "series": "momentum",
+              "params": {
+                "period": 12
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "crosses_below": [
+                {
+                  "series": "momentum",
+                  "params": {
+                    "period": 12
+                  }
+                },
+                0
+              ]
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "close",
+                  "shift": 1
+                }
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            {
+              "series": "momentum",
+              "params": {
+                "period": 12
+              }
+            },
+            0
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}
