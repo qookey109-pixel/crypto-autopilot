@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>上升通道跌破 · 放空</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 84 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 放空</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,182 29,182 32,182 36,183 40,183 43,183 47,183 51,184 55,184 58,184 62,185 66,185 69,185 73,185 77,186 80,186 84,186 88,186 92,187 95,187 99,180 103,172 106,165 110,158 114,151 117,143 121,136 125,129 129,121 132,114 136,107 140,100 143,104 147,108 151,113 154,117 158,121 162,126 166,130 169,135 173,139 177,143 180,138 184,132 188,127 191,121 195,116 199,111 203,105 206,100 210,94 214,89 217,83 221,78 225,82 228,87 232,91 236,95 240,100 243,104 247,108 251,113 254,117 258,121 262,116 265,111 269,105 273,100 277,94 280,89 284,83 288,78 291,72 295,67 299,61 302,56 306,63 310,69 314,76 317,82 321,89 325,96 328,102 332,109" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 103H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="109" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 109.336364</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#a3302b">停損 118.438224</text>
+<text x="511" y="128">收盤 108.315789</text>
+<text x="511" y="186" font-weight="700" fill="#006b57">目標 98.918182</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>夜星十字 · 放空</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 26 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 放空</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<path d="M36 166V182" stroke="#145a9c" stroke-width="2"/><rect x="28" y="166" width="16" height="16" fill="#145a9c"/>
+<path d="M68 166V187" stroke="#145a9c" stroke-width="2"/><rect x="60" y="166" width="16" height="21" fill="#145a9c"/>
+<path d="M100 173V175" stroke="#145a9c" stroke-width="2"/><rect x="92" y="173" width="16" height="2" fill="#145a9c"/>
+<path d="M132 160V171" stroke="#145a9c" stroke-width="2"/><rect x="124" y="160" width="16" height="11" fill="#145a9c"/>
+<path d="M164 156V167" stroke="#145a9c" stroke-width="2"/><rect x="156" y="159" width="16" height="8" fill="#145a9c"/>
+<path d="M196 159V175" stroke="#bb4a15" stroke-width="2"/><rect x="188" y="159" width="16" height="16" fill="#bb4a15"/>
+<path d="M228 133V170" stroke="#145a9c" stroke-width="2"/><rect x="220" y="136" width="16" height="22" fill="#145a9c"/>
+<path d="M260 67V151" stroke="#145a9c" stroke-width="2"/><rect x="252" y="67" width="16" height="84" fill="#145a9c"/>
+<path d="M292 62V79" stroke="#145a9c" stroke-width="2"/><rect x="284" y="62" width="16" height="2" fill="#145a9c"/>
+<path d="M324 56V98" stroke="#bb4a15" stroke-width="2"/><rect x="316" y="56" width="16" height="42" fill="#bb4a15"/>
+
+<circle cx="324" cy="98" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">末十根 · 藍漲，橘跌</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#a3302b">停損 158.202029</text>
+<text x="511" y="128">收盤 155.38</text>
+<text x="511" y="186" font-weight="700" fill="#006b57">目標 149.735943</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>三個降低的山頂 · 放空</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 86 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 放空</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,182 29,182 32,183 36,183 39,183 43,183 47,184 50,184 54,184 58,184 61,185 65,185 68,185 72,185 76,186 79,186 83,186 86,186 90,187 94,187 97,180 101,174 104,167 108,161 112,154 115,148 119,141 123,135 126,128 130,121 133,115 137,108 141,102 144,95 148,89 151,82 155,76 159,69 162,63 166,56 169,61 173,66 177,71 180,76 184,81 188,86 191,91 195,96 198,101 202,106 206,102 209,98 213,94 216,90 220,86 224,82 227,78 231,74 234,70 238,66 242,71 245,75 249,80 253,84 256,89 260,93 263,98 267,102 271,107 274,111 278,108 281,105 285,102 289,98 292,95 296,92 299,88 303,85 307,82 310,79 314,85 318,91 321,96 325,102 328,108 332,114" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 113H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="114" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 108.7</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#a3302b">停損 115.924044</text>
+<text x="511" y="128">收盤 108.45</text>
+<text x="511" y="186" font-weight="700" fill="#006b57">目標 97.1</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>
