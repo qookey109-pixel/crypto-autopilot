@@ -19,7 +19,7 @@
 <path d="M324 160V187" stroke="#145a9c" stroke-width="2"/><rect x="316" y="160" width="16" height="23" fill="#145a9c"/>
 
 <circle cx="324" cy="160" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
-<text x="20" y="230" font-size="17" fill="#533a98">末十根 · 藍漲，橙跌</text>
+<text x="20" y="230" font-size="17" fill="#533a98">末十根 · 藍漲，橘跌</text>
 <path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
 <path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
 <circle cx="392" cy="122" r="5" fill="#15263e"/>
