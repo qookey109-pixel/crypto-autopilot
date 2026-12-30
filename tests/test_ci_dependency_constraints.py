@@ -86,7 +86,10 @@ class CIDependencyConstraintsTests(unittest.TestCase):
         ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("python -m pip install -c requirements/ci-constraints.txt ruff", ci)
         self.assertIn("ruff check src tests scripts", ci)
-        self.assertLess(ci.index("ruff check src tests scripts"), ci.index("python -m unittest discover"))
+        self.assertLess(
+            ci.index("ruff check src tests scripts"),
+            ci.index("unittest.defaultTestLoader.discover('tests')"),
+        )
 
     def test_type_visibility_is_nonblocking_and_python_313_only(self) -> None:
         ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
@@ -124,7 +127,8 @@ class CIDependencyConstraintsTests(unittest.TestCase):
             "if: ${{ matrix.python-version == '3.12' }}",
             ci,
         )
-        self.assertEqual(ci.count("python -m unittest discover -s tests -v"), 1)
+        self.assertNotIn("python -m unittest discover -s tests -v", ci)
+        self.assertEqual(ci.count("unittest.defaultTestLoader.discover('tests')"), 1)
         self.assertEqual(ci.count("python -m pytest tests -q"), 1)
         self.assertIn("Full test suite (pytest)", ci)
 

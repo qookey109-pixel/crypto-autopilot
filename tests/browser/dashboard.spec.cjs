@@ -270,13 +270,13 @@ test("served dashboard content hash matches the exact build", async ({ request, 
   test.skip(!expected, "PLAYWRIGHT_EXPECTED_CONTENT_HASH is not set outside CI");
   expect(expected).toMatch(/^[0-9a-f]{64}$/);
 
-  // Pages may return the previous successful deployment for longer than 30s
+  // Pages may return the previous successful deployment for longer than 2m
   // after deploy-pages reports success. Keep an exact hash gate, never accept
   // an older/mismatched/HTTP-error response as successful publication.
   // Scope the extra time to this one test, not the whole browser suite.
-  test.setTimeout(150_000);
+  test.setTimeout(270_000);
   await expect.poll(() => probePublishedContentHash(request, baseURL), {
-    timeout: 120_000,
+    timeout: 240_000,
     intervals: [500, 1_000, 2_000, 5_000],
   }).toBe(expected);
 });
