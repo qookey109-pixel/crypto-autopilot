@@ -1,0 +1,401 @@
+{
+  "schema": "qookey-knowledge-study-paths-v0.1",
+  "status": "RESEARCH_ONLY",
+  "evidence": {
+    "definition": "定義與計算",
+    "hypothesis": "待驗證假說",
+    "record": "既有研究結果"
+  },
+  "sections": [
+    {
+      "id": "participants",
+      "title": "主力行為與量價證據",
+      "focus": "先找可以觀察的成交、換手和價位變化，再問吸籌、洗盤、拉抬或派發哪一種解釋較符合資料。",
+      "scope": "匿名成交無法直接辨認帳戶。每個標籤都要附上另一種合理解釋，證據不足時保留未定。",
+      "example": "教學情境｜箱體 98 至 104，向下試探至 97 又收回。若後續回測守住 98，可比較收回後與未收回兩組的表現。若只有一根影線，先記觀察，沒有足夠資訊指定主力身分或交易方向。",
+      "items": [
+        {
+          "topic": "inventory_proxy",
+          "evidence": "hypothesis",
+          "invalid_if": "僅憑高成交量就推算某個帳戶的淨買入量，或把事件之後才知道的支撐畫回去。"
+        },
+        {
+          "topic": "shakeout_retest",
+          "evidence": "hypothesis",
+          "invalid_if": "第二次已連續收在支撐下方，卻仍以第一次反彈判斷洗盤完成。"
+        },
+        {
+          "topic": "markup_participation",
+          "evidence": "hypothesis",
+          "invalid_if": "乙的報價已停滯，或其中一側報的是指數價，不能據此認定有人拉抬。"
+        },
+        {
+          "topic": "distribution_recovery",
+          "evidence": "hypothesis",
+          "invalid_if": "阻力隨事後高點移動，或只看賣壓而未記錄價格能否重新站回。"
+        },
+        {
+          "topic": "reloaded_quote",
+          "evidence": "hypothesis",
+          "invalid_if": "混用主動賣與被動賣、統計中斷，或把其他交易所的委託識別碼規則直接套用。"
+        },
+        {
+          "topic": "large_trade_threshold",
+          "evidence": "definition",
+          "invalid_if": "用未來全期分位數回選早期交易，或將每筆大額成交都當作一個獨立大戶。"
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "SMC 市場結構",
+      "focus": "聰明錢概念（SMC）在這裡只用來描述價格結構。BOS 用於順勢突破，CHoCH 用於首次反向破壞。先指定波段尺度、已確認的轉折與收盤條件。",
+      "scope": "術語採明示的教學慣例。不同軟體的極值寬度、影線判準和轉折確認時間並不相同，不能合併成同一個樣本。",
+      "example": "模擬推導｜已確認前高 110，收盤突破後回測守住。假設次根可在 111 成交，以回測低點 108 下方 1 單位作失效價 107，風險距離 4。示範用 2R 得目標 119。若次根已跳到 120，原價位計畫失效。未扣費，這些數值不會寫入交易設定。",
+      "items": [
+        {
+          "topic": "swing_bos",
+          "evidence": "definition",
+          "invalid_if": "尚未確立原趨勢，或在確認前就將未來才知道的波段當突破線。"
+        },
+        {
+          "topic": "choch_protected_low",
+          "evidence": "definition",
+          "invalid_if": "把第一次反向破線直接當成下降趨勢完成，或用同一根還沒確認的低點重設門檻。"
+        },
+        {
+          "topic": "nested_pivots",
+          "evidence": "definition",
+          "invalid_if": "短、長尺度共用同一串事後轉折，或將同一根突破算成兩次獨立證據。"
+        },
+        {
+          "topic": "equal_extremes",
+          "evidence": "hypothesis",
+          "invalid_if": "逐點放寬容差直到涵蓋事後高點，或把流動性誘導當作已查證的行為。"
+        },
+        {
+          "topic": "gap_revisit",
+          "evidence": "definition",
+          "invalid_if": "將跳過整段區間當成每一檔都成交，或把形成當根算成首次回訪。"
+        },
+        {
+          "topic": "ob_gap_overlap",
+          "evidence": "hypothesis",
+          "invalid_if": "兩個標籤源於同一段價格跳動，卻直接把成功機率相乘或加倍。"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "訂單流與成交量足跡",
+      "focus": "先辨認資料源對買賣方向的定義，分清實際成交、掛單更新與由較小週期估計的方向。",
+      "scope": "只有 OHLCV 時無法還原精確主動買賣量。不同交易所、線性與反向合約先統一單位，再評估是否能合併。",
+      "example": "教學情境｜若某價的主動買量很大但報價未抬高，先查賣方是否持續補量。若下一段價位迅速上移，原本的承接可能已耗盡，不能把量差當成固定方向的進場訊號。",
+      "items": [
+        {
+          "topic": "aggressor_delta",
+          "evidence": "definition",
+          "invalid_if": "把同一筆從掛單方和吃單方各記一次，或將另一交易所的方向定義直接套入。"
+        },
+        {
+          "topic": "cvd_anchor",
+          "evidence": "definition",
+          "invalid_if": "兩張圖的重置時間或方向估算法不同，卻把折線落差判為市場背離。"
+        },
+        {
+          "topic": "footprint_diagonal",
+          "evidence": "definition",
+          "invalid_if": "將缺檔補零再報無限大，或放大圖表後改變合併檔數卻沿用原門檻。"
+        },
+        {
+          "topic": "absorption_location",
+          "evidence": "hypothesis",
+          "invalid_if": "用成交量差代替包含新增、撤單的委託流失衡，或由一個窗口直接斷言反轉。"
+        },
+        {
+          "topic": "exhaustion_vs_absorption",
+          "evidence": "hypothesis",
+          "invalid_if": "交易暫停或場內深度突然改變，使前後窗口不可比。低成交量也可能來自資料缺口。"
+        },
+        {
+          "topic": "flow_markout",
+          "evidence": "definition",
+          "invalid_if": "以整段後來的最佳價取代固定時點，或把中間價變動直接當成可實現的平倉利潤。"
+        }
+      ]
+    },
+    {
+      "id": "rotation",
+      "title": "選幣、板塊輪動與排名",
+      "focus": "把相對強弱、選幣能力、換手成本和板塊配置拆開評估，保留每個時點當時可見的幣種池。",
+      "scope": "同一代幣可屬多個類別。類別名稱、合約映射與權重需保存當時版本。所有比較只用當時能交易的標的。",
+      "example": "模擬推導｜兩種選法報酬一樣時，另比換手、集中度與可成交量。若原持有 A、B，新名單 A、C，等權換一個位置是一半資產換手，實際包含賣出 B 和買入 C 兩邊成本。",
+      "items": [
+        {
+          "topic": "sector_overlap",
+          "evidence": "definition",
+          "invalid_if": "拿今天的熱門分類套回去年，或把重疊板塊市值加總當作全市場。"
+        },
+        {
+          "topic": "leader_concentration",
+          "evidence": "definition",
+          "invalid_if": "剔除最大幣後板塊轉負，卻仍把原報酬解釋成全面輪動。"
+        },
+        {
+          "topic": "rank_ic",
+          "evidence": "definition",
+          "invalid_if": "把數百個同日幣種當作數百個獨立交易日，或用同一幣跨時間的百分位代替橫截面名次。"
+        },
+        {
+          "topic": "topk_precision",
+          "evidence": "definition",
+          "invalid_if": "基準從不同幣池抽取，或移除預測後才下架的幣，導致分母改變。"
+        },
+        {
+          "topic": "rank_turnover",
+          "evidence": "definition",
+          "invalid_if": "忽略價格漂移、現金與資金流，或用已經扣過雙邊費用的報酬再扣一次。"
+        },
+        {
+          "topic": "rotation_attribution",
+          "evidence": "definition",
+          "invalid_if": "把重疊板塊重複加權，或用期末權重解釋已經發生的上漲。"
+        }
+      ]
+    },
+    {
+      "id": "forecast",
+      "title": "AI 預測模型與區間",
+      "focus": "先定義要預測的是價格、方向、區間或價位先後順序，再比較 Kronos、TimesFM 與簡單基準。",
+      "scope": "模型版本、輸入欄位、允許看到的時間、預測期限和失敗比例必須一起保存。精度改善不等於扣除成本後獲利。",
+      "example": "教學情境｜同樣預報一小時後為 102，若目前 100，期間可能先到 96 再回升，也可能直接漲到 102。兩條路徑的終點相同，對停損 98 的模擬結論卻不同。",
+      "items": [
+        {
+          "topic": "model_input_contract",
+          "evidence": "definition",
+          "invalid_if": "把專案這一次使用的欄位誤寫成模型永遠的能力限制，或讓其中一個模型多看到未來一根。"
+        },
+        {
+          "topic": "naive_error_skill",
+          "evidence": "definition",
+          "invalid_if": "基準誤差為零時仍做除法，或讓基準涵蓋所有時段而模型只評容易的時段。"
+        },
+        {
+          "topic": "quantile_coverage",
+          "evidence": "definition",
+          "invalid_if": "把每個時間點的中央區間當成整段價格路徑都有 80% 機會留在其中，或把上下界直接當停損停利。"
+        },
+        {
+          "topic": "path_first_touch",
+          "evidence": "definition",
+          "invalid_if": "只有平均路徑、只存終點，或同根雙觸卻沒有更細時間資料時，無法識別真實先後。"
+        },
+        {
+          "topic": "forecast_missingness",
+          "evidence": "definition",
+          "invalid_if": "看完真實答案才替缺報挑最有利的估值，或把失敗次數從母體直接刪掉。"
+        },
+        {
+          "topic": "ensemble_errors",
+          "evidence": "hypothesis",
+          "invalid_if": "用評估期挑權重，或將兩個模型的分位數簡單平均後直接宣稱得到等權混合分布的分位數。"
+        }
+      ]
+    },
+    {
+      "id": "casebook",
+      "title": "六個未通過驗證的專案案例",
+      "focus": "讀既有報告時，先問比較對象、樣本期間、預先規定的門檻和未通過的原因，再看最吸引人的單一數字。",
+      "scope": "只引用保存過的歷史結果。未開啟區間維持未開啟。研究結論限原版本、資料和成本假設，不能推廣成所有市場的通則。",
+      "example": "閱讀示例｜把「勝過持有全部幣種」「勝過隨機選幣」「每年都獲利」分成三個問題。同一份研究可以在前兩個問題得到肯定，仍未通過第三個條件。",
+      "items": [
+        {
+          "topic": "historical_forecast_gate",
+          "evidence": "record",
+          "invalid_if": "把 0/9 誤讀成九次價格全猜錯，或宣稱另一個輸入版本、不同時段也必定失敗。"
+        },
+        {
+          "topic": "state_placebo",
+          "evidence": "record",
+          "invalid_if": "只和現金比就宣稱辨識行情有效，或把百分位 23.4 誤填為年報酬或交易勝率。"
+        },
+        {
+          "topic": "rotation_control",
+          "evidence": "record",
+          "invalid_if": "事後只留下兩年都賺的四組，或將排名檢定的 p 值移給帳戶獲利檢定。"
+        },
+        {
+          "topic": "model_paired_controls",
+          "evidence": "record",
+          "invalid_if": "用最好的隨機對照估計一般隨機選幣的預期收益，或把模型數當作獨立市場數。"
+        },
+        {
+          "topic": "retracement_placebo",
+          "evidence": "record",
+          "invalid_if": "只展示一次碰到 61.8% 就反彈的圖，卻沒有同樣波段上的其他比例和失敗樣本。"
+        },
+        {
+          "topic": "carry_hard_gate",
+          "evidence": "record",
+          "invalid_if": "事後把每年獲利改成總計獲利就算通過，或在沒有年度拆解時指定單一虧損來源。"
+        }
+      ]
+    },
+    {
+      "id": "wyckoff",
+      "title": "威科夫理論與區間事件",
+      "focus": "先畫出暫定區間，再依序記下賣壓、反彈、回測、突破與回踩。先前趨勢和後續確認會改變事件的解釋。",
+      "scope": "階段是用來整理觀察的假說。區間可能缺少某個典型事件，不能補畫。區間與門檻的數字是教學設定。",
+      "example": "模擬推導｜區間 90 至 100，上破後縮量回踩，低點 99，收回 101。若下一根假設成交 101，以回踩低點下方一單位 98 作失效價，距離 3。先前阻力 107 只提供 2R 的毛空間。若成交跳到 104，原目標只剩 0.5R。未計手續費或滑價。",
+      "items": [
+        {
+          "topic": "wy_range_seed",
+          "evidence": "hypothesis",
+          "invalid_if": "看到整段底部之後，回頭挑最低與最高價當成更早就知道的兩條線。"
+        },
+        {
+          "topic": "wy_secondary_test",
+          "evidence": "hypothesis",
+          "invalid_if": "回測恰逢資料缺段或交易暫停，將低量誤當賣壓消失。"
+        },
+        {
+          "topic": "wy_spring_sequence",
+          "evidence": "hypothesis",
+          "invalid_if": "把所有跌破後收回都算成已確認的累積尾聲，或只保留後來上漲的例子。"
+        },
+        {
+          "topic": "wy_sos_lps",
+          "evidence": "hypothesis",
+          "invalid_if": "回踩放量跌回舊箱體，仍用第一次突破的強勢訊號解釋後續。"
+        },
+        {
+          "topic": "wy_distribution_upthrust",
+          "evidence": "hypothesis",
+          "invalid_if": "沒有前段區間與後續證據，僅憑一根長上影宣稱派發結束。"
+        },
+        {
+          "topic": "wy_sow_lpsy",
+          "evidence": "hypothesis",
+          "invalid_if": "只看盤中回升最高點而忽略收盤已重新站穩舊區間，或視每次小反彈為同一事件。"
+        }
+      ]
+    },
+    {
+      "id": "breadth",
+      "title": "市場廣度與參與程度",
+      "focus": "廣度回答「有多少標的一起動」。先固定幣池、報價幣、日界線、歷史長度與缺價處理，才比較不同天的數字。",
+      "scope": "傳統股票的廣度方法可作為研究起點。這裡的幣種窗口是教學參數，沒有把股市門檻當成加密市場的歷史結論。",
+      "example": "教學情境｜BTC 創高，幣池中僅三成站上中期均線。先查成分更換、穩定幣和包裝幣，再查看短中期廣度。少數幣領漲和即將全面下跌是兩個不同的假說。",
+      "items": [
+        {
+          "topic": "breadth_universe",
+          "evidence": "definition",
+          "invalid_if": "把沒有報價當成平盤，或更換分母後繼續套同一條判讀門檻。"
+        },
+        {
+          "topic": "advance_decline_path",
+          "evidence": "definition",
+          "invalid_if": "忽略大量新上市標的使母體翻倍，直接用絕對家數宣稱市場力道維持不變。"
+        },
+        {
+          "topic": "above_average_matrix",
+          "evidence": "definition",
+          "invalid_if": "20 日分母納入大量新幣，100 日卻排除新幣，直接拿兩個比例相減解讀。"
+        },
+        {
+          "topic": "high_low_denominators",
+          "evidence": "definition",
+          "invalid_if": "只報 90% 而不列 10 枚的極值分母，或把剛上市兩天的高價當成一年新高。"
+        },
+        {
+          "topic": "breadth_volume_split",
+          "evidence": "hypothesis",
+          "invalid_if": "跨幣直接相加未換算的枚數，或把負值當成市場淨流出 6 億。"
+        },
+        {
+          "topic": "breadth_divergence",
+          "evidence": "hypothesis",
+          "invalid_if": "只挑發生崩跌之前的背離，忽略背離持續很久而價格仍走高的事件。"
+        }
+      ]
+    },
+    {
+      "id": "options",
+      "title": "選擇權與波動率",
+      "focus": "每筆資料要保存交易所、標的、到期時間、履約價、買賣權別、報價幣、乘數和估值時間。先對齊這些條件，再比較波動率和曝險。",
+      "scope": "下列數字是簡化的線性報價算例。加密選擇權的計價、結算與 Delta 定義依合約而異。無持有人方向資訊時不能還原造市商部位。",
+      "example": "教學情境｜同到期的買權與賣權可以同時變貴。先拆標的價格移動、波動率變化和時間耗損，再問是否有方向資訊。若價差太寬，先報可觀察範圍，不給單點估值。",
+      "items": [
+        {
+          "topic": "implied_realized_vol",
+          "evidence": "definition",
+          "invalid_if": "把過去一個月的實現值當成未來一個月已知答案，或把 IV 差額直接當收益。"
+        },
+        {
+          "topic": "volatility_move",
+          "evidence": "definition",
+          "invalid_if": "把一個標準差當保證區間、方向目標或停損上限。重大跳空時平方根縮放可能不適用。"
+        },
+        {
+          "topic": "risk_reversal_sign",
+          "evidence": "definition",
+          "invalid_if": "混用不同月份或一側的過期報價，或把避險需求直接翻譯成幣價必跌。"
+        },
+        {
+          "topic": "option_curve",
+          "evidence": "definition",
+          "invalid_if": "把兩個 ATM 單點當成整張波動率曲面，或在分子為負時取絕對值硬算。"
+        },
+        {
+          "topic": "pcr_denominators",
+          "evidence": "definition",
+          "invalid_if": "看不到發起方與開平倉資訊卻把買賣雙方成交解釋為新增看空押注。"
+        },
+        {
+          "topic": "option_gamma_local",
+          "evidence": "definition",
+          "invalid_if": "把全市場未平倉量全部指定為同方向持倉，據此宣稱已知造市商淨 Gamma。"
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "title": "總體經濟公告與事件研究",
+      "focus": "將已知共識、初次公布值、後續修正值、消息到達時間和價格反應放在同一張時間表。所有算例都是假設數字。",
+      "scope": "用實際公告與資料送達時間，原始時區、UTC 和台北時間都要能查回。政策預期與行情反應要分開，避免事後歸因。",
+      "example": "教學情境｜資料在台北 20:30:00 公布，研究端 20:30:04 才收到。前四秒可用來研究市場反應，但不能當成收到訊息後可成交的價格。若只有分鐘棒，標記秒級順序未知。",
+      "items": [
+        {
+          "topic": "inflation_surprise",
+          "evidence": "definition",
+          "invalid_if": "用年增率去減月增預期，或拿公告後更新的數字當成事前共識。"
+        },
+        {
+          "topic": "payroll_revision",
+          "evidence": "definition",
+          "invalid_if": "將自訂摘要冒充官方本月新增就業，或把失業率方向不同當成資料一定錯誤。"
+        },
+        {
+          "topic": "rate_expectation",
+          "evidence": "definition",
+          "invalid_if": "取會後的即時機率計算會前意外，或將 −5 基點機械換算成 BTC 漲幅。"
+        },
+        {
+          "topic": "fomc_windows",
+          "evidence": "definition",
+          "invalid_if": "將數週後才發布的紀錄文字加入決策當刻的特徵，或把同一分鐘的波動分別歸功於兩個消息。"
+        },
+        {
+          "topic": "release_clock",
+          "evidence": "definition",
+          "invalid_if": "全年固定加十二小時，或將公佈前最後一筆行情冒充公佈後的可成交價格。"
+        },
+        {
+          "topic": "vintage_event_control",
+          "evidence": "hypothesis",
+          "invalid_if": "看完結果才挑最有利的分鐘數，或用最終修訂值重建當時的市場反應。"
+        }
+      ]
+    }
+  ]
+}

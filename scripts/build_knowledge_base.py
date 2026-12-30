@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -157,7 +158,65 @@ def study_link(key: str, entries: Mapping[str, Any], guide: Mapping[str, Any]) -
     return f"[{name}]({path})"
 
 
-def study_page(group: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapping[str, Any]) -> str:
+def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("duplicate key in paths.json")
+    return data
+
+
+def study_paths(
+    document: Mapping[str, Any], guide: Mapping[str, Any]
+) -> tuple[str, dict[str, tuple[str, str, str]]]:
+    """Build a navigation view, never a second set of topics or trading rules."""
+    if (set(document) != {"schema", "status", "evidence", "sections"}
+            or document["schema"] != "qookey-knowledge-study-paths-v0.1"
+            or document["status"] != "RESEARCH_ONLY"
+            or set(document["evidence"]) != {"definition", "hypothesis", "record"}
+            or not document["sections"]):
+        raise ValueError("invalid study paths")
+    topics = {t["id"]: (g["id"], t["question"]) for g in guide["groups"] for t in g["topics"]}
+    menu: list[str] = []
+    lines: list[str] = []
+    seen: set[str] = set()
+    notes: dict[str, tuple[str, str, str]] = {}
+    for section in document["sections"]:
+        slug, title = section["id"], section["title"]
+        if (set(section) != {"id", "title", "focus", "scope", "example", "items"}
+                or not re.fullmatch("[a-z][a-z0-9_]*", slug) or slug in seen
+                or not section["items"] or not all(section[k].strip() for k in
+                                                  ("title", "focus", "scope", "example"))):
+            raise ValueError(f"invalid or duplicate section: {slug}")
+        seen.add(slug)
+        menu.append(f"- [{title}](#path-{slug})")
+        lines.extend([
+            f'<a id="path-{slug}"></a>', "", "## " + title, "", section["focus"], "",
+            "**判讀限制**　" + section["scope"], "", "> " + section["example"], "",
+        ])
+        for item in section["items"]:
+            key = item["topic"]
+            label = document["evidence"].get(item["evidence"])
+            if (set(item) != {"topic", "evidence", "invalid_if"} or key not in topics
+                    or key in notes or not label or not item["invalid_if"].strip()):
+                raise ValueError(f"invalid or duplicate study reference: {key}")
+            group, question = topics[key]
+            lines.append(f"- [{question}]({group}.md#note-{key})　{label}")
+            notes[key] = (slug, label, item["invalid_if"])
+        lines.extend(["", "[回主題目錄](#topics)", ""])
+    intro = [
+        "# 研究實例導讀", "", GENERATED, "",
+        "[回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)", "",
+        f"這裡整理 {len(seen)} 個主題、{len(notes)} 題。每題可查方法、算例、核對方式、判讀限制與來源。"
+        "教材中的數字只供驗算。既有研究維持原結論。", "",
+        '<a id="topics"></a>', "", "## 主題", "",
+    ]
+    return "\n".join([*intro, *menu, "", *lines]), notes
+
+
+def study_page(
+    group: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapping[str, Any],
+    notes: Mapping[str, tuple[str, str, str]],
+) -> str:
     lines = [
         "# " + group["title"], "", GENERATED, "",
         "[回總目錄](../README.md) · [研究索引](index.json)", "", group["summary"], "",
@@ -165,11 +224,19 @@ def study_page(group: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapp
     if group["id"] == "prediction":
         lines.extend(["[查 43 欄的輸入、週期與縮放](features.md)", ""])
     for topic in group["topics"]:
-        lines.extend([
-            "## " + topic["question"], "", topic["method"], "",
-            "> " + topic["example"], "", "**核對方式**　" + topic["check"], "",
-            "延伸查閱　" + " · ".join(study_link(k, entries, guide) for k in topic["refs"]), "",
-        ])
+        key = topic["id"]
+        note = notes.get(key)
+        if note:
+            lines.extend([f'<a id="note-{key}"></a>', ""])
+        lines.extend(["## " + topic["question"], ""])
+        if note:
+            lines.extend([f"**{note[1]}** · [回導讀](paths.md#path-{note[0]})", ""])
+        lines.extend([topic["method"], "", "> " + topic["example"], "",
+                      "**核對方式**　" + topic["check"], ""])
+        if note:
+            lines.extend(["**判讀限制**　" + note[2], ""])
+        refs = " · ".join(study_link(k, entries, guide) for k in topic["refs"])
+        lines.extend(["延伸查閱　" + refs, ""])
     if group["id"] == "failures":
         lines.extend(["""## 查回既有未通過紀錄
 
@@ -232,6 +299,12 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 <!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
 
 先選一個問題。要查型態和指標的計算方式，從四類規則開始。要判斷一次研究是否可靠，請看下面的六類研究筆記。
+
+## 按主題查
+
+[10 個主題與 60 題研究實例](research/paths.md) · [主題索引](research/paths.json)
+
+先看市場結構或選幣方法，再查算例、判斷限制與原始資料。每題標明是計算方法、待驗證假說或既有研究結果。
 
 ## 從實例查
 
@@ -551,8 +624,10 @@ def outputs(root: Path) -> dict[Path, str]:
     guide, features = load_research(root, entries)
     files[base / "README.md"] = readme(entries, guide)
     study = base / "research"
+    paths = json.loads((study / "paths.json").read_text("utf-8"), object_pairs_hook=unique_fields)
+    files[study / "paths.md"], notes = study_paths(paths, guide)
     for group in guide["groups"]:
-        files[study / f"{group['id']}.md"] = study_page(group, entries, guide)
+        files[study / f"{group['id']}.md"] = study_page(group, entries, guide, notes)
     files[study / "features.md"] = feature_page(features, entries, guide)
     files.update(atlas_outputs(root, entries))
     return files

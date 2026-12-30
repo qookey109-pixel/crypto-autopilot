@@ -85,3 +85,35 @@
 **核對方式**　用另一個可觀察報價交叉核對時間和價差。若換匯市場停擺，只報情境區間並標明估值缺口，不能假定隨時能按面額兌換。
 
 延伸查閱　[穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-volatility_move"></a>
+
+## 年化 IV 60%，換算一天的波動尺度是多少？
+
+**定義與計算** · [回導讀](paths.md#path-options)
+
+在波動率近似固定且報酬變異隨時間線性增加的示意假設下，期間波動尺度約為年化 IV 乘以期間年數的平方根。乘上現價可得一階的價格變動尺度。
+
+> 以 365 天制、現價 100 計算，60% ÷ √365 約 3.14%，對應 3.14 單位。七天約為 60% × √(7 ÷ 365)＝8.31%。
+
+**核對方式**　檢查實際剩餘小時數和報價的年化慣例。用相同時長樣本量測超越此尺度的頻率。
+
+**判讀限制**　把一個標準差當保證區間、方向目標或停損上限。重大跳空時平方根縮放可能不適用。
+
+延伸查閱　[CME 波動率的時間尺度](https://www.cmegroup.com/education/courses/introduction-to-options/discover-options-volatility) · [OIC 波動率與選擇權價格](https://www.optionseducation.org/advancedconcepts/volatility-the-greeks)
+
+<a id="note-option_gamma_local"></a>
+
+## Delta 與 Gamma 如何解釋同一口選擇權曝險改變？
+
+**定義與計算** · [回導讀](paths.md#path-options)
+
+Delta 描述標的微小變動時權利金的一階敏感度，Gamma 描述 Delta 隨標的價格的變動率。在其他因素固定、價格小幅移動下，更新後 Delta 約為原 Delta＋Gamma×標的變動。
+
+> 假設每單位 Delta 0.40、Gamma 0.03，標的上升 2，估計 Delta 變 0.46。權利金二階變化約 0.40×2＋0.5×0.03×2²＝0.86 單位，尚未乘合約乘數。
+
+**核對方式**　先核對 Gamma 是每一元或每百分比變動，以及部位正負。接近到期、變動大或 IV 改變時要重新估值。
+
+**判讀限制**　把全市場未平倉量全部指定為同方向持倉，據此宣稱已知造市商淨 Gamma。
+
+延伸查閱　[OIC Gamma 定義](https://www.optionseducation.org/advancedconcepts/gamma) · [OIC 選擇權敏感度](https://www.optionseducation.org/advancedconcepts/understanding-options-greeks) · [未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html)

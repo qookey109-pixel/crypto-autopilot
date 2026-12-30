@@ -85,3 +85,115 @@
 **核對方式**　重算延遲一個快照、撤去最佳檔、深度減半三種情境。分開報告可成交比例和已成交均價，不能用最後可見價補完缺量。
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-reloaded_quote"></a>
+
+## 一檔只掛 20 枚，為什麼能在同一價成交 85 枚？
+
+**待驗證假說** · [回導讀](paths.md#path-participants)
+
+固定一個價格和連續時間窗，計起始可見量、該檔被動成交量與期末可見量。在事件完整且同一報價側的假設下，成交量＋期末量−起始量是可見補量與隱藏供給合計扣掉撤量後的差。
+
+> 賣檔起始 20，累計成交 85，期末仍有 10。至少要有 75 枚額外供給才能對帳。可能是多人補單，也可能有隱藏量。
+
+**核對方式**　若有逐筆委託識別碼，檢查補量與優先序是否符合該場所的委託機制。只有深度快照時不推斷同一人。
+
+**判讀限制**　混用主動賣與被動賣、統計中斷，或把其他交易所的委託識別碼規則直接套用。
+
+延伸查閱　[CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades)
+
+<a id="note-gap_revisit"></a>
+
+## FVG 回訪時，碰邊、中點和完全填補如何分開？
+
+**定義與計算** · [回導讀](paths.md#path-structure)
+
+先引用原三棒規則畫出價格區間。若自上向下回訪，填補比例為 (上界−回訪最低價) ÷ 區間寬度，限制在 0 到 1。向上回訪則從下界算起。
+
+> 區間 100 至 104。回訪最低到 103、102、99，依序為 25%、50%、100%。僅碰 104 是接觸，深入比例仍為零。
+
+**核對方式**　從型態確認後的下一根才開始追蹤。另列觸邊、半填、全填各自的首次時間，跳空越過要單獨記錄。
+
+**判讀限制**　將跳過整段區間當成每一檔都成交，或把形成當根算成首次回訪。
+
+延伸查閱　[公允價值缺口（FVG）](../entries/chart_pattern/fair_value_gap.md) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-aggressor_delta"></a>
+
+## 成交紀錄的買賣標籤怎麼換成 Delta？
+
+**定義與計算** · [回導讀](paths.md#path-flow)
+
+本庫採主動買量減主動賣量。先查 side 指誰。例如 Coinbase Exchange 的逐筆成交欄位表示掛單方，掛單方為賣時，主動方為買。找不到方向的成交另列未知量。
+
+> 同單位三筆，掛單方依序為賣 7、買 4、賣 2。主動買量是 9，主動賣量是 4，Delta＝＋5。若直接照欄位加減會得到 −5。
+
+**核對方式**　用一筆已知撮合核對符號。按同一交易所、商品與成交編號去重，並核對已分類量加未知量等於總量。
+
+**判讀限制**　把同一筆從掛單方和吃單方各記一次，或將另一交易所的方向定義直接套入。
+
+延伸查閱　[Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-cvd_anchor"></a>
+
+## CVD 跨日歸零，線突然下跌代表賣壓嗎？
+
+**定義與計算** · [回導讀](paths.md#path-flow)
+
+累積成交量差 CVD 是從固定起點累加每段 Delta。保存起算時點、重置規則和資料來源。逐筆分類與用小週期漲跌估量的曲線分開。
+
+> 三段量差為 ＋8、−3、＋4。不中斷的累積值是 8、5、9。若第三段重新起算，顯示 4。從 5 跳到 4 是重設基準的結果，該段主動買量仍較多。
+
+**核對方式**　在兩個共同時間點相減前確認中間沒有重置或缺報。對比不同日界線下的區間量差，不比絕對起算值。
+
+**判讀限制**　兩張圖的重置時間或方向估算法不同，卻把折線落差判為市場背離。
+
+延伸查閱　[TradingView 累積成交量差](https://www.tradingview.com/support/solutions/43000725058-cumulative-volume-delta/) · [Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades)
+
+<a id="note-footprint_diagonal"></a>
+
+## 足跡圖的對角失衡，分母應取哪一檔？
+
+**定義與計算** · [回導讀](paths.md#path-flow)
+
+這裡沿用 TradingView 的對角比較。某價主動買量除以下一個較低價位的主動賣量。賣方判定反向，與上一個較高價位的買量比較。價位合併寬度須固定。
+
+> 101 元有買量 90，100 元賣量 20，101 元賣量 60。對角比是 4.5，同價比是 1.5。採示範門檻 3 倍時只有前者越過。
+
+**核對方式**　先驗證對角兩檔都存在。分母為零時留旗標，再用最低成交量排除一兩筆小額造成的巨大比值。
+
+**判讀限制**　將缺檔補零再報無限大，或放大圖表後改變合併檔數卻沿用原門檻。
+
+延伸查閱　[成交量足跡圖的計算](https://www.tradingview.com/support/solutions/43000726164-volume-footprint-charts-a-complete-guide/) · [Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades)
+
+<a id="note-rank_turnover"></a>
+
+## 排名只差一名，換來換去會消耗多少成本？
+
+**定義與計算** · [回導讀](paths.md#path-rotation)
+
+以前一期部位按最新價格更新後的權重為起點。完全投資且不加槓桿時，單邊換手率為各權重變動絕對值總和的一半。計費要用實際買賣合計。
+
+> A、B 各半改為 A、C 各半。單邊換手為 50%，實際賣出與買入合計為資產的 100%。若每邊按成交額收 8 基點，總成本為資產的 8 基點。
+
+**核對方式**　用相同名單大小比較每期嚴格換榜與允許舊持倉多留幾名的做法，將減少的費用和錯過的報酬並列。
+
+**判讀限制**　忽略價格漂移、現金與資金流，或用已經扣過雙邊費用的報酬再扣一次。
+
+延伸查閱　[選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [MSCI 單邊與雙邊換手率](https://www.msci.com/documents/1296102/1336482/Introducing_MSCI_IndexMetrics.pdf/23cbc36f-cf2c-4bf0-96c3-206eecdfdf6d#page=27)
+
+<a id="note-release_clock"></a>
+
+## 美東早上 8:30 的公告，台北每次都是晚上 8:30 嗎？
+
+**定義與計算** · [回導讀](paths.md#path-macro)
+
+保存公告日和 America/New_York 時區，再換算 UTC 及 Asia/Taipei。資料發布、首次接收和第一個可用雙邊報價需分開。只有預定時間時不能當成已收到。
+
+> 假設官方時間 08:30。美東夏令時間 UTC−4 時對應台北 20:30，標準時間 UTC−5 則為台北 21:30。若 21:30:07 才有雙邊報價，不能用 21:30:00 的舊價當成交。
+
+**核對方式**　按事件日期核對官方日曆，另記延後公布與系統延遲。檢查棒的時間代表開盤還是收盤。
+
+**判讀限制**　全年固定加十二小時，或將公佈前最後一筆行情冒充公佈後的可成交價格。
+
+延伸查閱　[美國 CPI 官方發布日曆](https://www.bls.gov/schedule/news_release/cpi.htm) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
