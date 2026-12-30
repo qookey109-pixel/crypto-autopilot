@@ -1,6 +1,6 @@
 """Write the readable pages and the index of the knowledge base from its entry files.
 
-The JSON entry is the only source. Run without arguments after changing an entry, or with
+The rule entries and the separate research JSON are the sources. Run without arguments after changing an entry, or with
 --check to fail when a page or the index is out of date. No network and no TA-Lib needed.
 """
 
@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from crypto_autopilot.knowledge.entries import KINDS, index_row, load_entries
+from crypto_autopilot.knowledge.research import SCALES, load_research
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND_NAMES = {
@@ -141,32 +142,120 @@ def page(entry: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def readme(entries: Mapping[str, Mapping[str, Any]]) -> str:
-    rows = list(entries.values())
+GENERATED = "<!-- 由 scripts/build_knowledge_base.py 產生，請修改研究索引或特徵對照檔。 -->"
+
+
+def study_link(key: str, entries: Mapping[str, Any], guide: Mapping[str, Any]) -> str:
+    if key in entries:
+        name = entries[key]["name"]["zh"]
+        path = "../entries/" + key.replace(".", "/") + ".md"
+    else:
+        source = guide["sources"][key]
+        name, path = source["name"], source["path"]
+        if not path.startswith("https://"):
+            path = "../../" + path
+    return f"[{name}]({path})"
+
+
+def study_page(group: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapping[str, Any]) -> str:
     lines = [
-        "# 型態與策略知識庫 V0.1",
-        "",
-        "<!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->",
-        "",
-        "給 crypto 的分析師查用的型態、基底策略和指標。每條有三份：",
-        "",
-        "1. **說明**（`.md`）：怎麼認、什麼時候失效，策略另外寫進場、出場、停損和適合的行情。",
-        "2. **規則檔**（同名的 `.json`）：固定格式，程式可以直接讀。",
-        "3. **程式碼**（`src/crypto_autopilot/knowledge/`）：算出訊號、停損和停利，附測試。",
-        "",
-        "**收錄不代表會賺錢。** 沒有任何一條通過這個專案的歷史驗證。"
-        "「測過，不合格」是本專案測過同一規則或很接近的規則；其餘都還沒測。",
-        "現有的分析師和模擬交易都沒有用到這裡的內容。",
-        "",
-        "怎麼使用、格式和限制見 [docs/KNOWLEDGE_BASE_V0_1.md](../docs/KNOWLEDGE_BASE_V0_1.md)。",
-        "給程式讀的總目錄是 [index.json](index.json)。",
-        "",
+        "# " + group["title"], "", GENERATED, "",
+        "[回總目錄](../README.md) · [研究索引](index.json)", "", group["summary"], "",
     ]
+    if group["id"] == "prediction":
+        lines.extend(["[查 43 欄的輸入、週期與縮放](features.md)", ""])
+    for topic in group["topics"]:
+        lines.extend([
+            "## " + topic["question"], "", topic["method"], "",
+            "> " + topic["example"], "", "**核對方式**　" + topic["check"], "",
+            "延伸查閱　" + " · ".join(study_link(k, entries, guide) for k in topic["refs"]), "",
+        ])
+    if group["id"] == "failures":
+        lines.extend(["""## 查回既有未通過紀錄
+
+以下由原規則的證據欄位產生。部分只測過其中一個方向或近似規則，請點開查看測試範圍。這些連結不增加條目數。""", ""])
+        for key, entry in entries.items():
+            if entry["evidence"]["crypto_history"] == "REJECTED":
+                lines.append("- " + study_link(key, entries, guide))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def feature_page(
+    features: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapping[str, Any]
+) -> str:
+    by_fn = {e["talib"]: k for k, e in entries.items() if e["kind"] == "INDICATOR"}
+    lines = [f"""# 43 欄模型輸入對照
+
+{GENERATED}
+
+[回總目錄](../README.md) · [預測方法](prediction.md) · [欄位設定](features.json)
+
+下表對照固定版本公開教材的 BTC/JPY 15 分鐘範例。每個函式只列一次，多輸出按函式順序排列。最後按欄名排序後才是完整輸入。這是研究用的特徵清單，與模型權重、進場訊號分開。
+
+- H、L、C、V 分別是最高價、最低價、收盤價和成交量，M = (H + L) / 2，X 代表該欄原始輸出。
+- 每列只使用當時已收盤的資料，暖機期缺值保留為空。STOCHF 只取第一欄。ATR 用於計算掛單距離，未列入這 43 欄。
+- 同名只表示能查回相關概念。週期、輸出和縮放仍以此處的欄位設定為準。表中「補充」只解釋模型如何取值，不會新增同義指標。
+
+| 教材欄位 | 輸入 | TA-Lib 與參數 | 轉換 | 知識庫 |
+| --- | --- | --- | --- | --- |"""]
+    notes = []
+    for row in features["recipes"]:
+        fn = row["fn"]
+        names = "、".join(f"`{c}`" for c in row["columns"])
+        inputs = " ".join(k[0].upper() for k in row["inputs"])
+        params = ", ".join(f"{k}={v}" for k, v in row["params"].items())
+        link = study_link(by_fn[fn], entries, guide) if fn in by_fn else "補充"
+        lines.append(f"| {names} | {inputs} | `{fn}({params})` | {SCALES[row['scale']]} | {link} |")
+        if "note" in row:
+            notes.append(f"- **{fn}**　{row['note']}")
+    lines.extend(["", "## 容易混淆的輸入", "", *notes, ""])
+    lines.append("、".join(study_link(k, entries, guide) for k in ("indicator.sma", "indicator.midprice")))
+    lines += ["", "來源　" + " · ".join(
+        study_link(k, entries, guide) for k in (features["source"], "talib")
+    ), ""]
+    return "\n".join(lines)
+
+
+def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -> str:
+    rows = list(entries.values())
+    navigation = " · ".join(
+        f"[{KIND_NAMES[kind]}（{sum(e['kind'] == kind for e in rows)}）](#{folder})"
+        for kind, folder in KINDS.items()
+    )
+    sections = "\n".join(
+        f"| [{g['title']}](research/{g['id']}.md) | {len(g['topics'])} | {g['summary']} |"
+        for g in guide["groups"]
+    )
+    lines = [f"""# 交易知識庫
+
+<!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
+
+先選一個問題。要查型態和指標的計算方式，從四類規則開始。要判斷一次研究是否可靠，請看下面的六類研究筆記。
+
+## 規則目錄
+
+{navigation}
+
+每條有說明、JSON 規則與測試。收錄不表示獲利，尚無條目通過專案的歷史驗證。「不合格」指原規則或近似做法未通過，方向與測試範圍以各條證據為準。
+
+## 研究筆記
+
+| 主題 | 問題數 | 從這裡開始 |
+| --- | ---: | --- |
+{sections}
+
+[43 欄模型輸入對照](research/features.md) · [規則索引](index.json) · [研究索引](research/index.json) · [格式與使用說明](../docs/KNOWLEDGE_BASE_V0_1.md)
+
+研究筆記只提供方法、算例與來源。既有條目以連結引用，筆記和模型欄位不計入可執行規則，也不連動模擬交易。
+"""]
     for kind, folder in KINDS.items():
         chosen = [e for e in rows if e["kind"] == kind]
         if not chosen:
             continue
         lines += [
+            f'<a id="{folder}"></a>',
+            "",
             f"## {KIND_NAMES[kind]}（{len(chosen)}）",
             "",
             "| 名稱 | 類型 | 方向 | 指標 | TA-Lib | 教科書說的行情 | 歷史測試 | 備註 |",
@@ -219,7 +308,12 @@ def outputs(root: Path) -> dict[Path, str]:
     rows = ",\n    ".join(json.dumps(r, ensure_ascii=False) for r in index.pop("entries"))
     head = json.dumps(index, ensure_ascii=False, indent=2)[:-2]
     files[base / "index.json"] = f'{head},\n  "entries": [\n    {rows}\n  ]\n}}\n'
-    files[base / "README.md"] = readme(entries)
+    guide, features = load_research(root, entries)
+    files[base / "README.md"] = readme(entries, guide)
+    study = base / "research"
+    for group in guide["groups"]:
+        files[study / f"{group['id']}.md"] = study_page(group, entries, guide)
+    files[study / "features.md"] = feature_page(features, entries, guide)
     return files
 
 
@@ -229,6 +323,7 @@ def main() -> int:
     check = parser.parse_args().check
     files = outputs(ROOT)
     pages = set((ROOT / "knowledge" / "entries").glob("*/*.md"))
+    pages.update((ROOT / "knowledge" / "research").glob("*.md"))
     stale = [p for p, t in files.items() if not p.is_file() or p.read_text("utf-8") != t]
     orphans = sorted(pages - set(files))
     if check:

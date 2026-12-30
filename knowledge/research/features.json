@@ -1,0 +1,520 @@
+{
+  "schema": "qookey-knowledge-feature-map-v0.1",
+  "status": "RESEARCH_ONLY",
+  "source": "tutorial",
+  "recipes": [
+    {
+      "fn": "ADX",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "ADX"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "ADXR",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "ADXR"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "APO",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "matype": 0
+      },
+      "columns": [
+        "APO"
+      ],
+      "scale": "ratio"
+    },
+    {
+      "fn": "AROON",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "AROON_aroondown",
+        "AROON_aroonup"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "AROONOSC",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "AROONOSC"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "BBANDS",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 5,
+        "nbdevup": 2,
+        "nbdevdn": 2,
+        "matype": 0
+      },
+      "columns": [
+        "BBANDS_upperband",
+        "BBANDS_middleband",
+        "BBANDS_lowerband"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "BETA",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "params": {
+        "timeperiod": 5
+      },
+      "columns": [
+        "BETA"
+      ],
+      "scale": "raw",
+      "note": "用同一商品的高價與低價兩條序列，順序固定，並非相對其他大盤的風險值。"
+    },
+    {
+      "fn": "CCI",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "CCI"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "DEMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "DEMA"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "DX",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "DX"
+      ],
+      "scale": "raw",
+      "note": "方向性指數。保留當期方向強度，不能用平滑後的 ADX 代替。"
+    },
+    {
+      "fn": "EMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "EMA"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "HT_DCPERIOD",
+      "inputs": [
+        "close"
+      ],
+      "params": {},
+      "columns": [
+        "HT_DCPERIOD"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "HT_DCPHASE",
+      "inputs": [
+        "close"
+      ],
+      "params": {},
+      "columns": [
+        "HT_DCPHASE"
+      ],
+      "scale": "raw",
+      "note": "主導週期相位以角度表示，跨過一圈時要注意數值跳變。"
+    },
+    {
+      "fn": "HT_PHASOR",
+      "inputs": [
+        "close"
+      ],
+      "params": {},
+      "columns": [
+        "HT_PHASOR_inphase",
+        "HT_PHASOR_quadrature"
+      ],
+      "scale": "ratio",
+      "note": "同相與正交分量各占一欄，兩者都除以收盤。"
+    },
+    {
+      "fn": "HT_TRENDLINE",
+      "inputs": [
+        "close"
+      ],
+      "params": {},
+      "columns": [
+        "HT_TRENDLINE"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "HT_TRENDMODE",
+      "inputs": [
+        "close"
+      ],
+      "params": {},
+      "columns": [
+        "HT_TRENDMODE"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "KAMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "KAMA"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "LINEARREG",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "LINEARREG"
+      ],
+      "scale": "close_delta"
+    },
+    {
+      "fn": "LINEARREG_ANGLE",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "LINEARREG_ANGLE"
+      ],
+      "scale": "raw",
+      "note": "迴歸線角度保留原值。量尺改變也會影響角度。"
+    },
+    {
+      "fn": "LINEARREG_INTERCEPT",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "LINEARREG_INTERCEPT"
+      ],
+      "scale": "close_delta",
+      "note": "取擬合直線的截距，與期末擬合值分欄。"
+    },
+    {
+      "fn": "LINEARREG_SLOPE",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "LINEARREG_SLOPE"
+      ],
+      "scale": "ratio"
+    },
+    {
+      "fn": "MA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30,
+        "matype": 0
+      },
+      "columns": [
+        "MA"
+      ],
+      "scale": "mid_delta",
+      "note": "matype=0 對應簡單移動平均，沿用 SMA 概念，僅保留教材欄名 MA。"
+    },
+    {
+      "fn": "MACD",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "signalperiod": 9
+      },
+      "columns": [
+        "MACD_macd",
+        "MACD_macdsignal",
+        "MACD_macdhist"
+      ],
+      "scale": "ratio"
+    },
+    {
+      "fn": "MFI",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "MFI"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "MIDPOINT",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "MIDPOINT"
+      ],
+      "scale": "mid_delta",
+      "note": "取收盤序列的區間中點。現有 MIDPRICE 取最高價與最低價，不能互換。"
+    },
+    {
+      "fn": "MOM",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 10
+      },
+      "columns": [
+        "MOM"
+      ],
+      "scale": "ratio"
+    },
+    {
+      "fn": "RSI",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "RSI"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "STDDEV",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 5,
+        "nbdev": 1
+      },
+      "columns": [
+        "STDDEV"
+      ],
+      "scale": "ratio"
+    },
+    {
+      "fn": "STOCH",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "fastk_period": 5,
+        "slowk_period": 3,
+        "slowk_matype": 0,
+        "slowd_period": 3,
+        "slowd_matype": 0
+      },
+      "columns": [
+        "STOCH_slowk",
+        "STOCH_slowd"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "STOCHF",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "fastk_period": 5,
+        "fastd_period": 3,
+        "fastd_matype": 0
+      },
+      "columns": [
+        "STOCHF_fastk"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "T3",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 5,
+        "vfactor": 0
+      },
+      "columns": [
+        "T3"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "TEMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "TEMA"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "TRIMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "TRIMA"
+      ],
+      "scale": "mid_delta"
+    },
+    {
+      "fn": "ULTOSC",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod1": 7,
+        "timeperiod2": 14,
+        "timeperiod3": 28
+      },
+      "columns": [
+        "ULTOSC"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "WILLR",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "params": {
+        "timeperiod": 14
+      },
+      "columns": [
+        "WILLR"
+      ],
+      "scale": "raw"
+    },
+    {
+      "fn": "WMA",
+      "inputs": [
+        "close"
+      ],
+      "params": {
+        "timeperiod": 30
+      },
+      "columns": [
+        "WMA"
+      ],
+      "scale": "mid_delta"
+    }
+  ]
+}
