@@ -329,7 +329,7 @@ def main() -> int:
     stale = [p for p, t in files.items() if not p.is_file() or p.read_text("utf-8") != t]
     orphans = sorted(pages - set(files))
     if check:
-        subprocess.run([sys.executable, "-m", "scripts.build_knowledge_atlas", "--audit"],
+        subprocess.run([sys.executable, "-m", "tests.knowledge_atlas_examples", "--audit"],
                        cwd=ROOT, check=True)
         for path in [*stale, *orphans]:
             print(f"out of date: {path.relative_to(ROOT)}")

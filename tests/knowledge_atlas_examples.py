@@ -32,7 +32,7 @@ IMPULSE = [(100, 100.2, 99.4, 99.6, 100), (99.6, 103, 99.5, 102.9, 100)]
 SMALL = {
     "breakaway_gap": [(102, 103, 101.8, 102.8, 300)],
     "island_reversal": [(97, 97.5, 96.5, 97, 100), (97, 97.4, 96, 97.2, 100),
-                        (99, 99.8, 98.8, 99.5, 100)],
+                        (99, 99.8, 98.8, 98.95, 100)],
     "liquidity_sweep": [(100, 100.2, 98, 99.8, 100)],
     "fair_value_gap": [*IMPULSE, (102.9, 104, 102.5, 103.8, 100)],
     "order_block": IMPULSE,
@@ -103,6 +103,14 @@ def observe(key: str, direction: str, rows: list[Candle]) -> dict[str, Any]:
                 level=value(level), stop=value(stop), target=value(target))
 
 
+def drawing(key: str, rows: list[Candle], count: int) -> list[Any]:
+    bars = Bars(rows[:count])
+    if key.startswith("candlestick.") or key.split(".")[1] in SMALL:
+        return [[round(x, 6) for x in candle] for candle in
+                list(zip(bars.open, bars.high, bars.low, bars.close))[-10:]]
+    return [round(c, 6) for c in bars.close]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", action="store_true")
@@ -117,6 +125,7 @@ def main() -> None:
             errors.append(f"{key}: {exc}")
             continue
         if args.audit:
+            example["plot"] = drawing(key, rows, example["bar"])
             print("ATLAS", json.dumps(example, separators=(",", ":")))
     if errors:
         raise ValueError(" | ".join(errors))
