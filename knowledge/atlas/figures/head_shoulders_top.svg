@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>頭肩頂 · 放空</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 91 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 放空</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,183 28,183 32,183 35,184 39,184 42,184 45,184 49,184 52,185 56,185 59,185 63,185 66,185 69,186 73,186 76,186 80,186 83,187 86,187 90,187 93,182 97,178 100,173 103,169 107,164 110,159 114,155 117,150 121,146 124,141 127,137 131,132 134,127 138,123 141,118 144,114 148,109 151,104 155,100 158,95 161,98 165,101 168,104 172,108 175,111 179,114 182,117 185,120 189,123 192,126 196,120 199,114 202,108 206,103 209,97 213,91 216,85 219,79 223,73 226,68 230,62 233,56 236,62 240,68 243,74 247,80 250,86 254,92 257,98 260,104 264,110 267,116 271,122 274,128 277,125 281,122 284,119 288,116 291,113 294,110 298,107 301,104 305,101 308,97 312,103 315,108 318,113 322,118 325,123 329,128 332,133" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 131H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="133" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 106.845833</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#a3302b">停損 114.937094</text>
+<text x="511" y="128">收盤 106.333333</text>
+<text x="511" y="186" font-weight="700" fill="#006b57">目標 89.995833</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>

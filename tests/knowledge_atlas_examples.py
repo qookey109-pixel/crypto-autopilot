@@ -1,11 +1,10 @@
-"""Regenerate the study atlas from synthetic fixtures with the existing knowledge detectors.
+"""Verify the study atlas from synthetic fixtures with the existing knowledge detectors.
 
-Run as a module from the repository root. No prices are downloaded and no market is selected.
+No prices are downloaded and no market is selected.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 from collections.abc import Iterator
 from typing import Any
@@ -17,7 +16,6 @@ from crypto_autopilot.models import Candle
 from tests.test_knowledge_base_v0_1 import ENTRIES, HAS_TALIB, HOUR, ROOT, path_candles
 from tests.test_knowledge_chart_patterns_v0_1 import MIRROR, SHAPES, candles_of
 
-BASE = ROOT / "knowledge" / "atlas"
 FIXTURES = ROOT / "tests" / "fixtures" / "knowledge_candlesticks_v0_1.json"
 
 # Synthetic closes for the five gap-free variants. Opens equal the previous close.
@@ -109,27 +107,3 @@ def drawing(key: str, rows: list[Candle], count: int) -> list[Any]:
         return [[round(x, 6) for x in candle] for candle in
                 list(zip(bars.open, bars.high, bars.low, bars.close))[-10:]]
     return [round(c, 6) for c in bars.close]
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--audit", action="store_true")
-    args = parser.parse_args()
-    errors = []
-    for key, side, rows in examples():
-        if not HAS_TALIB and ENTRIES[key]["talib"]:
-            continue
-        try:
-            example = observe(key, side, rows)
-        except ValueError as exc:
-            errors.append(f"{key}: {exc}")
-            continue
-        if args.audit:
-            example["plot"] = drawing(key, rows, example["bar"])
-            print("ATLAS", json.dumps(example, separators=(",", ":")))
-    if errors:
-        raise ValueError(" | ".join(errors))
-
-
-if __name__ == "__main__":
-    main()

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>上升三角 · 做多</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 77 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 做多</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,187 29,187 33,186 37,186 41,186 45,185 49,185 53,185 57,185 61,184 65,184 69,184 73,183 78,183 82,183 86,182 90,182 94,182 98,181 102,181 106,175 110,169 114,164 118,158 122,152 126,146 130,140 134,134 138,129 142,123 146,117 150,111 154,105 158,99 162,94 166,88 170,82 174,76 179,70 183,64 187,70 191,77 195,83 199,89 203,95 207,101 211,107 215,114 219,120 223,126 227,120 231,114 235,107 239,101 243,95 247,89 251,83 255,77 259,70 263,64 267,68 271,72 275,75 279,79 284,83 288,86 292,90 296,94 300,98 304,101 308,95 312,88 316,82 320,75 324,69 328,62 332,56" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 62H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="56" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 110.3</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#006b57">目標 122.9</text>
+<text x="511" y="128">收盤 111.35</text>
+<text x="511" y="186" font-weight="700" fill="#a3302b">停損 103.579736</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>

@@ -47,3 +47,53 @@
 **核對方式**　這項檢查只能找出分布差異。是否降低未來預測誤差，需要在相同時間窗做前推比較，不能用日期辨識分數宣稱策略有效。
 
 延伸查閱　[時間辨識實驗](https://github.com/richmanbtc/mlbot_tutorial/blob/227af4bb3b29e756752f83fa9184904224f7cd15/work/non_stationarity_score.ipynb) · [標準化波幅](../entries/indicator/natr.md)
+
+## 15 分鐘、1 小時、4 小時和日線要在哪一刻對齊？
+
+先固定交易所的切日與分桶規則。用每根資料可被讀到的時間做向後配對。日線描述大方向，4 小時標區間，1 小時辨識結構，15 分鐘記錄觸發。四層角色是研究假設，要個別驗證。
+
+> 假設整點對齊 UTC，台北 10:15 決策且資料無延遲。最後可用的 15 分鐘、1 小時、4 小時和日線分別結束於 10:15、10:00、08:00 和 08:00。12:00 才結束的 4 小時棒不能用。
+
+**核對方式**　把決策延後或提前一秒，核對各層的結束與接收時間。重播只留當時資料，若較早訊號跟著未收盤的大週期變動，就有偷看未來的問題。
+
+延伸查閱　[跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+## 說有七成機率上漲，怎麼知道七成可信？
+
+先定義事件為接下來四根收盤報酬大於零。按預測機率固定分組，逐組列樣本數、平均機率及事件比例。校準用的區段要在最終評估期之前，兩者不能共用答案。
+
+> 某組 100 次平均預報 70%，只有 54 次上漲。這組高估 16 個百分點。另一組只有 3 次時，即使全對，也不宜據此宣稱穩定。
+
+**核對方式**　在不同月份重畫可靠度圖。另按趨勢與盤整分組，保留空組和每組分母。重疊標籤用時間區塊估計不確定性。
+
+延伸查閱　[機率校準與可靠度圖](https://scikit-learn.org/stable/modules/calibration.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+## 兩個方向都猜對的模型，機率品質如何比較？
+
+二元 Brier 分數是每次預測機率與 0 或 1 結果之差的平方平均，越低越好。與只用較早訓練期上漲比例的固定預報比較。這個分數同時受辨識力與校準影響。
+
+> 結果為 1、0。甲報 0.8、0.3，分數為 (0.04＋0.09) ÷ 2＝0.065。乙報 0.6、0.4，分數為 0.16。用 0.5 判方向兩者都答對。
+
+**核對方式**　用同一批時點、同一事件和同一到期日計分。另查可靠度與扣成本的結果，不用機率分數代替損益。
+
+延伸查閱　[Brier 分數](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html) · [機率校準與可靠度圖](https://scikit-learn.org/stable/modules/calibration.html)
+
+## 四個指標同時轉強，應算幾份證據？
+
+畫出輸入、轉換與判定條件。先合併數學等價的訊號，再將共用價格來源的訊號分組。最後分別移除成交量、結構或趨勢條件，比較相同區間的新增資訊。
+
+> 同參數的 MACD 上穿訊號線和柱狀圖由非正轉正是同一件事。相同視窗且最高大於最低時，未平滑的快 %K＝Williams %R＋100。快 %K 為 85 時，%R 就是 −15。
+
+**核對方式**　檢查平滑、等號、時點及零分母。RSI 和 KD 可能相關，但沒有上述恆等式。多加一層若只減少出手次數，須和同樣稀疏的基準比較。
+
+延伸查閱　[MACD](../entries/indicator/macd.md) · [快速隨機指標](../entries/indicator/stochastic_fast.md) · [威廉指標](../entries/indicator/williams_r.md) · [技術評級（精簡版）](../entries/strategy/technical_rating.md)
+
+## 大週期偏多、小週期轉弱，怎麼保留兩種解讀？
+
+先區分背景、觸發與失效。大週期方向不會取消小週期跌破關鍵位的事實。事先寫好續勢、反轉與暫不分類的分界，衝突期間單列觀察。
+
+> 4 小時仍在上升，1 小時支撐為 100。15 分鐘跌至 98 後收 101，屬跌破後收回的候選。若 1 小時已收 97，原先的守穩假設便失效。
+
+**核對方式**　鎖定支撐位的形成時間。比較只看大週期、加觸發、再加失效條件三組，記錄被過濾的好壞案例，不能只挑最後保留的贏家。
+
+延伸查閱　[跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/) · [流動性掃單](../entries/chart_pattern/liquidity_sweep.md) · [趨勢回檔](../entries/strategy/trend_pullback.md) · [假突破反向](../entries/strategy/failed_breakout.md)

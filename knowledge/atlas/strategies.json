@@ -1,0 +1,274 @@
+{
+  "schema": "qookey-knowledge-comparisons-v0.1",
+  "status": "RESEARCH_ONLY",
+  "strategies": [
+    {
+      "id": "strategy.bar_up_down",
+      "compare": "strategy.greedy_gap",
+      "contrast": "開在前收之上卻仍在前一根高低範圍內，也能觸發。若開盤等於前收，這個差異便消失。"
+    },
+    {
+      "id": "strategy.bollinger_reversion",
+      "compare": "strategy.bollinger_squeeze",
+      "contrast": "先在帶外收盤再回到帶內才是回歸。沿外軌連走時，不要把每次碰軌算成反轉。"
+    },
+    {
+      "id": "strategy.bollinger_squeeze",
+      "compare": "strategy.bollinger_reversion",
+      "contrast": "查帶寬在自身歷史的位置，再查五根內是否突破。窄幅本身沒有方向，收回帶內要另看。"
+    },
+    {
+      "id": "strategy.cci_correction",
+      "compare": "strategy.rsi2_pullback",
+      "contrast": "分開長 CCI 定向與短 CCI 回零。只看短週期低檔會把長期轉弱誤讀成回檔。"
+    },
+    {
+      "id": "strategy.channel_breakout",
+      "compare": "strategy.failed_breakout",
+      "contrast": "比較本根收盤和先前通道邊界。若把當根最高也放進上界，收盤永遠無法高過它。"
+    },
+    {
+      "id": "strategy.consecutive_closes",
+      "compare": "strategy.momentum",
+      "contrast": "連續三次收盤上移可以每次只漲一檔。檢查累計幅度能否覆蓋成本，也別把三根紅 K 當成三次上移。"
+    },
+    {
+      "id": "strategy.daily_pivot_bounce",
+      "compare": "strategy.pivot_extension",
+      "contrast": "用前一個完整 UTC 日算固定樞軸。台北午夜重切會改變關鍵價，日內高低仍會變動。"
+    },
+    {
+      "id": "strategy.ema_5_8_13",
+      "compare": "strategy.ema_trend_cross",
+      "contrast": "快線交叉時還要檢查兩線相對 EMA13 的位置。三條相互纏繞時統計來回翻向次數。"
+    },
+    {
+      "id": "strategy.ema_trend_cross",
+      "compare": "strategy.price_ma_cross",
+      "contrast": "快慢均線相交有別於價格先穿線。短暫急漲可能先推高快線，交叉完成時價格已經回頭。"
+    },
+    {
+      "id": "strategy.failed_breakout",
+      "compare": "strategy.channel_breakout",
+      "contrast": "先確認有效波段和一次收盤突破，再等五根內收回。只有影線刺過的案例要另分組。"
+    },
+    {
+      "id": "strategy.gap_and_go",
+      "compare": "strategy.greedy_gap",
+      "contrast": "跳空當根之外還要下一根收過極值。先查是否缺棒，漏報一根也能製造假缺口。"
+    },
+    {
+      "id": "strategy.golden_cross",
+      "compare": "strategy.ema_trend_cross",
+      "contrast": "先取得完整 200 根暖機，並寫明每根長度。200 小時與 200 日看的是不同持有週期。"
+    },
+    {
+      "id": "strategy.greedy_gap",
+      "compare": "strategy.gap_and_go",
+      "contrast": "當根開過前高並收漲即可出現，不必等下一根。下一根回補缺口是檢驗延續性的反例。"
+    },
+    {
+      "id": "strategy.guppy_ribbon",
+      "compare": "strategy.ema_5_8_13",
+      "contrast": "短均線群與長均線群要整組分離。群內只靠最短一條先行時，其餘均線仍可能重疊。"
+    },
+    {
+      "id": "strategy.ichimoku_pullback",
+      "compare": "strategy.trend_pullback",
+      "contrast": "依當時可見的雲層，再檢查跌破基準線及收回轉換線的次序。畫圖位移不能移入未來值。"
+    },
+    {
+      "id": "strategy.inside_bar",
+      "compare": "strategy.nr7_breakout",
+      "contrast": "子棒須在母棒內，但未必是七根最窄。分開記錄突破子棒後仍卡在母棒內的案例。"
+    },
+    {
+      "id": "strategy.keltner_breakout",
+      "compare": "strategy.channel_breakout",
+      "contrast": "邊界隨均線和 ATR 移動。前高不變時，波動放大也可能推遠通道，讓兩者判讀相反。"
+    },
+    {
+      "id": "strategy.last_stochastic",
+      "compare": "strategy.stochastic_cross",
+      "contrast": "先檢查長週期位置，再比前五根最高收盤。盤中創高卻未創收盤高不算同一條件。"
+    },
+    {
+      "id": "strategy.macd_signal_cross",
+      "compare": "strategy.macd_zero_swing",
+      "contrast": "訊號線交叉與柱體換號共用一次資訊。在零軸下的反彈也會交叉，不能據此認定已轉成長多。"
+    },
+    {
+      "id": "strategy.macd_zero_swing",
+      "compare": "strategy.macd_signal_cross",
+      "contrast": "先過零軸，再找同向波段突破。若波段必須靠右側資料確認，就從知道該波段時才開始比較。"
+    },
+    {
+      "id": "strategy.momentum",
+      "compare": "strategy.consecutive_closes",
+      "contrast": "查十二根前的比較基準是否剛好換掉一根異常值。動量回正可能來自舊高移出，當下未必加速。"
+    },
+    {
+      "id": "strategy.moving_momentum",
+      "compare": "strategy.stochastic_pop",
+      "contrast": "依序檢查均線背景、隨機指標退潮和 MACD 柱轉向。把不同時段的條件任意拼接會混入過期回檔。"
+    },
+    {
+      "id": "strategy.nr7_breakout",
+      "compare": "strategy.inside_bar",
+      "contrast": "振幅在七根中最小不保證落在前一根範圍內。先查低流動性、零成交及最小跳動造成的假壓縮。"
+    },
+    {
+      "id": "strategy.outside_bar",
+      "compare": "strategy.inside_bar",
+      "contrast": "同根同時超過前高與前低，收盤顏色無法還原先後。兩側都碰到的回放要保留路徑不明。"
+    },
+    {
+      "id": "strategy.parabolic_sar",
+      "compare": "strategy.supertrend",
+      "contrast": "追蹤點會隨趨勢延伸而加速。把同一區間內多次反轉視作一段來回損耗，再對照趨勢段。"
+    },
+    {
+      "id": "strategy.percent_b_money_flow",
+      "compare": "strategy.bollinger_reversion",
+      "contrast": "價格在帶內偏高且 MFI 強是動能條件。遇單筆巨量時檢查移除該筆後資金流判讀是否翻轉。"
+    },
+    {
+      "id": "strategy.pivot_extension",
+      "compare": "strategy.daily_pivot_bounce",
+      "contrast": "波段點右邊還需兩根才能確認。最低點在第十根，最早要到第十二根收完才知道。"
+    },
+    {
+      "id": "strategy.price_ma_cross",
+      "compare": "strategy.ema_trend_cross",
+      "contrast": "價格先越過 SMA20 不代表長均線也轉向。橫盤時分開統計相鄰幾根反覆穿線的成本。"
+    },
+    {
+      "id": "strategy.range_bounce",
+      "compare": "strategy.zscore_reversion",
+      "contrast": "用先前高低區間定位邊緣。舊極值移出會改變邊界，先分辨是價格回升還是窗口滑動。"
+    },
+    {
+      "id": "strategy.rsi2_pullback",
+      "compare": "strategy.rsi_reversal",
+      "contrast": "長均線定背景，極短 RSI 描述急跌。跌入極端和等待脫離極端是兩個不同時點。"
+    },
+    {
+      "id": "strategy.rsi_reversal",
+      "compare": "strategy.rsi2_pullback",
+      "contrast": "先進入超賣再回到門檻上方。單邊下跌中的小反彈也會回穿，另看價格有沒有收回區間。"
+    },
+    {
+      "id": "strategy.slope_trend",
+      "compare": "strategy.golden_cross",
+      "contrast": "迴歸斜率轉正時檢查前段離群點移出造成的影響。斜率接近零而頻繁換號，方向解釋較弱。"
+    },
+    {
+      "id": "strategy.stochastic_cross",
+      "compare": "strategy.stochastic_pop",
+      "contrast": "低檔快慢線交叉與強勢穿越高檔用途相反。盤整邊界被有效跌破後，原本的回歸前提要重查。"
+    },
+    {
+      "id": "strategy.stochastic_pop",
+      "compare": "strategy.stochastic_cross",
+      "contrast": "核對長短週期、ADX 和相對量。只有短線越過 80，無法證明前面曾盤整或這次有量。"
+    },
+    {
+      "id": "strategy.supertrend",
+      "compare": "strategy.parabolic_sar",
+      "contrast": "翻線受 ATR 帶寬與前一狀態影響。超級趨勢指標和同設定策略的翻向，只能計一次。"
+    },
+    {
+      "id": "strategy.technical_rating",
+      "compare": "strategy.guppy_ribbon",
+      "contrast": "分別拿掉均線群與震盪群再看結論。十二條均線都靠價格，票數多不等於獨立樣本多。"
+    },
+    {
+      "id": "strategy.trend_pullback",
+      "compare": "strategy.ema_5_8_13",
+      "contrast": "檢查快線仍在慢線上方，再看價格回到快線之上。若排列已反轉，原續勢解釋便失去背景。"
+    },
+    {
+      "id": "strategy.trendline_reversal",
+      "compare": "strategy.failed_breakout",
+      "contrast": "突破事前畫好的下降線還要比較十根前 RSI。事後移動第二個高點，可能把失敗例重新畫成成功。"
+    },
+    {
+      "id": "strategy.volatility_breakout",
+      "compare": "strategy.volatility_expansion",
+      "contrast": "比的是單次收盤差和短期 ATR。上下影很長但收盤回原點，並不代表有方向的推進。"
+    },
+    {
+      "id": "strategy.volatility_expansion",
+      "compare": "strategy.volatility_breakout",
+      "contrast": "短長 ATR 比值描述擴張，方向另由價格與均線決定。寬幅來回可能擴張卻沒有延續。"
+    },
+    {
+      "id": "strategy.volume_thrust",
+      "compare": "strategy.channel_breakout",
+      "contrast": "同時看實體、相對量與長線位置。高量長影但實體很短，不能當成同樣的推進。"
+    },
+    {
+      "id": "strategy.zscore_reversion",
+      "compare": "strategy.range_bounce",
+      "contrast": "跌到均值下兩個標準差先看分布是否已換檔。趨勢持續下移時，舊均值未必仍是合理參照。"
+    }
+  ],
+  "studies": [
+    {
+      "id": "strategy.channel_breakout",
+      "source": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+      "family": "BREAKOUT",
+      "relationship": "RELATED_VARIANT",
+      "interval": "4h",
+      "trial_scope": "ALL_HORIZONS",
+      "validation_scope": "PER_SYMBOL"
+    },
+    {
+      "id": "strategy.ema_trend_cross",
+      "source": "research/receipts/2026-12-22-trend-family-evaluation-v0-1-completion.json",
+      "family": "TREND_FOLLOWING",
+      "relationship": "RELATED_VARIANT",
+      "interval": "4h",
+      "trial_scope": "ALL_HORIZONS",
+      "validation_scope": "PER_SYMBOL"
+    },
+    {
+      "id": "strategy.zscore_reversion",
+      "source": "research/receipts/2026-12-22-price-family-evaluation-v0-2-completion.json",
+      "family": "MEAN_REVERSION",
+      "relationship": "RELATED_VARIANT",
+      "interval": "4h",
+      "trial_scope": "ALL_HORIZONS",
+      "validation_scope": "PER_SYMBOL"
+    }
+  ],
+  "required_fields": [
+    "entry_id",
+    "rule_version",
+    "source_receipt",
+    "provider",
+    "symbols_as_of",
+    "interval",
+    "side",
+    "start_utc",
+    "end_exclusive_utc",
+    "fee_and_fill_model",
+    "capital_basis",
+    "trial_count",
+    "closed_trades",
+    "wins",
+    "losses",
+    "flat",
+    "win_rate",
+    "mean_net_win",
+    "mean_net_loss_magnitude",
+    "net_expectancy",
+    "max_drawdown_pct",
+    "oos_window",
+    "oos_net_return_pct",
+    "failure_reason",
+    "verdict"
+  ],
+  "qualified_results": [],
+  "ranking": []
+}

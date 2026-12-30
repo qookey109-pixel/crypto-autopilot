@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>頭肩底 · 做多</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 91 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 做多</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,60 28,60 32,60 35,59 39,59 42,59 45,59 49,59 52,58 56,58 59,58 63,58 66,58 69,57 73,57 76,57 80,57 83,56 86,56 90,56 93,61 97,65 100,70 103,74 107,79 110,84 114,88 117,93 121,97 124,102 127,106 131,111 134,116 138,120 141,125 144,129 148,134 151,139 155,143 158,148 161,145 165,142 168,139 172,135 175,132 179,129 182,126 185,123 189,120 192,117 196,123 199,129 202,135 206,140 209,146 213,152 216,158 219,164 223,170 226,175 230,181 233,187 236,181 240,175 243,169 247,163 250,157 254,151 257,145 260,139 264,133 267,127 271,121 274,115 277,118 281,121 284,124 288,127 291,130 294,133 298,136 301,139 305,142 308,146 312,140 315,135 318,130 322,125 325,120 329,115 332,110" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 112H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="110" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 113.154167</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#006b57">目標 130.004167</text>
+<text x="511" y="128">收盤 113.666667</text>
+<text x="511" y="186" font-weight="700" fill="#a3302b">停損 105.062906</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>

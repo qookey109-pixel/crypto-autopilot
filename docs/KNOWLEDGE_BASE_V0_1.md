@@ -15,6 +15,14 @@
 
 維護時使用原本的 `python scripts/build_knowledge_base.py` 重建頁面，再以 `python scripts/build_knowledge_base.py --check` 和 `python -m pytest tests -q -k knowledge` 驗證。檢查涵蓋重複識別碼、正規化後的標題與方法、失效的內部引用、重複欄位和過期頁面。語意相近但措辭不同的提案仍需逐項比對。
 
+## 圖解、對照與證據
+
+從 [102 種圖解](../knowledge/atlas/README.md) 和 [42 套策略對照](../knowledge/atlas/strategies.md) 查易混淆條件。沿用完整的規則 ID。原規則、教材行情、合成路徑與歷史結果四者分開，圖中確認收盤不當作成交價。由先前趨勢補方向的十字類保留原始中性訊號。
+
+- [圖例資料](../knowledge/atlas/index.json) 的 `bar` 從 1 起算，`signal` 是單純辨識，`side` 是包含背景條件的計畫方向。無方向時保留空值。`plot` 為截至確認時的最後十根 OHLC 或整段收盤序列。顯示資料四捨五入到小數六位，計算用原始合成資料。
+- [策略比較](../knowledge/atlas/strategies.json) 只補關聯、辨別條件、比較欄位和來源指標。行情與判定取自原條目。[歷史摘要](../knowledge/atlas/study_results.json) 由兩份歷史回執的三個相關家族重建。報酬與回撤以百分點表示到小數四位，期間右端不含。驗證未開啟時為空，未報告的統計不推算。閱讀[證據頁](../knowledge/atlas/evidence.md)時請按原版、近似版及方向分開。
+- 由既有建置指令重建圖表、頁面和歷史摘要。人工撰寫的證據頁另有數值與來源核對。測試用 `tests/knowledge_atlas_examples.py` 重新產生合成資料，在確認時截斷並驗算。完整 61 個 TA-Lib 形態在專屬測試工作中核對，其餘檢查沿用一般 CI。過程不連交易所，不跑新歷史試驗。
+
 ## 規則條目
 
 | 類別 | 數量 | 說明 |

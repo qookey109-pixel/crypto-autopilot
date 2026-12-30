@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="252" viewBox="0 0 720 252" lang="zh-TW">
+<title>上升楔形 · 放空</title>
+<rect width="720" height="252" rx="12" fill="#f6f8fc"/>
+<g font-family="system-ui, sans-serif" font-size="18" fill="#112640">
+<text x="20" y="30" font-weight="700">合成行情 · 第 80 根確認</text>
+<text x="388" y="30" font-weight="700">兩種路徑 · 放空</text>
+<path d="M360 18V234" stroke="#b8c7d8"/>
+<rect x="18" y="46" width="323" height="151" rx="6" fill="#fff"/>
+<path d="M22 83H337 M22 122H337 M22 161H337" stroke="#e1e7f0"/>
+<polyline points="25,182 29,183 33,183 37,183 41,183 44,184 48,184 52,184 56,184 60,185 64,185 68,185 72,185 76,186 79,186 83,186 87,186 91,187 95,187 99,187 103,178 107,170 110,161 114,152 118,143 122,135 126,126 130,117 134,108 138,100 142,91 145,82 149,87 153,92 157,96 161,101 165,106 169,111 173,116 177,120 180,125 184,130 188,135 192,139 196,133 200,127 204,121 208,116 212,110 215,104 219,98 223,92 227,86 231,80 235,74 239,68 243,72 247,76 250,79 254,83 258,87 262,91 266,95 270,98 274,102 278,106 281,101 285,96 289,91 293,86 297,81 301,76 305,71 309,66 313,61 316,56 320,63 324,69 328,76 332,83" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20 81H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="332" cy="83" r="4.5" fill="#15263e" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="230" font-size="17" fill="#533a98">參考價 116.276826</text>
+<path d="M392 122L433 88L449 94L480 65H500" fill="none" stroke="#a3302b" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M392 122L425 155L449 145L482 180H500" fill="none" stroke="#006b57" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="392" cy="122" r="5" fill="#15263e"/>
+<text x="511" y="71" font-weight="700" fill="#a3302b">停損 119.444086</text>
+<text x="511" y="128">收盤 115.921053</text>
+<text x="511" y="186" font-weight="700" fill="#006b57">目標 95.537028</text>
+<text x="388" y="230" font-size="16" fill="#485c76">假設路徑 · 非實際成交</text>
+</g>
+</svg>
