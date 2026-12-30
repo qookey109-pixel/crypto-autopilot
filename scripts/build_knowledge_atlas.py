@@ -85,7 +85,8 @@ def observe(key: str, direction: str, rows: list[Candle]) -> dict[str, Any]:
     bars = Bars(rows[:at + 1])
     if not any(s.index == at and s.direction == direction for s in signals(entry, bars)):
         raise ValueError(f"missing signal at the cutoff: {key}")
-    matches = [p for p in plans(entry, bars) if p.signal_index == at and p.direction == direction]
+    matches = [p for p in plans(entry, bars) if p.signal_index == at
+               and (direction == "NEUTRAL" or p.direction == direction)]
     stop = target = None
     if entry["rule"]["setups"]:
         if len(matches) != 1 or matches[0].target is None:
@@ -97,7 +98,8 @@ def observe(key: str, direction: str, rows: list[Candle]) -> dict[str, Any]:
     def value(x: float | None) -> float | None:
         return None if x is None else round(x, 6)
 
-    return dict(id=key, side=direction, bar=at + 1, reference=value(bars.close[-1]),
+    return dict(id=key, signal=direction, side=matches[0].direction if matches else None,
+                bar=at + 1, reference=value(bars.close[-1]),
                 level=value(level), stop=value(stop), target=value(target))
 
 
@@ -105,12 +107,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", action="store_true")
     args = parser.parse_args()
+    errors = []
     for key, side, rows in examples():
         if not HAS_TALIB and ENTRIES[key]["talib"]:
             continue
-        example = observe(key, side, rows)
+        try:
+            example = observe(key, side, rows)
+        except ValueError as exc:
+            errors.append(f"{key}: {exc}")
+            continue
         if args.audit:
             print("ATLAS", json.dumps(example, separators=(",", ":")))
+    if errors:
+        raise ValueError(" | ".join(errors))
 
 
 if __name__ == "__main__":
