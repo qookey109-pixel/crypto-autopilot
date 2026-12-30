@@ -13,7 +13,7 @@ from crypto_autopilot.knowledge.bars import Bars
 from crypto_autopilot.knowledge.chart_patterns import chart_events
 from crypto_autopilot.knowledge.rules import plans, signals
 from crypto_autopilot.models import Candle
-from tests.test_knowledge_base_v0_1 import ENTRIES, HAS_TALIB, HOUR, ROOT, path_candles
+from tests.test_knowledge_base_v0_1 import ENTRIES, HOUR, ROOT, path_candles
 from tests.test_knowledge_chart_patterns_v0_1 import MIRROR, SHAPES, candles_of
 
 FIXTURES = ROOT / "tests" / "fixtures" / "knowledge_candlesticks_v0_1.json"

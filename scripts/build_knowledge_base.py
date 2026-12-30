@@ -433,7 +433,8 @@ def atlas_example(row: Mapping[str, Any], entry: Mapping[str, Any]) -> tuple[str
             upper_ink, lower_ink = lower_ink, upper_ink
         setup = next(s for s in entry["rule"]["setups"] if s["direction"] == direction)
         if row["signal"] == "NEUTRAL":
-            levels += "型態本身中性，依確認前第 1 根與第 6 根的 EMA10 比較才取得方向。"
+            relation = "低於" if direction == "LONG" else "高於"
+            levels += f"型態本身中性。確認前第 1 根的 EMA10 {relation}第 6 根，才符合本例的背景條件。"
         levels += (f"本例模擬{side}，最長持有 {setup['max_hold_bars']} 根。"
                    f"若先達{target}，則觸及目標價。若先碰{stop}，則風險條件先觸發。到期未碰任一價需另計。")
     else:
