@@ -129,6 +129,214 @@
     "excursion": {
       "name": "持倉期間的有利與不利變動",
       "path": "https://il.tradingview.com/support/solutions/43000681735/"
+    },
+    "wyckoff": {
+      "name": "威科夫的量價事件與階段",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/market-analysis/wyckoff-analysis-articles/the-wyckoff-method-a-tutorial"
+    },
+    "mbo": {
+      "name": "CME 逐筆委託與冰山單",
+      "path": "https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html"
+    },
+    "impact": {
+      "name": "委託流與價格衝擊研究",
+      "path": "https://arxiv.org/abs/1011.6402"
+    },
+    "bos": {
+      "name": "LuxAlgo 的結構突破慣例",
+      "path": "https://www.luxalgo.com/library/concept/break-of-structure/"
+    },
+    "choch": {
+      "name": "LuxAlgo 的結構轉向慣例",
+      "path": "https://www.luxalgo.com/library/concept/change-of-character/"
+    },
+    "taker": {
+      "name": "Coinbase 成交方向欄位",
+      "path": "https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades"
+    },
+    "cvd": {
+      "name": "TradingView 累積成交量差",
+      "path": "https://www.tradingview.com/support/solutions/43000725058-cumulative-volume-delta/"
+    },
+    "footprint": {
+      "name": "成交量足跡圖的計算",
+      "path": "https://www.tradingview.com/support/solutions/43000726164-volume-footprint-charts-a-complete-guide/"
+    },
+    "category": {
+      "name": "CoinGecko 類別與幣種識別欄位",
+      "path": "https://docs.coingecko.com/demo/reference/coins-markets"
+    },
+    "relative": {
+      "name": "相對強度比值",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/price-relative-relative-strength"
+    },
+    "spearman": {
+      "name": "Spearman 等級相關",
+      "path": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html"
+    },
+    "rotation": {
+      "name": "選幣與隨機對照設計",
+      "path": "config/coin_rotation_plan_v0_1.json"
+    },
+    "kronos_model": {
+      "name": "Kronos 官方程式與輸入規格",
+      "path": "https://github.com/shiyu-coder/Kronos"
+    },
+    "timesfm_model": {
+      "name": "TimesFM 官方程式與分位數預測",
+      "path": "https://github.com/google-research/timesfm"
+    },
+    "baseline": {
+      "name": "樸素預測基準",
+      "path": "https://otexts.com/fpp3/simple-methods.html"
+    },
+    "intervals": {
+      "name": "預測區間與分布",
+      "path": "https://otexts.com/fpp3/prediction-intervals.html"
+    },
+    "combine": {
+      "name": "多模型預測合併",
+      "path": "https://otexts.com/fpp3/combinations.html"
+    },
+    "forecast_plan": {
+      "name": "專案滾動預測比較設計",
+      "path": "config/forecast_history_trial_v0_1.json"
+    },
+    "input_spec": {
+      "name": "專案固定的模型輸入",
+      "path": "config/forecast_model_trial_v0_1.json"
+    },
+    "forecast_done": {
+      "name": "歷史預測試驗結論",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-forecast-history-trial-v0-1-completion.json"
+    },
+    "forecast_table": {
+      "name": "九項預測比較原表",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-forecast-history-trial-v0-1-report.json"
+    },
+    "shifted": {
+      "name": "行情標籤錯開對照回執",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-market-state-selection-v0-1-completion.json"
+    },
+    "states": {
+      "name": "市場狀態與對照設計",
+      "path": "config/market_state_strategy_selection_plan_v0_1.json"
+    },
+    "breadth": {
+      "name": "市場廣度指標",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/market-indicators/introduction-to-market-indicators"
+    },
+    "ad_percent": {
+      "name": "漲跌家數淨比例",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/index-and-market-indicator-catalog/stockcharts-ad-percent"
+    },
+    "new_extreme": {
+      "name": "新高與新低的淨比例",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/index-and-market-indicator-catalog/stockcharts-high-low-percent"
+    },
+    "above_ma": {
+      "name": "價格在均線之上的比例",
+      "path": "https://chartschool.stockcharts.com/table-of-contents/market-indicators/percent-above-moving-average"
+    },
+    "greeks": {
+      "name": "OIC 選擇權敏感度",
+      "path": "https://www.optionseducation.org/advancedconcepts/understanding-options-greeks"
+    },
+    "gamma": {
+      "name": "OIC Gamma 定義",
+      "path": "https://www.optionseducation.org/advancedconcepts/gamma"
+    },
+    "volatility": {
+      "name": "OIC 波動率與選擇權價格",
+      "path": "https://www.optionseducation.org/advancedconcepts/volatility-the-greeks"
+    },
+    "skew": {
+      "name": "CME 波動率偏斜口徑",
+      "path": "https://www.cmegroup.com/education/courses/introduction-to-cvol/introduction-to-cvol-skew"
+    },
+    "btc_skew": {
+      "name": "BTC 選擇權偏斜案例",
+      "path": "https://insights.deribit.com/market-research/explaining-skew-when-considering-btc-at-36000-usd/"
+    },
+    "put_call": {
+      "name": "Cboe 賣買權比率與成交流",
+      "path": "https://www.cboe.com/insights/posts/how-early-exercise-order-flow-impacts-equity-option-put-call-ratios"
+    },
+    "cpi": {
+      "name": "美國勞工統計局 CPI 技術說明",
+      "path": "https://www.bls.gov/cpi/technical-notes/"
+    },
+    "adjust": {
+      "name": "消費者物價季節調整",
+      "path": "https://www.bls.gov/cpi/seasonal-adjustment/"
+    },
+    "jobs": {
+      "name": "美國就業報告兩項調查",
+      "path": "https://www.bls.gov/web/empsit/ces_cps_trends.htm"
+    },
+    "payroll": {
+      "name": "非農就業與資料修訂",
+      "path": "https://www.bls.gov/bls/empsitquickguide.htm"
+    },
+    "fomc": {
+      "name": "聯準會決策與會議紀錄",
+      "path": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "rates": {
+      "name": "FedWatch 與期貨隱含機率",
+      "path": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
+    },
+    "vintage": {
+      "name": "ALFRED 歷次發布資料",
+      "path": "https://fred.stlouisfed.org/docs/api/fred/alfred.html"
+    },
+    "news": {
+      "name": "聯準會的總體消息研究",
+      "path": "https://www.federalreserve.gov/econres/feds/how-markets-process-macro-news-the-importance-of-investor-attention.htm"
+    },
+    "rotfee": {
+      "name": "MSCI 單邊與雙邊換手率",
+      "path": "https://www.msci.com/documents/1296102/1336482/Introducing_MSCI_IndexMetrics.pdf/23cbc36f-cf2c-4bf0-96c3-206eecdfdf6d#page=27"
+    },
+    "portfolio": {
+      "name": "CFA Institute 績效歸因",
+      "path": "https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17"
+    },
+    "markout": {
+      "name": "成交後價格變化的衡量",
+      "path": "https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing"
+    },
+    "term": {
+      "name": "CME 波動率的時間尺度",
+      "path": "https://www.cmegroup.com/education/courses/introduction-to-options/discover-options-volatility"
+    },
+    "cpiimpact": {
+      "name": "消息的意外成分與反應",
+      "path": "https://www.federalreserve.gov/econres/ifdp/the-reaction-of-exchange-rates-and-interest-rates-to-news-releases.htm"
+    },
+    "retracement": {
+      "name": "一般回撤與斐波那契對照",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第四筆真實輸入"
+    },
+    "winners": {
+      "name": "最強幣輪動原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十五筆真實輸入"
+    },
+    "carry_set": {
+      "name": "集中收取資金費的檢查",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十七筆真實輸入"
+    },
+    "flow_case": {
+      "name": "主動成交量排名的五年檢查",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第二十三筆真實輸入"
+    },
+    "forty_eight": {
+      "name": "48 個選幣模型的對照結果",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第二十七筆真實輸入"
+    },
+    "cpi_clock": {
+      "name": "美國 CPI 官方發布日曆",
+      "path": "https://www.bls.gov/schedule/news_release/cpi.htm"
     }
   },
   "groups": [
@@ -241,6 +449,77 @@
             "strategy.trend_pullback",
             "strategy.failed_breakout"
           ]
+        },
+        {
+          "id": "rank_ic",
+          "question": "模型給出的選幣順位和後續表現有多一致？",
+          "method": "同一時點把預測分數和未來同期間報酬各自排名，算兩列名次的 Spearman 相關。平手用平均名次。每期各算一次，再看跨期分布。",
+          "example": "甲乙丙的預測名次為 1、2、3，實現名次為 1、3、2。名次差平方和為 2，無平手公式 1−6×2 ÷ (3×8)＝0.5。",
+          "check": "另報每期有效幣數、相關正值占比和最差區段。若所有預測都一樣，相關未定義，不能填零。",
+          "refs": [
+            "spearman",
+            "rotation",
+            "indicator.percent_rank"
+          ]
+        },
+        {
+          "id": "model_input_contract",
+          "question": "同一根 K 線送給 Kronos 和 TimesFM，實際輸入有何不同？",
+          "method": "在本專案固定的版本中，Kronos-mini 接收開高低收、成交量、成交額與時間戳，TimesFM 2.5 的這次試驗只接收收盤序列。先對齊同一小時的截止點、缺值及單位，再比較輸出。",
+          "example": "同為收盤 100 的兩根棒，一根高低 110 和 95，另一根 101 和 99。只看收盤的輸入在這一點相同，多欄輸入仍不同。不能由此保證多欄預測較準。",
+          "check": "對照模型版本、時間切分和轉換前後的最後一列。成交額與成交量維度不同，不得將一欄直接複製給另一欄。",
+          "refs": [
+            "input_spec",
+            "kronos_model",
+            "timesfm_model"
+          ]
+        },
+        {
+          "id": "naive_error_skill",
+          "question": "價格預測的平均誤差很小，為何仍要比最後收盤？",
+          "method": "以決策時最後收盤作各期限的樸素預報，逐一對齊預報起點和實現價。兩者都用平均絕對誤差 MAE。定義相對改善為 1−模型 MAE ÷ 基準 MAE。",
+          "example": "兩次實際價格都是 100。模型預報 99、103，MAE＝2。當時最後收盤是 99、101，基準 MAE＝1。相對改善為 −100%，代表誤差加倍，不代表本金變動。",
+          "check": "分幣及期限計算。不同價格尺度先做同一幣內比較，再按預定權重彙總。另報因缺預報而未配對的起點。",
+          "refs": [
+            "baseline",
+            "forecast_plan"
+          ]
+        },
+        {
+          "id": "quantile_coverage",
+          "question": "P10 到 P90 的價格區間，怎麼查它是否太寬或太窄？",
+          "method": "P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央區間名目覆蓋為 80%。同時統計實際落入比例、平均寬度、上下兩側超界比例。",
+          "example": "100 次預報有 81 次落在區間，18 次低於下界，1 次高於上界。整體看似接近 80%，但下方超界遠多於上方。",
+          "check": "按期限、幣種、波動狀態和資料缺漏分組。比較相同覆蓋下的寬度，並檢查 P10、P50、P90 的順序。",
+          "refs": [
+            "timesfm_model",
+            "intervals",
+            "forecast_plan"
+          ]
+        },
+        {
+          "id": "path_first_touch",
+          "question": "只預測到期價格，能否知道停利和停損哪個先到？",
+          "method": "對每條有時間順序的預測路徑，從模擬成交之後尋找第一次碰上界、下界或到期。分別統計上界先到、下界先到、兩者皆未到與順序未知。只有終點分位數時不推斷先後。",
+          "example": "從 100 開始，假設上界 104、下界 97。甲先到 105 後回 101，乙先到 96 再到 101，丙一路至 101。三者終點都是 101，分類各不相同。",
+          "check": "檢查路徑有無高低價、間隔和跳過價位的紀錄。模擬路徑占比要和後來實現的頻率比較，不能當作已校準機率。",
+          "refs": [
+            "kronos_model",
+            "intervals",
+            "replay"
+          ]
+        },
+        {
+          "id": "ensemble_errors",
+          "question": "兩個模型各自準確，平均後一定更好嗎？",
+          "method": "對同起點、同目標和同尺度的點預測計算誤差。平均後的誤差也等於兩個帶正負誤差的平均。檢查極端行情時是否同時偏向一側，先定組合資格再凍結權重。",
+          "example": "實際為 100，甲報 98、乙報 102，等權得到 100。若甲報 98、乙報 96，等權得到 97，誤差 3 大於甲的 2。",
+          "check": "先用較早區段選可用成員，再在未用過的區段比較單一模型、固定平均及樸素基準。沒有合格成員就不形成組合。",
+          "refs": [
+            "combine",
+            "forecast_plan",
+            "forecast_done"
+          ]
         }
       ]
     },
@@ -336,6 +615,87 @@
           "refs": [
             "book",
             "lifecycle"
+          ]
+        },
+        {
+          "id": "reloaded_quote",
+          "question": "一檔只掛 20 枚，為什麼能在同一價成交 85 枚？",
+          "method": "固定一個價格和連續時間窗，計起始可見量、該檔被動成交量與期末可見量。在事件完整且同一報價側的假設下，成交量＋期末量−起始量是可見補量與隱藏供給合計扣掉撤量後的差。",
+          "example": "賣檔起始 20，累計成交 85，期末仍有 10。至少要有 75 枚額外供給才能對帳。可能是多人補單，也可能有隱藏量。",
+          "check": "若有逐筆委託識別碼，檢查補量與優先序是否符合該場所的委託機制。只有深度快照時不推斷同一人。",
+          "refs": [
+            "mbo",
+            "book",
+            "taker"
+          ]
+        },
+        {
+          "id": "gap_revisit",
+          "question": "FVG 回訪時，碰邊、中點和完全填補如何分開？",
+          "method": "先引用原三棒規則畫出價格區間。若自上向下回訪，填補比例為 (上界−回訪最低價) ÷ 區間寬度，限制在 0 到 1。向上回訪則從下界算起。",
+          "example": "區間 100 至 104。回訪最低到 103、102、99，依序為 25%、50%、100%。僅碰 104 是接觸，深入比例仍為零。",
+          "check": "從型態確認後的下一根才開始追蹤。另列觸邊、半填、全填各自的首次時間，跳空越過要單獨記錄。",
+          "refs": [
+            "chart_pattern.fair_value_gap",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "aggressor_delta",
+          "question": "成交紀錄的買賣標籤怎麼換成 Delta？",
+          "method": "本庫採主動買量減主動賣量。先查 side 指誰。例如 Coinbase Exchange 的逐筆成交欄位表示掛單方，掛單方為賣時，主動方為買。找不到方向的成交另列未知量。",
+          "example": "同單位三筆，掛單方依序為賣 7、買 4、賣 2。主動買量是 9，主動賣量是 4，Delta＝＋5。若直接照欄位加減會得到 −5。",
+          "check": "用一筆已知撮合核對符號。按同一交易所、商品與成交編號去重，並核對已分類量加未知量等於總量。",
+          "refs": [
+            "taker",
+            "book"
+          ]
+        },
+        {
+          "id": "cvd_anchor",
+          "question": "CVD 跨日歸零，線突然下跌代表賣壓嗎？",
+          "method": "累積成交量差 CVD 是從固定起點累加每段 Delta。保存起算時點、重置規則和資料來源。逐筆分類與用小週期漲跌估量的曲線分開。",
+          "example": "三段量差為 ＋8、−3、＋4。不中斷的累積值是 8、5、9。若第三段重新起算，顯示 4。從 5 跳到 4 是重設基準的結果，該段主動買量仍較多。",
+          "check": "在兩個共同時間點相減前確認中間沒有重置或缺報。對比不同日界線下的區間量差，不比絕對起算值。",
+          "refs": [
+            "cvd",
+            "taker"
+          ]
+        },
+        {
+          "id": "footprint_diagonal",
+          "question": "足跡圖的對角失衡，分母應取哪一檔？",
+          "method": "這裡沿用 TradingView 的對角比較。某價主動買量除以下一個較低價位的主動賣量。賣方判定反向，與上一個較高價位的買量比較。價位合併寬度須固定。",
+          "example": "101 元有買量 90，100 元賣量 20，101 元賣量 60。對角比是 4.5，同價比是 1.5。採示範門檻 3 倍時只有前者越過。",
+          "check": "先驗證對角兩檔都存在。分母為零時留旗標，再用最低成交量排除一兩筆小額造成的巨大比值。",
+          "refs": [
+            "footprint",
+            "taker"
+          ]
+        },
+        {
+          "id": "rank_turnover",
+          "question": "排名只差一名，換來換去會消耗多少成本？",
+          "method": "以前一期部位按最新價格更新後的權重為起點。完全投資且不加槓桿時，單邊換手率為各權重變動絕對值總和的一半。計費要用實際買賣合計。",
+          "example": "A、B 各半改為 A、C 各半。單邊換手為 50%，實際賣出與買入合計為資產的 100%。若每邊按成交額收 8 基點，總成本為資產的 8 基點。",
+          "check": "用相同名單大小比較每期嚴格換榜與允許舊持倉多留幾名的做法，將減少的費用和錯過的報酬並列。",
+          "refs": [
+            "rotation",
+            "lifecycle",
+            "basket",
+            "rotfee"
+          ]
+        },
+        {
+          "id": "release_clock",
+          "question": "美東早上 8:30 的公告，台北每次都是晚上 8:30 嗎？",
+          "method": "保存公告日和 America/New_York 時區，再換算 UTC 及 Asia/Taipei。資料發布、首次接收和第一個可用雙邊報價需分開。只有預定時間時不能當成已收到。",
+          "example": "假設官方時間 08:30。美東夏令時間 UTC−4 時對應台北 20:30，標準時間 UTC−5 則為台北 21:30。若 21:30:07 才有雙邊報價，不能用 21:30:00 的舊價當成交。",
+          "check": "按事件日期核對官方日曆，另記延後公布與系統延遲。檢查棒的時間代表開盤還是收盤。",
+          "refs": [
+            "cpi_clock",
+            "context",
+            "book"
           ]
         }
       ]
@@ -436,6 +796,29 @@
             "stress",
             "context",
             "basket"
+          ]
+        },
+        {
+          "id": "volatility_move",
+          "question": "年化 IV 60%，換算一天的波動尺度是多少？",
+          "method": "在波動率近似固定且報酬變異隨時間線性增加的示意假設下，期間波動尺度約為年化 IV 乘以期間年數的平方根。乘上現價可得一階的價格變動尺度。",
+          "example": "以 365 天制、現價 100 計算，60% ÷ √365 約 3.14%，對應 3.14 單位。七天約為 60% × √(7 ÷ 365)＝8.31%。",
+          "check": "檢查實際剩餘小時數和報價的年化慣例。用相同時長樣本量測超越此尺度的頻率。",
+          "refs": [
+            "term",
+            "volatility"
+          ]
+        },
+        {
+          "id": "option_gamma_local",
+          "question": "Delta 與 Gamma 如何解釋同一口選擇權曝險改變？",
+          "method": "Delta 描述標的微小變動時權利金的一階敏感度，Gamma 描述 Delta 隨標的價格的變動率。在其他因素固定、價格小幅移動下，更新後 Delta 約為原 Delta＋Gamma×標的變動。",
+          "example": "假設每單位 Delta 0.40、Gamma 0.03，標的上升 2，估計 Delta 變 0.46。權利金二階變化約 0.40×2＋0.5×0.03×2²＝0.86 單位，尚未乘合約乘數。",
+          "check": "先核對 Gamma 是每一元或每百分比變動，以及部位正負。接近到期、變動大或 IV 改變時要重新估值。",
+          "refs": [
+            "gamma",
+            "greeks",
+            "oi"
           ]
         }
       ]
@@ -590,6 +973,355 @@
             "basket",
             "context"
           ]
+        },
+        {
+          "id": "inventory_proxy",
+          "question": "低檔成交量暴增，足以稱為吸籌嗎？",
+          "method": "將低檔區間先固定。分別記在支撐附近成交的數量、收盤在全棒中的位置 (收盤−最低) ÷ (最高−最低)，以及後續回測的下行幅度。吸籌只是可供檢驗的解釋。",
+          "example": "兩根量同為平常三倍，高低同為 104、96。收 103 的位置是 87.5%，收 97 只有 12.5%。前者收回的幅度較大，仍可能是回補空單。",
+          "check": "用相同波動、距前低相同的樣本，比較下一次到同區的成交量和跌幅。若高低相等，位置留空。",
+          "refs": [
+            "wyckoff",
+            "indicator.internal_bar_strength",
+            "indicator.relative_volume"
+          ]
+        },
+        {
+          "id": "shakeout_retest",
+          "question": "洗盤假說需要哪一次回測才有辨別力？",
+          "method": "把首次跌出區間、收復、下一次回測三件事分開計時。事前固定回測容許帶和期限，另組收錄跌破後直接續跌的案例。",
+          "example": "支撐為 50，第一次低點 48、收 51，量 1,200。第二次最低 49.8、收 50.6，量 500。回測量為前次約 42%，兩次跌穿幅度也不同。",
+          "check": "比較同時段正常量及回測後的最低收盤。期限內沒有回測就記未觀察，不當成守穩。",
+          "refs": [
+            "wyckoff",
+            "chart_pattern.liquidity_sweep",
+            "strategy.failed_breakout"
+          ]
+        },
+        {
+          "id": "markup_participation",
+          "question": "急拉是多個市場共同上移，還是單一場所的短暫價差？",
+          "method": "把同資產的現貨與永續換成相同報價單位，在同一可觀察時點比較中間價。記錄價差峰值、持續時間、哪個市場先動及價差縮小的方式。",
+          "example": "最初兩地都是 100。甲漲到 106，乙只到 101，甲對乙溢價約 4.95%。若最後都到 101，收斂主要來自甲回落，和乙跟漲到 106 意義不同。",
+          "check": "取每個場所最新有效買賣價並核對深度。對齊匯率、合約乘數、延遲和資料到達順序，保留同步與不同步兩份結果。",
+          "refs": [
+            "context",
+            "book",
+            "oi"
+          ]
+        },
+        {
+          "id": "distribution_recovery",
+          "question": "高位反覆放量卻漲不動，怎麼區分派發與再整理？",
+          "method": "比較每次碰到同一阻力後的收盤、回落深度和回到阻力所需根數。再整理也可能換手放量，需看價格能否重新被區間上方接受。",
+          "example": "阻力 120。連續三次回落到 118、115、111，重返阻力花 2、5 根，第三次在預設 8 根內未返回。最後一次只能記超時。",
+          "check": "在等長窗口對照每次回落的振幅與量。把突破後持續留在 120 上方的反例也列入。",
+          "refs": [
+            "wyckoff",
+            "chart_pattern.rectangle",
+            "indicator.volume_profile"
+          ]
+        },
+        {
+          "id": "swing_bos",
+          "question": "突破前高何時才標為順勢 BOS？",
+          "method": "BOS 是結構突破。先用已知的高低點確立上升結構，再要求收盤越過上一個已確認的波段高點。下跌結構鏡像處理。這裡採收盤版，盤中影線另記。",
+          "example": "高點 105、110，低點 99、103。下一根最高 111、收 109 僅刺穿。後一根收 112 才在這個尺度確認向上 BOS。",
+          "check": "記錄波段所在的時間和實際確認時間。需右側兩根確認時，第 10 根高點最快第 12 根收完才可引用。",
+          "refs": [
+            "bos",
+            "indicator.fractals",
+            "strategy.pivot_extension"
+          ]
+        },
+        {
+          "id": "choch_protected_low",
+          "question": "CHoCH 跌破的低點為什麼不能事後任選？",
+          "method": "CHoCH 是結構首次轉向的警訊。本例把突破前高之前最後一個已確認的回檔低點當作保護低點。首次反向收破該低點才記結構改變，後續是否建立下降結構另判。",
+          "example": "回落到 103 後推過 110，升至 115。短線在 111 有小低點，收 109 只是內部走弱。若收 102，才破壞原先 103 的保護位。",
+          "check": "鎖定保護位更新的時機。另記第一次破壞後是盤整、重返上升還是形成更低的高低點。",
+          "refs": [
+            "choch",
+            "bos",
+            "indicator.zigzag"
+          ]
+        },
+        {
+          "id": "nested_pivots",
+          "question": "同一張圖為何同時出現內部轉弱和外部續強？",
+          "method": "在同一批 K 線分別用短、長轉折窗口建立兩組序列。每個高低點保存尺度、價格、形成及確認時間。兩側各取 k 根時，判讀至少延後 k 根。",
+          "example": "同一個第 20 根低點，短尺度 k＝2 到第 22 根可確認，長尺度 k＝5 最早到第 25 根。第 23 根下破可能使它永遠不成為長尺度低點。",
+          "check": "用只到第 23 根的資料重算，長尺度不應已出現該低點。另處理同價極值的歸屬。",
+          "refs": [
+            "bos",
+            "choch",
+            "indicator.fractals"
+          ]
+        },
+        {
+          "id": "equal_extremes",
+          "question": "等高點附近一定藏有停損單嗎？",
+          "method": "以事前容差把多個已確認高點合併成價帶，只記錄可能引起關注的位置。再分別記錄刺穿後收回、越過後留在外側和完全沒有觸及。",
+          "example": "最小跳動 0.1，容許兩檔。100.0 與 100.2 可歸同區。若以首點為準，100.4 不應靠第二點接力被併進去。",
+          "check": "比較等高點和相同波動、相同距離的一般高點。沒有委託明細時，不能從 K 線推算潛在停損總量。",
+          "refs": [
+            "chart_pattern.double_top",
+            "chart_pattern.liquidity_sweep",
+            "mbo"
+          ]
+        },
+        {
+          "id": "absorption_location",
+          "question": "主動買量明顯占優，價格為何仍停在原位？",
+          "method": "把一段主動買賣淨額換成相同名目單位，再量中間價移動的跳數及上方可見深度。大量主動買進卻推不動價格，列為被動賣方吸收的候選。",
+          "example": "兩個一分鐘窗口的 Delta 都是 ＋500 枚。甲的中間價只升 1 檔，乙升 8 檔。若甲起始深度也是乙的八倍，單靠價格不動難以區分深度與補量。",
+          "check": "選擇起始深度、價差和波動接近的對照，核對逐筆撮合後是否補量，並記下後續脫離價位的方向。",
+          "refs": [
+            "impact",
+            "mbo",
+            "footprint"
+          ]
+        },
+        {
+          "id": "exhaustion_vs_absorption",
+          "question": "怎麼區分追價力竭與被動吸收？",
+          "method": "比較相鄰兩段推進在相同時間內的主動成交量、創高幅度和回落。量減且推進縮短支持力竭解釋，量不減但推進受限才需追查供給。",
+          "example": "兩次上攻分別多走 6 檔、1 檔。若主動買量從 600 降為 110，和從 600 升到 900，對第二次推進受限的解釋不同。",
+          "check": "使用相同長度的窗口和相同價格刻度，對照總成交量、買量占比、掛單變化與下一段回測。",
+          "refs": [
+            "footprint",
+            "mbo"
+          ]
+        },
+        {
+          "id": "sector_overlap",
+          "question": "同一枚幣同時屬於 AI 和基礎建設，板塊報酬怎麼避免重算？",
+          "method": "用跨期一致的資產識別碼建成員表。獨立觀察板塊時可以重疊，彙總全市場貢獻時則採唯一主分類或按權重拆分。同一幣的歸屬權重加總須為一。",
+          "example": "某幣占整體 12%，同時屬兩類。若各分一半，兩類各占 6%。該幣漲 10%，兩類各貢獻 0.6 個百分點，總貢獻為 1.2 個百分點。",
+          "check": "保存分類生效及取得時間，比較主分類和等分法。改名、換鏈或包裝資產需先確認經濟曝險是否重疊。",
+          "refs": [
+            "category",
+            "context",
+            "basket"
+          ]
+        },
+        {
+          "id": "leader_concentration",
+          "question": "板塊漲幅第一，領漲的是整體還是單一權值幣？",
+          "method": "用上期已知權重算板塊報酬，再算等權平均、中位數、上漲家數和剔除最大權重後的報酬。權值貢獻為期初權重乘個別報酬。",
+          "example": "四幣權重 70%、10%、10%、10%，回報 ＋20%、−2%、−3%、−5%。加權漲 13%，等權漲 2.5%，但只有一枚上漲。剔除首幣後等權約 −3.33%。",
+          "check": "核對權重合計、是否有缺價及首幣排序是否用期初資料。相同規則套到每個板塊。",
+          "refs": [
+            "category",
+            "basket",
+            "breadth"
+          ]
+        },
+        {
+          "id": "wy_range_seed",
+          "question": "如何用賣出高潮與自動反彈建立第一個候選區間？",
+          "method": "跌勢中先標記賣壓集中、振幅擴張後收回的賣出高潮候選 SC。其後自動反彈 AR 的已確認高點形成上界參考。只有 SC 時還不能知道區間高度。",
+          "example": "低點 80 的放量棒收 86，之後反彈到 96。若高點再等兩根才確認，80 至 96 的候選區間只能從確認後開始用。",
+          "check": "保存每一次邊界調整的時間和依據。若反彈尚未確認就再破低，舊低點只保留為事件。",
+          "refs": [
+            "wyckoff",
+            "indicator.atr"
+          ]
+        },
+        {
+          "id": "wy_secondary_test",
+          "question": "二次測試 ST 和單純再碰一次支撐差在哪？",
+          "method": "以賣出高潮為參考，比較回到相同區域時的成交量、整棒高低差、收盤位置和下破幅度。縮量縮幅、收盤離低點較遠，可作供給減弱的候選。",
+          "example": "SC 的量 2,000、振幅 12，再測時量 800、振幅 3。量為前次 40%，幅度為 25%。若再測收在低點，仍需另外記錄這個不利條件。",
+          "check": "以同一交易所、週期和時段的正常量校正，檢查支撐之後是否仍在。",
+          "refs": [
+            "wyckoff",
+            "indicator.relative_volume"
+          ]
+        },
+        {
+          "id": "wy_spring_sequence",
+          "question": "有掃過前低就能叫 Spring 嗎？",
+          "method": "Spring 要放回先前已建立的區間和累積假說中。分別記錄探出下界、重返區間及後續測試。即使沒有 Spring，也可另外觀察區間向上離開的路徑。",
+          "example": "同樣跌到 89 再收 92。若先有 90 至 105 區間和多次測試，可列 Spring 候選。持續下跌中只有上一根低點 90，缺少這段背景。",
+          "check": "在形成前凍結區間，將只有單棒掃低和有區間背景者分組，比較後續重新跌回下方的比例。",
+          "refs": [
+            "wyckoff",
+            "chart_pattern.liquidity_sweep"
+          ]
+        },
+        {
+          "id": "wy_sos_lps",
+          "question": "強勢訊號 SOS 出現後，如何找出最後支撐點 LPS 候選？",
+          "method": "先記突破阻力時能否擴大振幅並收在高位，再看後續回踩是否縮量、幅度減小且能守住突破區。LPS 是對回踩的描述，不能在突破當下預先標好。",
+          "example": "區間上緣 120，突破棒收 125、量 1,800、振幅 8。三根後回踩 120.5，收 122、量 600、振幅 3，量降為三分之一。",
+          "check": "分別統計沒有回踩、回踩守住及收回區間深處三種情況。未回踩者不能算入 LPS 成功率。",
+          "refs": [
+            "wyckoff",
+            "strategy.channel_breakout"
+          ]
+        },
+        {
+          "id": "wy_distribution_upthrust",
+          "question": "高位假突破 UT 和派發末期的 UTAD 如何區分？",
+          "method": "先描述上破阻力又回來的 UT。只有在先前上漲、區間派發線索與後續轉弱事件都有紀錄時，才另外討論較晚期的 UTAD 解釋。不要把後續結果回寫成當根已知。",
+          "example": "壓力 140，最高 144、收 138。此時只記上破失敗。往後若反彈無法重返 140，又跌破支撐，派發解釋才多一項支持。",
+          "check": "保留首次穿越時間和後續判讀時間。比較重新收在 140 上方並延續的反例。",
+          "refs": [
+            "wyckoff",
+            "strategy.failed_breakout"
+          ]
+        },
+        {
+          "id": "wy_sow_lpsy",
+          "question": "弱勢訊號 SOW 後的反彈，何時較像最後供給點 LPSY？",
+          "method": "先記接近或跌破區間下緣時的下行幅度與量能，再觀察反彈能否收回下緣。若反彈狹窄、進展有限且再度轉弱，可標為 LPSY 候選，與直接持續下跌分開。",
+          "example": "支撐 75，放量跌至 69。回升到 74 又收 72，只收復原先 6 元落差中的 3 元。若下一段重返 78，需重查原解釋。",
+          "check": "固定回升觀察窗，分開比較最高價與實際收盤收回比例。另列沒有反彈的路徑。",
+          "refs": [
+            "wyckoff",
+            "chart_pattern.rectangle"
+          ]
+        },
+        {
+          "id": "breadth_universe",
+          "question": "同一批幣為什麼會算出兩個不同的上漲比例？",
+          "method": "先把可比較的幣分成上漲、下跌、平盤、缺報。上漲占有效樣本的比例包含平盤，只有上漲與下跌作分母則是有變動者中的上漲比例。缺報另外計算。",
+          "example": "名單 100 枚，45 漲、35 跌、10 平、10 缺。含平盤是 45 ÷ 90＝50%，排除平盤為 45 ÷ 80＝56.25%。資料覆蓋率 90%。",
+          "check": "記錄本期及前期都可得的價格，說明是否排除穩定幣、重複映射和停牌。若完全沒有有效標的，比例留空。",
+          "refs": [
+            "breadth",
+            "ad_percent",
+            "category"
+          ]
+        },
+        {
+          "id": "advance_decline_path",
+          "question": "漲跌家數線會怎麼受到幣種數量成長影響？",
+          "method": "每期淨上漲家數等於上漲數減下跌數，累加得到騰落線。若幣池大幅改變，另計每期淨上漲家數除有效幣數的百分比，避免混淆規模和強度。",
+          "example": "第一期 60 漲、40 跌，第二期 110 漲、90 跌。兩期淨上漲都是 20，從零起算騰落線到 40，標準化後卻從 20% 降為 10%。",
+          "check": "將原始和標準化版本並列，再用固定交集幣池檢查方向是否一致。",
+          "refs": [
+            "ad_percent",
+            "breadth"
+          ]
+        },
+        {
+          "id": "above_average_matrix",
+          "question": "短期廣度回升，中期廣度仍弱代表什麼？",
+          "method": "同一時間以能計算長短兩條均線的共同幣池為分母。分別計算收盤嚴格高於各均線的比例，再將標的分為同在上方、僅短期、僅長期與同在下方。",
+          "example": "80 枚中有 56 枚高於 20 日線、24 枚高於 100 日線，其中 20 枚兩者都高於。只有短期的 36 枚，只有長期的 4 枚，兩者都低於或等於的 20 枚。",
+          "check": "四組必須加總為 80，日後重算各組轉移比例。短期有 70% 站上，中期只有 30%，仍要看中期是否跟進。",
+          "refs": [
+            "above_ma",
+            "indicator.sma"
+          ]
+        },
+        {
+          "id": "high_low_denominators",
+          "question": "創新高比率很高，為什麼仍可能只有少數幣在漲？",
+          "method": "這裡用嚴格超過前 N 根最高收盤或低於最低收盤定義新高與新低。用新高數除新高加新低，看極值中的方向。另以新高減新低除全體有效幣數，看普及程度。",
+          "example": "200 枚中有 9 枚創新高、1 枚創新低。新高占極值的 90%，淨新高占整體僅 4%。若兩邊都是零，前一比率無法定義。",
+          "check": "固定窗口、是否包含當根和同價處理。列出創高幣是否集中在同一板塊。",
+          "refs": [
+            "new_extreme",
+            "breadth"
+          ]
+        },
+        {
+          "id": "breadth_volume_split",
+          "question": "多數幣上漲，但成交金額集中在下跌幣，怎麼解讀？",
+          "method": "按各幣相對前收的漲跌方向，彙總本期共同報價單位的成交金額。用上漲幣金額減下跌幣金額，再除兩者合計，和等權漲跌家數並列。",
+          "example": "60 枚漲、40 枚跌。上漲幣成交 2 億，下跌幣 8 億，金額差比例為 −60%，家數差比例卻為 ＋20%。",
+          "check": "排除最大成交幣再算一次。這是按幣的漲跌分組，不是把每筆成交分成主動買賣。",
+          "refs": [
+            "breadth",
+            "category",
+            "taker"
+          ]
+        },
+        {
+          "id": "implied_realized_vol",
+          "question": "隱含波動率 IV 和已實現波動率如何對齊？",
+          "method": "IV 是用模型從選擇權價格反推的波動參數。實現波動率可用等距對數報酬的標準差乘年化因子估計。先固定日數慣例，再區分當下可見的歷史波動與日後才知道的實現波動。",
+          "example": "採全年 365 天並以日資料計算。日標準差 3% 對應年化約 57.31%。若同時觀察到一個月 IV 為 65%，兩者相差約 7.69 個波動率百分點。",
+          "check": "事先鎖定到期日、年化和採樣方式。若要評估預報，事後再取未來相同期限的實現波動，不能把它當成當下輸入。",
+          "refs": [
+            "volatility",
+            "term",
+            "indicator.standard_deviation"
+          ]
+        },
+        {
+          "id": "risk_reversal_sign",
+          "question": "25 Delta 偏斜正負號相反，哪份報告有錯？",
+          "method": "先對齊標的、到期、報價時點與 Delta 定義。本例用Delta 絕對值約 0.25 的買權 IV 減賣權 IV 作風險逆轉 RR。若資料源採相反順序，先轉成同一符號。",
+          "example": "買權 IV 58%，賣權 IV 66%。依本例 RR＝−8 個波動率百分點，反過來報就是 ＋8。兩者描述同一組價格。",
+          "check": "保存買權與賣權兩個原始讀數，另存所用插值方法。分辨偏斜變化來自哪一側。",
+          "refs": [
+            "skew",
+            "btc_skew",
+            "greeks"
+          ]
+        },
+        {
+          "id": "option_curve",
+          "question": "近月 IV 比遠月高，能把兩個百分比直接相減當成遠期波動嗎？",
+          "method": "以同一時間、相同價內外程度（例如兩者都取價平 ATM）的年化 IV 建立簡化的總變異量 σ²T。兩到期總變異之差除以時間差再開根號，可作期間波動率近似，僅適用於可比較的報價。",
+          "example": "7 天 IV 80%，28 天 IV 60%。第 7 至 28 天的近似值為 √[(0.60²×28−0.80²×7) ÷ 21]，約 51.64%。",
+          "check": "核對實際到期時間、遠期價格與履約價插值。若推得負變異，先查資料品質和假設，標記無法估計。",
+          "refs": [
+            "term",
+            "volatility",
+            "btc_skew"
+          ]
+        },
+        {
+          "id": "pcr_denominators",
+          "question": "賣買權比率 PCR 上升，新增的都是看空部位嗎？",
+          "method": "分開計算本期賣權成交口數除買權成交口數，以及同時點賣權未平倉量除買權未平倉量。前者記活動，後者記仍未結清的合約，兩者都要先對齊合約範圍。",
+          "example": "成交賣權 900、買權 600，成交 PCR＝1.5。未平倉賣權 800、買權 1,000，未平倉 PCR＝0.8。可能包含平倉、避險或組合交易。",
+          "check": "按到期和履約價重列分子與分母。檢查買權量是否異常少，分母為零時不計比率。",
+          "refs": [
+            "put_call",
+            "oi"
+          ]
+        },
+        {
+          "id": "inflation_surprise",
+          "question": "CPI 高於前月卻低於預期，意外值該怎麼算？",
+          "method": "同一指標、同一季調口徑、同一月增或年增基準下，意外值＝首次公布值−公布前鎖定的市場共識。另列和前期的變動。總體與核心 CPI 分開，來源未提供共識就留空。",
+          "example": "假設上期月增 0.1%，市場預期 0.3%，實際 0.2%。相對上期增加 0.1 個百分點，相對預期卻低 0.1 個百分點。",
+          "check": "核對公告版本、季節調整、觀察月份及共識快照時間。跨指標比較可用先前意外值的標準差縮放，分母為零時停算。",
+          "refs": [
+            "cpi",
+            "adjust",
+            "cpiimpact"
+          ]
+        },
+        {
+          "id": "payroll_revision",
+          "question": "非農新增就業超預期，為何還要看前兩個月修正？",
+          "method": "將本月非農就業人數變化的初值和預期相比，前期修正另列。失業率來自家戶調查，和機構調查的工作數量採不同母體，不能直接互換。",
+          "example": "假設本月新增 22 萬，預期 18 萬，意外為 ＋4 萬。前兩個月各下修 3 萬與 2 萬，修正合計 −5 萬。把兩者合計得 −1 萬只是自訂摘要。",
+          "check": "先重建前一期當時發布的數字，和此次連同修正一起發布的數列比較。保存初值、修正與家戶調查三列。",
+          "refs": [
+            "jobs",
+            "payroll",
+            "vintage"
+          ]
+        },
+        {
+          "id": "rate_expectation",
+          "question": "同樣宣布降息一碼，怎麼衡量已被市場預期的部分？",
+          "method": "先固定會前的機率快照，將每種利率變動的基點數乘其機率後加總。實際決策減加權平均得到簡化的政策意外。利率目標區間要始終比較同一端或同一中點。",
+          "example": "若市場隱含降 25 基點機率 80%、不變 20%，加權變動 −20 基點。實際降 25，簡化意外為 −5 基點。若維持不變，意外為 ＋20 基點。",
+          "check": "保存快照、會議日期和推算方式。期貨隱含機率受模型假設影響，聲明中的未來路徑也能改變市場價格。",
+          "refs": [
+            "rates",
+            "fomc",
+            "news"
+          ]
         }
       ]
     },
@@ -663,6 +1395,115 @@
           "refs": [
             "catalog",
             "validation"
+          ]
+        },
+        {
+          "id": "large_trade_threshold",
+          "question": "大單門檻怎麼避免把幣價上漲誤認成大戶增加？",
+          "method": "同時報三種口徑。用標的數量看規模，用成交價乘數量看名目金額，再對同場所前一段逐筆金額求分位數。既定門檻和分位門檻需分開追蹤。",
+          "example": "一筆 50 枚的成交，單價從 100 到 200 時名目金額從 5,000 變 10,000。固定 8,000 的門檻只會納入後者，數量卻一樣。",
+          "check": "另列大單筆數占比與名目金額占比。用成交識別碼去重，檢查一筆母單拆成多筆後的敏感度。",
+          "refs": [
+            "taker",
+            "indicator.percent_rank",
+            "mbo"
+          ]
+        },
+        {
+          "id": "ob_gap_overlap",
+          "question": "訂單塊和 FVG 同時出現，重疊有額外資訊嗎？",
+          "method": "分別依原規則先畫兩區。重疊長度為兩上界較小者減兩下界較大者，負值歸零。以交集長度除聯集長度衡量重疊，另存是否來自同一段突破。",
+          "example": "訂單塊 98 至 103，缺口 101 至 105。交集寬 2，聯集寬 7，重疊約 28.6%。若兩區只在 103 接觸，交集寬度為零。",
+          "check": "以同波動和相近突破幅度比較只有訂單塊、只有缺口和兩者同時出現三組，統一從兩者都可知時起算。",
+          "refs": [
+            "chart_pattern.order_block",
+            "chart_pattern.fair_value_gap",
+            "validation"
+          ]
+        },
+        {
+          "id": "flow_markout",
+          "question": "成交後價格往哪邊走，怎麼衡量被動成交的逆向選擇？",
+          "method": "從被動方角度量固定秒數後的中間價。被動買入用 (後續中間價−成交價) ÷ 成交價，被動賣出反向。乘一萬換成基點，分開短期價格變動和費用。",
+          "example": "在 100 被動買進，1 秒後中間價 99.96，30 秒後 100.03。兩個觀察值為 −4 和 ＋3 基點。只取有利的秒數會改變結論。",
+          "check": "預先指定觀察期限，按成交量加權，同時保留未加權值、缺報比例及成交前價差。用新鮮的雙邊報價重算。",
+          "refs": [
+            "taker",
+            "book",
+            "lifecycle",
+            "markout"
+          ]
+        },
+        {
+          "id": "topk_precision",
+          "question": "選前三名中了兩枚，和隨機選幣差多少？",
+          "method": "在決策時固定可選集合與 K。用被選集合和事後前 K 名交集數除以 K，作前 K 命中率。若等機率不重複抽樣且無平手，期望命中率為 K ÷ 幣數。",
+          "example": "十枚中選三枚，命中兩枚是 66.7%。等機率抽三枚，期望交集為 3×3 ÷ 10＝0.9 枚，期望命中率 30%。單期差距無法證明穩定。",
+          "check": "事先決定同分排序和下架處理。另看前 K 名費後等權報酬，因為選中兩枚仍可能被第三枚的大跌抵銷。",
+          "refs": [
+            "rotation",
+            "validation"
+          ]
+        },
+        {
+          "id": "rotation_attribution",
+          "question": "收益究竟來自選對板塊，還是在板塊裡選對幣？",
+          "method": "把組合減基準報酬拆為兩部分。配置效果＝各板塊權重差乘該板塊基準報酬後加總。選幣效果＝組合板塊權重乘板塊內超額報酬後加總，這種寫法把交互項併入選幣。",
+          "example": "兩板塊基準各半，報酬 10% 與 0%。組合權重 80%、20%，板塊內報酬 12%、−1%。組合 9.4% 減基準 5% 得 4.4 個百分點，其中配置 3，選幣 1.4。",
+          "check": "先對帳兩部分之和是否等於同一期超額報酬，保留現金類別。多期先逐期計算，另處理複利。",
+          "refs": [
+            "relative",
+            "category",
+            "basket",
+            "portfolio"
+          ]
+        },
+        {
+          "id": "forecast_missingness",
+          "question": "模型只在容易的行情回傳結果，如何公平比較？",
+          "method": "以所有預先排定的起點為母體，先報成功數和失敗原因。再對兩者皆有輸出的交集計算誤差，另列事前約定的缺報處理。兩種結果分開呈現。",
+          "example": "100 次中模型成功 80 次，成功時 MAE 為 1。其餘 20 次若按事前規則改用基準且這組 MAE 為 5，全流程 MAE 為 1.8。不能用 1 代表全部。",
+          "check": "區分執行錯誤、超時、輸入不足和主動不預測。把高波動區與平靜區的缺報率並列。",
+          "refs": [
+            "forecast_plan",
+            "forecast_table",
+            "baseline"
+          ]
+        },
+        {
+          "id": "breadth_divergence",
+          "question": "指數創高但廣度沒有創高，怎麼驗證背離有沒有用？",
+          "method": "先限定基準指數、創高窗口和廣度定義。每次指數創高時，只比同一時點與上一次已知高點的廣度。連續多根創高按事前規則合併，避免重複取樣。",
+          "example": "指數從 100 升至 105，同一幣池站上 50 日線的比例從 72% 降至 54%，減少 18 個百分點。這只建立一個待驗證事件。",
+          "check": "與同樣創高但廣度同步上升的事件比較後續五日報酬、回落與樣本數，控制起始波動及幣池變更。",
+          "refs": [
+            "above_ma",
+            "breadth",
+            "validation"
+          ]
+        },
+        {
+          "id": "fomc_windows",
+          "question": "FOMC 聲明、記者會和會議紀錄應該共用一個時間點嗎？",
+          "method": "按官方時間將政策聲明、記者會和後續會議紀錄分為不同事件。固定每段起訖，以同一市場的有效中間價算區段報酬。例行會議的紀錄通常在決策後三週公布。",
+          "example": "假設聲明前價格 100，記者會前 103，會後 99。兩段報酬為 ＋3% 與約 −3.88%，合併為 −1%。只看最後一個數字會漏掉反向過程。",
+          "check": "以實際會議日曆和時間戳確認事件。若發布資料重疊，標成共同事件。連續報酬需複合計算。",
+          "refs": [
+            "fomc",
+            "news",
+            "context"
+          ]
+        },
+        {
+          "id": "vintage_event_control",
+          "question": "公告後漲了 2%，如何判斷是不是消息效果？",
+          "method": "先指定事件前後窗口與正常報酬基準。找同星期、同時段且公告前波動接近的無事件窗口。用事件報酬減對照平均作異常報酬估計，另記同時發生的其他新聞。",
+          "example": "六十分鐘內 BTC 漲 2%，配對時段平均漲 0.5%，估計差是 ＋1.5 個百分點。若同時另一個數據也意外公布，不能單獨歸因於 CPI。",
+          "check": "使用事件當時的發布版本與事前規則。抽換假日期檢查平常是否也常見這個幅度，重疊窗口按事件群處理。",
+          "refs": [
+            "cpiimpact",
+            "news",
+            "vintage"
           ]
         }
       ]
@@ -770,6 +1611,74 @@
             "indicator.adx",
             "generation",
             "validation"
+          ]
+        },
+        {
+          "id": "historical_forecast_gate",
+          "question": "Kronos 和 TimesFM 的九項歷史比較為何沒有進入組合？",
+          "method": "原計畫用 Binance USD-M 的 BTC、ETH、SOL 小時資料和最後收盤比較。兩模型各測 1、6、24 小時點預測，TimesFM 另測三個期限的區間，共九項。先看模型完整性和各幣誤差，再看組合資格。",
+          "example": "專案紀錄｜九項有 0 項通過。Kronos-mini 在三個期限的失敗占比各約 13.61%，超過原上限 5%。TimesFM 點預測沒有缺報，但三個期限的整體誤差改善均為負。",
+          "check": "查原表的 POINT、RANGE、failed_share 及 ensemble。三個期限都未湊出兩個完整且能在前段勝過最後收盤的模型，未形成組合。",
+          "refs": [
+            "forecast_done",
+            "forecast_table",
+            "forecast_plan"
+          ]
+        },
+        {
+          "id": "state_placebo",
+          "question": "兩年都有正報酬，怎麼測行情標籤是否真的有用？",
+          "method": "保留相同選法，另把行情標籤錯開，檢查原本的時間對準是否提供額外資訊。同時比較持現金和單一最佳候選。這三關在原計畫分開判定。",
+          "example": "專案紀錄｜依行情挑策略的兩段報酬約 ＋9.99% 和 ＋2.13%。原時間標籤只排在錯開對照的第 23.4 百分位，原門檻為第 95 百分位。",
+          "check": "核對原回執。勝過現金為真，勝過單一最佳候選和時間錯開對照皆為假。後續驗證年度未開啟。",
+          "refs": [
+            "shifted",
+            "states"
+          ]
+        },
+        {
+          "id": "rotation_control",
+          "question": "強勢幣輪動兩年賺 87.2%，為何仍然不合格？",
+          "method": "這次派網研究按事前規則合併八組參數。排序比隨機選幣好，和整體帳戶的獲利是否穩定，是兩個不同假設。還要把已下架的幣納回當時的可選集合。",
+          "example": "專案紀錄｜兩年合計 ＋87.2%，分年度是 ＋94.2% 與 −3.6%。加回已下市幣後，兩年各為 ＋37.1%、−31.9%。排名對照 p＝0.001，整體獲利 p＝0.154，後者門檻 0.025。",
+          "check": "核對九項檢查中沒過的三項。使用當時的名單、原權重與同一對照，保留驗證區間未開啟的狀態。延伸查閱的主動買賣量排名採另一種選幣法，兩份檢定結果應分開。",
+          "refs": [
+            "winners",
+            "rotation",
+            "flow_case"
+          ]
+        },
+        {
+          "id": "model_paired_controls",
+          "question": "48 個選幣評分模型，如何避免只拿冠軍說故事？",
+          "method": "第一步把每個模型與自己的對照配對，第二步看整體分布、交易次數及每年表現。原對照晚三天改選其他幣，仍沿用同一交易規則。",
+          "example": "專案紀錄｜2020 年 8 月至 2023 年 7 月，48 個模型中只有 19 個勝過自己的對照。最佳模型三年 ＋23.2%，其中一年 −4.4%。最佳隨機對照卻有 ＋353.0%。",
+          "check": "分開看 24 個小時線和 24 個四小時線版本。費前獲利分別有 4 個和 19 個，費後各只剩 1 個。後續兩年未開啟。",
+          "refs": [
+            "forty_eight",
+            "validation"
+          ]
+        },
+        {
+          "id": "retracement_placebo",
+          "question": "特殊回撤比例真的優於一般比例嗎？",
+          "method": "先固定趨勢起訖、進出場時點、持有期限與成本，再用普通回撤比例當對照。這樣才能分辨效果來自等回檔，還是特定數字本身。",
+          "example": "專案紀錄｜18 個斐波那契回撤候選中，沒有一個每年都獲利。三年裡有兩年平均報酬低於普通回撤比例。短線候選三年都虧損。",
+          "check": "把各年度對照差和不同持有期分開看。中線的成本高於原有獲利，不能概括成所有期間都是同一原因。",
+          "refs": [
+            "retracement",
+            "indicator.fibonacci_retracement"
+          ]
+        },
+        {
+          "id": "carry_hard_gate",
+          "question": "資金費率對沖十項過九項，為何不能換算成九十分？",
+          "method": "預先規定每年都要獲利時，這一條是必要條件。相對其他方法虧得少和絕對獲利是兩種標準，不能彼此替代。",
+          "example": "專案紀錄｜集中在資金費率最高的幣，三年合計 ＋28.4%，最大回落 2.0%。三個年度各為 ＋25.0%、＋3.0%、−0.2%，最後一年仍比全幣對沖的 −1.8% 好。",
+          "check": "查原來十項檢查及年度表。缺少第三年單獨的費率、成本和兩腿價差分解，損失原因只能標為未確定。",
+          "refs": [
+            "carry_set",
+            "funding"
           ]
         }
       ]
