@@ -1,0 +1,573 @@
+{
+  "authority": {
+    "holdout_access": false,
+    "live_trading": false,
+    "paper_submission": false,
+    "promotion": false,
+    "real_money_order": false,
+    "strategy_registration": false,
+    "threshold_change": false
+  },
+  "costs_bps_per_side": {
+    "fee": 5.0,
+    "slippage": 2.0
+  },
+  "data_used": [
+    {
+      "end_exclusive_utc": "2026-12-31T00:00:00Z",
+      "provider": "pionex_public_futures",
+      "role": "DEVELOPMENT",
+      "start_utc": "2026-12-23T00:00:00Z",
+      "symbols": [
+        "BTC_USDT_PERP",
+        "ETH_USDT_PERP",
+        "SOL_USDT_PERP",
+        "HYPE_USDT_PERP",
+        "ZEC_USDT_PERP",
+        "SKYAI_USDT_PERP",
+        "LTC_USDT_PERP",
+        "BNB_USDT_PERP",
+        "BTW_USDT_PERP",
+        "XRP_USDT_PERP",
+        "QNT_USDT_PERP",
+        "NEAR_USDT_PERP",
+        "VVV_USDT_PERP",
+        "STRK_USDT_PERP",
+        "UNI_USDT_PERP",
+        "PIEVERSE_USDT_PERP",
+        "WLD_USDT_PERP",
+        "KAT_USDT_PERP",
+        "POWER_USDT_PERP",
+        "INJ_USDT_PERP"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "code": "RESEARCH_PAPER_LOSES_AFTER_COSTS",
+      "strategy_id": "trend-following-15m"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "trend-following-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "trend-following-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_LOSES_AFTER_COSTS",
+      "strategy_id": "breakout-15m"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "breakout-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "breakout-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_LOSES_AFTER_COSTS",
+      "strategy_id": "mean-reversion-15m"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "mean-reversion-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "mean-reversion-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_LOSES_AFTER_COSTS",
+      "strategy_id": "trend-pullback-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "momentum-long-trend-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "squeeze-release-calm-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "momentum-calm-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "range-bounce-4h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "volume-thrust-long-trend-1h"
+    },
+    {
+      "code": "RESEARCH_PAPER_SAMPLE_TOO_SMALL",
+      "strategy_id": "trendline-2140-4h"
+    }
+  ],
+  "limits": [
+    "With 16 traders some will lead by luck.",
+    "The coins move together, so the trades are not independent.",
+    "Every later day counts as used too, because the results are shown as they arrive."
+  ],
+  "schema": "qookey-strategy-feedback-record-v0.1",
+  "source": {
+    "commit": "0182a9e5a79138440a764cd6f99855674c7b3c59",
+    "days": 8,
+    "kind": "RESEARCH_TRADERS"
+  },
+  "thresholds": {
+    "minimum_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "minimum_trades": 30
+  },
+  "traders": {
+    "breakout-15m": {
+      "candidate_id": "sr-v0-1-0072-2996e703801b",
+      "closed_trades": 107,
+      "equity_usd": 9954.3109,
+      "exits": {
+        "max_holding_time": 15,
+        "stop": 62,
+        "target": 30
+      },
+      "expectancy_r": -0.0989,
+      "fees_usd": 39.6073,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -27.647515710000004,
+            -5.004991766666665,
+            -34.996874240000004
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": -52.9171,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.8524,
+      "win_rate": 0.3551
+    },
+    "breakout-1h": {
+      "candidate_id": "sr-v0-1-0080-db342e6b888e",
+      "closed_trades": 20,
+      "equity_usd": 10012.6144,
+      "exits": {
+        "stop": 13,
+        "target": 7
+      },
+      "expectancy_r": -0.0025,
+      "fees_usd": 3.203,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -1.8112825233333336,
+            5.452272799999999,
+            0.007636959999999767
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": 0.1252,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 1.0018,
+      "win_rate": 0.35
+    },
+    "breakout-4h": {
+      "candidate_id": "sr-v0-1-0087-462618ba7e58",
+      "closed_trades": 10,
+      "equity_usd": 9970.5631,
+      "exits": {
+        "stop": 9,
+        "target": 1
+      },
+      "expectancy_r": -0.738,
+      "fees_usd": 1.2755,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            5.04156637,
+            10.29522029,
+            5.471111923333333
+          ],
+          "run_id": "51015490101"
+        },
+        {
+          "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            -5.076036787866878,
+            1.2034378703728033
+          ],
+          "run_id": "51041151205"
+        }
+      ],
+      "net_pnl_usd": -36.805,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.2097,
+      "win_rate": 0.1
+    },
+    "mean-reversion-15m": {
+      "candidate_id": "sr-v0-1-0030-b6e5e8694c3e",
+      "closed_trades": 142,
+      "equity_usd": 9948.6302,
+      "exits": {
+        "max_holding_time": 116,
+        "stop": 13,
+        "target": 13
+      },
+      "expectancy_r": -0.0721,
+      "fees_usd": 46.5001,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -42.61450706,
+            -38.86152860666667,
+            -38.211517433333334
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": -51.3697,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.7267,
+      "win_rate": 0.4507
+    },
+    "mean-reversion-1h": {
+      "candidate_id": "sr-v0-1-0042-554ed08fa4f5",
+      "closed_trades": 22,
+      "equity_usd": 9969.9298,
+      "exits": {
+        "max_holding_time": 18,
+        "stop": 2,
+        "target": 2
+      },
+      "expectancy_r": -0.2705,
+      "fees_usd": 3.8683,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -9.385925366666667,
+            -12.569970716666667,
+            -9.187319163333333
+          ],
+          "run_id": "51015490101"
+        }
+      ],
+      "net_pnl_usd": -29.8053,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.2665,
+      "win_rate": 0.2727
+    },
+    "mean-reversion-4h": {
+      "candidate_id": "sr-v0-1-0053-edffbd3fccad",
+      "closed_trades": 10,
+      "equity_usd": 10008.2778,
+      "exits": {
+        "max_holding_time": 6,
+        "stop": 1,
+        "target": 3
+      },
+      "expectancy_r": 0.141,
+      "fees_usd": 0.7168,
+      "history": [
+        {
+          "plan": "config/price_family_historical_evaluation_v0_2.json",
+          "return_pct_by_year": [
+            -3.52766638,
+            -4.423381383333333,
+            -2.1940820933333334
+          ],
+          "run_id": "51015490101"
+        },
+        {
+          "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            -2.2571426629533153,
+            -5.16622467996145
+          ],
+          "run_id": "51041151205"
+        }
+      ],
+      "net_pnl_usd": 7.0125,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 1.7077,
+      "win_rate": 0.6
+    },
+    "momentum-calm-4h": {
+      "candidate_id": "sg-v0-1-3858e7574ff5091b",
+      "closed_trades": 11,
+      "equity_usd": 9992.43,
+      "exits": {
+        "stop": 6,
+        "target": 5
+      },
+      "expectancy_r": -0.1264,
+      "fees_usd": 0.7813,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            0.24303278333333334,
+            0.5883460066666668,
+            -0.17180538999999997
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -7.0199,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.7743,
+      "win_rate": 0.4545
+    },
+    "momentum-long-trend-4h": {
+      "candidate_id": "sg-v0-1-743ae9c9206508d5",
+      "closed_trades": 10,
+      "equity_usd": 9978.1445,
+      "exits": {
+        "stop": 7,
+        "target": 3
+      },
+      "expectancy_r": -0.429,
+      "fees_usd": 0.6554,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            -0.9475760699999999,
+            3.5394908966666665,
+            4.94894811
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -21.5415,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.3996,
+      "win_rate": 0.3
+    },
+    "range-bounce-4h": {
+      "candidate_id": "sg-v0-1-c71597865b6116cb",
+      "closed_trades": 15,
+      "equity_usd": 9999.903,
+      "exits": {
+        "stop": 9,
+        "target": 6
+      },
+      "expectancy_r": -0.192,
+      "fees_usd": 0.9979,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            3.119737536666667,
+            5.966470783333333,
+            -0.6227900799999998
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -14.4578,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.669,
+      "win_rate": 0.4
+    },
+    "squeeze-release-calm-1h": {
+      "candidate_id": "sg-v0-1-c89c40b2f2d00748",
+      "closed_trades": 21,
+      "equity_usd": 9921.0189,
+      "exits": {
+        "max_holding_time": 1,
+        "stop": 19,
+        "target": 1
+      },
+      "expectancy_r": -0.751,
+      "fees_usd": 3.0224,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            -9.816532243333333,
+            -4.47091808,
+            -3.295508826666667
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -78.9811,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.1985,
+      "win_rate": 0.0952
+    },
+    "trend-following-15m": {
+      "candidate_id": "sr-v0-1-0006-c3d4951cb3af",
+      "closed_trades": 129,
+      "equity_usd": 10012.121,
+      "exits": {
+        "max_holding_time": 29,
+        "stop": 67,
+        "target": 33
+      },
+      "expectancy_r": -0.0226,
+      "fees_usd": 46.9928,
+      "history": [
+        {
+          "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+          "return_pct_by_year": [
+            -23.47399233666667,
+            -17.980674113333333,
+            -20.968503286666664
+          ],
+          "run_id": "51014757482"
+        }
+      ],
+      "net_pnl_usd": -13.63,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.9648,
+      "win_rate": 0.4186
+    },
+    "trend-following-1h": {
+      "candidate_id": "sr-v0-1-0014-06261edeeae4",
+      "closed_trades": 24,
+      "equity_usd": 10006.9715,
+      "exits": {
+        "stop": 16,
+        "target": 8
+      },
+      "expectancy_r": -0.0546,
+      "fees_usd": 4.1325,
+      "history": [
+        {
+          "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+          "return_pct_by_year": [
+            -0.7843855833333334,
+            -1.8991846900000002,
+            -1.835878986666667
+          ],
+          "run_id": "51014757482"
+        }
+      ],
+      "net_pnl_usd": -6.4161,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 0.9236,
+      "win_rate": 0.3333
+    },
+    "trend-following-4h": {
+      "candidate_id": "sr-v0-1-0021-e10ec762bb8d",
+      "closed_trades": 5,
+      "equity_usd": 10034.7365,
+      "exits": {
+        "stop": 2,
+        "target": 3
+      },
+      "expectancy_r": 0.76,
+      "fees_usd": 0.3192,
+      "history": [
+        {
+          "plan": "config/trend_family_historical_evaluation_proposal_v0_1.json",
+          "return_pct_by_year": [
+            4.015133613333333,
+            3.3307694599999995,
+            3.7495950733333334
+          ],
+          "run_id": "51014757482"
+        },
+        {
+          "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            -1.5943246036618341,
+            1.458335166284841
+          ],
+          "run_id": "51041151205"
+        }
+      ],
+      "net_pnl_usd": 19.03,
+      "plan": "config/price_family_historical_evaluation_v0_2.json",
+      "profit_factor": 2.8373,
+      "win_rate": 0.6
+    },
+    "trend-pullback-1h": {
+      "candidate_id": "sg-v0-1-5bea5b95fecb1433",
+      "closed_trades": 46,
+      "equity_usd": 10016.864,
+      "exits": {
+        "max_holding_time": 3,
+        "stop": 28,
+        "target": 15
+      },
+      "expectancy_r": -0.0185,
+      "fees_usd": 6.3086,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            -8.712514196666666,
+            -3.0864450966666666,
+            -1.4823076333333332
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -5.2018,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.9658,
+      "win_rate": 0.3478
+    },
+    "trendline-2140-4h": {
+      "candidate_id": "sr-v0-1-0001-ca2f68628656",
+      "closed_trades": 0,
+      "equity_usd": 10003.5041,
+      "exits": {},
+      "expectancy_r": null,
+      "fees_usd": 0,
+      "history": [
+        {
+          "plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+          "return_pct_by_year": [
+            -0.9538912123682186,
+            1.956178297679112
+          ],
+          "run_id": "51049257673"
+        }
+      ],
+      "net_pnl_usd": 0,
+      "plan": "config/trendline_reversal_evaluation_plan_v0_1.json",
+      "profit_factor": null,
+      "win_rate": null
+    },
+    "volume-thrust-long-trend-1h": {
+      "candidate_id": "sg-v0-1-b95f15ff712d5994",
+      "closed_trades": 29,
+      "equity_usd": 9978.3451,
+      "exits": {
+        "max_holding_time": 2,
+        "stop": 23,
+        "target": 4
+      },
+      "expectancy_r": -0.3503,
+      "fees_usd": 3.6787,
+      "history": [
+        {
+          "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+          "return_pct_by_year": [
+            -0.8241355866666665,
+            12.338376556666667,
+            2.1767816266666666
+          ],
+          "run_id": "51038746797"
+        }
+      ],
+      "net_pnl_usd": -50.5278,
+      "plan": "config/generated_batch_1_historical_evaluation_v0_1.json",
+      "profit_factor": 0.5738,
+      "win_rate": 0.2069
+    }
+  }
+}
