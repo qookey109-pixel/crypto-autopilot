@@ -6,7 +6,11 @@
 
 逐步重建委託、成交、撤單與費用。以下為比較用假設，不會變更專案的模擬成交設定。
 
+<a id="note-limit_life"></a>
+
 ## 價格碰到限價就算成交嗎？
+
+[回基本條目](paths.md#basics)
 
 把限價和高低價換成整數跳動單位。教材用收盤價上下各半個 ATR、至少一跳作為距離。買單看下一根低點是否嚴格低於掛價，賣單看高點是否嚴格高於掛價。
 
@@ -16,7 +20,11 @@
 
 延伸查閱　[成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c) · [限價模型公開教材](https://github.com/richmanbtc/mlbot_tutorial/blob/227af4bb3b29e756752f83fa9184904224f7cd15/work/tutorial.ipynb) · [平均真實波幅](../entries/indicator/atr.md)
 
+<a id="note-partial_fill"></a>
+
 ## 部分成交後還有多少數量可以退出？
+
+[回基本條目](paths.md#basics)
 
 用委託編號與成交編號去重，分開記錄累計成交量、已撤量及剩餘掛單量。退出量以實際持倉為上限，撤單只釋放已確認撤掉的餘額。
 
@@ -26,7 +34,11 @@
 
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
+<a id="note-bar_path"></a>
+
 ## 同一根 K 線同時碰到停損和停利怎麼辦？
+
+[回基本條目](paths.md#basics)
 
 先查已保存的更細資料。若先後順序未知，明示採用的保守假設，並另外統計有歧義的筆數。既有快速回放對已進場部位先檢查跳空及停損。
 
@@ -36,7 +48,11 @@
 
 延伸查閱　[既有回放規則](../../src/crypto_autopilot/knowledge/rules.py) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
+<a id="note-net_cost"></a>
+
 ## 價差為正，為什麼結算可能虧損？
+
+[回基本條目](paths.md#basics)
 
 按每次實際成交金額計費。將淨價差、手續費、持有期間的資金收付和借貸成本分欄。若成交價已含滑價，勿再扣同一筆滑價。
 
@@ -46,7 +62,11 @@
 
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
 
+<a id="note-grid_inventory"></a>
+
 ## 網格配對賺錢，整體資產也增加了嗎？
+
+[回基本條目](paths.md#basics)
 
 等差網格每格固定價差，等比網格每格固定比例。追蹤每一格實際配對、剩餘庫存與可用現金。比較起訖總權益時，尚未出售的數量按同一時點估值。
 
@@ -56,7 +76,11 @@
 
 延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格)
 
+<a id="note-book_balance"></a>
+
 ## 買盤堆得厚，怎麼分辨深度和實際買力？
+
+[回基本條目](paths.md#basics)
 
 以同一時刻的中間價為中心，彙總上下相同基點內的掛單名目金額。以 (買深度−賣深度) ÷ (買深度＋賣深度) 描述不平衡。兩側合計為零或快照失效時留空。
 
@@ -66,7 +90,11 @@
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
+<a id="note-trade_vs_cancel"></a>
+
 ## 訂單簿少了 80 枚，是成交還是撤單？
+
+[回基本條目](paths.md#basics)
 
 依資料源定義重建快照及後續更新。逐筆成交用成交識別碼去重，先釐清買賣方向代表主動方還是掛單方。只見數量下降，無法把差額全部歸為成交。
 
@@ -76,7 +104,11 @@
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
+<a id="note-depth_walk"></a>
+
 ## 同一個突破，買 2 枚和買 5 枚的成本差在哪裡？
+
+[回基本條目](paths.md#basics)
 
 按價格由低到高累加賣檔，以各檔可得量乘價格，再除以實際可買到的總量。把相對決策中間價的差額和手續費分開。這是固定快照下的估計。
 
@@ -197,3 +229,291 @@
 **判讀限制**　全年固定加十二小時，或將公佈前最後一筆行情冒充公佈後的可成交價格。
 
 延伸查閱　[美國 CPI 官方發布日曆](https://www.bls.gov/schedule/news_release/cpi.htm) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-fomo_gap"></a>
+
+## 追突破或受錯失恐懼影響
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+收到消息前封存可接受上限，用模擬成交價除以上限減一。
+
+> 教學算例｜上限 100，看到貼文後改成 104，成交 103，超出原限 3%。
+
+**核對方式**　比對未收到訊息的同波動突破。
+
+**判讀限制**　原規則若採移動上限，須先還原當時動態門檻。
+
+延伸查閱　[投資人教育網與錯失恐懼](https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/say-no-go-fomo) · [CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals)
+
+<a id="note-alert_impulse"></a>
+
+## 重複通知是否增加臨時改單
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+同幣同方向未回到門檻內的連續提醒併為一個事件。
+
+> 教學算例｜12 分鐘連響 6 次，若未離開觸發區，為 1 次事件及 5 次重複。
+
+**核對方式**　對照首則與重送後的改單頻率。
+
+**判讀限制**　若訊息含新資料，不能當作單純重送。
+
+延伸查閱　[投資人教育網與錯失恐懼](https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/say-no-go-fomo) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-decision_delay"></a>
+
+## 決策到送單的延遲成本
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+買方用（送出中價 − 決策中價）乘預定量，賣方反向。
+
+> 教學算例｜買 3 ETH，決策中價 2,000，送出時 2,004，成本 12。
+
+**核對方式**　分列接收訊息與計算完成時間。
+
+**判讀限制**　決策時間事後補寫會掩蓋實際延遲。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-arrival_cost"></a>
+
+## 抵達撮合端後的執行落差
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+賣方用抵達中價減成交加權均價，再乘成交量。
+
+> 教學算例｜賣 4 枚時抵達中價 101，成交均價 100.5，落差 2。
+
+**核對方式**　對齊交易所時鐘並另列費用。
+
+**判讀限制**　用最後成交代替中價會混入價差。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [成交後價格變化的衡量](https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing)
+
+<a id="note-unfilled_value"></a>
+
+## 未成交部分的機會成本
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+買方用未成交量乘（截止價 − 決策價），保留負值。
+
+> 教學算例｜買 10 枚只成交 6 枚，價格從 50 漲至 53，未成交成本 12。
+
+**核對方式**　分開到期撤單和主動改量。
+
+**判讀限制**　事後挑最高價作截止價會誇大損失。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
+
+<a id="note-mixed_fee"></a>
+
+## 同一委託混合掛單吃單
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+逐筆成交金額乘實際流動性角色的費率後加總。
+
+> 教學算例｜吃單 600 按 0.05%，掛單 400 按 0.02%，合計 0.38。
+
+**核對方式**　檢查折抵、幣別及會員等級。
+
+**判讀限制**　只知限價單不能認定每筆都是掛單。
+
+延伸查閱　[派網成交費用](https://www.pionex.com/blog/zh/%E6%B4%BE%E7%B6%B2%E5%90%88%E7%B4%84%E6%89%8B%E7%BA%8C%E8%B2%BB%E7%8E%87/) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
+
+<a id="note-effective_spread"></a>
+
+## 成交實付的有效價差
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+兩倍主動方帶方向成交偏差除成交前中價，買方用成交減中價。
+
+> 教學算例｜主動買入 100.06，中價 100，有效價差 12 基點。
+
+**核對方式**　比對報價價差和成交改善。
+
+**判讀限制**　被動方欄位當成主動方會顛倒正負號。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades)
+
+<a id="note-spread_parts"></a>
+
+## 拆解價格移動與剩餘價差
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+主動買入時，兩倍中價變動和兩倍成交減後續中價的差，分別除以原中價。
+
+> 教學算例｜中價 100，買 100.05，後續中價 100.04，有效價差 10 基點拆成 8 和 2。
+
+**核對方式**　固定觀察秒數及交易方向。
+
+**判讀限制**　後續中價還受其他消息影響，不能證明因果。
+
+延伸查閱　[成交後價格變化的衡量](https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-price_tick"></a>
+
+## 限價的最小跳動誤差
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+以不突破買入上限為目標向下取價，賣出下限則向上取。
+
+> 教學算例｜買價上限 10.037，跳動 0.01，可用 10.03，差 0.007。
+
+**核對方式**　用整數格點檢查有效價格。
+
+**判讀限制**　分段格距不能一律用固定小數位。
+
+延伸查閱　[Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product) · [Coinbase 委託設定](https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/guides/orders)
+
+<a id="note-size_floor"></a>
+
+## 數量取整後的最低金額
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+數量向下取至交易單位，再以規定參考價檢查名目金額。
+
+> 教學算例｜欲買 0.109，單位 0.01，取為 0.10，價格 98 時只有 9.8，低於假設門檻 10。
+
+**核對方式**　分查最小數量和金額。
+
+**判讀限制**　以均價判定的市場不能直接用最新成交價。
+
+延伸查閱　[Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-fifo_queue"></a>
+
+## 價格時間優先下何時輪到自己
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+假設無撤單，從同價成交扣掉前方掛量後，以自己委託量截頂且不低於零。
+
+> 教學算例｜前方 12 枚，自掛 5，成交 15，輪到 3 枚。
+
+**核對方式**　以委託編號對照前方掛量。
+
+**判讀限制**　比例分配市場不適用先進先出。
+
+延伸查閱　[Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine) · [CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html)
+
+<a id="note-queue_cancel"></a>
+
+## 不確定撤單位置的成交範圍
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+分別假設撤量全在前方或全在後方，列兩端成交量。
+
+> 教學算例｜前有 10 枚，自掛 4，後面至少 5，先撤 5 再成交 8，可能成交 0 至 3 枚。
+
+**核對方式**　確認撤量在兩種排列下皆可行。
+
+**判讀限制**　隱藏量刷新時此簡化範圍未必有效。
+
+延伸查閱　[CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
+
+<a id="note-time_in_force"></a>
+
+## IOC 與 FOK 的剩餘量處理
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+固定同一委託簿，IOC 立即成交可得部分後撤餘量，FOK 要一次滿足全量。
+
+> 教學算例｜限價內有 7 枚，需求 10，簡化 IOC 成交 7，FOK 成交 0。
+
+**核對方式**　查商品支援的有效條件。
+
+**判讀限制**　抵達前流動性消失會令靜態估計偏高。
+
+延伸查閱　[Coinbase 委託設定](https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/guides/orders) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-post_only"></a>
+
+## 只掛單條件遇到可成交價
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+在假設整單拒絕的場所，檢查抵達時限買是否碰到最佳賣價。
+
+> 教學算例｜送出時賣一 101，限買 100，抵達時賣一 100，接受量 0。
+
+**核對方式**　核對拒絕、取消或自動改價規定。
+
+**判讀限制**　不能將整單拒絕套用到自動改價市場。
+
+延伸查閱　[Coinbase 委託設定](https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/guides/orders) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
+
+<a id="note-self_match"></a>
+
+## 自成交防護如何影響餘額
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+先辨認同帳戶可互撞量，再依防護模式更新兩側。
+
+> 教學算例｜原掛賣 8 枚，自己另買 3，假設雙邊抵減，剩賣 5，成交 0。
+
+**核對方式**　比對防護代碼和撮合回報。
+
+**判讀限制**　若規格撤銷舊單，抵減模型會虛留掛量。
+
+延伸查閱　[Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-route_cost"></a>
+
+## 拆分路由後的淨輸出
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+同區塊同投入量比較路由，額外燃料換成輸出幣。
+
+> 教學算例｜直換 990，拆路 997，額外燃料折 9，拆路淨少 2。
+
+**核對方式**　查兩路是否共用同一池。
+
+**判讀限制**　共用儲備且先後成交時不能把獨立報價相加。
+
+延伸查閱　[Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing) · [以太坊燃料費](https://ethereum.org/developers/docs/gas/)
+
+<a id="note-min_received"></a>
+
+## 最低接收量與預期輸出
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+報價輸出乘一減容許落差，再依代幣精度取整。
+
+> 教學算例｜報價 2,000，容許 0.5%，最低接收 1,990，只能換 1,989 時不符。
+
+**核對方式**　記錄失敗交易的燃料費。
+
+**判讀限制**　最低接收條件不保證一定成交。
+
+延伸查閱　[Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing) · [以太坊燃料費](https://ethereum.org/developers/docs/gas/)
+
+<a id="note-ordering_loss"></a>
+
+## 交易排序的輸出差額
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+固定初始池及受測交易，比較實際排序與移除疑似前置交易後的輸出。
+
+> 教學算例｜原本得到 970，移除前置後估 990，差 20 枚。
+
+**核對方式**　對照資產路徑及交易費。
+
+**判讀限制**　排序也會改變其他交易成敗，不能僅憑相鄰判定責任。
+
+延伸查閱　[以太坊交易排序與 MEV](https://ethereum.org/developers/docs/mev/) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing)

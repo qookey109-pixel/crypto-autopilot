@@ -6,30 +6,46 @@
 
 ## 研究筆記
 
-[研究索引](../knowledge/research/index.json) 是六類問題的唯一來源。每個問題包含方法、可核算的案例、核對方式及引用。從總目錄進入各主題，或直接查 [失敗案例與既有未通過紀錄](../knowledge/research/failures.md)。
+[研究索引](../knowledge/research/index.json) 是六類研究條目的唯一來源。每筆包含方法、可核算的案例、核對方式及引用。從總目錄進入各主題，或直接查 [失敗案例與既有未通過紀錄](../knowledge/research/failures.md)。
 
 - 先在 [規則索引](../knowledge/index.json) 及 [策略研究索引](STRATEGY_INDEX_V0_1.md) 查找同義項。既有方法只引用條目 ID 或研究紀錄。不同參數、方向、交易所與測試期間要明確標示。
-- 新增問題只改 `knowledge/research/index.json`。`refs` 連到原始規則 ID 或 `sources` 中的來源。不得放入交易規則或變更原始證據。案例中的教學數字與既有歷史紀錄分開標示。
+- 新增研究內容請編輯 `knowledge/research/index.json`。`refs` 連到原始規則 ID 或 `sources` 中的來源。不得放入交易規則或變更原始證據。案例中的教學數字與既有歷史紀錄分開標示。
 - [模型欄位設定](../knowledge/research/features.json) 逐函式記錄輸入順序、參數、啟用的輸出和縮放方式。參見 [完整對照](../knowledge/research/features.md)。同一函式可有多個輸出，不能把 43 欄當成 43 個新增指標。
 - `load_research(root, entries)` 驗證兩份 JSON。`feature_columns(bars, features)` 用已收盤、同一市場的資料計算排序後的欄位，暖機缺值保留為 `None`。只有計算欄位需要 TA-Lib，不抓行情、不建立模型。成交與風險算例不覆寫現有參數。
 
 維護時使用原本的 `python scripts/build_knowledge_base.py` 重建頁面，再以 `python scripts/build_knowledge_base.py --check` 和 `python -m pytest tests -q -k knowledge` 驗證。檢查涵蓋重複識別碼、正規化後的標題與方法、失效的內部引用、重複欄位和過期頁面。語意相近但措辭不同的提案仍需逐項比對。
 
-## 按主題查研究問題
+## 按主題查研究條目
 
-[研究實例導讀](../knowledge/research/paths.md) 將分散在原六類筆記中的 60 題，整理成十個主題。包含主力行為、SMC、訂單流、選幣、預測、專案失敗案例、威科夫、市場廣度、選擇權及總體事件。公式與假設採示範口徑，交易所或資料供應者有不同定義時，先查該題引用。
+[研究實例導讀](../knowledge/research/paths.md) 可直接查 328 筆研究條目。20 個主題有 275 筆，另有 53 筆基本條目。這些內容來自同一份研究索引，不重複計數，也不增加交易規則。
 
-[主題索引](../knowledge/research/paths.json) 保存主題範圍、整組示例與每題的判讀限制。問題、方法、算例、核對方式和資料來源只存於研究索引。讀取時以 `sections[].items[].topic` 連到研究索引 `groups[].topics[].id`，再將 `refs` 解析成來源名稱和路徑或原規則 ID。原本未納入導讀的研究問題仍可由六類索引直接查詢。
+原有主題包含主力行為、SMC、訂單流、選幣、預測、既有研究案例、威科夫、市場廣度、選擇權與總體事件。這次擴充的十個主題可從下表進入。
+
+| 主題 | 筆數 | 適合查什麼 |
+| --- | ---: | --- |
+| [交易心理學與行為金融學](../knowledge/research/paths.md#path-behavior) | 20 | 把當時能看到的資訊與決策分開保存，找出可觀察的行為偏差。 |
+| [交易決策與績效歸因](../knowledge/research/paths.md#path-attribution) | 20 | 拆開市場方向、執行價格、投入本金和交易成本。 |
+| [策略失效與反方分析](../knowledge/research/paths.md#path-falsification) | 20 | 把反對理由轉成能在下一段資料驗證的條件。 |
+| [鏈上數據與巨鯨行為](../knowledge/research/paths.md#path-onchain) | 25 | 從交易輸出、地址、實體和歷史標籤還原資金流。 |
+| [衍生品、槓桿與清算機制](../knowledge/research/paths.md#path-derivatives) | 25 | 分開計算損益、逐次結算、保證金和強制減倉。 |
+| [市場微結構與流動性](../knowledge/research/paths.md#path-microstructure) | 20 | 檢查交易規格、排隊、報價品質與鏈上池的價格影響。 |
+| [加密貨幣基本面與代幣經濟學](../knowledge/research/paths.md#path-fundamentals) | 25 | 拆開供給、使用量、協議收入和持幣權利。 |
+| [歷史危機、黑天鵝與制度變更](../knowledge/research/paths.md#path-events) | 20 | 從公開紀錄定位事件，再轉成幣圈可以核對的欄位。 |
+| [專業交易員與量化基金研究](../knowledge/research/paths.md#path-professionals) | 20 | 核對帳戶、成本與投資範圍，比較獨立個人和投票團隊。 |
+| [AI 預測偏誤與模型失效](../knowledge/research/paths.md#path-model_bias) | 20 | 從輸入時間、樣本分布、預測品質與重現性辨認失效原因。 |
+
+[主題索引](../knowledge/research/paths.json) 保存範圍、情境與判讀限制。每筆的 `sections[].items[].topic` 對應研究索引的 `groups[].topics[].id`。標題、方法、算例、核對方式及來源只保存在研究索引。 `refs` 指向來源或既有規則。未指定主題的條目依原分類列入基本清單。
 
 | 證據代碼 | 讀法 | 限制 |
 | --- | --- | --- |
-| `definition` | 已寫明的欄位定義、公式或研究慣例 | 能驗算數字，不代表具有預測能力 |
-| `hypothesis` | 可以被反例推翻的解釋 | 需對照其他機制，不能據此確認參與者身分 |
-| `record` | 既有研究保存的結果 | 僅適用於原資料、版本和判定標準 |
+| `definition` | 欄位定義、公式或研究慣例 | 數字可重算，預測能力仍待驗證 |
+| `hypothesis` | 可用反例檢驗的解釋 | 同時考慮其他機制 |
+| `public_case` | 主管機關、協議或機構公開的事件 | 來源支持事件敘述，另設的教學算例不代表當年行情或實測 |
+| `record` | 專案既有紀錄 | 僅適用於原資料、版本與判定範圍 |
 
-每題的 `invalid_if` 指出何時不能採用該解釋。多個條目可共用同一份來源。導讀的 60 題包含在研究問題總數中，不另計為規則。歷史資料連結固定在研究版本或既有文件的章節，維持未通過和未開啟的原判定。
+每筆主題條目的 `invalid_if` 說明何時不能採用該解釋。讀到跨市場自述時，先核對原始日誌和當時有效的規則。社群自述不作幣圈績效證明。派網的資金費率、強制平倉、初始保證金及手續費說明本次僅核對官方搜尋摘錄，數字不代表現行參數。其他交易場所提供的計算慣例不可替代派網規格。
 
-修改主題歸屬時只調整主題索引。重建前會核對重複標籤和不存在的問題。測試另核對來回連結、算術範例和歷史回執，不會發動新試驗。
+只變更主題歸屬時編輯主題索引。建置會核對重複標籤、證據代碼及不存在的條目。測試會比對往返連結、算術範例和歷史回執。既有未通過的研究維持原結論，未開啟的保留樣本不會因更新導讀而開啟。
 
 ## 圖解、對照與證據
 

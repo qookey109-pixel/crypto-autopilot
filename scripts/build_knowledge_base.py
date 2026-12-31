@@ -169,10 +169,11 @@ def study_paths(
     document: Mapping[str, Any], guide: Mapping[str, Any]
 ) -> tuple[str, dict[str, tuple[str, str, str]]]:
     """Build a navigation view, never a second set of topics or trading rules."""
+    labels = {"definition": "定義與計算", "hypothesis": "待驗證假說", "record": "既有研究結果"}
     if (set(document) != {"schema", "status", "evidence", "sections"}
             or document["schema"] != "qookey-knowledge-study-paths-v0.1"
             or document["status"] != "RESEARCH_ONLY"
-            or set(document["evidence"]) != {"definition", "hypothesis", "record"}
+            or document["evidence"] not in (labels, {**labels, "public_case": "公開案例"})
             or not document["sections"]):
         raise ValueError("invalid study paths")
     topics = {t["id"]: (g["id"], t["question"]) for g in guide["groups"] for t in g["topics"]}
@@ -203,11 +204,25 @@ def study_paths(
             lines.append(f"- [{question}]({group}.md#note-{key})　{label}")
             notes[key] = (slug, label, item["invalid_if"])
         lines.extend(["", "[回主題目錄](#topics)", ""])
+    basic_count = len(topics) - len(notes)
+    if basic_count:
+        menu.append(f"- [基本條目（{basic_count}）](#basics)")
+        lines.extend(['<a id="basics"></a>', "", "## 基本條目", ""])
+        for group_data in guide["groups"]:
+            remaining = [t for t in group_data["topics"] if t["id"] not in notes]
+            if not remaining:
+                continue
+            lines.extend(["### " + group_data["title"], ""])
+            for topic in remaining:
+                lines.append(f'- [{topic["question"]}]({group_data["id"]}.md#note-{topic["id"]})')
+            lines.append("")
+        lines.extend(["[回主題目錄](#topics)", ""])
     intro = [
         "# 研究實例導讀", "", GENERATED, "",
         "[回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)", "",
-        f"這裡整理 {len(seen)} 個主題、{len(notes)} 題。每題可查方法、算例、核對方式、判讀限制與來源。"
-        "教材中的數字只供驗算。既有研究維持原結論。", "",
+        f"共 {len(topics)} 筆研究條目。{len(seen)} 個主題收錄 {len(notes)} 筆，另有 {basic_count} 筆基本條目。", "",
+        "每筆可查方法、算例、核對方式與來源。主題條目另列判讀限制。"
+        "公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。", "",
         '<a id="topics"></a>', "", "## 主題", "",
     ]
     return "\n".join([*intro, *menu, "", *lines]), notes
@@ -226,11 +241,12 @@ def study_page(
     for topic in group["topics"]:
         key = topic["id"]
         note = notes.get(key)
-        if note:
-            lines.extend([f'<a id="note-{key}"></a>', ""])
+        lines.extend([f'<a id="note-{key}"></a>', ""])
         lines.extend(["## " + topic["question"], ""])
         if note:
             lines.extend([f"**{note[1]}** · [回導讀](paths.md#path-{note[0]})", ""])
+        else:
+            lines.extend(["[回基本條目](paths.md#basics)", ""])
         lines.extend([topic["method"], "", "> " + topic["example"], "",
                       "**核對方式**　" + topic["check"], ""])
         if note:
@@ -298,13 +314,13 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 <!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
 
-先選一個問題。要查型態和指標的計算方式，從四類規則開始。要判斷一次研究是否可靠，請看下面的六類研究筆記。
+查型態和指標的計算方式，請看四類規則。查幣圈案例、計算方法和研究限制，請從研究導讀開始。
 
 ## 按主題查
 
-[10 個主題與 60 題研究實例](research/paths.md) · [主題索引](research/paths.json)
+[研究導讀（{sum(len(g['topics']) for g in guide['groups'])} 筆條目）](research/paths.md) · [主題索引](research/paths.json)
 
-先看市場結構或選幣方法，再查算例、判斷限制與原始資料。每題標明是計算方法、待驗證假說或既有研究結果。
+按主題查交易心理、鏈上資金流、合約、流動性、代幣供給與模型偏誤。導讀分開標明定義與計算、待驗證假說、公開案例及既有研究結果。
 
 ## 從實例查
 
@@ -320,7 +336,7 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 ## 研究筆記
 
-| 主題 | 問題數 | 從這裡開始 |
+| 主題 | 條目數 | 從這裡開始 |
 | --- | ---: | --- |
 {sections}
 

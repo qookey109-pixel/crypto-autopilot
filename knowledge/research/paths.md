@@ -4,7 +4,9 @@
 
 [回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)
 
-這裡整理 10 個主題、60 題。每題可查方法、算例、核對方式、判讀限制與來源。教材中的數字只供驗算。既有研究維持原結論。
+共 328 筆研究條目。20 個主題收錄 275 筆，另有 53 筆基本條目。
+
+每筆可查方法、算例、核對方式與來源。主題條目另列判讀限制。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
 <a id="topics"></a>
 
@@ -20,6 +22,17 @@
 - [市場廣度與參與程度](#path-breadth)
 - [選擇權與波動率](#path-options)
 - [總體經濟公告與事件研究](#path-macro)
+- [交易心理學與行為金融學](#path-behavior)
+- [交易決策與績效歸因](#path-attribution)
+- [策略失效與反方分析](#path-falsification)
+- [鏈上數據與巨鯨行為](#path-onchain)
+- [衍生品、槓桿與清算機制](#path-derivatives)
+- [市場微結構與流動性](#path-microstructure)
+- [加密貨幣基本面與代幣經濟學](#path-fundamentals)
+- [歷史危機、黑天鵝與制度變更](#path-events)
+- [專業交易員與量化基金研究](#path-professionals)
+- [AI 預測偏誤與模型失效](#path-model_bias)
+- [基本條目（53）](#basics)
 
 <a id="path-participants"></a>
 
@@ -208,5 +221,427 @@
 - [FOMC 聲明、記者會和會議紀錄應該共用一個時間點嗎？](validation.md#note-fomc_windows)　定義與計算
 - [美東早上 8:30 的公告，台北每次都是晚上 8:30 嗎？](execution.md#note-release_clock)　定義與計算
 - [公告後漲了 2%，如何判斷是不是消息效果？](validation.md#note-vintage_event_control)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-behavior"></a>
+
+## 交易心理學與行為金融學
+
+把當時能看到的資訊與決策分開保存，找出可觀察的行為偏差。
+
+**判讀限制**　只比較相同風險與行情，行為差異不足以診斷個人心理。
+
+> 教學情境｜兩次 BTC 突破都有追價，一次依原訂規則進場，另一次看到社群消息才臨時加價。
+
+- [追突破或受錯失恐懼影響](execution.md#note-fomo_gap)　待驗證假說
+- [處分效果與實現比例](validation.md#note-realize_bias)　定義與計算
+- [成本價是否成為心理錨點](risk.md#note-anchor_cost)　待驗證假說
+- [虧損後是否放大風險](risk.md#note-revenge_size)　待驗證假說
+- [連勝後的信心膨脹](prediction.md#note-winning_streak)　待驗證假說
+- [是否只查支持持倉的資料](validation.md#note-selective_search)　待驗證假說
+- [近期暴跌如何影響主觀估計](prediction.md#note-recent_weight)　待驗證假說
+- [投入工時與停止研究的決定](validation.md#note-sunk_cost)　待驗證假說
+- [把已賺獲利視為額外籌碼](risk.md#note-house_money)　待驗證假說
+- [把不同錢包當成互不相關的資金](risk.md#note-wallet_buckets)　定義與計算
+- [相同損失換種說法是否改變選擇](risk.md#note-framing_loss)　待驗證假說
+- [社群共識有幾份獨立證據](validation.md#note-herd_origin)　待驗證假說
+- [上榜是否影響選幣](validation.md#note-attention_bias)　待驗證假說
+- [續抱是否只是沿用預設選項](risk.md#note-default_hold)　待驗證假說
+- [事後改寫預測的時間線](validation.md#note-hindsight_revision)　定義與計算
+- [賺錢是否掩蓋違規](validation.md#note-outcome_blind)　待驗證假說
+- [只記得錯過的大漲](validation.md#note-missed_winner)　待驗證假說
+- [深夜決策偏離的頻率](risk.md#note-fatigue_clock)　待驗證假說
+- [重複通知是否增加臨時改單](execution.md#note-alert_impulse)　待驗證假說
+- [規則例外如何區分違規與改版](validation.md#note-rule_exception)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-attribution"></a>
+
+## 交易決策與績效歸因
+
+拆開市場方向、執行價格、投入本金和交易成本。
+
+**判讀限制**　用同一計價幣、時間截點與可用資金比較現貨或模擬帳戶。
+
+> 教學情境｜ETH 賺 3%，同期 BTC 漲 5%。先核對入金、費用和持倉比例，再看相對績效。
+
+- [同時段相對 BTC 的差額](validation.md#note-clock_excess)　定義與計算
+- [提早賣出避開多少損失](validation.md#note-sell_counter)　定義與計算
+- [入金前後的時間加權報酬](validation.md#note-flow_twr)　定義與計算
+- [修正 Dietz 法如何估計期中本金](validation.md#note-dietz_weight)　定義與計算
+- [逐筆平均與實際本金報酬](validation.md#note-capital_mix)　定義與計算
+- [多期相對財富](validation.md#note-compound_active)　定義與計算
+- [決策到送單的延遲成本](execution.md#note-decision_delay)　定義與計算
+- [抵達撮合端後的執行落差](execution.md#note-arrival_cost)　定義與計算
+- [未成交部分的機會成本](execution.md#note-unfilled_value)　定義與計算
+- [臨時放大數量的影響](validation.md#note-plan_size)　定義與計算
+- [扣掉 BTC 方向曝險後剩多少](validation.md#note-factor_residual)　待驗證假說
+- [永續合約帳戶損益對帳](validation.md#note-pnl_bridge)　定義與計算
+- [主動出場相對固定持有期](validation.md#note-exit_clock)　待驗證假說
+- [穩定幣留倉的配置貢獻](validation.md#note-cash_effect)　定義與計算
+- [計價幣匯率連動](validation.md#note-numeraire)　定義與計算
+- [單位曝險時間的損益](validation.md#note-exposure_hour)　定義與計算
+- [平倉報表漏掉多少浮動損益](validation.md#note-floating_book)　定義與計算
+- [類別內的選幣貢獻](validation.md#note-selection_cell)　定義與計算
+- [加碼與選幣的交互作用](validation.md#note-interaction_cell)　定義與計算
+- [跨月部位的績效切分](validation.md#note-cohort_cut)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-falsification"></a>
+
+## 策略失效與反方分析
+
+把反對理由轉成能在下一段資料驗證的條件。
+
+**判讀限制**　只在開發樣本檢查，固定成本、可交易名單與觀察期。
+
+> 教學情境｜反方擋下兩筆虧損，也錯過一筆大漲，先核對被攔下的全部損益。
+
+- [反方否決省下多少](validation.md#note-veto_payoff)　待驗證假說
+- [第二個理由額外攔下哪些交易](validation.md#note-veto_overlap)　定義與計算
+- [移除一項特徵的代價](validation.md#note-remove_component)　待驗證假說
+- [最佳參數是否孤立](validation.md#note-local_surface)　待驗證假說
+- [單邊成本損益兩平點](validation.md#note-fee_ceiling)　定義與計算
+- [晚一根執行還剩多少優勢](validation.md#note-lag_break)　待驗證假說
+- [一個跳動單位會翻轉幾次判斷](validation.md#note-quote_jitter)　待驗證假說
+- [缺失結果的最好與最壞界線](validation.md#note-missing_bounds)　定義與計算
+- [換場所能否重現方向](validation.md#note-venue_replica)　待驗證假說
+- [移除最大贏家後的淨利](validation.md#note-winner_removal)　定義與計算
+- [逐月剔除的穩定度](validation.md#note-leave_month)　待驗證假說
+- [保留連續波動的重抽樣](validation.md#note-block_sample)　定義與計算
+- [一批假說的整體誤判率](validation.md#note-family_error)　定義與計算
+- [訓練冠軍在樣本外落入後半的頻率](validation.md#note-selection_rank)　定義與計算
+- [無關輸入也能改善預測嗎](validation.md#note-negative_input)　待驗證假說
+- [提前放入未來資訊的偵錯對照](failures.md#note-time_reverse)　待驗證假說
+- [費率制度變動前後的相對差異](validation.md#note-schedule_break)　待驗證假說
+- [反向訊號能否檢驗方向](validation.md#note-counter_cost)　待驗證假說
+- [暫停是否錯過復原](validation.md#note-pause_reply)　待驗證假說
+- [中間機制沒有出現時怎麼解讀](validation.md#note-mechanism_chain)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-onchain"></a>
+
+## 鏈上數據與巨鯨行為
+
+從交易輸出、地址、實體和歷史標籤還原資金流。
+
+**判讀限制**　區分比特幣未花費輸出與以太坊帳戶，使用當時已知的資料版本。
+
+> 教學情境｜一筆 100 BTC 輸入有 90 BTC 是找零，先扣除找零與費用，再查收款方何時被標記。
+
+- [比特幣找零與實際支付](market.md#note-change_output)　定義與計算
+- [拆分未花費輸出與持有人數](market.md#note-utxo_split)　定義與計算
+- [批次提款的收款筆數](market.md#note-batch_payout)　定義與計算
+- [事後修訂標籤改寫了多少流量](market.md#note-label_vintage)　定義與計算
+- [地址歸為實體後的跨戶流量](market.md#note-entity_boundary)　定義與計算
+- [巨鯨增持或只是跨過門檻](market.md#note-whale_threshold)　待驗證假說
+- [淨流量接近零時的雙向移動](market.md#note-round_trip_chain)　定義與計算
+- [轉移量超過持有量](market.md#note-turnover_stock)　定義與計算
+- [巨額交易的筆數占比與金額占比](market.md#note-large_share)　定義與計算
+- [原生幣餘額與交易紀錄的差](market.md#note-balance_reconcile)　定義與計算
+- [燃料上限與實際支出](market.md#note-gas_actual)　定義與計算
+- [銷毀金額與驗證者小費](market.md#note-gas_tip)　定義與計算
+- [回滾交易的燃料支出](market.md#note-revert_transfer)　定義與計算
+- [同一序號的替代交易](market.md#note-nonce_replacement)　定義與計算
+- [區塊確認數和資料可用時間](market.md#note-confirmation_cut)　定義與計算
+- [區塊重組後如何修正流量](failures.md#note-fork_revision)　待驗證假說
+- [代幣整數數量和顯示精度](market.md#note-token_scale)　定義與計算
+- [同名代幣如何避免錯合](market.md#note-symbol_collision)　定義與計算
+- [代幣授權和資金流出](market.md#note-allowance_balance)　定義與計算
+- [老幣移動的幣天銷毀量](market.md#note-coin_days)　定義與計算
+- [平均休眠天數](market.md#note-dormancy_mean)　定義與計算
+- [花費輸出損益比 SOPR](market.md#note-spent_ratio)　定義與計算
+- [已實現市值的成本基礎](market.md#note-realized_cap)　定義與計算
+- [市值相對已實現市值 MVRV](market.md#note-value_ratio)　定義與計算
+- [幣齡分組自然遷移](market.md#note-aging_cohort)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-derivatives"></a>
+
+## 衍生品、槓桿與清算機制
+
+分開計算損益、逐次結算、保證金和強制減倉。
+
+**判讀限制**　費率、階梯與倍數均為假設。派網四篇說明依官方搜尋摘要核對，其他場所的例子僅適用各自契約。
+
+> 教學情境｜同樣是 BTC 部位，線性合約以 USDT 記帳，反向合約以 BTC 記帳。先換到共同計價單位。
+
+- [標記價與最後成交價](risk.md#note-mark_last)　定義與計算
+- [永續相對指數的溢價](market.md#note-perp_premium)　定義與計算
+- [資金費由哪一方負擔](risk.md#note-funding_payer)　定義與計算
+- [不同結算間隔的比較](market.md#note-funding_clock)　定義與計算
+- [分批減倉後的資金費](validation.md#note-funding_position)　定義與計算
+- [預估費率與實際帳單](failures.md#note-funding_estimate)　待驗證假說
+- [資金費率的簡單年化尺度](market.md#note-annual_carry)　定義與計算
+- [交割基差與剩餘天數](market.md#note-dated_basis)　定義與計算
+- [近月與遠月的曲線斜率](market.md#note-calendar_slope)　定義與計算
+- [交割時的追蹤落差](market.md#note-delivery_spread)　定義與計算
+- [換月造成的人工跳點](validation.md#note-roll_gap)　定義與計算
+- [線性合約損益](risk.md#note-linear_pnl)　定義與計算
+- [反向合約倒數損益](risk.md#note-inverse_pnl)　定義與計算
+- [抵押幣本身的匯率風險](risk.md#note-coin_collateral)　定義與計算
+- [保證金報酬和帳戶報酬](risk.md#note-margin_return)　定義與計算
+- [初始保證金和開倉成本](risk.md#note-initial_req)　定義與計算
+- [虧損後的實際槓桿](risk.md#note-effective_lev)　定義與計算
+- [全倉共用的緩衝](risk.md#note-cross_pool)　定義與計算
+- [逐倉與未分配餘額](risk.md#note-isolated_balance)　定義與計算
+- [階梯式維持要求](risk.md#note-tiered_margin)　定義與計算
+- [扣費與維持緩衝](risk.md#note-fee_buffer)　定義與計算
+- [停損觸發和強平的先後](failures.md#note-stop_race)　待驗證假說
+- [自動減倉留下的方向風險](risk.md#note-adl_residual)　待驗證假說
+- [同一委託混合掛單吃單](execution.md#note-mixed_fee)　定義與計算
+- [清算公開資料的可見比例](market.md#note-liquidation_sample)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-microstructure"></a>
+
+## 市場微結構與流動性
+
+檢查交易規格、排隊、報價品質與鏈上池的價格影響。
+
+**判讀限制**　分清逐筆委託和彙總深度，只有快照時排隊順序屬假設。
+
+> 教學情境｜兩個市場都顯示 100 元，比較最小跳動、可成交量和排隊順序後，才知道換到同量的成本。
+
+- [跨幣種的買賣價差](market.md#note-quoted_spread)　定義與計算
+- [一檔數量加權的微價格](market.md#note-microprice)　待驗證假說
+- [成交實付的有效價差](execution.md#note-effective_spread)　定義與計算
+- [拆解價格移動與剩餘價差](execution.md#note-spread_parts)　定義與計算
+- [限價的最小跳動誤差](execution.md#note-price_tick)　定義與計算
+- [數量取整後的最低金額](execution.md#note-size_floor)　定義與計算
+- [價格時間優先下何時輪到自己](execution.md#note-fifo_queue)　待驗證假說
+- [不確定撤單位置的成交範圍](execution.md#note-queue_cancel)　待驗證假說
+- [IOC 與 FOK 的剩餘量處理](execution.md#note-time_in_force)　定義與計算
+- [只掛單條件遇到可成交價](execution.md#note-post_only)　定義與計算
+- [自成交防護如何影響餘額](execution.md#note-self_match)　定義與計算
+- [增量深度的缺號檢查](failures.md#note-book_sequence)　定義與計算
+- [深度更新是總量或差量](failures.md#note-depth_patch)　定義與計算
+- [深度的時間加權平均](market.md#note-depth_duration)　定義與計算
+- [衝擊後恢復深度要多久](market.md#note-depth_recovery)　待驗證假說
+- [最佳價格不變時的委託流](market.md#note-top_flow)　定義與計算
+- [常數乘積池的平均成交價](market.md#note-pool_curve)　定義與計算
+- [拆分路由後的淨輸出](execution.md#note-route_cost)　待驗證假說
+- [最低接收量與預期輸出](execution.md#note-min_received)　定義與計算
+- [交易排序的輸出差額](execution.md#note-ordering_loss)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-fundamentals"></a>
+
+## 加密貨幣基本面與代幣經濟學
+
+拆開供給、使用量、協議收入和持幣權利。
+
+**判讀限制**　固定網路、合約版本、供給定義與會計期間，估值倍數不代表合理價。
+
+> 教學情境｜協議鎖倉美元值上升但幣價也上漲。分拆價格和數量才能判斷存入量變化。
+
+- [流通市值與完全稀釋估值](market.md#note-diluted_cap)　定義與計算
+- [代幣換面額的價格斷點](market.md#note-unit_split)　定義與計算
+- [淨發行量和總供給](market.md#note-mint_burn)　定義與計算
+- [距離鑄造上限還有多少](market.md#note-supply_headroom)　定義與計算
+- [懸崖期結束是否補發](market.md#note-cliff_schedule)　定義與計算
+- [已歸屬與可領取量](market.md#note-claimable_amount)　定義與計算
+- [解鎖相當於幾日成交量](market.md#note-unlock_liquidity)　待驗證假說
+- [金庫資產能支應多久](risk.md#note-treasury_months)　定義與計算
+- [使用者付費有多少留在協議](market.md#note-fee_split)　定義與計算
+- [協議收入到持幣者分配](market.md#note-holder_capture)　定義與計算
+- [短期收入年化後的估值倍數](market.md#note-sales_multiple)　定義與計算
+- [補貼與收入覆蓋](market.md#note-subsidy_margin)　待驗證假說
+- [鎖倉價值的價格與數量分解](market.md#note-tvl_price)　定義與計算
+- [存款憑證造成的鎖倉重算](market.md#note-tvl_nested)　定義與計算
+- [穩定幣名目儲備覆蓋率](risk.md#note-stable_coverage)　定義與計算
+- [穩定幣外部流通增量](market.md#note-stable_net)　定義與計算
+- [贊成過半仍未達法定票數](market.md#note-quorum_vote)　定義與計算
+- [投票快照與持幣量](market.md#note-vote_snapshot)　定義與計算
+- [委託投票後的集中度](market.md#note-delegate_share)　待驗證假說
+- [質押後持分扣除供給稀釋](market.md#note-staking_dilution)　定義與計算
+- [驗證者離線與罰沒](risk.md#note-validator_net)　定義與計算
+- [借貸池的使用率](market.md#note-loan_util)　定義與計算
+- [多種抵押品的健康因子](risk.md#note-loan_health)　定義與計算
+- [常數乘積池相對持幣的價值差](risk.md#note-lp_divergence)　定義與計算
+- [集中流動性在價內的時間](market.md#note-range_liquidity)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-events"></a>
+
+## 歷史危機、黑天鵝與制度變更
+
+從公開紀錄定位事件，再轉成幣圈可以核對的欄位。
+
+**判讀限制**　事件敘述依原始來源，例中數字另設。傳統金融只供機制類比，制度變更用來對照資料斷點。
+
+> 教學情境｜平台暫停提款時，外部市場仍可能有報價。分開帳面價值、目前可用金額和後續回收額。
+
+- [1998 年 LTCM 與擁擠部位的退出時間](risk.md#note-ltcm_exit)　公開案例
+- [2008 年貨幣市場基金擠兌](risk.md#note-reserve_run)　公開案例
+- [2010 年美股閃崩與異常成交](market.md#note-flash_print)　公開案例
+- [2016 年以太坊 DAO 分叉](market.md#note-dao_fork)　公開案例
+- [2020 年 3 月美債流動性壓力](market.md#note-treasury_depth)　公開案例
+- [2020 年 Maker 黑色星期四的拍賣缺口](risk.md#note-maker_auction)　公開案例
+- [2020 年 WTI 交割與儲存限制](market.md#note-oil_delivery)　公開案例
+- [2022 年 BlockFi 利息帳戶產品版本](market.md#note-blockfi_terms)　公開案例
+- [2022 年 Ronin 事件與跨鏈資產支持](risk.md#note-ronin_backing)　公開案例
+- [2022 年 UST 脫鉤與相關資產共跌](risk.md#note-terra_loop)　公開案例
+- [2022 年 Celsius 暫停提款](risk.md#note-celsius_freeze)　公開案例
+- [2022 年以太坊合併與資料斷點](market.md#note-merge_series)　公開案例
+- [FTX 案與資產回收](risk.md#note-ftx_custody)　公開案例
+- [2022 年 GBTC 申報與信託折價](market.md#note-trust_discount)　公開案例
+- [2023 年 SVB 與 USDC 的儲備時點](risk.md#note-svb_window)　公開案例
+- [2023 年 Signature Bank 關閉與通道依賴](risk.md#note-bank_rail)　公開案例
+- [2023 年以太坊開放質押提款](market.md#note-shapella_flow)　公開案例
+- [2024 年美國現貨比特幣 ETP 的公告時鐘](market.md#note-etp_timing)　公開案例
+- [2024 年 Solana 停止區塊最終確認](market.md#note-solana_halt)　公開案例
+- [2024 年 Mt. Gox 分批償付](market.md#note-gox_repaid)　公開案例
+
+[回主題目錄](#topics)
+
+<a id="path-professionals"></a>
+
+## 專業交易員與量化基金研究
+
+核對帳戶、成本與投資範圍，比較獨立個人和投票團隊。
+
+**判讀限制**　自述、公開報表、歷史回測與獨立模擬分開列示，示例不變更任何研究帳戶。
+
+> 教學情境｜七名分析師只有四人表示方向，還可能共用訊號。先核對來源、缺席與選人時點，再和個人比較。
+
+- [交易自述能核對到哪一層](validation.md#note-track_record)　定義與計算
+- [實績、回測和模擬各有幾個月](validation.md#note-performance_origin)　定義與計算
+- [加入資料庫前補登的績效](validation.md#note-backfill_manager)　定義與計算
+- [退出榜單的帳戶是否被忽略](validation.md#note-closed_managers)　定義與計算
+- [只展示旗艦帳戶的偏差](validation.md#note-composite_scope)　定義與計算
+- [信託每股對應幣量的變化](validation.md#note-fund_expense)　定義與計算
+- [高水位條款的績效費](validation.md#note-high_water)　定義與計算
+- [軟門檻與硬門檻](validation.md#note-fee_hurdle)　定義與計算
+- [贖回限制和排隊金額](risk.md#note-redemption_gate)　定義與計算
+- [低頻估值是否讓績效過度平滑](validation.md#note-valuation_smoothing)　待驗證假說
+- [放大資本後的策略容量](validation.md#note-capacity_frontier)　待驗證假說
+- [交易風格是否漂移](validation.md#note-style_drift)　待驗證假說
+- [方向中性時仍有多少總曝險](risk.md#note-gross_net)　定義與計算
+- [超額報酬與追蹤誤差](validation.md#note-active_risk)　定義與計算
+- [事前選人與事後冠軍](validation.md#note-champion_lock)　待驗證假說
+- [棄權與失聯如何改變多數決](validation.md#note-vote_abstain)　定義與計算
+- [多名分析師共用訊號的重複票](validation.md#note-shared_origin)　待驗證假說
+- [多人分工比投票多抓到哪些錯誤](validation.md#note-desk_roles)　待驗證假說
+- [獨立模擬帳戶績效能否相加](validation.md#note-desk_budget)　定義與計算
+- [同一成交收到多則通知](validation.md#note-alert_dedupe)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-model_bias"></a>
+
+## AI 預測偏誤與模型失效
+
+從輸入時間、樣本分布、預測品質與重現性辨認失效原因。
+
+**判讀限制**　按幣種、決策時間及預測跨度驗證，不執行訓練或變更模型。
+
+> 教學情境｜模型把所有時段都當作平穩，正確率很高卻漏掉每次急跌。先看混淆矩陣，再查尾端誤差。
+
+- [標準化有沒有偷看未來](prediction.md#note-scale_leak)　定義與計算
+- [重訓時哪些標籤已成熟](prediction.md#note-label_maturity)　定義與計算
+- [資料截點與模型可用時間](prediction.md#note-model_ready)　待驗證假說
+- [新聞摘要是否含有後續改寫](prediction.md#note-news_revision)　待驗證假說
+- [同名欄位順序顛倒](prediction.md#note-feature_permute)　定義與計算
+- [暖機不足與補零偏誤](prediction.md#note-warmup_mask)　待驗證假說
+- [高正確率會漏掉所有急跌嗎](prediction.md#note-class_blind)　定義與計算
+- [急跌變少時警報可信度](prediction.md#note-precision_shift)　定義與計算
+- [過度自信猜錯的對數損失](prediction.md#note-log_surprise)　定義與計算
+- [整體校準掩蓋兩端失準](prediction.md#note-confidence_gap)　待驗證假說
+- [放棄預測犧牲多少覆蓋率](prediction.md#note-abstention_curve)　待驗證假說
+- [方向和幅度的預測落差](prediction.md#note-direction_payoff)　定義與計算
+- [不同幣價如何用 MASE 比較](prediction.md#note-scaled_error)　定義與計算
+- [微小報酬與百分比誤差](prediction.md#note-zero_target)　定義與計算
+- [分位數預測的順序](prediction.md#note-quantile_order)　定義與計算
+- [分位數損失如何懲罰低估](prediction.md#note-pinball_loss)　定義與計算
+- [區間寬度和漏接尾端的共同評分](prediction.md#note-interval_score)　定義與計算
+- [預測殘差是否連續同向](prediction.md#note-residual_run)　待驗證假說
+- [極端行情占掉多少平方誤差](prediction.md#note-tail_share)　待驗證假說
+- [更換抽樣種子是否改變方向](prediction.md#note-seed_dispersion)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="basics"></a>
+
+## 基本條目
+
+### 機器學習與量化預測
+
+- [同名指標能直接當成同一個模型輸入嗎？](prediction.md#note-feature_recipe)
+- [掛單沒成交，訓練資料要留嗎？](prediction.md#note-target_return)
+- [LightGBM 的兩個分數要怎麼讀？](prediction.md#note-side_regression)
+- [模型是否只學會辨認某段行情？](prediction.md#note-drift)
+- [15 分鐘、1 小時、4 小時和日線要在哪一刻對齊？](prediction.md#note-closed_frames)
+- [說有七成機率上漲，怎麼知道七成可信？](prediction.md#note-calibration_bins)
+- [兩個方向都猜對的模型，機率品質如何比較？](prediction.md#note-probability_loss)
+- [四個指標同時轉強，應算幾份證據？](prediction.md#note-same_input)
+- [大週期偏多、小週期轉弱，怎麼保留兩種解讀？](prediction.md#note-contrary_signals)
+
+### 交易執行與成交模擬
+
+- [價格碰到限價就算成交嗎？](execution.md#note-limit_life)
+- [部分成交後還有多少數量可以退出？](execution.md#note-partial_fill)
+- [同一根 K 線同時碰到停損和停利怎麼辦？](execution.md#note-bar_path)
+- [價差為正，為什麼結算可能虧損？](execution.md#note-net_cost)
+- [網格配對賺錢，整體資產也增加了嗎？](execution.md#note-grid_inventory)
+- [買盤堆得厚，怎麼分辨深度和實際買力？](execution.md#note-book_balance)
+- [訂單簿少了 80 枚，是成交還是撤單？](execution.md#note-trade_vs_cancel)
+- [同一個突破，買 2 枚和買 5 枚的成本差在哪裡？](execution.md#note-depth_walk)
+
+### 資金與風險管理
+
+- [如何把停損距離換成可承受的部位？](risk.md#note-loss_budget)
+- [分兩批退出，整筆如何計算報酬風險比？](risk.md#note-split_exit)
+- [不同幣種是否其實承擔同一項風險？](risk.md#note-shared_exposure)
+- [資產跌了兩成，回本需要漲多少？](risk.md#note-equity_drawdown)
+- [曾經有多少浮盈或浮虧？多空的 MFE 和 MAE 怎麼算？](risk.md#note-excursion_window)
+- [浮盈很大卻小賺出場，問題在停利嗎？](risk.md#note-giveback)
+- [黑天鵝時跳過停損，帳面風險會差多少？](risk.md#note-gap_stress)
+- [報價穩定幣脫鉤，幣價上漲等於美元獲利嗎？](risk.md#note-quote_depeg)
+
+### 市場結構與事件分析
+
+- [跌破昨低後收復，與掃過最近低點有何不同？](market.md#note-session_reclaim)
+- [箱體邊緣放量後，價格留在哪一側？](market.md#note-volume_location)
+- [解鎖量會使可流通供給增加多少？](market.md#note-unlock_supply)
+- [如何驗證情緒變化是否早於價格？](market.md#note-sentiment_clock)
+- [期現價差和永續資金費要怎麼分帳？](market.md#note-carry_legs)
+- [走勢有方向，波動就一定大嗎？](market.md#note-regime_axes)
+- [價格和未平倉量一起上升，能判斷誰在加碼嗎？](market.md#note-open_contracts)
+- [多空帳戶比為 3，代表多方資金是三倍嗎？](market.md#note-account_ratio)
+- [清算資料裡的 SELL 是誰被平倉？](market.md#note-forced_side)
+- [大筆轉入交易所，怎麼排除內部搬移？](market.md#note-exchange_wallet)
+- [跨鏈鎖倉和鑄造要算幾次資金流？](market.md#note-bridge_flow)
+- [BTC、美元和美股沒有同時交易，怎麼比較連動？](market.md#note-cross_asset_clock)
+- [ETH 漲了，怎麼知道是跟著 BTC 還是相對走強？](market.md#note-relative_pair)
+
+### 回測與統計驗證
+
+- [決策早於切點就能拿去訓練嗎？](validation.md#note-label_cutoff)
+- [如何分開訓練、選參與驗證？](validation.md#note-walk_forward)
+- [試了很多組參數，如何避免只留下巧合？](validation.md#note-trial_budget)
+- [模型篩選是否真的多帶來收益？](validation.md#note-matched_control)
+- [增加一層確認後勝率變高，真的有增益嗎？](validation.md#note-conditional_lift)
+- [什麼樣的兩筆研究結果可以排在一起？](validation.md#note-ranking_cohort)
+
+### 失敗案例與失效條件
+
+- [常常猜對，為什麼仍然虧錢？](failures.md#note-hit_rate_loss)
+- [平均每筆賺錢，為什麼帳戶大幅虧損？](failures.md#note-cluster_loss)
+- [網格獲利，為什麼沒有通過比較？](failures.md#note-grid_lock)
+- [一般費用下獲利，成本加壓後還成立嗎？](failures.md#note-cost_reversal)
+- [早期有效，換一段時間為什麼失效？](failures.md#note-regime_decay)
+- [同一條規則回測有利，模擬卻沒賺到，先查哪裡？](failures.md#note-replay_divergence)
+- [價格一直沒變，是極度安靜還是行情斷線？](failures.md#note-frozen_feed)
+- [只拿今天還在交易的幣回測，會漏掉哪一類失敗？](failures.md#note-survivor_universe)
+- [策略在趨勢和盤整之間一直切換，怎麼找出代價？](failures.md#note-threshold_churn)
 
 [回主題目錄](#topics)
