@@ -10,7 +10,7 @@
 
 ## 決策早於切點就能拿去訓練嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 每列記錄輸入可得時間、決策時間、答案完整可得時間。只用當時已知輸入，且答案在訓練截止前已確定的列。掛單等待時間不固定，不能只刪除最後一根。
 
@@ -18,13 +18,15 @@
 
 **核對方式**　把資料截短至決策當下再重算，先前特徵和預測應保持不變。答案期限未到的樣本不可用零補齊。
 
+**判讀限制**　預測時間雖早於切點，答案若晚於切點才完整，該折仍不能用這個答案。
+
 延伸查閱　[時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
 
 <a id="note-walk_forward"></a>
 
 ## 如何分開訓練、選參與驗證？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 依時間向前移動。每輪只在訓練段估計縮放、缺值處理與模型，另用較晚的時段選參，鎖定後才評估再下一段。切點遇到未結束的標籤就剔除。
 
@@ -32,13 +34,15 @@
 
 **核對方式**　同時列出各窗結果、樣本量和最差時段。時間有缺口時依實際時長比較。此處只示範切法，未開啟專案封存資料。
 
+**判讀限制**　在後續窗口看過結果才回頭修改前一折，會污染前推比較。
+
 延伸查閱　[時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
 <a id="note-trial_budget"></a>
 
 ## 試了很多組參數，如何避免只留下巧合？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先定義一批嘗試的範圍，保留失敗版本、參數和使用的日期。預先寫下比較門檻、主要指標與停止條件，同一段歷史的反覆嘗試須一併計入。
 
@@ -46,13 +50,15 @@
 
 **核對方式**　不能事後換主要指標、挑最好的一年，或把相同策略改名後重新計次。報酬有時間相依性時，需說明抽樣方法。
 
+**判讀限制**　未留存失敗組合時，無法由勝出版本反推出完整嘗試次數。
+
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
 <a id="note-matched_control"></a>
 
 ## 模型篩選是否真的多帶來收益？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 鎖定相同時段、商品池、可用資金、成交規則與成本，對照每次都提出委託與只選預測為正的機會。比較每次機會淨報酬、成交率、資金占用與最大回撤。
 
@@ -60,13 +66,15 @@
 
 **核對方式**　對照組也要受相同部位上限約束。檢查下架標的、成本加壓及去除最大獲利來源後，結論是否仍成立。
 
+**判讀限制**　比較組若能使用不同資金或資料時間，差額無法單獨歸給新增模型。
+
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
 <a id="note-conditional_lift"></a>
 
 ## 增加一層確認後勝率變高，真的有增益嗎？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 把原訊號分成有確認和無確認兩組。先在同市場狀態、流動性、方向與持有期內比較，另報整體覆蓋率和每個原始機會的淨收益。缺資料的樣本另列。
 
@@ -74,19 +82,23 @@
 
 **核對方式**　在後續時間段鎖定條件，逐一移除確認來源。比較相同風險、次數和曝險下的基準，記錄最差月份和未觸發比例。
 
+**判讀限制**　篩選大幅減少機會時，單筆平均改善不保證整段淨利提高。
+
 延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [相對成交量](../entries/indicator/relative_volume.md)
 
 <a id="note-ranking_cohort"></a>
 
 ## 什麼樣的兩筆研究結果可以排在一起？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先固定資料源、可交易幣種集合、方向、週期、樣本外日期、成本與資金分配。按不同候選版本分列試驗次數和實際成交數。通過原資格且有可追溯同條件證據才進比較組。
 
 > 一份日線報告測了 200 種參數，最後只有 18 筆交易。另一份小時線報告有 200 筆成交。兩個 200 的分母不同，日期和持倉時間也不同，不能合成同一排行榜。
 
 **核對方式**　核對每筆淨利、虧損、打平、最大回撤與樣本外紀錄。缺資料留空，沒通過的保留原因，不以教材示意、近似策略或同名其他幣種補值。
+
+**判讀限制**　期間、成本與市場範圍不同時，不能只取報酬欄直接排高低。
 
 延伸查閱　[策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
@@ -1273,3 +1285,131 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　按同秒同價去重會誤刪真正不同的成交。
 
 延伸查閱　[逐筆與基準比較案例](https://shipwithmuse.live/builds/trade-alpha-dashboard-from-confirmation-emails) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-money_weight"></a>
+
+## 投資人的實際資金報酬為何和策略不同？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+對每期等距且沒有中途分配的現金流，找出令各筆投入的期末複利價值加總等於贖回額的內部報酬率。
+
+> 教學算例｜期初投 100，一期後再投 100，兩期末收 231，100×1.1²＋100×1.1＝231，每期 10%。
+
+**核對方式**　把解代回現金流等式。
+
+**判讀限制**　不規則日期須按實際間距計算，現金流多次換號可能多解。
+
+延伸查閱　[GIPS｜外部現金流與報酬串接](https://www.gipsstandards.org/wp-content/uploads/2021/03/gips-handbook-3rd-edition.pdf#page=333) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-linked_effects"></a>
+
+## 多日貢獻為何不能直接相加？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+採前期財富倍數調整每日貢獻，讓分項相加能回到整段累積報酬。
+
+> 教學算例｜首日組合漲 20%，次日甲貢獻 5 個百分點，折回初始財富為 6 個百分點。
+
+**核對方式**　所有日期與資產合計核對期末財富變化。
+
+**判讀限制**　混用兩種跨期連結方法會留下無法解釋的差額。
+
+延伸查閱　[GIPS｜外部現金流與報酬串接](https://www.gipsstandards.org/wp-content/uploads/2021/03/gips-handbook-3rd-edition.pdf#page=333) · [CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17)
+
+<a id="note-decision_funnel"></a>
+
+## 從研究訊號到可評價成交，損耗集中在哪一步？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+按唯一決策編號逐層計數，分開資格、送達、成交與可結算比例。
+
+> 教學算例｜100 個候選有 60 個合格、48 個送達、36 個成交，送達後成交率 75%，全程 36%。
+
+**核對方式**　每一層保留拒絕與重試代碼。
+
+**判讀限制**　把同一委託的多次重試當成新候選。
+
+延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-sleeve_fees"></a>
+
+## 不同經理人各自收績效費，整體打平還會付費嗎？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+在相同費率下比較各帳獲利獨立計提和合併損益後計提，先排除其他費用。
+
+> 教學算例｜甲賺 20、乙虧 20，假設只對各自正收益收取 15%，分開計費須付 3，若合併後計費則為 0。
+
+**核對方式**　核對虧損能否互抵及費用結算日期。
+
+**判讀限制**　若已經按合併權益計提，就不能再把分帳估算當成實收費用。
+
+延伸查閱　[CFA Institute｜基金成本與淨績效](https://rpc.cfainstitute.org/blogs/enterprising-investor/2025/beyond-the-hype-do-hedge-funds-deliver-value) · [SEC｜基金費用、鎖定與風險](https://www.sec.gov/files/investor/alerts/ib_hedgefunds.pdf#page=1)
+
+<a id="note-clock_placebo"></a>
+
+## 整點效應能否冒充突破優勢？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+保留星期與小時分布，改用相同時刻未突破樣本作對照。
+
+> 教學算例｜突破組均值 12 基點，同小時未突破組 11 基點，差只剩 1 基點。
+
+**核對方式**　再匹配波動及成交量。
+
+**判讀限制**　兩組跨過不同結算時點。
+
+延伸查閱　[Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+<a id="note-event_cluster"></a>
+
+## 同時觸發的幣種能當獨立試驗嗎？
+
+**定義與計算** · [回導讀](paths.md#path-sample_audit)
+
+以共同市場衝擊切成事件群，同列逐幣與每群等權結果。
+
+> 教學算例｜一天 9 幣各賺 1，另一天 1 幣虧 3，逐幣平均 +0.6。兩天分別先取組內平均再等權，結果為 −1。
+
+**核對方式**　列出群大小與群內方向。
+
+**判讀限制**　事件群由事後盈虧正負來切分。
+
+延伸查閱　[區塊重抽樣](https://otexts.com/fpp3/bootstrap.html) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-overlap_horizon"></a>
+
+## 每小時做一天預測能拿到幾段不重疊結果？
+
+**定義與計算** · [回導讀](paths.md#path-sample_audit)
+
+把每個結果的起迄時間畫在同一時間軸，另取互不重疊的起點。
+
+> 教學算例｜連續 48 個整點各預測 24 小時，從第 1 與第 25 個起點可取兩段相鄰窗口。假設後續資料足夠，最多保留 2 段不重疊結果。
+
+**核對方式**　輪換起始小時並檢查最後標籤是否完整。
+
+**判讀限制**　不重疊仍不保證市場狀態獨立。
+
+延伸查閱　[預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+<a id="note-vote_disagreement"></a>
+
+## 團隊錯過最佳機會，如何用逐筆記錄查證？
+
+**待驗證假說** · [回導讀](paths.md#path-ensemble_audit)
+
+將共同採納、只有單模型採納、只有團隊採納、兩者皆放棄分組，用相同成本模型重估差額。
+
+> 教學算例｜假設四組可各自結算，共同採納淨賺 4，單模型獨有 +7、−6，團隊獨有 +2，皆放棄記 0。單模型合計 5、團隊合計 6。
+
+**核對方式**　核對共同資金限制、覆蓋率與最大損失。
+
+**判讀限制**　只展示錯過的 +7 會隱去避開的 −6。
+
+延伸查閱　[scikit-learn｜投票與堆疊](https://scikit-learn.org/stable/modules/ensemble.html) · [CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17)

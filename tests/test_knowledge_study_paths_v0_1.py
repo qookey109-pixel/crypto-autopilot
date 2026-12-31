@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import json
 import math
+import statistics
+import unicodedata
 import unittest
 
 from scripts.build_knowledge_base import study_paths, unique_fields
@@ -25,18 +27,28 @@ EXTRA_SECTIONS = {
     "events": 20, "professionals": 20, "model_bias": 20,
 }
 
+AUDITS = {
+    "account_audit", "sample_audit", "ownership_audit",
+    "settlement_audit", "stress_audit", "ensemble_audit",
+}
+BASE_RECORDS = {"cluster_loss", "grid_lock", "cost_reversal", "regime_decay"}
+
 
 class KnowledgeStudyPathTests(unittest.TestCase):
     def test_topics_have_one_home_and_stable_round_trip_links(self) -> None:
         index, notes = study_paths(PATHS, GUIDE)
         self.assertEqual(index, (STUDY / "paths.md").read_text("utf-8"))
         counts = {s["id"]: len(s["items"]) for s in PATHS["sections"]}
-        self.assertEqual(counts, {**dict.fromkeys(ORIGINAL_SECTIONS, 6), **EXTRA_SECTIONS})
+        self.assertEqual(counts, {
+            **dict.fromkeys(ORIGINAL_SECTIONS, 6), **EXTRA_SECTIONS,
+            **dict.fromkeys(AUDITS, 10), "basics": 53,
+        })
         self.assertEqual(sum(counts[k] for k in ORIGINAL_SECTIONS), 60)
         self.assertEqual(sum(EXTRA_SECTIONS.values()), 215)
-        self.assertEqual(len(notes), 275)
-        self.assertEqual(len(TOPICS), 328)
-        self.assertEqual(len(set(TOPICS) - set(notes)), 53)
+        self.assertEqual(sum(counts[k] for k in AUDITS), 60)
+        self.assertEqual(len(TOPICS), 388)
+        self.assertEqual(set(TOPICS), set(notes))
+        self.assertIn("26 個主題收錄 335 筆，另有 53 筆基本條目", index)
         self.assertEqual(len({t["example"] for t in TOPICS.values()}), len(TOPICS))
         self.assertEqual(len({v[2] for v in notes.values()}), len(notes))
         self.assertEqual(index.count('id="basics"'), 1)
@@ -54,20 +66,21 @@ class KnowledgeStudyPathTests(unittest.TestCase):
                 self.assertEqual(index.count(target), 1)
                 self.assertEqual(body.count(f'id="note-{key}"'), 1)
                 part = body.split(f'id="note-{key}"', 1)[1].split('<a id="note-', 1)[0]
-                if key not in notes:
-                    self.assertIn(target, index.split('id="basics"', 1)[1])
-                    self.assertIn("(paths.md#basics)", part)
-                    for field in ("question", "method", "example", "check"):
-                        self.assertIn(t[field], part)
-                    continue
                 slug, label, limitation = notes[key]
+                if slug == "basics":
+                    self.assertIn(target, index.split('id="basics"', 1)[1])
+                    self.assertIn("### " + group["title"], index.split('id="basics"', 1)[1])
                 for value in [t["question"], t["method"], t["example"], t["check"], label,
                               limitation, f"(paths.md#path-{slug})"]:
                     self.assertIn(value, part)
-                self.assertGreaterEqual(len(t["refs"]), 2)
-                self.assertTrue(any(r in GUIDE["sources"] for r in t["refs"]))
-                self.assertEqual(slug == "casebook", t["example"].startswith("專案紀錄｜"))
-                self.assertEqual(slug == "casebook", label == PATHS["evidence"]["record"])
+                if slug == "basics":
+                    self.assertTrue(t["refs"])
+                else:
+                    self.assertGreaterEqual(len(t["refs"]), 2)
+                    self.assertTrue(any(r in GUIDE["sources"] for r in t["refs"]))
+                record = slug == "casebook" or key in BASE_RECORDS
+                self.assertEqual(record, t["example"].startswith("專案紀錄｜"))
+                self.assertEqual(record, label == PATHS["evidence"]["record"])
                 linked.add(key)
         self.assertEqual(linked, set(notes))
 
@@ -75,7 +88,7 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         self.assertEqual(PATHS["evidence"]["public_case"], "公開案例")
         primary_sources = set()
         for section in PATHS["sections"]:
-            if section["id"] not in EXTRA_SECTIONS:
+            if section["id"] not in EXTRA_SECTIONS and section["id"] not in AUDITS:
                 continue
             for item in section["items"]:
                 key = item["topic"]
@@ -108,6 +121,123 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         del bad["evidence"]["public_case"]
         with self.assertRaises(ValueError):
             study_paths(bad, GUIDE)
+
+    def test_previously_unassigned_topics_match_the_explicit_basics(self) -> None:
+        previous = copy.deepcopy(PATHS)
+        previous["sections"] = [s for s in previous["sections"]
+                                if s["id"] in ORIGINAL_SECTIONS or s["id"] in EXTRA_SECTIONS]
+        guide = copy.deepcopy(GUIDE)
+        _, notes = study_paths(PATHS, GUIDE)
+        for group in guide["groups"]:
+            group["topics"] = [t for t in group["topics"] if notes[t["id"]][0] not in AUDITS]
+        index, old_notes = study_paths(previous, guide)
+        self.assertEqual(len(old_notes), 275)
+        self.assertIn("共 328 筆研究條目", index)
+        self.assertEqual(index.count('id="basics"'), 1)
+        basics = {key for key, note in notes.items() if note[0] == "basics"}
+        self.assertEqual(len(basics), 53)
+        for key in basics:
+            self.assertIn(f".md#note-{key})", index.split('id="basics"', 1)[1])
+        for key, note in old_notes.items():
+            self.assertEqual(note, notes[key])
+
+    def test_research_examples_are_distinct_even_after_normalization(self) -> None:
+        for field in ("question", "method", "example", "check"):
+            seen: dict[str, str] = {}
+            for key, topic in TOPICS.items():
+                value = unicodedata.normalize("NFKC", topic[field]).casefold()
+                normalized = "".join(c for c in value if c.isalnum())
+                self.assertTrue(normalized, key)
+                self.assertNotIn(normalized, seen, (field, key, seen.get(normalized)))
+                seen[normalized] = key
+
+    def test_missing_items_and_false_evidence_labels_are_rejected(self) -> None:
+        bad = copy.deepcopy(PATHS)
+        bad["sections"][-1]["items"].pop()
+        with self.assertRaisesRegex(ValueError, "missing study references"):
+            study_paths(bad, GUIDE)
+        for key, label in [("vote_soft", "record"), ("grid_lock", "definition")]:
+            bad = copy.deepcopy(PATHS)
+            item = next(i for s in bad["sections"] for i in s["items"] if i["topic"] == key)
+            item["evidence"] = label
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "invalid or duplicate"):
+                study_paths(bad, GUIDE)
+
+    def test_independent_examples_cover_the_six_audit_subjects(self) -> None:
+        cases = {
+            "money_weight": str(round(100 * 1.1**2 + 100 * 1.1)),
+            "risk_contribution": f"{.3**2 / (.1**2 + .3**2):.0%}",
+            "sleeve_fees": f"須付 {20 * .15:.0f}",
+            "peak_window": f"回撤 {(200 - 170)/200:.0%}",
+            "linked_effects": f"{1.2 * 5:.0f} 個百分點",
+            "event_cluster": str((9 - 3) / 10),
+            "stopping_bias": f"{1 - .95**5:.2%}",
+            "simpson_regime": f"{(.8 + 0)/2:.0%} 對 {(1 + .2)/2:.0%}",
+            "fill_selection": f"{(-2 * 4 + 6)/10:.1f}".replace("-", "−"),
+            "concentration_hhi": f"{.5**2 + .3**2 + .2**2:.2f}",
+            "nupl_base": f"{1 - 1/.8:.0%}".replace("-", "−"),
+            "wrapped_discount": f"{1 - 114/(1.2 * 100):.0%}",
+            "profit_supply": f"{9/(9 + 1):.0%}",
+            "inverse_basis": f"{200 / (100/100 + 100/200):.2f}",
+            "inverse_funding": f"{2000/20000 * .0001:.5f} BTC",
+            "haircut_shock": f"減少 {800 * (.9 - .75):.0f}",
+            "partial_liq": f"緩衝為 {95 - 4 - 70}",
+            "bankruptcy_gap": f"價格 {100 - 40 + 5}",
+            "compound_shock": f"{1 - .8 * .85:.0%}",
+            "collateral_chain": f"{1.1 * .85:.3f}",
+            "counterparty_chain": f"曝險 {70 - 25 - 30}",
+            "reverse_stress": f"{1 - (95 - 20)/100:.0%}",
+            "tail_mean": f"平均損失為 {(12 + 30)/2:.0f}",
+            "class_macro": f"{2/3:.2%}",
+            "vote_soft": f"{(.51 + .51 + .01)/3:.4f}",
+            "vote_disagreement": f"單模型合計 {4+7-6}、團隊合計 {4+2}",
+            "feature_perm": f"{.78 - .61:.2f}",
+            "threshold_cost": f"成本 {2 * 8 + 3}",
+            "arrival_vwap": f"較前者貴 {102 - 100}、較後者便宜 {103 - 102}",
+            "netting_cross": f"節省 {8 + 5 - abs(8 - 5)} 單位",
+            "settlement_index": f"兩者相差 {103 - (99 + 101 + 100)/3:.0f}",
+            "factor_neutral": f"市場等效多 {100 * 1.5 - 100 * .6:.0f}",
+            "vol_scaling": f"從 {.1/.2:g} 降為 {.1/.4:g}",
+            "linear_exposure": f"名目 {40 * .01 * 25000:,.0f} USDT",
+            "reserve_orders": f"剩 {900 - 300 - 120 - 20}",
+            "insurance_gap": f"缺口 {3 * (80 - 78)}",
+            "margin_spiral": f"由 {100 / .1:,.0f} 降到 {100 / .2:,.0f}",
+            "ldi_duration": f"現金仍差 {35 - 20}",
+            "collateral_lag": f"截止仍缺 {60 - 25}",
+            "deposit_duration": f"面額 {45 / .9:.0f}，差 {45 / .9 - 45:.0f}",
+            "event_identity": f"去重後是 {len(set([4, 5, 5]))} 個事件",
+            "zero_spam": f"正額收款地址為 {100 - 35}",
+            "consolidation": f"差 {50 * .1 - 4.999:.3f} 為費用",
+            "cohort_return": f"留存率 {20/80:.0%}",
+            "reward_source": f"使用費占 {15/(30+15+5):.0%}",
+            "buyback_stock": f"總供給仍增 {70 - 40}",
+            "locked_market": f"實際重疊 {max(0, 3 - 4)} 秒",
+            "decision_funnel": f"成交率 {36/48:.0%}，全程 {36/100:.0%}",
+            "clock_placebo": f"差只剩 {12 - 11} 基點",
+            "overlap_horizon": f"最多保留 {48 // 24} 段",
+            "bar_origin": f"重合率 {3/12:.0%}",
+            "bidask_bounce": f"中價始終 {(99 + 101)/2:.0f}",
+            "regime_known": f"偷用 {13 - 8} 天",
+            "data_outlier": f"該成交的 {5/.01:.0f} 倍",
+            "crash_feedback": f"次輪缺口 {max(0, 90 - 60)}",
+            "cross_pair_leak": f"另 {50 - 40} 種",
+            "train_serve_skew": f"尺度差 {2 / .02:.0f} 倍",
+            "prediction_collapse": f"輸出變異數為 {statistics.pvariance([.5] * 500):g}",
+            "selective_labels": f"其他 {100 - 15} 筆",
+        }
+        _, notes = study_paths(PATHS, GUIDE)
+        # The stacking illustration describes time splits, not a numerical estimate.
+        stacking = TOPICS["stack_out_of_fold"]["example"]
+        for last in (3, 4):
+            self.assertIn(f"第 1 到 {last} 月訓練後預測第 {last + 1} 月", stacking)
+        self.assertIn("第 6 月另留比較", stacking)
+        self.assertEqual(
+            set(cases) | {"stack_out_of_fold"},
+            {key for key, (slug, _, _) in notes.items() if slug in AUDITS},
+        )
+        for key, value in cases.items():
+            with self.subTest(key=key):
+                self.assertIn(value, TOPICS[key]["example"])
 
     def test_broken_cross_references_and_executable_fields_are_rejected(self) -> None:
         with self.assertRaises(ValueError):

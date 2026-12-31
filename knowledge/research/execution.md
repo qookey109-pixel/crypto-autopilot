@@ -10,7 +10,7 @@
 
 ## 價格碰到限價就算成交嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 把限價和高低價換成整數跳動單位。教材用收盤價上下各半個 ATR、至少一跳作為距離。買單看下一根低點是否嚴格低於掛價，賣單看高點是否嚴格高於掛價。
 
@@ -18,13 +18,15 @@
 
 **核對方式**　兩種期限要分開記錄。反覆改價時，每次只拿先前已知的報價比較下一根，留下第一筆符合條件的價格與等待時間。沒有排隊資料時仍無法確認真實成交。
 
+**判讀限制**　一根棒內價格穿越限價仍無法交代自己在隊列的位置。
+
 延伸查閱　[成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c) · [限價模型公開教材](https://github.com/richmanbtc/mlbot_tutorial/blob/227af4bb3b29e756752f83fa9184904224f7cd15/work/tutorial.ipynb) · [平均真實波幅](../entries/indicator/atr.md)
 
 <a id="note-partial_fill"></a>
 
 ## 部分成交後還有多少數量可以退出？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 用委託編號與成交編號去重，分開記錄累計成交量、已撤量及剩餘掛單量。退出量以實際持倉為上限，撤單只釋放已確認撤掉的餘額。
 
@@ -32,13 +34,15 @@
 
 **核對方式**　驗算原始委託量等於累計成交量、已撤量與未成交掛單量之和。相同成交回報送達兩次，持倉只增加一次。
 
+**判讀限制**　把未確認撤銷的剩餘數量當成可重用資金會低估曝險。
+
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-bar_path"></a>
 
 ## 同一根 K 線同時碰到停損和停利怎麼辦？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先查已保存的更細資料。若先後順序未知，明示採用的保守假設，並另外統計有歧義的筆數。既有快速回放對已進場部位先檢查跳空及停損。
 
@@ -46,13 +50,15 @@
 
 **核對方式**　新掛單不能把進場前的高點當成進場後的獲利。若改變成交順序就會翻轉結論，應標為對路徑敏感。
 
+**判讀限制**　只有整棒高低點時，不能把最有利的順序寫成已知事實。
+
 延伸查閱　[既有回放規則](../../src/crypto_autopilot/knowledge/rules.py) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-net_cost"></a>
 
 ## 價差為正，為什麼結算可能虧損？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 按每次實際成交金額計費。將淨價差、手續費、持有期間的資金收付和借貸成本分欄。若成交價已含滑價，勿再扣同一筆滑價。
 
@@ -60,13 +66,15 @@
 
 **核對方式**　區分模型的雙邊費率近似與逐筆帳務。用當時有效的費率檢驗成本上升後，原先的正值能否保留。
 
+**判讀限制**　若成交價已含價差和滑價，再全額扣相同摩擦會重算。
+
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
 
 <a id="note-grid_inventory"></a>
 
 ## 網格配對賺錢，整體資產也增加了嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 等差網格每格固定價差，等比網格每格固定比例。追蹤每一格實際配對、剩餘庫存與可用現金。比較起訖總權益時，尚未出售的數量按同一時點估值。
 
@@ -74,13 +82,15 @@
 
 **核對方式**　跌出下界後停止掛單不代表持倉已清空。重啟時核對舊庫存、被占用的資金和同一筆資金能否重複使用。
 
+**判讀限制**　未按可退出價格重估庫存時，配對收益無法代表整體權益。
+
 延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格)
 
 <a id="note-book_balance"></a>
 
 ## 買盤堆得厚，怎麼分辨深度和實際買力？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 以同一時刻的中間價為中心，彙總上下相同基點內的掛單名目金額。以 (買深度−賣深度) ÷ (買深度＋賣深度) 描述不平衡。兩側合計為零或快照失效時留空。
 
@@ -88,13 +98,15 @@
 
 **核對方式**　同時計算 5、10、25 基點三個範圍，核對價差和持續時間。若只靠某一檔大單，另標記集中度，不能推論掛單人的意圖。
 
+**判讀限制**　報價隨時可被撤回，厚度不同不能直接解讀為已成交方向。
+
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-trade_vs_cancel"></a>
 
 ## 訂單簿少了 80 枚，是成交還是撤單？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 依資料源定義重建快照及後續更新。逐筆成交用成交識別碼去重，先釐清買賣方向代表主動方還是掛單方。只見數量下降，無法把差額全部歸為成交。
 
@@ -102,19 +114,23 @@
 
 **核對方式**　故意移除一段更新，應標成缺資料並等待新快照。把表示新總量的更新錯當增量會讓深度越累越多。
 
+**判讀限制**　交易與報價兩條資料流缺少共同次序時，無法逐筆歸因。
+
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-depth_walk"></a>
 
 ## 同一個突破，買 2 枚和買 5 枚的成本差在哪裡？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 按價格由低到高累加賣檔，以各檔可得量乘價格，再除以實際可買到的總量。把相對決策中間價的差額和手續費分開。這是固定快照下的估計。
 
 > 賣一有 2 枚報 100，賣二有 3 枚報 101。買 2 枚均價 100，買 5 枚均價 100.6。若要求 7 枚，眼前只能估 5 枚，另外 2 枚成本未知。
 
 **核對方式**　重算延遲一個快照、撤去最佳檔、深度減半三種情境。分開報告可成交比例和已成交均價，不能用最後可見價補完缺量。
+
+**判讀限制**　顯示數量不足時，只能計算可見部分的均價，餘額維持未知。
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
@@ -517,3 +533,67 @@
 **判讀限制**　排序也會改變其他交易成敗，不能僅憑相鄰判定責任。
 
 延伸查閱　[以太坊交易排序與 MEV](https://ethereum.org/developers/docs/mev/) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing)
+
+<a id="note-arrival_vwap"></a>
+
+## 跑贏全天均價卻輸給到達價，兩者衝突嗎？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+分別以到達中價和指定時間窗的成交量加權均價衡量買入成本。
+
+> 教學算例｜買在 102，到達中價 100，窗口均價 103，較前者貴 2、較後者便宜 1。
+
+**核對方式**　均價只採同商品列入窗口的成交。
+
+**判讀限制**　事後改選最有利的均價時間窗。
+
+延伸查閱　[成交後價格變化的衡量](https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-netting_cross"></a>
+
+## 兩個策略反向調整同一標的，成本如何歸屬？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+保留各策略目標量和合併後淨量，分列內部抵銷與外部成交。
+
+> 教學算例｜甲增 8、乙減 5，原始總調整量 13，合併只增 3，節省 10 單位外部周轉。
+
+**核對方式**　核對各策略分配後數量加總為 3。
+
+**判讀限制**　不同市場、時間或交割條件不可直接抵銷。
+
+延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17)
+
+<a id="note-inverse_funding"></a>
+
+## 反向合約支付的幣數為何會隨幣價變動？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+將美元面額除以結算標記價得到幣本位價值，再乘該期費率。
+
+> 教學算例｜面額 2,000 美元，標記 20,000，費率 0.01%，付款量為 0.00001 BTC。
+
+**核對方式**　按同一時點匯率折回 0.2 美元。
+
+**判讀限制**　用開倉均價替代結算價會錯估幣量。
+
+延伸查閱　[Bybit｜資金費用結算](https://www.bybit.com/en/help-center/article/Funding-fee-calculation) · [Bybit 反向合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-Inverse-Contracts)
+
+<a id="note-settlement_index"></a>
+
+## 交割時點的最後一筆成交一定等於交割價嗎？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+先查指定參考指數與取樣窗。以下用虛構合約的等權平均示範，實際產品應使用其公布的結算方法。
+
+> 教學算例｜三個樣本為 99、101、100，均價 100，最後成交若為 103，兩者相差 3。
+
+**核對方式**　查指數缺值處理與最終結算公告。
+
+**判讀限制**　示範平均方式不可視為所有合約的交割規格。
+
+延伸查閱　[Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract) · [Bybit｜清算流程與保證金模式](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)

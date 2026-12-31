@@ -177,6 +177,9 @@ def study_paths(
             or not document["sections"]):
         raise ValueError("invalid study paths")
     topics = {t["id"]: (g["id"], t["question"]) for g in guide["groups"] for t in g["topics"]}
+    records = {t["id"] for g in guide["groups"] for t in g["topics"]
+               if t["example"].startswith("專案紀錄｜")}
+    group_titles = {g["id"]: g["title"] for g in guide["groups"]}
     menu: list[str] = []
     lines: list[str] = []
     seen: set[str] = set()
@@ -189,7 +192,11 @@ def study_paths(
                                                   ("title", "focus", "scope", "example"))):
             raise ValueError(f"invalid or duplicate section: {slug}")
         seen.add(slug)
-        menu.append(f"- [{title}](#path-{slug})")
+        menu.append(f"- [{title}](#path-{slug})（{len(section['items'])} 筆）")
+        if slug == "basics":
+            # Keep the original links from earlier versions of the research pages.
+            lines.extend(['<a id="basics"></a>', ""])
+        previous_group = ""
         lines.extend([
             f'<a id="path-{slug}"></a>', "", "## " + title, "", section["focus"], "",
             "**判讀限制**　" + section["scope"], "", "> " + section["example"], "",
@@ -198,14 +205,24 @@ def study_paths(
             key = item["topic"]
             label = document["evidence"].get(item["evidence"])
             if (set(item) != {"topic", "evidence", "invalid_if"} or key not in topics
-                    or key in notes or not label or not item["invalid_if"].strip()):
+                    or key in notes or not label or not item["invalid_if"].strip()
+                    or (item["evidence"] == "record") != (key in records)
+                    or (item["evidence"] == "public_case") != (slug == "events")):
                 raise ValueError(f"invalid or duplicate study reference: {key}")
             group, question = topics[key]
+            if slug == "basics" and group != previous_group:
+                if previous_group:
+                    lines.append("")
+                lines.extend(["### " + group_titles[group], ""])
+                previous_group = group
             lines.append(f"- [{question}]({group}.md#note-{key})　{label}")
             notes[key] = (slug, label, item["invalid_if"])
         lines.extend(["", "[回主題目錄](#topics)", ""])
     basic_count = len(topics) - len(notes)
+    if "basics" in seen and basic_count:
+        raise ValueError(f"missing study references: {sorted(topics.keys() - notes.keys())}")
     if basic_count:
+        # Older indexes only listed thematic sections. Render the unassigned entries as before.
         menu.append(f"- [基本條目（{basic_count}）](#basics)")
         lines.extend(['<a id="basics"></a>', "", "## 基本條目", ""])
         for group_data in guide["groups"]:
@@ -217,12 +234,19 @@ def study_paths(
                 lines.append(f'- [{topic["question"]}]({group_data["id"]}.md#note-{topic["id"]})')
             lines.append("")
         lines.extend(["[回主題目錄](#topics)", ""])
+    subject_count = len(seen)
+    if "basics" in seen:
+        subject_count -= 1
+        basic_count = sum(slug == "basics" for slug, _, _ in notes.values())
+    summary = (f"共 {len(topics)} 筆研究條目。{subject_count} 個主題收錄 "
+               f"{len(topics) - basic_count} 筆，另有 {basic_count} 筆基本條目。")
+    details = ("每筆可查方法、算例、核對方式、判讀限制與來源。" if "basics" in seen else
+               "每筆可查方法、算例、核對方式與來源。主題條目另列判讀限制。")
     intro = [
         "# 研究實例導讀", "", GENERATED, "",
         "[回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)", "",
-        f"共 {len(topics)} 筆研究條目。{len(seen)} 個主題收錄 {len(notes)} 筆，另有 {basic_count} 筆基本條目。", "",
-        "每筆可查方法、算例、核對方式與來源。主題條目另列判讀限制。"
-        "公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。", "",
+        summary, "",
+        details + "公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。", "",
         '<a id="topics"></a>', "", "## 主題", "",
     ]
     return "\n".join([*intro, *menu, "", *lines]), notes
@@ -320,7 +344,7 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 [研究導讀（{sum(len(g['topics']) for g in guide['groups'])} 筆條目）](research/paths.md) · [主題索引](research/paths.json)
 
-按主題查交易心理、鏈上資金流、合約、流動性、代幣供給與模型偏誤。導讀分開標明定義與計算、待驗證假說、公開案例及既有研究結果。
+可從[基本條目](research/paths.md#basics)、[回測反例](research/paths.md#path-sample_audit)、[清算差額](research/paths.md#path-settlement_audit)或[模型投票](research/paths.md#path-ensemble_audit)開始。每筆列出核對方式與判讀限制。
 
 ## 從實例查
 

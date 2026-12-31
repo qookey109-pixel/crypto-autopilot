@@ -10,7 +10,7 @@
 
 ## 跌破昨低後收復，與掃過最近低點有何不同？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先固定交易日切點，再取前一個完整交易日的高低與當日開盤。分開記錄是否越過昨高或昨低、何時收回，以及何時越過日開價。現有流動性掃單條目用前 20 根，不一定是前一天。
 
@@ -18,13 +18,15 @@
 
 **核對方式**　前日不完整就標記資料不足。對稱檢查突破昨高後跌回的情形，保留後續再破極值的失效樣本。
 
+**判讀限制**　交易日分界不同會改變昨高昨低，不能將兩種事件合在一起計數。
+
 延伸查閱　[流動性掃單](../entries/chart_pattern/liquidity_sweep.md) · [日樞軸點](../entries/indicator/daily_pivots.md) · [假突破反向](../entries/strategy/failed_breakout.md)
 
 <a id="note-volume_location"></a>
 
 ## 箱體邊緣放量後，價格留在哪一側？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 先用事前已知的箱體上下界，計算收盤在箱體中的相對位置。量能只和先前已收盤的成交量比較，再追蹤下一段價格是否回到區間。
 
@@ -32,13 +34,15 @@
 
 **核對方式**　上下界相同或參考量為零時不計比率。若需要下一根確認，須將判斷時間推遲，不能事後回填。
 
+**判讀限制**　如果區間邊界在放量後重新畫過，就失去了事前可辨識的參考。
+
 延伸查閱　[矩形（箱型）](../entries/chart_pattern/rectangle.md) · [相對成交量](../entries/indicator/relative_volume.md) · [區間邊緣反彈](../entries/strategy/range_bounce.md)
 
 <a id="note-unlock_supply"></a>
 
 ## 解鎖量會使可流通供給增加多少？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 保留公告發布、資料收到、原定及實際解鎖時間。分開計算解鎖量占原流通量的比例與完全稀釋估值（FDV）。記錄採用的總供給或最大供給口徑，另查歸屬限制與接收方。
 
@@ -46,13 +50,15 @@
 
 **核對方式**　區分解鎖、轉入交易所與實際成交。公告延期保留兩個版本。缺少當時的流通資料，不能用今日數量回推。
 
+**判讀限制**　尚未流通的代幣解鎖後可能繼續留在原地址。
+
 延伸查閱　[解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-sentiment_clock"></a>
 
 ## 如何驗證情緒變化是否早於價格？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 先固定訊息來源、語言、觀察窗與去重方式，再依可取得時間分桶。區分原文、轉貼與更正，分別檢查事件後相對基準的表現。
 
@@ -60,13 +66,15 @@
 
 **核對方式**　一併保存無消息和互相衝突的樣本。來源中斷應標示缺值，不能解讀成情緒中立。
 
+**判讀限制**　若消息首發時間只能靠事後截圖推定，不能宣稱情緒領先。
+
 延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-carry_legs"></a>
 
 ## 期現價差和永續資金費要怎麼分帳？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 相同計價幣且等量的線性部位，買現貨、賣期貨的毛價差損益等於進場基差減退出基差，基差定義為期貨減現貨。永續合約再逐次記錄有正負號的實際資金費收付。
 
@@ -74,13 +82,15 @@
 
 **核對方式**　對齊合約乘數、成交數量、結算時間和費率方向。單邊未成交、保證金不足、費率反轉或基差擴大都可能使假設失效。
 
+**判讀限制**　名目未對齊或一腿未成交時，價差以外還有方向損益。
+
 延伸查閱　[資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json)
 
 <a id="note-regime_axes"></a>
 
 ## 走勢有方向，波動就一定大嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 把方向和波動拆開。以過去 20 根淨變動除以每根絕對變動之和，得到帶正負號的方向效率。另把 ATR 除以收盤，與同幣同週期先前的分位數比較。路徑長度為零或暖機不足就留空。
 
@@ -88,13 +98,15 @@
 
 **核對方式**　固定回看窗和分組門檻後再觀察未來。把趨勢、區間、轉換期各自拆成高低波動組，保留每組樣本量及跨組次數。
 
+**判讀限制**　低方向性仍可能伴隨大幅來回震盪，不能當成低風險。
+
 延伸查閱　[效率比](../entries/indicator/efficiency_ratio.md) · [標準化波幅](../entries/indicator/natr.md) · [平均趨向指標](../entries/indicator/adx.md)
 
 <a id="note-open_contracts"></a>
 
 ## 價格和未平倉量一起上升，能判斷誰在加碼嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 未平倉量 OI 計未結清的合約，每一對多空只算一次。先分清張數、標的數量和名目金額，標明線性或反向合約及乘數。價格與張數上升只能描述擴倉背景，無法單獨辨認哪方主動。
 
@@ -102,13 +114,15 @@
 
 **核對方式**　將價格漲跌與張數增減交叉分組，配對現貨成交、主動方向和資金費率。到期換月或更改乘數時先拆段。
 
+**判讀限制**　合約乘數或到期月份變更時，張數跳動不一定來自新增曝險。
+
 延伸查閱　[未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
 
 <a id="note-account_ratio"></a>
 
 ## 多空帳戶比為 3，代表多方資金是三倍嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先看統計母體和分母。帳戶比按淨多、淨空帳戶數計算，持倉比則按曝險量。大戶子集、全體帳戶、單一交易所的數字不能混用。
 
@@ -116,13 +130,15 @@
 
 **核對方式**　固定合約、群體、取樣間隔與統計時點，同列兩種比值。空方分母為零時標記缺值。不能用這兩個比值還原全市場資金流向。
 
+**判讀限制**　帳戶大小懸殊時，人數優勢無法推導名目優勢。
+
 延伸查閱　[帳戶數與持倉量的統計口徑](https://developers.binance.com/zh-CN/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data) · [未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html)
 
 <a id="note-forced_side"></a>
 
 ## 清算資料裡的 SELL 是誰被平倉？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先看欄位描述的是平倉委託或被清算的原持倉。若資料源明訂為平倉委託，賣出平多，買入平空。若已是持倉方向，不可再反轉一次。僅有 BUY 或 SELL 時保留未知。
 
@@ -130,13 +146,15 @@
 
 **核對方式**　核對交易所、合約、覆蓋方式、事件與可用時間。分開完整流、抽樣快照和斷線區間。未收到訊息的空窗不能直接填零。
 
+**判讀限制**　欄位若指強平委託方向，就不能直接當成被平倉者的原持倉方向。
+
 延伸查閱　[清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-exchange_wallet"></a>
 
 ## 大筆轉入交易所，怎麼排除內部搬移？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 按當時已知的地址標籤聚合實體，只計穿越實體邊界的轉帳。外部流入減外部流出是估計淨流入。流入後是否成交仍需另一份證據。
 
@@ -144,13 +162,15 @@
 
 **核對方式**　保存鏈、交易識別碼、地址歸屬版本與首次發布時間。分別重算當時版與後來修訂版，避免用後來補齊的標籤美化舊訊號。
 
+**判讀限制**　地址歸屬不明時，無從判定轉入者是否真的改變資產控制權。
+
 延伸查閱　[交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-bridge_flow"></a>
 
 ## 跨鏈鎖倉和鑄造要算幾次資金流？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先識別跨鏈機制。對一比一鎖定與鑄造的橋，以來源鏈事件、訊息識別碼及目的鏈事件配對。分開報告鏈別流入和跨鏈合計，待確認、退款與手續費另列。
 
@@ -158,13 +178,15 @@
 
 **核對方式**　檢查資產映射、精度、最終確認及重複訊息。流動性池轉移或銷毀再鑄造需另定口徑，不套用鎖倉模型。
 
+**判讀限制**　同步機制未確認時，不應直接把兩鏈供給差解讀成資產流失。
+
 延伸查閱　[跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-cross_asset_clock"></a>
 
 ## BTC、美元和美股沒有同時交易，怎麼比較連動？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 固定每條序列對應的商品、幣別與交易時段。用共同可得的相鄰截止點計算報酬，另存各來源的報價年齡。美元指數與穩定幣價格分欄，日曆含休市與夏令時間。
 
@@ -172,19 +194,23 @@
 
 **核對方式**　分別比較同時、領先及落後一期的相關，事前固定窗口並列出配對數。用遇休市就排除的版本複查，相關不等於因果。
 
+**判讀限制**　休市沿用的舊報價會產生人為零報酬與錯誤領先關係。
+
 延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
 
 <a id="note-relative_pair"></a>
 
 ## ETH 漲了，怎麼知道是跟著 BTC 還是相對走強？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。
 
 > ETH 漲 8%，BTC 漲 10%，相對報酬為 1.08 ÷ 1.10 − 1，約 −1.82%。若預先估得敏感度 0.7 且截距設零，簡化殘差卻是正 1 個百分點。
 
 **核對方式**　核對直接 ETH/BTC 與同時點換算價。拆分高波動和低波動期間，檢查敏感度穩定性。報價不同步或基準變動太小時先標記。
+
+**判讀限制**　基準幣同時大跌時，比值上升仍可能伴隨美元損失。
 
 延伸查閱　[投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
@@ -1755,3 +1781,179 @@ Solana 記錄 2 月 6 日台灣時間 17 時 53 分停止區塊最終確認。�
 **判讀限制**　轉到協助償付的交易所不能直接當市場賣單。
 
 延伸查閱　[Mt. Gox 受託人 2024 年 7 月還款公告](https://www.mtgox.com/img/pdf/20240731_f6e19c0e-85b0-41f6-8102-2e8cafc9c498_announcement_en.pdf) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)
+
+<a id="note-event_identity"></a>
+
+## 一個交易雜湊下有多次轉帳，怎麼避免漏算？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+同一條有效鏈內，用交易雜湊與日誌索引區別事件，保留區塊雜湊處理重組。
+
+> 教學算例｜同一交易的索引 4、5、5，去重後是 2 個事件。
+
+**核對方式**　核對合約地址和收據內的原始日誌。
+
+**判讀限制**　僅按交易雜湊去重會遺失第二筆轉帳。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [Ethereum｜區塊瀏覽器欄位](https://ethereum.org/developers/docs/data-and-analytics/block-explorers/)
+
+<a id="note-zero_spam"></a>
+
+## 零值轉帳會如何扭曲活躍數字？
+
+**待驗證假說** · [回導讀](paths.md#path-ownership_audit)
+
+把有事件地址與有正額轉移地址分列，對極小額另設敏感度比較。
+
+> 教學算例｜100 個收款地址有 35 個只收零值，正額收款地址為 65。
+
+**核對方式**　檢視金額分布和同一發送者覆蓋率。
+
+**判讀限制**　零值事件不能單憑金額判為惡意。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [Glassnode｜地址餘額分布](https://docs.glassnode.com/basic-api/endpoints/distribution)
+
+<a id="note-consolidation"></a>
+
+## 老幣大量移動可能只是整理零錢嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-ownership_audit)
+
+比較輸入數量、輸出集中度及前後控制群，標記疑似自轉。
+
+> 教學算例｜50 個各 0.1 BTC 的輸入合成同群 4.999 BTC，差 0.001 為費用。
+
+**核對方式**　檢查接收端是否持續由原群控制。
+
+**判讀限制**　共同輸入涉及多人合作時聚類可能錯誤。
+
+延伸查閱　[Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html) · [Glassnode 鏈上指標定義](https://docs.glassnode.com/basic-api/endpoints/indicators)
+
+<a id="note-nupl_base"></a>
+
+## NUPL 與 MVRV 為何看似相近卻不能互換？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市值，再除以市場市值。若口徑一致，也等於 1 減去 MVRV 的倒數。
+
+> 教學算例｜市場市值 80，已實現市值 100，NUPL 為 −25%，也等於 1−1/0.8。
+
+**核對方式**　用市場市值 80、已實現市值 100，分別以市值差和 MVRV 驗算。
+
+**判讀限制**　市值為零時比率沒有定義。
+
+延伸查閱　[Glassnode 鏈上指標定義](https://docs.glassnode.com/basic-api/endpoints/indicators) · [Glassnode 市場估值](https://docs.glassnode.com/basic-api/endpoints/market)
+
+<a id="note-profit_supply"></a>
+
+## 獲利供給比例與獲利地址比例有何差距？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+按輸出比較最後移動價與現價，以符合條件的幣量占全部可估幣量計算。
+
+> 教學算例｜甲的 9 枚低於現價，乙的 1 枚高於現價，獲利幣量占 90%，地址僅 1/2。
+
+**核對方式**　將等於現價和無成本資料分開。
+
+**判讀限制**　單一地址若含多個成本批次，不能整包貼同一標籤。
+
+延伸查閱　[Glassnode 市場估值](https://docs.glassnode.com/basic-api/endpoints/market) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-cohort_return"></a>
+
+## 新地址收幣後還有多少持續活躍？
+
+**待驗證假說** · [回導讀](paths.md#path-ownership_audit)
+
+固定首見週，計算在指定後續週再次有合格活動的地址占比。
+
+> 教學算例｜首週 80 個新地址，第 4 週有 20 個再動，該週留存率 25%。
+
+**核對方式**　排除觀察期不足四週的群組。
+
+**判讀限制**　換地址與自動派發會改變地址留存。
+
+延伸查閱　[Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities)
+
+<a id="note-concentration_hhi"></a>
+
+## 相同前兩大持有率會隱藏哪些集中風險？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+對完整持有份額取平方和，同時計算地址版與可辨識實體版。
+
+> 教學算例｜50%、30%、20% 的平方和為 0.38，40%、40%、20% 為 0.36，前兩大同占 80%。
+
+**核對方式**　核對分母及交易所、銷毀地址處理。
+
+**判讀限制**　只知道前十大時不能把未知餘額當成同一持有人。
+
+延伸查閱　[Glassnode｜地址餘額分布](https://docs.glassnode.com/basic-api/endpoints/distribution) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities)
+
+<a id="note-reward_source"></a>
+
+## 質押獎勵來自真實使用費還是增發？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+分開追蹤新發行代幣、使用者付費分配及金庫補貼，統一估價。
+
+> 教學算例｜總獎勵值 50，其中 30 來自增發、15 是使用費、5 是補貼，使用費占 30%。
+
+**核對方式**　核對收費地址、分配合約與鑄造紀錄，確認獎勵來源沒有重算。
+
+**判讀限制**　資金流無法追溯的部分應列未知。
+
+延伸查閱　[Ethereum｜質押與報酬](https://ethereum.org/staking/) · [DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions)
+
+<a id="note-buyback_stock"></a>
+
+## 回購數量能直接從總供給扣除嗎？
+
+**定義與計算** · [回導讀](paths.md#path-ownership_audit)
+
+追蹤回購後入庫、銷毀和重新發放三種狀態，核對供給變化。
+
+> 教學算例｜回購 100，銷毀 40，入庫 60，若同期鑄造 70，總供給仍增 30。
+
+**核對方式**　核對總供給與金庫餘額的不同變動。
+
+**判讀限制**　把入庫和銷毀都扣一次會低估總量。
+
+延伸查閱　[DefiLlama｜持有人權益](https://docs.llama.fi/list-your-project/token-rights) · [Ethereum｜供給、發行與銷毀](https://ethereum.org/what-is-ether/supply/)
+
+<a id="note-wrapped_discount"></a>
+
+## 包裝代幣低於原幣價格時，折價應怎麼量？
+
+**待驗證假說** · [回導讀](paths.md#path-ownership_audit)
+
+先按兌回比例將每枚包裝代幣折算為底層價值，再比較可成交價格。
+
+> 教學算例｜每枚可兌 1.2 單位，底層價 100，包裝幣報 114，相對 120 折價 5%。
+
+**核對方式**　查贖回延遲、手續費與底層擔保。
+
+**判讀限制**　兌回比例浮動時不能按固定一比一比較。
+
+延伸查閱　[跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-locked_market"></a>
+
+## 兩地報價顯示可低買高賣，實際有效時間重疊多久？
+
+**待驗證假說** · [回導讀](paths.md#path-settlement_audit)
+
+先把兩側報價換到同一時間軸，兩段有效時間的交集長度等於較早的失效時間減較晚的開始時間，負值記為零。
+
+> 教學算例｜甲買 101 在第 3 秒失效，乙賣 100 第 4 秒才出現，實際重疊 0 秒。
+
+**核對方式**　檢查時鐘誤差、幣別與兩端可用量。
+
+**判讀限制**　各取一張最新截圖無法證明同步。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
