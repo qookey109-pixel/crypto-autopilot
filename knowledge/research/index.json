@@ -801,6 +801,194 @@
     "monitor": {
       "name": "Google｜資料與預測監測",
       "path": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+    },
+    "hmm": {
+      "name": "Rabiner｜隱馬可夫模型",
+      "path": "https://doi.org/10.1109/5.18626"
+    },
+    "msr": {
+      "name": "Hamilton｜經濟時間序列的狀態轉換",
+      "path": "https://doi.org/10.2307/1912559"
+    },
+    "cus": {
+      "name": "NIST｜累積和管制圖",
+      "path": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm"
+    },
+    "boc": {
+      "name": "Adams 與 MacKay｜線上變點偵測",
+      "path": "https://arxiv.org/abs/0710.3742"
+    },
+    "wash": {
+      "name": "Cong 等｜加密市場洗量研究",
+      "path": "https://www.nber.org/papers/w30783"
+    },
+    "disrupt": {
+      "name": "美國商品交易法第4c條｜擾亂市場行為",
+      "path": "https://www.law.cornell.edu/uscode/text/7/6c"
+    },
+    "pump": {
+      "name": "Xu 與 Livshits｜加密資產拉抬出貨研究",
+      "path": "https://www.usenix.org/conference/usenixsecurity19/presentation/xu-jiahua"
+    },
+    "discovery": {
+      "name": "Hasbrouck｜跨市場價格發現",
+      "path": "https://doi.org/10.1111/j.1540-6261.1995.tb04054.x"
+    },
+    "vec": {
+      "name": "statsmodels｜向量誤差修正模型",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html"
+    },
+    "granger": {
+      "name": "statsmodels｜Granger 預測檢定",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.grangercausalitytests.html"
+    },
+    "hy": {
+      "name": "Hayashi 與 Yoshida｜非同步取樣共變異",
+      "path": "https://doi.org/10.3150/bj/1116340299"
+    },
+    "conformal": {
+      "name": "Angelopoulos 與 Bates｜共形預測",
+      "path": "https://arxiv.org/abs/2107.07511"
+    },
+    "cqr": {
+      "name": "Romano 等｜共形分位數迴歸",
+      "path": "https://arxiv.org/abs/1905.03222"
+    },
+    "aci": {
+      "name": "Gibbs 與 Candès｜分布轉換下的調適共形推論",
+      "path": "https://arxiv.org/abs/2106.00170"
+    },
+    "ood": {
+      "name": "Hendrycks 與 Gimpel｜分布外資料基準",
+      "path": "https://arxiv.org/abs/1610.02136"
+    },
+    "unc": {
+      "name": "Kendall 與 Gal｜資料與模型不確定性",
+      "path": "https://arxiv.org/abs/1703.04977"
+    },
+    "ens": {
+      "name": "Lakshminarayanan 等｜深度集成預測不確定性",
+      "path": "https://arxiv.org/abs/1612.01474"
+    },
+    "bip": {
+      "name": "Barndorff-Nielsen 與 Shephard｜雙冪變異與跳躍",
+      "path": "https://doi.org/10.1093/jjfinec/nbh001"
+    },
+    "garch": {
+      "name": "Bollerslev｜廣義自迴歸條件異質變異",
+      "path": "https://doi.org/10.1016/0304-4076%2886%2990063-1"
+    },
+    "gpd": {
+      "name": "SciPy｜廣義帕累托分布",
+      "path": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.genpareto.html"
+    },
+    "tail": {
+      "name": "statsmodels｜t Copula 尾部相依",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.distributions.copula.api.StudentTCopula.dependence_tail.html"
+    },
+    "eg": {
+      "name": "Engle 與 Granger｜共整合與誤差修正",
+      "path": "https://doi.org/10.2307/1913236"
+    },
+    "coint": {
+      "name": "statsmodels｜共整合檢定",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html"
+    },
+    "adf": {
+      "name": "statsmodels｜擴充 Dickey–Fuller 檢定",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html"
+    },
+    "joh": {
+      "name": "statsmodels｜Johansen 秩檢定",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.coint_johansen.html"
+    },
+    "fundinfo": {
+      "name": "Binance USDⓈ-M｜費率上下限與間隔異動",
+      "path": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info"
+    },
+    "fundhist": {
+      "name": "Binance USDⓈ-M｜歷史結算費率",
+      "path": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History"
+    },
+    "constituents": {
+      "name": "Binance USDⓈ-M｜指數成分與權重",
+      "path": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents"
+    },
+    "feed": {
+      "name": "Chainlink｜資料饋送 API",
+      "path": "https://docs.chain.link/data-feeds/api-reference"
+    },
+    "seq": {
+      "name": "Chainlink｜L2 排序器可用性",
+      "path": "https://docs.chain.link/data-feeds/l2-sequencer-feeds"
+    },
+    "limits": {
+      "name": "Chainlink｜資料使用責任",
+      "path": "https://docs.chain.link/data-feeds/developer-responsibilities"
+    },
+    "lidow": {
+      "name": "Lido｜提款佇列與請領",
+      "path": "https://docs.lido.fi/contracts/withdrawal-queue-erc721/"
+    },
+    "wst": {
+      "name": "Lido｜封裝質押憑證換算",
+      "path": "https://docs.lido.fi/contracts/wsteth/"
+    },
+    "erc": {
+      "name": "ERC-4626｜代幣化金庫",
+      "path": "https://eips.ethereum.org/EIPS/eip-4626"
+    },
+    "spotrules": {
+      "name": "Binance Spot｜商品篩選條件",
+      "path": "https://github.com/binance/binance-spot-api-docs/blob/master/filters.md"
+    },
+    "spotapi": {
+      "name": "Binance Spot｜交易所資訊與狀態",
+      "path": "https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md"
+    },
+    "exinfo": {
+      "name": "Binance USDⓈ-M｜合約資訊",
+      "path": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information"
+    },
+    "delist": {
+      "name": "Binance USDⓈ-M｜下架時間表",
+      "path": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Delist-Schedule"
+    },
+    "pw": {
+      "name": "statsmodels｜檢定力與樣本量",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestPower.solve_power.html"
+    },
+    "wil": {
+      "name": "statsmodels｜比例信賴區間",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html"
+    },
+    "hac": {
+      "name": "statsmodels｜異質變異與自相關穩健估計",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html"
+    },
+    "bh": {
+      "name": "statsmodels｜多重檢定校正",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html"
+    },
+    "lo": {
+      "name": "Lo｜夏普比率的統計性質",
+      "path": "https://doi.org/10.2469/faj.v58.n4.2453"
+    },
+    "tost": {
+      "name": "statsmodels｜兩個單側等效性檢定",
+      "path": "https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_ind.html"
+    },
+    "mahal": {
+      "name": "SciPy｜馬氏距離",
+      "path": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.mahalanobis.html"
+    },
+    "casewash": {
+      "name": "CFTC｜2021 年 Coinbase 交易回報與洗量處分",
+      "path": "https://www.cftc.gov/PressRoom/PressReleases/8369-21"
+    },
+    "ess": {
+      "name": "Kong 等｜重要性加權與有效樣本量",
+      "path": "https://doi.org/10.1080/01621459.1994.10476469"
     }
   },
   "groups": [
@@ -1281,6 +1469,304 @@
             "stack",
             "folds"
           ]
+        },
+        {
+          "id": "state_prior",
+          "question": "隱馬可夫模型的預測機率（HMM）",
+          "method": "將上期各狀態機率乘上轉入高波動的條件機率再加總。",
+          "example": "計算示例｜低、高波動權重為0.8、0.2，轉高機率為0.1、0.7，下一期高波動先驗為0.22。",
+          "check": "逐列確認轉移矩陣合計為1。",
+          "refs": [
+            "hmm",
+            "msr"
+          ]
+        },
+        {
+          "id": "state_filter",
+          "question": "濾波機率（Filtered probability）",
+          "method": "將各狀態先驗乘當期觀測似然，再除以全部加權似然之和。",
+          "example": "計算示例｜兩狀態先驗相同，高波動下觀測似然為低波動的3倍，高波動後驗為75%。",
+          "check": "只用該期收盤前已收到的輸入重算。",
+          "refs": [
+            "hmm",
+            "states"
+          ]
+        },
+        {
+          "id": "state_smooth",
+          "question": "平滑修訂幅度（Smoothing revision）",
+          "method": "同一時點以全段平滑機率減去即時濾波機率，量化未來觀測帶來的修訂。",
+          "example": "計算示例｜原判斷0.35，事後升為0.82，修訂47個百分點。",
+          "check": "固定參數再逐步延長可見樣本。",
+          "refs": [
+            "hmm",
+            "clock"
+          ]
+        },
+        {
+          "id": "state_spell",
+          "question": "狀態平均停留期（Expected duration）",
+          "method": "齊次一階鏈中，自留機率為p，含起始期的平均長度為1÷(1−p)。",
+          "example": "計算示例｜每小時自留率0.875，平均停留8小時。",
+          "check": "分開完整區段與尚未結束的區段。",
+          "refs": [
+            "msr",
+            "hmm"
+          ]
+        },
+        {
+          "id": "state_horizon",
+          "question": "多期狀態轉移（Transition power）",
+          "method": "以矩陣連乘計算跨期終點機率，保留離開又返回的路徑。",
+          "example": "計算示例｜高轉高0.8，低轉高0.3，從高開始兩期後仍高的機率為0.64＋0.06＝0.70。",
+          "check": "與連續兩期都高的0.64分列。",
+          "refs": [
+            "hmm",
+            "msr"
+          ]
+        },
+        {
+          "id": "state_mix",
+          "question": "狀態切換迴歸（Markov switching regression）",
+          "method": "各狀態條件均值按預測權重加總，保留各自截距與斜率。",
+          "example": "計算示例｜兩狀態預測為−2%及1%，權重各三成與七成，合成期望為0.1%。",
+          "check": "將加權值與只選最大權重的結果並列。",
+          "refs": [
+            "msr",
+            "combine"
+          ]
+        },
+        {
+          "id": "state_align",
+          "question": "隱狀態標籤對齊（Label switching）",
+          "method": "按訓練窗內的條件波動排序，為每次重估建立狀態代號對照。",
+          "example": "計算示例｜舊模型狀態1波動4%，新版狀態1為1%、狀態2為4%，高波動代號轉成2。",
+          "check": "保存排序前後代號及估計誤差。",
+          "refs": [
+            "hmm",
+            "msr"
+          ]
+        },
+        {
+          "id": "state_entropy",
+          "question": "狀態熵（State entropy）",
+          "method": "對各正機率計算負的機率乘以二底對數再加總，描述分類分散程度。",
+          "example": "計算示例｜兩類各半為1 bit，完全確定一類為0 bit。",
+          "check": "狀態數不同時除以最大熵再比較。",
+          "refs": [
+            "hmm",
+            "calibration"
+          ]
+        },
+        {
+          "id": "state_cusum",
+          "question": "單側累積和（CUSUM）",
+          "method": "將前值加標準化殘差再減參考漂移量，負值歸零，追蹤持續上移。",
+          "example": "計算示例｜起值0，殘差1、−1、2，每步扣0.5，路徑為0.5、0、1.5。",
+          "check": "下移另用反號序列，記錄首次越界時刻。",
+          "refs": [
+            "cus",
+            "fvar"
+          ]
+        },
+        {
+          "id": "state_arl",
+          "question": "平均警報間隔（Average run length）",
+          "method": "在無轉換的對照序列上計算每次重置至誤報的長度，再取平均。",
+          "example": "計算示例｜三次完整等待期40、70、100根，平均70根。",
+          "check": "另列觀察結束仍無警報的截尾段。",
+          "refs": [
+            "cus",
+            "bstrap"
+          ]
+        },
+        {
+          "id": "state_hazard",
+          "question": "線上變點危險率（BOCPD hazard）",
+          "method": "危險率指區段已存續到當下時，下一步重置的先驗機率。固定危險率對應幾何段長。",
+          "example": "計算示例｜平均段長50根時，每步重置先驗為2%，連續兩步都不重置為96.04%。",
+          "check": "與觀測更新後的短段機率分開保存。",
+          "refs": [
+            "boc",
+            "states"
+          ]
+        },
+        {
+          "id": "state_run",
+          "question": "變點後段長分布（Run length posterior）",
+          "method": "保留不同起點的後驗權重，將近期段長的機率相加衡量短段支持度。",
+          "example": "計算示例｜段長0、1、2各占0.05、0.15、0.18，未滿3期合計38%。",
+          "check": "檢查截斷長尾時丟失的機率質量。",
+          "refs": [
+            "boc",
+            "hmm"
+          ]
+        },
+        {
+          "id": "cp_rank",
+          "question": "分割共形預測（Split conformal）",
+          "method": "模型凍結後，以獨立校準集絕對殘差由小至大排序，取向上取整的(n＋1)(1−α)順位。",
+          "example": "計算示例｜19筆校準值、目標90%，取第18小值，半徑若為4，中心100的區間為96至104。",
+          "check": "核對校準標籤均已到期且未用於調參。",
+          "refs": [
+            "conformal",
+            "folds"
+          ]
+        },
+        {
+          "id": "cp_small",
+          "question": "有限樣本覆蓋極限（Finite sample resolution）",
+          "method": "若所需順位超出校準筆數，標準加無窮大分數的做法會給出無界區間。",
+          "example": "計算示例｜9筆資料要求95%，向上取整後為第10位，沒有第10個有限殘差。",
+          "check": "區分無界結果與程式遺漏值。",
+          "refs": [
+            "conformal",
+            "intervals"
+          ]
+        },
+        {
+          "id": "cp_cqr",
+          "question": "共形分位數迴歸（CQR）",
+          "method": "校準分數取下界減實值與實值減上界的較大者，再用其校準分位數調整兩端。",
+          "example": "計算示例｜原區間90至110，實值113的分數為3，整批修正值若為2，新區間為88至112。",
+          "check": "分開單筆分數與全體校準順位。",
+          "refs": [
+            "cqr",
+            "quants"
+          ]
+        },
+        {
+          "id": "cp_scale",
+          "question": "尺度化不符合度（Scaled nonconformity）",
+          "method": "以絕對誤差除以事前可見的正尺度，在新樣本用當期尺度還原區間。",
+          "example": "計算示例｜校準分位數1.5，兩筆尺度為2與6，半寬各3與9。",
+          "check": "尺度下限只由訓練資料決定。",
+          "refs": [
+            "conformal",
+            "skpit"
+          ]
+        },
+        {
+          "id": "cp_group",
+          "question": "分組共形覆蓋（Mondrian conformal）",
+          "method": "先固定可觀測的市場分組，校準時只用同組分數估計各自順位。",
+          "example": "計算示例｜同為九成目標，平靜組99筆取第90位，急變組19筆取第18位。",
+          "check": "公布每組筆數及無法校準的組別。",
+          "refs": [
+            "conformal",
+            "states"
+          ]
+        },
+        {
+          "id": "cp_aci",
+          "question": "調適共形更新（ACI）",
+          "method": "用目前錯失率參數加上步長乘以目標錯失率與超界指標之差，逐期調整。",
+          "example": "計算示例｜當前0.10，步長0.02，目標0.10，超界一次後變為0.082。",
+          "check": "保留邊界處理與標籤實際到達順序。",
+          "refs": [
+            "aci",
+            "monitor"
+          ]
+        },
+        {
+          "id": "cp_set",
+          "question": "分類預測集合（Prediction set）",
+          "method": "以1減各類機率作候選分數，保留不超過校準門檻的類別。",
+          "example": "計算示例｜漲、平、跌機率0.55、0.35、0.10，門檻0.7時保留漲與平兩類。",
+          "check": "同時追蹤空集合比例和平均集合大小。",
+          "refs": [
+            "conformal",
+            "metrics"
+          ]
+        },
+        {
+          "id": "ood_max",
+          "question": "最大類別機率的分布外偵測（MSP）",
+          "method": "以1減最大類別機率作異常分數，比較已知環境和未見環境的分數分布。",
+          "example": "計算示例｜最大機率0.96時異常分數0.04，遇新商品仍可能過度自信。",
+          "check": "用未參與門檻選擇的商品測量漏報。",
+          "refs": [
+            "ood",
+            "calibration"
+          ]
+        },
+        {
+          "id": "ood_dist",
+          "question": "特徵距離（Mahalanobis distance）",
+          "method": "用訓練均值中心化向量，以訓練共變異矩陣的逆計算平方距離。",
+          "example": "計算示例｜兩個不相關標準化偏差為3和4，平方距離25，距離5。",
+          "check": "檢查矩陣條件數和正則化強度。",
+          "refs": [
+            "mahal",
+            "ood",
+            "skpit"
+          ]
+        },
+        {
+          "id": "ood_prior",
+          "question": "分布外警報的基率（OOD prevalence）",
+          "method": "固定偵測率與誤報率，用部署環境的異常比例換算警報精確率。",
+          "example": "計算示例｜1000筆中異常10筆，抓到8筆且正常誤報99筆，警報精確率約7.48%。",
+          "check": "按新幣與既有幣分列警報來源。",
+          "refs": [
+            "ood",
+            "metrics"
+          ]
+        },
+        {
+          "id": "unc_noise",
+          "question": "資料不確定性（Aleatoric uncertainty）",
+          "method": "對相同輸入下各模型預測的條件變異數取加權平均，估計模型內噪音。",
+          "example": "計算示例｜兩個等權模型標準差分別2與4，平均條件變異數為10。",
+          "check": "先平方再平均，保留原單位的平方。",
+          "refs": [
+            "unc",
+            "ens"
+          ]
+        },
+        {
+          "id": "unc_model",
+          "question": "模型不確定性（Epistemic uncertainty）",
+          "method": "以各成員條件均值相對集成均值的加權平方差量化模型間分歧。",
+          "example": "計算示例｜兩模型等權預測98和102，集成均值100，模型間變異數4。",
+          "check": "檢查訓練資料、架構與初始值的多樣性。",
+          "refs": [
+            "ens",
+            "unc"
+          ]
+        },
+        {
+          "id": "unc_total",
+          "question": "混合預測總變異（Total variance）",
+          "method": "將平均條件變異數與條件均值的變異數相加，得到混合分布的總變異數。",
+          "example": "計算示例｜模型內變異9，模型間變異7，合計16，總標準差4。",
+          "check": "以二階動差減均值平方獨立核算。",
+          "refs": [
+            "ens",
+            "combine"
+          ]
+        },
+        {
+          "id": "unc_weight",
+          "question": "重要性加權有效樣本（Weight ESS）",
+          "method": "以權重總和平方除以平方權重總和，衡量重加權後的集中程度。",
+          "example": "計算示例｜四個權重1、1、1、7，有效樣本約1.92筆。",
+          "check": "與最大權重占比及截尾版本比較。",
+          "refs": [
+            "ess",
+            "monitor"
+          ]
+        },
+        {
+          "id": "unc_reentry",
+          "question": "模型失效後的獨立複驗（Revalidation）",
+          "method": "分離發現失效、修訂校準和鎖定後複驗三段，按標籤可見日計數。",
+          "example": "計算示例｜30筆複驗預測有6筆未到期，已到期24筆中21筆落入區間，暫時覆蓋87.5%。",
+          "check": "連同未到期清單及原基準的同窗結果保存。",
+          "refs": [
+            "folds",
+            "protocol"
+          ]
         }
       ]
     },
@@ -1700,6 +2186,282 @@
             "perp",
             "closeout",
             "brref"
+          ]
+        },
+        {
+          "id": "wash_owner",
+          "question": "同控制人撮合占比（Wash trading）",
+          "method": "美國 CFTC 於 2021 年公布 Coinbase 處分，區分交易回報問題與前員工的洗量行為。只在有可核實控制關係時，將雙方受同一控制的成交量除以可辨識成交量。",
+          "example": "計算示例｜總量1000，可辨識600，同控制量30，已辨識部分占5%，其餘400未知。",
+          "check": "逐筆按成交編號去重，另報身分覆蓋率。",
+          "refs": [
+            "casewash",
+            "wash",
+            "booktypes"
+          ]
+        },
+        {
+          "id": "wash_cycle",
+          "question": "往返成交與淨庫存（Round trip）",
+          "method": "在同一受益帳戶群比較買賣總量和淨部位變動，排除轉帳。",
+          "example": "計算示例｜買入510、賣出490，總量1000、淨增20，淨變動僅占2%。",
+          "check": "與相同流動性條件下的造市帳戶比較。",
+          "refs": [
+            "wash",
+            "mbo"
+          ]
+        },
+        {
+          "id": "wash_digit",
+          "question": "首位數偏離（First significant digit）",
+          "method": "比較正成交額首個非零數字的頻率與適用的參考分布。",
+          "example": "計算示例｜若跨多個量級且適用Benford分布，首位為1的比例約30.1%，千筆約301筆。",
+          "check": "按最小金額和幣對切分後重算。",
+          "refs": [
+            "wash",
+            "bookstep"
+          ]
+        },
+        {
+          "id": "wash_round",
+          "question": "整數成交聚集（Trade size rounding）",
+          "method": "以相同下單單位定義整數格點，對照格點與相鄰數量的成交筆數。",
+          "example": "計算示例｜整數格120筆，兩側各40與60筆，相對鄰格均值為2.4倍。",
+          "check": "比對交易介面預設量和數量步長。",
+          "refs": [
+            "wash",
+            "spotrules"
+          ]
+        },
+        {
+          "id": "wash_echo",
+          "question": "重複成交回報（Trade deduplication）",
+          "method": "以場所、商品、成交識別碼和資料版本比對兩條行情通道的交集。",
+          "example": "計算示例｜通道各有80與70筆，共用60筆，聯集為90筆。",
+          "check": "檢查是否混用聚合成交與逐筆成交。",
+          "refs": [
+            "book",
+            "taker"
+          ]
+        },
+        {
+          "id": "wash_turn",
+          "question": "異常換手與衝擊分離（Volume impact）",
+          "method": "在等長時窗以絕對報酬除以成交額，對照相近深度時段。",
+          "example": "計算示例｜同為10基點變動，成交額從2百萬增至8百萬，每百萬衝擊由5降為1.25基點。",
+          "check": "分別核對深度改善與雙邊交易活動。",
+          "refs": [
+            "wash",
+            "impact"
+          ]
+        },
+        {
+          "id": "spoof_life",
+          "question": "短壽命掛單與誘導嫌疑（Spoofing）",
+          "method": "用逐筆委託事件計算新增至撤銷的存續時間，按離最佳價距離分組。",
+          "example": "計算示例｜同距離組200筆掛單中50筆在100毫秒內撤回，短撤率25%。",
+          "check": "將改價、部分成交及行情斷線另列。",
+          "refs": [
+            "disrupt",
+            "mbo"
+          ]
+        },
+        {
+          "id": "layer_exit",
+          "question": "多檔撤量同步性（Layering）",
+          "method": "追蹤同側多檔掛量消失的時間差，分解撤銷與實際成交。",
+          "example": "計算示例｜三檔各減40，成交合計30，若無新增與改價，撤量為90。",
+          "check": "用事件序號核對每檔消失原因。",
+          "refs": [
+            "disrupt",
+            "book"
+          ]
+        },
+        {
+          "id": "opposite_fill",
+          "question": "反側成交事件窗（Opposite-side fills）",
+          "method": "比較異常撤單前後反側成交頻率與同時段、同波動的對照窗。",
+          "example": "計算示例｜事件窗40個有12個出現反側成交，對照40個有8個，相差10個百分點。",
+          "check": "確認事件窗不重疊並查有無共同控制證據。",
+          "refs": [
+            "disrupt",
+            "impact"
+          ]
+        },
+        {
+          "id": "cancel_risk",
+          "question": "觸價前撤單率（Cancellation hazard）",
+          "method": "以仍在簿中且首次接近觸價的委託為母體，區分撤回與成交兩種結局。",
+          "example": "計算示例｜80筆進入觀察區，16筆先撤、40筆先成交、24筆仍在簿，觀察期先撤占20%。",
+          "check": "各組使用相同的截止時間和距離。",
+          "refs": [
+            "mbo",
+            "book"
+          ]
+        },
+        {
+          "id": "iceberg_link",
+          "question": "原生冰山單與補量（Iceberg order）",
+          "method": "依撮合場的識別碼保留規則，將同一母單可確認的多次成交加總。",
+          "example": "計算示例｜最初顯示5，已連結成交5、5、3，確認成交13，超過首次顯示8。",
+          "check": "查該市場補量後是否沿用識別碼。",
+          "refs": [
+            "mbo",
+            "booktypes"
+          ]
+        },
+        {
+          "id": "pump_clock",
+          "question": "拉抬事件的公告前異動（Pump timing）",
+          "method": "以可驗證的首次公開訊息為零點，分開公告前及公告後的相對漲幅。",
+          "example": "計算示例｜公告前由100到120，公告後到126，兩段分別為20%與5%。",
+          "check": "核對轉發時間、原始訊息與行情時鐘。",
+          "refs": [
+            "pump",
+            "context"
+          ]
+        },
+        {
+          "id": "dump_retrace",
+          "question": "拉抬後回吐比例（Pump and dump）",
+          "method": "以事件前價格為基準，計算峰值至固定截止價的跌幅占先前漲幅的比例。",
+          "example": "計算示例｜起點20、峰值35、截止23，回吐12÷15＝80%。",
+          "check": "峰值搜尋窗與截止時點事前固定。",
+          "refs": [
+            "pump",
+            "behcr"
+          ]
+        },
+        {
+          "id": "stop_cluster",
+          "question": "停損密集區的穿價事件（Stop cascade）",
+          "method": "用事前局部極值作代理，記錄穿越後主動成交與回補，對照普通價位。",
+          "example": "計算示例｜前低100，最低98.5，隨後收100.2，最大穿越幅度1.5%。",
+          "check": "另查清算回報、新聞和同時段深度。",
+          "refs": [
+            "order",
+            "liq"
+          ]
+        },
+        {
+          "id": "wash_incentive",
+          "question": "成交獎勵與量能斷點（Volume incentives）",
+          "method": "以活動起訖為事件，對比參與商品與未參與商品的成交量變化率。",
+          "example": "計算示例｜活動組增70%，對照組增25%，變化差45個百分點。",
+          "check": "檢視活動前走勢與同期費率修訂。",
+          "refs": [
+            "wash",
+            "protocol"
+          ]
+        },
+        {
+          "id": "venue_timeline",
+          "question": "公告至生效的資訊窗（Notice period）",
+          "method": "記錄首次可查公告、生效時間及版本修訂，分離公告前和過渡期資料。",
+          "example": "計算示例｜台北週一18時公告、週三12時生效，可見過渡窗42小時。",
+          "check": "保留首次公告版本與各次展延時間。",
+          "refs": [
+            "delist",
+            "context"
+          ]
+        },
+        {
+          "id": "venue_mode",
+          "question": "商品狀態與可執行性（Trading status）",
+          "method": "分開行情可讀、可新增、可撤銷及可成交四種權限，按當期規則對應狀態碼。",
+          "example": "計算示例｜假設12個商品仍有報價，其中3個已暫停撮合，可撮合僅9個。",
+          "check": "比對狀態端點與有效時間內的撮合紀錄。",
+          "refs": [
+            "spotapi",
+            "exinfo"
+          ]
+        },
+        {
+          "id": "venue_tick",
+          "question": "價格格點改版（Tick migration）",
+          "method": "以新舊最小跳動逐一檢查價格是否落在有效格點，使用十進位整數換算。",
+          "example": "計算示例｜價格10.03符合0.01格點，改為0.05後距下方格點0.03。",
+          "check": "另查舊掛單會保留、調整或撤銷的公告。",
+          "refs": [
+            "spotrules",
+            "bookstep"
+          ]
+        },
+        {
+          "id": "venue_notional",
+          "question": "最低名義額的參考價（Notional filter）",
+          "method": "按規格指定的平均價或參考價核對金額門檻，另記適用委託類型。",
+          "example": "計算示例｜數量2，最近價5.1、參考價4.9，兩種估值10.2及9.8，分居門檻10兩側。",
+          "check": "查平均時窗及市價單適用旗標。",
+          "refs": [
+            "spotrules",
+            "spotapi"
+          ]
+        },
+        {
+          "id": "venue_mult",
+          "question": "合約乘數遷移（Contract multiplier）",
+          "method": "以舊張數乘舊乘數求標的數量，除以新乘數換算等量張數。",
+          "example": "計算示例｜舊有30張每張0.1幣，改為每張0.25幣，等量為12張。",
+          "check": "查剩餘不足一張的現金處理方式。",
+          "refs": [
+            "exinfo",
+            "pinv"
+          ]
+        },
+        {
+          "id": "venue_token",
+          "question": "代幣遷移的成本基礎（Token migration）",
+          "method": "依實際兌換比例及可兌換數量重算單位成本，保留未兌換餘額。",
+          "example": "計算示例｜1000舊幣總成本300，若每10舊換1新且全額兌換，新幣單位成本3。",
+          "check": "核查新舊合約地址與資格快照。",
+          "refs": [
+            "e20",
+            "category"
+          ]
+        },
+        {
+          "id": "venue_cut",
+          "question": "最後成交與強制交割（Forced settlement）",
+          "method": "將最後可撮合時點至指定結算時點的價格差乘線性持倉量，單列終止價差。",
+          "example": "計算示例｜多方5單位，末成交102、結算98，結算相對末價影響−20。",
+          "check": "核對結算基準、費用及交易停止時間。",
+          "refs": [
+            "delist",
+            "brref"
+          ]
+        },
+        {
+          "id": "venue_twap",
+          "question": "終止計價區間（Settlement TWAP）",
+          "method": "若規則採時間加權均價，以每個有效價乘持續時間再除以總時長。",
+          "example": "計算示例｜價格90維持2分鐘、105維持8分鐘，時間加權均價102。",
+          "check": "重建取樣邊界與停更期間的補值規定。",
+          "refs": [
+            "brref",
+            "exinfo"
+          ]
+        },
+        {
+          "id": "venue_overlap",
+          "question": "新舊商品重疊期間（Parallel listing）",
+          "method": "同一標的在遷移前後並行時，分開交易商品數與去重後的經濟標的數。",
+          "example": "計算示例｜名單共51項，若有3對互不重疊的新舊映射，標的數為48。",
+          "check": "確認兩者兌換權及生效時段完全對應。",
+          "refs": [
+            "category",
+            "spotapi"
+          ]
+        },
+        {
+          "id": "venue_credit",
+          "question": "終止後待入帳款（Settlement receivable）",
+          "method": "將最終結算應收與已入帳現金拆開，按實際入帳時間更新可用資產。",
+          "example": "計算示例｜結算應收180，已入帳120，尚待核對60，不重複列入可用現金。",
+          "check": "以結算識別碼配對多筆分次入帳。",
+          "refs": [
+            "lifecycle",
+            "perf"
           ]
         }
       ]
@@ -2441,6 +3203,270 @@
           "refs": [
             "march",
             "stress"
+          ]
+        },
+        {
+          "id": "jump_rv",
+          "question": "實現變異（Realized variance）",
+          "method": "將連續等距的對數報酬平方相加，保留取樣頻率和報酬單位。",
+          "example": "計算示例｜三段報酬為1、−2、3基點，實現變異14平方基點。",
+          "check": "比較逐筆、秒級與分鐘級的估值。",
+          "refs": [
+            "bip",
+            "spread"
+          ]
+        },
+        {
+          "id": "jump_bv",
+          "question": "雙冪變異（Bipower variation）",
+          "method": "採未做小樣本修正的定義，將相鄰絕對報酬乘積加總再乘π÷2。",
+          "example": "計算示例｜報酬為1、−2、3基點，相鄰乘積和8，雙冪變異約12.57平方基點。",
+          "check": "記錄有無乘以樣本數與相鄰對數之比。",
+          "refs": [
+            "bip",
+            "volatility"
+          ]
+        },
+        {
+          "id": "jump_share",
+          "question": "跳躍變異占比（Jump share）",
+          "method": "以實現變異減雙冪變異，負值截為零，再除以正的實現變異。",
+          "example": "計算示例｜實現變異80、雙冪變異50，估計跳躍占37.5%。",
+          "check": "同列未截斷差值及取樣密度。",
+          "refs": [
+            "bip",
+            "protocol"
+          ]
+        },
+        {
+          "id": "jump_gap",
+          "question": "中價跳躍與成交跳躍（Midquote check）",
+          "method": "以同時間的買賣中價變化對照最後成交價差異。",
+          "example": "計算示例｜買99賣101維持不變，成交從99跳至101，中價變化0，成交變化2。",
+          "check": "確認兩次成交均有當時有效的雙邊報價。",
+          "refs": [
+            "spread",
+            "book"
+          ]
+        },
+        {
+          "id": "jump_garch",
+          "question": "波動持續性（GARCH persistence）",
+          "method": "標準GARCH一階模型用常數、前期殘差平方及前期變異加權預測下一期變異。",
+          "example": "計算示例｜常數0.1，衝擊係數0.15，持續係數0.8，殘差平方9、前期變異4，預測4.65。",
+          "check": "核對兩係數和0.95與有限長期變異條件。",
+          "refs": [
+            "garch",
+            "fvar"
+          ]
+        },
+        {
+          "id": "jump_cluster",
+          "question": "超限事件去叢集（Runs declustering）",
+          "method": "事先規定至少連續幾期未超限才分成兩次事件，每群保留峰值。",
+          "example": "計算示例｜要求連續兩期未超限，超限出現在第1、3、7期，合併後共2群。",
+          "check": "改變間隔後比較群數及峰值分布。",
+          "refs": [
+            "gpd",
+            "bstrap"
+          ]
+        },
+        {
+          "id": "jump_gpd",
+          "question": "門檻超額分布（Peaks over threshold）",
+          "method": "將損失超過門檻的部分建模。廣義帕累托形狀為零時，條件尾機率為指數衰減。",
+          "example": "計算示例｜門檻5%，尺度2個百分點，已超限後再多損失2個百分點的機率約36.79%。",
+          "check": "以原始超限比例乘條件機率才得全樣本尾率。",
+          "refs": [
+            "gpd",
+            "es"
+          ]
+        },
+        {
+          "id": "jump_es",
+          "question": "尾端平均的存在條件（GPD mean excess）",
+          "method": "廣義帕累托形狀ξ小於1時，平均超額為尺度除以1−ξ。",
+          "example": "計算示例｜尺度3、形狀0.25，平均超額4，門檻10時條件平均損失14。",
+          "check": "同時報告形狀估計的不確定區間。",
+          "refs": [
+            "gpd",
+            "es"
+          ]
+        },
+        {
+          "id": "jump_joint",
+          "question": "下尾相依（Lower tail dependence）",
+          "method": "以各資產自己的低分位數界定尾端，計算甲落尾時乙同時落尾的比例。",
+          "example": "計算示例｜甲有40次低尾觀察，乙同步落尾14次，有限門檻條件比例35%。",
+          "check": "逐步降低分位數並列有效事件數。",
+          "refs": [
+            "tail",
+            "bstrap"
+          ]
+        },
+        {
+          "id": "jump_void",
+          "question": "流動性真空（Liquidity vacuum）",
+          "method": "在同側有效報價中找相鄰非空檔的最大價格間距，除以最小跳動。",
+          "example": "計算示例｜買價100、99.9、99.3，跳動0.1，最大間距6格，中間空5格。",
+          "check": "核對訂單簿是否逐檔或經過價格聚合。",
+          "refs": [
+            "book",
+            "bookstep"
+          ]
+        },
+        {
+          "id": "jump_flash",
+          "question": "閃崩修復時間（Flash recovery）",
+          "method": "美國 SEC 與 CFTC 對 2010 年 5 月 6 日閃崩的報告可供比對市場與個別商品的復原差異。從低點起算至首次回補指定跌幅比例的時間，未達標保留截尾狀態。",
+          "example": "計算示例｜由100跌到80，回補九成的價位為98，低點後第45秒首次達到就記45秒。",
+          "check": "將首次觸及與連續維持分開記錄。",
+          "refs": [
+            "shock13",
+            "book"
+          ]
+        },
+        {
+          "id": "jump_chain",
+          "question": "連鎖清算與跨場時間窗（Cascade timing）",
+          "method": "按來源時間排列急跌、強制成交及深度抽離，記錄事件的時間精度。",
+          "example": "計算示例｜清算回報精度1秒，兩場顯示相差300毫秒，無法可靠判定先後。",
+          "check": "對齊不同市場的回報節流和聚合規則。",
+          "refs": [
+            "liq",
+            "pliq"
+          ]
+        },
+        {
+          "id": "oracle_age",
+          "question": "預言機報價年齡（Oracle age）",
+          "method": "以評估區塊的時間戳減報價更新時間，對照該饋送的更新政策。",
+          "example": "計算示例｜區塊時間10000秒，更新時間9700秒，報價年齡300秒。",
+          "check": "檢查更新時間非零且未晚於觀察區塊。",
+          "refs": [
+            "feed",
+            "limits"
+          ]
+        },
+        {
+          "id": "oracle_trigger",
+          "question": "心跳與偏離觸發（Heartbeat and deviation）",
+          "method": "分開最大例行更新間隔與價格相對上次發布值的偏離條件。",
+          "example": "計算示例｜上次100，參考價100.8，偏離0.8%，假設門檻1%，尚未跨越。",
+          "check": "查饋送文件及鏈上最新一輪更新。",
+          "refs": [
+            "limits",
+            "feed"
+          ]
+        },
+        {
+          "id": "oracle_scale",
+          "question": "報價精度與倒數（Feed decimals）",
+          "method": "以回傳整數除以10的精度次方，依基礎幣及計價幣方向決定是否取倒數。",
+          "example": "計算示例｜原值250000000，精度8，價格2.5，反向匯率0.4。",
+          "check": "對照饋送描述與報價資產的代幣精度。",
+          "refs": [
+            "feed",
+            "e20"
+          ]
+        },
+        {
+          "id": "oracle_cross",
+          "question": "合成匯率的時差（Cross rate skew）",
+          "method": "兩資產各自對美元報價相除得到交叉價，同時列出兩次更新的時間差。",
+          "example": "計算示例｜甲2000美元、乙100美元，換算20乙，更新相隔90秒。",
+          "check": "比較直接交叉市場在共同時點的價格。",
+          "refs": [
+            "feed",
+            "context"
+          ]
+        },
+        {
+          "id": "seq_down",
+          "question": "L2 排序器中斷（Sequencer downtime）",
+          "method": "依可用性饋送的狀態碼辨識中斷，以起始時間和恢復時間計量停機長度。",
+          "example": "計算示例｜狀態1自第500秒持續至第860秒，該次中斷360秒。",
+          "check": "確認目標鏈、饋送地址及初始化狀態。",
+          "refs": [
+            "seq",
+            "limits"
+          ]
+        },
+        {
+          "id": "seq_grace",
+          "question": "恢復寬限期（Grace period）",
+          "method": "狀態恢復後，以區塊時間扣除本輪狀態開始時間，另查價格資料是否追上。",
+          "example": "計算示例｜恢復後已過240秒，假設寬限600秒，尚餘360秒。",
+          "check": "剔除尚未初始化的起始時間。",
+          "refs": [
+            "seq",
+            "feed"
+          ]
+        },
+        {
+          "id": "seq_backlog",
+          "question": "恢復積壓與清算估值（Backlog risk）",
+          "method": "以停機前後同一債務量和清算折算率重估抵押覆蓋，隔離報價跳變。",
+          "example": "計算示例｜抵押價值150跌到110，折算率80%，債務100，健康因子由1.20降到0.88。",
+          "check": "核對恢復期利息和額外擔保品變化。",
+          "refs": [
+            "seq",
+            "loan"
+          ]
+        },
+        {
+          "id": "lst_parity",
+          "question": "流動質押憑證的雙層折價（LST discount）",
+          "method": "把封裝層相對質押代幣的折價和質押代幣相對原生幣的折價分開，將兩層剩餘價值比例連乘。",
+          "example": "計算示例｜按封裝換算率還原後，封裝層折價2%，質押層折價3%，合計折價為1−0.98×0.97＝4.94%。",
+          "check": "同時記錄每份憑證可換的質押單位數，防止重複計入累積獎勵。",
+          "refs": [
+            "wst",
+            "lidow"
+          ]
+        },
+        {
+          "id": "lst_queue",
+          "question": "提款佇列吞吐（Withdrawal throughput）",
+          "method": "以排在前方的待處理數量除以假設每日可完成量，估計固定速度下的排隊時間。",
+          "example": "計算示例｜前方24000單位，每日完成3000，估計等待8日。",
+          "check": "用近期不同處理速度給出等待範圍。",
+          "refs": [
+            "lidow",
+            "audit_staking"
+          ]
+        },
+        {
+          "id": "lst_final",
+          "question": "提款完成與可支配餘額（Finalization）",
+          "method": "按請求量分為等待、已確定未領取及已領取，另列確認後可領的實際金額。",
+          "example": "計算示例｜申請100，60已確定，其中25已領，原請求口徑下仍待領35、待確定40。",
+          "check": "用請求識別碼核對確定及請領事件。",
+          "refs": [
+            "lidow",
+            "eth"
+          ]
+        },
+        {
+          "id": "vault_preview",
+          "question": "金庫預覽與換算差（ERC-4626）",
+          "method": "同區塊比較理論份額換算與贖回預覽，辨識費用及捨入影響。",
+          "example": "計算示例｜100份換算105資產，贖回預覽103，兩者差2資產。",
+          "check": "另查最大可贖回份額及實際可用流動性。",
+          "refs": [
+            "erc",
+            "audit_defi"
+          ]
+        },
+        {
+          "id": "vault_cap",
+          "question": "金庫退出上限（Maximum redeem）",
+          "method": "以持有份額與當下可贖回上限的較小者計算可退出比例。",
+          "example": "計算示例｜持有500份，上限125份，即時可退出比例25%。",
+          "check": "區分資產單位的提款上限與份額單位的贖回上限。",
+          "refs": [
+            "erc",
+            "audit_defi"
           ]
         }
       ]
@@ -3814,6 +4840,248 @@
             "book",
             "clock"
           ]
+        },
+        {
+          "id": "lead_delay",
+          "question": "領先時間的時鐘修正（Clock skew）",
+          "method": "在同一價格事件中，從接收時間扣除各自估計延遲，再比較來源時間。",
+          "example": "計算示例｜甲、乙分別在第100、160毫秒收到，延遲20、90毫秒，修正後乙早10毫秒。",
+          "check": "以時鐘誤差上下界重算先後。",
+          "refs": [
+            "hy",
+            "context"
+          ]
+        },
+        {
+          "id": "lead_overlap",
+          "question": "非同步共變異（Hayashi–Yoshida）",
+          "method": "對兩序列所有時間區間有正長度交集的增量乘積求和。",
+          "example": "計算示例｜甲單段增2基點，覆蓋乙相鄰兩段增3和−1基點，貢獻4平方基點。",
+          "check": "用半開區間避免把只共享端點的兩段配對。",
+          "refs": [
+            "hy",
+            "book"
+          ]
+        },
+        {
+          "id": "lead_refresh",
+          "question": "共同刷新時點（Refresh time）",
+          "method": "每輪等待所有場所至少更新一次，以最後到達的首次更新時間為切點。",
+          "example": "計算示例｜甲在1、4、8秒更新，乙在3、6秒更新，前兩個切點為3及6秒。",
+          "check": "比較同步前後保留的觀測數。",
+          "refs": [
+            "hy",
+            "context"
+          ]
+        },
+        {
+          "id": "lead_granger",
+          "question": "Granger 預測增益",
+          "method": "比較僅用自身落後項和加入另一市場落後項的巢狀模型，聯合檢定新增係數。",
+          "example": "計算示例｜相同樣本殘差平方和由120降至108，樣本內減少10%，仍需檢定與樣本外比較。",
+          "check": "反向重做並校正多個落後期的試驗。",
+          "refs": [
+            "granger",
+            "folds"
+          ]
+        },
+        {
+          "id": "lead_lag",
+          "question": "領先峰值的穩定性（Lag stability）",
+          "method": "固定正落後期表示甲先動，分窗記錄交叉相關峰值的位置。",
+          "example": "計算示例｜四窗峰值落在＋2、＋2、−1、0秒，甲先動占50%。",
+          "check": "保留所有候選落後期與搜尋範圍。",
+          "refs": [
+            "granger",
+            "bh"
+          ]
+        },
+        {
+          "id": "lead_is",
+          "question": "資訊占比（Hasbrouck information share）",
+          "method": "在共整合市場中，將共同永久價格創新的變異按正交衝擊來源拆分。",
+          "example": "計算示例｜正交後兩場對永久變動的負荷為3與4，單位變異下甲占9÷25＝36%。",
+          "check": "將各場貢獻相加核對共同趨勢變異。",
+          "refs": [
+            "discovery",
+            "vec"
+          ]
+        },
+        {
+          "id": "lead_bounds",
+          "question": "資訊占比的排序敏感度（IS bounds）",
+          "method": "兩市場殘差相關時交換Cholesky排序，報告同一場所占比區間。",
+          "example": "計算示例｜甲先排為72%，甲後排為41%，排序跨度31個百分點。",
+          "check": "固定樣本與向量誤差修正模型，只改正交順序。",
+          "refs": [
+            "discovery",
+            "vec"
+          ]
+        },
+        {
+          "id": "lead_adjust",
+          "question": "價格偏離的修正分工（Adjustment loading）",
+          "method": "定義價差為現貨減永續，將前期偏離分別乘兩市場修正係數。",
+          "example": "計算示例｜偏離10基點，係數−0.3及0.1，兩者貢獻−3與＋1基點，價差縮小4基點。",
+          "check": "核對共整合向量的符號及正規化。",
+          "refs": [
+            "vec",
+            "eg"
+          ]
+        },
+        {
+          "id": "lead_weak",
+          "question": "長期參數的弱外生性（Weak exogeneity）",
+          "method": "對單一共整合關係，檢定某市場的誤差修正負荷是否為零。",
+          "example": "計算示例｜估計0.02、標準誤0.04，統計量0.5，證據不足以拒絕零限制。",
+          "check": "另查短期落後項的聯合效果。",
+          "refs": [
+            "vec",
+            "joh"
+          ]
+        },
+        {
+          "id": "lead_response",
+          "question": "累積衝擊反應（Impulse response）",
+          "method": "對價格差分模型施加已識別的單位衝擊，累加各期報酬反應求價格效果。",
+          "example": "計算示例｜首三期反應5、−2、1基點，累積4基點。",
+          "check": "更換衝擊識別順序並檢查區間。",
+          "refs": [
+            "vec",
+            "discovery"
+          ]
+        },
+        {
+          "id": "lead_cross",
+          "question": "跨報價幣的價格傳導（FX adjustment）",
+          "method": "同時點將穩定幣報價乘以其美元匯率，再與直接美元報價比較。",
+          "example": "計算示例｜甲報50000 USDT，匯率0.998，折49900美元，較乙49950低50美元。",
+          "check": "對照兩邊可見買賣價及匯率時間。",
+          "refs": [
+            "coins",
+            "stress"
+          ]
+        },
+        {
+          "id": "lead_index",
+          "question": "指數成分的機械連動（Leave one venue out）",
+          "method": "剔除待評估場所並重整剩餘權重，分離自我引用對同步性的影響。",
+          "example": "計算示例｜甲占40%且漲1%，其他不動，固定權重下指數漲0.4%，去甲後為0%。",
+          "check": "重建當時的成分表與異常價規則。",
+          "refs": [
+            "constituents",
+            "discovery"
+          ]
+        },
+        {
+          "id": "fund_cap",
+          "question": "費率截斷（Funding clamp）",
+          "method": "若規格直接對原始費率設上下限，先取原值與下限的較大值，再取與上限的較小值。",
+          "example": "計算示例｜原值0.18%，上限0.10%、下限−0.08%，適用值0.10%，截去8基點。",
+          "check": "分辨最終費率上限與內層利差限制。",
+          "refs": [
+            "fundinfo",
+            "fees"
+          ]
+        },
+        {
+          "id": "fund_floor",
+          "question": "非對稱下限（Asymmetric floor）",
+          "method": "將負費率的絕對值與下限絕對值比較，保留原本收付方向。",
+          "example": "計算示例｜原值−0.09%，下限−0.04%，名義額20000，按下限計的費用絕對額8。",
+          "check": "按平台多空正負慣例核對入帳方。",
+          "refs": [
+            "fundinfo",
+            "fundhist"
+          ]
+        },
+        {
+          "id": "fund_plateau",
+          "question": "觸限比例與截尾（Censoring）",
+          "method": "用每次結算當時的有效限制，計算已知限制下費率等於邊界的次數。",
+          "example": "計算示例｜12期中2期缺上限，餘下10期有4期等於上限，已知觸限率40%。",
+          "check": "核對小數精度和是否只是顯示四捨五入。",
+          "refs": [
+            "fundinfo",
+            "fundhist"
+          ]
+        },
+        {
+          "id": "fund_switch",
+          "question": "動態結算的頻率效果（Interval switch）",
+          "method": "固定單次費率和本金，只替換結算間隔，估計頻率改變的貢獻。",
+          "example": "計算示例｜每次2基點，完整24小時由8小時一次變4小時一次，累計由6升至12基點。",
+          "check": "以生效後首個結算時間確認過渡日次數。",
+          "refs": [
+            "fundinfo",
+            "fundhist"
+          ]
+        },
+        {
+          "id": "fund_sparse",
+          "question": "異動清單的覆蓋範圍（Adjustment scope）",
+          "method": "分開全合約名單與只列異動商品的回傳，依合約識別碼左連接。",
+          "example": "計算示例｜100種合約，異動表有8種相符，其餘92種須回查基準規格。",
+          "check": "保存端點語義、擷取日期及原始回傳。",
+          "refs": [
+            "fundinfo",
+            "exinfo"
+          ]
+        },
+        {
+          "id": "fund_step",
+          "question": "結算瞬間的曝險差（Position snapshot）",
+          "method": "以規定快照時的名義額乘實際費率，與時間平均曝險估值比較。",
+          "example": "計算示例｜平均曝險3000、結算快照5000，費率0.02%，兩估值相差0.4。",
+          "check": "依結算流水核對部位變動的入帳順序。",
+          "refs": [
+            "fees",
+            "fundhist"
+          ]
+        },
+        {
+          "id": "index_weight",
+          "question": "指數單一來源敏感度（Constituent sensitivity）",
+          "method": "固定權重的算術價格指數中，某成分價格變動乘其權重即點數貢獻。",
+          "example": "計算示例｜權重0.15的來源報價多40，其餘不變，指數多6點。",
+          "check": "查看是否先進行匯率換算或離群價處理。",
+          "refs": [
+            "constituents",
+            "brref"
+          ]
+        },
+        {
+          "id": "index_drop",
+          "question": "成分停更與權重重分配（Renormalization）",
+          "method": "在排除失效來源並按比例分攤的假設下，將有效權重除以剩餘權重和。",
+          "example": "計算示例｜原權重50%、30%、20%，末項剔除後第一項變62.5%。",
+          "check": "比對實際規則採剔除、凍結或備援價。",
+          "refs": [
+            "constituents",
+            "context"
+          ]
+        },
+        {
+          "id": "index_band",
+          "question": "指數離群值裁切（Winsorization）",
+          "method": "依假設規格將偏離參考價過大的成分限制於容許帶，保留裁切前後數值。",
+          "example": "計算示例｜中位價100，容許偏離2%，成分報108，裁切為102，差6。",
+          "check": "確認偏離基準是否包含待檢成分。",
+          "refs": [
+            "constituents",
+            "brref"
+          ]
+        },
+        {
+          "id": "index_basis",
+          "question": "換籃造成的基差變化（Reconstitution）",
+          "method": "在同一行情上同時計算新舊指數，將永續價格與指數的點差變化拆開。",
+          "example": "計算示例｜永續103，舊指數100、新指數101.5，點差由3縮至1.5。",
+          "check": "固定成分報價時間並保存兩版權重。",
+          "refs": [
+            "constituents",
+            "coins"
+          ]
         }
       ]
     },
@@ -4804,6 +6072,248 @@
           "refs": [
             "vote",
             "portfolio"
+          ]
+        },
+        {
+          "id": "pair_order",
+          "question": "整合階數（Order of integration）",
+          "method": "檢查水準與一階差分是否有單根，明列截距、趨勢與落後期。",
+          "example": "計算示例｜水準檢定p值0.42，一階差分0.01，在5%下結果與一階整合相容。",
+          "check": "改變合理落後期後比較判定。",
+          "refs": [
+            "adf",
+            "coint"
+          ]
+        },
+        {
+          "id": "pair_log",
+          "question": "對數價差（Log spread）",
+          "method": "使用甲對數價格減截距及乙對數價格乘斜率。斜率對應比例變動的長期關係。",
+          "example": "計算示例｜乙對數價增2%，斜率1.5，甲對數價增4%，殘差擴大1個百分點。",
+          "check": "核對報價幣、重定面額及對數底數。",
+          "refs": [
+            "eg",
+            "coint"
+          ]
+        },
+        {
+          "id": "pair_eg",
+          "question": "兩階段共整合檢定（Engle–Granger）",
+          "method": "先估價格長期關係，再用共整合專用臨界值檢定估計殘差的單根。",
+          "example": "計算示例｜統計量−3.2，假設專用臨界值−3.4，未落入左側拒絕區。",
+          "check": "保存樣本長度、變數數目和趨勢設定。",
+          "refs": [
+            "eg",
+            "coint"
+          ]
+        },
+        {
+          "id": "pair_rank",
+          "question": "共整合秩（Johansen rank）",
+          "method": "依序檢定秩至多為r的虛無假設，首個未拒絕的秩作為估計。",
+          "example": "計算示例｜三序列在秩0時拒絕、秩1時未拒絕，估計有1個共整合關係及2個共同趨勢。",
+          "check": "比對跡統計與最大特徵值結果。",
+          "refs": [
+            "joh",
+            "vec"
+          ]
+        },
+        {
+          "id": "pair_half",
+          "question": "價差半衰期（Half-life）",
+          "method": "偏離均值的價差符合一階自迴歸且0＜φ＜1時，以ln(0.5)÷ln(φ)求期數。",
+          "example": "計算示例｜每小時係數0.8，半衰期約3.11小時。",
+          "check": "使用係數區間兩端換算時間範圍。",
+          "refs": [
+            "eg",
+            "adf"
+          ]
+        },
+        {
+          "id": "pair_osc",
+          "question": "振盪式均值回歸（Oscillatory reversion）",
+          "method": "負的一階係數會使預測偏離交替變號，需分開絕對幅度與首次穿越。",
+          "example": "計算示例｜初始偏離8，係數−0.5，期望路徑為−4、2、−1。",
+          "check": "比較穿越次數和絕對偏離衰減率。",
+          "refs": [
+            "adf",
+            "spread"
+          ]
+        },
+        {
+          "id": "pair_ecm",
+          "question": "誤差修正速度（ECM speed）",
+          "method": "將價差變化對上期偏離迴歸，無其他落後項時，水準係數等於1加修正係數。",
+          "example": "計算示例｜修正係數−0.2，上期偏離5，預期變化−1，剩餘偏離4。",
+          "check": "區分差分式的係數與水準式的係數。",
+          "refs": [
+            "eg",
+            "vec"
+          ]
+        },
+        {
+          "id": "pair_asym",
+          "question": "回歸方向敏感度（Normalization）",
+          "method": "交換因變數重估，將兩種斜率轉到同一方向比較。",
+          "example": "計算示例｜甲對乙斜率2，乙對甲0.4，反向換算為2.5，相差0.5。",
+          "check": "預先指定正規化方向並同列兩套殘差。",
+          "refs": [
+            "coint",
+            "pbo"
+          ]
+        },
+        {
+          "id": "pair_beta",
+          "question": "避險比漂移（Hedge ratio drift）",
+          "method": "在同一新觀測上並列凍結參數與滾動參數的殘差，分解重估造成的位移。",
+          "example": "計算示例｜截距不動，乙價格50，斜率從1.1升到1.2，甲減乙加權值的殘差下降5。",
+          "check": "保存當時的係數版本與估計終點。",
+          "refs": [
+            "eg",
+            "folds"
+          ]
+        },
+        {
+          "id": "pair_z",
+          "question": "價差的外樣本標準化（Spread z-score）",
+          "method": "以觀測前凍結的殘差均值與標準差將新殘差標準化。",
+          "example": "計算示例｜歷史均值2、標準差1.5，當期殘差5，標準分數2。",
+          "check": "比較一般尺度與抗離群尺度的差異。",
+          "refs": [
+            "skpit",
+            "coint"
+          ]
+        },
+        {
+          "id": "pair_universe",
+          "question": "配對搜尋的檢定家族（Pair multiplicity）",
+          "method": "無方向配對使用n乘(n−1)再除以2，另記每對實際嘗試的模型版本。",
+          "example": "計算示例｜20個商品產生190對，若每對嘗試兩種方向，共380次檢定。",
+          "check": "保存未入選配對和無法估計的原因。",
+          "refs": [
+            "bh",
+            "pbo"
+          ]
+        },
+        {
+          "id": "pair_carry",
+          "question": "雙腿持有成本（Pair carry）",
+          "method": "將兩腿費用及借貸或資金收支換成同一現金單位，對照價差收斂的毛額。",
+          "example": "計算示例｜毛額18，兩腿交易成本各4，借貸7，收到資金費2，淨額5。",
+          "check": "逐腿對照持有時間及費用正負號。",
+          "refs": [
+            "coins",
+            "fees"
+          ]
+        },
+        {
+          "id": "stat_psr",
+          "question": "機率夏普比率（PSR）",
+          "method": "以樣本夏普減同頻率基準，再除以考慮偏度與峰度的估計標準誤，取標準常態累積機率。",
+          "example": "計算示例｜基準0.1、估值0.3、標準誤0.1，標準化差2，PSR約97.72%。",
+          "check": "確認峰度採一般峰度或已扣3的超額峰度。",
+          "refs": [
+            "defl",
+            "lo"
+          ]
+        },
+        {
+          "id": "stat_dsr",
+          "question": "修正夏普比率（Deflated Sharpe Ratio）",
+          "method": "以虛無情境下搜尋所得最大夏普的期望取代固定基準，使用試驗分散程度及有效試驗數估計。",
+          "example": "計算示例｜假設搜尋基準由0升為0.2，估值0.3、標準誤0.1，標準化差由3降至1，修正機率約84.13%。",
+          "check": "保存所有候選及相關性估計，另列基準敏感度。",
+          "refs": [
+            "defl",
+            "pbo"
+          ]
+        },
+        {
+          "id": "stat_auto",
+          "question": "夏普跨期換算（Serial correlation）",
+          "method": "對平穩等長報酬，兩期和的變異為單期變異乘2(1＋一階自相關)，均值乘2。",
+          "example": "計算示例｜單期夏普1，自相關0.25，兩期夏普約1.265，低於獨立假設的1.414。",
+          "check": "長週期須納入各階自共變異及相應權重。",
+          "refs": [
+            "lo",
+            "hac"
+          ]
+        },
+        {
+          "id": "stat_power_n",
+          "question": "最小樣本需求（Power analysis）",
+          "method": "已知變異、獨立常態樣本的雙側均值檢定，以臨界值與目標檢定力分位數之和除以標準化效果，再平方上取整作近似。",
+          "example": "計算示例｜取1.96與0.84，效果0.2，近似需要196筆獨立觀測。",
+          "check": "未知變異時用非中心t分布重新求解。",
+          "refs": [
+            "pw",
+            "bstrap"
+          ]
+        },
+        {
+          "id": "stat_mde",
+          "question": "最小可偵測效果（MDE）",
+          "method": "在固定顯著水準與檢定力下，以分位數之和乘標準差再除以樣本量平方根估算可辨幅度。",
+          "example": "計算示例｜分位數和2.8、標準差5%、樣本400，最小可偵測效果約0.7個百分點。",
+          "check": "將可偵測幅度與研究上有意義的最小差異比較。",
+          "refs": [
+            "pw",
+            "protocol"
+          ]
+        },
+        {
+          "id": "stat_wilson",
+          "question": "命中率的威爾遜區間（Wilson interval）",
+          "method": "反解二項比例的分數檢定，用修正中心與半寬避免極端命中率出現零寬區間。",
+          "example": "計算示例｜10次全中，取1.96，95%下界為10÷(10＋1.96²)，約72.25%。",
+          "check": "同列成功數、總數及單雙側設定。",
+          "refs": [
+            "wil",
+            "metrics"
+          ]
+        },
+        {
+          "id": "stat_zero",
+          "question": "零次失敗的風險上界（Rule of three）",
+          "method": "在獨立且同失敗率的假設下，零失敗的單側95%精確上界為1−(0.05)^(1/n)。",
+          "example": "計算示例｜100次無失敗，上界約2.95%，簡化估計3÷100為3%。",
+          "check": "按相同暴露長度重新定義一次試驗。",
+          "refs": [
+            "wil",
+            "protocol"
+          ]
+        },
+        {
+          "id": "stat_hac",
+          "question": "自相關穩健標準誤（Newey–West）",
+          "method": "以Bartlett權重合併各階樣本自共變異，長期變異除以樣本量後開根號估計均值標準誤。",
+          "example": "計算示例｜零階4、一階2，截到一階且權重0.5，長期變異6，150筆的標準誤0.2。",
+          "check": "列出頻率、截斷階數及是否做小樣本修正。",
+          "refs": [
+            "hac",
+            "lo"
+          ]
+        },
+        {
+          "id": "stat_bh",
+          "question": "錯誤發現率控制（Benjamini–Hochberg）",
+          "method": "將p值升序排列，找最大符合p值不大於排名乘目標率除以總數的位置，拒絕至該排名。",
+          "example": "計算示例｜四值0.01、0.02、0.06、0.2，目標5%，第2位界線0.025，前2項通過。",
+          "check": "列出完整檢定家族及依賴假設。",
+          "refs": [
+            "bh",
+            "pbo"
+          ]
+        },
+        {
+          "id": "stat_equiv",
+          "question": "等效性檢定（TOST）",
+          "method": "事前指定可忽略差異的上下界，兩個單側檢定都拒絕才支持等效。",
+          "example": "計算示例｜各側顯著水準5%，90%信賴區間為−0.2至0.3，完全位於預設±0.5內。",
+          "check": "確認區間與兩側檢定使用相同估計模型。",
+          "refs": [
+            "tost",
+            "pw"
           ]
         }
       ]
