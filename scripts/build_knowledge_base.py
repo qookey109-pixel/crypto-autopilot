@@ -206,8 +206,8 @@ def study_paths(
         lines.extend(["", "[回主題目錄](#topics)", ""])
     basic_count = len(topics) - len(notes)
     if basic_count:
-        menu.append(f"- [基礎條目（{basic_count}）](#basics)")
-        lines.extend(['<a id="basics"></a>', "", "## 基礎條目", ""])
+        menu.append(f"- [基本條目（{basic_count}）](#basics)")
+        lines.extend(['<a id="basics"></a>', "", "## 基本條目", ""])
         for group_data in guide["groups"]:
             remaining = [t for t in group_data["topics"] if t["id"] not in notes]
             if not remaining:
@@ -220,7 +220,7 @@ def study_paths(
     intro = [
         "# 研究實例導讀", "", GENERATED, "",
         "[回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)", "",
-        f"共 {len(topics)} 筆研究條目。{len(seen)} 個主題收錄 {len(notes)} 筆，另有 {basic_count} 筆基礎條目。", "",
+        f"共 {len(topics)} 筆研究條目。{len(seen)} 個主題收錄 {len(notes)} 筆，另有 {basic_count} 筆基本條目。", "",
         "每筆可查方法、算例、核對方式與來源。主題條目另列判讀限制。"
         "公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。", "",
         '<a id="topics"></a>', "", "## 主題", "",
@@ -246,7 +246,7 @@ def study_page(
         if note:
             lines.extend([f"**{note[1]}** · [回導讀](paths.md#path-{note[0]})", ""])
         else:
-            lines.extend(["[回基礎條目](paths.md#basics)", ""])
+            lines.extend(["[回基本條目](paths.md#basics)", ""])
         lines.extend([topic["method"], "", "> " + topic["example"], "",
                       "**核對方式**　" + topic["check"], ""])
         if note:
@@ -320,7 +320,7 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 [研究導讀（{sum(len(g['topics']) for g in guide['groups'])} 筆條目）](research/paths.md) · [主題索引](research/paths.json)
 
-按主題查交易心理、鏈上資金流、合約、流動性、代幣經濟與模型偏誤。導讀分開標明定義與計算、待驗證假說、公開案例及既有研究結果。
+按主題查交易心理、鏈上資金流、合約、流動性、代幣供給與模型偏誤。導讀分開標明定義與計算、待驗證假說、公開案例及既有研究結果。
 
 ## 從實例查
 
