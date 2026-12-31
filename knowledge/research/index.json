@@ -657,6 +657,150 @@
     "amm": {
       "name": "Uniswap v2 交易池定價",
       "path": "https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing"
+    },
+    "perm": {
+      "name": "scikit-learn｜置換重要性",
+      "path": "https://scikit-learn.org/stable/modules/permutation_importance.html"
+    },
+    "vote": {
+      "name": "scikit-learn｜投票與堆疊",
+      "path": "https://scikit-learn.org/stable/modules/ensemble.html"
+    },
+    "stack": {
+      "name": "scikit-learn｜堆疊模型與樣本外預測",
+      "path": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingClassifier.html"
+    },
+    "folds": {
+      "name": "預測原理與實務｜時間序列交叉驗證",
+      "path": "https://otexts.com/fpp3/tscv.html"
+    },
+    "fees": {
+      "name": "Bybit｜資金費用結算",
+      "path": "https://www.bybit.com/en/help-center/article/Funding-fee-calculation"
+    },
+    "closeout": {
+      "name": "Bybit｜清算流程與保證金模式",
+      "path": "https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process"
+    },
+    "brref": {
+      "name": "CME｜比特幣期貨結算基準",
+      "path": "https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures"
+    },
+    "im": {
+      "name": "Bybit｜初始保證金",
+      "path": "https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract"
+    },
+    "maint": {
+      "name": "Bybit｜分級維持保證金",
+      "path": "https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract"
+    },
+    "audit_defi": {
+      "name": "FSB｜去中心化金融的風險",
+      "path": "https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/"
+    },
+    "bankrupt": {
+      "name": "Bybit｜破產價格",
+      "path": "https://www.bybit.com/en/help-center/article/Bankruptcy-Price-Perpetual-and-Expiry-Contracts"
+    },
+    "insure": {
+      "name": "Bybit｜保險基金",
+      "path": "https://www.bybit.com/en/help-center/article/Insurance-Fund"
+    },
+    "gfc": {
+      "name": "聯準會歷史資料｜金融危機中的機構風險",
+      "path": "https://www.federalreservehistory.org/essays/support-for-specific-institutions"
+    },
+    "audit_ltcm": {
+      "name": "聯準會｜LTCM 與交易對手",
+      "path": "https://www.federalreserve.gov/boarddocs/testimony/1998/19981001.htm"
+    },
+    "march": {
+      "name": "BIS｜2020 年 3 月槓桿與追繳",
+      "path": "https://www.bis.org/publications/bulletin-2-leverage-and-margin-spirals-fixed-income-markets-during-covid-19-crisis"
+    },
+    "ldi": {
+      "name": "英格蘭銀行｜2022 年金融穩定報告",
+      "path": "https://www.bankofengland.co.uk/financial-stability-report/2022/december-2022"
+    },
+    "svb": {
+      "name": "聯準會｜矽谷銀行檢討",
+      "path": "https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm"
+    },
+    "es": {
+      "name": "巴塞爾委員會｜尾端風險諮詢文件",
+      "path": "https://www.bis.org/publications/201412-consultation-fundamental-review-trading-book-outstanding-issues.pdf#page=23"
+    },
+    "trend": {
+      "name": "AQR｜跨市場趨勢研究",
+      "path": "https://www.aqr.com/insights/research/journal-article/a-century-of-evidence-on-trend-following-investing"
+    },
+    "riskpar": {
+      "name": "AQR｜風險平價",
+      "path": "https://www.aqr.com/-/media/AQR/Documents/Insights/White-Papers/Understanding-Risk-Parity.pdf#page=5"
+    },
+    "alpha": {
+      "name": "AQR｜市場曝險與主動報酬",
+      "path": "https://www.aqr.com/Insights/Research/Trade-Publication/Alpha-Transfer-in-a-Hedge-Fund-World"
+    },
+    "styles": {
+      "name": "CFA Institute｜避險基金的策略分類",
+      "path": "https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2018/rf-v2018-n1-1.pdf#page=36"
+    },
+    "explorer": {
+      "name": "Ethereum｜區塊瀏覽器欄位",
+      "path": "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/"
+    },
+    "distribution": {
+      "name": "Glassnode｜地址餘額分布",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/distribution"
+    },
+    "entity": {
+      "name": "Glassnode｜實體與地址",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/entities"
+    },
+    "audit_staking": {
+      "name": "Ethereum｜質押與報酬",
+      "path": "https://ethereum.org/staking/"
+    },
+    "rights": {
+      "name": "DefiLlama｜持有人權益",
+      "path": "https://docs.llama.fi/list-your-project/token-rights"
+    },
+    "issuance": {
+      "name": "Ethereum｜供給、發行與銷毀",
+      "path": "https://ethereum.org/what-is-ether/supply/"
+    },
+    "twr": {
+      "name": "GIPS｜外部現金流與報酬串接",
+      "path": "https://www.gipsstandards.org/wp-content/uploads/2021/03/gips-handbook-3rd-edition.pdf#page=333"
+    },
+    "protocol": {
+      "name": "Arnott 等｜回測研究流程",
+      "path": "https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2"
+    },
+    "managerfees": {
+      "name": "CFA Institute｜基金成本與淨績效",
+      "path": "https://rpc.cfainstitute.org/blogs/enterprising-investor/2025/beyond-the-hype-do-hedge-funds-deliver-value"
+    },
+    "audit_hedge": {
+      "name": "SEC｜基金費用、鎖定與風險",
+      "path": "https://www.sec.gov/files/investor/alerts/ib_hedgefunds.pdf#page=1"
+    },
+    "spread": {
+      "name": "SEC｜成交品質的比較基準",
+      "path": "https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions/frequently-asked-questions-rule-605-regulation-nms"
+    },
+    "crash": {
+      "name": "聯準會歷史資料｜1987 股災",
+      "path": "https://www.federalreservehistory.org/essays/stock-market-crash-of-1987"
+    },
+    "mlops": {
+      "name": "Google｜模型上線前後的資料差異",
+      "path": "https://developers.google.com/machine-learning/guides/rules-of-ml/"
+    },
+    "monitor": {
+      "name": "Google｜資料與預測監測",
+      "path": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
     }
   },
   "groups": [
@@ -1082,6 +1226,61 @@
             "kronos_model",
             "calibration"
           ]
+        },
+        {
+          "id": "class_macro",
+          "question": "平均分數如何掩蓋模型不會辨認盤整？",
+          "method": "分別算漲、跌、盤整的召回率，再比較等類權重與按樣本量加權。",
+          "example": "教學算例｜漲、跌、盤整各有 45、45、10 筆，召回率 100%、100%、0%，整體準確率 90%，類別等權僅 66.67%。",
+          "check": "逐類列出樣本數與漏判方向。",
+          "refs": [
+            "metrics",
+            "validation"
+          ]
+        },
+        {
+          "id": "threshold_cost",
+          "question": "錯過急跌與誤報一次的代價不同，怎麼選評估指標？",
+          "method": "在開發前固定兩類失誤的示意成本，逐門檻計算成本總額。",
+          "example": "教學算例｜漏報每次 8、誤報每次 1，甲漏 2 誤 3 成本 19，乙漏 1 誤 8 成本 16。",
+          "check": "在另一段時期固定成本和門檻再比。",
+          "refs": [
+            "metrics",
+            "validation"
+          ]
+        },
+        {
+          "id": "feature_perm",
+          "question": "打亂一個欄位沒有影響就代表它無用嗎？",
+          "method": "固定模型和評估集，分別打亂單一欄位和整組同源欄位，比較分數下降幅度。相關欄位可以互相替代，單欄結果可能低估整組資訊。",
+          "example": "教學算例｜原分數 0.78，單欄置換 0.77，相關兩欄共同置換 0.61，下降 0.17。",
+          "check": "保留時間結構做區段置換，重複估計變動幅度。",
+          "refs": [
+            "perm",
+            "validation"
+          ]
+        },
+        {
+          "id": "vote_soft",
+          "question": "多數決與平均機率為何給出相反方向？",
+          "method": "硬投票比較各模型類別，軟投票在相同目標和權重下比較平均機率。",
+          "example": "教學算例｜三個上漲機率 0.51、0.51、0.01，過半票看漲，均值 0.3433 卻低於 0.5。",
+          "check": "檢查各成員的校準與類別順序。",
+          "refs": [
+            "vote",
+            "calibration"
+          ]
+        },
+        {
+          "id": "stack_out_of_fold",
+          "question": "訓練第二層模型時，第一層輸出該取自哪裡？",
+          "method": "先用更早時段擬合第一層，對下一段產生未參與擬合的預測，再交給第二層。",
+          "example": "教學算例｜用第 1 到 3 月訓練後預測第 4 月，再用第 1 到 4 月訓練後預測第 5 月。第二層使用第 4、5 月的預測與已成熟標籤，第 6 月另留比較。",
+          "check": "每個輸出都要證明擬合時尚未看見其答案。",
+          "refs": [
+            "stack",
+            "folds"
+          ]
         }
       ]
     },
@@ -1456,6 +1655,51 @@
           "refs": [
             "dexmev",
             "amm"
+          ]
+        },
+        {
+          "id": "arrival_vwap",
+          "question": "跑贏全天均價卻輸給到達價，兩者衝突嗎？",
+          "method": "分別以到達中價和指定時間窗的成交量加權均價衡量買入成本。",
+          "example": "教學算例｜買在 102，到達中價 100，窗口均價 103，較前者貴 2、較後者便宜 1。",
+          "check": "均價只採同商品列入窗口的成交。",
+          "refs": [
+            "markout",
+            "book"
+          ]
+        },
+        {
+          "id": "netting_cross",
+          "question": "兩個策略反向調整同一標的，成本如何歸屬？",
+          "method": "保留各策略目標量和合併後淨量，分列內部抵銷與外部成交。",
+          "example": "教學算例｜甲增 8、乙減 5，原始總調整量 13，合併只增 3，節省 10 單位外部周轉。",
+          "check": "核對各策略分配後數量加總為 3。",
+          "refs": [
+            "lifecycle",
+            "portfolio"
+          ]
+        },
+        {
+          "id": "inverse_funding",
+          "question": "反向合約支付的幣數為何會隨幣價變動？",
+          "method": "將美元面額除以結算標記價得到幣本位價值，再乘該期費率。",
+          "example": "教學算例｜面額 2,000 美元，標記 20,000，費率 0.01%，付款量為 0.00001 BTC。",
+          "check": "按同一時點匯率折回 0.2 美元。",
+          "refs": [
+            "fees",
+            "pinv"
+          ]
+        },
+        {
+          "id": "settlement_index",
+          "question": "交割時點的最後一筆成交一定等於交割價嗎？",
+          "method": "先查指定參考指數與取樣窗。以下用虛構合約的等權平均示範，實際產品應使用其公布的結算方法。",
+          "example": "教學算例｜三個樣本為 99、101、100，均價 100，最後成交若為 103，兩者相差 3。",
+          "check": "查指數缺值處理與最終結算公告。",
+          "refs": [
+            "perp",
+            "closeout",
+            "brref"
           ]
         }
       ]
@@ -1977,6 +2221,226 @@
           "refs": [
             "basket",
             "factor"
+          ]
+        },
+        {
+          "id": "risk_contribution",
+          "question": "各投一半的資產，風險也各占一半嗎？",
+          "method": "以兩資產零相關為例，分別計算權重平方乘變異數，再除以兩項合計，得到各自對總變異數的貢獻比例。",
+          "example": "教學算例｜等權兩資產波動 10% 和 30%，變異數貢獻為 0.0025 與 0.0225，後者占 90%。",
+          "check": "加入相關性時要還原協方差項。",
+          "refs": [
+            "riskpar",
+            "basket"
+          ]
+        },
+        {
+          "id": "peak_window",
+          "question": "最大回撤期間，哪個部位拖累最多？",
+          "method": "先找組合高峰與後續谷底，再按相同兩個時點分解各部位損益。",
+          "example": "教學算例｜組合 200 降到 170，甲虧 40、乙賺 10，回撤 15%，甲拖累 20 個百分點。",
+          "check": "對齊所有資產快照與入出金。",
+          "refs": [
+            "attrib",
+            "basket"
+          ]
+        },
+        {
+          "id": "factor_neutral",
+          "question": "美元中性的多空組合為何仍受大盤影響？",
+          "method": "分別以帶方向的名目乘事前市場敏感度，合計市場等效名目。",
+          "example": "教學算例｜多 100 的敏感度 1.5，空 100 的敏感度 0.6，淨美元零但市場等效多 90。",
+          "check": "分別報告美元中性與因子中性。",
+          "refs": [
+            "alpha",
+            "styles"
+          ]
+        },
+        {
+          "id": "vol_scaling",
+          "question": "波動率目標如何改變兩個月的曝險？",
+          "method": "以相同年化尺度的目標波動除以事前預估波動，只作理論比例比較。",
+          "example": "教學算例｜目標波動假設為 10%，預估波動從 20% 增至 40%，比例從 0.5 降為 0.25。",
+          "check": "用決策前可得的估計值重算。",
+          "refs": [
+            "trend",
+            "riskpar"
+          ]
+        },
+        {
+          "id": "linear_exposure",
+          "question": "線性合約的張數怎麼換成報價幣曝險？",
+          "method": "以張數乘每張代表幣量得到標的數量，再乘指定估值價。",
+          "example": "教學算例｜40 張每張 0.01 BTC，估價 25,000 USDT，名目 10,000 USDT。",
+          "check": "對照規格的數量欄究竟是張還是幣。",
+          "refs": [
+            "perp",
+            "im"
+          ]
+        },
+        {
+          "id": "inverse_basis",
+          "question": "反向合約分兩次成交，持倉均價怎麼算？",
+          "method": "將合計美元面額除以各筆面額換得的幣量總和。",
+          "example": "教學算例｜等面額各 100，在 100 與 200 成交，均價 200÷1.5 約 133.33。",
+          "check": "核對按各筆分開算的退出損益。",
+          "refs": [
+            "pinv",
+            "perp"
+          ]
+        },
+        {
+          "id": "reserve_orders",
+          "question": "沒有新成交，可用保證金為什麼變少？",
+          "method": "從符合資格的權益扣除持倉需求、有效委託預留與其他凍結項目。",
+          "example": "教學算例｜權益 900，持倉占 300，掛單預留 120，其他凍結 20，剩 460。",
+          "check": "撤單確認後再看預留是否釋放。",
+          "refs": [
+            "im",
+            "maint"
+          ]
+        },
+        {
+          "id": "haircut_shock",
+          "question": "抵押品市價沒跌，折算價值為何縮水？",
+          "method": "將合格數量乘估值價與認列比例，單列折扣變動的影響。",
+          "example": "教學算例｜抵押品市值 800，認列比例從 90% 降到 75%，可認列價值減少 120。",
+          "check": "鎖定相同市價重算兩套折扣。",
+          "refs": [
+            "audit_defi",
+            "loan"
+          ]
+        },
+        {
+          "id": "partial_liq",
+          "question": "只平掉一部分就能解除追繳嗎？",
+          "method": "假設允許部分減倉。將已平部分的損益由浮動改為已實現，同價時總權益只因費用改變，再重算維持需求。",
+          "example": "教學算例｜權益 95，原需求 100，減倉後需求 70、另付 4，剩餘緩衝為 21。",
+          "check": "查減倉數量、級距與實際扣款。",
+          "refs": [
+            "closeout",
+            "maint"
+          ]
+        },
+        {
+          "id": "bankruptcy_gap",
+          "question": "觸發清算與保證金耗盡之間差了什麼？",
+          "method": "以同一逐倉線性多單分列維持門檻與簡化權益歸零點。",
+          "example": "教學算例｜1 枚入場 100，保證金 40，假設維持額固定 5，權益剩 5 時價格 65，歸零時 60。",
+          "check": "將兩價分別代回權益式。",
+          "refs": [
+            "bankrupt",
+            "closeout"
+          ]
+        },
+        {
+          "id": "insurance_gap",
+          "question": "保險基金在清算差額中承擔哪一段？",
+          "method": "對線性多方比較接管後平倉價和破產價，只估低於破產價的缺口。",
+          "example": "教學算例｜破產參考 80，實際處理 3 枚於 78，未計費缺口 6。",
+          "check": "核對處理方向、合約乘數及平台結算規則。",
+          "refs": [
+            "insure",
+            "bankrupt"
+          ]
+        },
+        {
+          "id": "counterparty_chain",
+          "question": "2008 年機構困境如何透過交易對手傳遞？",
+          "method": "按可執行的抵銷集合，從正向重置成本扣掉可取得的合格抵押品。",
+          "example": "教學算例｜應收 70、同一可抵銷集合應付 25、有效抵押 30，剩餘曝險 15。",
+          "check": "另算完全不能抵銷時的結果 40。",
+          "refs": [
+            "gfc",
+            "audit_ltcm"
+          ]
+        },
+        {
+          "id": "margin_spiral",
+          "question": "提高保證金如何放大去槓桿壓力？",
+          "method": "固定可支用擔保額，以兩套假設保證金率反推可支撐名目上限。",
+          "example": "教學算例｜擔保額 100，要求由 10% 變 20%，簡化上限由 1,000 降到 500。",
+          "check": "另計減倉帶來的價格衝擊與額外虧損。",
+          "refs": [
+            "march",
+            "maint"
+          ]
+        },
+        {
+          "id": "ldi_duration",
+          "question": "2022 年英國 LDI 事件中，負債改善為何仍可能缺現金？",
+          "method": "把長期負債現值變動和當日衍生品追繳分到兩張表，逐一核對支付時點。",
+          "example": "教學算例｜負債現值少 120，當日需補 35，手上可用 20，現金仍差 15。",
+          "check": "查是否能在到期前調入其他資產。",
+          "refs": [
+            "ldi",
+            "march"
+          ]
+        },
+        {
+          "id": "collateral_lag",
+          "question": "擔保品已在路上，為何仍可能來不及？",
+          "method": "以最後交付時間為界，只計已到帳且被接收的資產，另報在途額。",
+          "example": "教學算例｜14 時須補 60，13 時已到帳 25，另 50 要到 15 時才到，截止仍缺 35。",
+          "check": "核對結算日曆、轉帳確認與接收時間。",
+          "refs": [
+            "ldi",
+            "closeout"
+          ]
+        },
+        {
+          "id": "deposit_duration",
+          "question": "長期資產對上隨時可提負債，壓力從哪裡來？",
+          "method": "把到期可收回金額與今天可賣價格分列，按短期付款額換算需處分的面額。",
+          "example": "教學算例｜每 100 面額今天只能賣 90，為支付 45 需處分面額 50，差 5。",
+          "check": "核對已實現處分與剩餘未實現變化。",
+          "refs": [
+            "svb",
+            "ldi"
+          ]
+        },
+        {
+          "id": "collateral_chain",
+          "question": "多個借貸池共用抵押品時，清算怎麼連鎖？",
+          "method": "對同一跌幅同步重估各池健康係數，將新進入清算區間的數量分批統計。",
+          "example": "教學算例｜兩池初始係數 1.1 與 1.3，若抵押品跌 15% 且債務不變，變為 0.935 與 1.105。",
+          "check": "再分開檢查實際可清算比例與可承接量。",
+          "refs": [
+            "audit_defi",
+            "loan"
+          ]
+        },
+        {
+          "id": "tail_mean",
+          "question": "最差一成損失的平均有何用處？",
+          "method": "排序同期間損失，依事前約定取最差一成平均，和分位門檻分開報告。",
+          "example": "教學算例｜20 個等權情境最差兩筆損失 12 與 30，這兩筆的平均損失為 21。",
+          "check": "樣本數不能整除時先指定邊界權重。",
+          "refs": [
+            "es",
+            "risk"
+          ]
+        },
+        {
+          "id": "reverse_stress",
+          "question": "反向壓力測試怎麼找出失去支付能力的條件？",
+          "method": "先固定不可低於的現金需求，反求單一資產跌到何處將耗盡緩衝。",
+          "example": "教學算例｜可用現金 20、可賣資產 100，需付 95，忽略摩擦時資產跌 25% 剛好打平。",
+          "check": "再加入折價與到帳延遲重算。",
+          "refs": [
+            "es",
+            "stress"
+          ]
+        },
+        {
+          "id": "compound_shock",
+          "question": "價格下跌與流動性折價一起來，損失能直接相加嗎？",
+          "method": "先重估剩餘資產，再對可賣部分施加變現折價，按現金需求評估缺口。",
+          "example": "教學算例｜原值 100，跌 20% 後再折價 15%，只得 68，合計損失 32%。",
+          "check": "檢查市價是否已反映同一流動性折價。",
+          "refs": [
+            "march",
+            "stress"
           ]
         }
       ]
@@ -3229,6 +3693,127 @@
             "mtgox",
             "wallet"
           ]
+        },
+        {
+          "id": "event_identity",
+          "question": "一個交易雜湊下有多次轉帳，怎麼避免漏算？",
+          "method": "同一條有效鏈內，用交易雜湊與日誌索引區別事件，保留區塊雜湊處理重組。",
+          "example": "教學算例｜同一交易的索引 4、5、5，去重後是 2 個事件。",
+          "check": "核對合約地址和收據內的原始日誌。",
+          "refs": [
+            "e20",
+            "explorer"
+          ]
+        },
+        {
+          "id": "zero_spam",
+          "question": "零值轉帳會如何扭曲活躍數字？",
+          "method": "把有事件地址與有正額轉移地址分列，對極小額另設敏感度比較。",
+          "example": "教學算例｜100 個收款地址有 35 個只收零值，正額收款地址為 65。",
+          "check": "檢視金額分布和同一發送者覆蓋率。",
+          "refs": [
+            "e20",
+            "distribution"
+          ]
+        },
+        {
+          "id": "consolidation",
+          "question": "老幣大量移動可能只是整理零錢嗎？",
+          "method": "比較輸入數量、輸出集中度及前後控制群，標記疑似自轉。",
+          "example": "教學算例｜50 個各 0.1 BTC 的輸入合成同群 4.999 BTC，差 0.001 為費用。",
+          "check": "檢查接收端是否持續由原群控制。",
+          "refs": [
+            "btc",
+            "sopr"
+          ]
+        },
+        {
+          "id": "nupl_base",
+          "question": "NUPL 與 MVRV 為何看似相近卻不能互換？",
+          "method": "NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市值，再除以市場市值。若口徑一致，也等於 1 減去 MVRV 的倒數。",
+          "example": "教學算例｜市場市值 80，已實現市值 100，NUPL 為 −25%，也等於 1−1/0.8。",
+          "check": "用市場市值 80、已實現市值 100，分別以市值差和 MVRV 驗算。",
+          "refs": [
+            "sopr",
+            "mvrv"
+          ]
+        },
+        {
+          "id": "profit_supply",
+          "question": "獲利供給比例與獲利地址比例有何差距？",
+          "method": "按輸出比較最後移動價與現價，以符合條件的幣量占全部可估幣量計算。",
+          "example": "教學算例｜甲的 9 枚低於現價，乙的 1 枚高於現價，獲利幣量占 90%，地址僅 1/2。",
+          "check": "將等於現價和無成本資料分開。",
+          "refs": [
+            "mvrv",
+            "pst"
+          ]
+        },
+        {
+          "id": "cohort_return",
+          "question": "新地址收幣後還有多少持續活躍？",
+          "method": "固定首見週，計算在指定後續週再次有合格活動的地址占比。",
+          "example": "教學算例｜首週 80 個新地址，第 4 週有 20 個再動，該週留存率 25%。",
+          "check": "排除觀察期不足四週的群組。",
+          "refs": [
+            "pst",
+            "entity"
+          ]
+        },
+        {
+          "id": "concentration_hhi",
+          "question": "相同前兩大持有率會隱藏哪些集中風險？",
+          "method": "對完整持有份額取平方和，同時計算地址版與可辨識實體版。",
+          "example": "教學算例｜50%、30%、20% 的平方和為 0.38，40%、40%、20% 為 0.36，前兩大同占 80%。",
+          "check": "核對分母及交易所、銷毀地址處理。",
+          "refs": [
+            "distribution",
+            "entity"
+          ]
+        },
+        {
+          "id": "reward_source",
+          "question": "質押獎勵來自真實使用費還是增發？",
+          "method": "分開追蹤新發行代幣、使用者付費分配及金庫補貼，統一估價。",
+          "example": "教學算例｜總獎勵值 50，其中 30 來自增發、15 是使用費、5 是補貼，使用費占 30%。",
+          "check": "核對收費地址、分配合約與鑄造紀錄，確認獎勵來源沒有重算。",
+          "refs": [
+            "audit_staking",
+            "defi"
+          ]
+        },
+        {
+          "id": "buyback_stock",
+          "question": "回購數量能直接從總供給扣除嗎？",
+          "method": "追蹤回購後入庫、銷毀和重新發放三種狀態，核對供給變化。",
+          "example": "教學算例｜回購 100，銷毀 40，入庫 60，若同期鑄造 70，總供給仍增 30。",
+          "check": "核對總供給與金庫餘額的不同變動。",
+          "refs": [
+            "rights",
+            "issuance"
+          ]
+        },
+        {
+          "id": "wrapped_discount",
+          "question": "包裝代幣低於原幣價格時，折價應怎麼量？",
+          "method": "先按兌回比例將每枚包裝代幣折算為底層價值，再比較可成交價格。",
+          "example": "教學算例｜每枚可兌 1.2 單位，底層價 100，包裝幣報 114，相對 120 折價 5%。",
+          "check": "查贖回延遲、手續費與底層擔保。",
+          "refs": [
+            "bridge",
+            "stress"
+          ]
+        },
+        {
+          "id": "locked_market",
+          "question": "兩地報價顯示可低買高賣，實際有效時間重疊多久？",
+          "method": "先把兩側報價換到同一時間軸，兩段有效時間的交集長度等於較早的失效時間減較晚的開始時間，負值記為零。",
+          "example": "教學算例｜甲買 101 在第 3 秒失效，乙賣 100 第 4 秒才出現，實際重疊 0 秒。",
+          "check": "檢查時鐘誤差、幣別與兩端可用量。",
+          "refs": [
+            "book",
+            "clock"
+          ]
         }
       ]
     },
@@ -4132,6 +4717,94 @@
             "spylog",
             "lifecycle"
           ]
+        },
+        {
+          "id": "money_weight",
+          "question": "投資人的實際資金報酬為何和策略不同？",
+          "method": "對每期等距且沒有中途分配的現金流，找出令各筆投入的期末複利價值加總等於贖回額的內部報酬率。",
+          "example": "教學算例｜期初投 100，一期後再投 100，兩期末收 231，100×1.1²＋100×1.1＝231，每期 10%。",
+          "check": "把解代回現金流等式。",
+          "refs": [
+            "twr",
+            "attrib"
+          ]
+        },
+        {
+          "id": "linked_effects",
+          "question": "多日貢獻為何不能直接相加？",
+          "method": "採前期財富倍數調整每日貢獻，讓分項相加能回到整段累積報酬。",
+          "example": "教學算例｜首日組合漲 20%，次日甲貢獻 5 個百分點，折回初始財富為 6 個百分點。",
+          "check": "所有日期與資產合計核對期末財富變化。",
+          "refs": [
+            "twr",
+            "portfolio"
+          ]
+        },
+        {
+          "id": "decision_funnel",
+          "question": "從研究訊號到可評價成交，損耗集中在哪一步？",
+          "method": "按唯一決策編號逐層計數，分開資格、送達、成交與可結算比例。",
+          "example": "教學算例｜100 個候選有 60 個合格、48 個送達、36 個成交，送達後成交率 75%，全程 36%。",
+          "check": "每一層保留拒絕與重試代碼。",
+          "refs": [
+            "lifecycle",
+            "validation"
+          ]
+        },
+        {
+          "id": "sleeve_fees",
+          "question": "不同經理人各自收績效費，整體打平還會付費嗎？",
+          "method": "在相同費率下比較各帳獲利獨立計提和合併損益後計提，先排除其他費用。",
+          "example": "教學算例｜甲賺 20、乙虧 20，假設只對各自正收益收取 15%，分開計費須付 3，若合併後計費則為 0。",
+          "check": "核對虧損能否互抵及費用結算日期。",
+          "refs": [
+            "managerfees",
+            "audit_hedge"
+          ]
+        },
+        {
+          "id": "clock_placebo",
+          "question": "整點效應能否冒充突破優勢？",
+          "method": "保留星期與小時分布，改用相同時刻未突破樣本作對照。",
+          "example": "教學算例｜突破組均值 12 基點，同小時未突破組 11 基點，差只剩 1 基點。",
+          "check": "再匹配波動及成交量。",
+          "refs": [
+            "protocol",
+            "clock"
+          ]
+        },
+        {
+          "id": "event_cluster",
+          "question": "同時觸發的幣種能當獨立試驗嗎？",
+          "method": "以共同市場衝擊切成事件群，同列逐幣與每群等權結果。",
+          "example": "教學算例｜一天 9 幣各賺 1，另一天 1 幣虧 3，逐幣平均 +0.6。兩天分別先取組內平均再等權，結果為 −1。",
+          "check": "列出群大小與群內方向。",
+          "refs": [
+            "bstrap",
+            "validation"
+          ]
+        },
+        {
+          "id": "overlap_horizon",
+          "question": "每小時做一天預測能拿到幾段不重疊結果？",
+          "method": "把每個結果的起迄時間畫在同一時間軸，另取互不重疊的起點。",
+          "example": "教學算例｜連續 48 個整點各預測 24 小時，從第 1 與第 25 個起點可取兩段相鄰窗口。假設後續資料足夠，最多保留 2 段不重疊結果。",
+          "check": "輪換起始小時並檢查最後標籤是否完整。",
+          "refs": [
+            "folds",
+            "split"
+          ]
+        },
+        {
+          "id": "vote_disagreement",
+          "question": "團隊錯過最佳機會，如何用逐筆記錄查證？",
+          "method": "將共同採納、只有單模型採納、只有團隊採納、兩者皆放棄分組，用相同成本模型重估差額。",
+          "example": "教學算例｜假設四組可各自結算，共同採納淨賺 4，單模型獨有 +7、−6，團隊獨有 +2，皆放棄記 0。單模型合計 5、團隊合計 6。",
+          "check": "核對共同資金限制、覆蓋率與最大損失。",
+          "refs": [
+            "vote",
+            "portfolio"
+          ]
         }
       ]
     },
@@ -4372,6 +5045,138 @@
           "refs": [
             "book",
             "booktypes"
+          ]
+        },
+        {
+          "id": "bar_origin",
+          "question": "K 線起算分鐘平移後形態還在嗎？",
+          "method": "從同一批細粒度資料重組不同起點的等長棒，對齊可決策時刻。",
+          "example": "教學算例｜每 15 分鐘分棒，起點平移 5 分鐘，原 12 次訊號只剩 3 次在容許窗內重合，重合率 25%。",
+          "check": "列出兩組各自新增和消失的事件。",
+          "refs": [
+            "clock",
+            "protocol"
+          ]
+        },
+        {
+          "id": "simpson_regime",
+          "question": "每種行情都輸，合在一起卻贏，怎麼回事？",
+          "method": "分市場狀態重算條件勝率，再將兩策略標準化到同一組狀態權重。",
+          "example": "教學算例｜甲在好壞行情各中 8/10、0/1，乙為 1/1、2/10，甲各組都輸，合計卻是 8/11 對 3/11。若好壞各半，重算為 40% 對 60%。",
+          "check": "先在各組內算條件勝率，再用兩組共同權重重新加總。",
+          "refs": [
+            "states",
+            "validation"
+          ]
+        },
+        {
+          "id": "bidask_bounce",
+          "question": "短線反轉是否只因成交在買賣檔之間切換？",
+          "method": "同時計算逐筆成交報酬與同期中價報酬，分離報價不動的區間。",
+          "example": "教學算例｜買賣報價固定 99 和 101，成交 99、101、99，中價始終 100。",
+          "check": "用可成交兩側重算一趟。",
+          "refs": [
+            "book",
+            "spread"
+          ]
+        },
+        {
+          "id": "fill_selection",
+          "question": "只在不利行情成交會留下什麼特徵？",
+          "method": "保留所有同價委託的後續中價，按成交與否比較有向變動。",
+          "example": "教學算例｜買單成交 4 次平均後跌 2，沒成交 6 次平均後漲 1，合併平均 −0.2。",
+          "check": "配對相同排隊時間和價位。",
+          "refs": [
+            "fills",
+            "markout"
+          ]
+        },
+        {
+          "id": "stopping_bias",
+          "question": "看到顯著就停，檢定會被扭曲多少？",
+          "method": "固定停止規則，比較只在終點看一次、獨立重試與相依的累積檢視。獨立重試時可用一減去所有試驗都沒有誤報的機率。",
+          "example": "教學算例｜假設 5 次獨立零效果檢定各誤報 5%，至少一次誤報約 22.62%。",
+          "check": "重看事前停止條件與每次觀察範圍。",
+          "refs": [
+            "protocol",
+            "validation"
+          ]
+        },
+        {
+          "id": "regime_known",
+          "question": "牛熊分段的結束日何時才知道？",
+          "method": "區分事後分段日和線上可辨識日，移除兩者之間無法即時知道的標籤。",
+          "example": "教學算例｜低點在第 8 日，第 13 日才滿足確認條件，前推等於偷用 5 天資訊。",
+          "check": "逐日截斷資料重算當時狀態。",
+          "refs": [
+            "states",
+            "clock"
+          ]
+        },
+        {
+          "id": "data_outlier",
+          "question": "唯一賺錢的一根尖刺能否真的成交？",
+          "method": "追查同一場所的成交、深度與最小數量，並列保留與不採用該筆的結果。",
+          "example": "教學算例｜尖刺成交 0.01 枚，假設整筆 5 枚都能賣在高點，要求數量為該成交的 500 倍。",
+          "check": "確認報價來源與當時有效委託。",
+          "refs": [
+            "context",
+            "book"
+          ]
+        },
+        {
+          "id": "crash_feedback",
+          "question": "1987 年股災提醒我們，按跌幅調整避險會帶來什麼回饋風險？",
+          "method": "將每一輪價格下跌後新增的機械賣量，對照該輪仍可承接的買量。",
+          "example": "教學算例｜首輪需賣 80、可承接 100，次輪需賣 90、只剩 60，次輪缺口 30。",
+          "check": "區分首次衝擊與後續被迫調整。",
+          "refs": [
+            "crash",
+            "impact"
+          ]
+        },
+        {
+          "id": "cross_pair_leak",
+          "question": "同一時刻不同幣種可以隨機分到訓練與測試嗎？",
+          "method": "對未來市場預測按整個決策時刻切分，同時檢查共享市場特徵與標籤期間。",
+          "example": "教學算例｜同分鐘 50 種幣，若 40 種未來報酬已拿去訓練，另 10 種就不再模擬當刻未知的市場。",
+          "check": "檢查跨幣特徵時間戳與各折標籤末端。",
+          "refs": [
+            "skpit",
+            "split"
+          ]
+        },
+        {
+          "id": "train_serve_skew",
+          "question": "離線回放正常，線上模型異常，如何查兩端輸入尺度？",
+          "method": "用同一時刻的原始輸入逐欄對照訓練和服務端計算值，先查單位與缺值。",
+          "example": "教學算例｜漲幅 2% 在訓練端存 0.02、服務端存 2，尺度差 100 倍。",
+          "check": "以同一資料快照核對欄位順序、單位、缺值和轉換前後值。",
+          "refs": [
+            "mlops",
+            "monitor"
+          ]
+        },
+        {
+          "id": "prediction_collapse",
+          "question": "模型每次都回應，怎麼發現預測已退化成常數？",
+          "method": "按版本記錄預測值的分散程度、獨特值數與輸入變化，另列預設回傳。",
+          "example": "教學算例｜500 次都回傳 0.5，輸出變異數為 0，但原始特徵有 320 組不同組合。",
+          "check": "查快取鍵、缺值分支與顯示精度。",
+          "refs": [
+            "monitor",
+            "mlops"
+          ]
+        },
+        {
+          "id": "selective_labels",
+          "question": "只在採納模型建議後才有標籤會產生什麼偏誤？",
+          "method": "區分所有時點可觀察的方向標籤與僅成交後才知道的實際交易結果。",
+          "example": "教學算例｜100 次預測有 15 次採納，15 筆有紀錄的成交成本無法代表其他 85 筆。",
+          "check": "比較全樣本方向表現與採納樣本成交表現。",
+          "refs": [
+            "mlops",
+            "validation"
           ]
         }
       ]

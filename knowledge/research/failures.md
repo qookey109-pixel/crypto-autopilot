@@ -10,7 +10,7 @@
 
 ## 常常猜對，為什麼仍然虧錢？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 把方向命中、成交比例和每筆淨損益分開。依實際交易次數算平均獲利與平均損失，並核對費用是否已扣。
 
@@ -18,13 +18,15 @@
 
 **核對方式**　優先查看損失尾端、跳空與連續虧損。方向命中率不能代替資金曲線。
 
+**判讀限制**　沒有損失幅度和費用資料時，僅靠命中筆數算不出期望淨利。
+
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-cluster_loss"></a>
 
 ## 平均每筆賺錢，為什麼帳戶大幅虧損？
 
-[回基本條目](paths.md#basics)
+**既有研究結果** · [回導讀](paths.md#path-basics)
 
 檢查訊號是否同時出現。按實際投入金額加權，依同期可用部位重建每日淨值，分開檢視沒拿到資金的機會。
 
@@ -32,13 +34,15 @@
 
 **核對方式**　先檢查同時急跌時的資金分配與複利，再比較訊號與隨機時點。這些數字只適用於該次歷史試驗。
 
+**判讀限制**　不能把逐筆平均當成同時投入有限本金後的五年成長率。
+
 延伸查閱　[急跌反彈原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#急跌後買反彈) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
 <a id="note-grid_lock"></a>
 
 ## 網格獲利，為什麼沒有通過比較？
 
-[回基本條目](paths.md#basics)
+**既有研究結果** · [回導讀](paths.md#path-basics)
 
 將網格與同期間持有相同資產並列。查看跌出下界後，有多少資金被舊庫存占用，以及資產重新回到交易區間要多久。
 
@@ -46,13 +50,15 @@
 
 **核對方式**　分辨已實現配對收益、庫存市值變動和基準差異。不能把同一批持倉算成多次可用本金。
 
+**判讀限制**　不能省略持有對照與實際回撤，只引用網格正報酬。
+
 延伸查閱　[重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
 <a id="note-cost_reversal"></a>
 
 ## 一般費用下獲利，成本加壓後還成立嗎？
 
-[回基本條目](paths.md#basics)
+**既有研究結果** · [回導讀](paths.md#path-basics)
 
 固定成交時序，只改預先規定的成本情境，檢查是否由正轉負。保留交易所、結算幣別和兩腿的成交資料。
 
@@ -60,13 +66,15 @@
 
 **核對方式**　年度報酬與全期加壓結果要分開列。這筆紀錄不能當成其他交易所的證據，也不能事後降低成本門檻。
 
+**判讀限制**　該成本結果限定原兩個場所與研究期間，不適用於其他組合。
+
 延伸查閱　[跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
 <a id="note-regime_decay"></a>
 
 ## 早期有效，換一段時間為什麼失效？
 
-[回基本條目](paths.md#basics)
+**既有研究結果** · [回導讀](paths.md#path-basics)
 
 拆成每期排名能力、成交覆蓋、成本、市場方向與波動。先確認特徵分布和交易條件的變動，再決定能否解釋落差。
 
@@ -74,13 +82,15 @@
 
 **核對方式**　分年和分行情報告結果，記錄無法判明的原因。已用過的年份不能因更名而恢復為未見資料。
 
+**判讀限制**　年份間表現改變不代表已辨識單一失效原因。
+
 延伸查閱　[排名模型後續紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#學習排名的第二次測試) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
 <a id="note-replay_divergence"></a>
 
 ## 同一條規則回測有利，模擬卻沒賺到，先查哪裡？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 以決策時間和商品逐筆配對，從第一筆分歧往後查。依序比對資料可得時間、訊號、委託有效期、實際成交量與成本，避免只拿期末報酬互相比。
 
@@ -88,13 +98,15 @@
 
 **核對方式**　另外統計盤整與趨勢行情的未成交比例，行情分類限用當時資訊。若資料、資金與成本無法對齊，先標示不可比較。
 
+**判讀限制**　若兩邊原始輸入已有差異，不能先歸咎於成交模型。
+
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-frozen_feed"></a>
 
 ## 價格一直沒變，是極度安靜還是行情斷線？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 對照最後事件時間、最後接收時間、序號連續性、成交及心跳。連線仍在不保證訂閱市場有更新。資料停滯與有完整報價而無成交須分開。
 
@@ -102,13 +114,15 @@
 
 **核對方式**　保留原時點與到達時點，重播斷線、亂序及重送。缺段維持未知，重取快照後重建所需窗口，不得倒填成當時可見訊號。
 
+**判讀限制**　停止更新與市場沒有成交需由序號或其他可用性證據分辨。
+
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 <a id="note-survivor_universe"></a>
 
 ## 只拿今天還在交易的幣回測，會漏掉哪一類失敗？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 逐日重建當時已上市、可交易且符合事前流動性規則的集合。停牌、改名、換幣、下架與資料源消失分別記錄。事後才知道的存活資訊不能決定當時名單。
 
@@ -116,19 +130,23 @@
 
 **核對方式**　對比當時名單與現存名單，標出差異來自哪天哪一幣。下架卻沒有可靠成交價時做敏感度區間，不能一律當成零損失或完全歸零。
 
+**判讀限制**　缺少當時可交易名單時，只能報告受限樣本。
+
 延伸查閱　[策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
 <a id="note-threshold_churn"></a>
 
 ## 策略在趨勢和盤整之間一直切換，怎麼找出代價？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 記下每次跨過門檻的時間，另計切換後第一段、穩定段和立刻切回的結果。測試不同進出門檻或連續確認時，必須同時計入多等幾根才辨識的代價。
 
 > 假設趨勢門檻為 25，觀測值依序 24、26、24、26、24，單一門檻產生四次切換。假設原為盤整，進入用 27、退出用 23，這段完全不切換，也可能錯過真突破。
 
 **核對方式**　把兩組門檻都列入試驗次數。逐段比較交易成本、反應延遲與漏掉的趨勢，門檻只作示範，不能用同段資料挑完再報喜。
+
+**判讀限制**　降低切換次數可能增加轉向延遲，不能只看少付的費用。
 
 延伸查閱　[平均趨向指標](../entries/indicator/adx.md) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
@@ -323,6 +341,198 @@
 **判讀限制**　混用不同通道語義會累積虛假深度。
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
+
+<a id="note-bar_origin"></a>
+
+## K 線起算分鐘平移後形態還在嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+從同一批細粒度資料重組不同起點的等長棒，對齊可決策時刻。
+
+> 教學算例｜每 15 分鐘分棒，起點平移 5 分鐘，原 12 次訊號只剩 3 次在容許窗內重合，重合率 25%。
+
+**核對方式**　列出兩組各自新增和消失的事件。
+
+**判讀限制**　沒有完整底層資料就不能用插值重造高低價。
+
+延伸查閱　[跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-simpson_regime"></a>
+
+## 每種行情都輸，合在一起卻贏，怎麼回事？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+分市場狀態重算條件勝率，再將兩策略標準化到同一組狀態權重。
+
+> 教學算例｜甲在好壞行情各中 8/10、0/1，乙為 1/1、2/10，甲各組都輸，合計卻是 8/11 對 3/11。若好壞各半，重算為 40% 對 60%。
+
+**核對方式**　先在各組內算條件勝率，再用兩組共同權重重新加總。
+
+**判讀限制**　極小分組只能展示構成效應，無法證明真實差異。
+
+延伸查閱　[市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-bidask_bounce"></a>
+
+## 短線反轉是否只因成交在買賣檔之間切換？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+同時計算逐筆成交報酬與同期中價報酬，分離報價不動的區間。
+
+> 教學算例｜買賣報價固定 99 和 101，成交 99、101、99，中價始終 100。
+
+**核對方式**　用可成交兩側重算一趟。
+
+**判讀限制**　用成交價的往返波動當成可實現價差。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [SEC｜成交品質的比較基準](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions/frequently-asked-questions-rule-605-regulation-nms)
+
+<a id="note-fill_selection"></a>
+
+## 只在不利行情成交會留下什麼特徵？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+保留所有同價委託的後續中價，按成交與否比較有向變動。
+
+> 教學算例｜買單成交 4 次平均後跌 2，沒成交 6 次平均後漲 1，合併平均 −0.2。
+
+**核對方式**　配對相同排隊時間和價位。
+
+**判讀限制**　未成交組的後續走勢不是可入帳獲利。
+
+延伸查閱　[成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c) · [成交後價格變化的衡量](https://www.acadian-asset.com/investment-insights/equities/conflicts-of-interest-in-us-equity-order-routing)
+
+<a id="note-stopping_bias"></a>
+
+## 看到顯著就停，檢定會被扭曲多少？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+固定停止規則，比較只在終點看一次、獨立重試與相依的累積檢視。獨立重試時可用一減去所有試驗都沒有誤報的機率。
+
+> 教學算例｜假設 5 次獨立零效果檢定各誤報 5%，至少一次誤報約 22.62%。
+
+**核對方式**　重看事前停止條件與每次觀察範圍。
+
+**判讀限制**　同一序列累積看五次不能直接套獨立公式。
+
+延伸查閱　[Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-regime_known"></a>
+
+## 牛熊分段的結束日何時才知道？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+區分事後分段日和線上可辨識日，移除兩者之間無法即時知道的標籤。
+
+> 教學算例｜低點在第 8 日，第 13 日才滿足確認條件，前推等於偷用 5 天資訊。
+
+**核對方式**　逐日截斷資料重算當時狀態。
+
+**判讀限制**　用整輪最高最低點替過去時刻決定狀態。
+
+延伸查閱　[市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+<a id="note-data_outlier"></a>
+
+## 唯一賺錢的一根尖刺能否真的成交？
+
+**待驗證假說** · [回導讀](paths.md#path-sample_audit)
+
+追查同一場所的成交、深度與最小數量，並列保留與不採用該筆的結果。
+
+> 教學算例｜尖刺成交 0.01 枚，假設整筆 5 枚都能賣在高點，要求數量為該成交的 500 倍。
+
+**核對方式**　確認報價來源與當時有效委託。
+
+**判讀限制**　另一家交易所出現同價不代表原場所可成交。
+
+延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-crash_feedback"></a>
+
+## 1987 年股災提醒我們，按跌幅調整避險會帶來什麼回饋風險？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+將每一輪價格下跌後新增的機械賣量，對照該輪仍可承接的買量。
+
+> 教學算例｜首輪需賣 80、可承接 100，次輪需賣 90、只剩 60，次輪缺口 30。
+
+**核對方式**　區分首次衝擊與後續被迫調整。
+
+**判讀限制**　示例無法證明單一策略造成整場股災。
+
+延伸查閱　[聯準會歷史資料｜1987 股災](https://www.federalreservehistory.org/essays/stock-market-crash-of-1987) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-cross_pair_leak"></a>
+
+## 同一時刻不同幣種可以隨機分到訓練與測試嗎？
+
+**定義與計算** · [回導讀](paths.md#path-ensemble_audit)
+
+對未來市場預測按整個決策時刻切分，同時檢查共享市場特徵與標籤期間。
+
+> 教學算例｜同分鐘 50 種幣，若 40 種未來報酬已拿去訓練，另 10 種就不再模擬當刻未知的市場。
+
+**核對方式**　檢查跨幣特徵時間戳與各折標籤末端。
+
+**判讀限制**　若問題是同時點缺值插補，應另定任務與可見資料。
+
+延伸查閱　[scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+<a id="note-train_serve_skew"></a>
+
+## 離線回放正常，線上模型異常，如何查兩端輸入尺度？
+
+**定義與計算** · [回導讀](paths.md#path-ensemble_audit)
+
+用同一時刻的原始輸入逐欄對照訓練和服務端計算值，先查單位與缺值。
+
+> 教學算例｜漲幅 2% 在訓練端存 0.02、服務端存 2，尺度差 100 倍。
+
+**核對方式**　以同一資料快照核對欄位順序、單位、缺值和轉換前後值。
+
+**判讀限制**　不同市場或不同時間的樣本不能直接逐欄相減。
+
+延伸查閱　[Google｜模型上線前後的資料差異](https://developers.google.com/machine-learning/guides/rules-of-ml/) · [Google｜資料與預測監測](https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring)
+
+<a id="note-prediction_collapse"></a>
+
+## 模型每次都回應，怎麼發現預測已退化成常數？
+
+**待驗證假說** · [回導讀](paths.md#path-ensemble_audit)
+
+按版本記錄預測值的分散程度、獨特值數與輸入變化，另列預設回傳。
+
+> 教學算例｜500 次都回傳 0.5，輸出變異數為 0，但原始特徵有 320 組不同組合。
+
+**核對方式**　查快取鍵、缺值分支與顯示精度。
+
+**判讀限制**　四捨五入後相同不能證明原始分數沒有變化。
+
+延伸查閱　[Google｜資料與預測監測](https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring) · [Google｜模型上線前後的資料差異](https://developers.google.com/machine-learning/guides/rules-of-ml/)
+
+<a id="note-selective_labels"></a>
+
+## 只在採納模型建議後才有標籤會產生什麼偏誤？
+
+**待驗證假說** · [回導讀](paths.md#path-ensemble_audit)
+
+區分所有時點可觀察的方向標籤與僅成交後才知道的實際交易結果。
+
+> 教學算例｜100 次預測有 15 次採納，15 筆有紀錄的成交成本無法代表其他 85 筆。
+
+**核對方式**　比較全樣本方向表現與採納樣本成交表現。
+
+**判讀限制**　未採納部位的真實滑價無法從行情直接還原。
+
+延伸查閱　[Google｜模型上線前後的資料差異](https://developers.google.com/machine-learning/guides/rules-of-ml/) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
 ## 查回既有未通過紀錄
 

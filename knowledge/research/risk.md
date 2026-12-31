@@ -10,7 +10,7 @@
 
 ## 如何把停損距離換成可承受的部位？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先標示交易假設失效的位置。線性商品每單位預估損失為進場與停損價差的絕對值乘合約乘數，再加費用與滑價準備。將損失預算除以每單位損失，依數量步長向下取整。
 
@@ -18,13 +18,15 @@
 
 **核對方式**　再受可用資金、槓桿上限、最小交易額與流動性限制。跳空可使損失超過預算，低於最小量時不可向上湊單。
 
+**判讀限制**　停損距離為零或數量低於可成交下限時，不能把公式結果直接取整放大。
+
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [平均真實波幅](../entries/indicator/atr.md)
 
 <a id="note-split_exit"></a>
 
 ## 分兩批退出，整筆如何計算報酬風險比？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 以最初整筆預估損失作為 1R。按各批實際數量加權，同時計入尚未退出的風險。近端目標與跟隨趨勢的移動保護可分開比較。
 
@@ -32,13 +34,15 @@
 
 **核對方式**　第一批成交後要下修剩餘保護量。未了結的第二批不能以尚未到達的目標價入帳。
 
+**判讀限制**　不同批次若改用各自退出時的剩餘風險當分母，就無法相加回原始風險。
+
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [吊燈停損](../entries/indicator/chandelier_exit.md) · [矩形（箱型）](../entries/chart_pattern/rectangle.md)
 
 <a id="note-shared_exposure"></a>
 
 ## 不同幣種是否其實承擔同一項風險？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 按計價資產、主要市場因子、交易場所和擔保品分組。比較單筆風險合計、同向急跌和共同流動性枯竭時的資金需求。
 
@@ -46,13 +50,15 @@
 
 **核對方式**　尚在等待的委託也可能同時成交。對沖若只能完成單邊，另外列出未抵銷的淨曝險。
 
+**判讀限制**　同方向持倉背後的共同因子可能在壓力期間突然升高。
+
 延伸查閱　[投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
 
 <a id="note-equity_drawdown"></a>
 
 ## 資產跌了兩成，回本需要漲多少？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先扣除外部存提款的影響，並讓權益反映未平倉損益及成本。每期回撤幅度為 1 減去當期權益除以截至當時的正峰值，最大回撤取全期最大值。
 
@@ -60,13 +66,15 @@
 
 **核對方式**　同時記錄高點、低點、回到原峰值的日期。期末尚未回復就保留未回復狀態。權益降至零時不能計算有限的回本漲幅。
 
+**判讀限制**　新入金使帳面回到高點，不表示原有資產已收復跌幅。
+
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
 <a id="note-excursion_window"></a>
 
 ## 曾經有多少浮盈或浮虧？多空的 MFE 和 MAE 怎麼算？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 先固定實際持倉窗口。令 E 為成交價、H 和 L 為持倉中最高和最低。多方的最大有利變動 MFE 為 max(0,H−E)，最大不利變動 MAE 為 max(0,E−L)。空方兩式互換，皆以正數記幅度。
 
@@ -74,13 +82,15 @@
 
 **核對方式**　先排除進場前與出場後的極值。只有整棒高低、無法確定先後時報上下界。分批及反向成交要切段，價格變動與帳戶費後損益分列。
 
+**判讀限制**　不知道成交落在棒內哪一刻時，不能把整根振幅都算入持倉經歷。
+
 延伸查閱　[持倉期間的有利與不利變動](https://il.tradingview.com/support/solutions/43000681735/) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-giveback"></a>
 
 ## 浮盈很大卻小賺出場，問題在停利嗎？
 
-[回基本條目](paths.md#basics)
+**待驗證假說** · [回導讀](paths.md#path-basics)
 
 固定部位且 MFE 大於零時，用已實現的方向價差除以 MFE 表示捕捉比例。另記第一次到達指定幅度所花時間，以及高點到出場的回吐。不能把事後最大浮盈當成可成交目標。
 
@@ -88,13 +98,15 @@
 
 **核對方式**　比較原出場、固定時間出場與預先鎖定的移動停損。沿每一條路徑重播，不能只改贏家。若從未浮盈，捕捉比例留空並保留虧損。
 
+**判讀限制**　歷史最高浮盈只能回顧，未必有足夠深度讓整筆退出。
+
 延伸查閱　[持倉期間的有利與不利變動](https://il.tradingview.com/support/solutions/43000681735/) · [吊燈停損](../entries/indicator/chandelier_exit.md) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py)
 
 <a id="note-gap_stress"></a>
 
 ## 黑天鵝時跳過停損，帳面風險會差多少？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 分開觸發價、首個可成交報價與實際成交均價。假設連續報價中斷、深度蒸發及相關部位同時承壓，逐項改變一個條件，再做聯合壓力測試。情境幅度不代表發生機率。
 
@@ -102,19 +114,23 @@
 
 **核對方式**　輸出原風險、已知成交損失、未成交量和最差可觀測價格。限價未成交與市價滑價分開，沒有報價時不假造平倉。
 
+**判讀限制**　設定保護價不等於該價位有足量對手單。
+
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
 <a id="note-quote_depeg"></a>
 
 ## 報價穩定幣脫鉤，幣價上漲等於美元獲利嗎？
 
-[回基本條目](paths.md#basics)
+**定義與計算** · [回導讀](paths.md#path-basics)
 
 令資產兌穩定幣的價格乘以該穩定幣兌美元的同期價格，將持倉與閒置現金一起重估。另列可兌換深度、平台提領限制和來源延遲。
 
 > 某幣由 100 漲到 105 單位穩定幣，穩定幣從 1 美元跌到 0.90。換算後由 100 變成 94.50 美元，報價漲 5%，美元估值反而跌 5.5%。
 
 **核對方式**　用另一個可觀察報價交叉核對時間和價差。若換匯市場停擺，只報情境區間並標明估值缺口，不能假定隨時能按面額兌換。
+
+**判讀限制**　換匯時間錯開或兌換暫停時，帳面美元等值未必能變現。
 
 延伸查閱　[穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
@@ -725,3 +741,323 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　不同標的相抵後金額很小也可能有市場風險。
 
 延伸查閱　[投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency)
+
+<a id="note-risk_contribution"></a>
+
+## 各投一半的資產，風險也各占一半嗎？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+以兩資產零相關為例，分別計算權重平方乘變異數，再除以兩項合計，得到各自對總變異數的貢獻比例。
+
+> 教學算例｜等權兩資產波動 10% 和 30%，變異數貢獻為 0.0025 與 0.0225，後者占 90%。
+
+**核對方式**　加入相關性時要還原協方差項。
+
+**判讀限制**　此例的獨立貢獻比例不能直接套用高度相關幣種。
+
+延伸查閱　[AQR｜風險平價](https://www.aqr.com/-/media/AQR/Documents/Insights/White-Papers/Understanding-Risk-Parity.pdf#page=5) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-peak_window"></a>
+
+## 最大回撤期間，哪個部位拖累最多？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+先找組合高峰與後續谷底，再按相同兩個時點分解各部位損益。
+
+> 教學算例｜組合 200 降到 170，甲虧 40、乙賺 10，回撤 15%，甲拖累 20 個百分點。
+
+**核對方式**　對齊所有資產快照與入出金。
+
+**判讀限制**　把各幣不同時點的最大跌幅相加。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-factor_neutral"></a>
+
+## 美元中性的多空組合為何仍受大盤影響？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+分別以帶方向的名目乘事前市場敏感度，合計市場等效名目。
+
+> 教學算例｜多 100 的敏感度 1.5，空 100 的敏感度 0.6，淨美元零但市場等效多 90。
+
+**核對方式**　分別報告美元中性與因子中性。
+
+**判讀限制**　估計窗口改變時敏感度可能不穩。
+
+延伸查閱　[AQR｜市場曝險與主動報酬](https://www.aqr.com/Insights/Research/Trade-Publication/Alpha-Transfer-in-a-Hedge-Fund-World) · [CFA Institute｜避險基金的策略分類](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2018/rf-v2018-n1-1.pdf#page=36)
+
+<a id="note-vol_scaling"></a>
+
+## 波動率目標如何改變兩個月的曝險？
+
+**定義與計算** · [回導讀](paths.md#path-account_audit)
+
+以相同年化尺度的目標波動除以事前預估波動，只作理論比例比較。
+
+> 教學算例｜目標波動假設為 10%，預估波動從 20% 增至 40%，比例從 0.5 降為 0.25。
+
+**核對方式**　用決策前可得的估計值重算。
+
+**判讀限制**　突發跳空可使實際風險遠高於目標。
+
+延伸查閱　[AQR｜跨市場趨勢研究](https://www.aqr.com/insights/research/journal-article/a-century-of-evidence-on-trend-following-investing) · [AQR｜風險平價](https://www.aqr.com/-/media/AQR/Documents/Insights/White-Papers/Understanding-Risk-Parity.pdf#page=5)
+
+<a id="note-linear_exposure"></a>
+
+## 線性合約的張數怎麼換成報價幣曝險？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+以張數乘每張代表幣量得到標的數量，再乘指定估值價。
+
+> 教學算例｜40 張每張 0.01 BTC，估價 25,000 USDT，名目 10,000 USDT。
+
+**核對方式**　對照規格的數量欄究竟是張還是幣。
+
+**判讀限制**　固定美元面額合約不能沿用固定幣量。
+
+延伸查閱　[Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract) · [Bybit｜初始保證金](https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract)
+
+<a id="note-inverse_basis"></a>
+
+## 反向合約分兩次成交，持倉均價怎麼算？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+將合計美元面額除以各筆面額換得的幣量總和。
+
+> 教學算例｜等面額各 100，在 100 與 200 成交，均價 200÷1.5 約 133.33。
+
+**核對方式**　核對按各筆分開算的退出損益。
+
+**判讀限制**　用算術平均 150 會高估此例成本。
+
+延伸查閱　[Bybit 反向合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-Inverse-Contracts) · [Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract)
+
+<a id="note-reserve_orders"></a>
+
+## 沒有新成交，可用保證金為什麼變少？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+從符合資格的權益扣除持倉需求、有效委託預留與其他凍結項目。
+
+> 教學算例｜權益 900，持倉占 300，掛單預留 120，其他凍結 20，剩 460。
+
+**核對方式**　撤單確認後再看預留是否釋放。
+
+**判讀限制**　互斥委託可能淨額計提，不能盲加每張單。
+
+延伸查閱　[Bybit｜初始保證金](https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract) · [Bybit｜分級維持保證金](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)
+
+<a id="note-haircut_shock"></a>
+
+## 抵押品市價沒跌，折算價值為何縮水？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+將合格數量乘估值價與認列比例，單列折扣變動的影響。
+
+> 教學算例｜抵押品市值 800，認列比例從 90% 降到 75%，可認列價值減少 120。
+
+**核對方式**　鎖定相同市價重算兩套折扣。
+
+**判讀限制**　抵押認列率與借貸清算門檻是不同參數。
+
+延伸查閱　[FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-partial_liq"></a>
+
+## 只平掉一部分就能解除追繳嗎？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+假設允許部分減倉。將已平部分的損益由浮動改為已實現，同價時總權益只因費用改變，再重算維持需求。
+
+> 教學算例｜權益 95，原需求 100，減倉後需求 70、另付 4，剩餘緩衝為 21。
+
+**核對方式**　查減倉數量、級距與實際扣款。
+
+**判讀限制**　市場繼續移動時不能保證一次就恢復。
+
+延伸查閱　[Bybit｜清算流程與保證金模式](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process) · [Bybit｜分級維持保證金](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)
+
+<a id="note-bankruptcy_gap"></a>
+
+## 觸發清算與保證金耗盡之間差了什麼？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+以同一逐倉線性多單分列維持門檻與簡化權益歸零點。
+
+> 教學算例｜1 枚入場 100，保證金 40，假設維持額固定 5，權益剩 5 時價格 65，歸零時 60。
+
+**核對方式**　將兩價分別代回權益式。
+
+**判讀限制**　實際維持額若隨價格變動就需重算，兩者皆非保證成交價。
+
+延伸查閱　[Bybit｜破產價格](https://www.bybit.com/en/help-center/article/Bankruptcy-Price-Perpetual-and-Expiry-Contracts) · [Bybit｜清算流程與保證金模式](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process)
+
+<a id="note-insurance_gap"></a>
+
+## 保險基金在清算差額中承擔哪一段？
+
+**定義與計算** · [回導讀](paths.md#path-settlement_audit)
+
+對線性多方比較接管後平倉價和破產價，只估低於破產價的缺口。
+
+> 教學算例｜破產參考 80，實際處理 3 枚於 78，未計費缺口 6。
+
+**核對方式**　核對處理方向、合約乘數及平台結算規則。
+
+**判讀限制**　不能把觸發價到成交價的全部差額都算成基金支出。
+
+延伸查閱　[Bybit｜保險基金](https://www.bybit.com/en/help-center/article/Insurance-Fund) · [Bybit｜破產價格](https://www.bybit.com/en/help-center/article/Bankruptcy-Price-Perpetual-and-Expiry-Contracts)
+
+<a id="note-counterparty_chain"></a>
+
+## 2008 年機構困境如何透過交易對手傳遞？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+按可執行的抵銷集合，從正向重置成本扣掉可取得的合格抵押品。
+
+> 教學算例｜應收 70、同一可抵銷集合應付 25、有效抵押 30，剩餘曝險 15。
+
+**核對方式**　另算完全不能抵銷時的結果 40。
+
+**判讀限制**　不同法律主體的債權不能任意互抵。
+
+延伸查閱　[聯準會歷史資料｜金融危機中的機構風險](https://www.federalreservehistory.org/essays/support-for-specific-institutions) · [聯準會｜LTCM 與交易對手](https://www.federalreserve.gov/boarddocs/testimony/1998/19981001.htm)
+
+<a id="note-margin_spiral"></a>
+
+## 提高保證金如何放大去槓桿壓力？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+固定可支用擔保額，以兩套假設保證金率反推可支撐名目上限。
+
+> 教學算例｜擔保額 100，要求由 10% 變 20%，簡化上限由 1,000 降到 500。
+
+**核對方式**　另計減倉帶來的價格衝擊與額外虧損。
+
+**判讀限制**　不能用簡化比例替代實際分級計算。
+
+延伸查閱　[BIS｜2020 年 3 月槓桿與追繳](https://www.bis.org/publications/bulletin-2-leverage-and-margin-spirals-fixed-income-markets-during-covid-19-crisis) · [Bybit｜分級維持保證金](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)
+
+<a id="note-ldi_duration"></a>
+
+## 2022 年英國 LDI 事件中，負債改善為何仍可能缺現金？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+把長期負債現值變動和當日衍生品追繳分到兩張表，逐一核對支付時點。
+
+> 教學算例｜負債現值少 120，當日需補 35，手上可用 20，現金仍差 15。
+
+**核對方式**　查是否能在到期前調入其他資產。
+
+**判讀限制**　現值下降不會自動變成當日入帳現金。
+
+延伸查閱　[英格蘭銀行｜2022 年金融穩定報告](https://www.bankofengland.co.uk/financial-stability-report/2022/december-2022) · [BIS｜2020 年 3 月槓桿與追繳](https://www.bis.org/publications/bulletin-2-leverage-and-margin-spirals-fixed-income-markets-during-covid-19-crisis)
+
+<a id="note-collateral_lag"></a>
+
+## 擔保品已在路上，為何仍可能來不及？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+以最後交付時間為界，只計已到帳且被接收的資產，另報在途額。
+
+> 教學算例｜14 時須補 60，13 時已到帳 25，另 50 要到 15 時才到，截止仍缺 35。
+
+**核對方式**　核對結算日曆、轉帳確認與接收時間。
+
+**判讀限制**　提交轉帳申請不等於對方已認列。
+
+延伸查閱　[英格蘭銀行｜2022 年金融穩定報告](https://www.bankofengland.co.uk/financial-stability-report/2022/december-2022) · [Bybit｜清算流程與保證金模式](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process)
+
+<a id="note-deposit_duration"></a>
+
+## 長期資產對上隨時可提負債，壓力從哪裡來？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+把到期可收回金額與今天可賣價格分列，按短期付款額換算需處分的面額。
+
+> 教學算例｜每 100 面額今天只能賣 90，為支付 45 需處分面額 50，差 5。
+
+**核對方式**　核對已實現處分與剩餘未實現變化。
+
+**判讀限制**　單憑帳面折價無法確定實際被迫出售規模。
+
+延伸查閱　[聯準會｜矽谷銀行檢討](https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm) · [英格蘭銀行｜2022 年金融穩定報告](https://www.bankofengland.co.uk/financial-stability-report/2022/december-2022)
+
+<a id="note-collateral_chain"></a>
+
+## 多個借貸池共用抵押品時，清算怎麼連鎖？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+對同一跌幅同步重估各池健康係數，將新進入清算區間的數量分批統計。
+
+> 教學算例｜兩池初始係數 1.1 與 1.3，若抵押品跌 15% 且債務不變，變為 0.935 與 1.105。
+
+**核對方式**　再分開檢查實際可清算比例與可承接量。
+
+**判讀限制**　跌破門檻不表示全部抵押品已被賣出。
+
+延伸查閱　[FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-tail_mean"></a>
+
+## 最差一成損失的平均有何用處？
+
+**定義與計算** · [回導讀](paths.md#path-stress_audit)
+
+排序同期間損失，依事前約定取最差一成平均，和分位門檻分開報告。
+
+> 教學算例｜20 個等權情境最差兩筆損失 12 與 30，這兩筆的平均損失為 21。
+
+**核對方式**　樣本數不能整除時先指定邊界權重。
+
+**判讀限制**　少量情境的樣本均值不是尾端損失上限。
+
+延伸查閱　[巴塞爾委員會｜尾端風險諮詢文件](https://www.bis.org/publications/201412-consultation-fundamental-review-trading-book-outstanding-issues.pdf#page=23) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
+
+<a id="note-reverse_stress"></a>
+
+## 反向壓力測試怎麼找出失去支付能力的條件？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+先固定不可低於的現金需求，反求單一資產跌到何處將耗盡緩衝。
+
+> 教學算例｜可用現金 20、可賣資產 100，需付 95，忽略摩擦時資產跌 25% 剛好打平。
+
+**核對方式**　再加入折價與到帳延遲重算。
+
+**判讀限制**　找到臨界跌幅不能推算發生機率。
+
+延伸查閱　[巴塞爾委員會｜尾端風險諮詢文件](https://www.bis.org/publications/201412-consultation-fundamental-review-trading-book-outstanding-issues.pdf#page=23) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-compound_shock"></a>
+
+## 價格下跌與流動性折價一起來，損失能直接相加嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-stress_audit)
+
+先重估剩餘資產，再對可賣部分施加變現折價，按現金需求評估缺口。
+
+> 教學算例｜原值 100，跌 20% 後再折價 15%，只得 68，合計損失 32%。
+
+**核對方式**　檢查市價是否已反映同一流動性折價。
+
+**判讀限制**　重複計入同一衝擊會誇大情境損失。
+
+延伸查閱　[BIS｜2020 年 3 月槓桿與追繳](https://www.bis.org/publications/bulletin-2-leverage-and-margin-spirals-fixed-income-markets-during-covid-19-crisis) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
