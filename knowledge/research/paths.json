@@ -4,7 +4,8 @@
   "evidence": {
     "definition": "定義與計算",
     "hypothesis": "待驗證假說",
-    "record": "既有研究結果"
+    "record": "既有研究結果",
+    "public_case": "公開案例"
   },
   "sections": [
     {
@@ -394,6 +395,1171 @@
           "topic": "vintage_event_control",
           "evidence": "hypothesis",
           "invalid_if": "看完結果才挑最有利的分鐘數，或用最終修訂值重建當時的市場反應。"
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "title": "交易心理學與行為金融學",
+      "focus": "把當時能看到的資訊與決策分開保存，找出可觀察的行為偏差。",
+      "scope": "只比較相同風險與行情，行為差異不足以診斷個人心理。",
+      "example": "教學情境｜兩次 BTC 突破都有追價，一次依原訂規則進場，另一次看到社群消息才臨時加價。",
+      "items": [
+        {
+          "topic": "fomo_gap",
+          "evidence": "hypothesis",
+          "invalid_if": "原規則若採移動上限，須先還原當時動態門檻。"
+        },
+        {
+          "topic": "realize_bias",
+          "evidence": "definition",
+          "invalid_if": "強平及預設到期退出不能當自主偏好。"
+        },
+        {
+          "topic": "anchor_cost",
+          "evidence": "hypothesis",
+          "invalid_if": "實際成本若影響保證金，兩者風險不同。"
+        },
+        {
+          "topic": "revenge_size",
+          "evidence": "hypothesis",
+          "invalid_if": "事件風險不同會混入正常調倉效果。"
+        },
+        {
+          "topic": "winning_streak",
+          "evidence": "hypothesis",
+          "invalid_if": "少量連續觀察不足以推斷長期偏誤。"
+        },
+        {
+          "topic": "selective_search",
+          "evidence": "hypothesis",
+          "invalid_if": "反方資料尚未公開時，缺席不能歸因於選擇性查閱。"
+        },
+        {
+          "topic": "recent_weight",
+          "evidence": "hypothesis",
+          "invalid_if": "若兩次之間有新公告就多了新資訊。"
+        },
+        {
+          "topic": "sunk_cost",
+          "evidence": "hypothesis",
+          "invalid_if": "既有元件有不同可重用價值時須分開評估。"
+        },
+        {
+          "topic": "house_money",
+          "evidence": "hypothesis",
+          "invalid_if": "若提款需求也改變，容許虧損會隨之改變。"
+        },
+        {
+          "topic": "wallet_buckets",
+          "evidence": "definition",
+          "invalid_if": "不同清算池即使合併估值也不能互相補保證金。"
+        },
+        {
+          "topic": "framing_loss",
+          "evidence": "hypothesis",
+          "invalid_if": "圖表比例也改動時無法單獨辨認文字效果。"
+        },
+        {
+          "topic": "herd_origin",
+          "evidence": "hypothesis",
+          "invalid_if": "不同作者也可能引用同一上游資料。"
+        },
+        {
+          "topic": "attention_bias",
+          "evidence": "hypothesis",
+          "invalid_if": "入榜條件本身若是既定策略就混入策略效果。"
+        },
+        {
+          "topic": "default_hold",
+          "evidence": "hypothesis",
+          "invalid_if": "未計切換成本時不能推斷保留舊倉不合理。"
+        },
+        {
+          "topic": "hindsight_revision",
+          "evidence": "definition",
+          "invalid_if": "缺原始時間戳無法驗證修改先後。"
+        },
+        {
+          "topic": "outcome_blind",
+          "evidence": "hypothesis",
+          "invalid_if": "若交易描述已暗示結局，盲評會受污染。"
+        },
+        {
+          "topic": "missed_winner",
+          "evidence": "hypothesis",
+          "invalid_if": "沒有完整略過名單就找不到可靠分母。"
+        },
+        {
+          "topic": "fatigue_clock",
+          "evidence": "hypothesis",
+          "invalid_if": "缺乏作息紀錄不能將時段差直接解釋為疲勞。"
+        },
+        {
+          "topic": "alert_impulse",
+          "evidence": "hypothesis",
+          "invalid_if": "若訊息含新資料，不能當作單純重送。"
+        },
+        {
+          "topic": "rule_exception",
+          "evidence": "definition",
+          "invalid_if": "不能把後來記載的 1,000 上限倒推為早期一定違規。"
+        }
+      ]
+    },
+    {
+      "id": "attribution",
+      "title": "交易決策與績效歸因",
+      "focus": "拆開市場方向、執行價格、投入本金和交易成本。",
+      "scope": "用同一計價幣、時間截點與可用資金比較現貨或模擬帳戶。",
+      "example": "教學情境｜ETH 賺 3%，同期 BTC 漲 5%。先核對入金、費用和持倉比例，再看相對績效。",
+      "items": [
+        {
+          "topic": "clock_excess",
+          "evidence": "definition",
+          "invalid_if": "整日收盤對照盤中交易會混入持倉外波動。"
+        },
+        {
+          "topic": "sell_counter",
+          "evidence": "definition",
+          "invalid_if": "賣出資金再投入的損益應獨立處理。"
+        },
+        {
+          "topic": "flow_twr",
+          "evidence": "definition",
+          "invalid_if": "缺入金前淨值無法精確切段。"
+        },
+        {
+          "topic": "dietz_weight",
+          "evidence": "definition",
+          "invalid_if": "大額入金碰上劇烈波動會降低近似精度。"
+        },
+        {
+          "topic": "capital_mix",
+          "evidence": "definition",
+          "invalid_if": "重複使用同筆資金不能當作多份期初本金。"
+        },
+        {
+          "topic": "compound_active",
+          "evidence": "definition",
+          "invalid_if": "基準期末淨值為零時比值無定義。"
+        },
+        {
+          "topic": "decision_delay",
+          "evidence": "definition",
+          "invalid_if": "決策時間事後補寫會掩蓋實際延遲。"
+        },
+        {
+          "topic": "arrival_cost",
+          "evidence": "definition",
+          "invalid_if": "用最後成交代替中價會混入價差。"
+        },
+        {
+          "topic": "unfilled_value",
+          "evidence": "definition",
+          "invalid_if": "事後挑最高價作截止價會誇大損失。"
+        },
+        {
+          "topic": "plan_size",
+          "evidence": "definition",
+          "invalid_if": "兩種數量穿越不同檔位時僅能作靜態分解。"
+        },
+        {
+          "topic": "factor_residual",
+          "evidence": "hypothesis",
+          "invalid_if": "遺漏規模和動能時剩餘部分仍可能來自因子曝險。"
+        },
+        {
+          "topic": "pnl_bridge",
+          "evidence": "definition",
+          "invalid_if": "平台已含費用時不能再扣一次。"
+        },
+        {
+          "topic": "exit_clock",
+          "evidence": "hypothesis",
+          "invalid_if": "下架後仍假設能交易的固定終點無效。"
+        },
+        {
+          "topic": "cash_effect",
+          "evidence": "definition",
+          "invalid_if": "穩定幣固定按一美元計會漏掉折價。"
+        },
+        {
+          "topic": "numeraire",
+          "evidence": "definition",
+          "invalid_if": "不同匯率截點會引入換匯時差。"
+        },
+        {
+          "topic": "exposure_hour",
+          "evidence": "definition",
+          "invalid_if": "忽略閒置時間不能直接當作全年收益。"
+        },
+        {
+          "topic": "floating_book",
+          "evidence": "definition",
+          "invalid_if": "部位拆分後若成本遺失會破壞可比性。"
+        },
+        {
+          "topic": "selection_cell",
+          "evidence": "definition",
+          "invalid_if": "同一枚幣完整計入多類會重複歸因。"
+        },
+        {
+          "topic": "interaction_cell",
+          "evidence": "definition",
+          "invalid_if": "選擇項已含交互效果時不可再加。"
+        },
+        {
+          "topic": "cohort_cut",
+          "evidence": "definition",
+          "invalid_if": "只在平倉月認列會掩蓋前月波動。"
+        }
+      ]
+    },
+    {
+      "id": "falsification",
+      "title": "策略失效與反方分析",
+      "focus": "把反對理由轉成能在下一段資料驗證的條件。",
+      "scope": "只在開發樣本檢查，固定成本、可交易名單與觀察期。",
+      "example": "教學情境｜反方擋下兩筆虧損，也錯過一筆大漲，先核對被攔下的全部損益。",
+      "items": [
+        {
+          "topic": "veto_payoff",
+          "evidence": "hypothesis",
+          "invalid_if": "只留擋對的事件會抹去否決代價。"
+        },
+        {
+          "topic": "veto_overlap",
+          "evidence": "definition",
+          "invalid_if": "同一訊號用不同時間戳會低估重合。"
+        },
+        {
+          "topic": "remove_component",
+          "evidence": "hypothesis",
+          "invalid_if": "兩版調參次數不同會混入搜尋優勢。"
+        },
+        {
+          "topic": "local_surface",
+          "evidence": "hypothesis",
+          "invalid_if": "週期跨過結算時點可能另有機制。"
+        },
+        {
+          "topic": "fee_ceiling",
+          "evidence": "definition",
+          "invalid_if": "費用會改變成交決策時，固定成交假設失效。"
+        },
+        {
+          "topic": "lag_break",
+          "evidence": "hypothesis",
+          "invalid_if": "同時平移進出兩端會測到不同市場區間。"
+        },
+        {
+          "topic": "quote_jitter",
+          "evidence": "hypothesis",
+          "invalid_if": "擾動後高低價關係不合理的 K 線不能用。"
+        },
+        {
+          "topic": "missing_bounds",
+          "evidence": "definition",
+          "invalid_if": "整段漏收且訊號總數未知時無法界定。"
+        },
+        {
+          "topic": "venue_replica",
+          "evidence": "hypothesis",
+          "invalid_if": "把甲所行情拿來填乙所缺口會破壞獨立性。"
+        },
+        {
+          "topic": "winner_removal",
+          "evidence": "definition",
+          "invalid_if": "連動前期損益的部位需另重建權益路徑。"
+        },
+        {
+          "topic": "leave_month",
+          "evidence": "hypothesis",
+          "invalid_if": "刪除後重選參數會混入再最佳化效果。"
+        },
+        {
+          "topic": "block_sample",
+          "evidence": "definition",
+          "invalid_if": "相關性跨多塊時仍會低估連虧。"
+        },
+        {
+          "topic": "family_error",
+          "evidence": "definition",
+          "invalid_if": "原始 p 值若忽略時序相依，修正次數也無法補救。"
+        },
+        {
+          "topic": "selection_rank",
+          "evidence": "definition",
+          "invalid_if": "只留冠軍無法重建相對排名。"
+        },
+        {
+          "topic": "negative_input",
+          "evidence": "hypothesis",
+          "invalid_if": "挑最弱的隨機對照會偏袒原特徵。"
+        },
+        {
+          "topic": "time_reverse",
+          "evidence": "hypothesis",
+          "invalid_if": "只看事件時間會漏掉晚發布資料。"
+        },
+        {
+          "topic": "schedule_break",
+          "evidence": "hypothesis",
+          "invalid_if": "若同期僅甲所下架大幣就難以單獨歸因。"
+        },
+        {
+          "topic": "counter_cost",
+          "evidence": "hypothesis",
+          "invalid_if": "不能放空的現貨樣本不適用對稱對照。"
+        },
+        {
+          "topic": "pause_reply",
+          "evidence": "hypothesis",
+          "invalid_if": "看到反彈才選暫停終點會誇大效果。"
+        },
+        {
+          "topic": "mechanism_chain",
+          "evidence": "hypothesis",
+          "invalid_if": "先按跌幅挑事件會倒置條件。"
+        }
+      ]
+    },
+    {
+      "id": "onchain",
+      "title": "鏈上數據與巨鯨行為",
+      "focus": "從交易輸出、地址、實體和歷史標籤還原資金流。",
+      "scope": "區分比特幣未花費輸出與以太坊帳戶，使用當時已知的資料版本。",
+      "example": "教學情境｜一筆 100 BTC 輸入有 90 BTC 是找零，先扣除找零與費用，再查收款方何時被標記。",
+      "items": [
+        {
+          "topic": "change_output",
+          "evidence": "definition",
+          "invalid_if": "多方交易無法只憑金額判定找零。"
+        },
+        {
+          "topic": "utxo_split",
+          "evidence": "definition",
+          "invalid_if": "沒有控制權證據不能直接合併不同地址。"
+        },
+        {
+          "topic": "batch_payout",
+          "evidence": "definition",
+          "invalid_if": "託管地址可由多人共用，地址數不能代替人數。"
+        },
+        {
+          "topic": "label_vintage",
+          "evidence": "definition",
+          "invalid_if": "未保留舊版就無法還原當時的觀測值。"
+        },
+        {
+          "topic": "entity_boundary",
+          "evidence": "definition",
+          "invalid_if": "共用託管設施會誤合不同客戶。"
+        },
+        {
+          "topic": "whale_threshold",
+          "evidence": "hypothesis",
+          "invalid_if": "把分組遷移當作買盤會高估需求。"
+        },
+        {
+          "topic": "round_trip_chain",
+          "evidence": "definition",
+          "invalid_if": "兩邊的地址清單不同時淨額無法對帳。"
+        },
+        {
+          "topic": "turnover_stock",
+          "evidence": "definition",
+          "invalid_if": "餘額劇烈變動時首尾平均會扭曲分母。"
+        },
+        {
+          "topic": "large_share",
+          "evidence": "definition",
+          "invalid_if": "拆單會讓按筆門檻漏掉同一控制方。"
+        },
+        {
+          "topic": "balance_reconcile",
+          "evidence": "definition",
+          "invalid_if": "把 ETH 費用從代幣數量扣除會混用單位。"
+        },
+        {
+          "topic": "gas_actual",
+          "evidence": "definition",
+          "invalid_if": "交易另有資料可用性費用時需分列。"
+        },
+        {
+          "topic": "gas_tip",
+          "evidence": "definition",
+          "invalid_if": "小費上限不代表實際分配金額。"
+        },
+        {
+          "topic": "revert_transfer",
+          "evidence": "definition",
+          "invalid_if": "未上鏈即被丟棄的待處理交易不能照計。"
+        },
+        {
+          "topic": "nonce_replacement",
+          "evidence": "definition",
+          "invalid_if": "不同網路相同序號不能互相覆蓋。"
+        },
+        {
+          "topic": "confirmation_cut",
+          "evidence": "definition",
+          "invalid_if": "不能把同一確認數等同所有鏈的最終性。"
+        },
+        {
+          "topic": "fork_revision",
+          "evidence": "hypothesis",
+          "invalid_if": "只按高度去重可能保留失效交易。"
+        },
+        {
+          "topic": "token_scale",
+          "evidence": "definition",
+          "invalid_if": "精度未知不能直接假設為 18。"
+        },
+        {
+          "topic": "symbol_collision",
+          "evidence": "definition",
+          "invalid_if": "包裝代幣未核對兌付條件不能視為一比一。"
+        },
+        {
+          "topic": "allowance_balance",
+          "evidence": "definition",
+          "invalid_if": "重設授權會覆寫前值，歷次額度不可累加。"
+        },
+        {
+          "topic": "coin_days",
+          "evidence": "definition",
+          "invalid_if": "冷錢包搬遷也會重設幣齡，不能直接推論賣出。"
+        },
+        {
+          "topic": "dormancy_mean",
+          "evidence": "definition",
+          "invalid_if": "零花費量的期間應留空，不能當成新幣活躍。"
+        },
+        {
+          "topic": "spent_ratio",
+          "evidence": "definition",
+          "invalid_if": "形成時價格未必是持有者實際成本。"
+        },
+        {
+          "topic": "realized_cap",
+          "evidence": "definition",
+          "invalid_if": "無法花費的資產可能仍被列入估計。"
+        },
+        {
+          "topic": "value_ratio",
+          "evidence": "definition",
+          "invalid_if": "自由流通市值除以全供給成本會錯配母體。"
+        },
+        {
+          "topic": "aging_cohort",
+          "evidence": "definition",
+          "invalid_if": "實體平均幣齡分組無法用單筆輸出硬切重現。"
+        }
+      ]
+    },
+    {
+      "id": "derivatives",
+      "title": "衍生品、槓桿與清算機制",
+      "focus": "分開計算損益、逐次結算、保證金和強制減倉。",
+      "scope": "費率、階梯與倍數均為假設。派網四篇說明依官方搜尋摘要核對，其他場所的例子僅適用各自契約。",
+      "example": "教學情境｜同樣是 BTC 部位，線性合約以 USDT 記帳，反向合約以 BTC 記帳。先換到共同計價單位。",
+      "items": [
+        {
+          "topic": "mark_last",
+          "evidence": "definition",
+          "invalid_if": "拿最後成交直接判斷強平會誤判觸發時間。"
+        },
+        {
+          "topic": "perp_premium",
+          "evidence": "definition",
+          "invalid_if": "單點中價不能還原平台資金費率公式。"
+        },
+        {
+          "topic": "funding_payer",
+          "evidence": "definition",
+          "invalid_if": "帳戶收支已有正負號時不能再次反轉。"
+        },
+        {
+          "topic": "funding_clock",
+          "evidence": "definition",
+          "invalid_if": "一律每天算三次會漏掉短間隔產品。"
+        },
+        {
+          "topic": "funding_position",
+          "evidence": "definition",
+          "invalid_if": "期末部位乘全期費率會低估早期曝險。"
+        },
+        {
+          "topic": "funding_estimate",
+          "evidence": "hypothesis",
+          "invalid_if": "只存最終費率無法驗證早期預估。"
+        },
+        {
+          "topic": "annual_carry",
+          "evidence": "definition",
+          "invalid_if": "費率會換向，換算值不能視為未來收入。"
+        },
+        {
+          "topic": "dated_basis",
+          "evidence": "definition",
+          "invalid_if": "期限接近零會放大微小報價差。"
+        },
+        {
+          "topic": "calendar_slope",
+          "evidence": "definition",
+          "invalid_if": "追蹤指數不同會混入成分差。"
+        },
+        {
+          "topic": "delivery_spread",
+          "evidence": "definition",
+          "invalid_if": "結算依一段均價時單秒現價無法代表全窗。"
+        },
+        {
+          "topic": "roll_gap",
+          "evidence": "definition",
+          "invalid_if": "跨合約價差不能直接列為已實現收益。"
+        },
+        {
+          "topic": "linear_pnl",
+          "evidence": "definition",
+          "invalid_if": "美元面額不能當標的幣數代入。"
+        },
+        {
+          "topic": "inverse_pnl",
+          "evidence": "definition",
+          "invalid_if": "幣本位損益不可直接和 USDT 金額加總。"
+        },
+        {
+          "topic": "coin_collateral",
+          "evidence": "definition",
+          "invalid_if": "已按美元總權益計算時再加抵押變動會重算。"
+        },
+        {
+          "topic": "margin_return",
+          "evidence": "definition",
+          "invalid_if": "保證金分配不同不能直接比較顯示比率。"
+        },
+        {
+          "topic": "initial_req",
+          "evidence": "definition",
+          "invalid_if": "成本欄若已含預留款不可外加。"
+        },
+        {
+          "topic": "effective_lev",
+          "evidence": "definition",
+          "invalid_if": "權益非正值時倍數失去一般意義。"
+        },
+        {
+          "topic": "cross_pool",
+          "evidence": "definition",
+          "invalid_if": "分幣種資金池或組合抵銷須另建模型。"
+        },
+        {
+          "topic": "isolated_balance",
+          "evidence": "definition",
+          "invalid_if": "自動轉入後只看初始分配會低估投入。"
+        },
+        {
+          "topic": "tiered_margin",
+          "evidence": "definition",
+          "invalid_if": "假設階梯不可推算真實強平價。"
+        },
+        {
+          "topic": "fee_buffer",
+          "evidence": "definition",
+          "invalid_if": "預扣或其他帳戶支付時不能照此扣款。"
+        },
+        {
+          "topic": "stop_race",
+          "evidence": "hypothesis",
+          "invalid_if": "分鐘高低價無法確認兩個事件的順序。"
+        },
+        {
+          "topic": "adl_residual",
+          "evidence": "hypothesis",
+          "invalid_if": "不同場所的減倉順位不能互相套用。"
+        },
+        {
+          "topic": "mixed_fee",
+          "evidence": "definition",
+          "invalid_if": "只知限價單不能認定每筆都是掛單。"
+        },
+        {
+          "topic": "liquidation_sample",
+          "evidence": "hypothesis",
+          "invalid_if": "沒有獨立完整樣本時不能反推全市場金額。"
+        }
+      ]
+    },
+    {
+      "id": "microstructure",
+      "title": "市場微結構與流動性",
+      "focus": "檢查交易規格、排隊、報價品質與鏈上池的價格影響。",
+      "scope": "分清逐筆委託和彙總深度，只有快照時排隊順序屬假設。",
+      "example": "教學情境｜兩個市場都顯示 100 元，比較最小跳動、可成交量和排隊順序後，才知道換到同量的成本。",
+      "items": [
+        {
+          "topic": "quoted_spread",
+          "evidence": "definition",
+          "invalid_if": "負價差先排除快照不同步。"
+        },
+        {
+          "topic": "microprice",
+          "evidence": "hypothesis",
+          "invalid_if": "頻繁撤單時一檔數量難代表持續買壓。"
+        },
+        {
+          "topic": "effective_spread",
+          "evidence": "definition",
+          "invalid_if": "被動方欄位當成主動方會顛倒正負號。"
+        },
+        {
+          "topic": "spread_parts",
+          "evidence": "definition",
+          "invalid_if": "後續中價還受其他消息影響，不能證明因果。"
+        },
+        {
+          "topic": "price_tick",
+          "evidence": "definition",
+          "invalid_if": "分段格距不能一律用固定小數位。"
+        },
+        {
+          "topic": "size_floor",
+          "evidence": "definition",
+          "invalid_if": "以均價判定的市場不能直接用最新成交價。"
+        },
+        {
+          "topic": "fifo_queue",
+          "evidence": "hypothesis",
+          "invalid_if": "比例分配市場不適用先進先出。"
+        },
+        {
+          "topic": "queue_cancel",
+          "evidence": "hypothesis",
+          "invalid_if": "隱藏量刷新時此簡化範圍未必有效。"
+        },
+        {
+          "topic": "time_in_force",
+          "evidence": "definition",
+          "invalid_if": "抵達前流動性消失會令靜態估計偏高。"
+        },
+        {
+          "topic": "post_only",
+          "evidence": "definition",
+          "invalid_if": "不能將整單拒絕套用到自動改價市場。"
+        },
+        {
+          "topic": "self_match",
+          "evidence": "definition",
+          "invalid_if": "若規格撤銷舊單，抵減模型會虛留掛量。"
+        },
+        {
+          "topic": "book_sequence",
+          "evidence": "definition",
+          "invalid_if": "多商品共用序號時單一商品跳號未必漏訊。"
+        },
+        {
+          "topic": "depth_patch",
+          "evidence": "definition",
+          "invalid_if": "混用不同通道語義會累積虛假深度。"
+        },
+        {
+          "topic": "depth_duration",
+          "evidence": "definition",
+          "invalid_if": "斷線後沿用舊值會假造持續深度。"
+        },
+        {
+          "topic": "depth_recovery",
+          "evidence": "hypothesis",
+          "invalid_if": "中價遠移時固定舊價帶可能誤判枯竭。"
+        },
+        {
+          "topic": "top_flow",
+          "evidence": "definition",
+          "invalid_if": "最佳價跳檔後要改用含價格變化的定義。"
+        },
+        {
+          "topic": "pool_curve",
+          "evidence": "definition",
+          "invalid_if": "跨集中流動性區間時不能套全池儲備。"
+        },
+        {
+          "topic": "route_cost",
+          "evidence": "hypothesis",
+          "invalid_if": "共用儲備且先後成交時不能把獨立報價相加。"
+        },
+        {
+          "topic": "min_received",
+          "evidence": "definition",
+          "invalid_if": "最低接收條件不保證一定成交。"
+        },
+        {
+          "topic": "ordering_loss",
+          "evidence": "hypothesis",
+          "invalid_if": "排序也會改變其他交易成敗，不能僅憑相鄰判定責任。"
+        }
+      ]
+    },
+    {
+      "id": "fundamentals",
+      "title": "加密貨幣基本面與代幣經濟學",
+      "focus": "拆開供給、使用量、協議收入和持幣權利。",
+      "scope": "固定網路、合約版本、供給定義與會計期間，估值倍數不代表合理價。",
+      "example": "教學情境｜協議鎖倉美元值上升但幣價也上漲。分拆價格和數量才能判斷存入量變化。",
+      "items": [
+        {
+          "topic": "diluted_cap",
+          "evidence": "definition",
+          "invalid_if": "無硬上限時當前總量不能稱為最終供給。"
+        },
+        {
+          "topic": "unit_split",
+          "evidence": "definition",
+          "invalid_if": "顯示精度改動不必然是代幣拆分。"
+        },
+        {
+          "topic": "mint_burn",
+          "evidence": "definition",
+          "invalid_if": "轉進無人使用地址未必降低合約總量。"
+        },
+        {
+          "topic": "supply_headroom",
+          "evidence": "definition",
+          "invalid_if": "按歷史發行量封頂時存量算法會高估空間。"
+        },
+        {
+          "topic": "cliff_schedule",
+          "evidence": "definition",
+          "invalid_if": "只知解鎖日無法判定是否補發。"
+        },
+        {
+          "topic": "claimable_amount",
+          "evidence": "definition",
+          "invalid_if": "追加撥款可能沿用原起算點。"
+        },
+        {
+          "topic": "unlock_liquidity",
+          "evidence": "hypothesis",
+          "invalid_if": "可解鎖不代表實際出售。"
+        },
+        {
+          "topic": "treasury_months",
+          "evidence": "definition",
+          "invalid_if": "淨支出非正值時沒有有限耗盡月數。"
+        },
+        {
+          "topic": "fee_split",
+          "evidence": "definition",
+          "invalid_if": "不同費用歸屬的協議倍數無法直接比較。"
+        },
+        {
+          "topic": "holder_capture",
+          "evidence": "definition",
+          "invalid_if": "只宣布未付款不能當持幣現金流。"
+        },
+        {
+          "topic": "sales_multiple",
+          "evidence": "definition",
+          "invalid_if": "一次性鑄造潮收入未必持續。"
+        },
+        {
+          "topic": "subsidy_margin",
+          "evidence": "hypothesis",
+          "invalid_if": "非現金獎勵使差額不能替代金庫現金流。"
+        },
+        {
+          "topic": "tvl_price",
+          "evidence": "definition",
+          "invalid_if": "代幣數量增加若含利息不能全當淨存入。"
+        },
+        {
+          "topic": "tvl_nested",
+          "evidence": "definition",
+          "invalid_if": "底層不同時不可直接扣除較小項。"
+        },
+        {
+          "topic": "stable_coverage",
+          "evidence": "definition",
+          "invalid_if": "月末快照不能證明盤中隨時可兌付。"
+        },
+        {
+          "topic": "stable_net",
+          "evidence": "definition",
+          "invalid_if": "原來源若已排除庫存不可再扣。"
+        },
+        {
+          "topic": "quorum_vote",
+          "evidence": "definition",
+          "invalid_if": "只看贊成比例會漏掉法定人數。"
+        },
+        {
+          "topic": "vote_snapshot",
+          "evidence": "definition",
+          "invalid_if": "不固定快照的機制不能套用此例。"
+        },
+        {
+          "topic": "delegate_share",
+          "evidence": "hypothesis",
+          "invalid_if": "多個受託地址同一控制人會低估集中度。"
+        },
+        {
+          "topic": "staking_dilution",
+          "evidence": "definition",
+          "invalid_if": "持分增加不保證法幣績效也增加。"
+        },
+        {
+          "topic": "validator_net",
+          "evidence": "definition",
+          "invalid_if": "直接用餘額差會混入提款及新存入。"
+        },
+        {
+          "topic": "loan_util",
+          "evidence": "definition",
+          "invalid_if": "使用率不能直接當借款利率。"
+        },
+        {
+          "topic": "loan_health",
+          "evidence": "definition",
+          "invalid_if": "最大借款成數不一定等於清算門檻。"
+        },
+        {
+          "topic": "lp_divergence",
+          "evidence": "definition",
+          "invalid_if": "集中區間、收費或主動調倉需另算。"
+        },
+        {
+          "topic": "range_liquidity",
+          "evidence": "definition",
+          "invalid_if": "價內時間長也可能沒成交，不能據此估算收入。"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "歷史危機、黑天鵝與制度變更",
+      "focus": "從公開紀錄定位事件，再轉成幣圈可以核對的欄位。",
+      "scope": "事件敘述依原始來源，例中數字另設。傳統金融只供機制類比，制度變更用來對照資料斷點。",
+      "example": "教學情境｜平台暫停提款時，外部市場仍可能有報價。分開帳面價值、目前可用金額和後續回收額。",
+      "items": [
+        {
+          "topic": "ltcm_exit",
+          "evidence": "public_case",
+          "invalid_if": "出售會使承接量繼續下降，固定日數僅為靜態估算。"
+        },
+        {
+          "topic": "reserve_run",
+          "evidence": "public_case",
+          "invalid_if": "最終可回收也不能排除今日流動性缺口。"
+        },
+        {
+          "topic": "flash_print",
+          "evidence": "public_case",
+          "invalid_if": "其他場所報價停更時中位數不能作有效基準。"
+        },
+        {
+          "topic": "dao_fork",
+          "evidence": "public_case",
+          "invalid_if": "把兩個分支當單一資產會虛增事件後餘額。"
+        },
+        {
+          "topic": "treasury_depth",
+          "evidence": "public_case",
+          "invalid_if": "事後擴大價格帶會掩蓋原範圍深度損失。"
+        },
+        {
+          "topic": "maker_auction",
+          "evidence": "public_case",
+          "invalid_if": "補償提案未必撥款，不能先沖銷損失。"
+        },
+        {
+          "topic": "oil_delivery",
+          "evidence": "public_case",
+          "invalid_if": "實物儲運限制不能套作永續合約價格下限。"
+        },
+        {
+          "topic": "blockfi_terms",
+          "evidence": "public_case",
+          "invalid_if": "單一地區公告不能當作全球同步停止。"
+        },
+        {
+          "topic": "ronin_backing",
+          "evidence": "public_case",
+          "invalid_if": "重啟後餘額回填會抹去事故期間缺口。"
+        },
+        {
+          "topic": "terra_loop",
+          "evidence": "public_case",
+          "invalid_if": "假設跌幅不能當成當時歷史回測。"
+        },
+        {
+          "topic": "celsius_freeze",
+          "evidence": "public_case",
+          "invalid_if": "暫時凍結無法直接等同永久損失。"
+        },
+        {
+          "topic": "merge_series",
+          "evidence": "public_case",
+          "invalid_if": "不再適用的挖礦欄位補零會製造假下滑。"
+        },
+        {
+          "topic": "ftx_custody",
+          "evidence": "public_case",
+          "invalid_if": "假設回收率不能代表法院裁定或實際分配。"
+        },
+        {
+          "topic": "trust_discount",
+          "evidence": "public_case",
+          "invalid_if": "用後來產品結構回套會錯估折價可實現性。"
+        },
+        {
+          "topic": "svb_window",
+          "evidence": "public_case",
+          "invalid_if": "發行方聲明不能證明每位用戶當時已完成贖回。"
+        },
+        {
+          "topic": "bank_rail",
+          "evidence": "public_case",
+          "invalid_if": "共同依賴本身無法證明服務已中斷。"
+        },
+        {
+          "topic": "shapella_flow",
+          "evidence": "public_case",
+          "invalid_if": "認定提款全數賣出會高估市場供應。"
+        },
+        {
+          "topic": "etp_timing",
+          "evidence": "public_case",
+          "invalid_if": "核准產品上市不代表背書標的或保證收益。"
+        },
+        {
+          "topic": "solana_halt",
+          "evidence": "public_case",
+          "invalid_if": "交易所仍有成交不代表鏈上轉帳正常。"
+        },
+        {
+          "topic": "gox_repaid",
+          "evidence": "public_case",
+          "invalid_if": "轉到協助償付的交易所不能直接當市場賣單。"
+        }
+      ]
+    },
+    {
+      "id": "professionals",
+      "title": "專業交易員與量化基金研究",
+      "focus": "核對帳戶、成本與投資範圍，比較獨立個人和投票團隊。",
+      "scope": "自述、公開報表、歷史回測與獨立模擬分開列示，示例不變更任何研究帳戶。",
+      "example": "教學情境｜七名分析師只有四人表示方向，還可能共用訊號。先核對來源、缺席與選人時點，再和個人比較。",
+      "items": [
+        {
+          "topic": "track_record",
+          "evidence": "definition",
+          "invalid_if": "單筆截圖不足以證明已揭露所有虧損。"
+        },
+        {
+          "topic": "performance_origin",
+          "evidence": "definition",
+          "invalid_if": "拼接歷史與模擬會誇大持續運行時間。"
+        },
+        {
+          "topic": "backfill_manager",
+          "evidence": "definition",
+          "invalid_if": "最早有報酬的月份未必是首次公開月份。"
+        },
+        {
+          "topic": "closed_managers",
+          "evidence": "definition",
+          "invalid_if": "停報不能直接算成零報酬或全損。"
+        },
+        {
+          "topic": "composite_scope",
+          "evidence": "definition",
+          "invalid_if": "授權範圍不同的帳戶不能硬合成同一策略群。"
+        },
+        {
+          "topic": "fund_expense",
+          "evidence": "definition",
+          "invalid_if": "股數改變時不能只看總持幣下降。"
+        },
+        {
+          "topic": "high_water",
+          "evidence": "definition",
+          "invalid_if": "契約有補提機制時簡化公式不適用。"
+        },
+        {
+          "topic": "fee_hurdle",
+          "evidence": "definition",
+          "invalid_if": "期中資金流和追補條款可能改變費基。"
+        },
+        {
+          "topic": "redemption_gate",
+          "evidence": "definition",
+          "invalid_if": "基金層級限額未必能由一戶獨占。"
+        },
+        {
+          "topic": "valuation_smoothing",
+          "evidence": "hypothesis",
+          "invalid_if": "低頻資料展開成日資料會產生人工零變動。"
+        },
+        {
+          "topic": "capacity_frontier",
+          "evidence": "hypothesis",
+          "invalid_if": "舊成交等比例放大會忽略自身衝擊。"
+        },
+        {
+          "topic": "style_drift",
+          "evidence": "hypothesis",
+          "invalid_if": "切換交易日界線也會改變跨日比例。"
+        },
+        {
+          "topic": "gross_net",
+          "evidence": "definition",
+          "invalid_if": "不同標的相抵後金額很小也可能有市場風險。"
+        },
+        {
+          "topic": "active_risk",
+          "evidence": "definition",
+          "invalid_if": "追蹤誤差為零時不能給有限比率。"
+        },
+        {
+          "topic": "champion_lock",
+          "evidence": "hypothesis",
+          "invalid_if": "看完整段才選冠軍會混入選人運氣。"
+        },
+        {
+          "topic": "vote_abstain",
+          "evidence": "definition",
+          "invalid_if": "把失聯自動補成反對會掩蓋資料問題。"
+        },
+        {
+          "topic": "shared_origin",
+          "evidence": "hypothesis",
+          "invalid_if": "同一價格來源仍可能有不同判讀邏輯。"
+        },
+        {
+          "topic": "desk_roles",
+          "evidence": "hypothesis",
+          "invalid_if": "其中一組預先看過答案會破壞公平性。"
+        },
+        {
+          "topic": "desk_budget",
+          "evidence": "definition",
+          "invalid_if": "各自能成交不保證合併後仍能照價成交。"
+        },
+        {
+          "topic": "alert_dedupe",
+          "evidence": "definition",
+          "invalid_if": "按同秒同價去重會誤刪真正不同的成交。"
+        }
+      ]
+    },
+    {
+      "id": "model_bias",
+      "title": "AI 預測偏誤與模型失效",
+      "focus": "從輸入時間、樣本分布、預測品質與重現性辨認失效原因。",
+      "scope": "按幣種、決策時間及預測跨度驗證，不執行訓練或變更模型。",
+      "example": "教學情境｜模型把所有時段都當作平穩，正確率很高卻漏掉每次急跌。先看混淆矩陣，再查尾端誤差。",
+      "items": [
+        {
+          "topic": "scale_leak",
+          "evidence": "definition",
+          "invalid_if": "全期標準差仍會洩漏，即使已固定均值。"
+        },
+        {
+          "topic": "label_maturity",
+          "evidence": "definition",
+          "invalid_if": "停牌或延遲結算時固定時差不保證資料就緒。"
+        },
+        {
+          "topic": "model_ready",
+          "evidence": "hypothesis",
+          "invalid_if": "把最新權重回填到完成前會誇大更新速度。"
+        },
+        {
+          "topic": "news_revision",
+          "evidence": "hypothesis",
+          "invalid_if": "只有最新全文和初刊日無法重建早期訊息。"
+        },
+        {
+          "topic": "feature_permute",
+          "evidence": "definition",
+          "invalid_if": "只核對欄數辨認不出交換。"
+        },
+        {
+          "topic": "warmup_mask",
+          "evidence": "hypothesis",
+          "invalid_if": "未保留遮罩時無法分辨未知與真實靜止。"
+        },
+        {
+          "topic": "class_blind",
+          "evidence": "definition",
+          "invalid_if": "完全沒有急跌的期間召回率無定義。"
+        },
+        {
+          "topic": "precision_shift",
+          "evidence": "definition",
+          "invalid_if": "誤報率也變動時不能全歸因於急跌頻率。"
+        },
+        {
+          "topic": "log_surprise",
+          "evidence": "definition",
+          "invalid_if": "拿上漲機率直接評跌的樣本會顛倒結論。"
+        },
+        {
+          "topic": "confidence_gap",
+          "evidence": "hypothesis",
+          "invalid_if": "分箱過細且樣本少會放大抽樣波動。"
+        },
+        {
+          "topic": "abstention_curve",
+          "evidence": "hypothesis",
+          "invalid_if": "只報有回答時的準確率會隱藏難例。"
+        },
+        {
+          "topic": "direction_payoff",
+          "evidence": "definition",
+          "invalid_if": "接近零的方向分類可能只反映最小跳動。"
+        },
+        {
+          "topic": "scaled_error",
+          "evidence": "definition",
+          "invalid_if": "訓練期完全不動時分母為零。"
+        },
+        {
+          "topic": "zero_target",
+          "evidence": "definition",
+          "invalid_if": "真值零時百分比誤差無定義，刪除會改變母體。"
+        },
+        {
+          "topic": "quantile_order",
+          "evidence": "definition",
+          "invalid_if": "只留排序後輸出會看不出交叉頻率。"
+        },
+        {
+          "topic": "pinball_loss",
+          "evidence": "definition",
+          "invalid_if": "用平均值的評分方式會忽略非對稱懲罰。"
+        },
+        {
+          "topic": "interval_score",
+          "evidence": "definition",
+          "invalid_if": "名目覆蓋不同時超界權重不同，不能直接混排。"
+        },
+        {
+          "topic": "residual_run",
+          "evidence": "hypothesis",
+          "invalid_if": "重疊視窗本身會產生相關，短串同號也可能偶然。"
+        },
+        {
+          "topic": "tail_share",
+          "evidence": "hypothesis",
+          "invalid_if": "刪去極端點再報平均會掩蓋尾端風險。"
+        },
+        {
+          "topic": "seed_dispersion",
+          "evidence": "hypothesis",
+          "invalid_if": "重跑比例只描述模型輸出，不能當市場上漲機率。"
         }
       ]
     }

@@ -6,7 +6,11 @@
 
 保留當時可取得的資訊，事先定義比較基準和試驗次數，讓結果能重算。
 
+<a id="note-label_cutoff"></a>
+
 ## 決策早於切點就能拿去訓練嗎？
+
+[回基礎條目](paths.md#basics)
 
 每列記錄輸入可得時間、決策時間、答案完整可得時間。只用當時已知輸入，且答案在訓練截止前已確定的列。掛單等待時間不固定，不能只刪除最後一根。
 
@@ -16,7 +20,11 @@
 
 延伸查閱　[時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
 
+<a id="note-walk_forward"></a>
+
 ## 如何分開訓練、選參與驗證？
+
+[回基礎條目](paths.md#basics)
 
 依時間向前移動。每輪只在訓練段估計縮放、缺值處理與模型，另用較晚的時段選參，鎖定後才評估再下一段。切點遇到未結束的標籤就剔除。
 
@@ -26,7 +34,11 @@
 
 延伸查閱　[時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+<a id="note-trial_budget"></a>
+
 ## 試了很多組參數，如何避免只留下巧合？
+
+[回基礎條目](paths.md#basics)
 
 先定義一批嘗試的範圍，保留失敗版本、參數和使用的日期。預先寫下比較門檻、主要指標與停止條件，同一段歷史的反覆嘗試須一併計入。
 
@@ -36,7 +48,11 @@
 
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+<a id="note-matched_control"></a>
+
 ## 模型篩選是否真的多帶來收益？
+
+[回基礎條目](paths.md#basics)
 
 鎖定相同時段、商品池、可用資金、成交規則與成本，對照每次都提出委託與只選預測為正的機會。比較每次機會淨報酬、成交率、資金占用與最大回撤。
 
@@ -46,7 +62,11 @@
 
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+<a id="note-conditional_lift"></a>
+
 ## 增加一層確認後勝率變高，真的有增益嗎？
+
+[回基礎條目](paths.md#basics)
 
 把原訊號分成有確認和無確認兩組。先在同市場狀態、流動性、方向與持有期內比較，另報整體覆蓋率和每個原始機會的淨收益。缺資料的樣本另列。
 
@@ -56,7 +76,11 @@
 
 延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [相對成交量](../entries/indicator/relative_volume.md)
 
+<a id="note-ranking_cohort"></a>
+
 ## 什麼樣的兩筆研究結果可以排在一起？
+
+[回基礎條目](paths.md#basics)
 
 先固定資料源、可交易幣種集合、方向、週期、樣本外日期、成本與資金分配。按不同候選版本分列試驗次數和實際成交數。通過原資格且有可追溯同條件證據才進比較組。
 
@@ -209,3 +233,1043 @@
 **判讀限制**　看完結果才挑最有利的分鐘數，或用最終修訂值重建當時的市場反應。
 
 延伸查閱　[消息的意外成分與反應](https://www.federalreserve.gov/econres/ifdp/the-reaction-of-exchange-rates-and-interest-rates-to-news-releases.htm) · [聯準會的總體消息研究](https://www.federalreserve.gov/econres/feds/how-markets-process-macro-news-the-importance-of-investor-attention.htm) · [ALFRED 歷次發布資料](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+<a id="note-realize_bias"></a>
+
+## 處分效果與實現比例
+
+**定義與計算** · [回導讀](paths.md#path-behavior)
+
+相同決策時點用已賣獲利部位除以所有獲利機會，虧損側同算。
+
+> 教學算例｜獲利賣 4 留 6，虧損賣 1 留 9，實現比例各 40%、10%。
+
+**核對方式**　按持有天數和幣種配對。
+
+**判讀限制**　強平及預設到期退出不能當自主偏好。
+
+延伸查閱　[Odean 處分效果研究](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf) · [CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals)
+
+<a id="note-selective_search"></a>
+
+## 是否只查支持持倉的資料
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+事前列出正反條件，分側記錄實際查閱的來源占比。
+
+> 教學算例｜正反各 4 項，分別查 4 和 1 項，覆蓋率為 100% 和 25%。
+
+**核對方式**　記下被駁回證據及理由。
+
+**判讀限制**　反方資料尚未公開時，缺席不能歸因於選擇性查閱。
+
+延伸查閱　[CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-sunk_cost"></a>
+
+## 投入工時與停止研究的決定
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+隱去已耗工時，以相同標準重審未通過的策略。
+
+> 教學算例｜兩版都未過成本關卡，保留耗時 80 小時版，放棄 2 小時版。
+
+**核對方式**　只列未來可驗證價值及追加成本。
+
+**判讀限制**　既有元件有不同可重用價值時須分開評估。
+
+延伸查閱　[CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-herd_origin"></a>
+
+## 社群共識有幾份獨立證據
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+按首發者、引用鏈及時間還原消息的共同源頭。
+
+> 教學算例｜10 則有 8 則轉自同圖，其餘 2 則各有來源，最多 3 份證據。
+
+**核對方式**　核對原始圖表所用資料快照。
+
+**判讀限制**　不同作者也可能引用同一上游資料。
+
+延伸查閱　[投資人教育網與錯失恐懼](https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/say-no-go-fomo) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-attention_bias"></a>
+
+## 上榜是否影響選幣
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+記錄榜單何時可見，與相近漲幅、成交量及幣齡的榜外幣配對。
+
+> 教學算例｜榜內 20 枚選 8，榜外 20 枚選 4，相差 20 個百分點。
+
+**核對方式**　同時觀察榜單更新前的選擇。
+
+**判讀限制**　入榜條件本身若是既定策略就混入策略效果。
+
+延伸查閱　[BIS 加密市場衝擊與散戶](https://www.bis.org/publications/bulletin-69-crypto-shocks-and-retail-losses) · [選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json)
+
+<a id="note-hindsight_revision"></a>
+
+## 事後改寫預測的時間線
+
+**定義與計算** · [回導讀](paths.md#path-behavior)
+
+封存原始說法、機率和期限，每次修改保留新版本。
+
+> 教學算例｜9 時給 40%，11 時改 70%，12 時揭曉，早盤評分仍用 40%。
+
+**核對方式**　依各版可讀時點分別結算。
+
+**判讀限制**　缺原始時間戳無法驗證修改先後。
+
+延伸查閱　[CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals) · [ALFRED 歷次發布資料](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+<a id="note-outcome_blind"></a>
+
+## 賺錢是否掩蓋違規
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+遮住損益，先按決策時的資料完整性和規則一致性評分。
+
+> 教學算例｜甲違規賺 3%，乙守規虧 1%，流程分和報酬分開記。
+
+**核對方式**　揭露結果後重評並比較分差。
+
+**判讀限制**　若交易描述已暗示結局，盲評會受污染。
+
+延伸查閱　[CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals) · [Fernando 的交易日誌原表](https://prishanfernando.com/posts/ai-micro-trading-experiment/)
+
+<a id="note-missed_winner"></a>
+
+## 只記得錯過的大漲
+
+**待驗證假說** · [回導讀](paths.md#path-behavior)
+
+記下每筆主動略過的候選和原期限，再與事後回想清單比較。
+
+> 教學算例｜略過 30 次有 6 次大漲，記得的 5 次全漲，原比率只有 20%。
+
+**核對方式**　事前定義大漲幅度和持有時間。
+
+**判讀限制**　沒有完整略過名單就找不到可靠分母。
+
+延伸查閱　[CFA 個人行為偏誤](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-rule_exception"></a>
+
+## 規則例外如何區分違規與改版
+
+**定義與計算** · [回導讀](paths.md#path-behavior)
+
+把當日有效規則、交易日誌和事後修訂分開，幣圈則核對當時允許跨幾次結算。
+
+> 跨市場自述｜Fernando 日誌有 1,287.67 的跨日部位，作者說事後收緊規則。
+
+**核對方式**　核實交易日、原表幣別與規則生效時間，與幣圈樣本分開。
+
+**判讀限制**　不能把後來記載的 1,000 上限倒推為早期一定違規。
+
+延伸查閱　[Fernando 的交易日誌原表](https://prishanfernando.com/posts/ai-micro-trading-experiment/) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-clock_excess"></a>
+
+## 同時段相對 BTC 的差額
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+按模擬交易起訖秒數估算基準，兩邊淨報酬相減。
+
+> 教學算例｜ETH 賺 3%，同段 BTC 賺 5%，相差 −2 個百分點。
+
+**核對方式**　保留截點前最後有效報價及延遲。
+
+**判讀限制**　整日收盤對照盤中交易會混入持倉外波動。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [逐筆與基準比較案例](https://shipwithmuse.live/builds/trade-alpha-dashboard-from-confirmation-emails)
+
+<a id="note-sell_counter"></a>
+
+## 提早賣出避開多少損失
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+固定評價時點，比較賣出後的現金和繼續持有的期末清算值。
+
+> 教學算例｜賣 2 ETH 淨得 6,000，持有到期值 5,700，差額 300。
+
+**核對方式**　兩側都計出場費。
+
+**判讀限制**　賣出資金再投入的損益應獨立處理。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-flow_twr"></a>
+
+## 入金前後的時間加權報酬
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+每次外部資金流切一段，將各段總報酬因子相乘減一。
+
+> 教學算例｜100 漲到 110，入金 90 後由 200 跌至 180，合計 −1%。
+
+**核對方式**　合併帳戶先沖銷內部轉帳。
+
+**判讀限制**　缺入金前淨值無法精確切段。
+
+延伸查閱　[GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-dietz_weight"></a>
+
+## 修正 Dietz 法如何估計期中本金
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+以扣除外部淨入金的增值除以期初本金加按剩餘時間加權的資金流。
+
+> 教學算例｜期初 100，半途入金 40，期末 152，估算 12 ÷ 120＝10%。
+
+**核對方式**　與逐次估值結果對照。
+
+**判讀限制**　大額入金碰上劇烈波動會降低近似精度。
+
+延伸查閱　[GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf) · [CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17)
+
+<a id="note-capital_mix"></a>
+
+## 逐筆平均與實際本金報酬
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+按同步持有部位的期初本金權重加總報酬。
+
+> 教學算例｜九成賺 1%，一成虧 5%，等權 −2%，本金加權 0.4%。
+
+**核對方式**　包含現金後權重總和應為一。
+
+**判讀限制**　重複使用同筆資金不能當作多份期初本金。
+
+延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-compound_active"></a>
+
+## 多期相對財富
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+策略累積淨值倍數除以基準累積倍數再減一。
+
+> 教學算例｜策略由 100 到 110，基準由 100 到 105，相對增加 4.76%。
+
+**核對方式**　另列直接相減的 5 個百分點。
+
+**判讀限制**　基準期末淨值為零時比值無定義。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-plan_size"></a>
+
+## 臨時放大數量的影響
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+固定價格路徑，以實際量和計畫量之差乘單位損益。
+
+> 教學算例｜原訂 2 枚，模擬買 5 枚，每枚虧 4，多虧 12。
+
+**核對方式**　另估不同下單量的成交價格。
+
+**判讀限制**　兩種數量穿越不同檔位時僅能作靜態分解。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [成交模擬的兩種假設](https://note.com/btcml/n/n9f730e59848c)
+
+<a id="note-factor_residual"></a>
+
+## 扣掉 BTC 方向曝險後剩多少
+
+**待驗證假說** · [回導讀](paths.md#path-attribution)
+
+以前段估對 BTC 的斜率，以組合報酬減斜率乘當期 BTC 報酬。
+
+> 教學算例｜斜率 1.4，BTC 漲 2%，組合漲 3.1%，扣截距前差 0.3 個百分點。
+
+**核對方式**　在後續月份檢查斜率穩定性。
+
+**判讀限制**　遺漏規模和動能時剩餘部分仍可能來自因子曝險。
+
+延伸查閱　[耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-pnl_bridge"></a>
+
+## 永續合約帳戶損益對帳
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+已實現損益加未實現變動及帶正負號的資金費，再扣交易費。
+
+> 教學算例｜已實現 30，浮損增加 8，付資金費 3 及交易費 2，淨增 17。
+
+**核對方式**　比對權益差扣外部入金後的結果。
+
+**判讀限制**　平台已含費用時不能再扣一次。
+
+延伸查閱　[Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+<a id="note-exit_clock"></a>
+
+## 主動出場相對固定持有期
+
+**待驗證假說** · [回導讀](paths.md#path-attribution)
+
+同批入場分別在模擬出場與預先指定的第 12 根收盤結算。
+
+> 教學算例｜同筆 SOL 提早出場賺 8，固定到期賺 12，差額 −4。
+
+**核對方式**　一併計算持有期間的資金費。
+
+**判讀限制**　下架後仍假設能交易的固定終點無效。
+
+延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-cash_effect"></a>
+
+## 穩定幣留倉的配置貢獻
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+現金權重乘現金實際報酬與全投基準報酬之差。
+
+> 教學算例｜四成留在報酬 0% 的 USDC，BTC 漲 5%，配置貢獻 −2 個百分點。
+
+**核對方式**　以當期 USDC 兌美元重估。
+
+**判讀限制**　穩定幣固定按一美元計會漏掉折價。
+
+延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-numeraire"></a>
+
+## 計價幣匯率連動
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+把代幣兌 USDT 與 USDT 兌美元的總報酬因子相乘減一。
+
+> 教學算例｜幣價漲 10%，USDT 兌美元跌 2%，美元報酬 7.8%。
+
+**核對方式**　對照同時刻直接美元交易對。
+
+**判讀限制**　不同匯率截點會引入換匯時差。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-exposure_hour"></a>
+
+## 單位曝險時間的損益
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+加總每段絕對名目本金乘小時，再用損益除以該總額。
+
+> 教學算例｜1,000 持有 2 小時、500 持有 4 小時，賺 8，每單位每小時 0.2%。
+
+**核對方式**　按多空分報並對照帳戶本金報酬。
+
+**判讀限制**　忽略閒置時間不能直接當作全年收益。
+
+延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-floating_book"></a>
+
+## 平倉報表漏掉多少浮動損益
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+把期末浮動損益減期初浮動損益，加到已實現結果。
+
+> 教學算例｜已平倉賺 40，浮動損益由 −5 到 −65，合計虧 20。
+
+**核對方式**　核對所有未平倉識別碼和估值時點。
+
+**判讀限制**　部位拆分後若成本遺失會破壞可比性。
+
+延伸查閱　[Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-selection_cell"></a>
+
+## 類別內的選幣貢獻
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+用基準類別權重乘該類組合與類別基準的報酬差。
+
+> 教學算例｜基準公鏈占 30%，所選公鏈漲 6%，類別漲 2%，貢獻 1.2 個百分點。
+
+**核對方式**　鎖定分類快照，再對回總超額。
+
+**判讀限制**　同一枚幣完整計入多類會重複歸因。
+
+延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [CoinGecko 類別與幣種識別欄位](https://docs.coingecko.com/demo/reference/coins-markets)
+
+<a id="note-interaction_cell"></a>
+
+## 加碼與選幣的交互作用
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+類別權重差乘類別報酬差，和配置、選擇兩項分列。
+
+> 教學算例｜實配 50%，基準 30%，多賺 4 個百分點，交互項 0.8 個百分點。
+
+**核對方式**　核實採用的歸因模型有幾項。
+
+**判讀限制**　選擇項已含交互效果時不可再加。
+
+延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-cohort_cut"></a>
+
+## 跨月部位的績效切分
+
+**定義與計算** · [回導讀](paths.md#path-attribution)
+
+日曆報酬按月末估值切段，入場批次另記完整生命週期。
+
+> 教學算例｜月底前從 100 漲到 110，次月賣 99，兩月 +10%、−10%，整筆 −1%。
+
+**核對方式**　用同一時區的月界線重建淨值。
+
+**判讀限制**　只在平倉月認列會掩蓋前月波動。
+
+延伸查閱　[GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-veto_payoff"></a>
+
+## 反方否決省下多少
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+為被擋事件保留同條件模擬，用避開淨損減錯過淨利。
+
+> 教學算例｜避開 8 和 4 的損失，放棄 15 的獲利，否決效果 −3。
+
+**核對方式**　保存每次事前理由及到期價。
+
+**判讀限制**　只留擋對的事件會抹去否決代價。
+
+延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [專案績效回饋門檻](../../docs/STRATEGY_FEEDBACK_V0_1.md)
+
+<a id="note-veto_overlap"></a>
+
+## 第二個理由額外攔下哪些交易
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+比較兩份否決清單的交集和各自獨有事件。
+
+> 教學算例｜流動性擋 12 筆，波動擋 9 筆，重合 7 筆，後者多擋 2 筆。
+
+**核對方式**　交換次序核對聯集為 14 筆。
+
+**判讀限制**　同一訊號用不同時間戳會低估重合。
+
+延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-remove_component"></a>
+
+## 移除一項特徵的代價
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+固定切分和搜尋預算，刪掉鏈上欄位後重新估計。
+
+> 教學算例｜完整版得分 0.62，刪除後 0.61，差 0.01。
+
+**核對方式**　以同一種子改移除成交量作對照。
+
+**判讀限制**　兩版調參次數不同會混入搜尋優勢。
+
+延伸查閱　[scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html) · [專案滾動預測比較設計](../../config/forecast_history_trial_v0_1.json)
+
+<a id="note-local_surface"></a>
+
+## 最佳參數是否孤立
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+比較扣費後中心值與兩側鄰近參數的平均績效。
+
+> 教學算例｜19、20、21 根各報酬 1%、8%、−1%，中心高出鄰點平均 8 個百分點。
+
+**核對方式**　固定鄰距換月重算。
+
+**判讀限制**　週期跨過結算時點可能另有機制。
+
+延伸查閱　[Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md)
+
+<a id="note-fee_ceiling"></a>
+
+## 單邊成本損益兩平點
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+固定原成交，毛利減固定開銷後除以雙向成交金額。
+
+> 教學算例｜毛利 60，固定支出 10，成交 100,000，可容納 5 個基點。
+
+**核對方式**　按委託規模分別估算。
+
+**判讀限制**　費用會改變成交決策時，固定成交假設失效。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-lag_break"></a>
+
+## 晚一根執行還剩多少優勢
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+同批訊號改下一根可成交價，原定出場時點不變。
+
+> 教學算例｜即時淨賺 24，延後只賺 6，保留 25%。
+
+**核對方式**　另列超過出場期限的訊號。
+
+**判讀限制**　同時平移進出兩端會測到不同市場區間。
+
+延伸查閱　[跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py)
+
+<a id="note-quote_jitter"></a>
+
+## 一個跳動單位會翻轉幾次判斷
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+價格上下各移一格，計算至少翻轉一次的訊號比率。
+
+> 教學算例｜80 次有 12 次翻轉，比率 15%。
+
+**核對方式**　沿用當日商品格距。
+
+**判讀限制**　擾動後高低價關係不合理的 K 線不能用。
+
+延伸查閱　[Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-missing_bounds"></a>
+
+## 缺失結果的最好與最壞界線
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+事件總數已知時，把未知結果分別全算失敗及成功。
+
+> 教學算例｜100 筆有 55 勝、35 敗、10 筆不明，勝率 55% 至 65%。
+
+**核對方式**　按斷線和下架拆出未知筆數。
+
+**判讀限制**　整段漏收且訊號總數未知時無法界定。
+
+延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-venue_replica"></a>
+
+## 換場所能否重現方向
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+各交易所用原生資料獨立重播，取共同可交易時段對照。
+
+> 教學算例｜甲所七天賺 18，乙所同段虧 6，方向相反且差 24。
+
+**核對方式**　核對交易量限制和費率。
+
+**判讀限制**　把甲所行情拿來填乙所缺口會破壞獨立性。
+
+延伸查閱　[跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py)
+
+<a id="note-winner_removal"></a>
+
+## 移除最大贏家後的淨利
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+依事件合併拆單，總淨利減最大單一事件貢獻。
+
+> 教學算例｜總淨利 36，最大事件賺 52，餘下虧 16。
+
+**核對方式**　逐月移除當月最大事件比較。
+
+**判讀限制**　連動前期損益的部位需另重建權益路徑。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-leave_month"></a>
+
+## 逐月剔除的穩定度
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+等本金下依次移除一個月，列出剩餘平均損益範圍。
+
+> 教學算例｜三個月淨損益 9、−2、1，剔除後平均介於 −0.5 和 5。
+
+**核對方式**　檢查月份長度與事件密度。
+
+**判讀限制**　刪除後重選參數會混入再最佳化效果。
+
+延伸查閱　[驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-block_sample"></a>
+
+## 保留連續波動的重抽樣
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+以連續時間區塊有放回取樣後串接，觀察績效統計分布。
+
+> 教學算例｜30 天資料每塊 5 天，抽 6 塊得到一條 30 天路徑。
+
+**核對方式**　比較不同塊長時的尾端分位數。
+
+**判讀限制**　相關性跨多塊時仍會低估連虧。
+
+延伸查閱　[區塊重抽樣](https://otexts.com/fpp3/bootstrap.html) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-family_error"></a>
+
+## 一批假說的整體誤判率
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
+
+> 教學算例｜整批 5%，20 個假說各以 0.25% 比較，單項 1% 未通過。
+
+**核對方式**　計入試過但放棄發表的項目。
+
+**判讀限制**　原始 p 值若忽略時序相依，修正次數也無法補救。
+
+延伸查閱　[選擇偏誤與夏普比率修正](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-selection_rank"></a>
+
+## 訓練冠軍在樣本外落入後半的頻率
+
+**定義與計算** · [回導讀](paths.md#path-falsification)
+
+預定對稱切分，統計訓練冠軍在互補測試段低於中位排名的比例。
+
+> 教學算例｜10 組切分有 6 次在後半，簡化估計 60%。
+
+**核對方式**　固定並列規則且保留候選矩陣。
+
+**判讀限制**　只留冠軍無法重建相對排名。
+
+延伸查閱　[Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) · [選擇偏誤與夏普比率修正](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf)
+
+<a id="note-negative_input"></a>
+
+## 無關輸入也能改善預測嗎
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+以預先固定的隨機數列替換新增特徵，比較同預算改善幅度。
+
+> 教學算例｜鏈上特徵改善 0.4 分，噪音改善 0.5 分，前者少 0.1 分。
+
+**核對方式**　保留所有預定種子結果。
+
+**判讀限制**　挑最弱的隨機對照會偏袒原特徵。
+
+延伸查閱　[scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html) · [Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+<a id="note-schedule_break"></a>
+
+## 費率制度變動前後的相對差異
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+以公開變更日為界，計算受影響與對照市場前後變動的差。
+
+> 教學算例｜甲所淨利降 7，對照所降 2，相對變動 −5。
+
+**核對方式**　檢查事件前兩所趨勢是否近似。
+
+**判讀限制**　若同期僅甲所下架大幣就難以單獨歸因。
+
+延伸查閱　[跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-counter_cost"></a>
+
+## 反向訊號能否檢驗方向
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+同組可雙向研究合約模擬正反兩側，分列毛利與各自成本。
+
+> 教學算例｜兩邊毛利 2 和 −2，各花 3，淨值為 −1 和 −5。
+
+**核對方式**　獨立核對兩方資金費方向。
+
+**判讀限制**　不能放空的現貨樣本不適用對稱對照。
+
+延伸查閱　[資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py)
+
+<a id="note-pause_reply"></a>
+
+## 暫停是否錯過復原
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+固定暫停長度，保留原應發生的模擬交易，算跳過整段的效果。
+
+> 教學算例｜暫停三筆避開 −5，錯過 +3 和 +6，相對持續模擬少 4。
+
+**核對方式**　對照等長的固定日曆暫停。
+
+**判讀限制**　看到反彈才選暫停終點會誇大效果。
+
+延伸查閱　[專案績效回饋門檻](../../docs/STRATEGY_FEEDBACK_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="note-mechanism_chain"></a>
+
+## 中間機制沒有出現時怎麼解讀
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+事前分列流出、深度下降及隨後跌價三個階段，計算連續出現比率。
+
+> 教學算例｜20 次流出有 8 次深度下降，其中 3 次再跌價，兩段皆中 15%。
+
+**核對方式**　列出未降深度也跌價的次數。
+
+**判讀限制**　先按跌幅挑事件會倒置條件。
+
+延伸查閱　[委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)
+
+<a id="note-funding_position"></a>
+
+## 分批減倉後的資金費
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+每次結算用當下符合條件的名目部位乘該期費率，按收支加總。
+
+> 教學算例｜多倉 10,000 付 0.02%，後剩 4,000 收 0.01%，淨付 1.6。
+
+**核對方式**　確認減倉成交早於第二次結算。
+
+**判讀限制**　期末部位乘全期費率會低估早期曝險。
+
+延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract)
+
+<a id="note-roll_gap"></a>
+
+## 換月造成的人工跳點
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+分別記錄舊約平倉價與新約建倉價，價差作序列銜接調整。
+
+> 教學算例｜舊約收 99，新約接 102，拼接跳 3，新約未變時持倉損益 0。
+
+**核對方式**　逐合約對照調整後的損益。
+
+**判讀限制**　跨合約價差不能直接列為已實現收益。
+
+延伸查閱　[CME 期貨曲線](https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
+
+<a id="note-track_record"></a>
+
+## 交易自述能核對到哪一層
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+依資產、時刻、方向、數量和識別碼配對日誌與成交憑證。
+
+> 教學算例｜自述 30 筆能配對 24 筆，覆蓋 80%。
+
+**核對方式**　另核期初期末餘額和資金移動。
+
+**判讀限制**　單筆截圖不足以證明已揭露所有虧損。
+
+延伸查閱　[Fernando 的交易日誌原表](https://prishanfernando.com/posts/ai-micro-trading-experiment/) · [逐筆與基準比較案例](https://shipwithmuse.live/builds/trade-alpha-dashboard-from-confirmation-emails) · [美國 SEC 績效呈現與模擬揭露](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing)
+
+<a id="note-performance_origin"></a>
+
+## 實績、回測和模擬各有幾個月
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+逐月標記績效生成方式，重疊日期另存序列。
+
+> 教學算例｜36 個月含 24 月回測、12 月模擬，實際管理月數可核對 0 月。
+
+**核對方式**　查定版日和首次事前記錄時間。
+
+**判讀限制**　拼接歷史與模擬會誇大持續運行時間。
+
+延伸查閱　[NFA 模擬績效呈現指引](https://www.nfa.futures.org/rulebooksql/rules.aspx?RuleID=9025&Section=9) · [美國 SEC 績效呈現與模擬揭露](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing) · [專案獨立研究帳戶](../../docs/RESEARCH_TRADERS_V0_1.md)
+
+<a id="note-backfill_manager"></a>
+
+## 加入資料庫前補登的績效
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+依首次公開可取得績效日切開補登及持續揭露期。
+
+> 教學算例｜36 個月中 15 月事後補登，當時能追蹤的只有 21 月。
+
+**核對方式**　比較各資料庫初次收錄及修訂日。
+
+**判讀限制**　最早有報酬的月份未必是首次公開月份。
+
+延伸查閱　[CFA 避險基金報酬資料偏誤研究](https://rpc.cfainstitute.org/research/financial-analysts-journal/2009/measurement-biases-in-hedge-fund-performance-data-an-update) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-closed_managers"></a>
+
+## 退出榜單的帳戶是否被忽略
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+依期初名單追蹤至退出，分列清算、停報和存續。
+
+> 教學算例｜原有 20 戶，退出 4 戶，期末 8 戶獲利，占存續者 50%，原母體至少 40% 已知獲利。
+
+**核對方式**　查退出原因和最後淨值。
+
+**判讀限制**　停報不能直接算成零報酬或全損。
+
+延伸查閱　[CFA 避險基金報酬資料偏誤研究](https://rpc.cfainstitute.org/research/financial-analysts-journal/2009/measurement-biases-in-hedge-fund-performance-data-an-update) · [CFA 經理人選擇](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection)
+
+<a id="note-composite_scope"></a>
+
+## 只展示旗艦帳戶的偏差
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+固定同類帳戶範圍，按期初資本加權後對照展示案例。
+
+> 教學算例｜旗艦 100 萬賺 12%，其餘 300 萬虧 4%，整組報酬 0%。
+
+**核對方式**　記錄事前排除條件。
+
+**判讀限制**　授權範圍不同的帳戶不能硬合成同一策略群。
+
+延伸查閱　[GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf) · [美國 SEC 績效呈現與模擬揭露](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing)
+
+<a id="note-fund_expense"></a>
+
+## 信託每股對應幣量的變化
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+持幣數除流通股數，分開費用和申贖影響。
+
+> 教學算例｜股數 10,000 不變，100 降為 99 BTC，每股由 0.01 到 0.0099 BTC，少 1%。
+
+**核對方式**　按年報核實費用支付方式。
+
+**判讀限制**　股數改變時不能只看總持幣下降。
+
+延伸查閱　[比特幣信託年報與管理費用](https://www.sec.gov/Archives/edgar/data/1980994/000143774926006058/bit20251231_10k.htm) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-high_water"></a>
+
+## 高水位條款的績效費
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+假設只對高過上次計費高點的每份增值計費。
+
+> 教學算例｜高點 120，從 90 回到 125，費率 20%，收 1。
+
+**核對方式**　核實重設、計費日及申購調整。
+
+**判讀限制**　契約有補提機制時簡化公式不適用。
+
+延伸查閱　[Investor.gov 避險基金費用與贖回條款](https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/hedge-funds) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-fee_hurdle"></a>
+
+## 軟門檻與硬門檻
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+比較超標後只對超過部分和對全部收益提費的差別。
+
+> 教學算例｜本金 100 賺 12，門檻 5，費率 20%，硬門檻費 1.4、軟門檻費 2.4。
+
+**核對方式**　查是否另有高水位。
+
+**判讀限制**　期中資金流和追補條款可能改變費基。
+
+延伸查閱　[Investor.gov 避險基金費用與贖回條款](https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/hedge-funds) · [CFA 經理人選擇](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection)
+
+<a id="note-valuation_smoothing"></a>
+
+## 低頻估值是否讓績效過度平滑
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+比較淨值和同期可執行估值更新次數，再看報酬自相關。
+
+> 教學算例｜30 天中淨值有 12 天不變，占 40%，參考市場僅 1 天。
+
+**核對方式**　核對估值政策與獨立管理人資料。
+
+**判讀限制**　低頻資料展開成日資料會產生人工零變動。
+
+延伸查閱　[CFA 經理人選擇](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection) · [預測殘差診斷](https://otexts.com/fpp3/diagnostics.html) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-capacity_frontier"></a>
+
+## 放大資本後的策略容量
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+固定參與時段，按不同本金重新估算市場影響和淨利率。
+
+> 教學算例｜本金 10 萬賺 1,000，放至 50 萬賺 2,000，淨利率由 1% 到 0.4%。
+
+**核對方式**　依流動性分組比較邊際收益。
+
+**判讀限制**　舊成交等比例放大會忽略自身衝擊。
+
+延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-style_drift"></a>
+
+## 交易風格是否漂移
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+預定持有時間與交易類型，追蹤每月成交金額分布。
+
+> 教學算例｜自稱日內交易，跨日成交占比從 5% 升到 35%，增 30 個百分點。
+
+**核對方式**　檢查授權範圍及策略版本。
+
+**判讀限制**　切換交易日界線也會改變跨日比例。
+
+延伸查閱　[CFA 經理人選擇](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection) · [專案行情與策略適配](../../docs/STRATEGY_FIT_V0_1.md)
+
+<a id="note-active_risk"></a>
+
+## 超額報酬與追蹤誤差
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+同頻超額平均除以樣本標準差得到資訊比率。
+
+> 教學算例｜三期超額 0%、1%、2%，平均 1%，樣本標準差 1%，資訊比率 1。
+
+**核對方式**　核對基準的幣種及曝險範圍。
+
+**判讀限制**　追蹤誤差為零時不能給有限比率。
+
+延伸查閱　[CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation) · [CFA 經理人選擇](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection)
+
+<a id="note-champion_lock"></a>
+
+## 事前選人與事後冠軍
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+先在早期資料選定個人，再用後期相同成本比較該人、全體與投票組。
+
+> 教學算例｜入選者賺 4%，投票組賺 5%，事後最佳賺 12%，事前比較差 −1 個百分點。
+
+**核對方式**　保留落選者同期表現。
+
+**判讀限制**　看完整段才選冠軍會混入選人運氣。
+
+延伸查閱　[Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) · [專案評分模型規格](../../docs/SCORE_MODELS_V0_1.md) · [專案獨立研究帳戶](../../docs/RESEARCH_TRADERS_V0_1.md)
+
+<a id="note-vote_abstain"></a>
+
+## 棄權與失聯如何改變多數決
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+預先指定有效方向票和全體席次兩種分母，分開缺席與棄權。
+
+> 教學算例｜七人三贊成、一反對、二棄權、一失聯，有效票贊成 75%，占全體 42.86%。
+
+**核對方式**　同列到齊率與最低參與人數。
+
+**判讀限制**　把失聯自動補成反對會掩蓋資料問題。
+
+延伸查閱　[多模型預測合併](https://otexts.com/fpp3/combinations.html) · [專案獨立研究帳戶](../../docs/RESEARCH_TRADERS_V0_1.md)
+
+<a id="note-shared_origin"></a>
+
+## 多名分析師共用訊號的重複票
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+同一訊號和模型版本先併為一組，再對照一人一票。
+
+> 教學算例｜三票同源看多，兩票各自看空，人頭 3 比 2，按來源 1 比 2。
+
+**核對方式**　保存資料版本和引用鏈。
+
+**判讀限制**　同一價格來源仍可能有不同判讀邏輯。
+
+延伸查閱　[多模型預測合併](https://otexts.com/fpp3/combinations.html) · [專案評分模型規格](../../docs/SCORE_MODELS_V0_1.md)
+
+<a id="note-desk_roles"></a>
+
+## 多人分工比投票多抓到哪些錯誤
+
+**待驗證假說** · [回導讀](paths.md#path-professionals)
+
+固定測例，比對資料、反方及風險審查額外攔下的已知錯誤。
+
+> 教學算例｜放入 12 處錯誤，投票組抓 7 處，分工組抓 10 處，多 3 處。
+
+**核對方式**　並列誤攔正常資料次數與耗時。
+
+**判讀限制**　其中一組預先看過答案會破壞公平性。
+
+延伸查閱　[專案績效回饋門檻](../../docs/STRATEGY_FEEDBACK_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md) · [Meta 財務助理的權限與限制](https://www.meta.com/en-gb/help/superintelligence/2184026205560808/)
+
+<a id="note-desk_budget"></a>
+
+## 獨立模擬帳戶績效能否相加
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+依事前資本權重合成帳戶損益，另記重疊部位。
+
+> 教學算例｜七人各用 100，各賺 2，合計本金 700 賺 14，報酬 2%。
+
+**核對方式**　檢查有無重用現金與可成交量。
+
+**判讀限制**　各自能成交不保證合併後仍能照價成交。
+
+延伸查閱　[專案獨立研究帳戶](../../docs/RESEARCH_TRADERS_V0_1.md) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-alert_dedupe"></a>
+
+## 同一成交收到多則通知
+
+**定義與計算** · [回導讀](paths.md#path-professionals)
+
+依帳戶、委託和成交識別碼合併回報，保留更正及分批成交。
+
+> 教學算例｜2 筆成交各有電郵與推播，共 4 則通知，帳戶計 2 筆。
+
+**核對方式**　以累計成交量對帳。
+
+**判讀限制**　按同秒同價去重會誤刪真正不同的成交。
+
+延伸查閱　[逐筆與基準比較案例](https://shipwithmuse.live/builds/trade-alpha-dashboard-from-confirmation-emails) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)

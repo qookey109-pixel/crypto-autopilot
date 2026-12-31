@@ -6,7 +6,11 @@
 
 從症狀找到應查的資料。標明「專案紀錄」的數字來自既有研究，其餘為教學算例。未通過的結果維持原判。
 
+<a id="note-hit_rate_loss"></a>
+
 ## 常常猜對，為什麼仍然虧錢？
+
+[回基礎條目](paths.md#basics)
 
 把方向命中、成交比例和每筆淨損益分開。依實際交易次數算平均獲利與平均損失，並核對費用是否已扣。
 
@@ -16,7 +20,11 @@
 
 延伸查閱　[風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
 
+<a id="note-cluster_loss"></a>
+
 ## 平均每筆賺錢，為什麼帳戶大幅虧損？
+
+[回基礎條目](paths.md#basics)
 
 檢查訊號是否同時出現。按實際投入金額加權，依同期可用部位重建每日淨值，分開檢視沒拿到資金的機會。
 
@@ -26,7 +34,11 @@
 
 延伸查閱　[急跌反彈原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#急跌後買反彈) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
+<a id="note-grid_lock"></a>
+
 ## 網格獲利，為什麼沒有通過比較？
+
+[回基礎條目](paths.md#basics)
 
 將網格與同期間持有相同資產並列。查看跌出下界後，有多少資金被舊庫存占用，以及資產重新回到交易區間要多久。
 
@@ -36,7 +48,11 @@
 
 延伸查閱　[重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
+<a id="note-cost_reversal"></a>
+
 ## 一般費用下獲利，成本加壓後還成立嗎？
+
+[回基礎條目](paths.md#basics)
 
 固定成交時序，只改預先規定的成本情境，檢查是否由正轉負。保留交易所、結算幣別和兩腿的成交資料。
 
@@ -46,7 +62,11 @@
 
 延伸查閱　[跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
+<a id="note-regime_decay"></a>
+
 ## 早期有效，換一段時間為什麼失效？
+
+[回基礎條目](paths.md#basics)
 
 拆成每期排名能力、成交覆蓋、成本、市場方向與波動。先確認特徵分布和交易條件的變動，再決定能否解釋落差。
 
@@ -56,7 +76,11 @@
 
 延伸查閱　[排名模型後續紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#學習排名的第二次測試) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
+<a id="note-replay_divergence"></a>
+
 ## 同一條規則回測有利，模擬卻沒賺到，先查哪裡？
+
+[回基礎條目](paths.md#basics)
 
 以決策時間和商品逐筆配對，從第一筆分歧往後查。依序比對資料可得時間、訊號、委託有效期、實際成交量與成本，避免只拿期末報酬互相比。
 
@@ -66,7 +90,11 @@
 
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-frozen_feed"></a>
+
 ## 價格一直沒變，是極度安靜還是行情斷線？
+
+[回基礎條目](paths.md#basics)
 
 對照最後事件時間、最後接收時間、序號連續性、成交及心跳。連線仍在不保證訂閱市場有更新。資料停滯與有完整報價而無成交須分開。
 
@@ -76,7 +104,11 @@
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-survivor_universe"></a>
+
 ## 只拿今天還在交易的幣回測，會漏掉哪一類失敗？
+
+[回基礎條目](paths.md#basics)
 
 逐日重建當時已上市、可交易且符合事前流動性規則的集合。停牌、改名、換幣、下架與資料源消失分別記錄。事後才知道的存活資訊不能決定當時名單。
 
@@ -86,7 +118,11 @@
 
 延伸查閱　[策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+<a id="note-threshold_churn"></a>
+
 ## 策略在趨勢和盤整之間一直切換，怎麼找出代價？
+
+[回基礎條目](paths.md#basics)
 
 記下每次跨過門檻的時間，另計切換後第一段、穩定段和立刻切回的結果。測試不同進出門檻或連續確認時，必須同時計入多等幾根才辨識的代價。
 
@@ -191,6 +227,102 @@
 **判讀限制**　事後把每年獲利改成總計獲利就算通過，或在沒有年度拆解時指定單一虧損來源。
 
 延伸查閱　[集中收取資金費的檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十七筆真實輸入) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+<a id="note-time_reverse"></a>
+
+## 提前放入未來資訊的偵錯對照
+
+**待驗證假說** · [回導讀](paths.md#path-falsification)
+
+隔離測試放入決策後才公開的欄位，檢查是否遭時間驗證拒絕。
+
+> 教學算例｜10 時決策，誤用 11 時公告，提前 1 小時應被攔下。
+
+**核對方式**　用 9 時已知欄位確認正常資料能通過。
+
+**判讀限制**　只看事件時間會漏掉晚發布資料。
+
+延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html)
+
+<a id="note-fork_revision"></a>
+
+## 區塊重組後如何修正流量
+
+**待驗證假說** · [回導讀](paths.md#path-onchain)
+
+按區塊雜湊撤銷舊貢獻，再加新主鏈數量。
+
+> 教學算例｜原流入 20 的區塊被流入 7 的區塊取代，修正 −13。
+
+**核對方式**　從共同祖先重新加總比較。
+
+**判讀限制**　只按高度去重可能保留失效交易。
+
+延伸查閱　[以太坊交易欄位](https://ethereum.org/developers/docs/transactions/) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-funding_estimate"></a>
+
+## 預估費率與實際帳單
+
+**待驗證假說** · [回導讀](paths.md#path-derivatives)
+
+封存決策當時預估，逐期核對結算結果。
+
+> 教學算例｜名目 30,000，多方估付 0.01%，實付 0.03%，多付 6。
+
+**核對方式**　依離結算時間分組比較。
+
+**判讀限制**　只存最終費率無法驗證早期預估。
+
+延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-stop_race"></a>
+
+## 停損觸發和強平的先後
+
+**待驗證假說** · [回導讀](paths.md#path-derivatives)
+
+分別依觸發價、偵測時間與成交回報排序。
+
+> 教學算例｜停損第 100 毫秒觸發，強平條件 120 毫秒成立，停損到 160 毫秒才可能成交，晚 40 毫秒。
+
+**核對方式**　查委託是否遭拒或取消。
+
+**判讀限制**　分鐘高低價無法確認兩個事件的順序。
+
+延伸查閱　[派網強制平倉機制](https://www.pionex.com/blog/zh/%E5%BC%B7%E5%88%B6%E5%B9%B3%E5%80%89/) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md)
+
+<a id="note-book_sequence"></a>
+
+## 增量深度的缺號檢查
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+逐號遞增的通道發現斷號時隔離該段，以有效快照重建。
+
+> 教學算例｜501 後跳至 504，缺 502、503 共 2 則。
+
+**核對方式**　重建後驗證首筆變更銜接。
+
+**判讀限制**　多商品共用序號時單一商品跳號未必漏訊。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [既有回放規則](../../src/crypto_autopilot/knowledge/rules.py)
+
+<a id="note-depth_patch"></a>
+
+## 深度更新是總量或差量
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+按通道定義選擇覆寫或增減，另查零量刪檔方式。
+
+> 教學算例｜原 7 枚，更新值 2 若代表總量，應存 2，錯加會變 9。
+
+**核對方式**　用完整快照逐檔對照。
+
+**判讀限制**　混用不同通道語義會累積虛假深度。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
 
 ## 查回既有未通過紀錄
 

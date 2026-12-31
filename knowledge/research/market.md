@@ -6,7 +6,11 @@
 
 同一段走勢可以有不同的解釋。把交易日界線、觀察時點、分母和資料來源寫清楚。
 
+<a id="note-session_reclaim"></a>
+
 ## 跌破昨低後收復，與掃過最近低點有何不同？
+
+[回基礎條目](paths.md#basics)
 
 先固定交易日切點，再取前一個完整交易日的高低與當日開盤。分開記錄是否越過昨高或昨低、何時收回，以及何時越過日開價。現有流動性掃單條目用前 20 根，不一定是前一天。
 
@@ -16,7 +20,11 @@
 
 延伸查閱　[流動性掃單](../entries/chart_pattern/liquidity_sweep.md) · [日樞軸點](../entries/indicator/daily_pivots.md) · [假突破反向](../entries/strategy/failed_breakout.md)
 
+<a id="note-volume_location"></a>
+
 ## 箱體邊緣放量後，價格留在哪一側？
+
+[回基礎條目](paths.md#basics)
 
 先用事前已知的箱體上下界，計算收盤在箱體中的相對位置。量能只和先前已收盤的成交量比較，再追蹤下一段價格是否回到區間。
 
@@ -26,7 +34,11 @@
 
 延伸查閱　[矩形（箱型）](../entries/chart_pattern/rectangle.md) · [相對成交量](../entries/indicator/relative_volume.md) · [區間邊緣反彈](../entries/strategy/range_bounce.md)
 
+<a id="note-unlock_supply"></a>
+
 ## 解鎖量會使可流通供給增加多少？
+
+[回基礎條目](paths.md#basics)
 
 保留公告發布、資料收到、原定及實際解鎖時間。分開計算解鎖量占原流通量的比例與完全稀釋估值（FDV）。記錄採用的總供給或最大供給口徑，另查歸屬限制與接收方。
 
@@ -36,7 +48,11 @@
 
 延伸查閱　[解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-sentiment_clock"></a>
+
 ## 如何驗證情緒變化是否早於價格？
+
+[回基礎條目](paths.md#basics)
 
 先固定訊息來源、語言、觀察窗與去重方式，再依可取得時間分桶。區分原文、轉貼與更正，分別檢查事件後相對基準的表現。
 
@@ -46,7 +62,11 @@
 
 延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-carry_legs"></a>
+
 ## 期現價差和永續資金費要怎麼分帳？
+
+[回基礎條目](paths.md#basics)
 
 相同計價幣且等量的線性部位，買現貨、賣期貨的毛價差損益等於進場基差減退出基差，基差定義為期貨減現貨。永續合約再逐次記錄有正負號的實際資金費收付。
 
@@ -56,7 +76,11 @@
 
 延伸查閱　[資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json)
 
+<a id="note-regime_axes"></a>
+
 ## 走勢有方向，波動就一定大嗎？
+
+[回基礎條目](paths.md#basics)
 
 把方向和波動拆開。以過去 20 根淨變動除以每根絕對變動之和，得到帶正負號的方向效率。另把 ATR 除以收盤，與同幣同週期先前的分位數比較。路徑長度為零或暖機不足就留空。
 
@@ -66,7 +90,11 @@
 
 延伸查閱　[效率比](../entries/indicator/efficiency_ratio.md) · [標準化波幅](../entries/indicator/natr.md) · [平均趨向指標](../entries/indicator/adx.md)
 
+<a id="note-open_contracts"></a>
+
 ## 價格和未平倉量一起上升，能判斷誰在加碼嗎？
+
+[回基礎條目](paths.md#basics)
 
 未平倉量 OI 計未結清的合約，每一對多空只算一次。先分清張數、標的數量和名目金額，標明線性或反向合約及乘數。價格與張數上升只能描述擴倉背景，無法單獨辨認哪方主動。
 
@@ -76,7 +104,11 @@
 
 延伸查閱　[未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
 
+<a id="note-account_ratio"></a>
+
 ## 多空帳戶比為 3，代表多方資金是三倍嗎？
+
+[回基礎條目](paths.md#basics)
 
 先看統計母體和分母。帳戶比按淨多、淨空帳戶數計算，持倉比則按曝險量。大戶子集、全體帳戶、單一交易所的數字不能混用。
 
@@ -86,7 +118,11 @@
 
 延伸查閱　[帳戶數與持倉量的統計口徑](https://developers.binance.com/zh-CN/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data) · [未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html)
 
+<a id="note-forced_side"></a>
+
 ## 清算資料裡的 SELL 是誰被平倉？
+
+[回基礎條目](paths.md#basics)
 
 先看欄位描述的是平倉委託或被清算的原持倉。若資料源明訂為平倉委託，賣出平多，買入平空。若已是持倉方向，不可再反轉一次。僅有 BUY 或 SELL 時保留未知。
 
@@ -96,7 +132,11 @@
 
 延伸查閱　[清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-exchange_wallet"></a>
+
 ## 大筆轉入交易所，怎麼排除內部搬移？
+
+[回基礎條目](paths.md#basics)
 
 按當時已知的地址標籤聚合實體，只計穿越實體邊界的轉帳。外部流入減外部流出是估計淨流入。流入後是否成交仍需另一份證據。
 
@@ -106,7 +146,11 @@
 
 延伸查閱　[交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-bridge_flow"></a>
+
 ## 跨鏈鎖倉和鑄造要算幾次資金流？
+
+[回基礎條目](paths.md#basics)
 
 先識別跨鏈機制。對一比一鎖定與鑄造的橋，以來源鏈事件、訊息識別碼及目的鏈事件配對。分開報告鏈別流入和跨鏈合計，待確認、退款與手續費另列。
 
@@ -116,7 +160,11 @@
 
 延伸查閱　[跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
+<a id="note-cross_asset_clock"></a>
+
 ## BTC、美元和美股沒有同時交易，怎麼比較連動？
+
+[回基礎條目](paths.md#basics)
 
 固定每條序列對應的商品、幣別與交易時段。用共同可得的相鄰截止點計算報酬，另存各來源的報價年齡。美元指數與穩定幣價格分欄，日曆含休市與夏令時間。
 
@@ -126,7 +174,11 @@
 
 延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
 
+<a id="note-relative_pair"></a>
+
 ## ETH 漲了，怎麼知道是跟著 BTC 還是相對走強？
+
+[回基礎條目](paths.md#basics)
 
 同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。
 
@@ -615,3 +667,1091 @@ IV 是用模型從選擇權價格反推的波動參數。實現波動率可用�
 **判讀限制**　取會後的即時機率計算會前意外，或將 −5 基點機械換算成 BTC 漲幅。
 
 延伸查閱　[FedWatch 與期貨隱含機率](https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html) · [聯準會決策與會議紀錄](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) · [聯準會的總體消息研究](https://www.federalreserve.gov/econres/feds/how-markets-process-macro-news-the-importance-of-investor-attention.htm)
+
+<a id="note-change_output"></a>
+
+## 比特幣找零與實際支付
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+單一付款的總輸入扣已辨識找零與礦工費。
+
+> 教學算例｜輸入 100 BTC，找零 90，費用 0.001，支付 9.999 BTC。
+
+**核對方式**　核對輸入等於輸出加費用。
+
+**判讀限制**　多方交易無法只憑金額判定找零。
+
+延伸查閱　[Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html) · [Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions)
+
+<a id="note-utxo_split"></a>
+
+## 拆分未花費輸出與持有人數
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+分開計算花掉的輸出、新建輸出與控制實體。
+
+> 教學算例｜1 個輸出拆成同人控制的 8 個，淨增 7 個，控制人仍為 1 位。
+
+**核對方式**　按交易識別碼與輸出序號對照。
+
+**判讀限制**　沒有控制權證據不能直接合併不同地址。
+
+延伸查閱　[Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-batch_payout"></a>
+
+## 批次提款的收款筆數
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+排除已知找零後分列付款輸出、唯一地址和交易數。
+
+> 教學算例｜1 筆交易含 12 個付款輸出，去重後僅 9 個地址。
+
+**核對方式**　對照批次提款清單。
+
+**判讀限制**　託管地址可由多人共用，地址數不能代替人數。
+
+延伸查閱　[Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html) · [Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions)
+
+<a id="note-label_vintage"></a>
+
+## 事後修訂標籤改寫了多少流量
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+固定區塊範圍，比較當日已知標籤和日後修訂版。
+
+> 教學算例｜當時辨認 40 BTC，事後多認出 15，修訂為 55，增加 37.5%。
+
+**核對方式**　同存區塊高度、版本和首次取得時間。
+
+**判讀限制**　未保留舊版就無法還原當時的觀測值。
+
+延伸查閱　[交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-entity_boundary"></a>
+
+## 地址歸為實體後的跨戶流量
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+比對每筆兩側群集，只加總跨群集移動的價值。
+
+> 教學算例｜甲到乙 80，乙到丙 30，甲乙同群，跨群僅 30。
+
+**核對方式**　以保守和寬鬆兩版分群對照。
+
+**判讀限制**　共用託管設施會誤合不同客戶。
+
+延伸查閱　[Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)
+
+<a id="note-whale_threshold"></a>
+
+## 巨鯨增持或只是跨過門檻
+
+**待驗證假說** · [回導讀](paths.md#path-onchain)
+
+並列固定期初成員和每日重選成員的存量變動。
+
+> 教學算例｜門檻 1,000 BTC，某戶由 999 到 1,001，群組增加 1,001，該戶實增 2。
+
+**核對方式**　分列新進和退出群組的存量。
+
+**判讀限制**　把分組遷移當作買盤會高估需求。
+
+延伸查閱　[Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-round_trip_chain"></a>
+
+## 淨流量接近零時的雙向移動
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+同一地址群分別計算流入加流出與流入減流出。
+
+> 教學算例｜流入 900、流出 890，總移動 1,790，淨流入 10。
+
+**核對方式**　標記短時間原路返回的資金。
+
+**判讀限制**　兩邊的地址清單不同時淨額無法對帳。
+
+延伸查閱　[Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)
+
+<a id="note-turnover_stock"></a>
+
+## 轉移量超過持有量
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+外部轉出量除以期間平均可用餘額。
+
+> 教學算例｜平均餘額 200，當天轉出 600，周轉 3 次。
+
+**核對方式**　查日內同一資金重複經過的路徑。
+
+**判讀限制**　餘額劇烈變動時首尾平均會扭曲分母。
+
+延伸查閱　[Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-large_share"></a>
+
+## 巨額交易的筆數占比與金額占比
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+用事前門檻分組，同時計算筆數與價值比例。
+
+> 教學算例｜100 筆僅 2 筆大額，卻占 1,000 BTC 中的 700，各為 2% 和 70%。
+
+**核對方式**　按筆和按實體再算一次。
+
+**判讀限制**　拆單會讓按筆門檻漏掉同一控制方。
+
+延伸查閱　[Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions) · [Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html)
+
+<a id="note-balance_reconcile"></a>
+
+## 原生幣餘額與交易紀錄的差
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+期初加轉入、減轉出及付出費用後對照鏈上期末餘額。
+
+> 教學算例｜期初 10 ETH，收 3、付 2、費用 0.02，應餘 10.98。
+
+**核對方式**　對殘差另查內部呼叫與獎勵。
+
+**判讀限制**　把 ETH 費用從代幣數量扣除會混用單位。
+
+延伸查閱　[以太坊交易欄位](https://ethereum.org/developers/docs/transactions/) · [以太坊燃料費](https://ethereum.org/developers/docs/gas/)
+
+<a id="note-gas_actual"></a>
+
+## 燃料上限與實際支出
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+實耗 gas 乘有效單價，再把 gwei 換成 ETH。
+
+> 教學算例｜上限 50,000，實耗 21,000，單價 30 gwei，實付 0.00063 ETH。
+
+**核對方式**　核對交易收據的實耗和有效單價。
+
+**判讀限制**　交易另有資料可用性費用時需分列。
+
+延伸查閱　[以太坊燃料費](https://ethereum.org/developers/docs/gas/) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-gas_tip"></a>
+
+## 銷毀金額與驗證者小費
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+分拆以太坊執行費中的基礎費及實際優先費。
+
+> 教學算例｜用 30,000 gas，基礎費 20、小費 2 gwei，分別為 0.0006 和 0.00006 ETH。
+
+**核對方式**　檢查總價上限是否壓低小費。
+
+**判讀限制**　小費上限不代表實際分配金額。
+
+延伸查閱　[以太坊燃料費](https://ethereum.org/developers/docs/gas/) · [以太坊驗證獎懲](https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/)
+
+<a id="note-revert_transfer"></a>
+
+## 回滾交易的燃料支出
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+依收據排除失敗的轉移，實際消耗的燃料照計。
+
+> 教學算例｜嘗試轉 50 枚但回滾，付 0.003 ETH，成功轉量為 0。
+
+**核對方式**　比對最終狀態與有效事件。
+
+**判讀限制**　未上鏈即被丟棄的待處理交易不能照計。
+
+延伸查閱　[以太坊交易欄位](https://ethereum.org/developers/docs/transactions/) · [以太坊燃料費](https://ethereum.org/developers/docs/gas/)
+
+<a id="note-nonce_replacement"></a>
+
+## 同一序號的替代交易
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+按網路、發送者及 nonce 分組，核對主鏈實際納入版本。
+
+> 教學算例｜序號 42 先送 8 ETH 後改 3，僅後者成功，計 3 ETH。
+
+**核對方式**　對照候選雜湊與最終收據。
+
+**判讀限制**　不同網路相同序號不能互相覆蓋。
+
+延伸查閱　[以太坊交易欄位](https://ethereum.org/developers/docs/transactions/) · [Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions)
+
+<a id="note-confirmation_cut"></a>
+
+## 區塊確認數和資料可用時間
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+以觀察高度減交易所在高度再加一，另記資料到達時點。
+
+> 教學算例｜交易在高度 500，觀察到 505 時有 6 次確認。
+
+**核對方式**　以主鏈區塊雜湊重驗收錄狀態。
+
+**判讀限制**　不能把同一確認數等同所有鏈的最終性。
+
+延伸查閱　[Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-token_scale"></a>
+
+## 代幣整數數量和顯示精度
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+以原始整數除以十的 decimals 次方。
+
+> 教學算例｜原始值 12,345,000，精度 6，顯示 12.345 枚。
+
+**核對方式**　查同一網路的合約精度。
+
+**判讀限制**　精度未知不能直接假設為 18。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-symbol_collision"></a>
+
+## 同名代幣如何避免錯合
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+以網路識別碼加合約地址為主鍵，原生幣另標。
+
+> 教學算例｜同名兩合約分別 80 與 20 枚，無轉換證據時保留 2 筆。
+
+**核對方式**　核對發行方公告與遷移映射。
+
+**判讀限制**　包裝代幣未核對兌付條件不能視為一比一。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [CoinGecko 類別與幣種識別欄位](https://docs.coingecko.com/demo/reference/coins-markets) · [跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges)
+
+<a id="note-allowance_balance"></a>
+
+## 代幣授權和資金流出
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+分開記錄 Approval 額度與成功的 Transfer 事件。
+
+> 教學算例｜授權 1,000 枚，轉出 60 枚，實際流量只計 60。
+
+**核對方式**　查同一持有者與支用者在目標區塊的剩餘額度。
+
+**判讀限制**　重設授權會覆寫前值，歷次額度不可累加。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-coin_days"></a>
+
+## 老幣移動的幣天銷毀量
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+已花費輸出各自乘存續天數後加總。
+
+> 教學算例｜2 BTC 靜置 30 天，另 1 BTC 靜置 5 天，共銷毀 65 幣天。
+
+**核對方式**　分列實體內搬移貢獻。
+
+**判讀限制**　冷錢包搬遷也會重設幣齡，不能直接推論賣出。
+
+延伸查閱　[Glassnode 鏈上指標定義](https://docs.glassnode.com/basic-api/endpoints/indicators) · [Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html)
+
+<a id="note-dormancy_mean"></a>
+
+## 平均休眠天數
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+同範圍幣天銷毀量除以花費幣量。
+
+> 教學算例｜120 幣天，花費 8 BTC，平均休眠 15 天。
+
+**核對方式**　另列最老一批的幣天占比。
+
+**判讀限制**　零花費量的期間應留空，不能當成新幣活躍。
+
+延伸查閱　[Glassnode 鏈上指標定義](https://docs.glassnode.com/basic-api/endpoints/indicators) · [Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions)
+
+<a id="note-spent_ratio"></a>
+
+## 花費輸出損益比 SOPR
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+已花費輸出的移動時美元價值總和除以其形成時價值總和。
+
+> 教學算例｜形成值 100 和 300，移動值 120 和 300，SOPR 為 1.05。
+
+**核對方式**　確認是否排除短齡及內部輸出。
+
+**判讀限制**　形成時價格未必是持有者實際成本。
+
+延伸查閱　[Glassnode 鏈上指標定義](https://docs.glassnode.com/basic-api/endpoints/indicators) · [Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html)
+
+<a id="note-realized_cap"></a>
+
+## 已實現市值的成本基礎
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+把尚未花費輸出按最後移動時的價格乘幣數加總。
+
+> 教學算例｜1 BTC 最後移動價 30,000，2 BTC 為 45,000，總值 120,000 美元。
+
+**核對方式**　按幣齡拆分後對回總值。
+
+**判讀限制**　無法花費的資產可能仍被列入估計。
+
+延伸查閱　[Glassnode 市場估值](https://docs.glassnode.com/basic-api/endpoints/market) · [Bitcoin 交易輸入與輸出](https://developer.bitcoin.org/devguide/transactions.html)
+
+<a id="note-value_ratio"></a>
+
+## 市值相對已實現市值 MVRV
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+相同供給口徑的市場總值除以已實現市值。
+
+> 教學算例｜市值 180 億，已實現市值 120 億，MVRV 為 1.5。
+
+**核對方式**　分辨現價變化與大量輸出移動。
+
+**判讀限制**　自由流通市值除以全供給成本會錯配母體。
+
+延伸查閱　[Glassnode 市場估值](https://docs.glassnode.com/basic-api/endpoints/market) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-aging_cohort"></a>
+
+## 幣齡分組自然遷移
+
+**定義與計算** · [回導讀](paths.md#path-onchain)
+
+記錄相鄰觀察日跨越自訂幣齡界線的輸出。
+
+> 教學算例｜90 天以上原有 300 BTC，25 達齡、10 被花費，期末 315。
+
+**核對方式**　分開新增達齡和老幣花費。
+
+**判讀限制**　實體平均幣齡分組無法用單筆輸出硬切重現。
+
+延伸查閱　[Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-perp_premium"></a>
+
+## 永續相對指數的溢價
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+同時點永續中價除以現貨指數減一。
+
+> 教學算例｜永續 60,120，指數 60,000，溢價 0.2%。
+
+**核對方式**　另存衝擊價格及平均期間。
+
+**判讀限制**　單點中價不能還原平台資金費率公式。
+
+延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry)
+
+<a id="note-funding_clock"></a>
+
+## 不同結算間隔的比較
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+按實際結算時刻放入相同半開區間，固定本金時加總費率。
+
+> 教學算例｜一天 3 次 0.02% 或 6 次 0.012%，合計各 0.06% 和 0.072%。
+
+**核對方式**　查樣本中途有無改間隔。
+
+**判讀限制**　一律每天算三次會漏掉短間隔產品。
+
+延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+<a id="note-annual_carry"></a>
+
+## 資金費率的簡單年化尺度
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+假設費率和間隔固定，以單期費率乘全年期數。
+
+> 教學算例｜每 8 小時 0.01%，365 天換算為 10.95%。
+
+**核對方式**　並列實際一週正負費率的累計結果。
+
+**判讀限制**　費率會換向，換算值不能視為未來收入。
+
+延伸查閱　[BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry) · [派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/)
+
+<a id="note-dated_basis"></a>
+
+## 交割基差與剩餘天數
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+（期貨價 ÷ 現貨價 − 1）× 365 ÷ 剩餘日數。
+
+> 教學算例｜現貨 100、期貨 101、剩 30 日，基差 1%，年化約 12.17%。
+
+**核對方式**　核實指數與確切到期時刻。
+
+**判讀限制**　期限接近零會放大微小報價差。
+
+延伸查閱　[BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry) · [CME 期貨曲線](https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation)
+
+<a id="note-calendar_slope"></a>
+
+## 近月與遠月的曲線斜率
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+遠月減近月，再按兩個交割日的相距天數算每日價差。
+
+> 教學算例｜近月 102、遠月 105，相距 60 天，相差 3，每天 0.05。
+
+**核對方式**　核對乘數及結算幣。
+
+**判讀限制**　追蹤指數不同會混入成分差。
+
+延伸查閱　[CME 期貨曲線](https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation) · [BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry)
+
+<a id="note-delivery_spread"></a>
+
+## 交割時的追蹤落差
+
+**定義與計算** · [回導讀](paths.md#path-derivatives)
+
+最終結算指數減同時現貨可成交價後乘避險量。
+
+> 教學算例｜指數 60,050，現貨可賣 60,000，0.5 BTC 對應差額 25。
+
+**核對方式**　重建取樣窗和現貨深度。
+
+**判讀限制**　結算依一段均價時單秒現價無法代表全窗。
+
+延伸查閱　[BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry) · [CME 期貨曲線](https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation)
+
+<a id="note-liquidation_sample"></a>
+
+## 清算公開資料的可見比例
+
+**待驗證假說** · [回導讀](paths.md#path-derivatives)
+
+相同範圍內可配對的公開清算金額除以已知完整子樣本金額。
+
+> 教學算例｜已知 50 萬，公開流能配對 35 萬，可見比例 70%。
+
+**核對方式**　按事件去重並區分強平量與最終成交量。
+
+**判讀限制**　沒有獨立完整樣本時不能反推全市場金額。
+
+延伸查閱　[清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [派網強制平倉機制](https://www.pionex.com/blog/zh/%E5%BC%B7%E5%88%B6%E5%B9%B3%E5%80%89/)
+
+<a id="note-quoted_spread"></a>
+
+## 跨幣種的買賣價差
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+最佳賣價減最佳買價，再除以中價乘一萬換為基點。
+
+> 教學算例｜買一 99.9、賣一 100.1，中價 100，價差 20 基點。
+
+**核對方式**　同時取兩側有效報價。
+
+**判讀限制**　負價差先排除快照不同步。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution)
+
+<a id="note-microprice"></a>
+
+## 一檔數量加權的微價格
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+（賣一價 × 買一量 ＋ 買一價 × 賣一量）除以兩側總量。
+
+> 教學算例｜買價 99 有 3 枚，賣價 101 有 1 枚，微價格 100.5，中價 100。
+
+**核對方式**　按價差對照下一次中價變動。
+
+**判讀限制**　頻繁撤單時一檔數量難代表持續買壓。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-depth_duration"></a>
+
+## 深度的時間加權平均
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+每段深度乘維持秒數，加總除有效時間。
+
+> 教學算例｜前 9 秒有 10 枚，最後 1 秒有 100，平均 19 枚。
+
+**核對方式**　對照等次數快照平均。
+
+**判讀限制**　斷線後沿用舊值會假造持續深度。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-depth_recovery"></a>
+
+## 衝擊後恢復深度要多久
+
+**待驗證假說** · [回導讀](paths.md#path-microstructure)
+
+預設價格帶和復原比率，量到持續達標為止。
+
+> 教學算例｜原深度 200，要求八成且維持 2 秒，第 6 秒起達 160，第 8 秒確認。
+
+**核對方式**　觀察結束仍未達標者保留未恢復狀態。
+
+**判讀限制**　中價遠移時固定舊價帶可能誤判枯竭。
+
+延伸查閱　[委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-top_flow"></a>
+
+## 最佳價格不變時的委託流
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+買側新增減移除，再扣除賣側新增減移除的淨值。
+
+> 教學算例｜買增 8 減 3，賣增 4 減 6，合計 +7 枚。
+
+**核對方式**　成交與撤銷分開統計。
+
+**判讀限制**　最佳價跳檔後要改用含價格變化的定義。
+
+延伸查閱　[委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402) · [CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html)
+
+<a id="note-pool_curve"></a>
+
+## 常數乘積池的平均成交價
+
+**定義與計算** · [回導讀](paths.md#path-microstructure)
+
+假定無費用且 x 乘 y 不變，反推新儲備量與實際輸出。
+
+> 教學算例｜100 A 與 10,000 B 的池投入 10 A，得到約 909.09 B，每 A 換 90.91 B。
+
+**核對方式**　比對投入前每 A 換 100 B 的邊際價。
+
+**判讀限制**　跨集中流動性區間時不能套全池儲備。
+
+延伸查閱　[Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing) · [Uniswap v3 流動性區間](https://blog.uniswap.org/uniswap-v3)
+
+<a id="note-diluted_cap"></a>
+
+## 流通市值與完全稀釋估值
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+同一單價分別乘流通量和指定的完全稀釋供給。
+
+> 教學算例｜單價 2，流通 3,000 萬枚，假定上限 1 億枚，兩者為 6,000 萬與 2 億。
+
+**核對方式**　查資料商採總量或最大量。
+
+**判讀限制**　無硬上限時當前總量不能稱為最終供給。
+
+延伸查閱　[CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto) · [解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions)
+
+<a id="note-unit_split"></a>
+
+## 代幣換面額的價格斷點
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+依遷移比例同步調整歷史單價與幣量。
+
+> 教學算例｜1 舊換 100 新，單價由 50 變 0.5，10 舊枚換 1,000 新枚仍值 500。
+
+**核對方式**　查官方比例和生效區塊。
+
+**判讀限制**　顯示精度改動不必然是代幣拆分。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto)
+
+<a id="note-mint_burn"></a>
+
+## 淨發行量和總供給
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+上期存量加鑄造減真正銷毀，另列自動調整餘額。
+
+> 教學算例｜原 1,000 萬，發 80 萬、燒 50 萬，期末 1,030 萬，增 3%。
+
+**核對方式**　核對合約的總供給。
+
+**判讀限制**　轉進無人使用地址未必降低合約總量。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [以太坊燃料費](https://ethereum.org/developers/docs/gas/)
+
+<a id="note-supply_headroom"></a>
+
+## 距離鑄造上限還有多少
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+按存量封頂時用上限減已發行總量。
+
+> 教學算例｜上限 5 億，總量 4.2 億，流通 3 億，可增發 0.8 億。
+
+**核對方式**　查治理能否改上限或重鑄。
+
+**判讀限制**　按歷史發行量封頂時存量算法會高估空間。
+
+延伸查閱　[CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto) · [OpenZeppelin 治理投票](https://docs.openzeppelin.com/contracts/5.x/governance)
+
+<a id="note-cliff_schedule"></a>
+
+## 懸崖期結束是否補發
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+比較起始日即累積但延後領取和期滿才開始累積的合約。
+
+> 教學算例｜月均 100，前 3 月鎖定，滿 3 月可領可能為 300 或 0。
+
+**核對方式**　核對歸屬函式起算點。
+
+**判讀限制**　只知解鎖日無法判定是否補發。
+
+延伸查閱　[OpenZeppelin 代幣歸屬](https://docs.openzeppelin.com/contracts/5.x/api/finance) · [解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions)
+
+<a id="note-claimable_amount"></a>
+
+## 已歸屬與可領取量
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+累積歸屬減歷史已釋放量。
+
+> 教學算例｜12 個月線性分 1,200 枚，滿 5 月已歸屬 500，領過 320，尚可領 180。
+
+**核對方式**　比對合約餘額及釋放事件。
+
+**判讀限制**　追加撥款可能沿用原起算點。
+
+延伸查閱　[OpenZeppelin 代幣歸屬](https://docs.openzeppelin.com/contracts/5.x/api/finance) · [ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20)
+
+<a id="note-unlock_liquidity"></a>
+
+## 解鎖相當於幾日成交量
+
+**待驗證假說** · [回導讀](paths.md#path-fundamentals)
+
+可轉讓新增量除以前段可信現貨日量中位數。
+
+> 教學算例｜新增 200 萬枚，日量中位 50 萬，相當於 4 日。
+
+**核對方式**　排除衍生品名目量和重複成交。
+
+**判讀限制**　可解鎖不代表實際出售。
+
+延伸查閱　[解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions) · [CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution)
+
+<a id="note-fee_split"></a>
+
+## 使用者付費有多少留在協議
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+總費用扣分給流動性供給方的支出後，再查其他轉付。
+
+> 教學算例｜用戶付 100 萬，供給方拿 80 萬，簡化收入 20 萬，留存 20%。
+
+**核對方式**　核對返還和轉付定義。
+
+**判讀限制**　不同費用歸屬的協議倍數無法直接比較。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing)
+
+<a id="note-holder_capture"></a>
+
+## 協議收入到持幣者分配
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+金庫留存、回購及直接分配各自除以同期協議收入。
+
+> 教學算例｜收入 50 萬，留 30 萬、回購 15 萬、分配 5 萬，直接分配占 10%。
+
+**核對方式**　查治理決議和鏈上收款。
+
+**判讀限制**　只宣布未付款不能當持幣現金流。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [OpenZeppelin 治理投票](https://docs.openzeppelin.com/contracts/5.x/governance)
+
+<a id="note-sales_multiple"></a>
+
+## 短期收入年化後的估值倍數
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+收入乘 365 除期間天數，再用市值除年化收入。
+
+> 教學算例｜30 日收入 30 萬，年化 365 萬，市值 3,650 萬，約 10 倍。
+
+**核對方式**　另比完整年度與扣高峰週的結果。
+
+**判讀限制**　一次性鑄造潮收入未必持續。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto)
+
+<a id="note-subsidy_margin"></a>
+
+## 補貼與收入覆蓋
+
+**待驗證假說** · [回導讀](paths.md#path-fundamentals)
+
+用協議收入扣除按發放時估價的獎勵，另列其他成本。
+
+> 教學算例｜收入 12 萬，獎勵 16 萬，差 −4 萬，覆蓋 75%。
+
+**核對方式**　比對補貼變少後的使用者留存。
+
+**判讀限制**　非現金獎勵使差額不能替代金庫現金流。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto)
+
+<a id="note-tvl_price"></a>
+
+## 鎖倉價值的價格與數量分解
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+期初數量乘價格變動，另加期末價格乘數量變動。
+
+> 教學算例｜100 枚單價 2 變成 90 枚單價 3，總值增 70，價格 +100、數量 −30。
+
+**核對方式**　排查獎勵和餘額重設。
+
+**判讀限制**　代幣數量增加若含利息不能全當淨存入。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [CoinGecko 市值與估值](https://www.coingecko.com/learn/what-is-market-cap-in-crypto)
+
+<a id="note-tvl_nested"></a>
+
+## 存款憑證造成的鎖倉重算
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+把憑證映回底層資產，合併範圍內沖銷重複請求權。
+
+> 教學算例｜甲存入 100 萬，憑證中 60 萬再押乙，表面 160 萬，底層 100 萬。
+
+**核對方式**　核對憑證比例及額外抵押。
+
+**判讀限制**　底層不同時不可直接扣除較小項。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-stable_net"></a>
+
+## 穩定幣外部流通增量
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+鑄造減銷毀後扣除發行方庫存淨增。
+
+> 教學算例｜鑄造 900 萬，銷毀 300 萬，庫存多 200 萬，外部增 400 萬。
+
+**核對方式**　對照跨鏈遷移及舊鏈註銷。
+
+**判讀限制**　原來源若已排除庫存不可再扣。
+
+延伸查閱　[Circle 儲備揭露](https://www.circle.com/transparency) · [跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges)
+
+<a id="note-quorum_vote"></a>
+
+## 贊成過半仍未達法定票數
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+先按合約決定可計入門檻的票，再計通過比率。
+
+> 教學算例｜門檻 100 萬票，假定正反票皆計，贊成 70 萬反對 20 萬，占 77.8% 仍差 10 萬。
+
+**核對方式**　逐案查棄權票與反對票的規則。
+
+**判讀限制**　只看贊成比例會漏掉法定人數。
+
+延伸查閱　[OpenZeppelin 治理投票](https://docs.openzeppelin.com/contracts/5.x/governance) · [ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20)
+
+<a id="note-vote_snapshot"></a>
+
+## 投票快照與持幣量
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+按提案指定歷史時點計票，另記快照後移轉。
+
+> 教學算例｜快照有效 600 票，後增持 400，沿用快照仍是 600 票。
+
+**核對方式**　查以高度或時間戳為治理時鐘。
+
+**判讀限制**　不固定快照的機制不能套用此例。
+
+延伸查閱　[OpenZeppelin 治理投票](https://docs.openzeppelin.com/contracts/5.x/governance) · [Glassnode 歷史時點版本](https://docs.glassnode.com/data/point-in-time-metrics)
+
+<a id="note-delegate_share"></a>
+
+## 委託投票後的集中度
+
+**待驗證假說** · [回導讀](paths.md#path-fundamentals)
+
+按受託者聚合已啟用票權，算前幾名合計占比。
+
+> 教學算例｜已委託 1,000 萬，前三位各 300、180、120 萬，占 60%。
+
+**核對方式**　另用全體可投供給作分母。
+
+**判讀限制**　多個受託地址同一控制人會低估集中度。
+
+延伸查閱　[OpenZeppelin 治理投票](https://docs.openzeppelin.com/contracts/5.x/governance) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-staking_dilution"></a>
+
+## 質押後持分扣除供給稀釋
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+個人幣量成長因子除供給成長因子再減一。
+
+> 教學算例｜幣量增 8%，供給增 5%，相對持分增 2.86%。
+
+**核對方式**　先扣服務費及處罰算實收量。
+
+**判讀限制**　持分增加不保證法幣績效也增加。
+
+延伸查閱　[以太坊驗證獎懲](https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/) · [Glassnode 供給統計](https://docs.glassnode.com/basic-api/endpoints/supply)
+
+<a id="note-loan_util"></a>
+
+## 借貸池的使用率
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+簡化為借款除以可用流動性和借款的總和。
+
+> 教學算例｜可用 200 萬、借出 800 萬，使用率 80%。
+
+**核對方式**　檢查準備金、壞帳及應計利息。
+
+**判讀限制**　使用率不能直接當借款利率。
+
+延伸查閱　[DefiLlama 資料定義](https://docs.llama.fi/analysts/data-definitions) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-range_liquidity"></a>
+
+## 集中流動性在價內的時間
+
+**定義與計算** · [回導讀](paths.md#path-fundamentals)
+
+加總落在自訂價格上下界內的秒數，除有效時長。
+
+> 教學算例｜24 小時有 6 小時低於下界、2 小時高於上界，價內 16 小時，占 66.7%。
+
+**核對方式**　對照活躍流動性份額與成交。
+
+**判讀限制**　價內時間長也可能沒成交，不能據此估算收入。
+
+延伸查閱　[Uniswap v3 流動性區間](https://blog.uniswap.org/uniswap-v3) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing)
+
+<a id="note-flash_print"></a>
+
+## 2010 年美股閃崩與異常成交
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+美國監管調查記錄 5 月 6 日部分證券極端成交後迅速反彈。幣圈可比單筆成交與同步跨所中價。
+
+> 教學算例｜某所成交 60，跨所中位 99，偏離 −39.39%。
+
+**核對方式**　查成交有無更正及各市場交易狀態。
+
+**判讀限制**　其他場所報價停更時中位數不能作有效基準。
+
+延伸查閱　[美國 SEC 與 CFTC 的 2010 年閃崩調查](https://www.sec.gov/files/marketevents-report.pdf) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-dao_fork"></a>
+
+## 2016 年以太坊 DAO 分叉
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+基金會紀錄區塊 1,920,000 發生特殊狀態轉移。核對餘額時另列協議調整。
+
+> 教學算例｜餘額由 40 到 15，普通交易流出 5，另有 −20 待核對。
+
+**核對方式**　固定分支、狀態快照及一般交易範圍。
+
+**判讀限制**　把兩個分支當單一資產會虛增事件後餘額。
+
+延伸查閱　[以太坊 2016 年分叉紀錄](https://blog.ethereum.org/en/2016/07/20/hard-fork-completed) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-treasury_depth"></a>
+
+## 2020 年 3 月美債流動性壓力
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+聯準會研究記錄美債流動性惡化。幣圈可比較固定價差範圍內的可成交量。
+
+> 教學算例｜平日深度 500 萬，壓力日 125 萬，縮水 75%。
+
+**核對方式**　匹配相同時段和可用交易所。
+
+**判讀限制**　事後擴大價格帶會掩蓋原範圍深度損失。
+
+延伸查閱　[聯準會研究 2020 年美債流動性](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-market-functioning-during-the-covid-19-outbreak-evidence-from-collateral-re-use-20201204.html) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-oil_delivery"></a>
+
+## 2020 年 WTI 交割與儲存限制
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+CME 記錄春季需求下滑與儲存壓力。幣圈可查到期前實際能轉出的標的量。
+
+> 教學算例｜需交 100 枚，持有 120 枚但鎖定 50，可用 70，缺 30。
+
+**核對方式**　核實交付標的或現金差額結算。
+
+**判讀限制**　實物儲運限制不能套作永續合約價格下限。
+
+延伸查閱　[CME 原油交割與儲存條件](https://www.cmegroup.com/education/articles-and-reports/why-cushing-matters-a-look-at-the-wti-benchmark) · [CME 期貨曲線](https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation)
+
+<a id="note-blockfi_terms"></a>
+
+## 2022 年 BlockFi 利息帳戶產品版本
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+美國 SEC 公布 BlockFi 利息帳戶和解資訊。研究收益時依產品版本和可申購範圍切段。
+
+> 教學算例｜舊條款 60 天，新條款 30 天，新版僅占 1/3。
+
+**核對方式**　核對地區、資格及條款生效日。
+
+**判讀限制**　單一地區公告不能當作全球同步停止。
+
+延伸查閱　[美國 SEC 對 BlockFi 利息帳戶案的公告](https://www.sec.gov/newsroom/press-releases/2022-26) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-merge_series"></a>
+
+## 2022 年以太坊合併與資料斷點
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+以太坊在 9 月改採權益證明。把礦工收入和驗證者收入按制度分段。
+
+> 教學算例｜30 日窗有 12 日屬舊制，新制 18 日占 60%。
+
+**核對方式**　依正式切換區塊對照當日資料。
+
+**判讀限制**　不再適用的挖礦欄位補零會製造假下滑。
+
+延伸查閱　[以太坊合併紀錄](https://ethereum.org/roadmap/merge/) · [以太坊驗證獎懲](https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/)
+
+<a id="note-trust_discount"></a>
+
+## 2022 年 GBTC 申報與信託折價
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+GBTC 年報記錄股價偏離每股所持數位資產價值。以市價除每股資產值減一。
+
+> 教學算例｜每股資產值 25 美元，市場價 18，折價 28%。
+
+**核對方式**　確認同日估值時點及申贖制度。
+
+**判讀限制**　用後來產品結構回套會錯估折價可實現性。
+
+延伸查閱　[GBTC 2022 年度申報文件](https://www.sec.gov/Archives/edgar/data/1588489/000119312523054302/d453116d10k.htm) · [美國 SEC 現貨比特幣 ETP 聲明](https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023)
+
+<a id="note-shapella_flow"></a>
+
+## 2023 年以太坊開放質押提款
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+上海與 Capella 升級啟用質押提款。分開可提領、已轉到執行層及進交易所的量。
+
+> 教學算例｜提領 800 ETH，240 到已標記交易所，占 30%。
+
+**核對方式**　分辨獎勵部分提領和完全退出。
+
+**判讀限制**　認定提款全數賣出會高估市場供應。
+
+延伸查閱　[以太坊歷次升級時間表](https://ethereum.org/ethereum-forks/) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)
+
+<a id="note-etp_timing"></a>
+
+## 2024 年美國現貨比特幣 ETP 的公告時鐘
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+美國 SEC 在 1 月 10 日宣布核准部分現貨比特幣 ETP 股份上市交易。分開公告時刻與首個交易時段。
+
+> 教學算例｜若公告至開市 12 小時，BTC 由 100 到 103，開市前漲 3%。
+
+**核對方式**　換到同時區核對首筆成交和休市。
+
+**判讀限制**　核准產品上市不代表背書標的或保證收益。
+
+延伸查閱　[美國 SEC 現貨比特幣 ETP 聲明](https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+<a id="note-solana_halt"></a>
+
+## 2024 年 Solana 停止區塊最終確認
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+Solana 記錄 2 月 6 日台灣時間 17 時 53 分停止區塊最終確認。分列鏈狀態與中心化交易狀態。
+
+> 教學算例｜60 分鐘中有 18 分鐘沒有可確認資料，覆蓋率 70%。
+
+**核對方式**　分辨恢復出塊、確認及資料補齊時間。
+
+**判讀限制**　交易所仍有成交不代表鏈上轉帳正常。
+
+延伸查閱　[Solana 2024 年 2 月停機報告](https://solana.com/news/02-06-24-solana-mainnet-beta-outage-report) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-gox_repaid"></a>
+
+## 2024 年 Mt. Gox 分批償付
+
+**公開案例** · [回導讀](paths.md#path-events)
+
+受託人 7 月公告經指定交易所償付 BTC 與 BCH。分列發送、入帳及可確認售出量。
+
+> 教學算例｜發送 1,000 BTC，已知入帳 800，餘 200 待核，售出量未知。
+
+**核對方式**　按批次比對幣別、交易雜湊及延遲。
+
+**判讀限制**　轉到協助償付的交易所不能直接當市場賣單。
+
+延伸查閱　[Mt. Gox 受託人 2024 年 7 月還款公告](https://www.mtgox.com/img/pdf/20240731_f6e19c0e-85b0-41f6-8102-2e8cafc9c498_announcement_en.pdf) · [交易所錢包標籤與修訂](https://docs.glassnode.com/further-information/exchange-data-transparency-notice)

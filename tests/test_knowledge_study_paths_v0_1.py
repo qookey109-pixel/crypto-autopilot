@@ -15,32 +15,52 @@ TOPICS = {t["id"]: t for g in GUIDE["groups"] for t in g["topics"]}
 RECEIPTS = ROOT / "research" / "receipts"
 
 
+ORIGINAL_SECTIONS = (
+    "participants", "structure", "flow", "rotation", "forecast",
+    "casebook", "wyckoff", "breadth", "options", "macro",
+)
+EXTRA_SECTIONS = {
+    "behavior": 20, "attribution": 20, "falsification": 20, "onchain": 25,
+    "derivatives": 25, "microstructure": 20, "fundamentals": 25,
+    "events": 20, "professionals": 20, "model_bias": 20,
+}
+
+
 class KnowledgeStudyPathTests(unittest.TestCase):
     def test_topics_have_one_home_and_stable_round_trip_links(self) -> None:
         index, notes = study_paths(PATHS, GUIDE)
         self.assertEqual(index, (STUDY / "paths.md").read_text("utf-8"))
-        self.assertEqual(len(PATHS["sections"]), 10)
-        self.assertEqual(len(notes), 60)
-        self.assertGreaterEqual(len(TOPICS), 113)
-        self.assertEqual(len(set(t["example"] for t in (TOPICS[k] for k in notes))), 60)
-        self.assertEqual(len(set(v[2] for v in notes.values())), 60)
+        counts = {s["id"]: len(s["items"]) for s in PATHS["sections"]}
+        self.assertEqual(counts, {**dict.fromkeys(ORIGINAL_SECTIONS, 6), **EXTRA_SECTIONS})
+        self.assertEqual(sum(counts[k] for k in ORIGINAL_SECTIONS), 60)
+        self.assertEqual(sum(EXTRA_SECTIONS.values()), 215)
+        self.assertEqual(len(notes), 275)
+        self.assertEqual(len(TOPICS), 328)
+        self.assertEqual(len(set(TOPICS) - set(notes)), 53)
+        self.assertEqual(len({t["example"] for t in TOPICS.values()}), len(TOPICS))
+        self.assertEqual(len({v[2] for v in notes.values()}), len(notes))
+        self.assertEqual(index.count('id="basics"'), 1)
+        self.assertIn(f"{len(TOPICS)} 筆條目", (STUDY.parent / "README.md").read_text("utf-8"))
         self.assertIn("research/paths.md", (STUDY.parent / "README.md").read_text("utf-8"))
         self.assertEqual(index.count('id="topics"'), 1)
         for section in PATHS["sections"]:
-            self.assertEqual(len(section["items"]), 6)
             self.assertEqual(index.count(f'id="path-{section["id"]}"'), 1)
         linked = set()
         for group in GUIDE["groups"]:
             body = (STUDY / (group["id"] + ".md")).read_text("utf-8")
             for t in group["topics"]:
                 key = t["id"]
-                if key not in notes:
-                    continue
-                slug, label, limitation = notes[key]
                 target = f'({group["id"]}.md#note-{key})'
                 self.assertEqual(index.count(target), 1)
                 self.assertEqual(body.count(f'id="note-{key}"'), 1)
                 part = body.split(f'id="note-{key}"', 1)[1].split('<a id="note-', 1)[0]
+                if key not in notes:
+                    self.assertIn(target, index.split('id="basics"', 1)[1])
+                    self.assertIn("(paths.md#basics)", part)
+                    for field in ("question", "method", "example", "check"):
+                        self.assertIn(t[field], part)
+                    continue
+                slug, label, limitation = notes[key]
                 for value in [t["question"], t["method"], t["example"], t["check"], label,
                               limitation, f"(paths.md#path-{slug})"]:
                     self.assertIn(value, part)
@@ -50,6 +70,44 @@ class KnowledgeStudyPathTests(unittest.TestCase):
                 self.assertEqual(slug == "casebook", label == PATHS["evidence"]["record"])
                 linked.add(key)
         self.assertEqual(linked, set(notes))
+
+    def test_public_history_is_separate_from_examples_and_project_receipts(self) -> None:
+        self.assertEqual(PATHS["evidence"]["public_case"], "公開案例")
+        primary_sources = set()
+        for section in PATHS["sections"]:
+            if section["id"] not in EXTRA_SECTIONS:
+                continue
+            for item in section["items"]:
+                key = item["topic"]
+                with self.subTest(key=key):
+                    topic = TOPICS[key]
+                    self.assertRegex(topic["example"], r"[0-9]")
+                    prefix = "跨市場自述｜" if key == "rule_exception" else "教學算例｜"
+                    self.assertTrue(topic["example"].startswith(prefix))
+                    self.assertNotEqual(item["evidence"], "record")
+                    case = section["id"] == "events"
+                    self.assertEqual(item["evidence"] == "public_case", case)
+                    if case:
+                        source = GUIDE["sources"][topic["refs"][0]]["path"]
+                        self.assertTrue(source.startswith("https://"))
+                        primary_sources.add(source)
+        self.assertEqual(len(primary_sources), 20)
+
+    def test_evidence_labels_reject_relabeling_and_support_the_original_vocabulary(self) -> None:
+        original = copy.deepcopy(PATHS)
+        original["sections"] = [s for s in original["sections"] if s["id"] in ORIGINAL_SECTIONS]
+        del original["evidence"]["public_case"]
+        _, notes = study_paths(original, GUIDE)
+        self.assertEqual(len(notes), 60)
+        for kind in ("definition", "record", "public_case", "approved"):
+            bad = copy.deepcopy(PATHS)
+            bad["evidence"][kind] = "approved"
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                study_paths(bad, GUIDE)
+        bad = copy.deepcopy(PATHS)
+        del bad["evidence"]["public_case"]
+        with self.assertRaises(ValueError):
+            study_paths(bad, GUIDE)
 
     def test_broken_cross_references_and_executable_fields_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -92,6 +150,44 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         check("option_gamma_local", f"{.4+.03*2:.2f}", f"{.4*2+.5*.03*4:.2f}")
         check("fomc_windows", f"{1-99/103:.2%}")
         check("release_clock", f"{8+4+8}:30", f"{8+5+8}:30")
+
+    def test_recompute_examples_across_all_new_sections(self) -> None:
+        cases = {
+            "realize_bias": [f"{4/(4+6):.0%}", f"{1/(1+9):.0%}"],
+            "attention_bias": [f"{100*(8/20-4/20):.0f} 個百分點"],
+            "compound_active": [f"{110/105-1:.2%}"],
+            "dietz_weight": [f"{(152-100-40)/(100+40/2):.0%}"],
+            "numeraire": [f"{1.1*.98-1:.1%}"],
+            "fee_ceiling": [f"{(60-10)/100_000*10_000:.0f} 個基點"],
+            "family_error": [f"{.05/20:.2%}"],
+            "label_vintage": [f"{15/40:.1%}"],
+            "change_output": [f"{100-90-.001:.3f} BTC"],
+            "spent_ratio": [f"{(120+300)/(100+300):.2f}"],
+            "gas_actual": [f"{21_000*30/10**9:.5f} ETH"],
+            "inverse_pnl": [f"{10_000*(1/50_000-1/62_500):.2f} BTC"],
+            "dated_basis": [f"{(101/100-1)*365/30:.2%}"],
+            "mixed_fee": [f"{600*.0005+400*.0002:.2f}"],
+            "microprice": [f"{(101*3+99)/4:.1f}"],
+            "pool_curve": [f"{10_000-100*10_000/110:.2f} B"],
+            "staking_dilution": [f"{1.08/1.05-1:.2%}"],
+            "loan_health": [f"{(100*.8+50*.6)/100:.1f}"],
+            "range_liquidity": [f"{(24-6-2)/24:.1%}"],
+            "terra_loop": [f"{.6*.4+.4*.8:.0%}"],
+            "flash_print": [f"−{1-60/99:.2%}"],
+            "solana_halt": [f"{(60-18)/60:.0%}"],
+            "vote_abstain": [f"{3/4:.0%}", f"{3/7:.2%}"],
+            "fee_hurdle": [f"{(12-5)*.2:.1f}", f"{12*.2:.1f}"],
+            "precision_shift": [f"{15/(15+49):.2%}"],
+            "log_surprise": [f"{-math.log(.01):.3f}", f"{-math.log(.2):.3f}"],
+            "interval_score": [f"＝{110-90+2*(115-110)/.2:.0f}"],
+            "tail_share": [f"{6**2/(4+6**2):.0%}"],
+        }
+        _, notes = study_paths(PATHS, GUIDE)
+        self.assertEqual({notes[key][0] for key in cases}, set(EXTRA_SECTIONS))
+        for key, values in cases.items():
+            for expected in values:
+                with self.subTest(key=key, expected=expected):
+                    self.assertIn(expected, TOPICS[key]["example"])
 
     def test_preserved_forecast_and_timing_receipts(self) -> None:
         def receipt(source: str, filename: str) -> dict:

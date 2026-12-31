@@ -337,6 +337,326 @@
     "cpi_clock": {
       "name": "美國 CPI 官方發布日曆",
       "path": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    "glass": {
+      "name": "Glassnode 交易與實體統計",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/transactions"
+    },
+    "sopr": {
+      "name": "Glassnode 鏈上指標定義",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/indicators"
+    },
+    "mvrv": {
+      "name": "Glassnode 市場估值",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/market"
+    },
+    "btc": {
+      "name": "Bitcoin 交易輸入與輸出",
+      "path": "https://developer.bitcoin.org/devguide/transactions.html"
+    },
+    "eth": {
+      "name": "以太坊交易欄位",
+      "path": "https://ethereum.org/developers/docs/transactions/"
+    },
+    "gas": {
+      "name": "以太坊燃料費",
+      "path": "https://ethereum.org/developers/docs/gas/"
+    },
+    "e20": {
+      "name": "ERC-20 代幣標準",
+      "path": "https://eips.ethereum.org/EIPS/eip-20"
+    },
+    "pst": {
+      "name": "Glassnode 供給統計",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/supply"
+    },
+    "age": {
+      "name": "Glassnode 歷史時點版本",
+      "path": "https://docs.glassnode.com/data/point-in-time-metrics"
+    },
+    "pfund2": {
+      "name": "派網資金費率與結算",
+      "path": "https://www.pionex.com/blog/zh/funding-rate/"
+    },
+    "pliq": {
+      "name": "派網強制平倉機制",
+      "path": "https://www.pionex.com/blog/zh/%E5%BC%B7%E5%88%B6%E5%B9%B3%E5%80%89/"
+    },
+    "pmargin": {
+      "name": "派網初始保證金",
+      "path": "https://www.pionex.com/blog/zh/%E5%88%9D%E5%A7%8B%E4%BF%9D%E8%AD%89%E9%87%91/"
+    },
+    "pfee": {
+      "name": "派網成交費用",
+      "path": "https://www.pionex.com/blog/zh/%E6%B4%BE%E7%B6%B2%E5%90%88%E7%B4%84%E6%89%8B%E7%BA%8C%E8%B2%BB%E7%8E%87/"
+    },
+    "pinv": {
+      "name": "Bybit 反向合約損益",
+      "path": "https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-Inverse-Contracts"
+    },
+    "order": {
+      "name": "Coinbase 委託設定",
+      "path": "https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/guides/orders"
+    },
+    "defi": {
+      "name": "DefiLlama 資料定義",
+      "path": "https://docs.llama.fi/analysts/data-definitions"
+    },
+    "token": {
+      "name": "CoinGecko 市值與估值",
+      "path": "https://www.coingecko.com/learn/what-is-market-cap-in-crypto"
+    },
+    "vest": {
+      "name": "OpenZeppelin 代幣歸屬",
+      "path": "https://docs.openzeppelin.com/contracts/5.x/api/finance"
+    },
+    "uniliq": {
+      "name": "Uniswap v3 流動性區間",
+      "path": "https://blog.uniswap.org/uniswap-v3"
+    },
+    "govern": {
+      "name": "OpenZeppelin 治理投票",
+      "path": "https://docs.openzeppelin.com/contracts/5.x/governance"
+    },
+    "staking": {
+      "name": "以太坊驗證獎懲",
+      "path": "https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/"
+    },
+    "stable": {
+      "name": "Circle 儲備揭露",
+      "path": "https://www.circle.com/transparency"
+    },
+    "loan": {
+      "name": "Aave 健康因子與清算",
+      "path": "https://aave.com/help/borrowing/liquidations"
+    },
+    "shock1": {
+      "name": "美國 SEC 對 Terraform 案的說明",
+      "path": "https://www.sec.gov/newsroom/press-releases/2024-73"
+    },
+    "shock2": {
+      "name": "美國司法部 FTX 案紀錄",
+      "path": "https://www.justice.gov/usao-sdny/pr/samuel-bankman-fried-sentenced-25-years-prison"
+    },
+    "shock3": {
+      "name": "Circle 對 SVB 事件的公告",
+      "path": "https://www.circle.com/pressroom/3-3-billion-of-usdc-reserve-risk-removed-dollar-de-peg-closes"
+    },
+    "shock5": {
+      "name": "以太坊合併紀錄",
+      "path": "https://ethereum.org/roadmap/merge/"
+    },
+    "shock6": {
+      "name": "Solana 2024 年 2 月停機報告",
+      "path": "https://solana.com/news/02-06-24-solana-mainnet-beta-outage-report"
+    },
+    "shock7": {
+      "name": "美國 SEC 現貨比特幣 ETP 聲明",
+      "path": "https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023"
+    },
+    "shock8": {
+      "name": "以太坊 2016 年分叉紀錄",
+      "path": "https://blog.ethereum.org/en/2016/07/20/hard-fork-completed"
+    },
+    "historical": {
+      "name": "Ronin 跨鏈橋恢復公告",
+      "path": "https://blog.roninchain.com/p/the-ronin-bridge-is-open-"
+    },
+    "behcr": {
+      "name": "BIS 加密市場衝擊與散戶",
+      "path": "https://www.bis.org/publications/bulletin-69-crypto-shocks-and-retail-losses"
+    },
+    "shock10": {
+      "name": "美國 SEC 對 BlockFi 利息帳戶案的公告",
+      "path": "https://www.sec.gov/newsroom/press-releases/2022-26"
+    },
+    "shock11": {
+      "name": "以太坊歷次升級時間表",
+      "path": "https://ethereum.org/ethereum-forks/"
+    },
+    "shock12": {
+      "name": "聯準會研究 2020 年美債流動性",
+      "path": "https://www.federalreserve.gov/econres/notes/feds-notes/treasury-market-functioning-during-the-covid-19-outbreak-evidence-from-collateral-re-use-20201204.html"
+    },
+    "shock13": {
+      "name": "美國 SEC 與 CFTC 的 2010 年閃崩調查",
+      "path": "https://www.sec.gov/files/marketevents-report.pdf"
+    },
+    "shock14": {
+      "name": "聯準會歷史資料與貨幣市場基金",
+      "path": "https://www.federalreservehistory.org/essays/money-market-mutual-funds"
+    },
+    "shock15": {
+      "name": "CME 原油交割與儲存條件",
+      "path": "https://www.cmegroup.com/education/articles-and-reports/why-cushing-matters-a-look-at-the-wti-benchmark"
+    },
+    "mtgox": {
+      "name": "Mt. Gox 受託人 2024 年 7 月還款公告",
+      "path": "https://www.mtgox.com/img/pdf/20240731_f6e19c0e-85b0-41f6-8102-2e8cafc9c498_announcement_en.pdf"
+    },
+    "celsius": {
+      "name": "美國司法部 Celsius 案資料",
+      "path": "https://www.justice.gov/usao-sdny/pr/celsius-founder-and-former-chief-revenue-officer-charged-connection-multibillion"
+    },
+    "silvg": {
+      "name": "FDIC 接管 Signature Bank 的說明",
+      "path": "https://www.fdic.gov/bank-failures/frequently-asked-questions-signature-bank-new-york-ny-0#page=1"
+    },
+    "daim": {
+      "name": "Maker 黑色星期四補償提案",
+      "path": "https://vote.makerdao.com/polling/QmWC4qey"
+    },
+    "grsc": {
+      "name": "GBTC 2022 年度申報文件",
+      "path": "https://www.sec.gov/Archives/edgar/data/1588489/000119312523054302/d453116d10k.htm"
+    },
+    "ltcm": {
+      "name": "聯準會歷史資料與 LTCM 危機",
+      "path": "https://www.federalreservehistory.org/essays/ltcm-near-failure"
+    },
+    "journal": {
+      "name": "Fernando 的交易日誌原表",
+      "path": "https://prishanfernando.com/posts/ai-micro-trading-experiment/"
+    },
+    "spylog": {
+      "name": "逐筆與基準比較案例",
+      "path": "https://shipwithmuse.live/builds/trade-alpha-dashboard-from-confirmation-emails"
+    },
+    "musehelp": {
+      "name": "Meta 財務助理的權限與限制",
+      "path": "https://www.meta.com/en-gb/help/superintelligence/2184026205560808/"
+    },
+    "labtraders": {
+      "name": "專案獨立研究帳戶",
+      "path": "docs/RESEARCH_TRADERS_V0_1.md"
+    },
+    "feedback": {
+      "name": "專案績效回饋門檻",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md"
+    },
+    "scorer": {
+      "name": "專案評分模型規格",
+      "path": "docs/SCORE_MODELS_V0_1.md"
+    },
+    "manager": {
+      "name": "專案行情與策略適配",
+      "path": "docs/STRATEGY_FIT_V0_1.md"
+    },
+    "factor": {
+      "name": "耶魯大學收錄的加密資產共同因子研究",
+      "path": "https://economics.yale.edu/research/common-risk-factors-cryptocurrency"
+    },
+    "mgr": {
+      "name": "CFA 經理人選擇",
+      "path": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/investment-manager-selection"
+    },
+    "perf": {
+      "name": "GIPS 績效衡量手冊",
+      "path": "https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf"
+    },
+    "secad": {
+      "name": "美國 SEC 績效呈現與模擬揭露",
+      "path": "https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing"
+    },
+    "hwm": {
+      "name": "Investor.gov 避險基金費用與贖回條款",
+      "path": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/hedge-funds"
+    },
+    "hedge": {
+      "name": "CFA 避險基金報酬資料偏誤研究",
+      "path": "https://rpc.cfainstitute.org/research/financial-analysts-journal/2009/measurement-biases-in-hedge-fund-performance-data-an-update"
+    },
+    "cryptoFund": {
+      "name": "比特幣信託年報與管理費用",
+      "path": "https://www.sec.gov/Archives/edgar/data/1980994/000143774926006058/bit20251231_10k.htm"
+    },
+    "paperDemo": {
+      "name": "NFA 模擬績效呈現指引",
+      "path": "https://www.nfa.futures.org/rulebooksql/rules.aspx?RuleID=9025&Section=9"
+    },
+    "quants": {
+      "name": "機率預測與區間評分",
+      "path": "https://otexts.com/fpptr/distaccuracy.html"
+    },
+    "skpit": {
+      "name": "scikit-learn 資料洩漏與前處理",
+      "path": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    "metrics": {
+      "name": "scikit-learn 分類與迴歸評估",
+      "path": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    },
+    "fore": {
+      "name": "預測誤差與尺度",
+      "path": "https://otexts.com/fpp3/accuracy.html"
+    },
+    "fvar": {
+      "name": "預測殘差診斷",
+      "path": "https://otexts.com/fpp3/diagnostics.html"
+    },
+    "bstrap": {
+      "name": "區塊重抽樣",
+      "path": "https://otexts.com/fpp3/bootstrap.html"
+    },
+    "dexmev": {
+      "name": "以太坊交易排序與 MEV",
+      "path": "https://ethereum.org/developers/docs/mev/"
+    },
+    "beh": {
+      "name": "CFA 個人行為偏誤",
+      "path": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/the-behavioral-biases-of-individuals"
+    },
+    "disp": {
+      "name": "Odean 處分效果研究",
+      "path": "https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf"
+    },
+    "invest": {
+      "name": "投資人教育網與錯失恐懼",
+      "path": "https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/say-no-go-fomo"
+    },
+    "decision": {
+      "name": "CFA 交易執行與成本分解",
+      "path": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution"
+    },
+    "attrib": {
+      "name": "CFA 績效評估",
+      "path": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation"
+    },
+    "pbo": {
+      "name": "Bailey 等人的回測過度擬合研究",
+      "path": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf"
+    },
+    "defl": {
+      "name": "選擇偏誤與夏普比率修正",
+      "path": "https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf"
+    },
+    "perp": {
+      "name": "Bybit 線性合約損益",
+      "path": "https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract"
+    },
+    "pauto": {
+      "name": "Bybit 自動減倉",
+      "path": "https://www.bybit.com/zh-TW/help-center/article/Auto-Deleveraging-ADL"
+    },
+    "proll": {
+      "name": "CME 期貨曲線",
+      "path": "https://www.cmegroup.com/education/courses/introduction-to-base-metals/what-is-contango-and-backwardation"
+    },
+    "booktypes": {
+      "name": "Coinbase 撮合規則",
+      "path": "https://docs.cdp.coinbase.com/exchange/concepts/matching-engine"
+    },
+    "bookstep": {
+      "name": "Coinbase 商品交易單位",
+      "path": "https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product"
+    },
+    "coins": {
+      "name": "BIS 加密資產期現價差",
+      "path": "https://www.bis.org/publications/working-paper-1087-crypto-carry"
+    },
+    "amm": {
+      "name": "Uniswap v2 交易池定價",
+      "path": "https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing"
     }
   },
   "groups": [
@@ -520,6 +840,248 @@
             "forecast_plan",
             "forecast_done"
           ]
+        },
+        {
+          "id": "winning_streak",
+          "question": "連勝後的信心膨脹",
+          "method": "固定連勝長度，對照同品質訊號的主觀信心與實際達標率。",
+          "example": "教學算例｜三連勝後信心從 60% 升到 80%，接著 20 次只中 11 次，實際 55%。",
+          "check": "和未連勝時的同類訊號比。",
+          "refs": [
+            "beh",
+            "calibration"
+          ]
+        },
+        {
+          "id": "recent_weight",
+          "question": "近期暴跌如何影響主觀估計",
+          "method": "同一批資料分別先展示全期與最近一天行情，記下估計差。",
+          "example": "教學算例｜先看月圖估跌 35%，先看最後一天暴跌估 55%，差 20 個百分點。",
+          "check": "隨機交換展示次序並固定預測期。",
+          "refs": [
+            "beh",
+            "calibration"
+          ]
+        },
+        {
+          "id": "scale_leak",
+          "question": "標準化有沒有偷看未來",
+          "method": "只以訓練段估平均與標準差，封存後轉換後段。",
+          "example": "教學算例｜訓練均值 100、標準差 10，值 120 標準分 2，誤用全期均值 110 且同尺度時只剩 1。",
+          "check": "修改未來資料，驗證舊輸入不變。",
+          "refs": [
+            "skpit",
+            "split"
+          ]
+        },
+        {
+          "id": "label_maturity",
+          "question": "重訓時哪些標籤已成熟",
+          "method": "截點減預測跨度及標籤發布延遲，找最後可用決策時間。",
+          "example": "教學算例｜台灣時間 18 時更新，預測 4 小時，發布延遲 15 分鐘，最後決策為 13 時 45 分。",
+          "check": "逐筆查標籤可讀時間。",
+          "refs": [
+            "split",
+            "context"
+          ]
+        },
+        {
+          "id": "model_ready",
+          "question": "資料截點與模型可用時間",
+          "method": "保存訓練、驗證完成和發布時間，逐筆比對能用版本。",
+          "example": "教學算例｜資料到 12 時，模型 12 時 40 分可用，12 時 15 分的預測早 25 分鐘。",
+          "check": "用前版模型還原等待期間輸出。",
+          "refs": [
+            "forecast_plan",
+            "context"
+          ]
+        },
+        {
+          "id": "news_revision",
+          "question": "新聞摘要是否含有後續改寫",
+          "method": "按文章識別碼保留首次文字與各次修改時間，依當時版本取特徵。",
+          "example": "教學算例｜原文 9 時發布，10 時才補損失 500 萬，9 時 30 分預測不能引用該數字。",
+          "check": "核對標題和內文版本及取得時間。",
+          "refs": [
+            "vintage",
+            "context"
+          ]
+        },
+        {
+          "id": "feature_permute",
+          "question": "同名欄位順序顛倒",
+          "method": "依封存順序排列，以各欄不同值的測試列查位置。",
+          "example": "教學算例｜權重 2 和 1，輸入 3 和 8 得 14，顛倒後 19，相差 5。",
+          "check": "先查缺欄、重名及單位。",
+          "refs": [
+            "input_spec",
+            "skpit"
+          ]
+        },
+        {
+          "id": "warmup_mask",
+          "question": "暖機不足與補零偏誤",
+          "method": "計算有效回看長度，把尚未成熟與真實零分別標示。",
+          "example": "教學算例｜要求 30 根只有 22 根，缺 8 根，占視窗 26.67%。",
+          "check": "比較成熟和新上市幣種分數分布。",
+          "refs": [
+            "input_spec",
+            "talib"
+          ]
+        },
+        {
+          "id": "class_blind",
+          "question": "高正確率會漏掉所有急跌嗎",
+          "method": "把急跌當正類，並列整體正確率和被抓到的急跌占比。",
+          "example": "教學算例｜100 段有 4 段急跌，全猜不跌正確率 96%，急跌召回率 0%。",
+          "check": "和全猜常見類別的基準比較。",
+          "refs": [
+            "metrics",
+            "baseline"
+          ]
+        },
+        {
+          "id": "precision_shift",
+          "question": "急跌變少時警報可信度",
+          "method": "固定召回率及誤報率，用實際正負樣本數還原真警報和假警報。",
+          "example": "教學算例｜1,000 段有 20 次急跌，抓到 15 次，另誤報 49 次，精確率 23.44%。",
+          "check": "跨急跌占比不同的月份比較。",
+          "refs": [
+            "metrics",
+            "calibration"
+          ]
+        },
+        {
+          "id": "log_surprise",
+          "question": "過度自信猜錯的對數損失",
+          "method": "對實際發生類別的預測機率取負自然對數，再按相同事件平均。",
+          "example": "教學算例｜實際為跌，給跌 0.01 和 0.2，損失各約 4.605 和 1.609。",
+          "check": "固定零機率的裁切精度並報極端次數。",
+          "refs": [
+            "metrics",
+            "calibration"
+          ]
+        },
+        {
+          "id": "confidence_gap",
+          "question": "整體校準掩蓋兩端失準",
+          "method": "按樣本數加權各組預測機率與實際發生率的絕對差。",
+          "example": "教學算例｜兩組等大，預測 20%、80%，實際 10%、90%，整體皆 50%，分組絕對差平均 10 個百分點。",
+          "check": "換等筆數與固定區間分組核對。",
+          "refs": [
+            "calibration",
+            "metrics"
+          ]
+        },
+        {
+          "id": "abstention_curve",
+          "question": "放棄預測犧牲多少覆蓋率",
+          "method": "同批事件按事前信心門檻統計保留率與保留組錯誤率。",
+          "example": "教學算例｜100 筆只回答 40 筆，錯 4 筆，覆蓋率 40%，有答錯誤率 10%。",
+          "check": "將刻意棄答、推論失敗及缺值分開。",
+          "refs": [
+            "forecast_plan",
+            "metrics"
+          ]
+        },
+        {
+          "id": "direction_payoff",
+          "question": "方向和幅度的預測落差",
+          "method": "同批報酬計正負號正確率和平均絕對誤差。",
+          "example": "教學算例｜預測 +1%、−1%，實際 +8%、−6%，方向全對，平均仍差 6 個百分點。",
+          "check": "另報大波動期間的幅度偏差。",
+          "refs": [
+            "fore",
+            "metrics"
+          ]
+        },
+        {
+          "id": "scaled_error",
+          "question": "不同幣價如何用 MASE 比較",
+          "method": "測試平均絕對誤差除訓練期一步樸素預測的平均絕對誤差。",
+          "example": "教學算例｜測試誤差平均 3，訓練相鄰變動絕對值平均 4，MASE 0.75。",
+          "check": "檢查基準取訓練段並核對季節落後期。",
+          "refs": [
+            "fore",
+            "baseline"
+          ]
+        },
+        {
+          "id": "zero_target",
+          "question": "微小報酬與百分比誤差",
+          "method": "相同絕對誤差分別用真值比例與基點表示。",
+          "example": "教學算例｜實際 0.01%，預測 0.03%，差 2 基點，相對誤差 200%。",
+          "check": "列出零報酬及微小變動占比。",
+          "refs": [
+            "fore",
+            "metrics"
+          ]
+        },
+        {
+          "id": "quantile_order",
+          "question": "分位數預測的順序",
+          "method": "逐筆檢查低分位、中位和高分位是否遞增或相等。",
+          "example": "教學算例｜P10 為 102、P50 為 100、P90 為 108，低分位超過中位 2。",
+          "check": "留下原始輸出，另計校正後評分。",
+          "refs": [
+            "quants",
+            "timesfm_model"
+          ]
+        },
+        {
+          "id": "pinball_loss",
+          "question": "分位數損失如何懲罰低估",
+          "method": "實際減預測，非負乘分位機率，負值取絕對值乘一減分位機率。",
+          "example": "教學算例｜P90 預測 100，實際 110 時損失 9，實際 90 時損失 1。",
+          "check": "核對套件是否把損失乘二。",
+          "refs": [
+            "quants",
+            "metrics"
+          ]
+        },
+        {
+          "id": "interval_score",
+          "question": "區間寬度和漏接尾端的共同評分",
+          "method": "中央區間寬度加超界距離乘二除以兩尾總機率，未超界則僅計寬度。",
+          "example": "教學算例｜80% 區間 90 至 110，實際 115，分數 20＋50＝70，越低越好。",
+          "check": "同一覆蓋目標下比較平均分。",
+          "refs": [
+            "quants",
+            "intervals"
+          ]
+        },
+        {
+          "id": "residual_run",
+          "question": "預測殘差是否連續同向",
+          "method": "實際減預測，檢查平均偏差和預定落後期的自相關。",
+          "example": "教學算例｜四期誤差 +2、+3、+1、+2，平均 +2，四期都低估。",
+          "check": "用長樣本檢驗相同週期是否延續。",
+          "refs": [
+            "fvar",
+            "split"
+          ]
+        },
+        {
+          "id": "tail_share",
+          "question": "極端行情占掉多少平方誤差",
+          "method": "按單筆平方誤差排序，計預定最差比例占總平方誤差的份額。",
+          "example": "教學算例｜五筆誤差 1、1、1、1、6，最大一筆占 36 ÷ 40＝90%。",
+          "check": "依幣種與波動狀態拆分最差事件。",
+          "refs": [
+            "metrics",
+            "fore"
+          ]
+        },
+        {
+          "id": "seed_dispersion",
+          "question": "更換抽樣種子是否改變方向",
+          "method": "固定權重、輸入和推論設定，僅變動預先指定的種子。",
+          "example": "教學算例｜同一輸入重跑 20 次，13 次看漲、7 次看跌，看漲占 65%。",
+          "check": "先固定種子重跑，區隔環境和抽樣差異。",
+          "refs": [
+            "kronos_model",
+            "calibration"
+          ]
         }
       ]
     },
@@ -697,6 +1259,204 @@
             "context",
             "book"
           ]
+        },
+        {
+          "id": "fomo_gap",
+          "question": "追突破或受錯失恐懼影響",
+          "method": "收到消息前封存可接受上限，用模擬成交價除以上限減一。",
+          "example": "教學算例｜上限 100，看到貼文後改成 104，成交 103，超出原限 3%。",
+          "check": "比對未收到訊息的同波動突破。",
+          "refs": [
+            "invest",
+            "beh"
+          ]
+        },
+        {
+          "id": "alert_impulse",
+          "question": "重複通知是否增加臨時改單",
+          "method": "同幣同方向未回到門檻內的連續提醒併為一個事件。",
+          "example": "教學算例｜12 分鐘連響 6 次，若未離開觸發區，為 1 次事件及 5 次重複。",
+          "check": "對照首則與重送後的改單頻率。",
+          "refs": [
+            "invest",
+            "context"
+          ]
+        },
+        {
+          "id": "decision_delay",
+          "question": "決策到送單的延遲成本",
+          "method": "買方用（送出中價 − 決策中價）乘預定量，賣方反向。",
+          "example": "教學算例｜買 3 ETH，決策中價 2,000，送出時 2,004，成本 12。",
+          "check": "分列接收訊息與計算完成時間。",
+          "refs": [
+            "decision",
+            "book"
+          ]
+        },
+        {
+          "id": "arrival_cost",
+          "question": "抵達撮合端後的執行落差",
+          "method": "賣方用抵達中價減成交加權均價，再乘成交量。",
+          "example": "教學算例｜賣 4 枚時抵達中價 101，成交均價 100.5，落差 2。",
+          "check": "對齊交易所時鐘並另列費用。",
+          "refs": [
+            "decision",
+            "markout"
+          ]
+        },
+        {
+          "id": "unfilled_value",
+          "question": "未成交部分的機會成本",
+          "method": "買方用未成交量乘（截止價 − 決策價），保留負值。",
+          "example": "教學算例｜買 10 枚只成交 6 枚，價格從 50 漲至 53，未成交成本 12。",
+          "check": "分開到期撤單和主動改量。",
+          "refs": [
+            "decision",
+            "fills"
+          ]
+        },
+        {
+          "id": "mixed_fee",
+          "question": "同一委託混合掛單吃單",
+          "method": "逐筆成交金額乘實際流動性角色的費率後加總。",
+          "example": "教學算例｜吃單 600 按 0.05%，掛單 400 按 0.02%，合計 0.38。",
+          "check": "檢查折抵、幣別及會員等級。",
+          "refs": [
+            "pfee",
+            "booktypes"
+          ]
+        },
+        {
+          "id": "effective_spread",
+          "question": "成交實付的有效價差",
+          "method": "兩倍主動方帶方向成交偏差除成交前中價，買方用成交減中價。",
+          "example": "教學算例｜主動買入 100.06，中價 100，有效價差 12 基點。",
+          "check": "比對報價價差和成交改善。",
+          "refs": [
+            "decision",
+            "taker"
+          ]
+        },
+        {
+          "id": "spread_parts",
+          "question": "拆解價格移動與剩餘價差",
+          "method": "主動買入時，兩倍中價變動和兩倍成交減後續中價的差，分別除以原中價。",
+          "example": "教學算例｜中價 100，買 100.05，後續中價 100.04，有效價差 10 基點拆成 8 和 2。",
+          "check": "固定觀察秒數及交易方向。",
+          "refs": [
+            "markout",
+            "impact"
+          ]
+        },
+        {
+          "id": "price_tick",
+          "question": "限價的最小跳動誤差",
+          "method": "以不突破買入上限為目標向下取價，賣出下限則向上取。",
+          "example": "教學算例｜買價上限 10.037，跳動 0.01，可用 10.03，差 0.007。",
+          "check": "用整數格點檢查有效價格。",
+          "refs": [
+            "bookstep",
+            "order"
+          ]
+        },
+        {
+          "id": "size_floor",
+          "question": "數量取整後的最低金額",
+          "method": "數量向下取至交易單位，再以規定參考價檢查名目金額。",
+          "example": "教學算例｜欲買 0.109，單位 0.01，取為 0.10，價格 98 時只有 9.8，低於假設門檻 10。",
+          "check": "分查最小數量和金額。",
+          "refs": [
+            "bookstep",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "fifo_queue",
+          "question": "價格時間優先下何時輪到自己",
+          "method": "假設無撤單，從同價成交扣掉前方掛量後，以自己委託量截頂且不低於零。",
+          "example": "教學算例｜前方 12 枚，自掛 5，成交 15，輪到 3 枚。",
+          "check": "以委託編號對照前方掛量。",
+          "refs": [
+            "booktypes",
+            "mbo"
+          ]
+        },
+        {
+          "id": "queue_cancel",
+          "question": "不確定撤單位置的成交範圍",
+          "method": "分別假設撤量全在前方或全在後方，列兩端成交量。",
+          "example": "教學算例｜前有 10 枚，自掛 4，後面至少 5，先撤 5 再成交 8，可能成交 0 至 3 枚。",
+          "check": "確認撤量在兩種排列下皆可行。",
+          "refs": [
+            "mbo",
+            "fills"
+          ]
+        },
+        {
+          "id": "time_in_force",
+          "question": "IOC 與 FOK 的剩餘量處理",
+          "method": "固定同一委託簿，IOC 立即成交可得部分後撤餘量，FOK 要一次滿足全量。",
+          "example": "教學算例｜限價內有 7 枚，需求 10，簡化 IOC 成交 7，FOK 成交 0。",
+          "check": "查商品支援的有效條件。",
+          "refs": [
+            "order",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "post_only",
+          "question": "只掛單條件遇到可成交價",
+          "method": "在假設整單拒絕的場所，檢查抵達時限買是否碰到最佳賣價。",
+          "example": "教學算例｜送出時賣一 101，限買 100，抵達時賣一 100，接受量 0。",
+          "check": "核對拒絕、取消或自動改價規定。",
+          "refs": [
+            "order",
+            "booktypes"
+          ]
+        },
+        {
+          "id": "self_match",
+          "question": "自成交防護如何影響餘額",
+          "method": "先辨認同帳戶可互撞量，再依防護模式更新兩側。",
+          "example": "教學算例｜原掛賣 8 枚，自己另買 3，假設雙邊抵減，剩賣 5，成交 0。",
+          "check": "比對防護代碼和撮合回報。",
+          "refs": [
+            "booktypes",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "route_cost",
+          "question": "拆分路由後的淨輸出",
+          "method": "同區塊同投入量比較路由，額外燃料換成輸出幣。",
+          "example": "教學算例｜直換 990，拆路 997，額外燃料折 9，拆路淨少 2。",
+          "check": "查兩路是否共用同一池。",
+          "refs": [
+            "amm",
+            "gas"
+          ]
+        },
+        {
+          "id": "min_received",
+          "question": "最低接收量與預期輸出",
+          "method": "報價輸出乘一減容許落差，再依代幣精度取整。",
+          "example": "教學算例｜報價 2,000，容許 0.5%，最低接收 1,990，只能換 1,989 時不符。",
+          "check": "記錄失敗交易的燃料費。",
+          "refs": [
+            "amm",
+            "gas"
+          ]
+        },
+        {
+          "id": "ordering_loss",
+          "question": "交易排序的輸出差額",
+          "method": "固定初始池及受測交易，比較實際排序與移除疑似前置交易後的輸出。",
+          "example": "教學算例｜原本得到 970，移除前置後估 990，差 20 枚。",
+          "check": "對照資產路徑及交易費。",
+          "refs": [
+            "dexmev",
+            "amm"
+          ]
         }
       ]
     },
@@ -819,6 +1579,404 @@
             "gamma",
             "greeks",
             "oi"
+          ]
+        },
+        {
+          "id": "anchor_cost",
+          "question": "成本價是否成為心理錨點",
+          "method": "固定行情與風險規則，只改畫面顯示的假想成本做盲測。",
+          "example": "教學算例｜同為 ETH 2,000，成本 1,800 時想賣，2,200 時想等回本。",
+          "check": "交換展示順序再測。",
+          "refs": [
+            "beh",
+            "risk"
+          ]
+        },
+        {
+          "id": "revenge_size",
+          "question": "虧損後是否放大風險",
+          "method": "比較前筆虧損與獲利後，下一筆預估損失占當時權益的比例。",
+          "example": "教學算例｜萬元帳戶風險額從 40 升到 90，占比從 0.4% 到 0.9%。",
+          "check": "控制波動率與事前部位規則。",
+          "refs": [
+            "beh",
+            "risk"
+          ]
+        },
+        {
+          "id": "house_money",
+          "question": "把已賺獲利視為額外籌碼",
+          "method": "相同權益下比較是否標記近期獲利來源時可接受的損失。",
+          "example": "教學算例｜權益同為 1,100，顯示含 100 獲利後可受損額由 11 升至 55。",
+          "check": "保持總本金與風險期限相同。",
+          "refs": [
+            "beh",
+            "risk"
+          ]
+        },
+        {
+          "id": "wallet_buckets",
+          "question": "把不同錢包當成互不相關的資金",
+          "method": "依實際受益者加總同幣淨數量，再乘相同價格變化。",
+          "example": "教學算例｜兩戶各有 0.3 和 0.2 BTC，每枚變動 100 美元，合計變動 50 美元。",
+          "check": "沖銷同人轉帳，再核對衍生品避險量。",
+          "refs": [
+            "basket",
+            "beh"
+          ]
+        },
+        {
+          "id": "framing_loss",
+          "question": "相同損失換種說法是否改變選擇",
+          "method": "把同組結果分別呈現為保留率與損失率，隨機交換版本。",
+          "example": "教學算例｜從 1,000 到 920，可寫保留 92% 或損失 8%。",
+          "check": "在風險與期限相同時比較選擇。",
+          "refs": [
+            "beh",
+            "risk"
+          ]
+        },
+        {
+          "id": "default_hold",
+          "question": "續抱是否只是沿用預設選項",
+          "method": "比較保留舊組合與從空倉盲選時兩份名單的重合度。",
+          "example": "教學算例｜原持 5 幣，盲選只重選 2 幣，另 3 幣需補續抱理由。",
+          "check": "分別估算換手費用和停牌限制。",
+          "refs": [
+            "beh",
+            "rotfee"
+          ]
+        },
+        {
+          "id": "fatigue_clock",
+          "question": "深夜決策偏離的頻率",
+          "method": "依決策者時區以偏離次數除以各時段完整決策次數。",
+          "example": "教學算例｜深夜 20 次偏離 4，白天 50 次偏離 5，分別為 20% 與 10%。",
+          "check": "控制交易時段和消息密度。",
+          "refs": [
+            "beh",
+            "context"
+          ]
+        },
+        {
+          "id": "mark_last",
+          "question": "標記價與最後成交價",
+          "method": "線性多倉的估值落差為幣數 ×（標記價 − 最後成交價）。",
+          "example": "教學算例｜2 ETH，標記 2,980、成交 3,000，標記估值低 40 USDT。",
+          "check": "查風控價欄位和更新頻率。",
+          "refs": [
+            "pliq",
+            "perp"
+          ]
+        },
+        {
+          "id": "funding_payer",
+          "question": "資金費由哪一方負擔",
+          "method": "正費率由多付空的約定下，多方現金流為負名目金額乘費率。",
+          "example": "教學算例｜名目 20,000 USDT，費率 +0.01%，多方付 2，空方收 2。",
+          "check": "核對結算明細方向。",
+          "refs": [
+            "pfund2",
+            "funding"
+          ]
+        },
+        {
+          "id": "linear_pnl",
+          "question": "線性合約損益",
+          "method": "標的幣數乘價格差，多方出減入，空方入減出。",
+          "example": "教學算例｜空 0.2 BTC，從 60,000 到 59,500，未扣費賺 100 USDT。",
+          "check": "先將張數乘每張對應幣數。",
+          "refs": [
+            "perp",
+            "pmargin"
+          ]
+        },
+        {
+          "id": "inverse_pnl",
+          "question": "反向合約倒數損益",
+          "method": "反向多倉幣本位損益為美元面額 ×（1 ÷ 入場價 − 1 ÷ 出場價）。",
+          "example": "教學算例｜面額 10,000 美元，從 50,000 漲至 62,500，未扣費賺 0.04 BTC。",
+          "check": "以出場價換算為 2,500 美元。",
+          "refs": [
+            "pinv",
+            "perp"
+          ]
+        },
+        {
+          "id": "coin_collateral",
+          "question": "抵押幣本身的匯率風險",
+          "method": "拆開原抵押幣重估和新增合約損益的期末法幣價值。",
+          "example": "教學算例｜抵押 1 BTC 從 50,000 跌到 40,000，合約賺 0.1 BTC，總權益仍少 6,000 美元。",
+          "check": "以 1.1 BTC 乘期末價對帳。",
+          "refs": [
+            "pinv",
+            "risk"
+          ]
+        },
+        {
+          "id": "margin_return",
+          "question": "保證金報酬和帳戶報酬",
+          "method": "把同一損益分別除以指定保證金和帳戶期初權益。",
+          "example": "教學算例｜賺 40，保證金 400 時 10%，權益 2,000 時 2%。",
+          "check": "查報酬率分母有無預留費用。",
+          "refs": [
+            "perp",
+            "pmargin"
+          ]
+        },
+        {
+          "id": "initial_req",
+          "question": "初始保證金和開倉成本",
+          "method": "簡化初始要求為名目金額除以假設倍數，預留款另列。",
+          "example": "教學算例｜名目 1,000，以 2 倍示例，基本要求 500，預留 3，合計 503。",
+          "check": "查契約最低要求與當時費率。",
+          "refs": [
+            "pmargin",
+            "pfee"
+          ]
+        },
+        {
+          "id": "effective_lev",
+          "question": "虧損後的實際槓桿",
+          "method": "同時點絕對名目部位合計除以權益，追蹤分子及分母。",
+          "example": "教學算例｜名目維持 1,200，權益由 1,000 到 800，倍數由 1.2 升到 1.5。",
+          "check": "區分總額和方向淨額。",
+          "refs": [
+            "pmargin",
+            "basket"
+          ]
+        },
+        {
+          "id": "cross_pool",
+          "question": "全倉共用的緩衝",
+          "method": "共同保證金池的權益扣除所有倉位維持要求。",
+          "example": "教學算例｜權益 900，兩倉要求 100、150，另一倉虧 200，緩衝由 650 降到 450。",
+          "check": "重估衝擊後各倉的維持要求。",
+          "refs": [
+            "pliq",
+            "pmargin"
+          ]
+        },
+        {
+          "id": "isolated_balance",
+          "question": "逐倉與未分配餘額",
+          "method": "只計該倉分配額、浮動損益及已發生收支。",
+          "example": "教學算例｜逐倉分配 120，浮虧 70，其他餘額 500，該倉權益 50。",
+          "check": "核對實際自動追加時間。",
+          "refs": [
+            "pliq",
+            "pmargin"
+          ]
+        },
+        {
+          "id": "tiered_margin",
+          "question": "階梯式維持要求",
+          "method": "假設分段累進，各層部位乘該層比率再加總。",
+          "example": "教學算例｜前 1,000 按 1%，後 500 按 2%，合計 20，整筆套 2% 會得 30。",
+          "check": "查場所用累進、整段或扣減額表。",
+          "refs": [
+            "pliq",
+            "pmargin"
+          ]
+        },
+        {
+          "id": "fee_buffer",
+          "question": "扣費與維持緩衝",
+          "method": "固定維持額下，扣費前權益減維持要求再減新增費用。",
+          "example": "教學算例｜權益 108、維持要求 100，付資金費 6 和費用 3，差額變 −1。",
+          "check": "按扣款先後重建帳戶狀態。",
+          "refs": [
+            "pliq",
+            "pfund2",
+            "pfee"
+          ]
+        },
+        {
+          "id": "adl_residual",
+          "question": "自動減倉留下的方向風險",
+          "method": "依有自動減倉制度市場的通知，重算兩腿淨量。",
+          "example": "教學算例｜現貨 2 BTC，空約由 2 減到 1.4，留下淨多 0.6 BTC。",
+          "check": "區別平台通知及自主平倉。",
+          "refs": [
+            "pauto",
+            "risk"
+          ]
+        },
+        {
+          "id": "treasury_months",
+          "question": "金庫資產能支應多久",
+          "method": "可動用流動資產折價後除以每月淨現金支出。",
+          "example": "教學算例｜資產 150 萬，每月支出 20 萬、收入 5 萬，可支應 10 個月。",
+          "check": "把自家代幣和限制款分列。",
+          "refs": [
+            "defi",
+            "risk"
+          ]
+        },
+        {
+          "id": "stable_coverage",
+          "question": "穩定幣名目儲備覆蓋率",
+          "method": "可辨識儲備估值除同日待兌付負債，另列變現時程。",
+          "example": "教學算例｜儲備 102 億，負債 100 億，覆蓋率 102%。",
+          "check": "查揭露日、負債範圍與查核方式。",
+          "refs": [
+            "stable",
+            "stress"
+          ]
+        },
+        {
+          "id": "validator_net",
+          "question": "驗證者離線與罰沒",
+          "method": "總獎勵減普通離線懲罰、罰沒及服務費。",
+          "example": "教學算例｜獎勵 0.12 ETH，離線扣 0.02，服務費 0.01，未罰沒，淨得 0.09 ETH。",
+          "check": "分別核實漏簽和違規事件。",
+          "refs": [
+            "staking",
+            "eth"
+          ]
+        },
+        {
+          "id": "loan_health",
+          "question": "多種抵押品的健康因子",
+          "method": "以每種抵押市值乘適用清算門檻，加總除以債務。",
+          "example": "教學算例｜100 按 80%、50 按 60%，債務 100，健康因子 1.1。",
+          "check": "核對預言機價格和風險模式。",
+          "refs": [
+            "loan",
+            "risk"
+          ]
+        },
+        {
+          "id": "lp_divergence",
+          "question": "常數乘積池相對持幣的價值差",
+          "method": "等值兩資產全區間無費用時，相對價格倍數為 r，價值差比例為 2 × √r ÷（1 ＋ r）− 1。",
+          "example": "教學算例｜相對價格變為 4 倍，差額比例 4 ÷ 5 − 1＝−20%。",
+          "check": "用期末池內數量和價格驗算。",
+          "refs": [
+            "amm",
+            "uniliq"
+          ]
+        },
+        {
+          "id": "ltcm_exit",
+          "question": "1998 年 LTCM 與擁擠部位的退出時間",
+          "method": "LTCM 瀕臨倒閉並獲民間注資。幣圈可用部位除以每日可承接量模擬集體平倉。",
+          "example": "教學算例｜持有 900 枚，每日承接量由 300 降至 75，退出由 3 天延長到 12 天。",
+          "check": "核對多帳戶共用的市場深度。",
+          "refs": [
+            "ltcm",
+            "decision"
+          ]
+        },
+        {
+          "id": "reserve_run",
+          "question": "2008 年貨幣市場基金擠兌",
+          "method": "Reserve Primary Fund 因雷曼商業票據受損後遭遇贖回。可比較穩定幣單日贖回及當日能變現的儲備。",
+          "example": "教學算例｜當日贖回 35 億，即時可得 28 億，缺 7 億。",
+          "check": "分列現金、次日到期與長天期資產。",
+          "refs": [
+            "shock14",
+            "stress"
+          ]
+        },
+        {
+          "id": "maker_auction",
+          "question": "2020 年 Maker 黑色星期四的拍賣缺口",
+          "method": "Maker 治理紀錄指出網路擁塞及 DAI 流動性不足影響競標。按債務減實際回收算缺口。",
+          "example": "教學算例｜應回收 100,000 DAI，收到 62,000，缺口 38,000。",
+          "check": "核對預言機更新、燃料費及有效出價。",
+          "refs": [
+            "daim",
+            "gas"
+          ]
+        },
+        {
+          "id": "ronin_backing",
+          "question": "2022 年 Ronin 事件與跨鏈資產支持",
+          "method": "Ronin 公告記錄橋內資產流失及補足。按幣種比較儲備和外部流通憑證。",
+          "example": "教學算例｜未償 1,000 枚，儲備 700 枚，補足前覆蓋 70%。",
+          "check": "分開補足公告、資產到帳及恢復提領。",
+          "refs": [
+            "historical",
+            "bridge"
+          ]
+        },
+        {
+          "id": "terra_loop",
+          "question": "2022 年 UST 脫鉤與相關資產共跌",
+          "method": "SEC 記錄 2022 年 5 月 UST 脫鉤後相關代幣也急跌。以同一生態部位做聯合壓力計算。",
+          "example": "教學算例｜穩定幣占 60% 跌 40%，相關幣占 40% 跌 80%，合計損失 56%。",
+          "check": "和僅穩定幣受衝擊的情境對照。",
+          "refs": [
+            "shock1",
+            "behcr",
+            "stress"
+          ]
+        },
+        {
+          "id": "celsius_freeze",
+          "question": "2022 年 Celsius 暫停提款",
+          "method": "美國司法部記載 Celsius 在 6 月宣布暫停客戶提款。區分帳面總額和立即可轉出金額。",
+          "example": "教學算例｜總資產 80 萬，32 萬凍結，即時可用 60%。",
+          "check": "查替代通道有無依賴相同保管方。",
+          "refs": [
+            "celsius",
+            "risk"
+          ]
+        },
+        {
+          "id": "ftx_custody",
+          "question": "FTX 案與資產回收",
+          "method": "美國司法部對 FTX 案的紀錄涉及客戶資產挪用。分列平台餘額、債權估值與實收。",
+          "example": "教學算例｜帳面 10 萬，情境回收率 40%，估減損 6 萬，未分配前實收 0。",
+          "check": "核對計價日、償付幣別及入帳。",
+          "refs": [
+            "shock2",
+            "behcr"
+          ]
+        },
+        {
+          "id": "svb_window",
+          "question": "2023 年 SVB 與 USDC 的儲備時點",
+          "method": "Circle 在 3 月公告有 33 億美元儲備存於 SVB。分開曝險、公告與銀行資金可用時刻。",
+          "example": "教學算例｜二級市場 0.96 美元，兌付基準 1 美元，1 萬枚價差 400 美元。",
+          "check": "比對公告前後價差及銀行營業時段。",
+          "refs": [
+            "shock3",
+            "stable"
+          ]
+        },
+        {
+          "id": "bank_rail",
+          "question": "2023 年 Signature Bank 關閉與通道依賴",
+          "method": "FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共同曝險。",
+          "example": "教學算例｜三家占 40%、35%、25%，前兩家共用銀行，相關通道曝險 75%。",
+          "check": "核對代收行與備援路由切換時間。",
+          "refs": [
+            "silvg",
+            "shock3"
+          ]
+        },
+        {
+          "id": "redemption_gate",
+          "question": "贖回限制和排隊金額",
+          "method": "用每期可處理上限對照申請總量，分列受理和遞延部分。",
+          "example": "教學算例｜每期最多贖回 200 萬，申請 500 萬，最多處理 40%。",
+          "check": "分列通知日、結算及實際到帳。",
+          "refs": [
+            "hwm",
+            "mgr"
+          ]
+        },
+        {
+          "id": "gross_net",
+          "question": "方向中性時仍有多少總曝險",
+          "method": "多空絕對金額相加算總額，相減算方向淨額，再除權益。",
+          "example": "教學算例｜權益 100，多 70、空 65，總曝險 135%，淨多 5%。",
+          "check": "按幣種、乘數及共同因子重算。",
+          "refs": [
+            "basket",
+            "factor"
           ]
         }
       ]
@@ -1322,6 +2480,755 @@
             "fomc",
             "news"
           ]
+        },
+        {
+          "id": "change_output",
+          "question": "比特幣找零與實際支付",
+          "method": "單一付款的總輸入扣已辨識找零與礦工費。",
+          "example": "教學算例｜輸入 100 BTC，找零 90，費用 0.001，支付 9.999 BTC。",
+          "check": "核對輸入等於輸出加費用。",
+          "refs": [
+            "btc",
+            "glass"
+          ]
+        },
+        {
+          "id": "utxo_split",
+          "question": "拆分未花費輸出與持有人數",
+          "method": "分開計算花掉的輸出、新建輸出與控制實體。",
+          "example": "教學算例｜1 個輸出拆成同人控制的 8 個，淨增 7 個，控制人仍為 1 位。",
+          "check": "按交易識別碼與輸出序號對照。",
+          "refs": [
+            "btc",
+            "pst"
+          ]
+        },
+        {
+          "id": "batch_payout",
+          "question": "批次提款的收款筆數",
+          "method": "排除已知找零後分列付款輸出、唯一地址和交易數。",
+          "example": "教學算例｜1 筆交易含 12 個付款輸出，去重後僅 9 個地址。",
+          "check": "對照批次提款清單。",
+          "refs": [
+            "btc",
+            "glass"
+          ]
+        },
+        {
+          "id": "label_vintage",
+          "question": "事後修訂標籤改寫了多少流量",
+          "method": "固定區塊範圍，比較當日已知標籤和日後修訂版。",
+          "example": "教學算例｜當時辨認 40 BTC，事後多認出 15，修訂為 55，增加 37.5%。",
+          "check": "同存區塊高度、版本和首次取得時間。",
+          "refs": [
+            "wallet",
+            "age"
+          ]
+        },
+        {
+          "id": "entity_boundary",
+          "question": "地址歸為實體後的跨戶流量",
+          "method": "比對每筆兩側群集，只加總跨群集移動的價值。",
+          "example": "教學算例｜甲到乙 80，乙到丙 30，甲乙同群，跨群僅 30。",
+          "check": "以保守和寬鬆兩版分群對照。",
+          "refs": [
+            "glass",
+            "wallet"
+          ]
+        },
+        {
+          "id": "whale_threshold",
+          "question": "巨鯨增持或只是跨過門檻",
+          "method": "並列固定期初成員和每日重選成員的存量變動。",
+          "example": "教學算例｜門檻 1,000 BTC，某戶由 999 到 1,001，群組增加 1,001，該戶實增 2。",
+          "check": "分列新進和退出群組的存量。",
+          "refs": [
+            "pst",
+            "age"
+          ]
+        },
+        {
+          "id": "round_trip_chain",
+          "question": "淨流量接近零時的雙向移動",
+          "method": "同一地址群分別計算流入加流出與流入減流出。",
+          "example": "教學算例｜流入 900、流出 890，總移動 1,790，淨流入 10。",
+          "check": "標記短時間原路返回的資金。",
+          "refs": [
+            "glass",
+            "wallet"
+          ]
+        },
+        {
+          "id": "turnover_stock",
+          "question": "轉移量超過持有量",
+          "method": "外部轉出量除以期間平均可用餘額。",
+          "example": "教學算例｜平均餘額 200，當天轉出 600，周轉 3 次。",
+          "check": "查日內同一資金重複經過的路徑。",
+          "refs": [
+            "glass",
+            "pst"
+          ]
+        },
+        {
+          "id": "large_share",
+          "question": "巨額交易的筆數占比與金額占比",
+          "method": "用事前門檻分組，同時計算筆數與價值比例。",
+          "example": "教學算例｜100 筆僅 2 筆大額，卻占 1,000 BTC 中的 700，各為 2% 和 70%。",
+          "check": "按筆和按實體再算一次。",
+          "refs": [
+            "glass",
+            "btc"
+          ]
+        },
+        {
+          "id": "balance_reconcile",
+          "question": "原生幣餘額與交易紀錄的差",
+          "method": "期初加轉入、減轉出及付出費用後對照鏈上期末餘額。",
+          "example": "教學算例｜期初 10 ETH，收 3、付 2、費用 0.02，應餘 10.98。",
+          "check": "對殘差另查內部呼叫與獎勵。",
+          "refs": [
+            "eth",
+            "gas"
+          ]
+        },
+        {
+          "id": "gas_actual",
+          "question": "燃料上限與實際支出",
+          "method": "實耗 gas 乘有效單價，再把 gwei 換成 ETH。",
+          "example": "教學算例｜上限 50,000，實耗 21,000，單價 30 gwei，實付 0.00063 ETH。",
+          "check": "核對交易收據的實耗和有效單價。",
+          "refs": [
+            "gas",
+            "eth"
+          ]
+        },
+        {
+          "id": "gas_tip",
+          "question": "銷毀金額與驗證者小費",
+          "method": "分拆以太坊執行費中的基礎費及實際優先費。",
+          "example": "教學算例｜用 30,000 gas，基礎費 20、小費 2 gwei，分別為 0.0006 和 0.00006 ETH。",
+          "check": "檢查總價上限是否壓低小費。",
+          "refs": [
+            "gas",
+            "staking"
+          ]
+        },
+        {
+          "id": "revert_transfer",
+          "question": "回滾交易的燃料支出",
+          "method": "依收據排除失敗的轉移，實際消耗的燃料照計。",
+          "example": "教學算例｜嘗試轉 50 枚但回滾，付 0.003 ETH，成功轉量為 0。",
+          "check": "比對最終狀態與有效事件。",
+          "refs": [
+            "eth",
+            "gas"
+          ]
+        },
+        {
+          "id": "nonce_replacement",
+          "question": "同一序號的替代交易",
+          "method": "按網路、發送者及 nonce 分組，核對主鏈實際納入版本。",
+          "example": "教學算例｜序號 42 先送 8 ETH 後改 3，僅後者成功，計 3 ETH。",
+          "check": "對照候選雜湊與最終收據。",
+          "refs": [
+            "eth",
+            "glass"
+          ]
+        },
+        {
+          "id": "confirmation_cut",
+          "question": "區塊確認數和資料可用時間",
+          "method": "以觀察高度減交易所在高度再加一，另記資料到達時點。",
+          "example": "教學算例｜交易在高度 500，觀察到 505 時有 6 次確認。",
+          "check": "以主鏈區塊雜湊重驗收錄狀態。",
+          "refs": [
+            "btc",
+            "eth"
+          ]
+        },
+        {
+          "id": "token_scale",
+          "question": "代幣整數數量和顯示精度",
+          "method": "以原始整數除以十的 decimals 次方。",
+          "example": "教學算例｜原始值 12,345,000，精度 6，顯示 12.345 枚。",
+          "check": "查同一網路的合約精度。",
+          "refs": [
+            "e20",
+            "eth"
+          ]
+        },
+        {
+          "id": "symbol_collision",
+          "question": "同名代幣如何避免錯合",
+          "method": "以網路識別碼加合約地址為主鍵，原生幣另標。",
+          "example": "教學算例｜同名兩合約分別 80 與 20 枚，無轉換證據時保留 2 筆。",
+          "check": "核對發行方公告與遷移映射。",
+          "refs": [
+            "e20",
+            "category",
+            "bridge"
+          ]
+        },
+        {
+          "id": "allowance_balance",
+          "question": "代幣授權和資金流出",
+          "method": "分開記錄 Approval 額度與成功的 Transfer 事件。",
+          "example": "教學算例｜授權 1,000 枚，轉出 60 枚，實際流量只計 60。",
+          "check": "查同一持有者與支用者在目標區塊的剩餘額度。",
+          "refs": [
+            "e20",
+            "eth"
+          ]
+        },
+        {
+          "id": "coin_days",
+          "question": "老幣移動的幣天銷毀量",
+          "method": "已花費輸出各自乘存續天數後加總。",
+          "example": "教學算例｜2 BTC 靜置 30 天，另 1 BTC 靜置 5 天，共銷毀 65 幣天。",
+          "check": "分列實體內搬移貢獻。",
+          "refs": [
+            "sopr",
+            "btc"
+          ]
+        },
+        {
+          "id": "dormancy_mean",
+          "question": "平均休眠天數",
+          "method": "同範圍幣天銷毀量除以花費幣量。",
+          "example": "教學算例｜120 幣天，花費 8 BTC，平均休眠 15 天。",
+          "check": "另列最老一批的幣天占比。",
+          "refs": [
+            "sopr",
+            "glass"
+          ]
+        },
+        {
+          "id": "spent_ratio",
+          "question": "花費輸出損益比 SOPR",
+          "method": "已花費輸出的移動時美元價值總和除以其形成時價值總和。",
+          "example": "教學算例｜形成值 100 和 300，移動值 120 和 300，SOPR 為 1.05。",
+          "check": "確認是否排除短齡及內部輸出。",
+          "refs": [
+            "sopr",
+            "btc"
+          ]
+        },
+        {
+          "id": "realized_cap",
+          "question": "已實現市值的成本基礎",
+          "method": "把尚未花費輸出按最後移動時的價格乘幣數加總。",
+          "example": "教學算例｜1 BTC 最後移動價 30,000，2 BTC 為 45,000，總值 120,000 美元。",
+          "check": "按幣齡拆分後對回總值。",
+          "refs": [
+            "mvrv",
+            "btc"
+          ]
+        },
+        {
+          "id": "value_ratio",
+          "question": "市值相對已實現市值 MVRV",
+          "method": "相同供給口徑的市場總值除以已實現市值。",
+          "example": "教學算例｜市值 180 億，已實現市值 120 億，MVRV 為 1.5。",
+          "check": "分辨現價變化與大量輸出移動。",
+          "refs": [
+            "mvrv",
+            "pst"
+          ]
+        },
+        {
+          "id": "aging_cohort",
+          "question": "幣齡分組自然遷移",
+          "method": "記錄相鄰觀察日跨越自訂幣齡界線的輸出。",
+          "example": "教學算例｜90 天以上原有 300 BTC，25 達齡、10 被花費，期末 315。",
+          "check": "分開新增達齡和老幣花費。",
+          "refs": [
+            "pst",
+            "age"
+          ]
+        },
+        {
+          "id": "perp_premium",
+          "question": "永續相對指數的溢價",
+          "method": "同時點永續中價除以現貨指數減一。",
+          "example": "教學算例｜永續 60,120，指數 60,000，溢價 0.2%。",
+          "check": "另存衝擊價格及平均期間。",
+          "refs": [
+            "pfund2",
+            "coins"
+          ]
+        },
+        {
+          "id": "funding_clock",
+          "question": "不同結算間隔的比較",
+          "method": "按實際結算時刻放入相同半開區間，固定本金時加總費率。",
+          "example": "教學算例｜一天 3 次 0.02% 或 6 次 0.012%，合計各 0.06% 和 0.072%。",
+          "check": "查樣本中途有無改間隔。",
+          "refs": [
+            "pfund2",
+            "funding"
+          ]
+        },
+        {
+          "id": "annual_carry",
+          "question": "資金費率的簡單年化尺度",
+          "method": "假設費率和間隔固定，以單期費率乘全年期數。",
+          "example": "教學算例｜每 8 小時 0.01%，365 天換算為 10.95%。",
+          "check": "並列實際一週正負費率的累計結果。",
+          "refs": [
+            "coins",
+            "pfund2"
+          ]
+        },
+        {
+          "id": "dated_basis",
+          "question": "交割基差與剩餘天數",
+          "method": "（期貨價 ÷ 現貨價 − 1）× 365 ÷ 剩餘日數。",
+          "example": "教學算例｜現貨 100、期貨 101、剩 30 日，基差 1%，年化約 12.17%。",
+          "check": "核實指數與確切到期時刻。",
+          "refs": [
+            "coins",
+            "proll"
+          ]
+        },
+        {
+          "id": "calendar_slope",
+          "question": "近月與遠月的曲線斜率",
+          "method": "遠月減近月，再按兩個交割日的相距天數算每日價差。",
+          "example": "教學算例｜近月 102、遠月 105，相距 60 天，相差 3，每天 0.05。",
+          "check": "核對乘數及結算幣。",
+          "refs": [
+            "proll",
+            "coins"
+          ]
+        },
+        {
+          "id": "delivery_spread",
+          "question": "交割時的追蹤落差",
+          "method": "最終結算指數減同時現貨可成交價後乘避險量。",
+          "example": "教學算例｜指數 60,050，現貨可賣 60,000，0.5 BTC 對應差額 25。",
+          "check": "重建取樣窗和現貨深度。",
+          "refs": [
+            "coins",
+            "proll"
+          ]
+        },
+        {
+          "id": "liquidation_sample",
+          "question": "清算公開資料的可見比例",
+          "method": "相同範圍內可配對的公開清算金額除以已知完整子樣本金額。",
+          "example": "教學算例｜已知 50 萬，公開流能配對 35 萬，可見比例 70%。",
+          "check": "按事件去重並區分強平量與最終成交量。",
+          "refs": [
+            "liq",
+            "pliq"
+          ]
+        },
+        {
+          "id": "quoted_spread",
+          "question": "跨幣種的買賣價差",
+          "method": "最佳賣價減最佳買價，再除以中價乘一萬換為基點。",
+          "example": "教學算例｜買一 99.9、賣一 100.1，中價 100，價差 20 基點。",
+          "check": "同時取兩側有效報價。",
+          "refs": [
+            "book",
+            "decision"
+          ]
+        },
+        {
+          "id": "microprice",
+          "question": "一檔數量加權的微價格",
+          "method": "（賣一價 × 買一量 ＋ 買一價 × 賣一量）除以兩側總量。",
+          "example": "教學算例｜買價 99 有 3 枚，賣價 101 有 1 枚，微價格 100.5，中價 100。",
+          "check": "按價差對照下一次中價變動。",
+          "refs": [
+            "book",
+            "impact"
+          ]
+        },
+        {
+          "id": "depth_duration",
+          "question": "深度的時間加權平均",
+          "method": "每段深度乘維持秒數，加總除有效時間。",
+          "example": "教學算例｜前 9 秒有 10 枚，最後 1 秒有 100，平均 19 枚。",
+          "check": "對照等次數快照平均。",
+          "refs": [
+            "book",
+            "impact"
+          ]
+        },
+        {
+          "id": "depth_recovery",
+          "question": "衝擊後恢復深度要多久",
+          "method": "預設價格帶和復原比率，量到持續達標為止。",
+          "example": "教學算例｜原深度 200，要求八成且維持 2 秒，第 6 秒起達 160，第 8 秒確認。",
+          "check": "觀察結束仍未達標者保留未恢復狀態。",
+          "refs": [
+            "impact",
+            "book"
+          ]
+        },
+        {
+          "id": "top_flow",
+          "question": "最佳價格不變時的委託流",
+          "method": "買側新增減移除，再扣除賣側新增減移除的淨值。",
+          "example": "教學算例｜買增 8 減 3，賣增 4 減 6，合計 +7 枚。",
+          "check": "成交與撤銷分開統計。",
+          "refs": [
+            "impact",
+            "mbo"
+          ]
+        },
+        {
+          "id": "pool_curve",
+          "question": "常數乘積池的平均成交價",
+          "method": "假定無費用且 x 乘 y 不變，反推新儲備量與實際輸出。",
+          "example": "教學算例｜100 A 與 10,000 B 的池投入 10 A，得到約 909.09 B，每 A 換 90.91 B。",
+          "check": "比對投入前每 A 換 100 B 的邊際價。",
+          "refs": [
+            "amm",
+            "uniliq"
+          ]
+        },
+        {
+          "id": "diluted_cap",
+          "question": "流通市值與完全稀釋估值",
+          "method": "同一單價分別乘流通量和指定的完全稀釋供給。",
+          "example": "教學算例｜單價 2，流通 3,000 萬枚，假定上限 1 億枚，兩者為 6,000 萬與 2 億。",
+          "check": "查資料商採總量或最大量。",
+          "refs": [
+            "token",
+            "supply"
+          ]
+        },
+        {
+          "id": "unit_split",
+          "question": "代幣換面額的價格斷點",
+          "method": "依遷移比例同步調整歷史單價與幣量。",
+          "example": "教學算例｜1 舊換 100 新，單價由 50 變 0.5，10 舊枚換 1,000 新枚仍值 500。",
+          "check": "查官方比例和生效區塊。",
+          "refs": [
+            "e20",
+            "token"
+          ]
+        },
+        {
+          "id": "mint_burn",
+          "question": "淨發行量和總供給",
+          "method": "上期存量加鑄造減真正銷毀，另列自動調整餘額。",
+          "example": "教學算例｜原 1,000 萬，發 80 萬、燒 50 萬，期末 1,030 萬，增 3%。",
+          "check": "核對合約的總供給。",
+          "refs": [
+            "e20",
+            "gas"
+          ]
+        },
+        {
+          "id": "supply_headroom",
+          "question": "距離鑄造上限還有多少",
+          "method": "按存量封頂時用上限減已發行總量。",
+          "example": "教學算例｜上限 5 億，總量 4.2 億，流通 3 億，可增發 0.8 億。",
+          "check": "查治理能否改上限或重鑄。",
+          "refs": [
+            "token",
+            "govern"
+          ]
+        },
+        {
+          "id": "cliff_schedule",
+          "question": "懸崖期結束是否補發",
+          "method": "比較起始日即累積但延後領取和期滿才開始累積的合約。",
+          "example": "教學算例｜月均 100，前 3 月鎖定，滿 3 月可領可能為 300 或 0。",
+          "check": "核對歸屬函式起算點。",
+          "refs": [
+            "vest",
+            "supply"
+          ]
+        },
+        {
+          "id": "claimable_amount",
+          "question": "已歸屬與可領取量",
+          "method": "累積歸屬減歷史已釋放量。",
+          "example": "教學算例｜12 個月線性分 1,200 枚，滿 5 月已歸屬 500，領過 320，尚可領 180。",
+          "check": "比對合約餘額及釋放事件。",
+          "refs": [
+            "vest",
+            "e20"
+          ]
+        },
+        {
+          "id": "unlock_liquidity",
+          "question": "解鎖相當於幾日成交量",
+          "method": "可轉讓新增量除以前段可信現貨日量中位數。",
+          "example": "教學算例｜新增 200 萬枚，日量中位 50 萬，相當於 4 日。",
+          "check": "排除衍生品名目量和重複成交。",
+          "refs": [
+            "supply",
+            "decision"
+          ]
+        },
+        {
+          "id": "fee_split",
+          "question": "使用者付費有多少留在協議",
+          "method": "總費用扣分給流動性供給方的支出後，再查其他轉付。",
+          "example": "教學算例｜用戶付 100 萬，供給方拿 80 萬，簡化收入 20 萬，留存 20%。",
+          "check": "核對返還和轉付定義。",
+          "refs": [
+            "defi",
+            "amm"
+          ]
+        },
+        {
+          "id": "holder_capture",
+          "question": "協議收入到持幣者分配",
+          "method": "金庫留存、回購及直接分配各自除以同期協議收入。",
+          "example": "教學算例｜收入 50 萬，留 30 萬、回購 15 萬、分配 5 萬，直接分配占 10%。",
+          "check": "查治理決議和鏈上收款。",
+          "refs": [
+            "defi",
+            "govern"
+          ]
+        },
+        {
+          "id": "sales_multiple",
+          "question": "短期收入年化後的估值倍數",
+          "method": "收入乘 365 除期間天數，再用市值除年化收入。",
+          "example": "教學算例｜30 日收入 30 萬，年化 365 萬，市值 3,650 萬，約 10 倍。",
+          "check": "另比完整年度與扣高峰週的結果。",
+          "refs": [
+            "defi",
+            "token"
+          ]
+        },
+        {
+          "id": "subsidy_margin",
+          "question": "補貼與收入覆蓋",
+          "method": "用協議收入扣除按發放時估價的獎勵，另列其他成本。",
+          "example": "教學算例｜收入 12 萬，獎勵 16 萬，差 −4 萬，覆蓋 75%。",
+          "check": "比對補貼變少後的使用者留存。",
+          "refs": [
+            "defi",
+            "token"
+          ]
+        },
+        {
+          "id": "tvl_price",
+          "question": "鎖倉價值的價格與數量分解",
+          "method": "期初數量乘價格變動，另加期末價格乘數量變動。",
+          "example": "教學算例｜100 枚單價 2 變成 90 枚單價 3，總值增 70，價格 +100、數量 −30。",
+          "check": "排查獎勵和餘額重設。",
+          "refs": [
+            "defi",
+            "token"
+          ]
+        },
+        {
+          "id": "tvl_nested",
+          "question": "存款憑證造成的鎖倉重算",
+          "method": "把憑證映回底層資產，合併範圍內沖銷重複請求權。",
+          "example": "教學算例｜甲存入 100 萬，憑證中 60 萬再押乙，表面 160 萬，底層 100 萬。",
+          "check": "核對憑證比例及額外抵押。",
+          "refs": [
+            "defi",
+            "loan"
+          ]
+        },
+        {
+          "id": "stable_net",
+          "question": "穩定幣外部流通增量",
+          "method": "鑄造減銷毀後扣除發行方庫存淨增。",
+          "example": "教學算例｜鑄造 900 萬，銷毀 300 萬，庫存多 200 萬，外部增 400 萬。",
+          "check": "對照跨鏈遷移及舊鏈註銷。",
+          "refs": [
+            "stable",
+            "bridge"
+          ]
+        },
+        {
+          "id": "quorum_vote",
+          "question": "贊成過半仍未達法定票數",
+          "method": "先按合約決定可計入門檻的票，再計通過比率。",
+          "example": "教學算例｜門檻 100 萬票，假定正反票皆計，贊成 70 萬反對 20 萬，占 77.8% 仍差 10 萬。",
+          "check": "逐案查棄權票與反對票的規則。",
+          "refs": [
+            "govern",
+            "e20"
+          ]
+        },
+        {
+          "id": "vote_snapshot",
+          "question": "投票快照與持幣量",
+          "method": "按提案指定歷史時點計票，另記快照後移轉。",
+          "example": "教學算例｜快照有效 600 票，後增持 400，沿用快照仍是 600 票。",
+          "check": "查以高度或時間戳為治理時鐘。",
+          "refs": [
+            "govern",
+            "age"
+          ]
+        },
+        {
+          "id": "delegate_share",
+          "question": "委託投票後的集中度",
+          "method": "按受託者聚合已啟用票權，算前幾名合計占比。",
+          "example": "教學算例｜已委託 1,000 萬，前三位各 300、180、120 萬，占 60%。",
+          "check": "另用全體可投供給作分母。",
+          "refs": [
+            "govern",
+            "pst"
+          ]
+        },
+        {
+          "id": "staking_dilution",
+          "question": "質押後持分扣除供給稀釋",
+          "method": "個人幣量成長因子除供給成長因子再減一。",
+          "example": "教學算例｜幣量增 8%，供給增 5%，相對持分增 2.86%。",
+          "check": "先扣服務費及處罰算實收量。",
+          "refs": [
+            "staking",
+            "pst"
+          ]
+        },
+        {
+          "id": "loan_util",
+          "question": "借貸池的使用率",
+          "method": "簡化為借款除以可用流動性和借款的總和。",
+          "example": "教學算例｜可用 200 萬、借出 800 萬，使用率 80%。",
+          "check": "檢查準備金、壞帳及應計利息。",
+          "refs": [
+            "defi",
+            "loan"
+          ]
+        },
+        {
+          "id": "range_liquidity",
+          "question": "集中流動性在價內的時間",
+          "method": "加總落在自訂價格上下界內的秒數，除有效時長。",
+          "example": "教學算例｜24 小時有 6 小時低於下界、2 小時高於上界，價內 16 小時，占 66.7%。",
+          "check": "對照活躍流動性份額與成交。",
+          "refs": [
+            "uniliq",
+            "amm"
+          ]
+        },
+        {
+          "id": "flash_print",
+          "question": "2010 年美股閃崩與異常成交",
+          "method": "美國監管調查記錄 5 月 6 日部分證券極端成交後迅速反彈。幣圈可比單筆成交與同步跨所中價。",
+          "example": "教學算例｜某所成交 60，跨所中位 99，偏離 −39.39%。",
+          "check": "查成交有無更正及各市場交易狀態。",
+          "refs": [
+            "shock13",
+            "book"
+          ]
+        },
+        {
+          "id": "dao_fork",
+          "question": "2016 年以太坊 DAO 分叉",
+          "method": "基金會紀錄區塊 1,920,000 發生特殊狀態轉移。核對餘額時另列協議調整。",
+          "example": "教學算例｜餘額由 40 到 15，普通交易流出 5，另有 −20 待核對。",
+          "check": "固定分支、狀態快照及一般交易範圍。",
+          "refs": [
+            "shock8",
+            "eth"
+          ]
+        },
+        {
+          "id": "treasury_depth",
+          "question": "2020 年 3 月美債流動性壓力",
+          "method": "聯準會研究記錄美債流動性惡化。幣圈可比較固定價差範圍內的可成交量。",
+          "example": "教學算例｜平日深度 500 萬，壓力日 125 萬，縮水 75%。",
+          "check": "匹配相同時段和可用交易所。",
+          "refs": [
+            "shock12",
+            "impact"
+          ]
+        },
+        {
+          "id": "oil_delivery",
+          "question": "2020 年 WTI 交割與儲存限制",
+          "method": "CME 記錄春季需求下滑與儲存壓力。幣圈可查到期前實際能轉出的標的量。",
+          "example": "教學算例｜需交 100 枚，持有 120 枚但鎖定 50，可用 70，缺 30。",
+          "check": "核實交付標的或現金差額結算。",
+          "refs": [
+            "shock15",
+            "proll"
+          ]
+        },
+        {
+          "id": "blockfi_terms",
+          "question": "2022 年 BlockFi 利息帳戶產品版本",
+          "method": "美國 SEC 公布 BlockFi 利息帳戶和解資訊。研究收益時依產品版本和可申購範圍切段。",
+          "example": "教學算例｜舊條款 60 天，新條款 30 天，新版僅占 1/3。",
+          "check": "核對地區、資格及條款生效日。",
+          "refs": [
+            "shock10",
+            "context"
+          ]
+        },
+        {
+          "id": "merge_series",
+          "question": "2022 年以太坊合併與資料斷點",
+          "method": "以太坊在 9 月改採權益證明。把礦工收入和驗證者收入按制度分段。",
+          "example": "教學算例｜30 日窗有 12 日屬舊制，新制 18 日占 60%。",
+          "check": "依正式切換區塊對照當日資料。",
+          "refs": [
+            "shock5",
+            "staking"
+          ]
+        },
+        {
+          "id": "trust_discount",
+          "question": "2022 年 GBTC 申報與信託折價",
+          "method": "GBTC 年報記錄股價偏離每股所持數位資產價值。以市價除每股資產值減一。",
+          "example": "教學算例｜每股資產值 25 美元，市場價 18，折價 28%。",
+          "check": "確認同日估值時點及申贖制度。",
+          "refs": [
+            "grsc",
+            "shock7"
+          ]
+        },
+        {
+          "id": "shapella_flow",
+          "question": "2023 年以太坊開放質押提款",
+          "method": "上海與 Capella 升級啟用質押提款。分開可提領、已轉到執行層及進交易所的量。",
+          "example": "教學算例｜提領 800 ETH，240 到已標記交易所，占 30%。",
+          "check": "分辨獎勵部分提領和完全退出。",
+          "refs": [
+            "shock11",
+            "wallet"
+          ]
+        },
+        {
+          "id": "etp_timing",
+          "question": "2024 年美國現貨比特幣 ETP 的公告時鐘",
+          "method": "美國 SEC 在 1 月 10 日宣布核准部分現貨比特幣 ETP 股份上市交易。分開公告時刻與首個交易時段。",
+          "example": "教學算例｜若公告至開市 12 小時，BTC 由 100 到 103，開市前漲 3%。",
+          "check": "換到同時區核對首筆成交和休市。",
+          "refs": [
+            "shock7",
+            "clock"
+          ]
+        },
+        {
+          "id": "solana_halt",
+          "question": "2024 年 Solana 停止區塊最終確認",
+          "method": "Solana 記錄 2 月 6 日台灣時間 17 時 53 分停止區塊最終確認。分列鏈狀態與中心化交易狀態。",
+          "example": "教學算例｜60 分鐘中有 18 分鐘沒有可確認資料，覆蓋率 70%。",
+          "check": "分辨恢復出塊、確認及資料補齊時間。",
+          "refs": [
+            "shock6",
+            "context"
+          ]
+        },
+        {
+          "id": "gox_repaid",
+          "question": "2024 年 Mt. Gox 分批償付",
+          "method": "受託人 7 月公告經指定交易所償付 BTC 與 BCH。分列發送、入帳及可確認售出量。",
+          "example": "教學算例｜發送 1,000 BTC，已知入帳 800，餘 200 待核，售出量未知。",
+          "check": "按批次比對幣別、交易雜湊及延遲。",
+          "refs": [
+            "mtgox",
+            "wallet"
+          ]
         }
       ]
     },
@@ -1505,6 +3412,726 @@
             "news",
             "vintage"
           ]
+        },
+        {
+          "id": "realize_bias",
+          "question": "處分效果與實現比例",
+          "method": "相同決策時點用已賣獲利部位除以所有獲利機會，虧損側同算。",
+          "example": "教學算例｜獲利賣 4 留 6，虧損賣 1 留 9，實現比例各 40%、10%。",
+          "check": "按持有天數和幣種配對。",
+          "refs": [
+            "disp",
+            "beh"
+          ]
+        },
+        {
+          "id": "selective_search",
+          "question": "是否只查支持持倉的資料",
+          "method": "事前列出正反條件，分側記錄實際查閱的來源占比。",
+          "example": "教學算例｜正反各 4 項，分別查 4 和 1 項，覆蓋率為 100% 和 25%。",
+          "check": "記下被駁回證據及理由。",
+          "refs": [
+            "beh",
+            "context"
+          ]
+        },
+        {
+          "id": "sunk_cost",
+          "question": "投入工時與停止研究的決定",
+          "method": "隱去已耗工時，以相同標準重審未通過的策略。",
+          "example": "教學算例｜兩版都未過成本關卡，保留耗時 80 小時版，放棄 2 小時版。",
+          "check": "只列未來可驗證價值及追加成本。",
+          "refs": [
+            "beh",
+            "validation"
+          ]
+        },
+        {
+          "id": "herd_origin",
+          "question": "社群共識有幾份獨立證據",
+          "method": "按首發者、引用鏈及時間還原消息的共同源頭。",
+          "example": "教學算例｜10 則有 8 則轉自同圖，其餘 2 則各有來源，最多 3 份證據。",
+          "check": "核對原始圖表所用資料快照。",
+          "refs": [
+            "invest",
+            "context"
+          ]
+        },
+        {
+          "id": "attention_bias",
+          "question": "上榜是否影響選幣",
+          "method": "記錄榜單何時可見，與相近漲幅、成交量及幣齡的榜外幣配對。",
+          "example": "教學算例｜榜內 20 枚選 8，榜外 20 枚選 4，相差 20 個百分點。",
+          "check": "同時觀察榜單更新前的選擇。",
+          "refs": [
+            "behcr",
+            "rotation"
+          ]
+        },
+        {
+          "id": "hindsight_revision",
+          "question": "事後改寫預測的時間線",
+          "method": "封存原始說法、機率和期限，每次修改保留新版本。",
+          "example": "教學算例｜9 時給 40%，11 時改 70%，12 時揭曉，早盤評分仍用 40%。",
+          "check": "依各版可讀時點分別結算。",
+          "refs": [
+            "beh",
+            "vintage"
+          ]
+        },
+        {
+          "id": "outcome_blind",
+          "question": "賺錢是否掩蓋違規",
+          "method": "遮住損益，先按決策時的資料完整性和規則一致性評分。",
+          "example": "教學算例｜甲違規賺 3%，乙守規虧 1%，流程分和報酬分開記。",
+          "check": "揭露結果後重評並比較分差。",
+          "refs": [
+            "beh",
+            "journal"
+          ]
+        },
+        {
+          "id": "missed_winner",
+          "question": "只記得錯過的大漲",
+          "method": "記下每筆主動略過的候選和原期限，再與事後回想清單比較。",
+          "example": "教學算例｜略過 30 次有 6 次大漲，記得的 5 次全漲，原比率只有 20%。",
+          "check": "事前定義大漲幅度和持有時間。",
+          "refs": [
+            "beh",
+            "validation"
+          ]
+        },
+        {
+          "id": "rule_exception",
+          "question": "規則例外如何區分違規與改版",
+          "method": "把當日有效規則、交易日誌和事後修訂分開，幣圈則核對當時允許跨幾次結算。",
+          "example": "跨市場自述｜Fernando 日誌有 1,287.67 的跨日部位，作者說事後收緊規則。",
+          "check": "核實交易日、原表幣別與規則生效時間，與幣圈樣本分開。",
+          "refs": [
+            "journal",
+            "validation"
+          ]
+        },
+        {
+          "id": "clock_excess",
+          "question": "同時段相對 BTC 的差額",
+          "method": "按模擬交易起訖秒數估算基準，兩邊淨報酬相減。",
+          "example": "教學算例｜ETH 賺 3%，同段 BTC 賺 5%，相差 −2 個百分點。",
+          "check": "保留截點前最後有效報價及延遲。",
+          "refs": [
+            "attrib",
+            "spylog"
+          ]
+        },
+        {
+          "id": "sell_counter",
+          "question": "提早賣出避開多少損失",
+          "method": "固定評價時點，比較賣出後的現金和繼續持有的期末清算值。",
+          "example": "教學算例｜賣 2 ETH 淨得 6,000，持有到期值 5,700，差額 300。",
+          "check": "兩側都計出場費。",
+          "refs": [
+            "decision",
+            "attrib"
+          ]
+        },
+        {
+          "id": "flow_twr",
+          "question": "入金前後的時間加權報酬",
+          "method": "每次外部資金流切一段，將各段總報酬因子相乘減一。",
+          "example": "教學算例｜100 漲到 110，入金 90 後由 200 跌至 180，合計 −1%。",
+          "check": "合併帳戶先沖銷內部轉帳。",
+          "refs": [
+            "perf",
+            "attrib"
+          ]
+        },
+        {
+          "id": "dietz_weight",
+          "question": "修正 Dietz 法如何估計期中本金",
+          "method": "以扣除外部淨入金的增值除以期初本金加按剩餘時間加權的資金流。",
+          "example": "教學算例｜期初 100，半途入金 40，期末 152，估算 12 ÷ 120＝10%。",
+          "check": "與逐次估值結果對照。",
+          "refs": [
+            "perf",
+            "portfolio"
+          ]
+        },
+        {
+          "id": "capital_mix",
+          "question": "逐筆平均與實際本金報酬",
+          "method": "按同步持有部位的期初本金權重加總報酬。",
+          "example": "教學算例｜九成賺 1%，一成虧 5%，等權 −2%，本金加權 0.4%。",
+          "check": "包含現金後權重總和應為一。",
+          "refs": [
+            "portfolio",
+            "perf"
+          ]
+        },
+        {
+          "id": "compound_active",
+          "question": "多期相對財富",
+          "method": "策略累積淨值倍數除以基準累積倍數再減一。",
+          "example": "教學算例｜策略由 100 到 110，基準由 100 到 105，相對增加 4.76%。",
+          "check": "另列直接相減的 5 個百分點。",
+          "refs": [
+            "attrib",
+            "perf"
+          ]
+        },
+        {
+          "id": "plan_size",
+          "question": "臨時放大數量的影響",
+          "method": "固定價格路徑，以實際量和計畫量之差乘單位損益。",
+          "example": "教學算例｜原訂 2 枚，模擬買 5 枚，每枚虧 4，多虧 12。",
+          "check": "另估不同下單量的成交價格。",
+          "refs": [
+            "attrib",
+            "fills"
+          ]
+        },
+        {
+          "id": "factor_residual",
+          "question": "扣掉 BTC 方向曝險後剩多少",
+          "method": "以前段估對 BTC 的斜率，以組合報酬減斜率乘當期 BTC 報酬。",
+          "example": "教學算例｜斜率 1.4，BTC 漲 2%，組合漲 3.1%，扣截距前差 0.3 個百分點。",
+          "check": "在後續月份檢查斜率穩定性。",
+          "refs": [
+            "factor",
+            "attrib"
+          ]
+        },
+        {
+          "id": "pnl_bridge",
+          "question": "永續合約帳戶損益對帳",
+          "method": "已實現損益加未實現變動及帶正負號的資金費，再扣交易費。",
+          "example": "教學算例｜已實現 30，浮損增加 8，付資金費 3 及交易費 2，淨增 17。",
+          "check": "比對權益差扣外部入金後的結果。",
+          "refs": [
+            "perp",
+            "funding"
+          ]
+        },
+        {
+          "id": "exit_clock",
+          "question": "主動出場相對固定持有期",
+          "method": "同批入場分別在模擬出場與預先指定的第 12 根收盤結算。",
+          "example": "教學算例｜同筆 SOL 提早出場賺 8，固定到期賺 12，差額 −4。",
+          "check": "一併計算持有期間的資金費。",
+          "refs": [
+            "validation",
+            "attrib"
+          ]
+        },
+        {
+          "id": "cash_effect",
+          "question": "穩定幣留倉的配置貢獻",
+          "method": "現金權重乘現金實際報酬與全投基準報酬之差。",
+          "example": "教學算例｜四成留在報酬 0% 的 USDC，BTC 漲 5%，配置貢獻 −2 個百分點。",
+          "check": "以當期 USDC 兌美元重估。",
+          "refs": [
+            "portfolio",
+            "stress"
+          ]
+        },
+        {
+          "id": "numeraire",
+          "question": "計價幣匯率連動",
+          "method": "把代幣兌 USDT 與 USDT 兌美元的總報酬因子相乘減一。",
+          "example": "教學算例｜幣價漲 10%，USDT 兌美元跌 2%，美元報酬 7.8%。",
+          "check": "對照同時刻直接美元交易對。",
+          "refs": [
+            "attrib",
+            "stress"
+          ]
+        },
+        {
+          "id": "exposure_hour",
+          "question": "單位曝險時間的損益",
+          "method": "加總每段絕對名目本金乘小時，再用損益除以該總額。",
+          "example": "教學算例｜1,000 持有 2 小時、500 持有 4 小時，賺 8，每單位每小時 0.2%。",
+          "check": "按多空分報並對照帳戶本金報酬。",
+          "refs": [
+            "risk",
+            "attrib"
+          ]
+        },
+        {
+          "id": "floating_book",
+          "question": "平倉報表漏掉多少浮動損益",
+          "method": "把期末浮動損益減期初浮動損益，加到已實現結果。",
+          "example": "教學算例｜已平倉賺 40，浮動損益由 −5 到 −65，合計虧 20。",
+          "check": "核對所有未平倉識別碼和估值時點。",
+          "refs": [
+            "perp",
+            "perf"
+          ]
+        },
+        {
+          "id": "selection_cell",
+          "question": "類別內的選幣貢獻",
+          "method": "用基準類別權重乘該類組合與類別基準的報酬差。",
+          "example": "教學算例｜基準公鏈占 30%，所選公鏈漲 6%，類別漲 2%，貢獻 1.2 個百分點。",
+          "check": "鎖定分類快照，再對回總超額。",
+          "refs": [
+            "portfolio",
+            "category"
+          ]
+        },
+        {
+          "id": "interaction_cell",
+          "question": "加碼與選幣的交互作用",
+          "method": "類別權重差乘類別報酬差，和配置、選擇兩項分列。",
+          "example": "教學算例｜實配 50%，基準 30%，多賺 4 個百分點，交互項 0.8 個百分點。",
+          "check": "核實採用的歸因模型有幾項。",
+          "refs": [
+            "portfolio",
+            "attrib"
+          ]
+        },
+        {
+          "id": "cohort_cut",
+          "question": "跨月部位的績效切分",
+          "method": "日曆報酬按月末估值切段，入場批次另記完整生命週期。",
+          "example": "教學算例｜月底前從 100 漲到 110，次月賣 99，兩月 +10%、−10%，整筆 −1%。",
+          "check": "用同一時區的月界線重建淨值。",
+          "refs": [
+            "perf",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "veto_payoff",
+          "question": "反方否決省下多少",
+          "method": "為被擋事件保留同條件模擬，用避開淨損減錯過淨利。",
+          "example": "教學算例｜避開 8 和 4 的損失，放棄 15 的獲利，否決效果 −3。",
+          "check": "保存每次事前理由及到期價。",
+          "refs": [
+            "validation",
+            "feedback"
+          ]
+        },
+        {
+          "id": "veto_overlap",
+          "question": "第二個理由額外攔下哪些交易",
+          "method": "比較兩份否決清單的交集和各自獨有事件。",
+          "example": "教學算例｜流動性擋 12 筆，波動擋 9 筆，重合 7 筆，後者多擋 2 筆。",
+          "check": "交換次序核對聯集為 14 筆。",
+          "refs": [
+            "generation",
+            "validation"
+          ]
+        },
+        {
+          "id": "remove_component",
+          "question": "移除一項特徵的代價",
+          "method": "固定切分和搜尋預算，刪掉鏈上欄位後重新估計。",
+          "example": "教學算例｜完整版得分 0.62，刪除後 0.61，差 0.01。",
+          "check": "以同一種子改移除成交量作對照。",
+          "refs": [
+            "skpit",
+            "forecast_plan"
+          ]
+        },
+        {
+          "id": "local_surface",
+          "question": "最佳參數是否孤立",
+          "method": "比較扣費後中心值與兩側鄰近參數的平均績效。",
+          "example": "教學算例｜19、20、21 根各報酬 1%、8%、−1%，中心高出鄰點平均 8 個百分點。",
+          "check": "固定鄰距換月重算。",
+          "refs": [
+            "pbo",
+            "generation"
+          ]
+        },
+        {
+          "id": "fee_ceiling",
+          "question": "單邊成本損益兩平點",
+          "method": "固定原成交，毛利減固定開銷後除以雙向成交金額。",
+          "example": "教學算例｜毛利 60，固定支出 10，成交 100,000，可容納 5 個基點。",
+          "check": "按委託規模分別估算。",
+          "refs": [
+            "decision",
+            "validation"
+          ]
+        },
+        {
+          "id": "lag_break",
+          "question": "晚一根執行還剩多少優勢",
+          "method": "同批訊號改下一根可成交價，原定出場時點不變。",
+          "example": "教學算例｜即時淨賺 24，延後只賺 6，保留 25%。",
+          "check": "另列超過出場期限的訊號。",
+          "refs": [
+            "clock",
+            "replay"
+          ]
+        },
+        {
+          "id": "quote_jitter",
+          "question": "一個跳動單位會翻轉幾次判斷",
+          "method": "價格上下各移一格，計算至少翻轉一次的訊號比率。",
+          "example": "教學算例｜80 次有 12 次翻轉，比率 15%。",
+          "check": "沿用當日商品格距。",
+          "refs": [
+            "bookstep",
+            "validation"
+          ]
+        },
+        {
+          "id": "missing_bounds",
+          "question": "缺失結果的最好與最壞界線",
+          "method": "事件總數已知時，把未知結果分別全算失敗及成功。",
+          "example": "教學算例｜100 筆有 55 勝、35 敗、10 筆不明，勝率 55% 至 65%。",
+          "check": "按斷線和下架拆出未知筆數。",
+          "refs": [
+            "validation",
+            "context"
+          ]
+        },
+        {
+          "id": "venue_replica",
+          "question": "換場所能否重現方向",
+          "method": "各交易所用原生資料獨立重播，取共同可交易時段對照。",
+          "example": "教學算例｜甲所七天賺 18，乙所同段虧 6，方向相反且差 24。",
+          "check": "核對交易量限制和費率。",
+          "refs": [
+            "gap",
+            "replay"
+          ]
+        },
+        {
+          "id": "winner_removal",
+          "question": "移除最大贏家後的淨利",
+          "method": "依事件合併拆單，總淨利減最大單一事件貢獻。",
+          "example": "教學算例｜總淨利 36，最大事件賺 52，餘下虧 16。",
+          "check": "逐月移除當月最大事件比較。",
+          "refs": [
+            "attrib",
+            "validation"
+          ]
+        },
+        {
+          "id": "leave_month",
+          "question": "逐月剔除的穩定度",
+          "method": "等本金下依次移除一個月，列出剩餘平均損益範圍。",
+          "example": "教學算例｜三個月淨損益 9、−2、1，剔除後平均介於 −0.5 和 5。",
+          "check": "檢查月份長度與事件密度。",
+          "refs": [
+            "validation",
+            "attrib"
+          ]
+        },
+        {
+          "id": "block_sample",
+          "question": "保留連續波動的重抽樣",
+          "method": "以連續時間區塊有放回取樣後串接，觀察績效統計分布。",
+          "example": "教學算例｜30 天資料每塊 5 天，抽 6 塊得到一條 30 天路徑。",
+          "check": "比較不同塊長時的尾端分位數。",
+          "refs": [
+            "bstrap",
+            "validation"
+          ]
+        },
+        {
+          "id": "family_error",
+          "question": "一批假說的整體誤判率",
+          "method": "Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。",
+          "example": "教學算例｜整批 5%，20 個假說各以 0.25% 比較，單項 1% 未通過。",
+          "check": "計入試過但放棄發表的項目。",
+          "refs": [
+            "defl",
+            "validation"
+          ]
+        },
+        {
+          "id": "selection_rank",
+          "question": "訓練冠軍在樣本外落入後半的頻率",
+          "method": "預定對稱切分，統計訓練冠軍在互補測試段低於中位排名的比例。",
+          "example": "教學算例｜10 組切分有 6 次在後半，簡化估計 60%。",
+          "check": "固定並列規則且保留候選矩陣。",
+          "refs": [
+            "pbo",
+            "defl"
+          ]
+        },
+        {
+          "id": "negative_input",
+          "question": "無關輸入也能改善預測嗎",
+          "method": "以預先固定的隨機數列替換新增特徵，比較同預算改善幅度。",
+          "example": "教學算例｜鏈上特徵改善 0.4 分，噪音改善 0.5 分，前者少 0.1 分。",
+          "check": "保留所有預定種子結果。",
+          "refs": [
+            "skpit",
+            "pbo"
+          ]
+        },
+        {
+          "id": "schedule_break",
+          "question": "費率制度變動前後的相對差異",
+          "method": "以公開變更日為界，計算受影響與對照市場前後變動的差。",
+          "example": "教學算例｜甲所淨利降 7，對照所降 2，相對變動 −5。",
+          "check": "檢查事件前兩所趨勢是否近似。",
+          "refs": [
+            "gap",
+            "validation"
+          ]
+        },
+        {
+          "id": "counter_cost",
+          "question": "反向訊號能否檢驗方向",
+          "method": "同組可雙向研究合約模擬正反兩側，分列毛利與各自成本。",
+          "example": "教學算例｜兩邊毛利 2 和 −2，各花 3，淨值為 −1 和 −5。",
+          "check": "獨立核對兩方資金費方向。",
+          "refs": [
+            "funding",
+            "replay"
+          ]
+        },
+        {
+          "id": "pause_reply",
+          "question": "暫停是否錯過復原",
+          "method": "固定暫停長度，保留原應發生的模擬交易，算跳過整段的效果。",
+          "example": "教學算例｜暫停三筆避開 −5，錯過 +3 和 +6，相對持續模擬少 4。",
+          "check": "對照等長的固定日曆暫停。",
+          "refs": [
+            "feedback",
+            "validation"
+          ]
+        },
+        {
+          "id": "mechanism_chain",
+          "question": "中間機制沒有出現時怎麼解讀",
+          "method": "事前分列流出、深度下降及隨後跌價三個階段，計算連續出現比率。",
+          "example": "教學算例｜20 次流出有 8 次深度下降，其中 3 次再跌價，兩段皆中 15%。",
+          "check": "列出未降深度也跌價的次數。",
+          "refs": [
+            "impact",
+            "wallet"
+          ]
+        },
+        {
+          "id": "funding_position",
+          "question": "分批減倉後的資金費",
+          "method": "每次結算用當下符合條件的名目部位乘該期費率，按收支加總。",
+          "example": "教學算例｜多倉 10,000 付 0.02%，後剩 4,000 收 0.01%，淨付 1.6。",
+          "check": "確認減倉成交早於第二次結算。",
+          "refs": [
+            "pfund2",
+            "perp"
+          ]
+        },
+        {
+          "id": "roll_gap",
+          "question": "換月造成的人工跳點",
+          "method": "分別記錄舊約平倉價與新約建倉價，價差作序列銜接調整。",
+          "example": "教學算例｜舊約收 99，新約接 102，拼接跳 3，新約未變時持倉損益 0。",
+          "check": "逐合約對照調整後的損益。",
+          "refs": [
+            "proll",
+            "attrib"
+          ]
+        },
+        {
+          "id": "track_record",
+          "question": "交易自述能核對到哪一層",
+          "method": "依資產、時刻、方向、數量和識別碼配對日誌與成交憑證。",
+          "example": "教學算例｜自述 30 筆能配對 24 筆，覆蓋 80%。",
+          "check": "另核期初期末餘額和資金移動。",
+          "refs": [
+            "journal",
+            "spylog",
+            "secad"
+          ]
+        },
+        {
+          "id": "performance_origin",
+          "question": "實績、回測和模擬各有幾個月",
+          "method": "逐月標記績效生成方式，重疊日期另存序列。",
+          "example": "教學算例｜36 個月含 24 月回測、12 月模擬，實際管理月數可核對 0 月。",
+          "check": "查定版日和首次事前記錄時間。",
+          "refs": [
+            "paperDemo",
+            "secad",
+            "labtraders"
+          ]
+        },
+        {
+          "id": "backfill_manager",
+          "question": "加入資料庫前補登的績效",
+          "method": "依首次公開可取得績效日切開補登及持續揭露期。",
+          "example": "教學算例｜36 個月中 15 月事後補登，當時能追蹤的只有 21 月。",
+          "check": "比較各資料庫初次收錄及修訂日。",
+          "refs": [
+            "hedge",
+            "age"
+          ]
+        },
+        {
+          "id": "closed_managers",
+          "question": "退出榜單的帳戶是否被忽略",
+          "method": "依期初名單追蹤至退出，分列清算、停報和存續。",
+          "example": "教學算例｜原有 20 戶，退出 4 戶，期末 8 戶獲利，占存續者 50%，原母體至少 40% 已知獲利。",
+          "check": "查退出原因和最後淨值。",
+          "refs": [
+            "hedge",
+            "mgr"
+          ]
+        },
+        {
+          "id": "composite_scope",
+          "question": "只展示旗艦帳戶的偏差",
+          "method": "固定同類帳戶範圍，按期初資本加權後對照展示案例。",
+          "example": "教學算例｜旗艦 100 萬賺 12%，其餘 300 萬虧 4%，整組報酬 0%。",
+          "check": "記錄事前排除條件。",
+          "refs": [
+            "perf",
+            "secad"
+          ]
+        },
+        {
+          "id": "fund_expense",
+          "question": "信託每股對應幣量的變化",
+          "method": "持幣數除流通股數，分開費用和申贖影響。",
+          "example": "教學算例｜股數 10,000 不變，100 降為 99 BTC，每股由 0.01 到 0.0099 BTC，少 1%。",
+          "check": "按年報核實費用支付方式。",
+          "refs": [
+            "cryptoFund",
+            "perf"
+          ]
+        },
+        {
+          "id": "high_water",
+          "question": "高水位條款的績效費",
+          "method": "假設只對高過上次計費高點的每份增值計費。",
+          "example": "教學算例｜高點 120，從 90 回到 125，費率 20%，收 1。",
+          "check": "核實重設、計費日及申購調整。",
+          "refs": [
+            "hwm",
+            "perf"
+          ]
+        },
+        {
+          "id": "fee_hurdle",
+          "question": "軟門檻與硬門檻",
+          "method": "比較超標後只對超過部分和對全部收益提費的差別。",
+          "example": "教學算例｜本金 100 賺 12，門檻 5，費率 20%，硬門檻費 1.4、軟門檻費 2.4。",
+          "check": "查是否另有高水位。",
+          "refs": [
+            "hwm",
+            "mgr"
+          ]
+        },
+        {
+          "id": "valuation_smoothing",
+          "question": "低頻估值是否讓績效過度平滑",
+          "method": "比較淨值和同期可執行估值更新次數，再看報酬自相關。",
+          "example": "教學算例｜30 天中淨值有 12 天不變，占 40%，參考市場僅 1 天。",
+          "check": "核對估值政策與獨立管理人資料。",
+          "refs": [
+            "mgr",
+            "fvar",
+            "perf"
+          ]
+        },
+        {
+          "id": "capacity_frontier",
+          "question": "放大資本後的策略容量",
+          "method": "固定參與時段，按不同本金重新估算市場影響和淨利率。",
+          "example": "教學算例｜本金 10 萬賺 1,000，放至 50 萬賺 2,000，淨利率由 1% 到 0.4%。",
+          "check": "依流動性分組比較邊際收益。",
+          "refs": [
+            "decision",
+            "impact"
+          ]
+        },
+        {
+          "id": "style_drift",
+          "question": "交易風格是否漂移",
+          "method": "預定持有時間與交易類型，追蹤每月成交金額分布。",
+          "example": "教學算例｜自稱日內交易，跨日成交占比從 5% 升到 35%，增 30 個百分點。",
+          "check": "檢查授權範圍及策略版本。",
+          "refs": [
+            "mgr",
+            "manager"
+          ]
+        },
+        {
+          "id": "active_risk",
+          "question": "超額報酬與追蹤誤差",
+          "method": "同頻超額平均除以樣本標準差得到資訊比率。",
+          "example": "教學算例｜三期超額 0%、1%、2%，平均 1%，樣本標準差 1%，資訊比率 1。",
+          "check": "核對基準的幣種及曝險範圍。",
+          "refs": [
+            "attrib",
+            "mgr"
+          ]
+        },
+        {
+          "id": "champion_lock",
+          "question": "事前選人與事後冠軍",
+          "method": "先在早期資料選定個人，再用後期相同成本比較該人、全體與投票組。",
+          "example": "教學算例｜入選者賺 4%，投票組賺 5%，事後最佳賺 12%，事前比較差 −1 個百分點。",
+          "check": "保留落選者同期表現。",
+          "refs": [
+            "pbo",
+            "scorer",
+            "labtraders"
+          ]
+        },
+        {
+          "id": "vote_abstain",
+          "question": "棄權與失聯如何改變多數決",
+          "method": "預先指定有效方向票和全體席次兩種分母，分開缺席與棄權。",
+          "example": "教學算例｜七人三贊成、一反對、二棄權、一失聯，有效票贊成 75%，占全體 42.86%。",
+          "check": "同列到齊率與最低參與人數。",
+          "refs": [
+            "combine",
+            "labtraders"
+          ]
+        },
+        {
+          "id": "shared_origin",
+          "question": "多名分析師共用訊號的重複票",
+          "method": "同一訊號和模型版本先併為一組，再對照一人一票。",
+          "example": "教學算例｜三票同源看多，兩票各自看空，人頭 3 比 2，按來源 1 比 2。",
+          "check": "保存資料版本和引用鏈。",
+          "refs": [
+            "combine",
+            "scorer"
+          ]
+        },
+        {
+          "id": "desk_roles",
+          "question": "多人分工比投票多抓到哪些錯誤",
+          "method": "固定測例，比對資料、反方及風險審查額外攔下的已知錯誤。",
+          "example": "教學算例｜放入 12 處錯誤，投票組抓 7 處，分工組抓 10 處，多 3 處。",
+          "check": "並列誤攔正常資料次數與耗時。",
+          "refs": [
+            "feedback",
+            "validation",
+            "musehelp"
+          ]
+        },
+        {
+          "id": "desk_budget",
+          "question": "獨立模擬帳戶績效能否相加",
+          "method": "依事前資本權重合成帳戶損益，另記重疊部位。",
+          "example": "教學算例｜七人各用 100，各賺 2，合計本金 700 賺 14，報酬 2%。",
+          "check": "檢查有無重用現金與可成交量。",
+          "refs": [
+            "labtraders",
+            "basket"
+          ]
+        },
+        {
+          "id": "alert_dedupe",
+          "question": "同一成交收到多則通知",
+          "method": "依帳戶、委託和成交識別碼合併回報，保留更正及分批成交。",
+          "example": "教學算例｜2 筆成交各有電郵與推播，共 4 則通知，帳戶計 2 筆。",
+          "check": "以累計成交量對帳。",
+          "refs": [
+            "spylog",
+            "lifecycle"
+          ]
         }
       ]
     },
@@ -1679,6 +4306,72 @@
           "refs": [
             "carry_set",
             "funding"
+          ]
+        },
+        {
+          "id": "time_reverse",
+          "question": "提前放入未來資訊的偵錯對照",
+          "method": "隔離測試放入決策後才公開的欄位，檢查是否遭時間驗證拒絕。",
+          "example": "教學算例｜10 時決策，誤用 11 時公告，提前 1 小時應被攔下。",
+          "check": "用 9 時已知欄位確認正常資料能通過。",
+          "refs": [
+            "context",
+            "skpit"
+          ]
+        },
+        {
+          "id": "fork_revision",
+          "question": "區塊重組後如何修正流量",
+          "method": "按區塊雜湊撤銷舊貢獻，再加新主鏈數量。",
+          "example": "教學算例｜原流入 20 的區塊被流入 7 的區塊取代，修正 −13。",
+          "check": "從共同祖先重新加總比較。",
+          "refs": [
+            "eth",
+            "age"
+          ]
+        },
+        {
+          "id": "funding_estimate",
+          "question": "預估費率與實際帳單",
+          "method": "封存決策當時預估，逐期核對結算結果。",
+          "example": "教學算例｜名目 30,000，多方估付 0.01%，實付 0.03%，多付 6。",
+          "check": "依離結算時間分組比較。",
+          "refs": [
+            "pfund2",
+            "context"
+          ]
+        },
+        {
+          "id": "stop_race",
+          "question": "停損觸發和強平的先後",
+          "method": "分別依觸發價、偵測時間與成交回報排序。",
+          "example": "教學算例｜停損第 100 毫秒觸發，強平條件 120 毫秒成立，停損到 160 毫秒才可能成交，晚 40 毫秒。",
+          "check": "查委託是否遭拒或取消。",
+          "refs": [
+            "pliq",
+            "lifecycle"
+          ]
+        },
+        {
+          "id": "book_sequence",
+          "question": "增量深度的缺號檢查",
+          "method": "逐號遞增的通道發現斷號時隔離該段，以有效快照重建。",
+          "example": "教學算例｜501 後跳至 504，缺 502、503 共 2 則。",
+          "check": "重建後驗證首筆變更銜接。",
+          "refs": [
+            "book",
+            "replay"
+          ]
+        },
+        {
+          "id": "depth_patch",
+          "question": "深度更新是總量或差量",
+          "method": "按通道定義選擇覆寫或增減，另查零量刪檔方式。",
+          "example": "教學算例｜原 7 枚，更新值 2 若代表總量，應存 2，錯加會變 9。",
+          "check": "用完整快照逐檔對照。",
+          "refs": [
+            "book",
+            "booktypes"
           ]
         }
       ]
