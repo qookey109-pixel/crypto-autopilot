@@ -54,6 +54,8 @@
 
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+相關紀錄　[多模型挑選與隨機贏家](reviews.md#reviews-model_paired_controls)
+
 <a id="note-matched_control"></a>
 
 ## 模型篩選是否真的多帶來收益？
@@ -69,6 +71,8 @@
 **判讀限制**　比較組若能使用不同資金或資料時間，差額無法單獨歸給新增模型。
 
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+相關紀錄　[回撤比例的特殊性](reviews.md#reviews-retracement_placebo)
 
 <a id="note-conditional_lift"></a>
 
@@ -197,6 +201,8 @@
 **判讀限制**　看完真實答案才替缺報挑最有利的估值，或把失敗次數從母體直接刪掉。
 
 延伸查閱　[專案滾動預測比較設計](../../config/forecast_history_trial_v0_1.json) · [九項預測比較原表](https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-forecast-history-trial-v0-1-report.json) · [樸素預測基準](https://otexts.com/fpp3/simple-methods.html)
+
+相關紀錄　[時間序列模型未超過基準](reviews.md#reviews-historical_forecast_gate)
 
 <a id="note-breadth_divergence"></a>
 
@@ -470,6 +476,8 @@
 
 延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
 
+相關紀錄　[急跌反彈與資金擁擠](reviews.md#reviews-cluster_loss)
+
 <a id="note-compound_active"></a>
 
 ## 多期相對財富
@@ -741,6 +749,8 @@
 **判讀限制**　費用會改變成交決策時，固定成交假設失效。
 
 延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+相關紀錄　[跨平台費率差與交易成本](reviews.md#reviews-cost_reversal)
 
 <a id="note-lag_break"></a>
 
@@ -1302,6 +1312,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 
 延伸查閱　[GIPS｜外部現金流與報酬串接](https://www.gipsstandards.org/wp-content/uploads/2021/03/gips-handbook-3rd-edition.pdf#page=333) · [CFA 績效評估](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation)
 
+相關紀錄　[急跌反彈與資金擁擠](reviews.md#reviews-cluster_loss)
+
 <a id="note-linked_effects"></a>
 
 ## 多日貢獻為何不能直接相加？
@@ -1365,6 +1377,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　兩組跨過不同結算時點。
 
 延伸查閱　[Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+相關紀錄　[市場狀態切換與錯時對照](reviews.md#reviews-state_placebo)
 
 <a id="note-event_cluster"></a>
 
@@ -1765,3 +1779,389 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　事後放寬等效界線會使結論失去預設意義。
 
 延伸查閱　[statsmodels｜兩個單側等效性檢定](https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_ind.html) · [statsmodels｜檢定力與樣本量](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestPower.solve_power.html)
+
+<a id="note-etf_basket"></a>
+
+## 實物申購能換算成多少 BTC 交付量？
+
+**定義與計算** · [回導讀](paths.md#path-fund_flows)
+
+按當日公布的籃子數乘每籃 BTC，將現金差額與純現金申購分列。
+
+> 計算示例｜每籃含 12.4 BTC，實物交付 8 籃即 99.2 BTC。另 2 籃現金申購不併入此數。
+
+**核對方式**　確認產品、司法管轄區、機制生效日及每日籃子內容。
+
+**判讀限制**　授權參與人可能早有庫存，交付量無法換算成當刻現貨買量。
+
+延伸查閱　[美國 SEC｜加密資產 ETP 實物申贖](https://www.sec.gov/newsroom/press-releases/2025-101-sec-permits-kind-creations-redemptions-crypto-etps) · [iShares｜IBIT 股份與籃子資料](https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf)
+
+<a id="note-heat_real"></a>
+
+## 亮區被碰到，真的有清算發生嗎？
+
+**定義與計算** · [回導讀](paths.md#path-heatmap)
+
+鎖定平台、合約、價帶與時間窗，逐筆配對清算回報。另列觸及但回報缺漏的區間。
+
+> 計算示例｜觸及 12 區，8 區有回報、2 區確認無事件、2 區資料中斷。可觀測的確認率 80%。
+
+**核對方式**　重查來源是否只取時間窗內最後一筆，同一價帶重疊觸及只算一次。
+
+**判讀限制**　回報被抽樣時，沒有回報的區間應保留未知。
+
+延伸查閱　[CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap) · [清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [Hyblock｜清算熱力圖方法](https://academy.hyblockcapital.com/tools/liquidation-levels-1)
+
+相關紀錄　[2020-03-12　全球流動性緊縮與 BTC 急跌](cases.md#cases-black_thursday) · [2024-08-05　日圓套利交易平倉與跨市場急跌](cases.md#cases-yen_unwind) · [估計熱區與實際事件](relations.md#relations-heat_test)
+
+<a id="note-heat_baseline"></a>
+
+## 熱區比一樣遠的普通價帶更常被碰到嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-heatmap)
+
+事前配對距離、方向、波動及帶寬相同的普通價帶，按相同觀察時間比較首次觸及率。
+
+> 計算示例｜各 40 組中，亮帶碰到 18 組、對照碰到 16 組，差 5 個百分點。
+
+**核對方式**　保留未命中與失效快照，以不重疊日期做成對檢驗。
+
+**判讀限制**　若圖商事後重繪舊圖，歷史命中率會摻入未來資訊。
+
+延伸查閱　[Hyblock｜清算熱力圖方法](https://academy.hyblockcapital.com/tools/liquidation-levels-1) · [CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+相關紀錄　[回撤比例的特殊性](reviews.md#reviews-retracement_placebo)
+
+<a id="note-dealer_refresh"></a>
+
+## 報價定期重掛會讓撤單統計失真嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-dealer_quotes)
+
+按預先設定的時間容差，配對同側近價近量的新舊委託，另列無法配對的部分。
+
+> 計算示例｜100 次取消中 72 次很快出現近似替代單，未配對比例 28%。
+
+**核對方式**　改用較短容差並平移時間當對照，估計純巧合配對率。
+
+**判讀限制**　沒有參與者代碼就不能把替代單歸給同一做市商。
+
+延伸查閱　[Hummingbot｜報價刷新容許差](https://hummingbot.org/strategies/v1-strategies/strategy-configs/order-refresh-tolerance/) · [美國商品交易法第4c條｜擾亂市場行為](https://www.law.cornell.edu/uscode/text/7/6c)
+
+相關紀錄　[撤單異常與例行刷新](relations.md#relations-cancel_screen)
+
+<a id="note-meme_attention"></a>
+
+## 搜尋暴增有多少轉成新的持幣者？
+
+**待驗證假說** · [回導讀](paths.md#path-meme_launch)
+
+同批查詢固定地區、期間與比較詞，用相對熱度及首次非空投買家數各自計算成長倍數。
+
+> 計算示例｜熱度指數由 20 到 80 變 4 倍，首次買家由 100 到 130 只變 1.3 倍。
+
+**核對方式**　排除同名詞、機器人與重複錢包，並對照無熱搜的相似代幣。
+
+**判讀限制**　不同查詢各自正規化，兩張圖上的 80 不保證相同搜尋量。
+
+延伸查閱　[Google 新聞實驗室｜相對搜尋熱度](https://newsinitiative.withgoogle.com/resources/trainings/data-journalism/google-trends-understanding-the-data/) · [Chainalysis｜新代幣流動性及可疑交易研究](https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/)
+
+<a id="note-global_credit"></a>
+
+## 海外美元信用增加，會不會只是匯率換算？
+
+**定義與計算** · [回導讀](paths.md#path-world_liquidity)
+
+固定借款人地區與計價幣別。混合幣別時先用同一匯率重估，再另外處理統計斷點。
+
+> 計算示例｜歐元信用維持 100 億歐元，每歐元從 1.05 變 1.10 美元，換算後增 5 億美元，固定匯率增量為零。
+
+**核對方式**　對照 BIS 經調整變動，分開非銀行借款人的銀行貸款與債券。
+
+**判讀限制**　純美元計價的信用不用再做一次歐元調整，季度統計也不能當即時資金流。
+
+延伸查閱　[BIS｜全球流動性統計範圍](https://data.bis.org/help/glossary?item=Global+liquidity) · [聯準會｜美元指數權重與修訂](https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf)
+
+<a id="note-por_window"></a>
+
+## 查核日的餘額高點能撐幾天？
+
+**待驗證假說** · [回導讀](paths.md#path-venue_solvency)
+
+比較同一地址集在查核日前後的每日餘額，以查核日減兩側平常水準來標記短暫增加。
+
+> 計算示例｜查核前後兩週的日餘額中位數各為 80、84，查核日 110，高於兩者平均 28。
+
+**核對方式**　比對錢包輪替、冷熱錢包移動及同期間的負債變化。
+
+**判讀限制**　暫時高點可能來自正常大額入金，單靠走勢不能證明借幣裝飾帳面。
+
+延伸查閱　[Glassnode｜交易所公開儲備範圍](https://research.glassnode.com/proof-of-reserves/) · [PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports)
+
+<a id="note-custody_split"></a>
+
+## 不同品牌共用保管錢包時怎麼避免重算？
+
+**定義與計算** · [回導讀](paths.md#path-venue_solvency)
+
+先按鏈、地址和資產去重，再查客戶分戶簿能否將代管資產分配給不同法人。
+
+> 計算示例｜甲列 70 枚、乙列 60 枚，其中同一地址的 40 枚重複列入，唯一可見餘額為 90 枚。
+
+**核對方式**　核對第三方保管人、法定實體及客戶帳簿對帳日期。
+
+**判讀限制**　地址聯集只能說明已見資產的去重總額，不能據此分配個別客戶受償權。
+
+延伸查閱　[ESMA｜加密資產保管及客戶紀錄](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-75-providing-custody-and) · [Glassnode｜交易所公開儲備範圍](https://research.glassnode.com/proof-of-reserves/)
+
+<a id="note-auction_revision"></a>
+
+## 試撮價穩定代表可成交量也穩定嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-listing)
+
+在相同倒數秒數擷取試撮價與可配對量，計算最後一次相對首次的留存比例。
+
+> 計算示例｜兩次試撮都報 10，可成交數從 900 變 360，留存 40%，實際撮合量仍待確認。
+
+**核對方式**　記錄更新頻率及暫停訊息，將舊報價與真實不變區別。
+
+**判讀限制**　更新間隔內的取消和補單不可由兩張快照完整還原。
+
+延伸查閱　[Coinbase｜開盤集合競價](https://help.coinbase.com/en/exchange/trading-and-funding/what-is-auction-mode-) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+相關紀錄　[試撮修訂與開盤偏離](relations.md#relations-opening)
+
+<a id="note-abuse_close"></a>
+
+## 收盤附近的異常移動只在單一市場出現嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-abuse_review)
+
+固定基準定價窗和其他市場的同步報酬，計算本地相對移動，再與一般時段的分布比較。
+
+> 計算示例｜本地漲 80 基點，同資產對照中位數漲 65 基點，剩餘偏離 15 基點。
+
+**核對方式**　查結算基準採樣規則、指數成分及是否公布新消息。
+
+**判讀限制**　薄量、正常再平衡和時間差都能造成偏離，不能直接指認操作收盤價。
+
+延伸查閱　[FINRA｜市場操縱監測實例](https://www.finra.org/sites/default/files/2025-01/2025-annual-regulatory-oversight-report.pdf) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)
+
+<a id="note-abuse_cancel"></a>
+
+## 大量撤單究竟是異常掛單還是行情重建？
+
+**定義與計算** · [回導讀](paths.md#path-abuse_review)
+
+將連線重設、序號缺口及平台批次取消相鄰的區段另分組，僅用連續資料推估委託壽命。
+
+> 計算示例｜看到 250 筆消失，重播快照解釋 180 筆，平台統一取消 40 筆，兩組互斥，餘 30 筆待查。
+
+**核對方式**　比對逐筆事件和狀態通知，再找是否有明確的取消識別碼。
+
+**判讀限制**　只看深度總量減少，無法區別已成交和主動撤單。
+
+延伸查閱　[Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product) · [FINRA｜市場操縱監測實例](https://www.finra.org/sites/default/files/2025-01/2025-annual-regulatory-oversight-report.pdf) · [美國商品交易法第4c條｜擾亂市場行為](https://www.law.cornell.edu/uscode/text/7/6c)
+
+相關紀錄　[撤單異常與例行刷新](relations.md#relations-cancel_screen)
+
+<a id="note-abuse_dex"></a>
+
+## 鏈上買回原幣的循環都屬洗量嗎？
+
+**定義與計算** · [回導讀](paths.md#path-abuse_review)
+
+先依交易雜湊重建完整路由，將路由中繼、增減流動性及多跳交換與獨立來回交易分開。
+
+> 計算示例｜觀察 42 段代幣移動，其中 24 段組成 6 條多跳路由，另 8 段屬池子操作，剩 10 段待配對。
+
+**核對方式**　以最終受益地址的淨餘額與池子事件交叉確認。
+
+**判讀限制**　套利與流動性再平衡也能產生循環，資金返回原址不足以定性。
+
+延伸查閱　[Chainalysis｜新代幣流動性及可疑交易研究](https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing) · [以太坊交易排序與 MEV](https://ethereum.org/developers/docs/mev/)
+
+<a id="note-abuse_audit"></a>
+
+## 只覆核高分警報會漏掉多少可疑樣本？
+
+**定義與計算** · [回導讀](paths.md#path-abuse_review)
+
+從未觸發群體隨機抽樣，按抽樣率放大確認需複核的個案，再與已複核警報對照。
+
+> 計算示例｜900 筆未警示中抽 90 筆，3 筆需追查，估計未警示群約 30 筆需查，另報抽樣不確定性。
+
+**核對方式**　固定複核標準，讓審查者不知道原先分數並交叉判讀。
+
+**判讀限制**　抽樣偏向熱門商品時，放大後的估計無法代表全體。
+
+延伸查閱　[FINRA｜市場操縱監測實例](https://www.finra.org/sites/default/files/2025-01/2025-annual-regulatory-oversight-report.pdf) · [Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/) · [CFTC｜2021 年 Coinbase 交易回報與洗量處分](https://www.cftc.gov/PressRoom/PressReleases/8369-21)
+
+<a id="note-weekend_sync"></a>
+
+## 週末 BTC 行情要對照美股哪一段？
+
+**定義與計算** · [回導讀](paths.md#path-cross_asset)
+
+分開美股週五收盤到週一開盤的缺口與週一盤中報酬，BTC 各自取同一段起訖。
+
+> 計算示例｜美股從 100 跳至 97，當日收 99，開盤缺口負 3%，盤中卻回升約 2.06%。
+
+**核對方式**　依交易所時區處理夏令時間及連假，期貨與現貨分開。
+
+**判讀限制**　週一開盤才形成的缺口不可當作週日已知訊號。
+
+延伸查閱　[IMF｜加密資產與股票市場的相互影響](https://www.imf.org/en/publications/global-financial-stability-notes/issues/2022/01/10/cryptic-connections-511776) · [BIS｜2024 年 8 月套利交易平倉](https://www.bis.org/publications/bulletin-90-market-turbulence-and-carry-trade-unwind-august-2024) · [Hayashi 與 Yoshida｜非同步取樣共變異](https://doi.org/10.3150/bj/1116340299)
+
+相關紀錄　[2024-08-05　日圓套利交易平倉與跨市場急跌](cases.md#cases-yen_unwind) · [跨市場時差與可預測性](relations.md#relations-cross_lead)
+
+<a id="note-rotation_flow"></a>
+
+## 資產權重上升有多少只是漲得快？
+
+**待驗證假說** · [回導讀](paths.md#path-cross_asset)
+
+先固定數量重估組合，再按同一時點價格估計實際期末權重與被動漂移的差。
+
+> 計算示例｜BTC 和黃金各 100 元，BTC 漲 25%、黃金持平，沒有換倉時 BTC 已占 55.56%。
+
+**核對方式**　將數量變化、估值變化和新存入資金的來源分列。
+
+**判讀限制**　只有總市值，缺少份額或資金帳，就無法還原投資組合調倉。
+
+延伸查閱　[CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17) · [世界黃金協會｜黃金與比特幣的跨資產對照](https://www.gold.org/goldhub/gold-focus/2024/08/why-bitcoin-isnt-new-gold) · [ICI｜基金發行、贖回及次級交易](https://www.ici.org/faqs/faqs_etfs)
+
+<a id="note-cycle_censor"></a>
+
+## 只計已經回本的熊市會漏掉什麼？
+
+**定義與計算** · [回導讀](paths.md#path-cycle_history)
+
+先固定觀察期限，把期末仍未收復的事件保留為未完成，報告所有事件累積等待時間下限。
+
+> 計算示例｜兩次已回本各 30 和 60 天，第三次仍在第 180 天，完整三次平均至少 90 天，已完成平均僅 45 天。
+
+**核對方式**　按事件起點列出追蹤長度及資料截止日，保留未完成標記。
+
+**判讀限制**　下限無法直接當作下一次回復日期的預測。
+
+延伸查閱　[Glassnode｜歷次減半區間比較](https://research.glassnode.com/the-week-onchain-week-17-2024/) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+<a id="note-cycle_overlap"></a>
+
+## 減半前後的年度樣本真的相互獨立嗎？
+
+**定義與計算** · [回導讀](paths.md#path-cycle_history)
+
+將每次減半視為一個事件，列出每條前後比較窗實際共用的日數，另做逐次排除。
+
+> 計算示例｜同次減半兩個 365 日窗起點相差 30 日，共用 335 日，占單窗約 91.78%。
+
+**核對方式**　先按區塊高度定位，再固定日線時區，將樣本數同時報成事件數與視窗數。
+
+**判讀限制**　從同一輪走勢取大量起點，無法增加獨立減半次數。
+
+延伸查閱　[Glassnode｜歷次減半區間比較](https://research.glassnode.com/the-week-onchain-week-17-2024/) · [Bitcoin.org｜區塊補貼減半](https://bitcoin.org/en/halving)
+
+相關紀錄　[2024-04-20　第四次減半與手續費激增](cases.md#cases-fourth_halving)
+
+<a id="note-wallet_basis"></a>
+
+## 早期地址轉入的幣沒有成本，獲利怎麼算？
+
+**定義與計算** · [回導讀](paths.md#path-wallet_follow)
+
+按時間排序批次，先進先出配對。將缺成本的批次單獨列示，對未知成本給出情境區間。
+
+> 計算示例｜先買 4 枚各 5 元，再轉入 3 枚。賣 6 枚每枚 8 元，已知部分賺 12 元，另 2 枚成本未知。
+
+**核對方式**　同時核對橋接前的來源、空投、手續費和自轉帳。
+
+**判讀限制**　若未知成本設成零，會把無法判斷的轉入誤作全部獲利。
+
+延伸查閱　[Nansen｜錢包損益資料定義](https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities)
+
+<a id="note-wallet_fund"></a>
+
+## 基金標籤下的地址轉幣代表經理人加碼嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-wallet_follow)
+
+先區分基金受益持有人、保管人與作業錢包，按同一已知控制範圍合併對外淨流入。
+
+> 計算示例｜三個標記地址收到 500 枚，其中內部調撥 420 枚，對外只增加 80 枚，買入數量仍未知。
+
+**核對方式**　查當期標籤依據、官方披露與交換事件，保留無法識別的分戶。
+
+**判讀限制**　代客保管、歸還借款和新增申購都可能增加餘額。
+
+延伸查閱　[Nansen｜錢包標籤與篩選](https://docs.nansen.ai/api/smart-money) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities) · [ESMA｜加密資產保管及客戶紀錄](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-75-providing-custody-and)
+
+<a id="note-news_roots"></a>
+
+## 二十篇快訊相互確認了幾次？
+
+**定義與計算** · [回導讀](paths.md#path-news_timeline)
+
+逐篇回溯首發文件，將翻譯、轉載和引用同一匿名消息的報導按原始來源分組。
+
+> 計算示例｜20 篇中 14 篇轉述甲、5 篇轉述乙、1 篇無來源，可追溯來源至多 2 個。
+
+**核對方式**　檢查甲乙有無共同上游，另列原始文件是否已取得。
+
+**判讀限制**　不同媒體名稱無法保證消息相互獨立，無來源的報導也不能當作確認。
+
+延伸查閱　[GDELT｜事件提及與記錄時間](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf) · [美國 SEC｜社群帳號未授權發文時間線](https://www.sec.gov/newsroom/speeches-statements/gensler-x-account)
+
+相關紀錄　[消息來源與澄清效果](relations.md#relations-correction)
+
+<a id="note-news_residual"></a>
+
+## 新聞後漲幅有多少超出同類幣正常反應？
+
+**待驗證假說** · [回導讀](paths.md#path-news_timeline)
+
+事件前估計市場敏感度，在事件窗逐段扣除截距和同類幣因子預期報酬，合計異常報酬。
+
+> 計算示例｜假設截距為零，敏感度 1.2，同類幣漲 3%、標的漲 5%，異常報酬為正 1.4 個百分點。
+
+**核對方式**　對照籃子排除事件幣，另查同期重大政策和上市公告。
+
+**判讀限制**　若整個板塊也受事件影響，扣除同業會一起扣掉部分事件效果。
+
+延伸查閱　[MacKinlay｜事件研究法](https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf) · [耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency)
+
+<a id="note-ai_cite"></a>
+
+## AI 給的連結打得開，就代表主張有根據嗎？
+
+**定義與計算** · [回導讀](paths.md#path-ai_reliability)
+
+把輸出拆成最小可核對主張，逐項核對來源是否真的支持同一幣種、期間、數值與方向。
+
+> 計算示例｜12 項主張中 10 項有引用，只有 7 項獲原文支持。引用涵蓋 83.33%，整體支持率 58.33%。
+
+**核對方式**　記錄原文位置和版本，將來源反駁與證據缺漏分開。
+
+**判讀限制**　一篇真實報告仍可能被模型錯引，逐句支持也不保證報告本身無誤。
+
+延伸查閱　[NIST｜生成式 AI 風險與引用查核](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) · [ACL｜生成內容的引用支持度](https://aclanthology.org/2023.emnlp-main.398/)
+
+相關紀錄　[模型引用與共同錯誤](relations.md#relations-consensus)
+
+<a id="note-ai_duplicates"></a>
+
+## 同篇新聞換標題後，會跨到測試集嗎？
+
+**定義與計算** · [回導讀](paths.md#path-ai_reliability)
+
+先依事件與原始文件分群，再比對正規化段落的近似重複，跨時間切分時保留最早可見版本。
+
+> 計算示例｜測試 300 篇，有 42 篇和訓練資料同源，其中 30 篇標題不同，只比標題會漏 30 篇。
+
+**核對方式**　人工抽查重複群及同期不同事件，另列排除後的有效樣本數。
+
+**判讀限制**　資料庫去重無法排除基礎模型在預訓練時讀過結果。
+
+延伸查閱　[Google｜訓練與測試資料去重](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets) · [語言模型與金融文本前視偏誤研究](https://arxiv.org/abs/2309.17322)

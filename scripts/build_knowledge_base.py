@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from crypto_autopilot.knowledge.cards import SITUATIONS, Card, cards
+from crypto_autopilot.knowledge.collections import NAV, TITLES, collection_pages
 from crypto_autopilot.knowledge.entries import KINDS, index_row, load_entries
 from crypto_autopilot.knowledge.rules import needs_data
 from crypto_autopilot.knowledge.research import SCALES, load_research
@@ -166,7 +167,7 @@ def study_link(key: str, entries: Mapping[str, Any], guide: Mapping[str, Any]) -
 def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     data = dict(pairs)
     if len(data) != len(pairs):
-        raise ValueError("duplicate key in paths.json")
+        raise ValueError("duplicate key in research data")
     return data
 
 
@@ -250,6 +251,7 @@ def study_paths(
     intro = [
         "# 研究實例導讀", "", GENERATED, "",
         "[回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)", "",
+        NAV.replace("(research/", "("), "",
         summary, "",
         details + "公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。", "",
         '<a id="topics"></a>', "", "## 主題", "",
@@ -260,6 +262,7 @@ def study_paths(
 def study_page(
     group: Mapping[str, Any], entries: Mapping[str, Any], guide: Mapping[str, Any],
     notes: Mapping[str, tuple[str, str, str]],
+    related: Mapping[str, list[str]] | None = None,
 ) -> str:
     lines = [
         "# " + group["title"], "", GENERATED, "",
@@ -282,7 +285,10 @@ def study_page(
             lines.extend(["**判讀限制**　" + note[2], ""])
         refs = " · ".join(study_link(k, entries, guide) for k in topic["refs"])
         lines.extend(["延伸查閱　" + refs, ""])
+        if related and key in related:
+            lines.extend(["相關紀錄　" + " · ".join(related[key]), ""])
     if group["id"] == "failures":
+        lines.extend(['<a id="rejected"></a>', ""])
         lines.extend(["""## 查回既有未通過紀錄
 
 以下由原規則的證據欄位產生。部分只測過其中一個方向或近似規則，請點開查看測試範圍。這些連結不增加條目數。""", ""])
@@ -348,6 +354,8 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 ## 按主題查
 
 [研究導讀（{sum(len(g['topics']) for g in guide['groups'])} 筆條目）](research/paths.md) · [主題索引](research/paths.json)
+
+{NAV}
 
 可從[基本條目](research/paths.md#basics)、[回測反例](research/paths.md#path-sample_audit)、[清算差額](research/paths.md#path-settlement_audit)或[模型投票](research/paths.md#path-ensemble_audit)開始。每筆列出核對方式與判讀限制。
 
@@ -730,8 +738,15 @@ def outputs(root: Path) -> dict[Path, str]:
     study = base / "research"
     paths = json.loads((study / "paths.json").read_text("utf-8"), object_pairs_hook=unique_fields)
     files[study / "paths.md"], notes = study_paths(paths, guide)
+    documents = {
+        name: json.loads((study / f"{name}.json").read_text("utf-8"), object_pairs_hook=unique_fields)
+        for name in TITLES
+    }
+    collections, related = collection_pages(documents, guide)
+    for name, page_text in collections.items():
+        files[study / f"{name}.md"] = page_text
     for group in guide["groups"]:
-        files[study / f"{group['id']}.md"] = study_page(group, entries, guide, notes)
+        files[study / f"{group['id']}.md"] = study_page(group, entries, guide, notes, related)
     files[study / "features.md"] = feature_page(features, entries, guide)
     files.update(atlas_outputs(root, entries))
     files[base / "cards" / "README.md"] = card_page(root)

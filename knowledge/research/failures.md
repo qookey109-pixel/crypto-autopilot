@@ -38,6 +38,8 @@
 
 延伸查閱　[急跌反彈原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#急跌後買反彈) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
+相關紀錄　[急跌反彈與資金擁擠](reviews.md#reviews-cluster_loss)
+
 <a id="note-grid_lock"></a>
 
 ## 網格獲利，為什麼沒有通過比較？
@@ -53,6 +55,8 @@
 **判讀限制**　不能省略持有對照與實際回撤，只引用網格正報酬。
 
 延伸查閱　[重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
+
+相關紀錄　[趨勢盤的動態網格](reviews.md#reviews-grid_lock)
 
 <a id="note-cost_reversal"></a>
 
@@ -70,6 +74,8 @@
 
 延伸查閱　[跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
 
+相關紀錄　[跨平台費率差與交易成本](reviews.md#reviews-cost_reversal)
+
 <a id="note-regime_decay"></a>
 
 ## 早期有效，換一段時間為什麼失效？
@@ -85,6 +91,8 @@
 **判讀限制**　年份間表現改變不代表已辨識單一失效原因。
 
 延伸查閱　[排名模型後續紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#學習排名的第二次測試) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
+
+相關紀錄　[選幣排名跨年度失效](reviews.md#reviews-regime_decay)
 
 <a id="note-replay_divergence"></a>
 
@@ -150,6 +158,8 @@
 
 延伸查閱　[平均趨向指標](../entries/indicator/adx.md) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+相關紀錄　[選幣排名跨年度失效](reviews.md#reviews-regime_decay)
+
 <a id="note-historical_forecast_gate"></a>
 
 ## Kronos 和 TimesFM 的九項歷史比較為何沒有進入組合？
@@ -165,6 +175,8 @@
 **判讀限制**　把 0/9 誤讀成九次價格全猜錯，或宣稱另一個輸入版本、不同時段也必定失敗。
 
 延伸查閱　[歷史預測試驗結論](https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-forecast-history-trial-v0-1-completion.json) · [九項預測比較原表](https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-forecast-history-trial-v0-1-report.json) · [專案滾動預測比較設計](../../config/forecast_history_trial_v0_1.json)
+
+相關紀錄　[時間序列模型未超過基準](reviews.md#reviews-historical_forecast_gate)
 
 <a id="note-state_placebo"></a>
 
@@ -182,6 +194,8 @@
 
 延伸查閱　[行情標籤錯開對照回執](https://github.com/qookey109-pixel/crypto-autopilot/blob/e0ebcdd809aa12500ef6e48db13dc812e25578cb/research/receipts/2026-12-22-market-state-selection-v0-1-completion.json) · [市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json)
 
+相關紀錄　[市場狀態切換與錯時對照](reviews.md#reviews-state_placebo)
+
 <a id="note-rotation_control"></a>
 
 ## 強勢幣輪動兩年賺 87.2%，為何仍然不合格？
@@ -197,6 +211,8 @@
 **判讀限制**　事後只留下兩年都賺的四組，或將排名檢定的 p 值移給帳戶獲利檢定。
 
 延伸查閱　[最強幣輪動原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十五筆真實輸入) · [選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [主動成交量排名的五年檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二十三筆真實輸入)
+
+相關紀錄　[熱門幣輪動與下市偏誤](reviews.md#reviews-rotation_control)
 
 <a id="note-model_paired_controls"></a>
 
@@ -214,6 +230,8 @@
 
 延伸查閱　[48 個選幣模型的對照結果](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二十七筆真實輸入) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+相關紀錄　[多模型挑選與隨機贏家](reviews.md#reviews-model_paired_controls)
+
 <a id="note-retracement_placebo"></a>
 
 ## 特殊回撤比例真的優於一般比例嗎？
@@ -230,6 +248,8 @@
 
 延伸查閱　[一般回撤與斐波那契對照](../../docs/STRATEGY_FEEDBACK_V0_1.md#第四筆真實輸入) · [費波納契回撤](../entries/indicator/fibonacci_retracement.md)
 
+相關紀錄　[回撤比例的特殊性](reviews.md#reviews-retracement_placebo)
+
 <a id="note-carry_hard_gate"></a>
 
 ## 資金費率對沖十項過九項，為何不能換算成九十分？
@@ -245,6 +265,8 @@
 **判讀限制**　事後把每年獲利改成總計獲利就算通過，或在沒有年度拆解時指定單一虧損來源。
 
 延伸查閱　[集中收取資金費的檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十七筆真實輸入) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate)
 
 <a id="note-time_reverse"></a>
 
@@ -293,6 +315,8 @@
 **判讀限制**　只存最終費率無法驗證早期預估。
 
 延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate) · [持倉擴張與資金費率](relations.md#relations-btc_rates) · [費率升高與估計清算集中](relations.md#relations-btc_map)
 
 <a id="note-stop_race"></a>
 
@@ -438,6 +462,8 @@
 
 延伸查閱　[市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
 
+相關紀錄　[市場狀態切換與錯時對照](reviews.md#reviews-state_placebo)
+
 <a id="note-data_outlier"></a>
 
 ## 唯一賺錢的一根尖刺能否真的成交？
@@ -533,6 +559,8 @@
 **判讀限制**　未採納部位的真實滑價無法從行情直接還原。
 
 延伸查閱　[Google｜模型上線前後的資料差異](https://developers.google.com/machine-learning/guides/rules-of-ml/) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+<a id="rejected"></a>
 
 ## 查回既有未通過紀錄
 

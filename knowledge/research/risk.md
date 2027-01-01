@@ -406,6 +406,8 @@ Delta 描述標的微小變動時權利金的一階敏感度，Gamma 描述 Delt
 
 延伸查閱　[派網初始保證金](https://www.pionex.com/blog/zh/%E5%88%9D%E5%A7%8B%E4%BF%9D%E8%AD%89%E9%87%91/) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
+相關紀錄　[清算集中與槓桿風險](relations.md#relations-btc_exposure)
+
 <a id="note-cross_pool"></a>
 
 ## 全倉共用的緩衝
@@ -1445,3 +1447,293 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　同一區塊不同帳戶可能適用不同限制。
 
 延伸查閱　[ERC-4626｜代幣化金庫](https://eips.ethereum.org/EIPS/eip-4626) · [FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/)
+
+<a id="note-mine_energy"></a>
+
+## 礦機的純電費損益兩平點在哪裡？
+
+**定義與計算** · [回導讀](paths.md#path-mining)
+
+每 TH 的焦耳數乘每秒 TH 數得到瓦數。用扣除非電力變動成本後的日收入除以每日用電。
+
+> 計算示例｜20 J/TH 乘 100 TH/s 為 2 kW，全天 48 度。可付電費 3.84 美元，臨界每度 0.08 美元。
+
+**核對方式**　另外試算冷卻耗能、停機率與尖峰電價。
+
+**判讀限制**　只涵蓋變動電費，無法判斷整座礦場能否回收設備投資。
+
+延伸查閱　[劍橋大學｜比特幣用電估計方法](https://ccaf.io/cbnsi/cbeci/methodology) · [Hashrate Index｜單位算力收入](https://data.hashrateindex.com/bitcoin-compute-data/bitcoin-hashprice-index)
+
+相關紀錄　[礦工收入與供給壓力](relations.md#relations-miner_supply)
+
+<a id="note-heat_shift"></a>
+
+## 換一組槓桿假設，熱區位置還穩定嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-heatmap)
+
+固定同一批入場估值與價格格距，改變槓桿分布後比較兩組最亮區格的交集與聯集。
+
+> 計算示例｜甲為 3、4、5 格，乙為 4、5、6 格，交集 2 格、聯集 4 格，重合度 50%。
+
+**核對方式**　分別擾動入場時間及維持保證金，再檢查區域排序。
+
+**判讀限制**　若兩張圖的網格邊界不同，先重分箱才可比較。
+
+延伸查閱　[CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap) · [Hyblock｜清算熱力圖方法](https://academy.hyblockcapital.com/tools/liquidation-levels-1) · [Bybit｜分級維持保證金](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)
+
+<a id="note-heat_scale"></a>
+
+## 清算熱度集中在單一價帶嗎？
+
+**定義與計算** · [回導讀](paths.md#path-heatmap)
+
+同一快照內使用可相加的原始強度計算最大價帶占比，另外報相鄰區合併後占比。
+
+> 計算示例｜三帶強度為 20、30、50，最亮帶占 50%，與第二帶合併後為 80%。
+
+**核對方式**　固定帶寬並核對有無跨平台重複計入同一資料流。
+
+**判讀限制**　只有經過非線性著色的圖片時，無法由亮度加總反推金額。
+
+延伸查閱　[Hyblock｜清算熱力圖方法](https://academy.hyblockcapital.com/tools/liquidation-levels-1) · [CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap)
+
+相關紀錄　[費率升高與估計清算集中](relations.md#relations-btc_map) · [清算集中與槓桿風險](relations.md#relations-btc_exposure)
+
+<a id="note-dealer_retreat"></a>
+
+## 怎樣區分做市報價外移和整體撤離？
+
+**待驗證假說** · [回導讀](paths.md#path-dealer_quotes)
+
+將固定窄帶與寬帶內的累積深度並列，觀察內側消失的數量是否移到更外層。
+
+> 計算示例｜內側 10 基點深度由 80 降至 20，外圍含內側 50 基點總量仍為 120，外層增加 60。
+
+**核對方式**　以相同中價基準重建兩個快照，檢查中間的成交與撤單。
+
+**判讀限制**　只抓前五檔時，無法判斷較深價位有無新增掛量。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Hummingbot｜報價刷新容許差](https://hummingbot.org/strategies/v1-strategies/strategy-configs/order-refresh-tolerance/) · [Avellaneda 與 Stoikov｜庫存風險與報價](https://math.nyu.edu/~avellane/HighFrequencyTrading.pdf)
+
+相關紀錄　[做市庫存與深度撤離](relations.md#relations-mm_inventory)
+
+<a id="note-meme_lock"></a>
+
+## 流動性永久鎖定，發行人還保有哪些權限？
+
+**定義與計算** · [回導讀](paths.md#path-meme_launch)
+
+分開核對池子份額能否取回、費用歸誰、代幣能否增發或凍結，逐項記錄權限持有人。
+
+> 計算示例｜池子共 100 份，鎖住 95 份，另 5 份可提取。若凍結權保留，鎖定比例仍只說明池子份額。
+
+**核對方式**　在同一區塊查池子合約及代幣鑄造帳戶，分辨費用憑證和本金。
+
+**判讀限制**　鎖池無法限制其他地址賣出既有代幣或更改受控權限。
+
+延伸查閱　[Solana｜發行與凍結權限](https://solana.com/developers/docs/tokens) · [Raydium｜流動性鎖定及費用權利](https://docs.raydium.io/user-flows/burn-and-earn)
+
+<a id="note-meme_exit"></a>
+
+## 轉帳費和池子深度會吃掉多少退出價值？
+
+**定義與計算** · [回導讀](paths.md#path-meme_launch)
+
+先扣代幣轉移費，再將池子收到的淨量代入恆定乘積，與賣出前中間價估額比較。
+
+> 計算示例｜賣 100 枚扣 2 枚，池內原有 1,000 枚與 10,000 美元，忽略池費，得 10,000×98÷1,098 約 892.53 美元。
+
+**核對方式**　核對轉帳費上限、路由每一跳與實收餘額，另計網路費。
+
+**判讀限制**　集中流動性越過價格區間或代幣禁止轉出時，單池公式不適用。
+
+延伸查閱　[Solana｜轉帳費用與上限](https://solana.com/developers/docs/tokens/extensions/transfer-fees) · [Uniswap v2 交易池定價](https://docs.uniswap.org/contracts/v2/concepts/advanced-topics/pricing) · [Solana｜代幣轉移擴充](https://solana.com/developers/docs/tokens/extensions)
+
+相關紀錄　[早期集中與退出壓力](relations.md#relations-meme_sale)
+
+<a id="note-por_hidden"></a>
+
+## 儲備覆蓋率能承受多少漏列負債？
+
+**定義與計算** · [回導讀](paths.md#path-venue_solvency)
+
+以可核實資產減已列負債作為緩衝，逐步加入尚未核定的負債並列出覆蓋區間。
+
+> 計算示例｜資產 110、已列債務 100，若另有 15 債務，覆蓋率從 110% 降至 95.65%。
+
+**核對方式**　確認納入法人、產品、負餘額抵銷方法和審查範圍。
+
+**判讀限制**　假設漏列額只供壓力測試，不能當成交易所實際負債。
+
+延伸查閱　[PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports) · [Glassnode｜交易所公開儲備範圍](https://research.glassnode.com/proof-of-reserves/)
+
+相關紀錄　[2022-11-09　FTX 信用危機與資產轉出](cases.md#cases-ftx_run) · [交易所負債與提款壓力](relations.md#relations-venue_run)
+
+<a id="note-por_pledge"></a>
+
+## 已質押和借入的資產能全額支應提領嗎？
+
+**定義與計算** · [回導讀](paths.md#path-venue_solvency)
+
+從同幣種可見資產扣除不可動用的質押及到期須返還的臨時借入，先剔除兩者重疊額。
+
+> 計算示例｜可見 120 枚，受限 30、須返還 20、重疊 5，短期可支用上限為 75 枚。
+
+**核對方式**　核對權利順位、解押日期及借款是否已算入同一筆應付。
+
+**判讀限制**　若無借款合約，只能報不同假設下的可用額。
+
+延伸查閱　[PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports) · [ESMA｜加密資產保管及客戶紀錄](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-75-providing-custody-and)
+
+<a id="note-queue_censor"></a>
+
+## 只看完成的提款，會低估多少延遲？
+
+**待驗證假說** · [回導讀](paths.md#path-venue_solvency)
+
+用相同申請時間群組，將截止時仍等待者列為右設限，分開平台審核、廣播與鏈上確認。
+
+> 計算示例｜10 筆均已觀察滿 1 小時，6 筆在 10 分內完成，4 筆仍未廣播，至少 40% 等滿 1 小時。
+
+**核對方式**　對照同鏈其他平台確認時間，區分維護公告與未說明停滯。
+
+**判讀限制**　只有自願回報的個案時，無法估計全站延遲比例。
+
+延伸查閱　[Kraken｜提領狀態定義](https://support.kraken.com/articles/360000382543-what-does-the-status-of-my-deposit-or-withdrawal-mean-) · [PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports)
+
+相關紀錄　[2022-11-09　FTX 信用危機與資產轉出](cases.md#cases-ftx_run) · [交易所負債與提款壓力](relations.md#relations-venue_run)
+
+<a id="note-abuse_cash"></a>
+
+## 疑似拉高出貨後，發起者真的獲利了嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-abuse_review)
+
+按可識別群組合併兌現收入、外部投入、推廣與鏈上成本，另列未售持幣及未識別地址。
+
+> 計算示例｜流回 100 單位，外部投入 85、費用 9、已查明推廣費 8，淨現金為負 2。
+
+**核對方式**　排除內部轉帳並以同一計價資產重估，分列未知成本。
+
+**判讀限制**　缺少場外交易與地址控制證據時，觀測淨額無法代表完整利得。
+
+延伸查閱　[Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/) · [Chainalysis｜新代幣流動性及可疑交易研究](https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/) · [Xu 與 Livshits｜加密資產拉抬出貨研究](https://www.usenix.org/conference/usenixsecurity19/presentation/xu-jiahua)
+
+<a id="note-dealer_gamma"></a>
+
+## 標的上漲 1% 時，整批 Gamma 曝險怎麼估？
+
+**定義與計算** · [回導讀](paths.md#path-options_surface)
+
+在線性單位下，把有號口數乘合約乘數、每元 Gamma 與價格變動，得到 Delta 單位變化，再乘現價。
+
+> 計算示例｜現價 200、乘數 1、100 口同向、Gamma 0.02，漲 2 元使 Delta 約變 4 單位，按原價折算 800 元。
+
+**核對方式**　分別假設淨多與淨空列出正負結果，確認 Gamma 的價格單位。
+
+**判讀限制**　大幅跳動或接近到期會改變 Gamma，公開口數也未提供淨方向。
+
+延伸查閱　[OIC Gamma 定義](https://www.optionseducation.org/advancedconcepts/gamma) · [CME｜履約價別波動率與敏感度](https://www.cmegroup.com/articles/2025/unlocking-volatility-trading-with-strike-level-greeks.html)
+
+相關紀錄　[到期曝險與交割](relations.md#relations-expiry)
+
+<a id="note-surface_vega"></a>
+
+## 相同口數的跨期部位能抵銷波動風險嗎？
+
+**定義與計算** · [回導讀](paths.md#path-options_surface)
+
+先把 Vega 統一為隱含波動率變動一個百分點的金額，再分到期日加總帶符號的變化。
+
+> 計算示例｜近月每點正 30、遠月每點負 50，近月升 2 點、遠月升 1 點，合計約增 10 元。
+
+**核對方式**　分開平行移動與曲線扭轉情境，用重新估值核對一階近似。
+
+**判讀限制**　若資料以波動率變動 1.0 報價，須先換算，否則會差百倍。
+
+延伸查閱　[OIC 選擇權敏感度](https://www.optionseducation.org/advancedconcepts/understanding-options-greeks) · [CME｜履約價別波動率與敏感度](https://www.cmegroup.com/articles/2025/unlocking-volatility-trading-with-strike-level-greeks.html)
+
+<a id="note-wallet_bags"></a>
+
+## 已實現高勝率會不會掩蓋未售庫存？
+
+**定義與計算** · [回導讀](paths.md#path-wallet_follow)
+
+在同一觀測日把已實現損益加上剩餘庫存按可成交深度重估的損益，再減尚未計入的退出費。
+
+> 計算示例｜已實現賺 40、剩餘成本 100、整批可賣 55、另付 3，合計虧 8。
+
+**核對方式**　未售與無報價部位各列一欄，與只看已售交易的排名並排。
+
+**判讀限制**　可成交深度若來自不同時點，加總可能高估實收。
+
+延伸查閱　[Nansen｜錢包損益資料定義](https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance) · [Nansen｜錢包標籤與篩選](https://docs.nansen.ai/api/smart-money) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-isolation_cap"></a>
+
+## 隔離資產尚有多少借款空間？
+
+**定義與計算** · [回導讀](paths.md#path-defi_network)
+
+將隔離模式剩餘債務額度、帳戶抵押能力與可借資產的剩餘上限換成同幣值後取小。
+
+> 計算示例｜隔離額度剩 12 萬、借款上限餘 9 萬、帳戶可借 15 萬，三者共同上限 9 萬。
+
+**核對方式**　再查允許借入的幣種、池內可用流動性與價格精度。
+
+**判讀限制**　池子凍結、幣種不符合條件或現金不足時，理論額度不可用。
+
+延伸查閱　[Aave｜隔離模式及債務上限](https://aave.com/help/supplying/isolation-mode) · [Aave｜V3 借款及供給限制](https://aave.com/docs/aave-v3/overview)
+
+<a id="note-oracle_common"></a>
+
+## 兩個協議共用報價來源時，風險有多集中？
+
+**定義與計算** · [回導讀](paths.md#path-defi_network)
+
+把底層價格來源、備援條件和使用協議逐層對照，以唯一經濟部位估算同時受錯價影響的名目額。
+
+> 計算示例｜甲曝險 60、乙 50，乙含甲憑證 20，兩者依賴同一價格，去重後合計 90。
+
+**核對方式**　核對抵押憑證兌換率、價格更新時間及備援是否真獨立。
+
+**判讀限制**　共同依賴金額只是情境曝險，未必全部產生清算損失。
+
+延伸查閱　[Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference) · [FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/) · [BIS｜去中心化市場的系統性風險](https://www.bis.org/publications/working-paper-1062-systemic-fragility-decentralised-markets)
+
+相關紀錄　[共用報價與連鎖清算](relations.md#relations-cascade)
+
+<a id="note-liquidator_net"></a>
+
+## 有清算獎勵為何仍可能出現壞帳？
+
+**待驗證假說** · [回導讀](paths.md#path-defi_network)
+
+估計可取得的抵押品變現值，扣償債額、滑價與網路成本，再看延遲期間的抵押缺口。
+
+> 計算示例｜代償 100 可得帳面 105，變現折損 4、網路費 2，淨額 −1。若無人清算且抵押跌至 95，毛缺口 5。
+
+**核對方式**　重算協議分成、單次可清算比例和其他可用深度。
+
+**判讀限制**　帳面負誘因不表示沒有人能以更低成本完成清算。
+
+延伸查閱　[Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations) · [BIS｜去中心化市場的系統性風險](https://www.bis.org/publications/working-paper-1062-systemic-fragility-decentralised-markets)
+
+<a id="note-defi_fire"></a>
+
+## 一個池子的拋售如何讓另一池跨過清算線？
+
+**待驗證假說** · [回導讀](paths.md#path-defi_network)
+
+先估甲池抵押品出售後的價格，僅在乙池預言機實際採用該價格後才重算其健康因子。
+
+> 計算示例｜乙加權抵押價值 104、債務 100，若共用資產占加權價值一半且跌 10%，新健康因子為 0.988。
+
+**核對方式**　按區塊重建出售、報價更新與清算先後，再試用其他深度情境。
+
+**判讀限制**　若預言機取多市場中位數，單池瞬時滑價可能未傳到乙池。
+
+延伸查閱　[BIS｜去中心化市場的系統性風險](https://www.bis.org/publications/working-paper-1062-systemic-fragility-decentralised-markets) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations) · [Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference)
+
+相關紀錄　[共用報價與連鎖清算](relations.md#relations-cascade)

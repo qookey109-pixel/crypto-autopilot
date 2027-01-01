@@ -1,0 +1,183 @@
+{
+  "schema": "qookey-knowledge-cases-v0.1",
+  "status": "RESEARCH_ONLY",
+  "items": [
+    {
+      "id": "black_thursday",
+      "date": "2020-03-12",
+      "title": "全球流動性緊縮與 BTC 急跌",
+      "context": "疫情衝擊多個市場，美元流動性與槓桿部位一同承壓。",
+      "before": "前一日可記錄跨市場波動與合約曝險。3 月 12 日 09:00 UTC 後的清算只能作盤中觀察。",
+      "candle": {
+        "prior_close": 7911.43,
+        "prior_volume": 38682762605,
+        "open": 7913.62,
+        "high": 7929.12,
+        "low": 4860.35,
+        "close": 4970.79,
+        "volume": 53980357243,
+        "next_close": 5563.71
+      },
+      "onchain": "Coin Metrics 追蹤的穩定幣於 3 月 13 日合計轉移約 4.4421 億美元，創當時紀錄。這是隔日的跨幣種代理資料。",
+      "derivatives": "BitMEX 自 12 日 09:00 至 13 日 06:00 UTC 清算約 11 億張多單，每張面值 1 美元。",
+      "hindsight": "可事前標記資金壓力，無法據此預知跌幅。關機是否改變走勢缺少對照，鏈上轉移亦未交代買賣方向。",
+      "refs": [
+        "day20",
+        "btc20",
+        "shock12"
+      ],
+      "related": [
+        "heat_real",
+        "cash_bridge"
+      ]
+    },
+    {
+      "id": "may_flush",
+      "date": "2021-05-19",
+      "title": "交易所流入與槓桿回落",
+      "context": "4 月期貨未平倉量創高後現貨走弱，平台間資金流向並不一致。",
+      "before": "回顧報告指出 4 月 3 日起流入增加。當時可監看，若無舊標籤快照，只能列為事後重建。",
+      "candle": {
+        "prior_close": 42909.4,
+        "prior_volume": 56187365084,
+        "open": 42944.98,
+        "high": 43546.12,
+        "low": 30681.5,
+        "close": 37002.44,
+        "volume": 126358098747,
+        "next_close": 40782.74
+      },
+      "onchain": "Glassnode 觀察到拋售前轉入交易所的量上升，價格下跌後又有較多幣轉出。",
+      "derivatives": "期貨未平倉金額自 4 月中約 274 億美元高點至報告時減少逾六成，含幣價下跌的換算效果。",
+      "hindsight": "擁擠程度可觀察，精確日期不可由流入推出。跨月降幅不可全歸於當日強平。",
+      "refs": [
+        "day21",
+        "gn21"
+      ],
+      "related": [
+        "open_contracts",
+        "heat_distance"
+      ]
+    },
+    {
+      "id": "ftx_run",
+      "date": "2022-11-09",
+      "title": "FTX 信用危機與資產轉出",
+      "context": "市場質疑交易對手履約能力，多平台同時出現資金轉移。",
+      "before": "前一日的價格與成交量可查。要判斷提款壓力，需另保留當下公告和實際等待時間，不能以日後訴訟代替。",
+      "candle": {
+        "prior_close": 18541.27,
+        "prior_volume": 118992465607,
+        "open": 18543.76,
+        "high": 18590.46,
+        "low": 15682.69,
+        "close": 15880.78,
+        "volume": 102905151606,
+        "next_close": 17586.77
+      },
+      "onchain": "Glassnode 事後統計多家交易所合計 BTC 餘額七天減少約 72,900 枚，涵蓋範圍大於 FTX。",
+      "derivatives": "Arcane 11 月 15 日週報列 BTC 期貨及永續未平倉量約 506,000 BTC，七天下降 8%。",
+      "hindsight": "當時能辨認流動性警訊，公開資產不夠判斷負債缺口。交易所轉出也可能是改用自託管。",
+      "refs": [
+        "day22",
+        "gn22",
+        "ftxnov",
+        "shock2"
+      ],
+      "related": [
+        "por_hidden",
+        "queue_censor"
+      ]
+    },
+    {
+      "id": "sec_post",
+      "date": "2024-01-09",
+      "title": "SEC 帳號誤訊與隔日正式公告",
+      "context": "市場等待現貨比特幣 ETP 決定，官方社群帳號出現未經授權貼文。",
+      "before": "美東 16:11 發文、16:26 主席帳號澄清。台北為 1 月 10 日 05:11 與 05:26，兩次資訊相隔 15 分鐘。",
+      "candle": {
+        "prior_close": 46970.5,
+        "prior_volume": 42746192015,
+        "open": 46987.64,
+        "high": 47893.7,
+        "low": 45244.72,
+        "close": 46139.73,
+        "volume": 39821290992,
+        "next_close": 46627.78
+      },
+      "onchain": "Glassnode 在上市週回顧長期持有人供給較 11 月減少約 75,000 BTC，跨度達數週。",
+      "derivatives": "同份週報指出 BTC 期貨未平倉金額當週減少約 11 億美元。",
+      "hindsight": "美東 1 月 10 日才有正式核准聲明。可以等文件交叉確認。日線與週報都無法量出貼文後 15 分鐘的淨效果。",
+      "refs": [
+        "dayjan",
+        "newsfed",
+        "newsm",
+        "shock7",
+        "gnjan"
+      ],
+      "related": [
+        "news_retract",
+        "etf_create"
+      ]
+    },
+    {
+      "id": "fourth_halving",
+      "date": "2024-04-20",
+      "title": "第四次減半與手續費激增",
+      "context": "區塊補貼從 6.25 降到 3.125 BTC，同期 Runes 上線帶動區塊空間需求。",
+      "before": "補貼規則與目標高度事前已知，實際到達時刻及當日費用總額尚未確定。",
+      "candle": {
+        "prior_close": 63843.57,
+        "prior_volume": 49920425401,
+        "open": 63851.1,
+        "high": 65442.46,
+        "low": 63172.4,
+        "close": 64994.44,
+        "volume": 23097485495,
+        "next_close": 64926.64
+      },
+      "onchain": "Coinbase 研究記錄 4 月 20 日全日交易費合計 1,257 BTC，不能當成長期日均。",
+      "derivatives": "4 月 26 日報告描述資金費率已接近當年截至當時的低點，並非減半區塊的瞬時讀值。",
+      "hindsight": "可預期補貼改變，不能預填費用激增。需延長觀察才知道礦工收入是否持續受支撐。",
+      "refs": [
+        "dayh",
+        "btc24h",
+        "halving",
+        "gn24halv"
+      ],
+      "related": [
+        "mine_reward",
+        "cycle_overlap"
+      ]
+    },
+    {
+      "id": "yen_unwind",
+      "date": "2024-08-05",
+      "title": "日圓套利交易平倉與跨市場急跌",
+      "context": "BIS 回顧日圓套利部位平倉與全球市場震盪，BTC 也出現快速下跌。",
+      "before": "可先記錄上週匯率、波動及週末 BTC 報價。週一股票開盤與當日強平總額都屬後續資料。",
+      "candle": {
+        "prior_close": 58116.98,
+        "prior_volume": 31758917219,
+        "open": 58110.3,
+        "high": 58268.83,
+        "low": 49121.24,
+        "close": 53991.46,
+        "volume": 108991085584,
+        "next_close": 56034.32
+      },
+      "onchain": "Glassnode 估計此次已實現損失約 13.8 億美元，其中約 97% 來自短期持有人。",
+      "derivatives": "報告記錄期貨未平倉金額單日下降約 11%，多單與空單清算各約 2.75 億及 0.90 億美元。",
+      "hindsight": "可以監看跨市場共振。僅憑同日下跌，無法證明同一批日圓融資帳戶拋售 BTC。",
+      "refs": [
+        "day24",
+        "spill",
+        "btc24"
+      ],
+      "related": [
+        "weekend_sync",
+        "heat_real"
+      ]
+    }
+  ]
+}
