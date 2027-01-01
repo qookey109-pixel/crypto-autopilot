@@ -52,6 +52,16 @@
 - 紀錄：[docs/STRATEGY_INDEX_V0_1.md](../../../docs/STRATEGY_INDEX_V0_1.md)
 - 紀錄：[research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json](../../../research/receipts/2026-12-22-daily-breakout-earlier-years-v0-1-completion.json)
 
+## 用在加密貨幣要注意
+
+**待驗證的變化版：未平倉量增加才做突破。** 原版的突破已經測過不合格，這版只多了過濾條件，而且跟[未平倉量急增](open_interest_surge.md)用的是同一種資料。做多的寫法：
+
+- **進場：** 4 小時收盤高過前 20 根最高點，而且同一份合約的未平倉量（用幣的數量算，不用美元）比 24 小時前多，下一根開盤進場。未平倉量在收盤後才公布或有缺口，就不做。
+- **出場：** 收盤跌破前 10 根最低點，或抱滿 10 根。
+- **再加一層：** 買賣價差超過 0.1%，或賣單數量不夠一次買完，就不進場。要有當時的掛單深度資料才能測這一層。
+
+比較時，要用同一批突破、同樣的出場和成本，看過濾後整體有沒有變好，也要列出被擋掉的交易。出自專案收到的網站研究報告，數字是報告自訂的例子，沒有附成績。
+
 ## 來源
 
 - TradingView：<https://tw.tradingview.com/support/solutions/43000599828/>
