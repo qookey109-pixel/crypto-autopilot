@@ -28,6 +28,8 @@ from crypto_autopilot.research import generated_idea_earlier_years_v0_1 as idea_
 from crypto_autopilot.research import hedged_funding_v0_1 as hedged  # noqa: E402
 from crypto_autopilot.research import later_generated_batch_evaluation_v0_1 as later  # noqa: E402
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as all_coins  # noqa: E402
+from crypto_autopilot.research import fixed_risk_pullback_v0_1 as small_risk  # noqa: E402
+from crypto_autopilot.research import high_risk_contracts_v0_1 as high_risk  # noqa: E402
 from crypto_autopilot.research import score_models_v0_1 as score_models  # noqa: E402
 from crypto_autopilot.research import strategy_feedback_v0_1 as feedback  # noqa: E402
 from crypto_autopilot.research import strategy_generator_v0_1 as generator  # noqa: E402
@@ -2035,6 +2037,18 @@ class PaperFeedbackTests(unittest.TestCase):
                 self.assertEqual(record["owner_review"], review)
                 self.assertEqual(record["strategies"]["s"]["closed_trades"], len(results))
 
+    def test_a_gain_from_a_few_large_trades_is_not_called_a_loss(self) -> None:
+        minimum = PAPER_POLICY["minimum_trades"]
+        usual = {"strategy_id": "s", "fees_usd": 1.0, "exit_reason": "STOP", "r_multiple": -1.0}
+        for large, code in ((5_000.0, "PAPER_GAINS_BUT_AVERAGE_TRADE_LOSES"),
+                            (100.0, "PAPER_LOSES_AFTER_COSTS")):
+            trades = [{**usual, "net_pnl_usd": -10.0}] * minimum + [
+                {**usual, "net_pnl_usd": large, "r_multiple": 3.0}]
+            with mock.patch.object(self, "trades", return_value=trades):
+                record = self.record((), ("s",))
+            self.assertEqual(([f["code"] for f in record["findings"]], record["owner_review"]),
+                             ([code], ["s"]))
+
 
 def trader_days(count: int, r: float, *, trader: str = "breakout-4h") -> list[dict]:
     """Days in which one trader closes ten trades and the others none."""
@@ -2316,6 +2330,128 @@ class ScoreModelsFeedbackTests(unittest.TestCase):
                 if number >= len(days) - 3:
                     added.append(runner.record_traders(root, branch, SHA, self.CONFIG, SETTINGS))
             self.assertEqual(added, [[], ["scores-review"], []])
+
+
+class ReviewedAccountsFeedbackTests(unittest.TestCase):
+    """The leveraged accounts and the one with a small fixed risk are read once, at their review."""
+
+    CONFIGS = runner.research_configs(SETTINGS["sources"])
+    RISK, SMALL = CONFIGS["leveraged accounts"], CONFIGS["account with a small fixed risk"]
+
+    def days(self, config: dict, *, equity=None, lucky=None, trades: int = 30,
+             more: int = 0) -> list[dict]:
+        """Every day up to the review, and `more` days after it."""
+
+        start, review = (feedback.utc_ms(v) for v in (
+            config["start_utc"], config["review"]["at_utc"]))
+        accounts = [row for rows in feedback._reviewed_ideas(config).values() for row in rows]
+        twins = {f"random-{n:02d}{ending}": 10_200.0 for _, _, ending in accounts
+                 for n in range(1, config["random"]["accounts"] + 1)} | (lucky or {})
+        trade = {"netPnlUsd": 5.0, "feesUsd": 1.0, "exitReason": "liquidation"}
+        return [{
+            "schema": feedback.TRADER_DAY, "closesAtMs": start + day * feedback.DAY_MS,
+            "twins": twins,
+            "traders": {name: {
+                "candidateId": rule, "equityUsd": (equity or {}).get(name, 10_500.0),
+                "closed": [{**trade, "exitedAtMs": start + day * feedback.DAY_MS}]
+                * (day <= trades)} for name, rule, _ in accounts},
+        } for day in range(1, (review - start) // feedback.DAY_MS + more + 1)]
+
+    def record(self, config: dict, days: list[dict]) -> dict | None:
+        return feedback.review_record(days, commit=SHA, config=config, policy=PAPER_POLICY)
+
+    def worth(self, record: dict) -> list[str]:
+        return [f["strategy_id"] for f in record["findings"]
+                if f["code"] == "RESEARCH_IDEA_IS_WORTH_ONE_FORMAL_TEST"]
+
+    def test_the_rules_are_those_of_the_stored_days(self) -> None:
+        # These names are on the branches of the two experiments.
+        ids = {name: rule for config in (self.RISK, self.SMALL)
+               for rows in feedback._reviewed_ideas(config).values() for name, rule, _ in rows}
+        self.assertEqual(
+            (len(ids), ids["btc-long-10x"], ids["strongest-10x"], ids["fixed-risk-pullback"]),
+            (10, "risk-4e5d98eb1e93", "risk-f0a5484cbc8b", "pullback-57f46668a0a4"))
+
+    def test_it_agrees_with_the_review_of_each_experiment(self) -> None:
+        name = "strongest-5x"
+        for change, missed in (
+            ({}, None), ({"trades": 29}, "ENOUGH_CLOSED_TRADES"),
+            ({"equity": {name: 9_900.0}, "lucky": {f"random-{n:02d}-5x": 9_800.0
+                                                   for n in range(1, 21)}}, "PROFIT_AFTER_COSTS"),
+            ({"lucky": {"random-07-5x": 10_500.0}}, "BETTER_THAN_EVERY_RANDOM_ACCOUNT"),
+        ):
+            days = self.days(self.RISK, **change)
+            at, record = days[-1]["closesAtMs"], self.record(self.RISK, days)
+            failed = {f["strategy_id"]: f["measured"]["failed"] for f in record["findings"]}
+            self.assertEqual(failed["strongest"][name], [missed] if missed else [])
+
+            def account(name: str, value: float) -> dict:
+                head, _, leverage = name.rpartition("-")
+                return {"direction": head, "leverage": int(leverage[:-1]),
+                        "days": [{"atMs": at, "equityUsd": value}],
+                        "closed": [t for day in days
+                                   for t in day["traders"].get(name, {}).get("closed", ())]}
+
+            self.assertEqual(self.worth(record), high_risk.review(
+                [account(k, v["equityUsd"]) for k, v in days[-1]["traders"].items()],
+                [account(k, v) for k, v in days[-1]["twins"].items()], self.RISK))
+        name = "fixed-risk-pullback"
+        for change in ({}, {"trades": 29}, {"equity": {name: 10_200.0}},
+                       {"lucky": {"random-20": 11_000.0}}):
+            days = self.days(self.SMALL, **change)
+            at = days[-1]["closesAtMs"]
+            self.assertEqual(
+                bool(self.worth(self.record(self.SMALL, days))),
+                small_risk.review(
+                    {"days": [{"atMs": at, "equityUsd": days[-1]["traders"][name]["equityUsd"]}],
+                     "closed": [t for day in days for t in day["traders"][name]["closed"]]},
+                    [{"days": [{"atMs": at, "equityUsd": v}]} for v in days[-1]["twins"].values()],
+                    self.SMALL))
+
+    def test_nothing_is_read_before_the_review_and_later_days_change_nothing(self) -> None:
+        for config, kind, coins, end in (
+            (self.RISK, "HIGH_RISK_CONTRACTS", 99, "2027-03-29T00:00:00Z"),
+            (self.SMALL, "FIXED_RISK_PULLBACK", 100, "2027-03-31T00:00:00Z"),
+        ):
+            days = self.days(config, more=2)
+            self.assertIsNone(self.record(config, days[:-3]))
+            record = self.record(config, days[:-2])
+            self.assertEqual(self.record(config, days), record)
+            self.assertEqual(record["source"], {"kind": kind, "commit": SHA, "days": 91})
+            self.assertFalse(any(record["authority"].values()))
+            self.assertIn("It never qualifies a strategy", record["plan_says_next"])
+            summary = feedback.summarize([record])
+            self.assertEqual(summary["reviewed_research_accounts"], [record])
+            [used] = summary["development_data"]
+            self.assertEqual((len(used["symbols"]), used["end_exclusive_utc"]), (coins, end))
+        row = self.record(self.RISK, self.days(self.RISK))["traders"]["btc-long-3x"]
+        self.assertEqual((row["exits"], row["expectancy_r"]), ({"liquidation": 30}, None))
+        self.assertEqual(row["random_accounts"], {
+            "count": 20, "best_equity_usd": 10_200.0, "median_equity_usd": 10_200.0, "beaten": 20})
+
+    def test_other_rules_or_missing_random_accounts_are_rejected(self) -> None:
+        days = self.days(self.RISK)
+        days[3]["traders"]["btc-long-3x"]["candidateId"] = "risk-000000000000"
+        with self.assertRaisesRegex(feedback.FeedbackError, "changed its rules"):
+            self.record(self.RISK, days)
+        days = self.days(self.SMALL, lucky={"random-21": 1.0})
+        with self.assertRaisesRegex(feedback.FeedbackError, "random accounts differ"):
+            self.record(self.SMALL, days)
+
+    def test_each_review_is_recorded_once(self) -> None:
+        for config, name in ((self.RISK, "high-risk-contracts-review"),
+                             (self.SMALL, "fixed-risk-pullback-review")):
+            with tempfile.TemporaryDirectory() as folder:
+                root, branch = Path(folder, "records"), Path(folder, "days")
+                (branch / "days").mkdir(parents=True)
+                root.mkdir()
+                days, added = self.days(config, more=1), []
+                for number, day in enumerate(days):
+                    (branch / f"days/{number:03}.json").write_text(json.dumps(day))
+                    if number >= len(days) - 3:
+                        added.append(runner.record_traders(root, branch, SHA, config, SETTINGS))
+                self.assertEqual(added, [[], [name], []])
+                self.assertRegex(f"feedback/{name}.json", runner.PATHS)
 
 
 class RunnerTests(unittest.TestCase):
