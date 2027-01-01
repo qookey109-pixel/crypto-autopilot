@@ -12,13 +12,13 @@
 
 ## 從實例查
 
-[102 種型態圖解與反例](atlas/README.md) · [42 套策略的適用行情與誤判](atlas/strategies.md) · [歷史驗證與可比條件](atlas/evidence.md)
+[102 種型態圖解與反例](atlas/README.md) · [45 套策略的適用行情與誤判](atlas/strategies.md) · [適用結果卡](cards/README.md) · [歷史驗證與可比條件](atlas/evidence.md)
 
 圖解用合成行情檢查規則，歷史結果另列來源。要查週期衝突和訊號重複，先看[預測方法](research/prediction.md)。要查未平倉量、清算和跨市場關係，先看[市場結構](research/market.md)。
 
 ## 規則目錄
 
-[K 線型態（66）](#candlestick) · [圖表型態（36）](#chart_pattern) · [基底策略（42）](#strategy) · [指標（127）](#indicator)
+[K 線型態（66）](#candlestick) · [圖表型態（36）](#chart_pattern) · [基底策略（45）](#strategy) · [指標（127）](#indicator)
 
 每條有說明、JSON 規則與測試。收錄不表示獲利，尚無條目通過專案的歷史驗證。「不合格」指原規則或近似做法未通過，方向與測試範圍以各條證據為準。
 
@@ -155,7 +155,7 @@
 
 <a id="strategy"></a>
 
-## 基底策略（42）
+## 基底策略（45）
 
 | 名稱 | 類型 | 方向 | 指標 | TA-Lib | 教科書說的行情 | 歷史測試 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -169,6 +169,7 @@
 | [5-8-13 均線短線](entries/strategy/ema_5_8_13.md) | 趨勢、動能 | 做多、放空 | EMA | 無 | 上漲、下跌 | 未測 | 無 |
 | [均線趨勢跟隨](entries/strategy/ema_trend_cross.md) | 趨勢 | 做多、放空 | EMA、ATR | 無 | 上漲、下跌 | 不合格 | 無 |
 | [假突破反向](entries/strategy/failed_breakout.md) | 回歸 | 做多、放空 | 波段高低點、ATR | 無 | 盤整 | 不合格 | 無 |
+| [資金費率過熱反轉](entries/strategy/funding_overheat.md) | 回歸 | 做多、放空 | 資金費率、EMA、ATR | 無 | 上漲、下跌、波動大 | 未測 | 另需資金費率 |
 | [跳空順勢](entries/strategy/gap_and_go.md) | 突破 | 做多、放空 | ATR、成交量 | 無 | 波動大 | 未測 | 要跳空，加密貨幣很少出現 |
 | [黃金交叉／死亡交叉](entries/strategy/golden_cross.md) | 趨勢 | 做多、放空 | SMA、ATR | 無 | 上漲、下跌 | 未測 | 無 |
 | [貪婪策略](entries/strategy/greedy_gap.md) | 動能 | 做多、放空 | ATR | 無 | 波動大 | 未測 | 要跳空，加密貨幣很少出現 |
@@ -177,11 +178,13 @@
 | [內包 K 突破](entries/strategy/inside_bar.md) | 突破 | 做多、放空 | ATR | 無 | 波動小、上漲、下跌 | 未測 | 無 |
 | [肯特納通道突破](entries/strategy/keltner_breakout.md) | 突破、趨勢 | 做多、放空 | EMA、ATR | 無 | 上漲、下跌、波動大 | 未測 | 無 |
 | [最後隨機法](entries/strategy/last_stochastic.md) | 趨勢、突破 | 做多、放空 | 隨機指標、ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [大量平倉後反彈](entries/strategy/leverage_flush_rebound.md) | 反轉、回歸 | 做多、放空 | 未平倉量、資金費率、ATR | 無 | 下跌、波動大 | 未測 | 另需資金費率、未平倉量 |
 | [MACD 穿越訊號線](entries/strategy/macd_signal_cross.md) | 動能、趨勢 | 做多、放空 | MACD、ATR | 無 | 上漲、下跌 | 不合格 | 無 |
 | [MACD 零線加波段突破](entries/strategy/macd_zero_swing.md) | 動能、突破 | 做多、放空 | MACD、波段高低點 | 無 | 上漲、下跌、盤整 | 未測 | 無 |
 | [動量](entries/strategy/momentum.md) | 動能 | 做多、放空 | 動量、EMA、ATR | 無 | 上漲、下跌 | 不合格 | 無 |
 | [移動動能](entries/strategy/moving_momentum.md) | 趨勢、回歸 | 做多、放空 | SMA、隨機指標、MACD、ATR | 無 | 上漲、下跌 | 未測 | 無 |
 | [NR7 窄幅突破](entries/strategy/nr7_breakout.md) | 突破、波動 | 做多、放空 | ATR | 無 | 波動小 | 未測 | 無 |
+| [未平倉量暴增順勢](entries/strategy/open_interest_surge.md) | 趨勢、動能 | 做多、放空 | 未平倉量、EMA、ATR | 無 | 上漲、下跌 | 未測 | 另需未平倉量 |
 | [外包 K](entries/strategy/outside_bar.md) | 動能 | 做多、放空 | ATR | 無 | 波動大 | 未測 | 無 |
 | [拋物線 SAR 翻轉](entries/strategy/parabolic_sar.md) | 趨勢 | 做多、放空 | 拋物線 SAR | 無 | 上漲、下跌 | 未測 | 無 |
 | [%B 加資金流](entries/strategy/percent_b_money_flow.md) | 趨勢、動能 | 做多、放空 | 布林帶 %B、MFI、拋物線 SAR | 無 | 波動小、上漲、下跌 | 未測 | 無 |

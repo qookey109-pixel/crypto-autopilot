@@ -8,6 +8,7 @@ NumPy. A rule that needs it fails closed with TalibUnavailableError.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any
@@ -20,6 +21,10 @@ Series = list[float | None]
 
 class KnowledgeError(ValueError):
     """A rule or an entry is not valid."""
+
+
+class MissingDataError(KnowledgeError):
+    """The rule needs funding or open interest, and the bars were made without it."""
 
 
 class TalibUnavailableError(RuntimeError):
@@ -72,9 +77,20 @@ def _zip(function: Callable[..., float | None], *columns: Sequence[float | None]
 
 
 class Bars:
-    """One market and one timeframe. Series are computed once and kept."""
+    """One market and one timeframe. Series are computed once and kept.
 
-    def __init__(self, candles: Sequence[Candle]) -> None:
+    Funding rates and open interest are optional (time_ms, value) points in time order. A bar
+    sees only points from before its close, so points that lie later may be passed as well.
+    """
+
+    def __init__(
+        self,
+        candles: Sequence[Candle],
+        *,
+        funding: Sequence[tuple[int, float]] | None = None,
+        open_interest: Sequence[tuple[int, float]] | None = None,
+        step_ms: int | None = None,
+    ) -> None:
         previous = None
         for candle in candles:
             if previous is not None and candle.time_ms <= previous:
@@ -87,11 +103,21 @@ class Bars:
             ):
                 raise KnowledgeError(f"invalid candle at {candle.time_ms}")
         self.candles = tuple(candles)
+        # The length of one bar. A hole between candles does not make the bars longer.
+        self.step_ms = step_ms or min(
+            (b.time_ms - a.time_ms for a, b in zip(self.candles, self.candles[1:])), default=0
+        )
         self.open = [c.open for c in candles]
         self.high = [c.high for c in candles]
         self.low = [c.low for c in candles]
         self.close = [c.close for c in candles]
         self.volume = [c.volume for c in candles]
+        self.points = {"funding": funding, "open_interest": open_interest}
+        for name, points in self.points.items():
+            if points and any(
+                b[0] <= a[0] or not math.isfinite(b[1]) for a, b in zip(points, points[1:])
+            ):
+                raise KnowledgeError(f"{name} must be finite and in time order without repeats")
         self.cache: dict[Any, Any] = {}
 
     def __len__(self) -> int:
@@ -107,6 +133,12 @@ class Bars:
             except TypeError as exc:
                 raise KnowledgeError(f"wrong parameters for {name}: {params}") from exc
         return self.cache[key]
+
+    def known(self, name: str) -> Sequence[tuple[int, float]]:
+        points = self.points[name]
+        if points is None:
+            raise MissingDataError(f"this rule needs {name}")
+        return points
 
     def atr(self, period: int = 14) -> Series:
         return self.series("atr", period=period)
@@ -671,3 +703,80 @@ def rating(b: Bars) -> Series:
         _zip(lambda h: (h > 0) - (h < 0), macd_histogram(b)),
     ]
     return _zip(lambda *v: (_mean(v[:12]) + _mean(v[12:])) / 2, *average_votes, *oscillators)
+
+
+DAY_MS = 86_400_000
+
+
+def _bars_in(b: Bars, days: float) -> int:
+    count = round(days * DAY_MS / b.step_ms) if b.step_ms else 0
+    return max(count, 1)
+
+
+@_register
+def funding_average(b: Bars, days: float = 3) -> Series:
+    """Funding per day over the last days. Positive means that longs pay."""
+    points = b.known("funding")
+    times, total = [t for t, _ in points], [0.0]
+    for _, rate in points:
+        total.append(total[-1] + rate)
+    output: Series = []
+    for candle in b.candles:
+        close = candle.time_ms + b.step_ms
+        first, last = bisect_left(times, close - days * DAY_MS), bisect_left(times, close)
+        # The first window may have started before the first known payment.
+        whole = first > 0 or (times and times[0] - (close - days * DAY_MS) < DAY_MS / 3)
+        output.append((total[last] - total[first]) / days if whole and last > first else None)
+    return output
+
+
+@_register
+def funding_rank(b: Bars, days: float = 3, window_days: float = 90) -> Series:
+    """Share of the earlier bars in the window whose funding was lower than now, 0 to 1."""
+    values, size = funding_average(b, days), _bars_in(b, window_days)
+    output: Series = [None] * len(b)
+    for i in range(size, len(b)):
+        before = [v for v in values[i - size : i] if v is not None]
+        if values[i] is not None and len(before) >= 0.8 * size:
+            output[i] = sum(v < values[i] for v in before) / len(before)
+    return output
+
+
+@_register
+def open_interest(b: Bars) -> Series:
+    """The last value before the close. A value older than an hour counts as missing."""
+    points = b.known("open_interest")
+    times = [t for t, _ in points]
+    output: Series = []
+    for candle in b.candles:
+        close = candle.time_ms + b.step_ms
+        i = bisect_left(times, close) - 1
+        fresh = i >= 0 and close - times[i] <= 3_600_000 and points[i][1] > 0
+        output.append(points[i][1] if fresh else None)
+    return output
+
+
+@_register
+def open_interest_shock(b: Bars, days: float = 1, window_days: float = 90) -> Series:
+    """Change of open interest in standard deviations of its earlier changes."""
+    values, back, size = open_interest(b), _bars_in(b, days), _bars_in(b, window_days)
+    change: Series = [None] * len(b)
+    for i in range(back, len(b)):
+        if values[i] is not None and values[i - back] is not None:
+            change[i] = math.log(values[i] / values[i - back])
+    output: Series = [None] * len(b)
+    for i in range(size, len(b)):
+        before = [v for v in change[i - size : i] if v is not None]
+        if change[i] is not None and len(before) >= 0.8 * size:
+            spread = _deviation(before)
+            output[i] = (change[i] - _mean(before)) / spread if spread > 0 else 0.0
+    return output
+
+
+# Series that read something other than candles.
+NEEDS_DATA = {
+    "funding_average": "funding",
+    "funding_rank": "funding",
+    "open_interest": "open_interest",
+    "open_interest_shock": "open_interest",
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .bars import KnowledgeError
-from .rules import check_rule, needs_talib
+from .rules import check_rule, needs_data, needs_talib
 
 SCHEMA = "qookey-knowledge-entry-v0.1"
 KINDS = {
@@ -111,6 +111,7 @@ def index_row(entry: Mapping[str, Any]) -> dict[str, Any]:
         **{k: entry["tags"][k] for k in ("type", "directions", "indicators", "bars", "needs_gap")},
         "talib": entry["talib"],
         "needs_talib": needs_talib(entry["rule"]),
+        "needs_data": needs_data(entry["rule"]),
         "suited_market_textbook": entry["suited_market"]["textbook"],
         "suited_market_tested": entry["suited_market"]["tested"],
         "crypto_history": entry["evidence"]["crypto_history"],

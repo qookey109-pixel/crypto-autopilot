@@ -1,4 +1,4 @@
-# 42 套策略的適用行情與誤判
+# 45 套策略的適用行情與誤判
 
 [回知識庫](../README.md) · [查歷史樣本和失敗原因](evidence.md) · [比較索引](strategies.json)
 
@@ -21,6 +21,7 @@
 | [5-8-13 均線短線](../entries/strategy/ema_5_8_13.md) | 上漲、下跌 | 快線交叉時還要檢查兩線相對 EMA13 的位置。三條相互纏繞時統計來回翻向次數。 | [均線趨勢跟隨](../entries/strategy/ema_trend_cross.md) | 未測 |
 | [均線趨勢跟隨](../entries/strategy/ema_trend_cross.md) | 上漲、下跌 | 快慢均線相交有別於價格先穿線。短暫急漲可能先推高快線，交叉完成時價格已經回頭。 | [價格穿越均線](../entries/strategy/price_ma_cross.md) | 未通過 |
 | [假突破反向](../entries/strategy/failed_breakout.md) | 盤整 | 先確認有效波段和一次收盤突破，再等五根內收回。只有影線刺過的案例要另分組。 | [通道突破（唐奇安）](../entries/strategy/channel_breakout.md) | 未通過 |
+| [資金費率過熱反轉](../entries/strategy/funding_overheat.md) | 上漲、下跌、波動大 | 費率偏高只說明多方付錢，不是賣出訊號。先看是否落在自身 90 天的極端，再等收盤跌破均線。 | [趨勢回檔](../entries/strategy/trend_pullback.md) | 未測 |
 | [跳空順勢](../entries/strategy/gap_and_go.md) | 波動大 | 跳空當根之外還要下一根收過極值。先查是否缺棒，漏報一根也能製造假缺口。 | [貪婪策略](../entries/strategy/greedy_gap.md) | 未測 |
 | [黃金交叉／死亡交叉](../entries/strategy/golden_cross.md) | 上漲、下跌 | 先取得完整 200 根暖機，並寫明每根長度。200 小時與 200 日看的是不同持有週期。 | [均線趨勢跟隨](../entries/strategy/ema_trend_cross.md) | 未測 |
 | [貪婪策略](../entries/strategy/greedy_gap.md) | 波動大 | 當根開過前高並收漲即可出現，不必等下一根。下一根回補缺口是檢驗延續性的反例。 | [跳空順勢](../entries/strategy/gap_and_go.md) | 未測 |
@@ -29,11 +30,13 @@
 | [內包 K 突破](../entries/strategy/inside_bar.md) | 波動小、上漲、下跌 | 子棒須在母棒內，但未必是七根最窄。分開記錄突破子棒後仍卡在母棒內的案例。 | [NR7 窄幅突破](../entries/strategy/nr7_breakout.md) | 未測 |
 | [肯特納通道突破](../entries/strategy/keltner_breakout.md) | 上漲、下跌、波動大 | 邊界隨均線和 ATR 移動。前高不變時，波動放大也可能推遠通道，讓兩者判讀相反。 | [通道突破（唐奇安）](../entries/strategy/channel_breakout.md) | 未測 |
 | [最後隨機法](../entries/strategy/last_stochastic.md) | 上漲、下跌 | 先檢查長週期位置，再比前五根最高收盤。盤中創高卻未創收盤高不算同一條件。 | [慢速隨機交叉](../entries/strategy/stochastic_cross.md) | 未測 |
+| [大量平倉後反彈](../entries/strategy/leverage_flush_rebound.md) | 下跌、波動大 | 急跌時未平倉量也要驟減才算清槓桿。跌很多但未平倉量反而增加，是新空單進場。 | [急跌回歸（Z 分數）](../entries/strategy/zscore_reversion.md) | 未測 |
 | [MACD 穿越訊號線](../entries/strategy/macd_signal_cross.md) | 上漲、下跌 | 訊號線交叉與柱體換號共用一次資訊。在零軸下的反彈也會交叉，不能據此認定已轉成長多。 | [MACD 零線加波段突破](../entries/strategy/macd_zero_swing.md) | 未通過 |
 | [MACD 零線加波段突破](../entries/strategy/macd_zero_swing.md) | 上漲、下跌、盤整 | 先過零軸，再找同向波段突破。若波段必須靠右側資料確認，就從知道該波段時才開始比較。 | [MACD 穿越訊號線](../entries/strategy/macd_signal_cross.md) | 未測 |
 | [動量](../entries/strategy/momentum.md) | 上漲、下跌 | 查十二根前的比較基準是否剛好換掉一根異常值。動量回正可能來自舊高移出，當下未必加速。 | [連續收漲／收跌](../entries/strategy/consecutive_closes.md) | 未通過 |
 | [移動動能](../entries/strategy/moving_momentum.md) | 上漲、下跌 | 依序檢查均線背景、隨機指標退潮和 MACD 柱轉向。把不同時段的條件任意拼接會混入過期回檔。 | [隨機爆發](../entries/strategy/stochastic_pop.md) | 未測 |
 | [NR7 窄幅突破](../entries/strategy/nr7_breakout.md) | 波動小 | 振幅在七根中最小不保證落在前一根範圍內。先查低流動性、零成交及最小跳動造成的假壓縮。 | [內包 K 突破](../entries/strategy/inside_bar.md) | 未測 |
+| [未平倉量暴增順勢](../entries/strategy/open_interest_surge.md) | 上漲、下跌 | 成交量大可能只是換手，未平倉量增加才代表新部位。幣價上漲會推高美元計價的未平倉值，要用幣的數量。 | [放量上漲](../entries/strategy/volume_thrust.md) | 未測 |
 | [外包 K](../entries/strategy/outside_bar.md) | 波動大 | 同根同時超過前高與前低，收盤顏色無法還原先後。兩側都碰到的回放要保留路徑不明。 | [內包 K 突破](../entries/strategy/inside_bar.md) | 未測 |
 | [拋物線 SAR 翻轉](../entries/strategy/parabolic_sar.md) | 上漲、下跌 | 追蹤點會隨趨勢延伸而加速。把同一區間內多次反轉視作一段來回損耗，再對照趨勢段。 | [超級趨勢](../entries/strategy/supertrend.md) | 未測 |
 | [%B 加資金流](../entries/strategy/percent_b_money_flow.md) | 波動小、上漲、下跌 | 價格在帶內偏高且 MFI 強是動能條件。遇單筆巨量時檢查移除該筆後資金流判讀是否翻轉。 | [布林帶回歸](../entries/strategy/bollinger_reversion.md) | 未測 |

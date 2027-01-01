@@ -13,7 +13,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from crypto_autopilot.knowledge.cards import SITUATIONS, Card, cards
 from crypto_autopilot.knowledge.entries import KINDS, index_row, load_entries
+from crypto_autopilot.knowledge.rules import needs_data
 from crypto_autopilot.knowledge.research import SCALES, load_research
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +36,7 @@ MARKET_NAMES = {
     "ANY": "不限",
 }
 HISTORY_NAMES = {"NOT_TESTED": "還沒用加密貨幣歷史測過", "REJECTED": "測過，不合格"}
+DATA_NAMES = {"funding": "資金費率", "open_interest": "未平倉量"}
 ADDED_NAMES = {
     "stop": "停損", "target": "停利", "max_hold_bars": "最長持有", "exit_when": "出場條件",
     "prior_trend_ema10": "用 EMA10 判斷先前走勢", "entry": "進場細節", "short": "放空方向",
@@ -80,7 +83,7 @@ def setup_line(setup: Mapping[str, Any]) -> str:
 
 def page(entry: Mapping[str, Any]) -> str:
     tags, text, evidence = entry["tags"], entry["text"], entry["evidence"]
-    market = entry["suited_market"]
+    market, extra = entry["suited_market"], needs_data(entry["rule"])
     lines = [
         f"# {entry['name']['zh']}（{entry['name']['en']}）",
         "",
@@ -91,6 +94,7 @@ def page(entry: Mapping[str, Any]) -> str:
         "- **方向：** " + "、".join(DIRECTION_NAMES[d] for d in tags["directions"]),
         "- **用到的指標：** " + ("、".join(tags["indicators"]) or "無"),
         f"- **TA-Lib：** {'`' + entry['talib'] + '`' if entry['talib'] else '沒有對應函式，用本專案的程式'}",
+        *([f"- **K 線以外還要：** {'、'.join(DATA_NAMES[k] for k in extra)}"] if extra else []),
         f"- **加密貨幣歷史測試：** {HISTORY_NAMES[evidence['crypto_history']]}",
         "",
         "## 怎麼認",
@@ -348,7 +352,7 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 ## 從實例查
 
-[102 種型態圖解與反例](atlas/README.md) · [42 套策略的適用行情與誤判](atlas/strategies.md) · [歷史驗證與可比條件](atlas/evidence.md)
+[102 種型態圖解與反例](atlas/README.md) · [{sum(e['kind'] == 'STRATEGY' for e in rows)} 套策略的適用行情與誤判](atlas/strategies.md) · [適用結果卡](cards/README.md) · [歷史驗證與可比條件](atlas/evidence.md)
 
 圖解用合成行情檢查規則，歷史結果另列來源。要查週期衝突和訊號重複，先看[預測方法](research/prediction.md)。要查未平倉量、清算和跨市場關係，先看[市場結構](research/market.md)。
 
@@ -383,6 +387,9 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
         for entry in chosen:
             tags, slug = entry["tags"], entry["id"].split(".")[1]
             remarks = []
+            extra = needs_data(entry["rule"])
+            if extra:
+                remarks.append("另需" + "、".join(DATA_NAMES[k] for k in extra))
             if tags["needs_gap"]:
                 remarks.append("要跳空，加密貨幣很少出現")
             if any(
@@ -474,7 +481,7 @@ ATLAS = {
     'candle': '''<path d="M{x} {high}V{low}" stroke="{ink}" stroke-width="2"/><rect x="{left}" y="{top}" width="16" height="{height}" fill="{ink}"/>''',
     'curve': '''<polyline points="{points}" fill="none" stroke="#135b9f" stroke-width="2.6" stroke-linejoin="round"/>''',
     'level': '''<path d="M20 {y}H340" stroke="#6950a1" stroke-width="1.8" stroke-dasharray="5 4"/>''',
-    'matrix': '''# 42 套策略的適用行情與誤判
+    'matrix': '''# {count} 套策略的適用行情與誤判
 
 [回知識庫](../README.md) · [查歷史樣本和失敗原因](evidence.md) · [比較索引](strategies.json)
 
@@ -608,7 +615,8 @@ def atlas_outputs(root: Path, entries: Mapping[str, Any]) -> dict[Path, str]:
         cells = (study_link(row["id"], entries, {}), markets, row["contrast"],
                  study_link(row["compare"], entries, {}), verdict)
         matrix.append("| " + " | ".join(cells) + " |")
-    files[folder / "strategies.md"] = ATLAS["matrix"].format(rows="\n".join(matrix))
+    files[folder / "strategies.md"] = ATLAS["matrix"].format(
+        count=len(matrix), rows="\n".join(matrix))
     pages, groups, links = {}, [], []
     for kind in ("CANDLESTICK", "CHART_PATTERN"):
         prefix, title = KINDS[kind], KIND_NAMES[kind]
@@ -645,6 +653,61 @@ def atlas_outputs(root: Path, entries: Mapping[str, Any]) -> dict[Path, str]:
     return files
 
 
+CARD_TABLES = ("config/strategy_fit_table_v0_1.json",)
+VERDICT_NAMES = {
+    "SUITABLE": "適合", "NOT_SUITABLE": "不適合", "UNPROVEN": "還不能確定", "TOO_FEW": "資料太少",
+}
+SITUATION_NAMES = {
+    f"{way}_{pace}": f"{a}、波動{b}"
+    for way, a in (("UP", "上漲"), ("DOWN", "下跌"), ("MIXED", "盤整或方向不明"))
+    for pace, b in (("ACTIVE", "大"), ("QUIET", "小"))
+}
+CHECK_NAMES = {
+    "enough_trades": "每年至少 30 筆", "profit_every_year": "每年都賺",
+    "clear_of_chance": "不像運氣", "most_settings_profit": "換參數也賺",
+    "profit_after_stress_costs": "成本提高也賺", "profit_with_delisted_coins": "加入下市幣也賺",
+    "profit_without_best_coins": "拿掉最賺的 5 個幣也賺",
+}
+
+
+def card_line(item: Card) -> str:
+    result = "無" if item.mean_r is None else f"{item.mean_r:+.2f}R"
+    failed = "、".join(CHECK_NAMES[k] for k in item.failed_checks) or "無"
+    return (f"| {item.name} | {SITUATION_NAMES[item.situation]} | {VERDICT_NAMES[item.verdict]} | "
+            f"{item.trades} | {result} | {failed} |")
+
+
+def card_page(root: Path) -> str:
+    """Show the cards of every finished table. Untested strategies are not listed."""
+    lines = ["""# 適用結果卡
+
+<!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
+
+[回知識庫](../README.md) · [怎麼讀、怎麼更新](../../docs/KNOWLEDGE_BASE_V0_1.md#適用結果卡)
+
+每張卡回答一件事：這套策略在這個週期、這種行情，過去扣掉成本後有沒有用。只有「適合」才可以在研究區試。其他三種和過期的卡，都先不要交易。沒有測過的策略不會出現在這裡。
+"""]
+    for path in CARD_TABLES:
+        table = json.loads((root / path).read_text("utf-8"))
+        found = list(cards(table))
+        counts = " · ".join(
+            f"{name} {sum(c.verdict == key for c in found)}" for key, name in VERDICT_NAMES.items())
+        first = found[0]
+        lines += [f"## 對照表 {table['version']}", "",
+                  f"{counts}。計算日 {first.calculated_on}，{first.review_by} 後過期。"
+                  f"[資料](../../{path}) · [測試報告](../../{table['report']})", ""]
+        for period, rows in table["periods"].items():
+            years = rows["learning_years"]
+            lines += [f"### {period}", "",
+                      f"{rows['provider']}，{rows['coins']} 個幣，{years[0][:10]} 到 {years[-1][:10]}（不含）。",
+                      "", "| 策略 | 行情 | 結論 | 交易 | 平均每筆 | 沒過的項目 |",
+                      "| --- | --- | --- | ---: | ---: | --- |"]
+            lines += [card_line(c) for s in SITUATIONS for c in found
+                      if c.period == period and c.situation == s]
+            lines.append("")
+    return "\n".join(lines)
+
+
 def outputs(root: Path) -> dict[Path, str]:
     entries = load_entries(root)
     base = root / "knowledge"
@@ -670,6 +733,7 @@ def outputs(root: Path) -> dict[Path, str]:
         files[study / f"{group['id']}.md"] = study_page(group, entries, guide, notes)
     files[study / "features.md"] = feature_page(features, entries, guide)
     files.update(atlas_outputs(root, entries))
+    files[base / "cards" / "README.md"] = card_page(root)
     return files
 
 

@@ -5,7 +5,7 @@ import unittest
 from crypto_autopilot.knowledge.bars import Bars
 from crypto_autopilot.knowledge.rules import plans, replay, signals
 from crypto_autopilot.models import Candle
-from tests.test_knowledge_base_v0_1 import ENTRIES, HOUR, path_candles, random_candles
+from tests.test_knowledge_base_v0_1 import ENTRIES, HOUR, context, path_candles, random_candles
 
 STRATEGIES = {k: e for k, e in ENTRIES.items() if e["kind"] == "STRATEGY"}
 OPPOSITE = {"LONG": "SHORT", "SHORT": "LONG"}
@@ -37,14 +37,16 @@ def run(name: str, rows: list[tuple[float, float, float, float]]) -> list[tuple[
 
 class EveryStrategyTests(unittest.TestCase):
     def test_every_strategy_gives_plans_in_both_directions(self) -> None:
-        bars = Bars(random_candles(31, 9000))
+        candles = random_candles(31, 9000)
+        bars = Bars(candles, **context(candles))
         for name, entry in STRATEGIES.items():
             with self.subTest(strategy=name):
                 self.assertEqual({p.direction for p in plans(entry, bars)}, {"LONG", "SHORT"})
 
     def test_the_short_side_is_the_long_side_upside_down(self) -> None:
         candles = random_candles(32, 5000)
-        up, down = Bars(shifted(candles, False)), Bars(shifted(candles, True))
+        up = Bars(shifted(candles, False), **context(candles))
+        down = Bars(shifted(candles, True), **context(candles, upside_down=True))
         for name, entry in STRATEGIES.items():
             with self.subTest(strategy=name):
                 ours = {(s.index, s.direction) for s in signals(entry, up)}
