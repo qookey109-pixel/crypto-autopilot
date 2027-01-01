@@ -37,6 +37,16 @@
 - 這是 crypto 10/6 自己定下的研究定義，不在你給的網站裡。沒有測過能不能賺錢。
 - 紀錄：[docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md](../../../docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md)
 
+## 用在加密貨幣要注意
+
+**待驗證的變化版：掃過昨日低點後收復開盤價。** 和本條的差別是用前一天的高低點，還要收復當日開盤價。做多的寫法如下，做空相反：
+
+- **背景：** 日線的轉折高點和低點都墊高。
+- **進場：** 15 分 K 跌破昨日低點後 4 根內，收盤同時高於昨日低點和當日開盤價，再到開盤價掛限價單，4 根內有效。
+- **出場：** 停損在當日低點外一跳，目標是最近的日線轉折，UTC 換日平倉。扣成本後賺賠比不到 2 就不做。
+
+靈感來自 CryptoCred 2019 年的文章，出自專案收到的交易者研究報告，數字多是報告作者自訂，不是本人公開的參數，也沒有附成績。規則檔還不支援限價單，所以只記文字，程式不會算出這個變化版。
+
 ## 來源
 
 - crypto-autopilot：<https://github.com/qookey109-pixel/crypto-autopilot/blob/main/docs/DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md>
