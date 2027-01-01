@@ -47,7 +47,7 @@ def site(tmp_path: Path):
         plans = {"authority": False, "safetyBoundary": SAFE, "status": "READY", "generatedAtMs": NOW,
                  "pricesAtMs": NOW, "coins": [{"id": c, "file": c, "price": 100.5, "market": "PERP"} for c in "ABC"]}
         smart = {"authority": False, "safetyBoundary": SAFE, "status": "READY", "readAtMs": NOW}
-        views = {"LEAGUE": contest(*GOOD), "SCORES": contest(*GOOD), "FIXED": contest(*GOOD),
+        views = {"LEAGUE": contest(*GOOD), "FIXED": contest(*GOOD),
                  "PLANS": plans, "SMART": smart, "PAPER": paper([10_000, 10_000], 0), **views}
         for name, data in views.items():
             path = tmp_path / "data" / f"{checks.FILES[name]}.json"
@@ -135,17 +135,16 @@ def test_checks_the_simulated_account(site) -> None:
 
 def test_a_broken_source_is_named_and_does_not_stop_the_others(site) -> None:
     broken = contest({"id": "a"})
-    check = checks.build(site(LEAGUE=broken, SCORES={"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE},
-                             PAPER={**paper([10_000], 0), "status": "UNVERIFIED"},
+    check = checks.build(site(LEAGUE=broken, PAPER={**paper([10_000], 0), "status": "UNVERIFIED"},
                              FIXED={**contest(*GOOD), "authority": True}), NOW)
-    assert states(check) == {"LEAGUE": "UNREADABLE", "SCORES": "MISSING", "FIXED": "UNREADABLE",
+    assert states(check) == {"LEAGUE": "UNREADABLE", "FIXED": "UNREADABLE",
                              "PLANS": "READY", "PAPER": "UNVERIFIED", "SMART": "READY"}
     assert check["anomalies"] == []
 
 
 def test_data_that_is_gone_is_a_fault_and_not_a_first_result_that_is_awaited(site) -> None:
     empty = {"status": "NOT_BUILT", "authority": False, "safetyBoundary": SAFE}
-    folder = site(SCORES=empty, SMART=empty, LEAGUE=empty)
-    now = states(checks.build(folder, NOW))
-    assert (now["SCORES"], now["SMART"], now["LEAGUE"]) == ("MISSING", "UNREADABLE", "UNREADABLE")
-    assert states(checks.build(folder, NOW + 2 * DAY))["SCORES"] == "UNREADABLE"
+    folder = site(SMART=empty, LEAGUE=empty)
+    first = states(checks.build(folder, START + HOUR))
+    assert (first["LEAGUE"], first["SMART"]) == ("MISSING", "UNREADABLE")
+    assert states(checks.build(folder, NOW))["LEAGUE"] == "UNREADABLE"

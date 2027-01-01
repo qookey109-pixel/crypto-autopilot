@@ -7,7 +7,7 @@
 const SITE_CHECK_HOUR_MS = 60 * 60 * 1000;
 // Name and the hours without an update after which something is wrong.
 const SITE_CHECK_SOURCES = {
-  LEAGUE: ["分析師 PK", 6], SCORES: ["評分模型 PK", 30], FIXED: ["固定策略比較", 6],
+  LEAGUE: ["分析師 PK", 6], FIXED: ["固定策略比較", 6],
   PLANS: ["行情和交易方案", 4], PAPER: ["模擬帳戶", 5], SMART: ["聰明錢動態", 6]
 };
 const SITE_CHECK_BUILD_HOURS = 4;
