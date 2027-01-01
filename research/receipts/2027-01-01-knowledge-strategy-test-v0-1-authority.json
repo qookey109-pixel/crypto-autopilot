@@ -1,0 +1,28 @@
+{
+  "schema": "qookey-knowledge-strategy-test-authority-v0.1",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "approved_on": "2027-01-01",
+  "approval": "The owner was offered this order of work: tidy the knowledge base, then test the untested strategies and the new crypto rules. The owner answered: \"了解 那先整理吧\". The owner's standing instruction is to merge tested pull requests and move on to the next step without waiting. The owner has not commented on the plan's details.",
+  "plan": "config/knowledge_strategy_test_plan_v0_1.json",
+  "workflow": ".github/workflows/strategy-fit-v0-1.yml",
+  "maximum_results": 1,
+  "rerun_allowed_only_if_no_result_was_produced": true,
+  "use": "RESULT_CARDS_IN_THE_RESEARCH_AREA",
+  "platform_limits_checked_on": "2027-01-01",
+  "platform_limits": {
+    "pionex": "10 requests per second and IP address. The run uses 3, and none when nothing passes the first history.",
+    "github_actions": "Standard runners are free in public repositories and a job may last 6 hours. The run stops after 5.5 hours.",
+    "binance_vision": "Public files without a key or a stated request limit. At most 32 files are read at the same time."
+  },
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "validation_year_access",
+    "holdout_access",
+    "r2_access",
+    "parameter_change",
+    "strategy_registration",
+    "formal_paper_account_input",
+    "real_money_order",
+    "live_trading"
+  ]
+}

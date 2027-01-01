@@ -256,12 +256,14 @@ def replay(
     candles: Sequence[Candle] | Bars,
     *,
     cost_fraction_per_side: float = 0.0007,
+    minimum_risk_fraction: float = 0.0,
 ) -> tuple[Trade, ...]:
     """Follow the plans one at a time, so that a rule can be tested on any candles.
 
     Same conventions as the project's backtest: entry at the next open, a gap through the stop
     fills at the open, and a bar that touches both stop and target counts as a loss. The default
-    cost is the project's 5 bps fee and 2 bps slippage. Funding is not included.
+    cost is the project's 5 bps fee and 2 bps slippage. Funding is not included. A plan whose
+    stop is closer than minimum_risk_fraction of the entry is skipped, because costs would eat it.
     """
 
     if cost_fraction_per_side < 0:
@@ -280,6 +282,8 @@ def replay(
         if sign * (price - stop) <= 0:
             continue
         if plan.target is not None and sign * (plan.target - price) <= 0:
+            continue
+        if abs(price - stop) < minimum_risk_fraction * price:
             continue
         risk, limit, trail = abs(price - stop), setup.get("max_hold_bars"), setup.get("trail")
         best = price
