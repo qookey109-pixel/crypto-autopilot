@@ -31,6 +31,18 @@ AUDITS = {
     "account_audit", "sample_audit", "ownership_audit",
     "settlement_audit", "stress_audit", "ensemble_audit",
 }
+ADVANCED = {
+    "regime_filter": 12,
+    "integrity": 15,
+    "price_lead": 12,
+    "uncertainty": 15,
+    "jump_tail": 12,
+    "pair_stats": 12,
+    "perp_rules": 10,
+    "defi_data": 12,
+    "venue_change": 10,
+    "stat_power": 10,
+}
 BASE_RECORDS = {"cluster_loss", "grid_lock", "cost_reversal", "regime_decay"}
 
 
@@ -41,14 +53,15 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         counts = {s["id"]: len(s["items"]) for s in PATHS["sections"]}
         self.assertEqual(counts, {
             **dict.fromkeys(ORIGINAL_SECTIONS, 6), **EXTRA_SECTIONS,
-            **dict.fromkeys(AUDITS, 10), "basics": 53,
+            **dict.fromkeys(AUDITS, 10), **ADVANCED, "basics": 53,
         })
         self.assertEqual(sum(counts[k] for k in ORIGINAL_SECTIONS), 60)
         self.assertEqual(sum(EXTRA_SECTIONS.values()), 215)
         self.assertEqual(sum(counts[k] for k in AUDITS), 60)
-        self.assertEqual(len(TOPICS), 388)
+        self.assertEqual(sum(counts[k] for k in ADVANCED), 120)
+        self.assertEqual(len(TOPICS), 508)
         self.assertEqual(set(TOPICS), set(notes))
-        self.assertIn("26 個主題收錄 335 筆，另有 53 筆基本條目", index)
+        self.assertIn("36 個主題收錄 455 筆，另有 53 筆基本條目", index)
         self.assertEqual(len({t["example"] for t in TOPICS.values()}), len(TOPICS))
         self.assertEqual(len({v[2] for v in notes.values()}), len(notes))
         self.assertEqual(index.count('id="basics"'), 1)
@@ -128,8 +141,9 @@ class KnowledgeStudyPathTests(unittest.TestCase):
                                 if s["id"] in ORIGINAL_SECTIONS or s["id"] in EXTRA_SECTIONS]
         guide = copy.deepcopy(GUIDE)
         _, notes = study_paths(PATHS, GUIDE)
+        recent = AUDITS | set(ADVANCED)
         for group in guide["groups"]:
-            group["topics"] = [t for t in group["topics"] if notes[t["id"]][0] not in AUDITS]
+            group["topics"] = [t for t in group["topics"] if notes[t["id"]][0] not in recent]
         index, old_notes = study_paths(previous, guide)
         self.assertEqual(len(old_notes), 275)
         self.assertIn("共 328 筆研究條目", index)
@@ -140,6 +154,69 @@ class KnowledgeStudyPathTests(unittest.TestCase):
             self.assertIn(f".md#note-{key})", index.split('id="basics"', 1)[1])
         for key, note in old_notes.items():
             self.assertEqual(note, notes[key])
+
+    def test_advanced_research_is_reference_only(self) -> None:
+        previous = copy.deepcopy(PATHS)
+        previous["sections"] = [s for s in previous["sections"] if s["id"] not in ADVANCED]
+        guide = copy.deepcopy(GUIDE)
+        _, notes = study_paths(PATHS, GUIDE)
+        added = {k for k, (slug, _, _) in notes.items() if slug in ADVANCED}
+        self.assertEqual(len(added), 120)
+        for group in guide["groups"]:
+            group["topics"] = [t for t in group["topics"] if t["id"] not in added]
+        index, old_notes = study_paths(previous, guide)
+        self.assertIn("共 388 筆研究條目。26 個主題收錄 335 筆", index)
+        self.assertEqual(old_notes, {k: v for k, v in notes.items() if k not in added})
+        for key in added:
+            with self.subTest(key=key):
+                topic = TOPICS[key]
+                self.assertIn(notes[key][1], {"定義與計算", "待驗證假說"})
+                self.assertTrue(topic["example"].startswith("計算示例｜"))
+                self.assertRegex(topic["example"], r"[0-9]")
+                self.assertGreaterEqual(len(set(topic["refs"])), 2)
+                self.assertTrue(any(GUIDE["sources"][r]["path"].startswith("https://")
+                                    for r in topic["refs"] if r in GUIDE["sources"]))
+        bad = copy.deepcopy(PATHS)
+        section = next(s for s in bad["sections"] if s["id"] == "uncertainty")
+        section["items"][0]["evidence"] = "record"
+        with self.assertRaisesRegex(ValueError, "invalid or duplicate"):
+            study_paths(bad, GUIDE)
+
+    def test_advanced_calculations_cover_all_ten_sections(self) -> None:
+        cases = {
+            "state_prior": f"先驗為{.8 * .1 + .2 * .7:.2f}",
+            "state_horizon": f"＝{.8**2 + .2 * .3:.2f}",
+            "state_hazard": f"{(1 - 1 / 50)**2:.2%}",
+            "wash_round": f"{120 / statistics.mean([40, 60]):g}倍",
+            "wash_echo": f"聯集為{80 + 70 - 60}筆",
+            "lead_is": f"＝{3**2 / (3**2 + 4**2):.0%}",
+            "lead_delay": f"乙早{(100 - 20) - (160 - 90)}毫秒",
+            "cp_rank": f"第{math.ceil(20 * .9)}小值",
+            "cp_aci": f"變為{.10 + .02 * (.10 - 1):.3f}",
+            "ood_prior": f"{8 / (8 + 99):.2%}",
+            "unc_weight": f"{10**2 / (3 + 7**2):.2f}筆",
+            "jump_bv": f"{math.pi / 2 * (2 + 6):.2f}平方基點",
+            "jump_gpd": f"{math.exp(-2 / 2):.2%}",
+            "jump_garch": f"預測{.1 + .15 * 9 + .8 * 4:.2f}",
+            "pair_half": f"{math.log(.5) / math.log(.8):.2f}小時",
+            "pair_universe": f"{math.comb(20, 2) * 2}次檢定",
+            "fund_floor": f"絕對額{20000 * .0004:g}",
+            "index_drop": f"{.5 / (1 - .2):.1%}",
+            "lst_parity": f"{1 - .98 * .97:.2%}",
+            "seq_backlog": f"降到{110 * .8 / 100:.2f}",
+            "venue_twap": f"均價{(90 * 2 + 105 * 8) / 10:g}",
+            "venue_mult": f"等量為{30 * .1 / .25:g}張",
+            "stat_psr": f"{statistics.NormalDist().cdf((.3 - .1) / .1):.2%}",
+            "stat_dsr": f"{statistics.NormalDist().cdf((.3 - .2) / .1):.2%}",
+            "stat_wilson": f"{10 / (10 + 1.96**2):.2%}",
+            "stat_zero": f"{1 - .05**.01:.2%}",
+            "stat_hac": f"標準誤{math.sqrt((4 + 2 * .5 * 2) / 150):g}",
+        }
+        _, notes = study_paths(PATHS, GUIDE)
+        self.assertEqual({notes[k][0] for k in cases}, set(ADVANCED))
+        for key, value in cases.items():
+            with self.subTest(key=key):
+                self.assertIn(value, TOPICS[key]["example"])
 
     def test_research_examples_are_distinct_even_after_normalization(self) -> None:
         for field in ("question", "method", "example", "check"):

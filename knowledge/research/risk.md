@@ -1061,3 +1061,387 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　重複計入同一衝擊會誇大情境損失。
 
 延伸查閱　[BIS｜2020 年 3 月槓桿與追繳](https://www.bis.org/publications/bulletin-2-leverage-and-margin-spirals-fixed-income-markets-during-covid-19-crisis) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-jump_rv"></a>
+
+## 實現變異（Realized variance）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+將連續等距的對數報酬平方相加，保留取樣頻率和報酬單位。
+
+> 計算示例｜三段報酬為1、−2、3基點，實現變異14平方基點。
+
+**核對方式**　比較逐筆、秒級與分鐘級的估值。
+
+**判讀限制**　買賣價彈跳可使高頻估值偏大。
+
+延伸查閱　[Barndorff-Nielsen 與 Shephard｜雙冪變異與跳躍](https://doi.org/10.1093/jjfinec/nbh001) · [SEC｜成交品質的比較基準](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions/frequently-asked-questions-rule-605-regulation-nms)
+
+<a id="note-jump_bv"></a>
+
+## 雙冪變異（Bipower variation）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+採未做小樣本修正的定義，將相鄰絕對報酬乘積加總再乘π÷2。
+
+> 計算示例｜報酬為1、−2、3基點，相鄰乘積和8，雙冪變異約12.57平方基點。
+
+**核對方式**　記錄有無乘以樣本數與相鄰對數之比。
+
+**判讀限制**　相鄰兩段同時跳價會污染連續變異估計。
+
+延伸查閱　[Barndorff-Nielsen 與 Shephard｜雙冪變異與跳躍](https://doi.org/10.1093/jjfinec/nbh001) · [OIC 波動率與選擇權價格](https://www.optionseducation.org/advancedconcepts/volatility-the-greeks)
+
+<a id="note-jump_share"></a>
+
+## 跳躍變異占比（Jump share）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+以實現變異減雙冪變異，負值截為零，再除以正的實現變異。
+
+> 計算示例｜實現變異80、雙冪變異50，估計跳躍占37.5%。
+
+**核對方式**　同列未截斷差值及取樣密度。
+
+**判讀限制**　正差值本身沒有顯著性保證，零變異時比例未定義。
+
+延伸查閱　[Barndorff-Nielsen 與 Shephard｜雙冪變異與跳躍](https://doi.org/10.1093/jjfinec/nbh001) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-jump_gap"></a>
+
+## 中價跳躍與成交跳躍（Midquote check）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+以同時間的買賣中價變化對照最後成交價差異。
+
+> 計算示例｜買99賣101維持不變，成交從99跳至101，中價變化0，成交變化2。
+
+**核對方式**　確認兩次成交均有當時有效的雙邊報價。
+
+**判讀限制**　單側報價失效時中價不能作可靠基準。
+
+延伸查閱　[SEC｜成交品質的比較基準](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions/frequently-asked-questions-rule-605-regulation-nms) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-jump_garch"></a>
+
+## 波動持續性（GARCH persistence）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+標準GARCH一階模型用常數、前期殘差平方及前期變異加權預測下一期變異。
+
+> 計算示例｜常數0.1，衝擊係數0.15，持續係數0.8，殘差平方9、前期變異4，預測4.65。
+
+**核對方式**　核對兩係數和0.95與有限長期變異條件。
+
+**判讀限制**　兩係數和達1時不能使用一般有限無條件變異公式。
+
+延伸查閱　[Bollerslev｜廣義自迴歸條件異質變異](https://doi.org/10.1016/0304-4076%2886%2990063-1) · [預測殘差診斷](https://otexts.com/fpp3/diagnostics.html)
+
+<a id="note-jump_cluster"></a>
+
+## 超限事件去叢集（Runs declustering）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+事先規定至少連續幾期未超限才分成兩次事件，每群保留峰值。
+
+> 計算示例｜要求連續兩期未超限，超限出現在第1、3、7期，合併後共2群。
+
+**核對方式**　改變間隔後比較群數及峰值分布。
+
+**判讀限制**　去叢集不能保證留下的峰值彼此獨立。
+
+延伸查閱　[SciPy｜廣義帕累托分布](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.genpareto.html) · [區塊重抽樣](https://otexts.com/fpp3/bootstrap.html)
+
+<a id="note-jump_gpd"></a>
+
+## 門檻超額分布（Peaks over threshold）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+將損失超過門檻的部分建模。廣義帕累托形狀為零時，條件尾機率為指數衰減。
+
+> 計算示例｜門檻5%，尺度2個百分點，已超限後再多損失2個百分點的機率約36.79%。
+
+**核對方式**　以原始超限比例乘條件機率才得全樣本尾率。
+
+**判讀限制**　極高門檻可能只剩少量尾端資料可估。
+
+延伸查閱　[SciPy｜廣義帕累托分布](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.genpareto.html) · [巴塞爾委員會｜尾端風險諮詢文件](https://www.bis.org/publications/201412-consultation-fundamental-review-trading-book-outstanding-issues.pdf#page=23)
+
+<a id="note-jump_es"></a>
+
+## 尾端平均的存在條件（GPD mean excess）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+廣義帕累托形狀ξ小於1時，平均超額為尺度除以1−ξ。
+
+> 計算示例｜尺度3、形狀0.25，平均超額4，門檻10時條件平均損失14。
+
+**核對方式**　同時報告形狀估計的不確定區間。
+
+**判讀限制**　形狀達1時，該模型沒有有限平均超額。
+
+延伸查閱　[SciPy｜廣義帕累托分布](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.genpareto.html) · [巴塞爾委員會｜尾端風險諮詢文件](https://www.bis.org/publications/201412-consultation-fundamental-review-trading-book-outstanding-issues.pdf#page=23)
+
+<a id="note-jump_joint"></a>
+
+## 下尾相依（Lower tail dependence）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+以各資產自己的低分位數界定尾端，計算甲落尾時乙同時落尾的比例。
+
+> 計算示例｜甲有40次低尾觀察，乙同步落尾14次，有限門檻條件比例35%。
+
+**核對方式**　逐步降低分位數並列有效事件數。
+
+**判讀限制**　單一門檻的比例不能當作極限尾相依係數。
+
+延伸查閱　[statsmodels｜t Copula 尾部相依](https://www.statsmodels.org/stable/generated/statsmodels.distributions.copula.api.StudentTCopula.dependence_tail.html) · [區塊重抽樣](https://otexts.com/fpp3/bootstrap.html)
+
+<a id="note-jump_void"></a>
+
+## 流動性真空（Liquidity vacuum）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+在同側有效報價中找相鄰非空檔的最大價格間距，除以最小跳動。
+
+> 計算示例｜買價100、99.9、99.3，跳動0.1，最大間距6格，中間空5格。
+
+**核對方式**　核對訂單簿是否逐檔或經過價格聚合。
+
+**判讀限制**　訂閱檔數受限時，最深可見檔外的空間未知。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product)
+
+<a id="note-jump_flash"></a>
+
+## 閃崩修復時間（Flash recovery）
+
+**定義與計算** · [回導讀](paths.md#path-jump_tail)
+
+美國 SEC 與 CFTC 對 2010 年 5 月 6 日閃崩的報告可供比對市場與個別商品的復原差異。從低點起算至首次回補指定跌幅比例的時間，未達標保留截尾狀態。
+
+> 計算示例｜由100跌到80，回補九成的價位為98，低點後第45秒首次達到就記45秒。
+
+**核對方式**　將首次觸及與連續維持分開記錄。
+
+**判讀限制**　單一錯價回報足以製造虛假的快速修復。
+
+延伸查閱　[美國 SEC 與 CFTC 的 2010 年閃崩調查](https://www.sec.gov/files/marketevents-report.pdf) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-jump_chain"></a>
+
+## 連鎖清算與跨場時間窗（Cascade timing）
+
+**待驗證假說** · [回導讀](paths.md#path-jump_tail)
+
+按來源時間排列急跌、強制成交及深度抽離，記錄事件的時間精度。
+
+> 計算示例｜清算回報精度1秒，兩場顯示相差300毫秒，無法可靠判定先後。
+
+**核對方式**　對齊不同市場的回報節流和聚合規則。
+
+**判讀限制**　觀測到同步清算不足以識別最早觸發原因。
+
+延伸查閱　[清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [派網強制平倉機制](https://www.pionex.com/blog/zh/%E5%BC%B7%E5%88%B6%E5%B9%B3%E5%80%89/)
+
+<a id="note-oracle_age"></a>
+
+## 預言機報價年齡（Oracle age）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+以評估區塊的時間戳減報價更新時間，對照該饋送的更新政策。
+
+> 計算示例｜區塊時間10000秒，更新時間9700秒，報價年齡300秒。
+
+**核對方式**　檢查更新時間非零且未晚於觀察區塊。
+
+**判讀限制**　剛讀到合約不代表底層價格剛更新。
+
+延伸查閱　[Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference) · [Chainlink｜資料使用責任](https://docs.chain.link/data-feeds/developer-responsibilities)
+
+<a id="note-oracle_trigger"></a>
+
+## 心跳與偏離觸發（Heartbeat and deviation）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+分開最大例行更新間隔與價格相對上次發布值的偏離條件。
+
+> 計算示例｜上次100，參考價100.8，偏離0.8%，假設門檻1%，尚未跨越。
+
+**核對方式**　查饋送文件及鏈上最新一輪更新。
+
+**判讀限制**　尚未達到偏離門檻不保證傳輸服務正常。
+
+延伸查閱　[Chainlink｜資料使用責任](https://docs.chain.link/data-feeds/developer-responsibilities) · [Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference)
+
+<a id="note-oracle_scale"></a>
+
+## 報價精度與倒數（Feed decimals）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+以回傳整數除以10的精度次方，依基礎幣及計價幣方向決定是否取倒數。
+
+> 計算示例｜原值250000000，精度8，價格2.5，反向匯率0.4。
+
+**核對方式**　對照饋送描述與報價資產的代幣精度。
+
+**判讀限制**　零或負報價不適合正價格資產的倒數換算。
+
+延伸查閱　[Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference) · [ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20)
+
+<a id="note-oracle_cross"></a>
+
+## 合成匯率的時差（Cross rate skew）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+兩資產各自對美元報價相除得到交叉價，同時列出兩次更新的時間差。
+
+> 計算示例｜甲2000美元、乙100美元，換算20乙，更新相隔90秒。
+
+**核對方式**　比較直接交叉市場在共同時點的價格。
+
+**判讀限制**　急變時異步組合可能從未在市場同時成立。
+
+延伸查閱　[Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-seq_down"></a>
+
+## L2 排序器中斷（Sequencer downtime）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+依可用性饋送的狀態碼辨識中斷，以起始時間和恢復時間計量停機長度。
+
+> 計算示例｜狀態1自第500秒持續至第860秒，該次中斷360秒。
+
+**核對方式**　確認目標鏈、饋送地址及初始化狀態。
+
+**判讀限制**　排序器停止不代表鏈外參考市場也停止變化。
+
+延伸查閱　[Chainlink｜L2 排序器可用性](https://docs.chain.link/data-feeds/l2-sequencer-feeds) · [Chainlink｜資料使用責任](https://docs.chain.link/data-feeds/developer-responsibilities)
+
+<a id="note-seq_grace"></a>
+
+## 恢復寬限期（Grace period）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+狀態恢復後，以區塊時間扣除本輪狀態開始時間，另查價格資料是否追上。
+
+> 計算示例｜恢復後已過240秒，假設寬限600秒，尚餘360秒。
+
+**核對方式**　剔除尚未初始化的起始時間。
+
+**判讀限制**　寬限結束仍需獨立確認價格有效性。
+
+延伸查閱　[Chainlink｜L2 排序器可用性](https://docs.chain.link/data-feeds/l2-sequencer-feeds) · [Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference)
+
+<a id="note-seq_backlog"></a>
+
+## 恢復積壓與清算估值（Backlog risk）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+以停機前後同一債務量和清算折算率重估抵押覆蓋，隔離報價跳變。
+
+> 計算示例｜抵押價值150跌到110，折算率80%，債務100，健康因子由1.20降到0.88。
+
+**核對方式**　核對恢復期利息和額外擔保品變化。
+
+**判讀限制**　健康因子跨界不等於鏈上已完成清算。
+
+延伸查閱　[Chainlink｜L2 排序器可用性](https://docs.chain.link/data-feeds/l2-sequencer-feeds) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-lst_parity"></a>
+
+## 流動質押憑證的雙層折價（LST discount）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+把封裝層相對質押代幣的折價和質押代幣相對原生幣的折價分開，將兩層剩餘價值比例連乘。
+
+> 計算示例｜按封裝換算率還原後，封裝層折價2%，質押層折價3%，合計折價為1−0.98×0.97＝4.94%。
+
+**核對方式**　同時記錄每份憑證可換的質押單位數，防止重複計入累積獎勵。
+
+**判讀限制**　帳面換算率沒有承諾立即按該價格贖回。
+
+延伸查閱　[Lido｜封裝質押憑證換算](https://docs.lido.fi/contracts/wsteth/) · [Lido｜提款佇列與請領](https://docs.lido.fi/contracts/withdrawal-queue-erc721/)
+
+<a id="note-lst_queue"></a>
+
+## 提款佇列吞吐（Withdrawal throughput）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+以排在前方的待處理數量除以假設每日可完成量，估計固定速度下的排隊時間。
+
+> 計算示例｜前方24000單位，每日完成3000，估計等待8日。
+
+**核對方式**　用近期不同處理速度給出等待範圍。
+
+**判讀限制**　協議暫停或分批結算會使固定速度估計失效。
+
+延伸查閱　[Lido｜提款佇列與請領](https://docs.lido.fi/contracts/withdrawal-queue-erc721/) · [Ethereum｜質押與報酬](https://ethereum.org/staking/)
+
+<a id="note-lst_final"></a>
+
+## 提款完成與可支配餘額（Finalization）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+按請求量分為等待、已確定未領取及已領取，另列確認後可領的實際金額。
+
+> 計算示例｜申請100，60已確定，其中25已領，原請求口徑下仍待領35、待確定40。
+
+**核對方式**　用請求識別碼核對確定及請領事件。
+
+**判讀限制**　確定後可領金額可能與原請求面額不同。
+
+延伸查閱　[Lido｜提款佇列與請領](https://docs.lido.fi/contracts/withdrawal-queue-erc721/) · [以太坊交易欄位](https://ethereum.org/developers/docs/transactions/)
+
+<a id="note-vault_preview"></a>
+
+## 金庫預覽與換算差（ERC-4626）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+同區塊比較理論份額換算與贖回預覽，辨識費用及捨入影響。
+
+> 計算示例｜100份換算105資產，贖回預覽103，兩者差2資產。
+
+**核對方式**　另查最大可贖回份額及實際可用流動性。
+
+**判讀限制**　預覽本身不保證帳戶能贖回指定數量。
+
+延伸查閱　[ERC-4626｜代幣化金庫](https://eips.ethereum.org/EIPS/eip-4626) · [FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/)
+
+<a id="note-vault_cap"></a>
+
+## 金庫退出上限（Maximum redeem）
+
+**定義與計算** · [回導讀](paths.md#path-defi_data)
+
+以持有份額與當下可贖回上限的較小者計算可退出比例。
+
+> 計算示例｜持有500份，上限125份，即時可退出比例25%。
+
+**核對方式**　區分資產單位的提款上限與份額單位的贖回上限。
+
+**判讀限制**　同一區塊不同帳戶可能適用不同限制。
+
+延伸查閱　[ERC-4626｜代幣化金庫](https://eips.ethereum.org/EIPS/eip-4626) · [FSB｜去中心化金融的風險](https://www.fsb.org/2023/02/the-financial-stability-risks-of-decentralised-finance/)

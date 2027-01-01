@@ -1413,3 +1413,355 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　只展示錯過的 +7 會隱去避開的 −6。
 
 延伸查閱　[scikit-learn｜投票與堆疊](https://scikit-learn.org/stable/modules/ensemble.html) · [CFA Institute 績效歸因](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=17)
+
+<a id="note-pair_order"></a>
+
+## 整合階數（Order of integration）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+檢查水準與一階差分是否有單根，明列截距、趨勢與落後期。
+
+> 計算示例｜水準檢定p值0.42，一階差分0.01，在5%下結果與一階整合相容。
+
+**核對方式**　改變合理落後期後比較判定。
+
+**判讀限制**　水準未拒絕單根並不證明一定存在單根。
+
+延伸查閱　[statsmodels｜擴充 Dickey–Fuller 檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html) · [statsmodels｜共整合檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html)
+
+<a id="note-pair_log"></a>
+
+## 對數價差（Log spread）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+使用甲對數價格減截距及乙對數價格乘斜率。斜率對應比例變動的長期關係。
+
+> 計算示例｜乙對數價增2%，斜率1.5，甲對數價增4%，殘差擴大1個百分點。
+
+**核對方式**　核對報價幣、重定面額及對數底數。
+
+**判讀限制**　對數模型的斜率不能直接當作持幣數量比。
+
+延伸查閱　[Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236) · [statsmodels｜共整合檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html)
+
+<a id="note-pair_eg"></a>
+
+## 兩階段共整合檢定（Engle–Granger）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+先估價格長期關係，再用共整合專用臨界值檢定估計殘差的單根。
+
+> 計算示例｜統計量−3.2，假設專用臨界值−3.4，未落入左側拒絕區。
+
+**核對方式**　保存樣本長度、變數數目和趨勢設定。
+
+**判讀限制**　直接套一般單序列ADF臨界值會錯估顯著性。
+
+延伸查閱　[Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236) · [statsmodels｜共整合檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html)
+
+<a id="note-pair_rank"></a>
+
+## 共整合秩（Johansen rank）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+依序檢定秩至多為r的虛無假設，首個未拒絕的秩作為估計。
+
+> 計算示例｜三序列在秩0時拒絕、秩1時未拒絕，估計有1個共整合關係及2個共同趨勢。
+
+**核對方式**　比對跡統計與最大特徵值結果。
+
+**判讀限制**　落後期不足造成的殘差自相關會影響秩判定。
+
+延伸查閱　[statsmodels｜Johansen 秩檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.coint_johansen.html) · [statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html)
+
+<a id="note-pair_half"></a>
+
+## 價差半衰期（Half-life）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+偏離均值的價差符合一階自迴歸且0＜φ＜1時，以ln(0.5)÷ln(φ)求期數。
+
+> 計算示例｜每小時係數0.8，半衰期約3.11小時。
+
+**核對方式**　使用係數區間兩端換算時間範圍。
+
+**判讀限制**　係數達1時沒有有限的幾何回歸半衰期。
+
+延伸查閱　[Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236) · [statsmodels｜擴充 Dickey–Fuller 檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html)
+
+<a id="note-pair_osc"></a>
+
+## 振盪式均值回歸（Oscillatory reversion）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+負的一階係數會使預測偏離交替變號，需分開絕對幅度與首次穿越。
+
+> 計算示例｜初始偏離8，係數−0.5，期望路徑為−4、2、−1。
+
+**核對方式**　比較穿越次數和絕對偏離衰減率。
+
+**判讀限制**　頻繁穿越可能反映報價彈跳，不能推論可實現獲利。
+
+延伸查閱　[statsmodels｜擴充 Dickey–Fuller 檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html) · [SEC｜成交品質的比較基準](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions/frequently-asked-questions-rule-605-regulation-nms)
+
+<a id="note-pair_ecm"></a>
+
+## 誤差修正速度（ECM speed）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+將價差變化對上期偏離迴歸，無其他落後項時，水準係數等於1加修正係數。
+
+> 計算示例｜修正係數−0.2，上期偏離5，預期變化−1，剩餘偏離4。
+
+**核對方式**　區分差分式的係數與水準式的係數。
+
+**判讀限制**　有額外動態項時不能只靠單一係數描述完整路徑。
+
+延伸查閱　[Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236) · [statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html)
+
+<a id="note-pair_asym"></a>
+
+## 回歸方向敏感度（Normalization）
+
+**待驗證假說** · [回導讀](paths.md#path-pair_stats)
+
+交換因變數重估，將兩種斜率轉到同一方向比較。
+
+> 計算示例｜甲對乙斜率2，乙對甲0.4，反向換算為2.5，相差0.5。
+
+**核對方式**　預先指定正規化方向並同列兩套殘差。
+
+**判讀限制**　事後選較顯著方向會增加選擇偏誤。
+
+延伸查閱　[statsmodels｜共整合檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html) · [Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+<a id="note-pair_beta"></a>
+
+## 避險比漂移（Hedge ratio drift）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+在同一新觀測上並列凍結參數與滾動參數的殘差，分解重估造成的位移。
+
+> 計算示例｜截距不動，乙價格50，斜率從1.1升到1.2，甲減乙加權值的殘差下降5。
+
+**核對方式**　保存當時的係數版本與估計終點。
+
+**判讀限制**　把重估後的跳變算為市場收斂會高估回歸。
+
+延伸查閱　[Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236) · [預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html)
+
+<a id="note-pair_z"></a>
+
+## 價差的外樣本標準化（Spread z-score）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+以觀測前凍結的殘差均值與標準差將新殘差標準化。
+
+> 計算示例｜歷史均值2、標準差1.5，當期殘差5，標準分數2。
+
+**核對方式**　比較一般尺度與抗離群尺度的差異。
+
+**判讀限制**　樣本標準差近零時，微小誤差可放大為極端分數。
+
+延伸查閱　[scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html) · [statsmodels｜共整合檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html)
+
+<a id="note-pair_universe"></a>
+
+## 配對搜尋的檢定家族（Pair multiplicity）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+無方向配對使用n乘(n−1)再除以2，另記每對實際嘗試的模型版本。
+
+> 計算示例｜20個商品產生190對，若每對嘗試兩種方向，共380次檢定。
+
+**核對方式**　保存未入選配對和無法估計的原因。
+
+**判讀限制**　共享商品使配對彼此相關，檢定數不等於獨立試驗數。
+
+延伸查閱　[statsmodels｜多重檢定校正](https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html) · [Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+<a id="note-pair_carry"></a>
+
+## 雙腿持有成本（Pair carry）
+
+**定義與計算** · [回導讀](paths.md#path-pair_stats)
+
+將兩腿費用及借貸或資金收支換成同一現金單位，對照價差收斂的毛額。
+
+> 計算示例｜毛額18，兩腿交易成本各4，借貸7，收到資金費2，淨額5。
+
+**核對方式**　逐腿對照持有時間及費用正負號。
+
+**判讀限制**　一腿借貸不可得時，完整配對是假設情境。
+
+延伸查閱　[BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry) · [Bybit｜資金費用結算](https://www.bybit.com/en/help-center/article/Funding-fee-calculation)
+
+<a id="note-stat_psr"></a>
+
+## 機率夏普比率（PSR）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+以樣本夏普減同頻率基準，再除以考慮偏度與峰度的估計標準誤，取標準常態累積機率。
+
+> 計算示例｜基準0.1、估值0.3、標準誤0.1，標準化差2，PSR約97.72%。
+
+**核對方式**　確認峰度採一般峰度或已扣3的超額峰度。
+
+**判讀限制**　短樣本下高階動差不穩定，數值不是未來賺錢的機率。
+
+延伸查閱　[選擇偏誤與夏普比率修正](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf) · [Lo｜夏普比率的統計性質](https://doi.org/10.2469/faj.v58.n4.2453)
+
+<a id="note-stat_dsr"></a>
+
+## 修正夏普比率（Deflated Sharpe Ratio）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+以虛無情境下搜尋所得最大夏普的期望取代固定基準，使用試驗分散程度及有效試驗數估計。
+
+> 計算示例｜假設搜尋基準由0升為0.2，估值0.3、標準誤0.1，標準化差由3降至1，修正機率約84.13%。
+
+**核對方式**　保存所有候選及相關性估計，另列基準敏感度。
+
+**判讀限制**　遺漏失敗試驗會低估搜尋造成的膨脹。
+
+延伸查閱　[選擇偏誤與夏普比率修正](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf) · [Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+<a id="note-stat_auto"></a>
+
+## 夏普跨期換算（Serial correlation）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+對平穩等長報酬，兩期和的變異為單期變異乘2(1＋一階自相關)，均值乘2。
+
+> 計算示例｜單期夏普1，自相關0.25，兩期夏普約1.265，低於獨立假設的1.414。
+
+**核對方式**　長週期須納入各階自共變異及相應權重。
+
+**判讀限制**　報酬分布跨期改變時，平穩換算失去基礎。
+
+延伸查閱　[Lo｜夏普比率的統計性質](https://doi.org/10.2469/faj.v58.n4.2453) · [statsmodels｜異質變異與自相關穩健估計](https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html)
+
+<a id="note-stat_power_n"></a>
+
+## 最小樣本需求（Power analysis）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+已知變異、獨立常態樣本的雙側均值檢定，以臨界值與目標檢定力分位數之和除以標準化效果，再平方上取整作近似。
+
+> 計算示例｜取1.96與0.84，效果0.2，近似需要196筆獨立觀測。
+
+**核對方式**　未知變異時用非中心t分布重新求解。
+
+**判讀限制**　重疊報酬的原始筆數不能當作獨立樣本量。
+
+延伸查閱　[statsmodels｜檢定力與樣本量](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestPower.solve_power.html) · [區塊重抽樣](https://otexts.com/fpp3/bootstrap.html)
+
+<a id="note-stat_mde"></a>
+
+## 最小可偵測效果（MDE）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+在固定顯著水準與檢定力下，以分位數之和乘標準差再除以樣本量平方根估算可辨幅度。
+
+> 計算示例｜分位數和2.8、標準差5%、樣本400，最小可偵測效果約0.7個百分點。
+
+**核對方式**　將可偵測幅度與研究上有意義的最小差異比較。
+
+**判讀限制**　未達顯著不能排除更小的真實效果。
+
+延伸查閱　[statsmodels｜檢定力與樣本量](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestPower.solve_power.html) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-stat_wilson"></a>
+
+## 命中率的威爾遜區間（Wilson interval）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+反解二項比例的分數檢定，用修正中心與半寬避免極端命中率出現零寬區間。
+
+> 計算示例｜10次全中，取1.96，95%下界為10÷(10＋1.96²)，約72.25%。
+
+**核對方式**　同列成功數、總數及單雙側設定。
+
+**判讀限制**　大量同源訊號違反獨立二項試驗假設。
+
+延伸查閱　[statsmodels｜比例信賴區間](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html) · [scikit-learn 分類與迴歸評估](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+<a id="note-stat_zero"></a>
+
+## 零次失敗的風險上界（Rule of three）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+在獨立且同失敗率的假設下，零失敗的單側95%精確上界為1−(0.05)^(1/n)。
+
+> 計算示例｜100次無失敗，上界約2.95%，簡化估計3÷100為3%。
+
+**核對方式**　按相同暴露長度重新定義一次試驗。
+
+**判讀限制**　未回報的失敗若被剔除，零事件上界不可信。
+
+延伸查閱　[statsmodels｜比例信賴區間](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-stat_hac"></a>
+
+## 自相關穩健標準誤（Newey–West）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+以Bartlett權重合併各階樣本自共變異，長期變異除以樣本量後開根號估計均值標準誤。
+
+> 計算示例｜零階4、一階2，截到一階且權重0.5，長期變異6，150筆的標準誤0.2。
+
+**核對方式**　列出頻率、截斷階數及是否做小樣本修正。
+
+**判讀限制**　不規則時間間隔會改變相同落後階的實際意義。
+
+延伸查閱　[statsmodels｜異質變異與自相關穩健估計](https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html) · [Lo｜夏普比率的統計性質](https://doi.org/10.2469/faj.v58.n4.2453)
+
+<a id="note-stat_bh"></a>
+
+## 錯誤發現率控制（Benjamini–Hochberg）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+將p值升序排列，找最大符合p值不大於排名乘目標率除以總數的位置，拒絕至該排名。
+
+> 計算示例｜四值0.01、0.02、0.06、0.2，目標5%，第2位界線0.025，前2項通過。
+
+**核對方式**　列出完整檢定家族及依賴假設。
+
+**判讀限制**　任意相依時原始BH控制條件未必成立。
+
+延伸查閱　[statsmodels｜多重檢定校正](https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html) · [Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+<a id="note-stat_equiv"></a>
+
+## 等效性檢定（TOST）
+
+**定義與計算** · [回導讀](paths.md#path-stat_power)
+
+事前指定可忽略差異的上下界，兩個單側檢定都拒絕才支持等效。
+
+> 計算示例｜各側顯著水準5%，90%信賴區間為−0.2至0.3，完全位於預設±0.5內。
+
+**核對方式**　確認區間與兩側檢定使用相同估計模型。
+
+**判讀限制**　事後放寬等效界線會使結論失去預設意義。
+
+延伸查閱　[statsmodels｜兩個單側等效性檢定](https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_ind.html) · [statsmodels｜檢定力與樣本量](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestPower.solve_power.html)

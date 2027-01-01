@@ -17,9 +17,9 @@
 
 ## 按主題查研究條目
 
-[研究實例導讀](../knowledge/research/paths.md) 可直接查 388 筆研究條目。26 個主題有 335 筆，另有 53 筆[基本條目](../knowledge/research/paths.md#basics)。這些內容來自同一份研究索引，不重複計數，也不增加交易規則。
+[研究實例導讀](../knowledge/research/paths.md) 可直接查 508 筆研究條目。36 個主題有 455 筆，另有 53 筆[基本條目](../knowledge/research/paths.md#basics)。這些內容來自同一份研究索引，不重複計數，也不增加交易規則。
 
-原有主題包含主力行為、SMC、訂單流、選幣、預測、既有研究案例、威科夫、市場廣度、選擇權與總體事件。下表列出其餘十六個主題。
+原有主題包含主力行為、SMC、訂單流、選幣、預測、既有研究案例、威科夫、市場廣度、選擇權與總體事件。下表列出其餘二十六個主題。
 
 | 主題 | 筆數 | 適合查什麼 |
 | --- | ---: | --- |
@@ -39,6 +39,18 @@
 | [合約單位、擔保與清算差額](../knowledge/research/paths.md#path-settlement_audit) | 10 | 先把張數、幣量與抵押價值換算清楚，再追蹤接管、平倉和差額分擔。 |
 | [危機下的現金缺口與連鎖風險](../knowledge/research/paths.md#path-stress_audit) | 10 | 沿著支付時限、擔保要求與可變現資產追查缺口，用反向壓力測試檢查臨界條件。 |
 | [模型監測與投票比較](../knowledge/research/paths.md#path-ensemble_audit) | 10 | 先檢查資料切分與上線輸入，再比較單一模型、票數多數決及平均機率。 |
+| [市場狀態轉換與即時辨識](../knowledge/research/paths.md#path-regime_filter) | 12 | 用當下資訊估計隱藏狀態，分開記錄轉換、觀測更新和警報。 |
+| [洗量與委託異常的證據界線](../knowledge/research/paths.md#path-integrity) | 15 | 用成交、委託、時間戳和對照市場區分異常現象與可能原因。 |
+| [跨市場價格發現](../knowledge/research/paths.md#path-price_lead) | 12 | 以同步規格、共同價格與衝擊傳遞研究誰先反映資訊。 |
+| [AI 預測可信度與未知情境](../knowledge/research/paths.md#path-uncertainty) | 15 | 區分資料噪音、模型分歧、分布外輸入與區間覆蓋。 |
+| [極端行情與流動性中斷](../knowledge/research/paths.md#path-jump_tail) | 12 | 區分跳躍、持續高波動、尾部共振及訂單簿缺口。 |
+| [統計套利與共整合條件](../knowledge/research/paths.md#path-pair_stats) | 12 | 以序列的整合階數、長期殘差及修正速度評估配對假說。 |
+| [永續合約費率與指數異動](../knowledge/research/paths.md#path-perp_rules) | 10 | 將估計費率、適用上下限、結算排程與價格指數分層核對。 |
+| [DeFi 報價、排序器與提款風險](../knowledge/research/paths.md#path-defi_data) | 12 | 沿報價時間、鏈上狀態、憑證換算及贖回流程核對資產可用性。 |
+| [交易規則、遷移與終止交易](../knowledge/research/paths.md#path-venue_change) | 10 | 以公告、實際生效時間、持倉終止和入帳時點還原商品規則。 |
+| [量化研究可信度與樣本需求](../knowledge/research/paths.md#path-stat_power) | 10 | 區分效果大小、估計不確定性、搜尋代價與檢定力。 |
+
+以上最後十個主題共 120 筆。「計算示例」採假設數值，文獻與交易場所文件用來說明方法或制度。實際費率、合約限制與資料更新條件應查當時有效的版本。個別處分與市場事件只供背景查閱，不新增專案驗證結果。
 
 [主題索引](../knowledge/research/paths.json) 保存範圍、情境與判讀限制。每筆的 `sections[].items[].topic` 對應研究索引的 `groups[].topics[].id`。標題、方法、算例、核對方式及來源只保存在研究索引。`refs` 指向來源或既有規則。`basics` 沿用六類原始順序和既有的 `#basics` 連結。舊版索引缺少這個分組時仍可讀取。
 

@@ -679,3 +679,435 @@ P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央�
 **判讀限制**　一般隨機交叉驗證不保證時間順序，標籤跨界仍須排除。
 
 延伸查閱　[scikit-learn｜堆疊模型與樣本外預測](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingClassifier.html) · [預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html)
+
+<a id="note-state_prior"></a>
+
+## 隱馬可夫模型的預測機率（HMM）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+將上期各狀態機率乘上轉入高波動的條件機率再加總。
+
+> 計算示例｜低、高波動權重為0.8、0.2，轉高機率為0.1、0.7，下一期高波動先驗為0.22。
+
+**核對方式**　逐列確認轉移矩陣合計為1。
+
+**判讀限制**　矩陣若以未來資料擬合，先驗已受後見資訊影響。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [Hamilton｜經濟時間序列的狀態轉換](https://doi.org/10.2307/1912559)
+
+<a id="note-state_filter"></a>
+
+## 濾波機率（Filtered probability）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+將各狀態先驗乘當期觀測似然，再除以全部加權似然之和。
+
+> 計算示例｜兩狀態先驗相同，高波動下觀測似然為低波動的3倍，高波動後驗為75%。
+
+**核對方式**　只用該期收盤前已收到的輸入重算。
+
+**判讀限制**　兩側似然均為零時須檢查分布或數值下溢。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json)
+
+<a id="note-state_smooth"></a>
+
+## 平滑修訂幅度（Smoothing revision）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+同一時點以全段平滑機率減去即時濾波機率，量化未來觀測帶來的修訂。
+
+> 計算示例｜原判斷0.35，事後升為0.82，修訂47個百分點。
+
+**核對方式**　固定參數再逐步延長可見樣本。
+
+**判讀限制**　若同時重新估參，差值還包含模型改版效果。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+<a id="note-state_spell"></a>
+
+## 狀態平均停留期（Expected duration）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+齊次一階鏈中，自留機率為p，含起始期的平均長度為1÷(1−p)。
+
+> 計算示例｜每小時自留率0.875，平均停留8小時。
+
+**核對方式**　分開完整區段與尚未結束的區段。
+
+**判讀限制**　自留率隨停留時間改變時，幾何分布假設失效。
+
+延伸查閱　[Hamilton｜經濟時間序列的狀態轉換](https://doi.org/10.2307/1912559) · [Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626)
+
+<a id="note-state_horizon"></a>
+
+## 多期狀態轉移（Transition power）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+以矩陣連乘計算跨期終點機率，保留離開又返回的路徑。
+
+> 計算示例｜高轉高0.8，低轉高0.3，從高開始兩期後仍高的機率為0.64＋0.06＝0.70。
+
+**核對方式**　與連續兩期都高的0.64分列。
+
+**判讀限制**　期間若有制度切換，不能重用單一矩陣。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [Hamilton｜經濟時間序列的狀態轉換](https://doi.org/10.2307/1912559)
+
+<a id="note-state_mix"></a>
+
+## 狀態切換迴歸（Markov switching regression）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+各狀態條件均值按預測權重加總，保留各自截距與斜率。
+
+> 計算示例｜兩狀態預測為−2%及1%，權重各三成與七成，合成期望為0.1%。
+
+**核對方式**　將加權值與只選最大權重的結果並列。
+
+**判讀限制**　不同預測期限的均值不可直接混合。
+
+延伸查閱　[Hamilton｜經濟時間序列的狀態轉換](https://doi.org/10.2307/1912559) · [多模型預測合併](https://otexts.com/fpp3/combinations.html)
+
+<a id="note-state_align"></a>
+
+## 隱狀態標籤對齊（Label switching）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+按訓練窗內的條件波動排序，為每次重估建立狀態代號對照。
+
+> 計算示例｜舊模型狀態1波動4%，新版狀態1為1%、狀態2為4%，高波動代號轉成2。
+
+**核對方式**　保存排序前後代號及估計誤差。
+
+**判讀限制**　兩狀態波動重疊時，強行排序可能製造假切換。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [Hamilton｜經濟時間序列的狀態轉換](https://doi.org/10.2307/1912559)
+
+<a id="note-state_entropy"></a>
+
+## 狀態熵（State entropy）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+對各正機率計算負的機率乘以二底對數再加總，描述分類分散程度。
+
+> 計算示例｜兩類各半為1 bit，完全確定一類為0 bit。
+
+**核對方式**　狀態數不同時除以最大熵再比較。
+
+**判讀限制**　低熵只能表示模型集中，無法證明分類正確。
+
+延伸查閱　[Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626) · [機率校準與可靠度圖](https://scikit-learn.org/stable/modules/calibration.html)
+
+<a id="note-state_cusum"></a>
+
+## 單側累積和（CUSUM）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+將前值加標準化殘差再減參考漂移量，負值歸零，追蹤持續上移。
+
+> 計算示例｜起值0，殘差1、−1、2，每步扣0.5，路徑為0.5、0、1.5。
+
+**核對方式**　下移另用反號序列，記錄首次越界時刻。
+
+**判讀限制**　基準波動被異常段污染會縮小標準化偏差。
+
+延伸查閱　[NIST｜累積和管制圖](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm) · [預測殘差診斷](https://otexts.com/fpp3/diagnostics.html)
+
+<a id="note-state_arl"></a>
+
+## 平均警報間隔（Average run length）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+在無轉換的對照序列上計算每次重置至誤報的長度，再取平均。
+
+> 計算示例｜三次完整等待期40、70、100根，平均70根。
+
+**核對方式**　另列觀察結束仍無警報的截尾段。
+
+**判讀限制**　忽略長期未觸發的樣本會低估等待時間。
+
+延伸查閱　[NIST｜累積和管制圖](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm) · [區塊重抽樣](https://otexts.com/fpp3/bootstrap.html)
+
+<a id="note-state_hazard"></a>
+
+## 線上變點危險率（BOCPD hazard）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+危險率指區段已存續到當下時，下一步重置的先驗機率。固定危險率對應幾何段長。
+
+> 計算示例｜平均段長50根時，每步重置先驗為2%，連續兩步都不重置為96.04%。
+
+**核對方式**　與觀測更新後的短段機率分開保存。
+
+**判讀限制**　把先驗危險率當作已發生變點的證據會誤報。
+
+延伸查閱　[Adams 與 MacKay｜線上變點偵測](https://arxiv.org/abs/0710.3742) · [市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json)
+
+<a id="note-state_run"></a>
+
+## 變點後段長分布（Run length posterior）
+
+**定義與計算** · [回導讀](paths.md#path-regime_filter)
+
+保留不同起點的後驗權重，將近期段長的機率相加衡量短段支持度。
+
+> 計算示例｜段長0、1、2各占0.05、0.15、0.18，未滿3期合計38%。
+
+**核對方式**　檢查截斷長尾時丟失的機率質量。
+
+**判讀限制**　短段權重沒有提供新狀態的漲跌方向。
+
+延伸查閱　[Adams 與 MacKay｜線上變點偵測](https://arxiv.org/abs/0710.3742) · [Rabiner｜隱馬可夫模型](https://doi.org/10.1109/5.18626)
+
+<a id="note-cp_rank"></a>
+
+## 分割共形預測（Split conformal）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+模型凍結後，以獨立校準集絕對殘差由小至大排序，取向上取整的(n＋1)(1−α)順位。
+
+> 計算示例｜19筆校準值、目標90%，取第18小值，半徑若為4，中心100的區間為96至104。
+
+**核對方式**　核對校準標籤均已到期且未用於調參。
+
+**判讀限制**　樣本不具交換性時，標準有限樣本保證不可直接沿用。
+
+延伸查閱　[Angelopoulos 與 Bates｜共形預測](https://arxiv.org/abs/2107.07511) · [預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html)
+
+<a id="note-cp_small"></a>
+
+## 有限樣本覆蓋極限（Finite sample resolution）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+若所需順位超出校準筆數，標準加無窮大分數的做法會給出無界區間。
+
+> 計算示例｜9筆資料要求95%，向上取整後為第10位，沒有第10個有限殘差。
+
+**核對方式**　區分無界結果與程式遺漏值。
+
+**判讀限制**　硬取最大殘差會改變宣稱的覆蓋保證。
+
+延伸查閱　[Angelopoulos 與 Bates｜共形預測](https://arxiv.org/abs/2107.07511) · [預測區間與分布](https://otexts.com/fpp3/prediction-intervals.html)
+
+<a id="note-cp_cqr"></a>
+
+## 共形分位數迴歸（CQR）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+校準分數取下界減實值與實值減上界的較大者，再用其校準分位數調整兩端。
+
+> 計算示例｜原區間90至110，實值113的分數為3，整批修正值若為2，新區間為88至112。
+
+**核對方式**　分開單筆分數與全體校準順位。
+
+**判讀限制**　分位數上下界交叉時先檢查模型輸出。
+
+延伸查閱　[Romano 等｜共形分位數迴歸](https://arxiv.org/abs/1905.03222) · [機率預測與區間評分](https://otexts.com/fpptr/distaccuracy.html)
+
+<a id="note-cp_scale"></a>
+
+## 尺度化不符合度（Scaled nonconformity）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+以絕對誤差除以事前可見的正尺度，在新樣本用當期尺度還原區間。
+
+> 計算示例｜校準分位數1.5，兩筆尺度為2與6，半寬各3與9。
+
+**核對方式**　尺度下限只由訓練資料決定。
+
+**判讀限制**　若尺度使用預測後的實現波動，會低估困難樣本。
+
+延伸查閱　[Angelopoulos 與 Bates｜共形預測](https://arxiv.org/abs/2107.07511) · [scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html)
+
+<a id="note-cp_group"></a>
+
+## 分組共形覆蓋（Mondrian conformal）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+先固定可觀測的市場分組，校準時只用同組分數估計各自順位。
+
+> 計算示例｜同為九成目標，平靜組99筆取第90位，急變組19筆取第18位。
+
+**核對方式**　公布每組筆數及無法校準的組別。
+
+**判讀限制**　按事後最大跌幅分組無法在預測時選擇區間。
+
+延伸查閱　[Angelopoulos 與 Bates｜共形預測](https://arxiv.org/abs/2107.07511) · [市場狀態與對照設計](../../config/market_state_strategy_selection_plan_v0_1.json)
+
+<a id="note-cp_aci"></a>
+
+## 調適共形更新（ACI）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+用目前錯失率參數加上步長乘以目標錯失率與超界指標之差，逐期調整。
+
+> 計算示例｜當前0.10，步長0.02，目標0.10，超界一次後變為0.082。
+
+**核對方式**　保留邊界處理與標籤實際到達順序。
+
+**判讀限制**　長期平均錯失控制不保證每個時點都達標。
+
+延伸查閱　[Gibbs 與 Candès｜分布轉換下的調適共形推論](https://arxiv.org/abs/2106.00170) · [Google｜資料與預測監測](https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring)
+
+<a id="note-cp_set"></a>
+
+## 分類預測集合（Prediction set）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+以1減各類機率作候選分數，保留不超過校準門檻的類別。
+
+> 計算示例｜漲、平、跌機率0.55、0.35、0.10，門檻0.7時保留漲與平兩類。
+
+**核對方式**　同時追蹤空集合比例和平均集合大小。
+
+**判讀限制**　集合含兩類不表示兩類等機率。
+
+延伸查閱　[Angelopoulos 與 Bates｜共形預測](https://arxiv.org/abs/2107.07511) · [scikit-learn 分類與迴歸評估](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+<a id="note-ood_max"></a>
+
+## 最大類別機率的分布外偵測（MSP）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+以1減最大類別機率作異常分數，比較已知環境和未見環境的分數分布。
+
+> 計算示例｜最大機率0.96時異常分數0.04，遇新商品仍可能過度自信。
+
+**核對方式**　用未參與門檻選擇的商品測量漏報。
+
+**判讀限制**　低異常分數不能證明輸入來自訓練分布。
+
+延伸查閱　[Hendrycks 與 Gimpel｜分布外資料基準](https://arxiv.org/abs/1610.02136) · [機率校準與可靠度圖](https://scikit-learn.org/stable/modules/calibration.html)
+
+<a id="note-ood_dist"></a>
+
+## 特徵距離（Mahalanobis distance）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+用訓練均值中心化向量，以訓練共變異矩陣的逆計算平方距離。
+
+> 計算示例｜兩個不相關標準化偏差為3和4，平方距離25，距離5。
+
+**核對方式**　檢查矩陣條件數和正則化強度。
+
+**判讀限制**　多峰分布的低密度中心也可能距離很小。
+
+延伸查閱　[SciPy｜馬氏距離](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.mahalanobis.html) · [Hendrycks 與 Gimpel｜分布外資料基準](https://arxiv.org/abs/1610.02136) · [scikit-learn 資料洩漏與前處理](https://scikit-learn.org/stable/common_pitfalls.html)
+
+<a id="note-ood_prior"></a>
+
+## 分布外警報的基率（OOD prevalence）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+固定偵測率與誤報率，用部署環境的異常比例換算警報精確率。
+
+> 計算示例｜1000筆中異常10筆，抓到8筆且正常誤報99筆，警報精確率約7.48%。
+
+**核對方式**　按新幣與既有幣分列警報來源。
+
+**判讀限制**　平衡測試集的精確率不能直接搬到罕見事件。
+
+延伸查閱　[Hendrycks 與 Gimpel｜分布外資料基準](https://arxiv.org/abs/1610.02136) · [scikit-learn 分類與迴歸評估](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+<a id="note-unc_noise"></a>
+
+## 資料不確定性（Aleatoric uncertainty）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+對相同輸入下各模型預測的條件變異數取加權平均，估計模型內噪音。
+
+> 計算示例｜兩個等權模型標準差分別2與4，平均條件變異數為10。
+
+**核對方式**　先平方再平均，保留原單位的平方。
+
+**判讀限制**　模型誤設也可能把系統偏差吸收到噪音項。
+
+延伸查閱　[Kendall 與 Gal｜資料與模型不確定性](https://arxiv.org/abs/1703.04977) · [Lakshminarayanan 等｜深度集成預測不確定性](https://arxiv.org/abs/1612.01474)
+
+<a id="note-unc_model"></a>
+
+## 模型不確定性（Epistemic uncertainty）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+以各成員條件均值相對集成均值的加權平方差量化模型間分歧。
+
+> 計算示例｜兩模型等權預測98和102，集成均值100，模型間變異數4。
+
+**核對方式**　檢查訓練資料、架構與初始值的多樣性。
+
+**判讀限制**　同一模型的副本無法涵蓋結構性錯誤。
+
+延伸查閱　[Lakshminarayanan 等｜深度集成預測不確定性](https://arxiv.org/abs/1612.01474) · [Kendall 與 Gal｜資料與模型不確定性](https://arxiv.org/abs/1703.04977)
+
+<a id="note-unc_total"></a>
+
+## 混合預測總變異（Total variance）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+將平均條件變異數與條件均值的變異數相加，得到混合分布的總變異數。
+
+> 計算示例｜模型內變異9，模型間變異7，合計16，總標準差4。
+
+**核對方式**　以二階動差減均值平方獨立核算。
+
+**判讀限制**　混合分布可能有多峰，單一標準差無法還原尾部。
+
+延伸查閱　[Lakshminarayanan 等｜深度集成預測不確定性](https://arxiv.org/abs/1612.01474) · [多模型預測合併](https://otexts.com/fpp3/combinations.html)
+
+<a id="note-unc_weight"></a>
+
+## 重要性加權有效樣本（Weight ESS）
+
+**定義與計算** · [回導讀](paths.md#path-uncertainty)
+
+以權重總和平方除以平方權重總和，衡量重加權後的集中程度。
+
+> 計算示例｜四個權重1、1、1、7，有效樣本約1.92筆。
+
+**核對方式**　與最大權重占比及截尾版本比較。
+
+**判讀限制**　新環境完全落在舊資料支撐範圍外時，加權不能補出樣本。
+
+延伸查閱　[Kong 等｜重要性加權與有效樣本量](https://doi.org/10.1080/01621459.1994.10476469) · [Google｜資料與預測監測](https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring)
+
+<a id="note-unc_reentry"></a>
+
+## 模型失效後的獨立複驗（Revalidation）
+
+**待驗證假說** · [回導讀](paths.md#path-uncertainty)
+
+分離發現失效、修訂校準和鎖定後複驗三段，按標籤可見日計數。
+
+> 計算示例｜30筆複驗預測有6筆未到期，已到期24筆中21筆落入區間，暫時覆蓋87.5%。
+
+**核對方式**　連同未到期清單及原基準的同窗結果保存。
+
+**判讀限制**　用複驗段反覆選門檻會使該段失去獨立性。
+
+延伸查閱　[預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)

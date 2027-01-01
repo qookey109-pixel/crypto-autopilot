@@ -6,7 +6,7 @@
 
 ## 按主題查
 
-[研究導讀（388 筆條目）](research/paths.md) · [主題索引](research/paths.json)
+[研究導讀（508 筆條目）](research/paths.md) · [主題索引](research/paths.json)
 
 可從[基本條目](research/paths.md#basics)、[回測反例](research/paths.md#path-sample_audit)、[清算差額](research/paths.md#path-settlement_audit)或[模型投票](research/paths.md#path-ensemble_audit)開始。每筆列出核對方式與判讀限制。
 
@@ -26,11 +26,11 @@
 
 | 主題 | 條目數 | 從這裡開始 |
 | --- | ---: | --- |
-| [機器學習與量化預測](research/prediction.md) | 42 | 從一根已收盤的 K 線到一筆可驗證的預測，先分清輸入、答案和真正可得的收益。 |
-| [交易執行與成交模擬](research/execution.md) | 37 | 逐步重建委託、成交、撤單與費用。以下為比較用假設，不會變更專案的模擬成交設定。 |
-| [資金與風險管理](research/risk.md) | 66 | 區分看錯一次、幾筆同向持倉及整段資產曲線的損失。數字只供驗算，不設定風險參數。 |
-| [市場結構與事件分析](research/market.md) | 122 | 同一段走勢可以有不同的解釋。把交易日界線、觀察時點、分母和資料來源寫清楚。 |
-| [回測與統計驗證](research/validation.md) | 88 | 保留當時可取得的資訊，事先定義比較基準和試驗次數，讓結果能重算。 |
+| [機器學習與量化預測](research/prediction.md) | 69 | 從一根已收盤的 K 線到一筆可驗證的預測，先分清輸入、答案和真正可得的收益。 |
+| [交易執行與成交模擬](research/execution.md) | 62 | 逐步重建委託、成交、撤單與費用。以下為比較用假設，不會變更專案的模擬成交設定。 |
+| [資金與風險管理](research/risk.md) | 90 | 區分看錯一次、幾筆同向持倉及整段資產曲線的損失。數字只供驗算，不設定風險參數。 |
+| [市場結構與事件分析](research/market.md) | 144 | 同一段走勢可以有不同的解釋。把交易日界線、觀察時點、分母和資料來源寫清楚。 |
+| [回測與統計驗證](research/validation.md) | 110 | 保留當時可取得的資訊，事先定義比較基準和試驗次數，讓結果能重算。 |
 | [失敗案例與失效條件](research/failures.md) | 33 | 從症狀找到應查的資料。標明「專案紀錄」的數字來自既有研究，其餘為教學算例。未通過的結果維持原判。 |
 
 [43 欄模型輸入對照](research/features.md) · [規則索引](index.json) · [研究索引](research/index.json) · [格式與使用說明](../docs/KNOWLEDGE_BASE_V0_1.md)

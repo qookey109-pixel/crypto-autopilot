@@ -597,3 +597,403 @@
 **判讀限制**　示範平均方式不可視為所有合約的交割規格。
 
 延伸查閱　[Bybit 線性合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract) · [Bybit｜清算流程與保證金模式](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)
+
+<a id="note-wash_owner"></a>
+
+## 同控制人撮合占比（Wash trading）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+美國 CFTC 於 2021 年公布 Coinbase 處分，區分交易回報問題與前員工的洗量行為。只在有可核實控制關係時，將雙方受同一控制的成交量除以可辨識成交量。
+
+> 計算示例｜總量1000，可辨識600，同控制量30，已辨識部分占5%，其餘400未知。
+
+**核對方式**　逐筆按成交編號去重，另報身分覆蓋率。
+
+**判讀限制**　帳戶同屬託管平台不代表同一受益人。
+
+延伸查閱　[CFTC｜2021 年 Coinbase 交易回報與洗量處分](https://www.cftc.gov/PressRoom/PressReleases/8369-21) · [Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
+
+<a id="note-wash_cycle"></a>
+
+## 往返成交與淨庫存（Round trip）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+在同一受益帳戶群比較買賣總量和淨部位變動，排除轉帳。
+
+> 計算示例｜買入510、賣出490，總量1000、淨增20，淨變動僅占2%。
+
+**核對方式**　與相同流動性條件下的造市帳戶比較。
+
+**判讀限制**　低淨變動也可能來自正常雙邊造市。
+
+延伸查閱　[Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html)
+
+<a id="note-wash_digit"></a>
+
+## 首位數偏離（First significant digit）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+比較正成交額首個非零數字的頻率與適用的參考分布。
+
+> 計算示例｜若跨多個量級且適用Benford分布，首位為1的比例約30.1%，千筆約301筆。
+
+**核對方式**　按最小金額和幣對切分後重算。
+
+**判讀限制**　價格或數量集中在窄幅時，首位數基準不適用。
+
+延伸查閱　[Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product)
+
+<a id="note-wash_round"></a>
+
+## 整數成交聚集（Trade size rounding）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+以相同下單單位定義整數格點，對照格點與相鄰數量的成交筆數。
+
+> 計算示例｜整數格120筆，兩側各40與60筆，相對鄰格均值為2.4倍。
+
+**核對方式**　比對交易介面預設量和數量步長。
+
+**判讀限制**　分拆成交可能掩蓋原始委託的整數偏好。
+
+延伸查閱　[Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [Binance Spot｜商品篩選條件](https://github.com/binance/binance-spot-api-docs/blob/master/filters.md)
+
+<a id="note-wash_echo"></a>
+
+## 重複成交回報（Trade deduplication）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+以場所、商品、成交識別碼和資料版本比對兩條行情通道的交集。
+
+> 計算示例｜通道各有80與70筆，共用60筆，聯集為90筆。
+
+**核對方式**　檢查是否混用聚合成交與逐筆成交。
+
+**判讀限制**　只比時間與數量可能把兩筆真實成交合併。
+
+延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [Coinbase 成交方向欄位](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproducttrades)
+
+<a id="note-wash_turn"></a>
+
+## 異常換手與衝擊分離（Volume impact）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+在等長時窗以絕對報酬除以成交額，對照相近深度時段。
+
+> 計算示例｜同為10基點變動，成交額從2百萬增至8百萬，每百萬衝擊由5降為1.25基點。
+
+**核對方式**　分別核對深度改善與雙邊交易活動。
+
+**判讀限制**　低衝擊可能來自流動性充足，無法單獨認定洗量。
+
+延伸查閱　[Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-spoof_life"></a>
+
+## 短壽命掛單與誘導嫌疑（Spoofing）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+用逐筆委託事件計算新增至撤銷的存續時間，按離最佳價距離分組。
+
+> 計算示例｜同距離組200筆掛單中50筆在100毫秒內撤回，短撤率25%。
+
+**核對方式**　將改價、部分成交及行情斷線另列。
+
+**判讀限制**　短壽命不等於下單時已有撤銷意圖。
+
+延伸查閱　[美國商品交易法第4c條｜擾亂市場行為](https://www.law.cornell.edu/uscode/text/7/6c) · [CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html)
+
+<a id="note-layer_exit"></a>
+
+## 多檔撤量同步性（Layering）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+追蹤同側多檔掛量消失的時間差，分解撤銷與實際成交。
+
+> 計算示例｜三檔各減40，成交合計30，若無新增與改價，撤量為90。
+
+**核對方式**　用事件序號核對每檔消失原因。
+
+**判讀限制**　快照批次更新會讓分散撤單看似同步。
+
+延伸查閱　[美國商品交易法第4c條｜擾亂市場行為](https://www.law.cornell.edu/uscode/text/7/6c) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-opposite_fill"></a>
+
+## 反側成交事件窗（Opposite-side fills）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+比較異常撤單前後反側成交頻率與同時段、同波動的對照窗。
+
+> 計算示例｜事件窗40個有12個出現反側成交，對照40個有8個，相差10個百分點。
+
+**核對方式**　確認事件窗不重疊並查有無共同控制證據。
+
+**判讀限制**　匿名資料的時間接近無法連結兩側帳戶。
+
+延伸查閱　[美國商品交易法第4c條｜擾亂市場行為](https://www.law.cornell.edu/uscode/text/7/6c) · [委託流與價格衝擊研究](https://arxiv.org/abs/1011.6402)
+
+<a id="note-cancel_risk"></a>
+
+## 觸價前撤單率（Cancellation hazard）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+以仍在簿中且首次接近觸價的委託為母體，區分撤回與成交兩種結局。
+
+> 計算示例｜80筆進入觀察區，16筆先撤、40筆先成交、24筆仍在簿，觀察期先撤占20%。
+
+**核對方式**　各組使用相同的截止時間和距離。
+
+**判讀限制**　把仍在掛單者視為永不撤單會扭曲長期估計。
+
+延伸查閱　[CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-iceberg_link"></a>
+
+## 原生冰山單與補量（Iceberg order）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+依撮合場的識別碼保留規則，將同一母單可確認的多次成交加總。
+
+> 計算示例｜最初顯示5，已連結成交5、5、3，確認成交13，超過首次顯示8。
+
+**核對方式**　查該市場補量後是否沿用識別碼。
+
+**判讀限制**　不同參與者在同價補單也會反覆出現深度。
+
+延伸查閱　[CME 逐筆委託與冰山單](https://www.cmegroup.com/articles/faqs/market-by-order-mbo.html) · [Coinbase 撮合規則](https://docs.cdp.coinbase.com/exchange/concepts/matching-engine)
+
+<a id="note-pump_clock"></a>
+
+## 拉抬事件的公告前異動（Pump timing）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+以可驗證的首次公開訊息為零點，分開公告前及公告後的相對漲幅。
+
+> 計算示例｜公告前由100到120，公告後到126，兩段分別為20%與5%。
+
+**核對方式**　核對轉發時間、原始訊息與行情時鐘。
+
+**判讀限制**　看不到私下傳播時間，不能將公告前買方認定為知情者。
+
+延伸查閱　[Xu 與 Livshits｜加密資產拉抬出貨研究](https://www.usenix.org/conference/usenixsecurity19/presentation/xu-jiahua) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-dump_retrace"></a>
+
+## 拉抬後回吐比例（Pump and dump）
+
+**定義與計算** · [回導讀](paths.md#path-integrity)
+
+以事件前價格為基準，計算峰值至固定截止價的跌幅占先前漲幅的比例。
+
+> 計算示例｜起點20、峰值35、截止23，回吐12÷15＝80%。
+
+**核對方式**　峰值搜尋窗與截止時點事前固定。
+
+**判讀限制**　沒有正向漲幅時，回吐比例缺乏可解釋的分母。
+
+延伸查閱　[Xu 與 Livshits｜加密資產拉抬出貨研究](https://www.usenix.org/conference/usenixsecurity19/presentation/xu-jiahua) · [BIS 加密市場衝擊與散戶](https://www.bis.org/publications/bulletin-69-crypto-shocks-and-retail-losses)
+
+<a id="note-stop_cluster"></a>
+
+## 停損密集區的穿價事件（Stop cascade）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+用事前局部極值作代理，記錄穿越後主動成交與回補，對照普通價位。
+
+> 計算示例｜前低100，最低98.5，隨後收100.2，最大穿越幅度1.5%。
+
+**核對方式**　另查清算回報、新聞和同時段深度。
+
+**判讀限制**　圖表不揭示未觸發的停損量，也不能證明獵殺意圖。
+
+延伸查閱　[Coinbase 委託設定](https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/guides/orders) · [清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md)
+
+<a id="note-wash_incentive"></a>
+
+## 成交獎勵與量能斷點（Volume incentives）
+
+**待驗證假說** · [回導讀](paths.md#path-integrity)
+
+以活動起訖為事件，對比參與商品與未參與商品的成交量變化率。
+
+> 計算示例｜活動組增70%，對照組增25%，變化差45個百分點。
+
+**核對方式**　檢視活動前走勢與同期費率修訂。
+
+**判讀限制**　兩組原先趨勢不平行，無法把差額歸於激勵。
+
+延伸查閱　[Cong 等｜加密市場洗量研究](https://www.nber.org/papers/w30783) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-venue_timeline"></a>
+
+## 公告至生效的資訊窗（Notice period）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+記錄首次可查公告、生效時間及版本修訂，分離公告前和過渡期資料。
+
+> 計算示例｜台北週一18時公告、週三12時生效，可見過渡窗42小時。
+
+**核對方式**　保留首次公告版本與各次展延時間。
+
+**判讀限制**　只保存最終修訂日期會消去早期可得資訊。
+
+延伸查閱　[Binance USDⓈ-M｜下架時間表](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Delist-Schedule) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-venue_mode"></a>
+
+## 商品狀態與可執行性（Trading status）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+分開行情可讀、可新增、可撤銷及可成交四種權限，按當期規則對應狀態碼。
+
+> 計算示例｜假設12個商品仍有報價，其中3個已暫停撮合，可撮合僅9個。
+
+**核對方式**　比對狀態端點與有效時間內的撮合紀錄。
+
+**判讀限制**　存在最後價格不代表當時能成交。
+
+延伸查閱　[Binance Spot｜交易所資訊與狀態](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md) · [Binance USDⓈ-M｜合約資訊](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information)
+
+<a id="note-venue_tick"></a>
+
+## 價格格點改版（Tick migration）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+以新舊最小跳動逐一檢查價格是否落在有效格點，使用十進位整數換算。
+
+> 計算示例｜價格10.03符合0.01格點，改為0.05後距下方格點0.03。
+
+**核對方式**　另查舊掛單會保留、調整或撤銷的公告。
+
+**判讀限制**　不能由新單限制推論存量委託的處理方式。
+
+延伸查閱　[Binance Spot｜商品篩選條件](https://github.com/binance/binance-spot-api-docs/blob/master/filters.md) · [Coinbase 商品交易單位](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-single-product)
+
+<a id="note-venue_notional"></a>
+
+## 最低名義額的參考價（Notional filter）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+按規格指定的平均價或參考價核對金額門檻，另記適用委託類型。
+
+> 計算示例｜數量2，最近價5.1、參考價4.9，兩種估值10.2及9.8，分居門檻10兩側。
+
+**核對方式**　查平均時窗及市價單適用旗標。
+
+**判讀限制**　只用最後成交價可能錯判拒單原因。
+
+延伸查閱　[Binance Spot｜商品篩選條件](https://github.com/binance/binance-spot-api-docs/blob/master/filters.md) · [Binance Spot｜交易所資訊與狀態](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md)
+
+<a id="note-venue_mult"></a>
+
+## 合約乘數遷移（Contract multiplier）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+以舊張數乘舊乘數求標的數量，除以新乘數換算等量張數。
+
+> 計算示例｜舊有30張每張0.1幣，改為每張0.25幣，等量為12張。
+
+**核對方式**　查剩餘不足一張的現金處理方式。
+
+**判讀限制**　反向合約若以固定美元面額表示，不能直接套幣量公式。
+
+延伸查閱　[Binance USDⓈ-M｜合約資訊](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information) · [Bybit 反向合約損益](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-Inverse-Contracts)
+
+<a id="note-venue_token"></a>
+
+## 代幣遷移的成本基礎（Token migration）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+依實際兌換比例及可兌換數量重算單位成本，保留未兌換餘額。
+
+> 計算示例｜1000舊幣總成本300，若每10舊換1新且全額兌換，新幣單位成本3。
+
+**核對方式**　核查新舊合約地址與資格快照。
+
+**判讀限制**　有部分失去兌換資格時，總成本不能無條件全移轉。
+
+延伸查閱　[ERC-20 代幣標準](https://eips.ethereum.org/EIPS/eip-20) · [CoinGecko 類別與幣種識別欄位](https://docs.coingecko.com/demo/reference/coins-markets)
+
+<a id="note-venue_cut"></a>
+
+## 最後成交與強制交割（Forced settlement）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+將最後可撮合時點至指定結算時點的價格差乘線性持倉量，單列終止價差。
+
+> 計算示例｜多方5單位，末成交102、結算98，結算相對末價影響−20。
+
+**核對方式**　核對結算基準、費用及交易停止時間。
+
+**判讀限制**　最後顯示的成交價不保證是交割價。
+
+延伸查閱　[Binance USDⓈ-M｜下架時間表](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Delist-Schedule) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)
+
+<a id="note-venue_twap"></a>
+
+## 終止計價區間（Settlement TWAP）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+若規則採時間加權均價，以每個有效價乘持續時間再除以總時長。
+
+> 計算示例｜價格90維持2分鐘、105維持8分鐘，時間加權均價102。
+
+**核對方式**　重建取樣邊界與停更期間的補值規定。
+
+**判讀限制**　中位數分段或成交量加權制度不能沿用此算式。
+
+延伸查閱　[CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures) · [Binance USDⓈ-M｜合約資訊](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information)
+
+<a id="note-venue_overlap"></a>
+
+## 新舊商品重疊期間（Parallel listing）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+同一標的在遷移前後並行時，分開交易商品數與去重後的經濟標的數。
+
+> 計算示例｜名單共51項，若有3對互不重疊的新舊映射，標的數為48。
+
+**核對方式**　確認兩者兌換權及生效時段完全對應。
+
+**判讀限制**　同名異幣或無兌換關係的商品不能合併。
+
+延伸查閱　[CoinGecko 類別與幣種識別欄位](https://docs.coingecko.com/demo/reference/coins-markets) · [Binance Spot｜交易所資訊與狀態](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md)
+
+<a id="note-venue_credit"></a>
+
+## 終止後待入帳款（Settlement receivable）
+
+**定義與計算** · [回導讀](paths.md#path-venue_change)
+
+將最終結算應收與已入帳現金拆開，按實際入帳時間更新可用資產。
+
+> 計算示例｜結算應收180，已入帳120，尚待核對60，不重複列入可用現金。
+
+**核對方式**　以結算識別碼配對多筆分次入帳。
+
+**判讀限制**　若費用直接扣抵，未入帳差額不全是延遲款。
+
+延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)

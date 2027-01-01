@@ -1918,6 +1918,696 @@
       ]
     },
     {
+      "id": "regime_filter",
+      "title": "市場狀態轉換與即時辨識",
+      "focus": "用當下資訊估計隱藏狀態，分開記錄轉換、觀測更新和警報。",
+      "scope": "狀態名稱由訓練窗決定。事後平滑結果不可回填。",
+      "example": "同一次波動可能來自短暫離群值或持續轉換，可比較更新前後的機率及後續持續時間。",
+      "items": [
+        {
+          "topic": "state_prior",
+          "evidence": "definition",
+          "invalid_if": "矩陣若以未來資料擬合，先驗已受後見資訊影響。"
+        },
+        {
+          "topic": "state_filter",
+          "evidence": "definition",
+          "invalid_if": "兩側似然均為零時須檢查分布或數值下溢。"
+        },
+        {
+          "topic": "state_smooth",
+          "evidence": "definition",
+          "invalid_if": "若同時重新估參，差值還包含模型改版效果。"
+        },
+        {
+          "topic": "state_spell",
+          "evidence": "definition",
+          "invalid_if": "自留率隨停留時間改變時，幾何分布假設失效。"
+        },
+        {
+          "topic": "state_horizon",
+          "evidence": "definition",
+          "invalid_if": "期間若有制度切換，不能重用單一矩陣。"
+        },
+        {
+          "topic": "state_mix",
+          "evidence": "definition",
+          "invalid_if": "不同預測期限的均值不可直接混合。"
+        },
+        {
+          "topic": "state_align",
+          "evidence": "definition",
+          "invalid_if": "兩狀態波動重疊時，強行排序可能製造假切換。"
+        },
+        {
+          "topic": "state_entropy",
+          "evidence": "definition",
+          "invalid_if": "低熵只能表示模型集中，無法證明分類正確。"
+        },
+        {
+          "topic": "state_cusum",
+          "evidence": "definition",
+          "invalid_if": "基準波動被異常段污染會縮小標準化偏差。"
+        },
+        {
+          "topic": "state_arl",
+          "evidence": "definition",
+          "invalid_if": "忽略長期未觸發的樣本會低估等待時間。"
+        },
+        {
+          "topic": "state_hazard",
+          "evidence": "definition",
+          "invalid_if": "把先驗危險率當作已發生變點的證據會誤報。"
+        },
+        {
+          "topic": "state_run",
+          "evidence": "definition",
+          "invalid_if": "短段權重沒有提供新狀態的漲跌方向。"
+        }
+      ]
+    },
+    {
+      "id": "integrity",
+      "title": "洗量與委託異常的證據界線",
+      "focus": "用成交、委託、時間戳和對照市場區分異常現象與可能原因。",
+      "scope": "公開行情不足以證明實質控制人、操縱意圖或違法。",
+      "example": "成交激增時，先核對重複回報、造市活動、費率變更與跨場同步程度，再評估異常解釋。",
+      "items": [
+        {
+          "topic": "wash_owner",
+          "evidence": "definition",
+          "invalid_if": "帳戶同屬託管平台不代表同一受益人。"
+        },
+        {
+          "topic": "wash_cycle",
+          "evidence": "hypothesis",
+          "invalid_if": "低淨變動也可能來自正常雙邊造市。"
+        },
+        {
+          "topic": "wash_digit",
+          "evidence": "definition",
+          "invalid_if": "價格或數量集中在窄幅時，首位數基準不適用。"
+        },
+        {
+          "topic": "wash_round",
+          "evidence": "hypothesis",
+          "invalid_if": "分拆成交可能掩蓋原始委託的整數偏好。"
+        },
+        {
+          "topic": "wash_echo",
+          "evidence": "definition",
+          "invalid_if": "只比時間與數量可能把兩筆真實成交合併。"
+        },
+        {
+          "topic": "wash_turn",
+          "evidence": "hypothesis",
+          "invalid_if": "低衝擊可能來自流動性充足，無法單獨認定洗量。"
+        },
+        {
+          "topic": "spoof_life",
+          "evidence": "hypothesis",
+          "invalid_if": "短壽命不等於下單時已有撤銷意圖。"
+        },
+        {
+          "topic": "layer_exit",
+          "evidence": "hypothesis",
+          "invalid_if": "快照批次更新會讓分散撤單看似同步。"
+        },
+        {
+          "topic": "opposite_fill",
+          "evidence": "hypothesis",
+          "invalid_if": "匿名資料的時間接近無法連結兩側帳戶。"
+        },
+        {
+          "topic": "cancel_risk",
+          "evidence": "definition",
+          "invalid_if": "把仍在掛單者視為永不撤單會扭曲長期估計。"
+        },
+        {
+          "topic": "iceberg_link",
+          "evidence": "definition",
+          "invalid_if": "不同參與者在同價補單也會反覆出現深度。"
+        },
+        {
+          "topic": "pump_clock",
+          "evidence": "definition",
+          "invalid_if": "看不到私下傳播時間，不能將公告前買方認定為知情者。"
+        },
+        {
+          "topic": "dump_retrace",
+          "evidence": "definition",
+          "invalid_if": "沒有正向漲幅時，回吐比例缺乏可解釋的分母。"
+        },
+        {
+          "topic": "stop_cluster",
+          "evidence": "hypothesis",
+          "invalid_if": "圖表不揭示未觸發的停損量，也不能證明獵殺意圖。"
+        },
+        {
+          "topic": "wash_incentive",
+          "evidence": "hypothesis",
+          "invalid_if": "兩組原先趨勢不平行，無法把差額歸於激勵。"
+        }
+      ]
+    },
+    {
+      "id": "price_lead",
+      "title": "跨市場價格發現",
+      "focus": "以同步規格、共同價格與衝擊傳遞研究誰先反映資訊。",
+      "scope": "價格先動可能源自報價速度、幣別或市場深度。",
+      "example": "現貨先更新而永續晚到時，先校正資料傳輸時間，再估計領先關係。",
+      "items": [
+        {
+          "topic": "lead_delay",
+          "evidence": "definition",
+          "invalid_if": "若誤差大於領先幅度，次序未定。"
+        },
+        {
+          "topic": "lead_overlap",
+          "evidence": "definition",
+          "invalid_if": "高頻報價噪音會污染原始估計量。"
+        },
+        {
+          "topic": "lead_refresh",
+          "evidence": "definition",
+          "invalid_if": "慢來源會降低共同樣本的時間解析度。"
+        },
+        {
+          "topic": "lead_granger",
+          "evidence": "hypothesis",
+          "invalid_if": "共同新聞與不同接收延遲都能產生預測關係。"
+        },
+        {
+          "topic": "lead_lag",
+          "evidence": "hypothesis",
+          "invalid_if": "事後只報最大相關會誇大穩定性。"
+        },
+        {
+          "topic": "lead_is",
+          "evidence": "definition",
+          "invalid_if": "不存在共同隨機趨勢時，此分解缺乏基礎。"
+        },
+        {
+          "topic": "lead_bounds",
+          "evidence": "definition",
+          "invalid_if": "區間中點沒有抽樣信賴水準。"
+        },
+        {
+          "topic": "lead_adjust",
+          "evidence": "definition",
+          "invalid_if": "還有短期衝擊時，實際價差未必同步收斂。"
+        },
+        {
+          "topic": "lead_weak",
+          "evidence": "definition",
+          "invalid_if": "未拒絕零負荷不代表市場完全獨立。"
+        },
+        {
+          "topic": "lead_response",
+          "evidence": "definition",
+          "invalid_if": "未識別的殘差相關不可當作結構因果。"
+        },
+        {
+          "topic": "lead_cross",
+          "evidence": "definition",
+          "invalid_if": "匯率取自同一待測幣對會造成循環推算。"
+        },
+        {
+          "topic": "lead_index",
+          "evidence": "definition",
+          "invalid_if": "指數內含甲的價格，整體相關會混入機械連動。"
+        }
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "title": "AI 預測可信度與未知情境",
+      "focus": "區分資料噪音、模型分歧、分布外輸入與區間覆蓋。",
+      "scope": "保證取決於校準樣本的抽樣條件，時間序列須另外檢查。",
+      "example": "模型輸出一致仍可能遇到歷來未見的輸入，應同時保留距離與校準資訊。",
+      "items": [
+        {
+          "topic": "cp_rank",
+          "evidence": "definition",
+          "invalid_if": "樣本不具交換性時，標準有限樣本保證不可直接沿用。"
+        },
+        {
+          "topic": "cp_small",
+          "evidence": "definition",
+          "invalid_if": "硬取最大殘差會改變宣稱的覆蓋保證。"
+        },
+        {
+          "topic": "cp_cqr",
+          "evidence": "definition",
+          "invalid_if": "分位數上下界交叉時先檢查模型輸出。"
+        },
+        {
+          "topic": "cp_scale",
+          "evidence": "definition",
+          "invalid_if": "若尺度使用預測後的實現波動，會低估困難樣本。"
+        },
+        {
+          "topic": "cp_group",
+          "evidence": "definition",
+          "invalid_if": "按事後最大跌幅分組無法在預測時選擇區間。"
+        },
+        {
+          "topic": "cp_aci",
+          "evidence": "definition",
+          "invalid_if": "長期平均錯失控制不保證每個時點都達標。"
+        },
+        {
+          "topic": "cp_set",
+          "evidence": "definition",
+          "invalid_if": "集合含兩類不表示兩類等機率。"
+        },
+        {
+          "topic": "ood_max",
+          "evidence": "definition",
+          "invalid_if": "低異常分數不能證明輸入來自訓練分布。"
+        },
+        {
+          "topic": "ood_dist",
+          "evidence": "definition",
+          "invalid_if": "多峰分布的低密度中心也可能距離很小。"
+        },
+        {
+          "topic": "ood_prior",
+          "evidence": "definition",
+          "invalid_if": "平衡測試集的精確率不能直接搬到罕見事件。"
+        },
+        {
+          "topic": "unc_noise",
+          "evidence": "definition",
+          "invalid_if": "模型誤設也可能把系統偏差吸收到噪音項。"
+        },
+        {
+          "topic": "unc_model",
+          "evidence": "definition",
+          "invalid_if": "同一模型的副本無法涵蓋結構性錯誤。"
+        },
+        {
+          "topic": "unc_total",
+          "evidence": "definition",
+          "invalid_if": "混合分布可能有多峰，單一標準差無法還原尾部。"
+        },
+        {
+          "topic": "unc_weight",
+          "evidence": "definition",
+          "invalid_if": "新環境完全落在舊資料支撐範圍外時，加權不能補出樣本。"
+        },
+        {
+          "topic": "unc_reentry",
+          "evidence": "hypothesis",
+          "invalid_if": "用複驗段反覆選門檻會使該段失去獨立性。"
+        }
+      ]
+    },
+    {
+      "id": "jump_tail",
+      "title": "極端行情與流動性中斷",
+      "focus": "區分跳躍、持續高波動、尾部共振及訂單簿缺口。",
+      "scope": "事後量測極端波動不能直接當作事前預警能力。",
+      "example": "同一段急跌應分別核對成交價、中價、簿上缺口與其他市場的時間戳。",
+      "items": [
+        {
+          "topic": "jump_rv",
+          "evidence": "definition",
+          "invalid_if": "買賣價彈跳可使高頻估值偏大。"
+        },
+        {
+          "topic": "jump_bv",
+          "evidence": "definition",
+          "invalid_if": "相鄰兩段同時跳價會污染連續變異估計。"
+        },
+        {
+          "topic": "jump_share",
+          "evidence": "definition",
+          "invalid_if": "正差值本身沒有顯著性保證，零變異時比例未定義。"
+        },
+        {
+          "topic": "jump_gap",
+          "evidence": "definition",
+          "invalid_if": "單側報價失效時中價不能作可靠基準。"
+        },
+        {
+          "topic": "jump_garch",
+          "evidence": "definition",
+          "invalid_if": "兩係數和達1時不能使用一般有限無條件變異公式。"
+        },
+        {
+          "topic": "jump_cluster",
+          "evidence": "definition",
+          "invalid_if": "去叢集不能保證留下的峰值彼此獨立。"
+        },
+        {
+          "topic": "jump_gpd",
+          "evidence": "definition",
+          "invalid_if": "極高門檻可能只剩少量尾端資料可估。"
+        },
+        {
+          "topic": "jump_es",
+          "evidence": "definition",
+          "invalid_if": "形狀達1時，該模型沒有有限平均超額。"
+        },
+        {
+          "topic": "jump_joint",
+          "evidence": "definition",
+          "invalid_if": "單一門檻的比例不能當作極限尾相依係數。"
+        },
+        {
+          "topic": "jump_void",
+          "evidence": "definition",
+          "invalid_if": "訂閱檔數受限時，最深可見檔外的空間未知。"
+        },
+        {
+          "topic": "jump_flash",
+          "evidence": "definition",
+          "invalid_if": "單一錯價回報足以製造虛假的快速修復。"
+        },
+        {
+          "topic": "jump_chain",
+          "evidence": "hypothesis",
+          "invalid_if": "觀測到同步清算不足以識別最早觸發原因。"
+        }
+      ]
+    },
+    {
+      "id": "pair_stats",
+      "title": "統計套利與共整合條件",
+      "focus": "以序列的整合階數、長期殘差及修正速度評估配對假說。",
+      "scope": "統計上的回歸不保證價差可成交或能覆蓋持有成本。",
+      "example": "兩幣報酬相關時，另查價格組合是否平穩及估計係數能否跨期維持。",
+      "items": [
+        {
+          "topic": "pair_order",
+          "evidence": "definition",
+          "invalid_if": "水準未拒絕單根並不證明一定存在單根。"
+        },
+        {
+          "topic": "pair_log",
+          "evidence": "definition",
+          "invalid_if": "對數模型的斜率不能直接當作持幣數量比。"
+        },
+        {
+          "topic": "pair_eg",
+          "evidence": "definition",
+          "invalid_if": "直接套一般單序列ADF臨界值會錯估顯著性。"
+        },
+        {
+          "topic": "pair_rank",
+          "evidence": "definition",
+          "invalid_if": "落後期不足造成的殘差自相關會影響秩判定。"
+        },
+        {
+          "topic": "pair_half",
+          "evidence": "definition",
+          "invalid_if": "係數達1時沒有有限的幾何回歸半衰期。"
+        },
+        {
+          "topic": "pair_osc",
+          "evidence": "definition",
+          "invalid_if": "頻繁穿越可能反映報價彈跳，不能推論可實現獲利。"
+        },
+        {
+          "topic": "pair_ecm",
+          "evidence": "definition",
+          "invalid_if": "有額外動態項時不能只靠單一係數描述完整路徑。"
+        },
+        {
+          "topic": "pair_asym",
+          "evidence": "hypothesis",
+          "invalid_if": "事後選較顯著方向會增加選擇偏誤。"
+        },
+        {
+          "topic": "pair_beta",
+          "evidence": "definition",
+          "invalid_if": "把重估後的跳變算為市場收斂會高估回歸。"
+        },
+        {
+          "topic": "pair_z",
+          "evidence": "definition",
+          "invalid_if": "樣本標準差近零時，微小誤差可放大為極端分數。"
+        },
+        {
+          "topic": "pair_universe",
+          "evidence": "definition",
+          "invalid_if": "共享商品使配對彼此相關，檢定數不等於獨立試驗數。"
+        },
+        {
+          "topic": "pair_carry",
+          "evidence": "definition",
+          "invalid_if": "一腿借貸不可得時，完整配對是假設情境。"
+        }
+      ]
+    },
+    {
+      "id": "perp_rules",
+      "title": "永續合約費率與指數異動",
+      "focus": "將估計費率、適用上下限、結算排程與價格指數分層核對。",
+      "scope": "合約規格依市場與生效版本而異，文中數值均為假設。",
+      "example": "費率長時間維持同值時，先查是否碰到上限，再查實際結算間隔有無縮短。",
+      "items": [
+        {
+          "topic": "fund_cap",
+          "evidence": "definition",
+          "invalid_if": "不同市場套用限制的順序可能不同。"
+        },
+        {
+          "topic": "fund_floor",
+          "evidence": "definition",
+          "invalid_if": "用正上限的相反數取代負下限會造成差額。"
+        },
+        {
+          "topic": "fund_plateau",
+          "evidence": "definition",
+          "invalid_if": "觸限值無法還原未受限費率的大小。"
+        },
+        {
+          "topic": "fund_switch",
+          "evidence": "definition",
+          "invalid_if": "費率同步改變時，頻率效果不等於總費用變動。"
+        },
+        {
+          "topic": "fund_sparse",
+          "evidence": "definition",
+          "invalid_if": "未列在異動表不表示該商品費率為零。"
+        },
+        {
+          "topic": "fund_step",
+          "evidence": "definition",
+          "invalid_if": "只有分鐘級持倉時無法確定秒級快照數量。"
+        },
+        {
+          "topic": "index_weight",
+          "evidence": "definition",
+          "invalid_if": "使用中位數或權重動態調整時，線性近似可能失效。"
+        },
+        {
+          "topic": "index_drop",
+          "evidence": "definition",
+          "invalid_if": "若平台保留最後價格，不能直接套用重分配。"
+        },
+        {
+          "topic": "index_band",
+          "evidence": "definition",
+          "invalid_if": "多個來源同時偏移時，中位價也可能失真。"
+        },
+        {
+          "topic": "index_basis",
+          "evidence": "definition",
+          "invalid_if": "跨時比較會同時混入市場價格移動。"
+        }
+      ]
+    },
+    {
+      "id": "defi_data",
+      "title": "DeFi 報價、排序器與提款風險",
+      "focus": "沿報價時間、鏈上狀態、憑證換算及贖回流程核對資產可用性。",
+      "scope": "不同鏈的更新保證、合約介面和提款條件應分開查證。",
+      "example": "市場折價可能同時反映資料延遲、退出等待和即時可變現深度。",
+      "items": [
+        {
+          "topic": "oracle_age",
+          "evidence": "definition",
+          "invalid_if": "剛讀到合約不代表底層價格剛更新。"
+        },
+        {
+          "topic": "oracle_trigger",
+          "evidence": "definition",
+          "invalid_if": "尚未達到偏離門檻不保證傳輸服務正常。"
+        },
+        {
+          "topic": "oracle_scale",
+          "evidence": "definition",
+          "invalid_if": "零或負報價不適合正價格資產的倒數換算。"
+        },
+        {
+          "topic": "oracle_cross",
+          "evidence": "definition",
+          "invalid_if": "急變時異步組合可能從未在市場同時成立。"
+        },
+        {
+          "topic": "seq_down",
+          "evidence": "definition",
+          "invalid_if": "排序器停止不代表鏈外參考市場也停止變化。"
+        },
+        {
+          "topic": "seq_grace",
+          "evidence": "definition",
+          "invalid_if": "寬限結束仍需獨立確認價格有效性。"
+        },
+        {
+          "topic": "seq_backlog",
+          "evidence": "definition",
+          "invalid_if": "健康因子跨界不等於鏈上已完成清算。"
+        },
+        {
+          "topic": "lst_parity",
+          "evidence": "definition",
+          "invalid_if": "帳面換算率沒有承諾立即按該價格贖回。"
+        },
+        {
+          "topic": "lst_queue",
+          "evidence": "definition",
+          "invalid_if": "協議暫停或分批結算會使固定速度估計失效。"
+        },
+        {
+          "topic": "lst_final",
+          "evidence": "definition",
+          "invalid_if": "確定後可領金額可能與原請求面額不同。"
+        },
+        {
+          "topic": "vault_preview",
+          "evidence": "definition",
+          "invalid_if": "預覽本身不保證帳戶能贖回指定數量。"
+        },
+        {
+          "topic": "vault_cap",
+          "evidence": "definition",
+          "invalid_if": "同一區塊不同帳戶可能適用不同限制。"
+        }
+      ]
+    },
+    {
+      "id": "venue_change",
+      "title": "交易規則、遷移與終止交易",
+      "focus": "以公告、實際生效時間、持倉終止和入帳時點還原商品規則。",
+      "scope": "文中的比例與時間只描述制度情境，適用版本須由交易所歷史公告確認。",
+      "example": "代幣名稱相同仍可能更換合約識別碼、乘數或計價單位，接續行情前先核對權利關係。",
+      "items": [
+        {
+          "topic": "venue_timeline",
+          "evidence": "definition",
+          "invalid_if": "只保存最終修訂日期會消去早期可得資訊。"
+        },
+        {
+          "topic": "venue_mode",
+          "evidence": "definition",
+          "invalid_if": "存在最後價格不代表當時能成交。"
+        },
+        {
+          "topic": "venue_tick",
+          "evidence": "definition",
+          "invalid_if": "不能由新單限制推論存量委託的處理方式。"
+        },
+        {
+          "topic": "venue_notional",
+          "evidence": "definition",
+          "invalid_if": "只用最後成交價可能錯判拒單原因。"
+        },
+        {
+          "topic": "venue_mult",
+          "evidence": "definition",
+          "invalid_if": "反向合約若以固定美元面額表示，不能直接套幣量公式。"
+        },
+        {
+          "topic": "venue_token",
+          "evidence": "definition",
+          "invalid_if": "有部分失去兌換資格時，總成本不能無條件全移轉。"
+        },
+        {
+          "topic": "venue_cut",
+          "evidence": "definition",
+          "invalid_if": "最後顯示的成交價不保證是交割價。"
+        },
+        {
+          "topic": "venue_twap",
+          "evidence": "definition",
+          "invalid_if": "中位數分段或成交量加權制度不能沿用此算式。"
+        },
+        {
+          "topic": "venue_overlap",
+          "evidence": "definition",
+          "invalid_if": "同名異幣或無兌換關係的商品不能合併。"
+        },
+        {
+          "topic": "venue_credit",
+          "evidence": "definition",
+          "invalid_if": "若費用直接扣抵，未入帳差額不全是延遲款。"
+        }
+      ]
+    },
+    {
+      "id": "stat_power",
+      "title": "量化研究可信度與樣本需求",
+      "focus": "區分效果大小、估計不確定性、搜尋代價與檢定力。",
+      "scope": "所有算例只示範統計尺度，不改變任何現有策略判定。",
+      "example": "最佳候選的夏普值須對照完整搜尋範圍、樣本長度與報酬依賴性。",
+      "items": [
+        {
+          "topic": "stat_psr",
+          "evidence": "definition",
+          "invalid_if": "短樣本下高階動差不穩定，數值不是未來賺錢的機率。"
+        },
+        {
+          "topic": "stat_dsr",
+          "evidence": "definition",
+          "invalid_if": "遺漏失敗試驗會低估搜尋造成的膨脹。"
+        },
+        {
+          "topic": "stat_auto",
+          "evidence": "definition",
+          "invalid_if": "報酬分布跨期改變時，平穩換算失去基礎。"
+        },
+        {
+          "topic": "stat_power_n",
+          "evidence": "definition",
+          "invalid_if": "重疊報酬的原始筆數不能當作獨立樣本量。"
+        },
+        {
+          "topic": "stat_mde",
+          "evidence": "definition",
+          "invalid_if": "未達顯著不能排除更小的真實效果。"
+        },
+        {
+          "topic": "stat_wilson",
+          "evidence": "definition",
+          "invalid_if": "大量同源訊號違反獨立二項試驗假設。"
+        },
+        {
+          "topic": "stat_zero",
+          "evidence": "definition",
+          "invalid_if": "未回報的失敗若被剔除，零事件上界不可信。"
+        },
+        {
+          "topic": "stat_hac",
+          "evidence": "definition",
+          "invalid_if": "不規則時間間隔會改變相同落後階的實際意義。"
+        },
+        {
+          "topic": "stat_bh",
+          "evidence": "definition",
+          "invalid_if": "任意相依時原始BH控制條件未必成立。"
+        },
+        {
+          "topic": "stat_equiv",
+          "evidence": "definition",
+          "invalid_if": "事後放寬等效界線會使結論失去預設意義。"
+        }
+      ]
+    },
+    {
       "id": "basics",
       "title": "基本條目",
       "focus": "先根據資料與交易發生的次序，檢查模型輸入、模擬成交、曝險與研究對照。",

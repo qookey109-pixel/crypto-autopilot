@@ -1957,3 +1957,355 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 **判讀限制**　各取一張最新截圖無法證明同步。
 
 延伸查閱　[訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) · [跨週期資料的確認時點](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/)
+
+<a id="note-lead_delay"></a>
+
+## 領先時間的時鐘修正（Clock skew）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+在同一價格事件中，從接收時間扣除各自估計延遲，再比較來源時間。
+
+> 計算示例｜甲、乙分別在第100、160毫秒收到，延遲20、90毫秒，修正後乙早10毫秒。
+
+**核對方式**　以時鐘誤差上下界重算先後。
+
+**判讀限制**　若誤差大於領先幅度，次序未定。
+
+延伸查閱　[Hayashi 與 Yoshida｜非同步取樣共變異](https://doi.org/10.3150/bj/1116340299) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-lead_overlap"></a>
+
+## 非同步共變異（Hayashi–Yoshida）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+對兩序列所有時間區間有正長度交集的增量乘積求和。
+
+> 計算示例｜甲單段增2基點，覆蓋乙相鄰兩段增3和−1基點，貢獻4平方基點。
+
+**核對方式**　用半開區間避免把只共享端點的兩段配對。
+
+**判讀限制**　高頻報價噪音會污染原始估計量。
+
+延伸查閱　[Hayashi 與 Yoshida｜非同步取樣共變異](https://doi.org/10.3150/bj/1116340299) · [訂單簿與成交訊息](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
+
+<a id="note-lead_refresh"></a>
+
+## 共同刷新時點（Refresh time）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+每輪等待所有場所至少更新一次，以最後到達的首次更新時間為切點。
+
+> 計算示例｜甲在1、4、8秒更新，乙在3、6秒更新，前兩個切點為3及6秒。
+
+**核對方式**　比較同步前後保留的觀測數。
+
+**判讀限制**　慢來源會降低共同樣本的時間解析度。
+
+延伸查閱　[Hayashi 與 Yoshida｜非同步取樣共變異](https://doi.org/10.3150/bj/1116340299) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-lead_granger"></a>
+
+## Granger 預測增益
+
+**待驗證假說** · [回導讀](paths.md#path-price_lead)
+
+比較僅用自身落後項和加入另一市場落後項的巢狀模型，聯合檢定新增係數。
+
+> 計算示例｜相同樣本殘差平方和由120降至108，樣本內減少10%，仍需檢定與樣本外比較。
+
+**核對方式**　反向重做並校正多個落後期的試驗。
+
+**判讀限制**　共同新聞與不同接收延遲都能產生預測關係。
+
+延伸查閱　[statsmodels｜Granger 預測檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.grangercausalitytests.html) · [預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html)
+
+<a id="note-lead_lag"></a>
+
+## 領先峰值的穩定性（Lag stability）
+
+**待驗證假說** · [回導讀](paths.md#path-price_lead)
+
+固定正落後期表示甲先動，分窗記錄交叉相關峰值的位置。
+
+> 計算示例｜四窗峰值落在＋2、＋2、−1、0秒，甲先動占50%。
+
+**核對方式**　保留所有候選落後期與搜尋範圍。
+
+**判讀限制**　事後只報最大相關會誇大穩定性。
+
+延伸查閱　[statsmodels｜Granger 預測檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.grangercausalitytests.html) · [statsmodels｜多重檢定校正](https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html)
+
+<a id="note-lead_is"></a>
+
+## 資訊占比（Hasbrouck information share）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+在共整合市場中，將共同永久價格創新的變異按正交衝擊來源拆分。
+
+> 計算示例｜正交後兩場對永久變動的負荷為3與4，單位變異下甲占9÷25＝36%。
+
+**核對方式**　將各場貢獻相加核對共同趨勢變異。
+
+**判讀限制**　不存在共同隨機趨勢時，此分解缺乏基礎。
+
+延伸查閱　[Hasbrouck｜跨市場價格發現](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x) · [statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html)
+
+<a id="note-lead_bounds"></a>
+
+## 資訊占比的排序敏感度（IS bounds）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+兩市場殘差相關時交換Cholesky排序，報告同一場所占比區間。
+
+> 計算示例｜甲先排為72%，甲後排為41%，排序跨度31個百分點。
+
+**核對方式**　固定樣本與向量誤差修正模型，只改正交順序。
+
+**判讀限制**　區間中點沒有抽樣信賴水準。
+
+延伸查閱　[Hasbrouck｜跨市場價格發現](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x) · [statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html)
+
+<a id="note-lead_adjust"></a>
+
+## 價格偏離的修正分工（Adjustment loading）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+定義價差為現貨減永續，將前期偏離分別乘兩市場修正係數。
+
+> 計算示例｜偏離10基點，係數−0.3及0.1，兩者貢獻−3與＋1基點，價差縮小4基點。
+
+**核對方式**　核對共整合向量的符號及正規化。
+
+**判讀限制**　還有短期衝擊時，實際價差未必同步收斂。
+
+延伸查閱　[statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html) · [Engle 與 Granger｜共整合與誤差修正](https://doi.org/10.2307/1913236)
+
+<a id="note-lead_weak"></a>
+
+## 長期參數的弱外生性（Weak exogeneity）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+對單一共整合關係，檢定某市場的誤差修正負荷是否為零。
+
+> 計算示例｜估計0.02、標準誤0.04，統計量0.5，證據不足以拒絕零限制。
+
+**核對方式**　另查短期落後項的聯合效果。
+
+**判讀限制**　未拒絕零負荷不代表市場完全獨立。
+
+延伸查閱　[statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html) · [statsmodels｜Johansen 秩檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.coint_johansen.html)
+
+<a id="note-lead_response"></a>
+
+## 累積衝擊反應（Impulse response）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+對價格差分模型施加已識別的單位衝擊，累加各期報酬反應求價格效果。
+
+> 計算示例｜首三期反應5、−2、1基點，累積4基點。
+
+**核對方式**　更換衝擊識別順序並檢查區間。
+
+**判讀限制**　未識別的殘差相關不可當作結構因果。
+
+延伸查閱　[statsmodels｜向量誤差修正模型](https://www.statsmodels.org/stable/generated/statsmodels.tsa.vector_ar.vecm.VECM.html) · [Hasbrouck｜跨市場價格發現](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+
+<a id="note-lead_cross"></a>
+
+## 跨報價幣的價格傳導（FX adjustment）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+同時點將穩定幣報價乘以其美元匯率，再與直接美元報價比較。
+
+> 計算示例｜甲報50000 USDT，匯率0.998，折49900美元，較乙49950低50美元。
+
+**核對方式**　對照兩邊可見買賣價及匯率時間。
+
+**判讀限制**　匯率取自同一待測幣對會造成循環推算。
+
+延伸查閱　[BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry) · [穩定幣與擠兌風險](https://www.bis.org/publications/working-paper-1164-public-information-and-stablecoin-runs)
+
+<a id="note-lead_index"></a>
+
+## 指數成分的機械連動（Leave one venue out）
+
+**定義與計算** · [回導讀](paths.md#path-price_lead)
+
+剔除待評估場所並重整剩餘權重，分離自我引用對同步性的影響。
+
+> 計算示例｜甲占40%且漲1%，其他不動，固定權重下指數漲0.4%，去甲後為0%。
+
+**核對方式**　重建當時的成分表與異常價規則。
+
+**判讀限制**　指數內含甲的價格，整體相關會混入機械連動。
+
+延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [Hasbrouck｜跨市場價格發現](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+
+<a id="note-fund_cap"></a>
+
+## 費率截斷（Funding clamp）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+若規格直接對原始費率設上下限，先取原值與下限的較大值，再取與上限的較小值。
+
+> 計算示例｜原值0.18%，上限0.10%、下限−0.08%，適用值0.10%，截去8基點。
+
+**核對方式**　分辨最終費率上限與內層利差限制。
+
+**判讀限制**　不同市場套用限制的順序可能不同。
+
+延伸查閱　[Binance USDⓈ-M｜費率上下限與間隔異動](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info) · [Bybit｜資金費用結算](https://www.bybit.com/en/help-center/article/Funding-fee-calculation)
+
+<a id="note-fund_floor"></a>
+
+## 非對稱下限（Asymmetric floor）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+將負費率的絕對值與下限絕對值比較，保留原本收付方向。
+
+> 計算示例｜原值−0.09%，下限−0.04%，名義額20000，按下限計的費用絕對額8。
+
+**核對方式**　按平台多空正負慣例核對入帳方。
+
+**判讀限制**　用正上限的相反數取代負下限會造成差額。
+
+延伸查閱　[Binance USDⓈ-M｜費率上下限與間隔異動](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info) · [Binance USDⓈ-M｜歷史結算費率](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History)
+
+<a id="note-fund_plateau"></a>
+
+## 觸限比例與截尾（Censoring）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+用每次結算當時的有效限制，計算已知限制下費率等於邊界的次數。
+
+> 計算示例｜12期中2期缺上限，餘下10期有4期等於上限，已知觸限率40%。
+
+**核對方式**　核對小數精度和是否只是顯示四捨五入。
+
+**判讀限制**　觸限值無法還原未受限費率的大小。
+
+延伸查閱　[Binance USDⓈ-M｜費率上下限與間隔異動](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info) · [Binance USDⓈ-M｜歷史結算費率](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History)
+
+<a id="note-fund_switch"></a>
+
+## 動態結算的頻率效果（Interval switch）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+固定單次費率和本金，只替換結算間隔，估計頻率改變的貢獻。
+
+> 計算示例｜每次2基點，完整24小時由8小時一次變4小時一次，累計由6升至12基點。
+
+**核對方式**　以生效後首個結算時間確認過渡日次數。
+
+**判讀限制**　費率同步改變時，頻率效果不等於總費用變動。
+
+延伸查閱　[Binance USDⓈ-M｜費率上下限與間隔異動](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info) · [Binance USDⓈ-M｜歷史結算費率](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History)
+
+<a id="note-fund_sparse"></a>
+
+## 異動清單的覆蓋範圍（Adjustment scope）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+分開全合約名單與只列異動商品的回傳，依合約識別碼左連接。
+
+> 計算示例｜100種合約，異動表有8種相符，其餘92種須回查基準規格。
+
+**核對方式**　保存端點語義、擷取日期及原始回傳。
+
+**判讀限制**　未列在異動表不表示該商品費率為零。
+
+延伸查閱　[Binance USDⓈ-M｜費率上下限與間隔異動](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-Info) · [Binance USDⓈ-M｜合約資訊](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information)
+
+<a id="note-fund_step"></a>
+
+## 結算瞬間的曝險差（Position snapshot）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+以規定快照時的名義額乘實際費率，與時間平均曝險估值比較。
+
+> 計算示例｜平均曝險3000、結算快照5000，費率0.02%，兩估值相差0.4。
+
+**核對方式**　依結算流水核對部位變動的入帳順序。
+
+**判讀限制**　只有分鐘級持倉時無法確定秒級快照數量。
+
+延伸查閱　[Bybit｜資金費用結算](https://www.bybit.com/en/help-center/article/Funding-fee-calculation) · [Binance USDⓈ-M｜歷史結算費率](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History)
+
+<a id="note-index_weight"></a>
+
+## 指數單一來源敏感度（Constituent sensitivity）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+固定權重的算術價格指數中，某成分價格變動乘其權重即點數貢獻。
+
+> 計算示例｜權重0.15的來源報價多40，其餘不變，指數多6點。
+
+**核對方式**　查看是否先進行匯率換算或離群價處理。
+
+**判讀限制**　使用中位數或權重動態調整時，線性近似可能失效。
+
+延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)
+
+<a id="note-index_drop"></a>
+
+## 成分停更與權重重分配（Renormalization）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+在排除失效來源並按比例分攤的假設下，將有效權重除以剩餘權重和。
+
+> 計算示例｜原權重50%、30%、20%，末項剔除後第一項變62.5%。
+
+**核對方式**　比對實際規則採剔除、凍結或備援價。
+
+**判讀限制**　若平台保留最後價格，不能直接套用重分配。
+
+延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-index_band"></a>
+
+## 指數離群值裁切（Winsorization）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+依假設規格將偏離參考價過大的成分限制於容許帶，保留裁切前後數值。
+
+> 計算示例｜中位價100，容許偏離2%，成分報108，裁切為102，差6。
+
+**核對方式**　確認偏離基準是否包含待檢成分。
+
+**判讀限制**　多個來源同時偏移時，中位價也可能失真。
+
+延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [CME｜比特幣期貨結算基準](https://www.cmegroup.com/education/courses/event-contracts-underlying-markets/what-are-bitcoin-futures)
+
+<a id="note-index_basis"></a>
+
+## 換籃造成的基差變化（Reconstitution）
+
+**定義與計算** · [回導讀](paths.md#path-perp_rules)
+
+在同一行情上同時計算新舊指數，將永續價格與指數的點差變化拆開。
+
+> 計算示例｜永續103，舊指數100、新指數101.5，點差由3縮至1.5。
+
+**核對方式**　固定成分報價時間並保存兩版權重。
+
+**判讀限制**　跨時比較會同時混入市場價格移動。
+
+延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry)

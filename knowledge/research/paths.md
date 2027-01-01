@@ -4,7 +4,7 @@
 
 [回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)
 
-共 388 筆研究條目。26 個主題收錄 335 筆，另有 53 筆基本條目。
+共 508 筆研究條目。36 個主題收錄 455 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -38,6 +38,16 @@
 - [合約單位、擔保與清算差額](#path-settlement_audit)（10 筆）
 - [危機下的現金缺口與連鎖風險](#path-stress_audit)（10 筆）
 - [模型監測與投票比較](#path-ensemble_audit)（10 筆）
+- [市場狀態轉換與即時辨識](#path-regime_filter)（12 筆）
+- [洗量與委託異常的證據界線](#path-integrity)（15 筆）
+- [跨市場價格發現](#path-price_lead)（12 筆）
+- [AI 預測可信度與未知情境](#path-uncertainty)（15 筆）
+- [極端行情與流動性中斷](#path-jump_tail)（12 筆）
+- [統計套利與共整合條件](#path-pair_stats)（12 筆）
+- [永續合約費率與指數異動](#path-perp_rules)（10 筆）
+- [DeFi 報價、排序器與提款風險](#path-defi_data)（12 筆）
+- [交易規則、遷移與終止交易](#path-venue_change)（10 筆）
+- [量化研究可信度與樣本需求](#path-stat_power)（10 筆）
 - [基本條目](#path-basics)（53 筆）
 
 <a id="path-participants"></a>
@@ -710,6 +720,256 @@
 - [多數決與平均機率為何給出相反方向？](prediction.md#note-vote_soft)　定義與計算
 - [團隊錯過最佳機會，如何用逐筆記錄查證？](validation.md#note-vote_disagreement)　待驗證假說
 - [訓練第二層模型時，第一層輸出該取自哪裡？](prediction.md#note-stack_out_of_fold)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-regime_filter"></a>
+
+## 市場狀態轉換與即時辨識
+
+用當下資訊估計隱藏狀態，分開記錄轉換、觀測更新和警報。
+
+**判讀限制**　狀態名稱由訓練窗決定。事後平滑結果不可回填。
+
+> 同一次波動可能來自短暫離群值或持續轉換，可比較更新前後的機率及後續持續時間。
+
+- [隱馬可夫模型的預測機率（HMM）](prediction.md#note-state_prior)　定義與計算
+- [濾波機率（Filtered probability）](prediction.md#note-state_filter)　定義與計算
+- [平滑修訂幅度（Smoothing revision）](prediction.md#note-state_smooth)　定義與計算
+- [狀態平均停留期（Expected duration）](prediction.md#note-state_spell)　定義與計算
+- [多期狀態轉移（Transition power）](prediction.md#note-state_horizon)　定義與計算
+- [狀態切換迴歸（Markov switching regression）](prediction.md#note-state_mix)　定義與計算
+- [隱狀態標籤對齊（Label switching）](prediction.md#note-state_align)　定義與計算
+- [狀態熵（State entropy）](prediction.md#note-state_entropy)　定義與計算
+- [單側累積和（CUSUM）](prediction.md#note-state_cusum)　定義與計算
+- [平均警報間隔（Average run length）](prediction.md#note-state_arl)　定義與計算
+- [線上變點危險率（BOCPD hazard）](prediction.md#note-state_hazard)　定義與計算
+- [變點後段長分布（Run length posterior）](prediction.md#note-state_run)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-integrity"></a>
+
+## 洗量與委託異常的證據界線
+
+用成交、委託、時間戳和對照市場區分異常現象與可能原因。
+
+**判讀限制**　公開行情不足以證明實質控制人、操縱意圖或違法。
+
+> 成交激增時，先核對重複回報、造市活動、費率變更與跨場同步程度，再評估異常解釋。
+
+- [同控制人撮合占比（Wash trading）](execution.md#note-wash_owner)　定義與計算
+- [往返成交與淨庫存（Round trip）](execution.md#note-wash_cycle)　待驗證假說
+- [首位數偏離（First significant digit）](execution.md#note-wash_digit)　定義與計算
+- [整數成交聚集（Trade size rounding）](execution.md#note-wash_round)　待驗證假說
+- [重複成交回報（Trade deduplication）](execution.md#note-wash_echo)　定義與計算
+- [異常換手與衝擊分離（Volume impact）](execution.md#note-wash_turn)　待驗證假說
+- [短壽命掛單與誘導嫌疑（Spoofing）](execution.md#note-spoof_life)　待驗證假說
+- [多檔撤量同步性（Layering）](execution.md#note-layer_exit)　待驗證假說
+- [反側成交事件窗（Opposite-side fills）](execution.md#note-opposite_fill)　待驗證假說
+- [觸價前撤單率（Cancellation hazard）](execution.md#note-cancel_risk)　定義與計算
+- [原生冰山單與補量（Iceberg order）](execution.md#note-iceberg_link)　定義與計算
+- [拉抬事件的公告前異動（Pump timing）](execution.md#note-pump_clock)　定義與計算
+- [拉抬後回吐比例（Pump and dump）](execution.md#note-dump_retrace)　定義與計算
+- [停損密集區的穿價事件（Stop cascade）](execution.md#note-stop_cluster)　待驗證假說
+- [成交獎勵與量能斷點（Volume incentives）](execution.md#note-wash_incentive)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-price_lead"></a>
+
+## 跨市場價格發現
+
+以同步規格、共同價格與衝擊傳遞研究誰先反映資訊。
+
+**判讀限制**　價格先動可能源自報價速度、幣別或市場深度。
+
+> 現貨先更新而永續晚到時，先校正資料傳輸時間，再估計領先關係。
+
+- [領先時間的時鐘修正（Clock skew）](market.md#note-lead_delay)　定義與計算
+- [非同步共變異（Hayashi–Yoshida）](market.md#note-lead_overlap)　定義與計算
+- [共同刷新時點（Refresh time）](market.md#note-lead_refresh)　定義與計算
+- [Granger 預測增益](market.md#note-lead_granger)　待驗證假說
+- [領先峰值的穩定性（Lag stability）](market.md#note-lead_lag)　待驗證假說
+- [資訊占比（Hasbrouck information share）](market.md#note-lead_is)　定義與計算
+- [資訊占比的排序敏感度（IS bounds）](market.md#note-lead_bounds)　定義與計算
+- [價格偏離的修正分工（Adjustment loading）](market.md#note-lead_adjust)　定義與計算
+- [長期參數的弱外生性（Weak exogeneity）](market.md#note-lead_weak)　定義與計算
+- [累積衝擊反應（Impulse response）](market.md#note-lead_response)　定義與計算
+- [跨報價幣的價格傳導（FX adjustment）](market.md#note-lead_cross)　定義與計算
+- [指數成分的機械連動（Leave one venue out）](market.md#note-lead_index)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-uncertainty"></a>
+
+## AI 預測可信度與未知情境
+
+區分資料噪音、模型分歧、分布外輸入與區間覆蓋。
+
+**判讀限制**　保證取決於校準樣本的抽樣條件，時間序列須另外檢查。
+
+> 模型輸出一致仍可能遇到歷來未見的輸入，應同時保留距離與校準資訊。
+
+- [分割共形預測（Split conformal）](prediction.md#note-cp_rank)　定義與計算
+- [有限樣本覆蓋極限（Finite sample resolution）](prediction.md#note-cp_small)　定義與計算
+- [共形分位數迴歸（CQR）](prediction.md#note-cp_cqr)　定義與計算
+- [尺度化不符合度（Scaled nonconformity）](prediction.md#note-cp_scale)　定義與計算
+- [分組共形覆蓋（Mondrian conformal）](prediction.md#note-cp_group)　定義與計算
+- [調適共形更新（ACI）](prediction.md#note-cp_aci)　定義與計算
+- [分類預測集合（Prediction set）](prediction.md#note-cp_set)　定義與計算
+- [最大類別機率的分布外偵測（MSP）](prediction.md#note-ood_max)　定義與計算
+- [特徵距離（Mahalanobis distance）](prediction.md#note-ood_dist)　定義與計算
+- [分布外警報的基率（OOD prevalence）](prediction.md#note-ood_prior)　定義與計算
+- [資料不確定性（Aleatoric uncertainty）](prediction.md#note-unc_noise)　定義與計算
+- [模型不確定性（Epistemic uncertainty）](prediction.md#note-unc_model)　定義與計算
+- [混合預測總變異（Total variance）](prediction.md#note-unc_total)　定義與計算
+- [重要性加權有效樣本（Weight ESS）](prediction.md#note-unc_weight)　定義與計算
+- [模型失效後的獨立複驗（Revalidation）](prediction.md#note-unc_reentry)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-jump_tail"></a>
+
+## 極端行情與流動性中斷
+
+區分跳躍、持續高波動、尾部共振及訂單簿缺口。
+
+**判讀限制**　事後量測極端波動不能直接當作事前預警能力。
+
+> 同一段急跌應分別核對成交價、中價、簿上缺口與其他市場的時間戳。
+
+- [實現變異（Realized variance）](risk.md#note-jump_rv)　定義與計算
+- [雙冪變異（Bipower variation）](risk.md#note-jump_bv)　定義與計算
+- [跳躍變異占比（Jump share）](risk.md#note-jump_share)　定義與計算
+- [中價跳躍與成交跳躍（Midquote check）](risk.md#note-jump_gap)　定義與計算
+- [波動持續性（GARCH persistence）](risk.md#note-jump_garch)　定義與計算
+- [超限事件去叢集（Runs declustering）](risk.md#note-jump_cluster)　定義與計算
+- [門檻超額分布（Peaks over threshold）](risk.md#note-jump_gpd)　定義與計算
+- [尾端平均的存在條件（GPD mean excess）](risk.md#note-jump_es)　定義與計算
+- [下尾相依（Lower tail dependence）](risk.md#note-jump_joint)　定義與計算
+- [流動性真空（Liquidity vacuum）](risk.md#note-jump_void)　定義與計算
+- [閃崩修復時間（Flash recovery）](risk.md#note-jump_flash)　定義與計算
+- [連鎖清算與跨場時間窗（Cascade timing）](risk.md#note-jump_chain)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-pair_stats"></a>
+
+## 統計套利與共整合條件
+
+以序列的整合階數、長期殘差及修正速度評估配對假說。
+
+**判讀限制**　統計上的回歸不保證價差可成交或能覆蓋持有成本。
+
+> 兩幣報酬相關時，另查價格組合是否平穩及估計係數能否跨期維持。
+
+- [整合階數（Order of integration）](validation.md#note-pair_order)　定義與計算
+- [對數價差（Log spread）](validation.md#note-pair_log)　定義與計算
+- [兩階段共整合檢定（Engle–Granger）](validation.md#note-pair_eg)　定義與計算
+- [共整合秩（Johansen rank）](validation.md#note-pair_rank)　定義與計算
+- [價差半衰期（Half-life）](validation.md#note-pair_half)　定義與計算
+- [振盪式均值回歸（Oscillatory reversion）](validation.md#note-pair_osc)　定義與計算
+- [誤差修正速度（ECM speed）](validation.md#note-pair_ecm)　定義與計算
+- [回歸方向敏感度（Normalization）](validation.md#note-pair_asym)　待驗證假說
+- [避險比漂移（Hedge ratio drift）](validation.md#note-pair_beta)　定義與計算
+- [價差的外樣本標準化（Spread z-score）](validation.md#note-pair_z)　定義與計算
+- [配對搜尋的檢定家族（Pair multiplicity）](validation.md#note-pair_universe)　定義與計算
+- [雙腿持有成本（Pair carry）](validation.md#note-pair_carry)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-perp_rules"></a>
+
+## 永續合約費率與指數異動
+
+將估計費率、適用上下限、結算排程與價格指數分層核對。
+
+**判讀限制**　合約規格依市場與生效版本而異，文中數值均為假設。
+
+> 費率長時間維持同值時，先查是否碰到上限，再查實際結算間隔有無縮短。
+
+- [費率截斷（Funding clamp）](market.md#note-fund_cap)　定義與計算
+- [非對稱下限（Asymmetric floor）](market.md#note-fund_floor)　定義與計算
+- [觸限比例與截尾（Censoring）](market.md#note-fund_plateau)　定義與計算
+- [動態結算的頻率效果（Interval switch）](market.md#note-fund_switch)　定義與計算
+- [異動清單的覆蓋範圍（Adjustment scope）](market.md#note-fund_sparse)　定義與計算
+- [結算瞬間的曝險差（Position snapshot）](market.md#note-fund_step)　定義與計算
+- [指數單一來源敏感度（Constituent sensitivity）](market.md#note-index_weight)　定義與計算
+- [成分停更與權重重分配（Renormalization）](market.md#note-index_drop)　定義與計算
+- [指數離群值裁切（Winsorization）](market.md#note-index_band)　定義與計算
+- [換籃造成的基差變化（Reconstitution）](market.md#note-index_basis)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-defi_data"></a>
+
+## DeFi 報價、排序器與提款風險
+
+沿報價時間、鏈上狀態、憑證換算及贖回流程核對資產可用性。
+
+**判讀限制**　不同鏈的更新保證、合約介面和提款條件應分開查證。
+
+> 市場折價可能同時反映資料延遲、退出等待和即時可變現深度。
+
+- [預言機報價年齡（Oracle age）](risk.md#note-oracle_age)　定義與計算
+- [心跳與偏離觸發（Heartbeat and deviation）](risk.md#note-oracle_trigger)　定義與計算
+- [報價精度與倒數（Feed decimals）](risk.md#note-oracle_scale)　定義與計算
+- [合成匯率的時差（Cross rate skew）](risk.md#note-oracle_cross)　定義與計算
+- [L2 排序器中斷（Sequencer downtime）](risk.md#note-seq_down)　定義與計算
+- [恢復寬限期（Grace period）](risk.md#note-seq_grace)　定義與計算
+- [恢復積壓與清算估值（Backlog risk）](risk.md#note-seq_backlog)　定義與計算
+- [流動質押憑證的雙層折價（LST discount）](risk.md#note-lst_parity)　定義與計算
+- [提款佇列吞吐（Withdrawal throughput）](risk.md#note-lst_queue)　定義與計算
+- [提款完成與可支配餘額（Finalization）](risk.md#note-lst_final)　定義與計算
+- [金庫預覽與換算差（ERC-4626）](risk.md#note-vault_preview)　定義與計算
+- [金庫退出上限（Maximum redeem）](risk.md#note-vault_cap)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-venue_change"></a>
+
+## 交易規則、遷移與終止交易
+
+以公告、實際生效時間、持倉終止和入帳時點還原商品規則。
+
+**判讀限制**　文中的比例與時間只描述制度情境，適用版本須由交易所歷史公告確認。
+
+> 代幣名稱相同仍可能更換合約識別碼、乘數或計價單位，接續行情前先核對權利關係。
+
+- [公告至生效的資訊窗（Notice period）](execution.md#note-venue_timeline)　定義與計算
+- [商品狀態與可執行性（Trading status）](execution.md#note-venue_mode)　定義與計算
+- [價格格點改版（Tick migration）](execution.md#note-venue_tick)　定義與計算
+- [最低名義額的參考價（Notional filter）](execution.md#note-venue_notional)　定義與計算
+- [合約乘數遷移（Contract multiplier）](execution.md#note-venue_mult)　定義與計算
+- [代幣遷移的成本基礎（Token migration）](execution.md#note-venue_token)　定義與計算
+- [最後成交與強制交割（Forced settlement）](execution.md#note-venue_cut)　定義與計算
+- [終止計價區間（Settlement TWAP）](execution.md#note-venue_twap)　定義與計算
+- [新舊商品重疊期間（Parallel listing）](execution.md#note-venue_overlap)　定義與計算
+- [終止後待入帳款（Settlement receivable）](execution.md#note-venue_credit)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-stat_power"></a>
+
+## 量化研究可信度與樣本需求
+
+區分效果大小、估計不確定性、搜尋代價與檢定力。
+
+**判讀限制**　所有算例只示範統計尺度，不改變任何現有策略判定。
+
+> 最佳候選的夏普值須對照完整搜尋範圍、樣本長度與報酬依賴性。
+
+- [機率夏普比率（PSR）](validation.md#note-stat_psr)　定義與計算
+- [修正夏普比率（Deflated Sharpe Ratio）](validation.md#note-stat_dsr)　定義與計算
+- [夏普跨期換算（Serial correlation）](validation.md#note-stat_auto)　定義與計算
+- [最小樣本需求（Power analysis）](validation.md#note-stat_power_n)　定義與計算
+- [最小可偵測效果（MDE）](validation.md#note-stat_mde)　定義與計算
+- [命中率的威爾遜區間（Wilson interval）](validation.md#note-stat_wilson)　定義與計算
+- [零次失敗的風險上界（Rule of three）](validation.md#note-stat_zero)　定義與計算
+- [自相關穩健標準誤（Newey–West）](validation.md#note-stat_hac)　定義與計算
+- [錯誤發現率控制（Benjamini–Hochberg）](validation.md#note-stat_bh)　定義與計算
+- [等效性檢定（TOST）](validation.md#note-stat_equiv)　定義與計算
 
 [回主題目錄](#topics)
 
