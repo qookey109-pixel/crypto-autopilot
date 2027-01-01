@@ -86,6 +86,8 @@
 
 延伸查閱　[資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md) · [跨市場費差檢驗設計](../../config/venue_funding_gap_plan_v0_1.json)
 
+相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate)
+
 <a id="note-regime_axes"></a>
 
 ## 走勢有方向，波動就一定大嗎？
@@ -117,6 +119,8 @@
 **判讀限制**　合約乘數或到期月份變更時，張數跳動不一定來自新增曝險。
 
 延伸查閱　[未平倉量的計算](https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+相關紀錄　[2021-05-19　交易所流入與槓桿回落](cases.md#cases-may_flush) · [BTC 上漲與合約擴張](relations.md#relations-btc_price) · [持倉擴張與資金費率](relations.md#relations-btc_rates)
 
 <a id="note-account_ratio"></a>
 
@@ -2309,3 +2313,465 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 **判讀限制**　跨時比較會同時混入市場價格移動。
 
 延伸查閱　[Binance USDⓈ-M｜指數成分與權重](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Query-Index-Price-Constituents) · [BIS 加密資產期現價差](https://www.bis.org/publications/working-paper-1087-crypto-carry)
+
+<a id="note-mine_yield"></a>
+
+## 每 PH/s 一天生產多少收入？
+
+**定義與計算** · [回導讀](paths.md#path-mining)
+
+估計全網當日補貼與費用總額，除以同期平均算力，統一換成每 PH/s 每日收入。
+
+> 計算示例｜每日合計 500 BTC、全網 500 EH/s 即 500,000 PH/s，每 PH/s 每天約 0.001 BTC。
+
+**核對方式**　分清算力單位及採樣天數，另外列出礦池費。
+
+**判讀限制**　短期出塊有運氣成分，期望份額與礦池實收會有差距。
+
+延伸查閱　[Hashrate Index｜單位算力收入](https://data.hashrateindex.com/bitcoin-compute-data/bitcoin-hashprice-index) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+<a id="note-mine_reward"></a>
+
+## 補貼減半時，費用要增加多少才補得回？
+
+**定義與計算** · [回導讀](paths.md#path-mining)
+
+以每區塊為單位，固定出塊數和幣價，比較補貼加平均手續費的差額。
+
+> 計算示例｜原為 6.25 加 0.5，減半後要讓 3.125 加上費用仍達 6.75，費用需達 3.625 BTC。
+
+**核對方式**　並列每區塊費用中位數與均值，辨識少數異常大額區塊。
+
+**判讀限制**　一次熱門鑄造活動的費用無法代表後續需求。
+
+延伸查閱　[Bitcoin.org｜區塊補貼減半](https://bitcoin.org/en/halving) · [Coinbase 研究｜減半後交易費與市場](https://www.coinbase.com/en-au/institutional/research-insights/research/weekly-market-commentary/weekly-2024-04-26)
+
+相關紀錄　[2024-04-20　第四次減半與手續費激增](cases.md#cases-fourth_halving)
+
+<a id="note-mine_epoch"></a>
+
+## 算力撤離後難度會立即跟著調降嗎？
+
+**定義與計算** · [回導讀](paths.md#path-mining)
+
+在難度固定的區段，平均出塊等待時間與算力成反比。另記距離下一次 2,016 區塊調整的剩餘高度。
+
+> 計算示例｜原期望 10 分鐘，算力只剩八成，理論等待變為 12.5 分鐘。若還有 120 塊，約需 25 小時。
+
+**核對方式**　比對區塊高度、過去難度與實際間隔分布。
+
+**判讀限制**　算力會回流，下一次難度取決於調整區間的實際時間。
+
+延伸查閱　[Bitcoin 開發指南｜難度調整](https://developer.bitcoin.org/devguide/block_chain.html) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+<a id="note-mine_sale"></a>
+
+## 礦工地址餘額減少能推算賣壓嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-mining)
+
+先拆開礦池分帳、內部調撥與轉入交易所，將無法分類的轉出單列，再找成交佐證。
+
+> 計算示例｜轉出 90 BTC 中 60 是分帳、20 是內轉、10 到交易所，可追蹤的入所量占 11.11%。
+
+**核對方式**　比較不同標籤版本，保留未辨識去向與是否借貸的註記。
+
+**判讀限制**　入所後仍可當擔保品，無法直接確認已賣數量。
+
+延伸查閱　[Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities) · [Glassnode 交易與實體統計](https://docs.glassnode.com/basic-api/endpoints/transactions)
+
+相關紀錄　[礦工收入與供給壓力](relations.md#relations-miner_supply)
+
+<a id="note-etf_create"></a>
+
+## 基金資產增加有多少來自新增股份？
+
+**定義與計算** · [回導讀](paths.md#path-fund_flows)
+
+把期末資產減期初資產，拆成期初股數乘淨值變動，加上股數變動乘期末淨值。後者近似淨申贖。
+
+> 計算示例｜100 股每股 20 變為 110 股每股 22，資產增 420，其中重估 200、股數效果 220。
+
+**核對方式**　校正分割與配息，另核對基金公布的每日股份及申贖價。
+
+**判讀限制**　日內多筆申贖若價格不同，期末估值無法還原真實現金流。
+
+延伸查閱　[iShares｜IBIT 股份與籃子資料](https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf) · [ICI｜基金發行、贖回及次級交易](https://www.ici.org/faqs/faqs_etfs)
+
+相關紀錄　[2024-01-09　SEC 帳號誤訊與隔日正式公告](cases.md#cases-sec_post) · [基金申贖與跨基金輪動](relations.md#relations-issuer_flow)
+
+<a id="note-etf_secondary"></a>
+
+## ETF 成交熱絡一定有新錢流入嗎？
+
+**定義與計算** · [回導讀](paths.md#path-fund_flows)
+
+將次級市場成交股數與一級市場淨發行股數分欄，同時保留申購與贖回的毛額。
+
+> 計算示例｜成交 800 萬股，申購與贖回各 30 萬股，淨發行為 0 股，一級雙向合計 60 萬股。
+
+**核對方式**　對齊基金代碼、結算日與交易日，分開列毛額和淨額。
+
+**判讀限制**　只公布淨值與淨增股數時，無法重建雙向毛額。
+
+延伸查閱　[ICI｜基金發行、贖回及次級交易](https://www.ici.org/faqs/faqs_etfs) · [iShares｜基金市價、淨值與折溢價](https://www.ishares.com/us/investor-education/etf-education/etf-premiums-and-discounts)
+
+<a id="note-etf_rotation"></a>
+
+## 兩檔基金一進一出能證明機構換倉嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-fund_flows)
+
+同範圍加總有正負號的淨申贖，再用絕對值合計描述相互抵銷的程度。
+
+> 計算示例｜甲流入 9 億、乙流出 8 億，合計淨流入 1 億，兩檔變動絕對值共 17 億。
+
+**核對方式**　補齊其他同資產基金並比對結算時間，另查公開持倉的申報基準日。
+
+**判讀限制**　即使金額相等也可能是不同客群，彙總流量不能指認同一機構。
+
+延伸查閱　[ICI｜基金發行、贖回及次級交易](https://www.ici.org/faqs/faqs_etfs) · [iShares｜IBIT 股份與籃子資料](https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf) · [美國 SEC｜13F 持倉申報資料](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets)
+
+相關紀錄　[基金申贖與跨基金輪動](relations.md#relations-issuer_flow)
+
+<a id="note-heat_distance"></a>
+
+## 標記價離下方清算帶還有多遠？
+
+**定義與計算** · [回導讀](paths.md#path-heatmap)
+
+用標記價到價帶最近邊界的距離除以標記價，已落在帶內時距離記零。
+
+> 計算示例｜標記價 60,000，價帶 57,000 至 58,200，最近距離 1,800，相對距離 3%。
+
+**核對方式**　並列最新成交價和標記價，依合約確認真正的清算觸發基準。
+
+**判讀限制**　價帶來自估計，最短距離無法表示被清算機率。
+
+延伸查閱　[CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap) · [派網強制平倉機制](https://www.pionex.com/blog/zh/%E5%BC%B7%E5%88%B6%E5%B9%B3%E5%80%89/) · [Bybit｜分級維持保證金](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)
+
+相關紀錄　[2021-05-19　交易所流入與槓桿回落](cases.md#cases-may_flush) · [估計熱區與實際事件](relations.md#relations-heat_test)
+
+<a id="note-meme_float"></a>
+
+## 第一批持幣者究竟控制多少可轉移籌碼？
+
+**定義與計算** · [回導讀](paths.md#path-meme_launch)
+
+在首個可交易區塊固定快照，排除已識別的池子、銷毀及鎖倉地址，分子分母一致處理。
+
+> 計算示例｜總量 1,000 萬枚，池子 300 萬、鎖倉 200 萬且不重疊，前五個一般地址占 250 萬，調整後為 50%。
+
+**核對方式**　另列未辨識合約的餘額，公布包含與排除兩種結果。
+
+**判讀限制**　單一託管地址可代持多人資產，地址占比無法直接代表控制權。
+
+延伸查閱　[Chainalysis｜新代幣流動性及可疑交易研究](https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/) · [Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities)
+
+相關紀錄　[早期集中與退出壓力](relations.md#relations-meme_sale)
+
+<a id="note-meme_fund"></a>
+
+## 早期買家的資金來自同一處，證據有多強？
+
+**待驗證假說** · [回導讀](paths.md#path-meme_launch)
+
+取首買前最後一筆主要入金，先標註交易所與跨鏈橋，再比較共同來源的買家數及金額。
+
+> 計算示例｜20 個首買地址有 12 個同源，其中 9 個經公共出金服務，剩 3 個占全部 15%。
+
+**核對方式**　以同鏈同期其他新幣的公共出金比例作對照。
+
+**判讀限制**　共同水龍頭、空投或代付手續費都可能連起無關地址。
+
+延伸查閱　[Glassnode｜實體與地址](https://docs.glassnode.com/basic-api/endpoints/entities) · [Chainalysis｜新代幣流動性及可疑交易研究](https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/) · [Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/)
+
+<a id="note-cash_bridge"></a>
+
+## 央行總資產增加時，銀行準備金為何可能減少？
+
+**定義與計算** · [回導讀](paths.md#path-world_liquidity)
+
+按資產負債表恆等式，由總資產變動扣掉政府存款、逆回購與其餘非準備金負債和資本變動。
+
+> 計算示例｜同以十億美元計，資產增 30、政府存款增 50、逆回購減 8、其他不變，準備金減 12。
+
+**核對方式**　對齊同一報表的週三時點或週平均，回算準備金欄。
+
+**判讀限制**　漏列流通貨幣等項目時，簡式會留下殘差。
+
+延伸查閱　[聯準會｜準備金變動的會計項目](https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm) · [聯準會研究 2020 年美債流動性](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-market-functioning-during-the-covid-19-outbreak-evidence-from-collateral-re-use-20201204.html)
+
+相關紀錄　[2020-03-12　全球流動性緊縮與 BTC 急跌](cases.md#cases-black_thursday) · [準備金與美元融資價格](relations.md#relations-usd_funding)
+
+<a id="note-dollar_weight"></a>
+
+## 兩種美元指數為何會給出相反方向？
+
+**定義與計算** · [回導讀](paths.md#path-world_liquidity)
+
+先統一為一美元能換取的外幣量，再用各貨幣對數變動乘權重，近似比較籃子差異。
+
+> 計算示例｜兩種外幣的美元對數變動為正 2% 和負 1%，第一種權重從 60% 降至 20%，合成值由正 0.8% 變負 0.4%。
+
+**核對方式**　保存基期、權重版本與涵蓋貨幣，區分 Fed 廣義指數和 DXY。
+
+**判讀限制**　歷史修訂後的權重不代表交易當天已經公布。
+
+延伸查閱　[聯準會｜美元指數權重與修訂](https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf) · [ALFRED 歷次發布資料](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+<a id="note-real_yield"></a>
+
+## 十年美債殖利率上升是實質利率還是通膨補償？
+
+**定義與計算** · [回導讀](paths.md#path-world_liquidity)
+
+同天期名目殖利率減抗通膨公債實質殖利率，先看差值的基點變動再解讀。
+
+> 計算示例｜名目由 4.2% 升至 4.4%，實質由 1.9% 升至 2.2%，損益兩平通膨率由 2.3% 降至 2.2%。
+
+**核對方式**　確定同一美國營業日，排除假期沿用舊報價。
+
+**判讀限制**　通膨風險溢酬及流動性差異也會改變這個利差。
+
+延伸查閱　[FRED｜十年損益兩平通膨率](https://fred.stlouisfed.org/series/T10YIE) · [美國勞工統計局 CPI 技術說明](https://www.bls.gov/cpi/technical-notes/)
+
+<a id="note-sofr_pressure"></a>
+
+## 隔夜融資尾端變貴，中位數看得出來嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-world_liquidity)
+
+比較 SOFR 第 99 百分位與成交量加權中位數的差距，同時記錄總量及月底因素。
+
+> 計算示例｜中位數始終 5.30%，第 99 百分位從 5.40% 到 5.65%，尾差由 10 擴大到 35 基點。
+
+**核對方式**　按公布日對齊並和相同季底位置比較，檢查成交量是否同步下滑。
+
+**判讀限制**　美債擔保市場的尾端壓力無法直接等同幣圈美元借款利率。
+
+延伸查閱　[紐約聯準銀行｜擔保隔夜融資利率方法](https://www.newyorkfed.org/markets/reference-rates/sofr) · [紐約聯準銀行｜隔夜基準計算與分位數](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) · [聯準會｜準備金變動的會計項目](https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm)
+
+相關紀錄　[準備金與美元融資價格](relations.md#relations-usd_funding)
+
+<a id="note-launch_float"></a>
+
+## 上市首日實際可出售量和公告流通量差多少？
+
+**定義與計算** · [回導讀](paths.md#path-listing)
+
+將已發行流通量按可領取、可轉移、可入所條件逐層核減，同一批代幣不可扣兩次。
+
+> 計算示例｜流通 1,000 萬，已含待領 300 萬和不可轉移 200 萬，兩者重疊 50 萬，剩 550 萬。
+
+**核對方式**　核對空投領取區塊、各鏈存款開放時點及做市借幣條款。
+
+**判讀限制**　可移轉上限沒有反映持有人是否願意出售。
+
+延伸查閱　[Binance Research｜低流通與完全稀釋估值](https://www.binance.com/es/research/analysis/low-float-and-high-fdv-how-did-we-get-here) · [Coinbase｜新資產開放交易階段](https://help.coinbase.com/en-au/coinbase/trading-and-funding/advanced-trade/new-asset-listings) · [OpenZeppelin 代幣歸屬](https://docs.openzeppelin.com/contracts/5.x/api/finance)
+
+<a id="note-launch_range"></a>
+
+## 上市首筆成交偏離後續價格多少？
+
+**待驗證假說** · [回導讀](paths.md#path-listing)
+
+事先固定開盤後的觀察分鐘，以後續成交量加權均價對首筆成交估計開盤偏離和方向。
+
+> 計算示例｜首筆 15，後續 100 枚成交於 12、300 枚於 14，均價 13.5，首筆相對溢價 11.11%。
+
+**核對方式**　同步報告首筆數量、時間窗內無成交秒數和價差。
+
+**判讀限制**　用事後均價衡量偏離無法在首筆成交前知道合理價格。
+
+延伸查閱　[Coinbase｜開盤集合競價](https://help.coinbase.com/en/exchange/trading-and-funding/what-is-auction-mode-) · [Hasbrouck｜跨市場價格發現](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+
+相關紀錄　[試撮修訂與開盤偏離](relations.md#relations-opening)
+
+<a id="note-surface_curve"></a>
+
+## 相同到期日的兩翼波動率有多彎？
+
+**定義與計算** · [回導讀](paths.md#path-options_surface)
+
+以相同絕對 Delta 的買權與賣權隱含波動率平均減去平值波動率，作為簡化蝶式報價。
+
+> 計算示例｜兩翼為 72% 和 64%，平值 61%，平均翼部高 7 個波動率百分點。
+
+**核對方式**　統一遠期平值、Delta 約定、報價時刻與到期日。
+
+**判讀限制**　曲面彎度未提供方向，兩翼流動性很差時中價也不可靠。
+
+延伸查閱　[CME｜履約價別波動率與敏感度](https://www.cmegroup.com/articles/2025/unlocking-volatility-trading-with-strike-level-greeks.html) · [CME 波動率偏斜口徑](https://www.cmegroup.com/education/courses/introduction-to-cvol/introduction-to-cvol-skew)
+
+<a id="note-expiry_theta"></a>
+
+## 到期前的時間耗損能用固定日額外推嗎？
+
+**定義與計算** · [回導讀](paths.md#path-options_surface)
+
+固定標的與波動率，按每日更新的 Theta 分段估算多頭時間價值耗損，與固定起點估值比較。
+
+> 計算示例｜最後三段每日估計減 2、3、5 元，合計 10 元。固定首日只估 6 元，少算 4 元。
+
+**核對方式**　檢查日曆日或交易日基準、到期秒數與各段重新估值。
+
+**判讀限制**　Theta 本身會變，若現貨和波動率同時變動，無法直接用價格差歸因。
+
+延伸查閱　[OIC 選擇權敏感度](https://www.optionseducation.org/advancedconcepts/understanding-options-greeks) · [CME｜履約價別波動率與敏感度](https://www.cmegroup.com/articles/2025/unlocking-volatility-trading-with-strike-level-greeks.html)
+
+<a id="note-expiry_inverse"></a>
+
+## 反向 BTC 買權到期實收幾枚幣？
+
+**定義與計算** · [回導讀](paths.md#path-options_surface)
+
+以交割指數高於履約價的正差除以交割指數，再乘合約幣數，另列權利金與結算費。
+
+> 計算示例｜履約 50,000、交割 62,500，每口 1 BTC，兩口到期毛額 0.4 BTC。
+
+**核對方式**　重建平台公布的交割均價窗，別用最後一筆現貨代替。
+
+**判讀限制**　線性穩定幣結算合約使用不同支付單位，不能照套。
+
+延伸查閱　[Deribit｜反向選擇權規格](https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options) · [Deribit｜交割指數及時間窗](https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement)
+
+相關紀錄　[到期曝險與交割](relations.md#relations-expiry)
+
+<a id="note-btc_relative"></a>
+
+## BTC 上漲時，ETH 相對表現如何？
+
+**定義與計算** · [回導讀](paths.md#path-cross_asset)
+
+在相同報價幣與同步起訖下，用 ETH 的總報酬倍數除以 BTC 的總報酬倍數再減一。
+
+> 計算示例｜BTC 漲 10%、ETH 漲 4%，ETH 相對 BTC 變動為 1.04÷1.10−1，約 −5.45%。
+
+**核對方式**　核對直接 ETH/BTC 交易對與兩條美元報價的差異。
+
+**判讀限制**　相對跌幅無法證明投資人實際把 ETH 換成 BTC。
+
+延伸查閱　[相對強度比值](https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/price-relative-relative-strength) · [耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency)
+
+相關紀錄　[BTC 上漲與合約擴張](relations.md#relations-btc_price)
+
+<a id="note-gold_control"></a>
+
+## 黃金與 BTC 同漲有多少可由美元走弱解釋？
+
+**待驗證假說** · [回導讀](paths.md#path-cross_asset)
+
+用先前資料估各資產對美元指數的敏感度，從當期報酬扣掉共同美元因子，再比較殘差。
+
+> 計算示例｜美元跌 1%，黃金與 BTC 的敏感度為 −0.6 和 −1.5，實漲 0.8% 及 2%，剩正 0.2% 和正 0.5%。
+
+**核對方式**　用相同收盤時刻，另加入實質利率與美股因子做敏感度檢查。
+
+**判讀限制**　因子係數會隨市場改變，殘差包含其他共同因素。
+
+延伸查閱　[世界黃金協會｜黃金與比特幣的跨資產對照](https://www.gold.org/goldhub/gold-focus/2024/08/why-bitcoin-isnt-new-gold) · [聯準會｜美元指數權重與修訂](https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf) · [耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency)
+
+<a id="note-cycle_underwater"></a>
+
+## 從高點回本和從谷底反彈各花多久？
+
+**定義與計算** · [回導讀](paths.md#path-cycle_history)
+
+固定收盤價高點，記錄到谷底的天數與首次收復高點的日期，分開下跌期和修復期。
+
+> 計算示例｜第 0 天為 100，第 20 天最低 60，第 75 天首度收回 100，修復 55 天，總水下期 75 天。
+
+**核對方式**　查是否使用盤中價，明確處理同高與重複高點。
+
+**判讀限制**　谷底需後續資料才能確認，當天只能知道距離舊高多久。
+
+延伸查閱　[Glassnode｜歷次減半區間比較](https://research.glassnode.com/the-week-onchain-week-17-2024/) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
+
+相關紀錄　[趨勢盤的動態網格](reviews.md#reviews-grid_lock)
+
+<a id="note-cycle_dominance"></a>
+
+## 穩定幣擴張會讓 BTC 市占率看似下降嗎？
+
+**定義與計算** · [回導讀](paths.md#path-cycle_history)
+
+在相同幣種集合中計算含、扣穩定幣兩種市占率，另標記重複的跨鏈映射資產。
+
+> 計算示例｜BTC 市值 600、其他波動資產 300、穩定幣 100，含穩定幣為 60%，剔除後為 66.67%。
+
+**核對方式**　留存當期資產分類表和缺失幣種，確認分母是否含包裝資產。
+
+**判讀限制**　穩定幣分類改動時，前後市占差可能只來自口徑變更。
+
+延伸查閱　[CoinGecko｜比特幣市占率及分母](https://www.coingecko.com/en/charts/bitcoin-dominance/) · [Circle 儲備揭露](https://www.circle.com/transparency)
+
+相關紀錄　[市占與牛熊輪動階段](relations.md#relations-cycle_breadth)
+
+<a id="note-cycle_stage"></a>
+
+## 小幣輪動是全面擴散還是少數大幣拉動？
+
+**待驗證假說** · [回導讀](paths.md#path-cycle_history)
+
+事先固定階段判準，依流通市值分層觀察跑贏 BTC 的比例及其跨層變化。
+
+> 計算示例｜大幣組 8/10、小幣組 18/90 勝過 BTC，整體 26%，兩組等權平均卻有 50%。
+
+**核對方式**　比較不同分界、固定成分與逐期成分，保留下市樣本。
+
+**判讀限制**　上市天數與流動性分布差異可能造成假輪動。
+
+延伸查閱　[耶魯大學收錄的加密資產共同因子研究](https://economics.yale.edu/research/common-risk-factors-cryptocurrency) · [市場廣度指標](https://chartschool.stockcharts.com/table-of-contents/market-indicators/introduction-to-market-indicators) · [CoinGecko｜比特幣市占率及分母](https://www.coingecko.com/en/charts/bitcoin-dominance/)
+
+相關紀錄　[選幣排名跨年度失效](reviews.md#reviews-regime_decay) · [熱門幣輪動與下市偏誤](reviews.md#reviews-rotation_control) · [市占與牛熊輪動階段](relations.md#relations-cycle_breadth)
+
+<a id="note-news_latency"></a>
+
+## 市場反應延遲和資料收錄延遲怎麼分？
+
+**定義與計算** · [回導讀](paths.md#path-news_timeline)
+
+同時記錄首發、首次抓到及首次達到預定異常門檻的交易時刻，分開計算兩種時差。
+
+> 計算示例｜12:00:00 發文、12:00:18 入庫、12:00:12 價格異動。市場晚 12 秒，資料卻晚於異動 6 秒。
+
+**核對方式**　對齊來源時間精度，保存平台與資料商的接收時鐘。
+
+**判讀限制**　若來源僅精確到分鐘，無法聲稱秒級領先。
+
+延伸查閱　[GDELT｜事件提及與記錄時間](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf) · [MacKinlay｜事件研究法](https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf)
+
+<a id="note-news_retract"></a>
+
+## 澄清後回吐了原本多少漲幅？
+
+**待驗證假說** · [回導讀](paths.md#path-news_timeline)
+
+用消息前價格、澄清前最後可見價格及固定澄清後時點，計算反向變動占原先變動的比例。
+
+> 計算示例｜由 100 漲至 108，澄清後回到 102，回吐 6÷8 即 75%。
+
+**核對方式**　先確定更正的獨立時間戳，零初始變動時留空，超過全數回吐也保留原值。
+
+**判讀限制**　更正附近若另有正式公告，回吐比例不能解釋為單一消息效果。
+
+延伸查閱　[美國 SEC｜社群帳號未授權發文時間線](https://www.sec.gov/newsroom/speeches-statements/gensler-x-account) · [美國司法部｜SEC 帳號事件的時間資料](https://www.justice.gov/usao-dc/pr/fbi-arrests-alabama-man-january-2024-sec-x-hack-spiked-value-bitcoin) · [MacKinlay｜事件研究法](https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf)
+
+相關紀錄　[2024-01-09　SEC 帳號誤訊與隔日正式公告](cases.md#cases-sec_post) · [消息來源與澄清效果](relations.md#relations-correction)
+
+<a id="note-pool_caps"></a>
+
+## 供給上限和借款上限會同時卡住嗎？
+
+**定義與計算** · [回導讀](paths.md#path-defi_network)
+
+分別用供給上限減存款餘額、借款上限減借款餘額，再和可立即動用的池內資產比較。
+
+> 計算示例｜供給 990 上限 1,000，借款 700 上限 800，新增存款空間 10，新增借款上限差額 100。
+
+**核對方式**　確認是否停用上限、利息計入方式及代幣小數位。
+
+**判讀限制**　達到存款上限不必然使既有存戶的提款停止。
+
+延伸查閱　[Aave｜V3 借款及供給限制](https://aave.com/docs/aave-v3/overview) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)

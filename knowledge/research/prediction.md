@@ -168,6 +168,8 @@
 
 延伸查閱　[Spearman 等級相關](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html) · [選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [百分位排名](../entries/indicator/percent_rank.md)
 
+相關紀錄　[熱門幣輪動與下市偏誤](reviews.md#reviews-rotation_control)
+
 <a id="note-model_input_contract"></a>
 
 ## 同一根 K 線送給 Kronos 和 TimesFM，實際輸入有何不同？
@@ -1111,3 +1113,107 @@ P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央�
 **判讀限制**　用複驗段反覆選門檻會使該段失去獨立性。
 
 延伸查閱　[預測原理與實務｜時間序列交叉驗證](https://otexts.com/fpp3/tscv.html) · [Arnott 等｜回測研究流程](https://people.duke.edu/~charvey/Research/Published_Papers/G138_A_backtesting_protocol.pdf#page=2)
+
+<a id="note-lead_portability"></a>
+
+## 美股對幣價的領先關係能跨時段延續嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-cross_asset)
+
+只在前段挑選領先時差，凍結方向及長度後，分美股開盤、盤中與盤後檢查後段誤差。
+
+> 計算示例｜前段最好的 30 分鐘差，在後段使平均絕對誤差從 20 升到 22 基點，較基準惡化 10%。
+
+**核對方式**　比較零時差和時間打亂的對照，按交易日整組留出。
+
+**判讀限制**　若後段又重選最好的市場或時差，就失去外推證據。
+
+延伸查閱　[IMF｜加密資產與股票市場的相互影響](https://www.imf.org/en/publications/global-financial-stability-notes/issues/2022/01/10/cryptic-connections-511776) · [statsmodels｜Granger 預測檢定](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.grangercausalitytests.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+相關紀錄　[跨市場時差與可預測性](relations.md#relations-cross_lead)
+
+<a id="note-wallet_rank"></a>
+
+## 今天上榜的錢包以前就有預測價值嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-wallet_follow)
+
+按每個歷史時點可見的損益和入榜規則重建名單，從下一段才開始評估，保留退榜者。
+
+> 計算示例｜現有 20 個標籤中只有 7 個在當時符合條件，回填名單會多出 13 個事後贏家候選。
+
+**核對方式**　封存名單公布時間，和同年齡同規模的未入榜地址配對。
+
+**判讀限制**　缺乏舊榜單或當時成本資料時，無法驗證當年能否跟隨。
+
+延伸查閱　[Nansen｜錢包標籤與篩選](https://docs.nansen.ai/api/smart-money) · [Nansen｜錢包損益資料定義](https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+相關紀錄　[聰明錢名單與跟隨延遲](relations.md#relations-follow)
+
+<a id="note-news_diffusion"></a>
+
+## 半數媒體跟進時，價格已經反映多少？
+
+**待驗證假說** · [回導讀](paths.md#path-news_timeline)
+
+以獨立媒體首次提及的中位時間切分固定事件窗，分別報告前段與全窗的同向淨變化。
+
+> 計算示例｜首發價 50，半數媒體跟進時 54，觀察結束 55，前段占全窗同向移動 80%。
+
+**核對方式**　媒體名單事先固定，未提及者保留，報告截止時是否過半。
+
+**判讀限制**　折返使全窗淨變化接近零時，改報分段價差，避免不穩定比值。
+
+延伸查閱　[GDELT｜事件提及與記錄時間](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf) · [MacKinlay｜事件研究法](https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf)
+
+<a id="note-ai_mask"></a>
+
+## 模型靠文字判讀，還是記住幣名和後來的行情？
+
+**待驗證假說** · [回導讀](paths.md#path-ai_reliability)
+
+建立成對提示，保留當時可見事實，僅遮蔽資產名稱及可識別日期，固定模型版本比較答對情況。
+
+> 計算示例｜80 對中原文獨對 18、遮蔽獨對 10，正確率差 8÷80 即 10 個百分點。
+
+**核對方式**　補測替代名稱及訓練截止後的新事件，檢查模板是否洩漏身分。
+
+**判讀限制**　遮蔽也會拿掉合理的產業或季節資訊，分數下降不能單獨證明記憶。
+
+延伸查閱　[語言模型與金融文本前視偏誤研究](https://arxiv.org/abs/2309.17322) · [金融語言模型評估與偏誤控制](https://arxiv.org/abs/2602.14233)
+
+<a id="note-ai_correlated"></a>
+
+## 模型全票同意時，共同犯錯的比率有多高？
+
+**待驗證假說** · [回導讀](paths.md#path-ai_reliability)
+
+把全部同意、部分同意和分歧分開，在相同事後標籤下統計各組錯誤率與覆蓋率，再依共用資料來源分層。
+
+> 計算示例｜100 次中 40 次全票一致，仍錯 8 次。全票組錯誤率 20%，只覆蓋全部的 40%。
+
+**核對方式**　移除共享摘要，改用獨立原件重試，對照單一模型及同樣覆蓋率的基準。
+
+**判讀限制**　全票樣本若只集中在單一行情，條件錯誤率不能外推到其他行情。
+
+延伸查閱　[語言模型共識與錯誤研究](https://arxiv.org/abs/2607.08065) · [Lakshminarayanan 等｜深度集成預測不確定性](https://arxiv.org/abs/1612.01474) · [scikit-learn｜投票與堆疊](https://scikit-learn.org/stable/modules/ensemble.html)
+
+相關紀錄　[多模型挑選與隨機贏家](reviews.md#reviews-model_paired_controls) · [模型引用與共同錯誤](relations.md#relations-consensus)
+
+<a id="note-ai_recal"></a>
+
+## 如何比較校準前後在下一段的機率誤差？
+
+**定義與計算** · [回導讀](paths.md#path-ai_reliability)
+
+用已到期標籤擬合校準映射，鎖定後只比較下一段相同樣本的機率平方誤差，保留原始機率。
+
+> 計算示例｜兩次結果為 1 和 0，原預測都為 0.8，平均平方誤差 0.34。若事前都校至 0.6，誤差變 0.26。
+
+**核對方式**　依時間向前滾動，隔開標籤尚未成熟的區段並報各期樣本數。
+
+**判讀限制**　重新用評估段挑選校準方法會高估改善，較低誤差也未計入交易成本。
+
+延伸查閱　[scikit-learn｜機率校準與交叉驗證](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html) · [Brier 分數](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+相關紀錄　[時間序列模型未超過基準](reviews.md#reviews-historical_forecast_gate)

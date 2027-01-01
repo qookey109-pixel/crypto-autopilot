@@ -86,6 +86,8 @@
 
 延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格)
 
+相關紀錄　[趨勢盤的動態網格](reviews.md#reviews-grid_lock)
+
 <a id="note-book_balance"></a>
 
 ## 買盤堆得厚，怎麼分辨深度和實際買力？
@@ -997,3 +999,121 @@
 **判讀限制**　若費用直接扣抵，未入帳差額不全是延遲款。
 
 延伸查閱　[成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [GIPS 績效衡量手冊](https://www.gipsstandards.org/wp-content/uploads/2021/04/gips-standards-handbook-firms.pdf)
+
+<a id="note-etf_stale"></a>
+
+## 幣價隔夜變動會讓 ETF 看似溢價多少？
+
+**定義與計算** · [回導讀](paths.md#path-fund_flows)
+
+分別以公布淨值與同時點基礎資產估值計算市價除以基準再減一，保留兩種讀數。
+
+> 計算示例｜市價 51、昨淨值 50，表面溢價 2%。若同步估值 51.5，則約折價 0.97%。
+
+**核對方式**　記錄基準定價時刻、基金持幣、現金與應計費用。
+
+**判讀限制**　同步估值是估計，休市期間沒有可成交的基金即時市價。
+
+延伸查閱　[iShares｜基金市價、淨值與折溢價](https://www.ishares.com/us/investor-education/etf-education/etf-premiums-and-discounts) · [iShares｜IBIT 股份與籃子資料](https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf)
+
+<a id="note-dealer_center"></a>
+
+## 模型如何把過多庫存換成報價中心偏移？
+
+**定義與計算** · [回導讀](paths.md#path-dealer_quotes)
+
+在簡化庫存模型中，以中價減去庫存乘風險厭惡係數、價格變異率及剩餘時間的乘積。
+
+> 計算示例｜中價 100、淨多 4 單位、係數 0.1、每小時變異率 2、剩半小時，中心為 99.6。
+
+**核對方式**　確認使用價格變異率及同一時間單位，再以負庫存測試偏移方向。
+
+**判讀限制**　波動與到單強度若隨時段改變，固定係數模型會失準。
+
+延伸查閱　[Avellaneda 與 Stoikov｜庫存風險與報價](https://math.nyu.edu/~avellane/HighFrequencyTrading.pdf) · [Hummingbot｜庫存偏離與雙邊數量](https://hummingbot.org/strategies/v1-strategies/strategy-configs/inventory-skew/)
+
+<a id="note-dealer_size"></a>
+
+## 雙邊價格沒變，為何賣方掛量變多？
+
+**待驗證假說** · [回導讀](paths.md#path-dealer_quotes)
+
+比較庫存偏離目標前後的委託數量不平衡，買量減賣量再除以兩側合計。
+
+> 計算示例｜買賣各 5 單位時為零，改成買 3 賣 7 後為 −40%，即使價差不變。
+
+**核對方式**　先控制最小委託量、可用資金與價格層級，再比較成交後的調整。
+
+**判讀限制**　不同參與人同時撤單也會產生相同的彙總形狀。
+
+延伸查閱　[Hummingbot｜庫存偏離與雙邊數量](https://hummingbot.org/strategies/v1-strategies/strategy-configs/inventory-skew/) · [Avellaneda 與 Stoikov｜庫存風險與報價](https://math.nyu.edu/~avellane/HighFrequencyTrading.pdf)
+
+相關紀錄　[做市庫存與深度撤離](relations.md#relations-mm_inventory)
+
+<a id="note-dealer_hedge"></a>
+
+## 看到的跨平台價差能留下多少避險收益？
+
+**定義與計算** · [回導讀](paths.md#path-dealer_quotes)
+
+以已配對數量乘當時報價差，再扣兩邊費用、匯兌與實際滑價，未配對庫存單列。
+
+> 計算示例｜同時報價每枚差 0.80 美元，5 枚理論毛差 4 美元，費用 1.6、成交滑價 1.9，只剩 0.5 美元。
+
+**核對方式**　以實際配對的逐筆價格核算，若已用成交價就別重扣同一筆滑價。
+
+**判讀限制**　避險端停擺時，剩餘庫存的損失可能超過毛差。
+
+延伸查閱　[Hummingbot｜雙市場避險](https://hummingbot.org/strategies/v1-strategies/cross-exchange-market-making/) · [Bybit｜資金費用結算](https://www.bybit.com/en/help-center/article/Funding-fee-calculation)
+
+相關紀錄　[跨平台費率差與交易成本](reviews.md#reviews-cost_reversal)
+
+<a id="note-auction_cross"></a>
+
+## 試撮時哪個價位能配對最多數量？
+
+**定義與計算** · [回導讀](paths.md#path-listing)
+
+對每個候選價統計願付不低於該價的買量、願收不高於該價的賣量，兩者取小。
+
+> 計算示例｜價格 9、10、11 對應累積買量 90、70、30 和賣量 20、65、100，可撮合 20、65、30，最大在 10。
+
+**核對方式**　先驗證買量遞減、賣量遞增，再查平台對平手及價格限制的處理。
+
+**判讀限制**　以最大量為目標的簡化試算無法取代交易所最終撮合。
+
+延伸查閱　[Coinbase｜開盤集合競價](https://help.coinbase.com/en/exchange/trading-and-funding/what-is-auction-mode-) · [Coinbase｜交易與競價規則](https://www.coinbase.com/legal/trading_rules)
+
+<a id="note-launch_gap"></a>
+
+## 兩家平台上市價差從哪一刻才可比較？
+
+**定義與計算** · [回導讀](paths.md#path-listing)
+
+取兩家連續撮合與可入金的共同區間，轉換相同報價幣和鏈別，另列較早的單邊行情。
+
+> 計算示例｜甲 10:00、乙 10:25 可撮合，乙 10:40 才可入金，若甲已開放轉出，共同比較最早在 10:40。
+
+**核對方式**　檢核轉出、存款確認數及跨鏈版本是否相容。
+
+**判讀限制**　共同開放仍有時間成本，價差不保證能成交或轉移。
+
+延伸查閱　[Coinbase｜新資產開放交易階段](https://help.coinbase.com/en-au/coinbase/trading-and-funding/advanced-trade/new-asset-listings) · [跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges)
+
+<a id="note-wallet_delay"></a>
+
+## 觀察到聰明錢後，還剩多少原本的漲幅？
+
+**待驗證假說** · [回導讀](paths.md#path-wallet_follow)
+
+從交易確認及資料服務第一次可見時刻起，按同額深度取延後可成交價，出口保持一致。
+
+> 計算示例｜原買 10、公開後能買 12、同樣出在 13，原毛報酬 30%，延後只剩 8.33%。
+
+**核對方式**　分解區塊等待、索引更新及報價延遲，計入兩邊費用。
+
+**判讀限制**　回填的區塊時間早於實際收到通知的時間。
+
+延伸查閱　[Nansen｜錢包標籤與篩選](https://docs.nansen.ai/api/smart-money) · [Nansen｜錢包損益資料定義](https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance) · [以太坊交易排序與 MEV](https://ethereum.org/developers/docs/mev/)
+
+相關紀錄　[聰明錢名單與跟隨延遲](relations.md#relations-follow)

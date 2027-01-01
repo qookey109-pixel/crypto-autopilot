@@ -17,9 +17,9 @@
 
 ## 按主題查研究條目
 
-[研究實例導讀](../knowledge/research/paths.md) 可直接查 508 筆研究條目。36 個主題有 455 筆，另有 53 筆[基本條目](../knowledge/research/paths.md#basics)。這些內容來自同一份研究索引，不重複計數，也不增加交易規則。
+[研究實例導讀](../knowledge/research/paths.md) 可直接查 588 筆研究條目。52 個主題有 535 筆，另有 53 筆[基本條目](../knowledge/research/paths.md#basics)。這些內容來自同一份研究索引，不重複計數，也不增加交易規則。
 
-原有主題包含主力行為、SMC、訂單流、選幣、預測、既有研究案例、威科夫、市場廣度、選擇權與總體事件。下表列出其餘二十六個主題。
+原有主題包含主力行為、SMC、訂單流、選幣、預測、既有研究案例、威科夫、市場廣度、選擇權與總體事件。下表列出其餘四十二個主題。
 
 | 主題 | 筆數 | 適合查什麼 |
 | --- | ---: | --- |
@@ -49,8 +49,24 @@
 | [DeFi 報價、排序器與提款風險](../knowledge/research/paths.md#path-defi_data) | 12 | 沿報價時間、鏈上狀態、憑證換算及贖回流程核對資產可用性。 |
 | [交易規則、遷移與終止交易](../knowledge/research/paths.md#path-venue_change) | 10 | 以公告、實際生效時間、持倉終止和入帳時點還原商品規則。 |
 | [量化研究可信度與樣本需求](../knowledge/research/paths.md#path-stat_power) | 10 | 區分效果大小、估計不確定性、搜尋代價與檢定力。 |
+| [比特幣礦工經濟學](../knowledge/research/paths.md#path-mining) | 5 | 把算力、補貼、手續費及電費放在同一天比較。 |
+| [ETF 與機構資金流](../knowledge/research/paths.md#path-fund_flows) | 5 | 拆開一級申贖、次級成交、淨值重估與基金間換手。 |
+| [清算熱力圖與估算誤差](../knowledge/research/paths.md#path-heatmap) | 5 | 把推算中的部位和平台回報的清算分開驗證。 |
+| [做市商庫存與報價行為](../knowledge/research/paths.md#path-dealer_quotes) | 5 | 同時看報價中心、雙邊數量及實際避險成本。 |
+| [迷因幣籌碼與退出流動性](../knowledge/research/paths.md#path-meme_launch) | 5 | 從首批持有者、合約權限、社群注意力追到實際可退出金額。 |
+| [全球美元流動性](../knowledge/research/paths.md#path-world_liquidity) | 5 | 分辨準備金存量、美元匯率、融資價格和跨境信用。 |
+| [交易所儲備、提款與信用風險](../knowledge/research/paths.md#path-venue_solvency) | 5 | 把資產可用性、負債範圍與提款實況逐項查核。 |
+| [新幣上市與價格發現](../knowledge/research/paths.md#path-listing) | 5 | 以可成交時間為基準，串起初始流通、試撮、首筆成交與後續價差。 |
+| [市場操縱警訊與誤判](../knowledge/research/paths.md#path-abuse_review) | 5 | 從可疑現象追到對照樣本、資料品質與仍然缺少的證據。 |
+| [選擇權曝險、曲面與到期](../knowledge/research/paths.md#path-options_surface) | 5 | 從單口敏感度換算部位曝險，再看不同履約價與交割時段。 |
+| [跨市場資金輪動](../knowledge/research/paths.md#path-cross_asset) | 5 | 把 BTC、ETH、美股、黃金與美元放到相同的可觀測時間上比較。 |
+| [牛熊週期與階段辨識](../knowledge/research/paths.md#path-cycle_history) | 5 | 用事先明訂的高點、回復、減半及市場廣度定義階段。 |
+| [鏈上地址與聰明錢追蹤](../knowledge/research/paths.md#path-wallet_follow) | 5 | 把持倉成本、剩餘庫存、標籤有效期和跟隨延遲一起看。 |
+| [新聞可信度與價格反應](../knowledge/research/paths.md#path-news_timeline) | 5 | 從消息首次可見、獨立確認、更正到市場消化，分段觀察。 |
+| [DeFi 系統性風險](../knowledge/research/paths.md#path-defi_network) | 5 | 把協議上限、清算誘因、共同抵押品及價格衝擊放進同一壓力情境。 |
+| [AI 模型的引用、污染與校準](../knowledge/research/paths.md#path-ai_reliability) | 5 | 檢驗文字主張、訓練資料重疊、模型共同犯錯及信心漂移。 |
 
-以上最後十個主題共 120 筆。「計算示例」採假設數值，文獻與交易場所文件用來說明方法或制度。實際費率、合約限制與資料更新條件應查當時有效的版本。個別處分與市場事件只供背景查閱，不新增專案驗證結果。
+從市場狀態轉換到量化研究可信度的十個主題共 120 筆。其後十六個主題共 80 筆，分成 50 筆定義與計算、30 筆待驗證假說。「計算示例」採假設數值，文獻與交易場所文件用來說明方法或制度。實際費率、合約限制與資料更新條件應查當時有效的版本。個別處分與市場事件只供背景查閱，不新增專案驗證結果。
 
 [主題索引](../knowledge/research/paths.json) 保存範圍、情境與判讀限制。每筆的 `sections[].items[].topic` 對應研究索引的 `groups[].topics[].id`。標題、方法、算例、核對方式及來源只保存在研究索引。`refs` 指向來源或既有規則。`basics` 沿用六類原始順序和既有的 `#basics` 連結。舊版索引缺少這個分組時仍可讀取。
 
@@ -64,6 +80,18 @@
 每筆的 `invalid_if` 說明何時不能採用該解釋。原有十筆專案紀錄包含六筆專題案例與四筆基本案例，均保留「專案紀錄｜」和原結論。二十筆公開事件另標「公開案例」。其餘以定義或假說呈現，危機壓力與模型投票的算例使用假設數字。讀到跨市場自述時，先核對原始日誌和當時有效的規則。社群自述不作幣圈績效證明。派網的資金費率、強制平倉、初始保證金及手續費說明本次僅核對官方搜尋摘錄，數字不代表現行參數。其他交易場所提供的計算慣例不可替代派網規格。
 
 只變更主題歸屬時編輯主題索引。建置會核對重複標籤、證據代碼及不存在的條目。含 `basics` 的索引還會檢查是否漏列任何研究條目。測試會比對往返連結、算術範例和歷史回執。既有未通過的研究維持原結論，未開啟的保留樣本不會因更新導讀而開啟。
+
+## 從事件追到研究證據
+
+| 入口 | 可查內容 | 如何回查 |
+| --- | --- | --- |
+| [真實市場案例庫](../knowledge/research/cases.md) | 6 件公開市場事件的前收、日線、量比、次收、鏈上與衍生品資料 | 第一個來源是日線，其他來源列出背景與事件統計。日期按原表，報告期間另列。 |
+| [策略失敗資料庫](../knowledge/research/reviews.md) | 10 份既有研究的失效環境、誤判、偏誤及複查方法 | 點「原紀錄」查報告和原限制。保留虧損、未勝過對照與未達門檻之間的差別。 |
+| [知識關聯資料庫](../knowledge/research/relations.md) | 20 條有方向的查核關係，含支持條件、替代解釋與失效條件 | 點箭頭兩端查方法與來源，從筆記的「相關紀錄」回查。 |
+
+例如從 [BTC 上漲與合約擴張](../knowledge/research/relations.md#relations-btc_price) 開始，先釐清張數和名目額，再查費率是否已結算。即使熱區集中，也需要權益和倉位資料才能估計帳戶槓桿。可對照 [2024 年 8 月急跌](../knowledge/research/cases.md#cases-yen_unwind) 的事後統計。
+
+三份索引的原檔是 [cases.json](../knowledge/research/cases.json)、[reviews.json](../knowledge/research/reviews.json) 及 [relations.json](../knowledge/research/relations.json)。`related`、`from`、`to` 使用研究條目 ID，複查紀錄的 ID 直接沿用專案原紀錄。案例的 `refs` 使用同一份研究來源目錄。三份資料庫都只供查閱，不重複計入研究條目，也沒有建立新交易規則。
 
 ## 圖解、對照與證據
 

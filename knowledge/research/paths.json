@@ -2608,6 +2608,550 @@
       ]
     },
     {
+      "id": "mining",
+      "title": "比特幣礦工經濟學",
+      "focus": "把算力、補貼、手續費及電費放在同一天比較。",
+      "scope": "礦工各有合約電價與庫存政策，平均成本不構成價格底部。",
+      "example": "教學情境｜減半後先核算每單位算力的收入，再看費用能否持續補足缺口。",
+      "items": [
+        {
+          "topic": "mine_yield",
+          "evidence": "definition",
+          "invalid_if": "短期出塊有運氣成分，期望份額與礦池實收會有差距。"
+        },
+        {
+          "topic": "mine_energy",
+          "evidence": "definition",
+          "invalid_if": "只涵蓋變動電費，無法判斷整座礦場能否回收設備投資。"
+        },
+        {
+          "topic": "mine_reward",
+          "evidence": "definition",
+          "invalid_if": "一次熱門鑄造活動的費用無法代表後續需求。"
+        },
+        {
+          "topic": "mine_epoch",
+          "evidence": "definition",
+          "invalid_if": "算力會回流，下一次難度取決於調整區間的實際時間。"
+        },
+        {
+          "topic": "mine_sale",
+          "evidence": "hypothesis",
+          "invalid_if": "入所後仍可當擔保品，無法直接確認已賣數量。"
+        }
+      ]
+    },
+    {
+      "id": "fund_flows",
+      "title": "ETF 與機構資金流",
+      "focus": "拆開一級申贖、次級成交、淨值重估與基金間換手。",
+      "scope": "基金申贖資料通常無法識別最終投資人的身分與動機。",
+      "example": "教學情境｜基金規模變大時，先看股份是否變多，再查籃子內容。",
+      "items": [
+        {
+          "topic": "etf_create",
+          "evidence": "definition",
+          "invalid_if": "日內多筆申贖若價格不同，期末估值無法還原真實現金流。"
+        },
+        {
+          "topic": "etf_secondary",
+          "evidence": "definition",
+          "invalid_if": "只公布淨值與淨增股數時，無法重建雙向毛額。"
+        },
+        {
+          "topic": "etf_basket",
+          "evidence": "definition",
+          "invalid_if": "授權參與人可能早有庫存，交付量無法換算成當刻現貨買量。"
+        },
+        {
+          "topic": "etf_stale",
+          "evidence": "definition",
+          "invalid_if": "同步估值是估計，休市期間沒有可成交的基金即時市價。"
+        },
+        {
+          "topic": "etf_rotation",
+          "evidence": "hypothesis",
+          "invalid_if": "即使金額相等也可能是不同客群，彙總流量不能指認同一機構。"
+        }
+      ]
+    },
+    {
+      "id": "heatmap",
+      "title": "清算熱力圖與估算誤差",
+      "focus": "把推算中的部位和平台回報的清算分開驗證。",
+      "scope": "不同圖商的色階、槓桿假設與涵蓋平台未必相容。",
+      "example": "教學情境｜先保存未來尚未發生時的圖，再檢驗觸及後有多少可核對的事件。",
+      "items": [
+        {
+          "topic": "heat_real",
+          "evidence": "definition",
+          "invalid_if": "回報被抽樣時，沒有回報的區間應保留未知。"
+        },
+        {
+          "topic": "heat_distance",
+          "evidence": "definition",
+          "invalid_if": "價帶來自估計，最短距離無法表示被清算機率。"
+        },
+        {
+          "topic": "heat_shift",
+          "evidence": "hypothesis",
+          "invalid_if": "若兩張圖的網格邊界不同，先重分箱才可比較。"
+        },
+        {
+          "topic": "heat_scale",
+          "evidence": "definition",
+          "invalid_if": "只有經過非線性著色的圖片時，無法由亮度加總反推金額。"
+        },
+        {
+          "topic": "heat_baseline",
+          "evidence": "hypothesis",
+          "invalid_if": "若圖商事後重繪舊圖，歷史命中率會摻入未來資訊。"
+        }
+      ]
+    },
+    {
+      "id": "dealer_quotes",
+      "title": "做市商庫存與報價行為",
+      "focus": "同時看報價中心、雙邊數量及實際避險成本。",
+      "scope": "公開委託簿很難分辨單一做市商，只能檢驗行為假說。",
+      "example": "教學情境｜價差相同時，報價中心與兩側掛量仍可能改變。",
+      "items": [
+        {
+          "topic": "dealer_center",
+          "evidence": "definition",
+          "invalid_if": "波動與到單強度若隨時段改變，固定係數模型會失準。"
+        },
+        {
+          "topic": "dealer_size",
+          "evidence": "hypothesis",
+          "invalid_if": "不同參與人同時撤單也會產生相同的彙總形狀。"
+        },
+        {
+          "topic": "dealer_hedge",
+          "evidence": "definition",
+          "invalid_if": "避險端停擺時，剩餘庫存的損失可能超過毛差。"
+        },
+        {
+          "topic": "dealer_retreat",
+          "evidence": "hypothesis",
+          "invalid_if": "只抓前五檔時，無法判斷較深價位有無新增掛量。"
+        },
+        {
+          "topic": "dealer_refresh",
+          "evidence": "hypothesis",
+          "invalid_if": "沒有參與者代碼就不能把替代單歸給同一做市商。"
+        }
+      ]
+    },
+    {
+      "id": "meme_launch",
+      "title": "迷因幣籌碼與退出流動性",
+      "focus": "從首批持有者、合約權限、社群注意力追到實際可退出金額。",
+      "scope": "熱度、持有人數與鎖池狀態各回答不同問題。",
+      "example": "教學情境｜同樣的市值，若首批籌碼高度集中，小額報價也可能高估可變現價值。",
+      "items": [
+        {
+          "topic": "meme_float",
+          "evidence": "definition",
+          "invalid_if": "單一託管地址可代持多人資產，地址占比無法直接代表控制權。"
+        },
+        {
+          "topic": "meme_fund",
+          "evidence": "hypothesis",
+          "invalid_if": "共同水龍頭、空投或代付手續費都可能連起無關地址。"
+        },
+        {
+          "topic": "meme_lock",
+          "evidence": "definition",
+          "invalid_if": "鎖池無法限制其他地址賣出既有代幣或更改受控權限。"
+        },
+        {
+          "topic": "meme_attention",
+          "evidence": "hypothesis",
+          "invalid_if": "不同查詢各自正規化，兩張圖上的 80 不保證相同搜尋量。"
+        },
+        {
+          "topic": "meme_exit",
+          "evidence": "definition",
+          "invalid_if": "集中流動性越過價格區間或代幣禁止轉出時，單池公式不適用。"
+        }
+      ]
+    },
+    {
+      "id": "world_liquidity",
+      "title": "全球美元流動性",
+      "focus": "分辨準備金存量、美元匯率、融資價格和跨境信用。",
+      "scope": "資料發布時間與經濟涵義不同，不宜相加成單一買賣指標。",
+      "example": "教學情境｜即使央行資產不變，政府帳戶變動仍可能改變銀行準備金。",
+      "items": [
+        {
+          "topic": "cash_bridge",
+          "evidence": "definition",
+          "invalid_if": "漏列流通貨幣等項目時，簡式會留下殘差。"
+        },
+        {
+          "topic": "dollar_weight",
+          "evidence": "definition",
+          "invalid_if": "歷史修訂後的權重不代表交易當天已經公布。"
+        },
+        {
+          "topic": "real_yield",
+          "evidence": "definition",
+          "invalid_if": "通膨風險溢酬及流動性差異也會改變這個利差。"
+        },
+        {
+          "topic": "sofr_pressure",
+          "evidence": "hypothesis",
+          "invalid_if": "美債擔保市場的尾端壓力無法直接等同幣圈美元借款利率。"
+        },
+        {
+          "topic": "global_credit",
+          "evidence": "definition",
+          "invalid_if": "純美元計價的信用不用再做一次歐元調整，季度統計也不能當即時資金流。"
+        }
+      ]
+    },
+    {
+      "id": "venue_solvency",
+      "title": "交易所儲備、提款與信用風險",
+      "focus": "把資產可用性、負債範圍與提款實況逐項查核。",
+      "scope": "地址餘額快照缺乏完整負債、所有權及內控證據。",
+      "example": "教學情境｜帳面超額覆蓋時，也要問哪些債務和受限資產沒有列入。",
+      "items": [
+        {
+          "topic": "por_hidden",
+          "evidence": "definition",
+          "invalid_if": "假設漏列額只供壓力測試，不能當成交易所實際負債。"
+        },
+        {
+          "topic": "por_pledge",
+          "evidence": "definition",
+          "invalid_if": "若無借款合約，只能報不同假設下的可用額。"
+        },
+        {
+          "topic": "por_window",
+          "evidence": "hypothesis",
+          "invalid_if": "暫時高點可能來自正常大額入金，單靠走勢不能證明借幣裝飾帳面。"
+        },
+        {
+          "topic": "custody_split",
+          "evidence": "definition",
+          "invalid_if": "地址聯集只能說明已見資產的去重總額，不能據此分配個別客戶受償權。"
+        },
+        {
+          "topic": "queue_censor",
+          "evidence": "hypothesis",
+          "invalid_if": "只有自願回報的個案時，無法估計全站延遲比例。"
+        }
+      ]
+    },
+    {
+      "id": "listing",
+      "title": "新幣上市與價格發現",
+      "focus": "以可成交時間為基準，串起初始流通、試撮、首筆成交與後續價差。",
+      "scope": "每個市場的開放階段及集合競價規則必須個別核對。",
+      "example": "教學情境｜掛單開始、撮合開始、開放移轉可能分屬三個時間點。",
+      "items": [
+        {
+          "topic": "launch_float",
+          "evidence": "definition",
+          "invalid_if": "可移轉上限沒有反映持有人是否願意出售。"
+        },
+        {
+          "topic": "auction_cross",
+          "evidence": "definition",
+          "invalid_if": "以最大量為目標的簡化試算無法取代交易所最終撮合。"
+        },
+        {
+          "topic": "auction_revision",
+          "evidence": "hypothesis",
+          "invalid_if": "更新間隔內的取消和補單不可由兩張快照完整還原。"
+        },
+        {
+          "topic": "launch_range",
+          "evidence": "hypothesis",
+          "invalid_if": "用事後均價衡量偏離無法在首筆成交前知道合理價格。"
+        },
+        {
+          "topic": "launch_gap",
+          "evidence": "definition",
+          "invalid_if": "共同開放仍有時間成本，價差不保證能成交或轉移。"
+        }
+      ]
+    },
+    {
+      "id": "abuse_review",
+      "title": "市場操縱警訊與誤判",
+      "focus": "從可疑現象追到對照樣本、資料品質與仍然缺少的證據。",
+      "scope": "只能標示查核優先次序，不以行情推斷違法意圖。",
+      "example": "教學情境｜同一批撤單遇到行情中斷時，先清除資料重建的假象。",
+      "items": [
+        {
+          "topic": "abuse_close",
+          "evidence": "hypothesis",
+          "invalid_if": "薄量、正常再平衡和時間差都能造成偏離，不能直接指認操作收盤價。"
+        },
+        {
+          "topic": "abuse_cancel",
+          "evidence": "definition",
+          "invalid_if": "只看深度總量減少，無法區別已成交和主動撤單。"
+        },
+        {
+          "topic": "abuse_dex",
+          "evidence": "definition",
+          "invalid_if": "套利與流動性再平衡也能產生循環，資金返回原址不足以定性。"
+        },
+        {
+          "topic": "abuse_cash",
+          "evidence": "hypothesis",
+          "invalid_if": "缺少場外交易與地址控制證據時，觀測淨額無法代表完整利得。"
+        },
+        {
+          "topic": "abuse_audit",
+          "evidence": "definition",
+          "invalid_if": "抽樣偏向熱門商品時，放大後的估計無法代表全體。"
+        }
+      ]
+    },
+    {
+      "id": "options_surface",
+      "title": "選擇權曝險、曲面與到期",
+      "focus": "從單口敏感度換算部位曝險，再看不同履約價與交割時段。",
+      "scope": "公開未平倉量不足以識別做市商持倉方向。",
+      "example": "教學情境｜同一條選擇權鏈可同時建立多方與空方情境，再核對交割單位。",
+      "items": [
+        {
+          "topic": "dealer_gamma",
+          "evidence": "definition",
+          "invalid_if": "大幅跳動或接近到期會改變 Gamma，公開口數也未提供淨方向。"
+        },
+        {
+          "topic": "surface_curve",
+          "evidence": "definition",
+          "invalid_if": "曲面彎度未提供方向，兩翼流動性很差時中價也不可靠。"
+        },
+        {
+          "topic": "surface_vega",
+          "evidence": "definition",
+          "invalid_if": "若資料以波動率變動 1.0 報價，須先換算，否則會差百倍。"
+        },
+        {
+          "topic": "expiry_theta",
+          "evidence": "definition",
+          "invalid_if": "Theta 本身會變，若現貨和波動率同時變動，無法直接用價格差歸因。"
+        },
+        {
+          "topic": "expiry_inverse",
+          "evidence": "definition",
+          "invalid_if": "線性穩定幣結算合約使用不同支付單位，不能照套。"
+        }
+      ]
+    },
+    {
+      "id": "cross_asset",
+      "title": "跨市場資金輪動",
+      "focus": "把 BTC、ETH、美股、黃金與美元放到相同的可觀測時間上比較。",
+      "scope": "報酬共振和領先關係都不能單獨證明資金轉移。",
+      "example": "教學情境｜週末幣價上漲時，等美股恢復交易才判斷有無共同變動。",
+      "items": [
+        {
+          "topic": "btc_relative",
+          "evidence": "definition",
+          "invalid_if": "相對跌幅無法證明投資人實際把 ETH 換成 BTC。"
+        },
+        {
+          "topic": "weekend_sync",
+          "evidence": "definition",
+          "invalid_if": "週一開盤才形成的缺口不可當作週日已知訊號。"
+        },
+        {
+          "topic": "gold_control",
+          "evidence": "hypothesis",
+          "invalid_if": "因子係數會隨市場改變，殘差包含其他共同因素。"
+        },
+        {
+          "topic": "lead_portability",
+          "evidence": "hypothesis",
+          "invalid_if": "若後段又重選最好的市場或時差，就失去外推證據。"
+        },
+        {
+          "topic": "rotation_flow",
+          "evidence": "hypothesis",
+          "invalid_if": "只有總市值，缺少份額或資金帳，就無法還原投資組合調倉。"
+        }
+      ]
+    },
+    {
+      "id": "cycle_history",
+      "title": "牛熊週期與階段辨識",
+      "focus": "用事先明訂的高點、回復、減半及市場廣度定義階段。",
+      "scope": "循環樣本有限，尚未完成的回復期必須保留。",
+      "example": "教學情境｜看似每次減半後都復甦，先核對視窗重疊和仍在等待的樣本。",
+      "items": [
+        {
+          "topic": "cycle_underwater",
+          "evidence": "definition",
+          "invalid_if": "谷底需後續資料才能確認，當天只能知道距離舊高多久。"
+        },
+        {
+          "topic": "cycle_censor",
+          "evidence": "definition",
+          "invalid_if": "下限無法直接當作下一次回復日期的預測。"
+        },
+        {
+          "topic": "cycle_overlap",
+          "evidence": "definition",
+          "invalid_if": "從同一輪走勢取大量起點，無法增加獨立減半次數。"
+        },
+        {
+          "topic": "cycle_dominance",
+          "evidence": "definition",
+          "invalid_if": "穩定幣分類改動時，前後市占差可能只來自口徑變更。"
+        },
+        {
+          "topic": "cycle_stage",
+          "evidence": "hypothesis",
+          "invalid_if": "上市天數與流動性分布差異可能造成假輪動。"
+        }
+      ]
+    },
+    {
+      "id": "wallet_follow",
+      "title": "鏈上地址與聰明錢追蹤",
+      "focus": "把持倉成本、剩餘庫存、標籤有效期和跟隨延遲一起看。",
+      "scope": "地址歸屬和獲利能力都需要額外佐證。",
+      "example": "教學情境｜排行榜第一名可能只實現了贏家，仍持有難以出售的部位。",
+      "items": [
+        {
+          "topic": "wallet_basis",
+          "evidence": "definition",
+          "invalid_if": "若未知成本設成零，會把無法判斷的轉入誤作全部獲利。"
+        },
+        {
+          "topic": "wallet_bags",
+          "evidence": "definition",
+          "invalid_if": "可成交深度若來自不同時點，加總可能高估實收。"
+        },
+        {
+          "topic": "wallet_delay",
+          "evidence": "hypothesis",
+          "invalid_if": "回填的區塊時間早於實際收到通知的時間。"
+        },
+        {
+          "topic": "wallet_fund",
+          "evidence": "hypothesis",
+          "invalid_if": "代客保管、歸還借款和新增申購都可能增加餘額。"
+        },
+        {
+          "topic": "wallet_rank",
+          "evidence": "hypothesis",
+          "invalid_if": "缺乏舊榜單或當時成本資料時，無法驗證當年能否跟隨。"
+        }
+      ]
+    },
+    {
+      "id": "news_timeline",
+      "title": "新聞可信度與價格反應",
+      "focus": "從消息首次可見、獨立確認、更正到市場消化，分段觀察。",
+      "scope": "最早傳聞、官方帳號發文與正式文件是不同證據。",
+      "example": "教學情境｜看到核准貼文時，先追溯原件，再把更正前後的價格分開。",
+      "items": [
+        {
+          "topic": "news_roots",
+          "evidence": "definition",
+          "invalid_if": "不同媒體名稱無法保證消息相互獨立，無來源的報導也不能當作確認。"
+        },
+        {
+          "topic": "news_latency",
+          "evidence": "definition",
+          "invalid_if": "若來源僅精確到分鐘，無法聲稱秒級領先。"
+        },
+        {
+          "topic": "news_retract",
+          "evidence": "hypothesis",
+          "invalid_if": "更正附近若另有正式公告，回吐比例不能解釋為單一消息效果。"
+        },
+        {
+          "topic": "news_residual",
+          "evidence": "hypothesis",
+          "invalid_if": "若整個板塊也受事件影響，扣除同業會一起扣掉部分事件效果。"
+        },
+        {
+          "topic": "news_diffusion",
+          "evidence": "hypothesis",
+          "invalid_if": "折返使全窗淨變化接近零時，改報分段價差，避免不穩定比值。"
+        }
+      ]
+    },
+    {
+      "id": "defi_network",
+      "title": "DeFi 系統性風險",
+      "focus": "把協議上限、清算誘因、共同抵押品及價格衝擊放進同一壓力情境。",
+      "scope": "協議版本、部署鏈和治理設定都會改變傳染路徑。",
+      "example": "教學情境｜兩個借貸池共同依賴同一種擔保資產時，分散到兩池仍有共同風險。",
+      "items": [
+        {
+          "topic": "isolation_cap",
+          "evidence": "definition",
+          "invalid_if": "池子凍結、幣種不符合條件或現金不足時，理論額度不可用。"
+        },
+        {
+          "topic": "pool_caps",
+          "evidence": "definition",
+          "invalid_if": "達到存款上限不必然使既有存戶的提款停止。"
+        },
+        {
+          "topic": "oracle_common",
+          "evidence": "definition",
+          "invalid_if": "共同依賴金額只是情境曝險，未必全部產生清算損失。"
+        },
+        {
+          "topic": "liquidator_net",
+          "evidence": "hypothesis",
+          "invalid_if": "帳面負誘因不表示沒有人能以更低成本完成清算。"
+        },
+        {
+          "topic": "defi_fire",
+          "evidence": "hypothesis",
+          "invalid_if": "若預言機取多市場中位數，單池瞬時滑價可能未傳到乙池。"
+        }
+      ]
+    },
+    {
+      "id": "ai_reliability",
+      "title": "AI 模型的引用、污染與校準",
+      "focus": "檢驗文字主張、訓練資料重疊、模型共同犯錯及信心漂移。",
+      "scope": "語意可信、價格預測力與扣費後績效各需獨立證據。",
+      "example": "教學情境｜七個分析模型都引用同一則錯誤消息時，票數無法取代查證。",
+      "items": [
+        {
+          "topic": "ai_cite",
+          "evidence": "definition",
+          "invalid_if": "一篇真實報告仍可能被模型錯引，逐句支持也不保證報告本身無誤。"
+        },
+        {
+          "topic": "ai_duplicates",
+          "evidence": "definition",
+          "invalid_if": "資料庫去重無法排除基礎模型在預訓練時讀過結果。"
+        },
+        {
+          "topic": "ai_mask",
+          "evidence": "hypothesis",
+          "invalid_if": "遮蔽也會拿掉合理的產業或季節資訊，分數下降不能單獨證明記憶。"
+        },
+        {
+          "topic": "ai_correlated",
+          "evidence": "hypothesis",
+          "invalid_if": "全票樣本若只集中在單一行情，條件錯誤率不能外推到其他行情。"
+        },
+        {
+          "topic": "ai_recal",
+          "evidence": "definition",
+          "invalid_if": "重新用評估段挑選校準方法會高估改善，較低誤差也未計入交易成本。"
+        }
+      ]
+    },
+    {
       "id": "basics",
       "title": "基本條目",
       "focus": "先根據資料與交易發生的次序，檢查模型輸入、模擬成交、曝險與研究對照。",

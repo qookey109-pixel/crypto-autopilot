@@ -989,6 +989,310 @@
     "ess": {
       "name": "Kong 等｜重要性加權與有效樣本量",
       "path": "https://doi.org/10.1080/01621459.1994.10476469"
+    },
+    "minehp": {
+      "name": "Hashrate Index｜單位算力收入",
+      "path": "https://data.hashrateindex.com/bitcoin-compute-data/bitcoin-hashprice-index"
+    },
+    "miningstats": {
+      "name": "Glassnode｜比特幣挖礦指標",
+      "path": "https://docs.glassnode.com/basic-api/endpoints/mining"
+    },
+    "minepower": {
+      "name": "劍橋大學｜比特幣用電估計方法",
+      "path": "https://ccaf.io/cbnsi/cbeci/methodology"
+    },
+    "halving": {
+      "name": "Bitcoin.org｜區塊補貼減半",
+      "path": "https://bitcoin.org/en/halving"
+    },
+    "btc24h": {
+      "name": "Coinbase 研究｜減半後交易費與市場",
+      "path": "https://www.coinbase.com/en-au/institutional/research-insights/research/weekly-market-commentary/weekly-2024-04-26"
+    },
+    "minediff": {
+      "name": "Bitcoin 開發指南｜難度調整",
+      "path": "https://developer.bitcoin.org/devguide/block_chain.html"
+    },
+    "ibit": {
+      "name": "iShares｜IBIT 股份與籃子資料",
+      "path": "https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf"
+    },
+    "binflow": {
+      "name": "ICI｜基金發行、贖回及次級交易",
+      "path": "https://www.ici.org/faqs/faqs_etfs"
+    },
+    "nav": {
+      "name": "iShares｜基金市價、淨值與折溢價",
+      "path": "https://www.ishares.com/us/investor-education/etf-education/etf-premiums-and-discounts"
+    },
+    "etf": {
+      "name": "美國 SEC｜加密資產 ETP 實物申贖",
+      "path": "https://www.sec.gov/newsroom/press-releases/2025-101-sec-permits-kind-creations-redemptions-crypto-etps"
+    },
+    "cashw": {
+      "name": "美國 SEC｜13F 持倉申報資料",
+      "path": "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets"
+    },
+    "heat": {
+      "name": "CoinGlass｜清算熱力圖的估計方式",
+      "path": "https://www.coinglass.com/legend/indicators/liquidation-heatmap"
+    },
+    "heat2": {
+      "name": "Hyblock｜清算熱力圖方法",
+      "path": "https://academy.hyblockcapital.com/tools/liquidation-levels-1"
+    },
+    "mm": {
+      "name": "Avellaneda 與 Stoikov｜庫存風險與報價",
+      "path": "https://math.nyu.edu/~avellane/HighFrequencyTrading.pdf"
+    },
+    "mmqty": {
+      "name": "Hummingbot｜庫存偏離與雙邊數量",
+      "path": "https://hummingbot.org/strategies/v1-strategies/strategy-configs/inventory-skew/"
+    },
+    "mmhedge": {
+      "name": "Hummingbot｜雙市場避險",
+      "path": "https://hummingbot.org/strategies/v1-strategies/cross-exchange-market-making/"
+    },
+    "mmrest": {
+      "name": "Hummingbot｜報價刷新容許差",
+      "path": "https://hummingbot.org/strategies/v1-strategies/strategy-configs/order-refresh-tolerance/"
+    },
+    "meme": {
+      "name": "Chainalysis｜新代幣流動性及可疑交易研究",
+      "path": "https://www.chainalysis.com/blog/crypto-market-manipulation-wash-trading-pump-and-dump-2025/"
+    },
+    "cryptoalert": {
+      "name": "Chainalysis｜可疑代幣的篩選限制",
+      "path": "https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/"
+    },
+    "meme2": {
+      "name": "Solana｜發行與凍結權限",
+      "path": "https://solana.com/developers/docs/tokens"
+    },
+    "meme3": {
+      "name": "Raydium｜流動性鎖定及費用權利",
+      "path": "https://docs.raydium.io/user-flows/burn-and-earn"
+    },
+    "social": {
+      "name": "Google 新聞實驗室｜相對搜尋熱度",
+      "path": "https://newsinitiative.withgoogle.com/resources/trainings/data-journalism/google-trends-understanding-the-data/"
+    },
+    "dexfee": {
+      "name": "Solana｜轉帳費用與上限",
+      "path": "https://solana.com/developers/docs/tokens/extensions/transfer-fees"
+    },
+    "tokenext": {
+      "name": "Solana｜代幣轉移擴充",
+      "path": "https://solana.com/developers/docs/tokens/extensions"
+    },
+    "liqbank": {
+      "name": "聯準會｜準備金變動的會計項目",
+      "path": "https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm"
+    },
+    "dollar": {
+      "name": "聯準會｜美元指數權重與修訂",
+      "path": "https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf"
+    },
+    "realrate": {
+      "name": "FRED｜十年損益兩平通膨率",
+      "path": "https://fred.stlouisfed.org/series/T10YIE"
+    },
+    "sofrr": {
+      "name": "紐約聯準銀行｜擔保隔夜融資利率方法",
+      "path": "https://www.newyorkfed.org/markets/reference-rates/sofr"
+    },
+    "sofrguide": {
+      "name": "紐約聯準銀行｜隔夜基準計算與分位數",
+      "path": "https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates"
+    },
+    "bor": {
+      "name": "BIS｜全球流動性統計範圍",
+      "path": "https://data.bis.org/help/glossary?item=Global+liquidity"
+    },
+    "exchange": {
+      "name": "PCAOB｜儲備證明的限制",
+      "path": "https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports"
+    },
+    "hd": {
+      "name": "Glassnode｜交易所公開儲備範圍",
+      "path": "https://research.glassnode.com/proof-of-reserves/"
+    },
+    "custody": {
+      "name": "ESMA｜加密資產保管及客戶紀錄",
+      "path": "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-75-providing-custody-and"
+    },
+    "delayw": {
+      "name": "Kraken｜提領狀態定義",
+      "path": "https://support.kraken.com/articles/360000382543-what-does-the-status-of-my-deposit-or-withdrawal-mean-"
+    },
+    "lis2": {
+      "name": "Binance Research｜低流通與完全稀釋估值",
+      "path": "https://www.binance.com/es/research/analysis/low-float-and-high-fdv-how-did-we-get-here"
+    },
+    "liststages": {
+      "name": "Coinbase｜新資產開放交易階段",
+      "path": "https://help.coinbase.com/en-au/coinbase/trading-and-funding/advanced-trade/new-asset-listings"
+    },
+    "lis": {
+      "name": "Coinbase｜開盤集合競價",
+      "path": "https://help.coinbase.com/en/exchange/trading-and-funding/what-is-auction-mode-"
+    },
+    "auction": {
+      "name": "Coinbase｜交易與競價規則",
+      "path": "https://www.coinbase.com/legal/trading_rules"
+    },
+    "spoof": {
+      "name": "FINRA｜市場操縱監測實例",
+      "path": "https://www.finra.org/sites/default/files/2025-01/2025-annual-regulatory-oversight-report.pdf"
+    },
+    "opt3": {
+      "name": "CME｜履約價別波動率與敏感度",
+      "path": "https://www.cmegroup.com/articles/2025/unlocking-volatility-trading-with-strike-level-greeks.html"
+    },
+    "settle": {
+      "name": "Deribit｜反向選擇權規格",
+      "path": "https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options"
+    },
+    "opt2": {
+      "name": "Deribit｜交割指數及時間窗",
+      "path": "https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement"
+    },
+    "macro": {
+      "name": "IMF｜加密資產與股票市場的相互影響",
+      "path": "https://www.imf.org/en/publications/global-financial-stability-notes/issues/2022/01/10/cryptic-connections-511776"
+    },
+    "spill": {
+      "name": "BIS｜2024 年 8 月套利交易平倉",
+      "path": "https://www.bis.org/publications/bulletin-90-market-turbulence-and-carry-trade-unwind-august-2024"
+    },
+    "goldspot": {
+      "name": "世界黃金協會｜黃金與比特幣的跨資產對照",
+      "path": "https://www.gold.org/goldhub/gold-focus/2024/08/why-bitcoin-isnt-new-gold"
+    },
+    "timecycle": {
+      "name": "Glassnode｜歷次減半區間比較",
+      "path": "https://research.glassnode.com/the-week-onchain-week-17-2024/"
+    },
+    "mrktcap": {
+      "name": "CoinGecko｜比特幣市占率及分母",
+      "path": "https://www.coingecko.com/en/charts/bitcoin-dominance/"
+    },
+    "vap": {
+      "name": "Nansen｜錢包損益資料定義",
+      "path": "https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance"
+    },
+    "smart": {
+      "name": "Nansen｜錢包標籤與篩選",
+      "path": "https://docs.nansen.ai/api/smart-money"
+    },
+    "newstime": {
+      "name": "GDELT｜事件提及與記錄時間",
+      "path": "https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf"
+    },
+    "newsfed": {
+      "name": "美國 SEC｜社群帳號未授權發文時間線",
+      "path": "https://www.sec.gov/newsroom/speeches-statements/gensler-x-account"
+    },
+    "newsevt": {
+      "name": "MacKinlay｜事件研究法",
+      "path": "https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf"
+    },
+    "newsm": {
+      "name": "美國司法部｜SEC 帳號事件的時間資料",
+      "path": "https://www.justice.gov/usao-dc/pr/fbi-arrests-alabama-man-january-2024-sec-x-hack-spiked-value-bitcoin"
+    },
+    "dfi": {
+      "name": "Aave｜隔離模式及債務上限",
+      "path": "https://aave.com/help/supplying/isolation-mode"
+    },
+    "av3": {
+      "name": "Aave｜V3 借款及供給限制",
+      "path": "https://aave.com/docs/aave-v3/overview"
+    },
+    "defirisk": {
+      "name": "BIS｜去中心化市場的系統性風險",
+      "path": "https://www.bis.org/publications/working-paper-1062-systemic-fragility-decentralised-markets"
+    },
+    "aieval": {
+      "name": "NIST｜生成式 AI 風險與引用查核",
+      "path": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    },
+    "newsbias": {
+      "name": "ACL｜生成內容的引用支持度",
+      "path": "https://aclanthology.org/2023.emnlp-main.398/"
+    },
+    "google": {
+      "name": "Google｜訓練與測試資料去重",
+      "path": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"
+    },
+    "aileak": {
+      "name": "語言模型與金融文本前視偏誤研究",
+      "path": "https://arxiv.org/abs/2309.17322"
+    },
+    "inter": {
+      "name": "金融語言模型評估與偏誤控制",
+      "path": "https://arxiv.org/abs/2602.14233"
+    },
+    "aiagree": {
+      "name": "語言模型共識與錯誤研究",
+      "path": "https://arxiv.org/abs/2607.08065"
+    },
+    "aimodel": {
+      "name": "scikit-learn｜機率校準與交叉驗證",
+      "path": "https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html"
+    },
+    "day20": {
+      "name": "StatMuse｜2020 年 3 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask/bitcoin-price-on-march-1-2020-to-march-20-2020"
+    },
+    "btc20": {
+      "name": "Coin Metrics｜2020 年 3 月市場壓力",
+      "path": "https://coinmetrics.substack.com/p/coin-metrics-state-of-the-network-bf8"
+    },
+    "day21": {
+      "name": "StatMuse｜2021 年 5 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask?q=bitcoin+price+5%2F3%2F2021+to+6%2F2%2F2021"
+    },
+    "gn21": {
+      "name": "Glassnode｜2021 年 5 月拋售",
+      "path": "https://research.glassnode.com/surveying-the-may-2021-sell-off/"
+    },
+    "day22": {
+      "name": "StatMuse｜2022 年 11 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask/bitcoin-price-1st-november-2022-to-15th-november-2022"
+    },
+    "gn22": {
+      "name": "Glassnode｜FTX 倒閉後的資金流",
+      "path": "https://research.glassnode.com/the-week-onchain-week-46-2022/"
+    },
+    "ftxnov": {
+      "name": "Arcane Research｜2022 年 11 月 15 日市場週報",
+      "path": "https://assets.ctfassets.net/4rilomtvvae4/3cvWeZJRfZpt23vAm9wqt0/9406fa9db2e62c7b8fdb2dd5facc0139/Ahead_of_the_curve_-_Nov_15_2022.pdf"
+    },
+    "dayjan": {
+      "name": "StatMuse｜2024 年 1 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask?q=bitcoin+price+on+january%2C+2024"
+    },
+    "gnjan": {
+      "name": "Glassnode｜2024 年現貨 ETP 上市週",
+      "path": "https://research.glassnode.com/the-week-onchain-week-03-2024/"
+    },
+    "dayh": {
+      "name": "StatMuse｜2024 年 4 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask/bitcoin-price-april-2024-chart"
+    },
+    "gn24halv": {
+      "name": "Glassnode｜2024 年減半後回顧",
+      "path": "https://research.glassnode.com/finance-bridge-post-halving-blues/"
+    },
+    "day24": {
+      "name": "StatMuse｜2024 年 8 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask?q=bitcoin+between+7%2F27%2F2024+and+8%2F26%2F2024"
+    },
+    "btc24": {
+      "name": "Glassnode｜2024 年 8 月去槓桿",
+      "path": "https://research.glassnode.com/the-week-onchain-week-32-2024/"
     }
   },
   "groups": [
@@ -1767,6 +2071,76 @@
             "folds",
             "protocol"
           ]
+        },
+        {
+          "id": "lead_portability",
+          "question": "美股對幣價的領先關係能跨時段延續嗎？",
+          "method": "只在前段挑選領先時差，凍結方向及長度後，分美股開盤、盤中與盤後檢查後段誤差。",
+          "example": "計算示例｜前段最好的 30 分鐘差，在後段使平均絕對誤差從 20 升到 22 基點，較基準惡化 10%。",
+          "check": "比較零時差和時間打亂的對照，按交易日整組留出。",
+          "refs": [
+            "macro",
+            "granger",
+            "split"
+          ]
+        },
+        {
+          "id": "wallet_rank",
+          "question": "今天上榜的錢包以前就有預測價值嗎？",
+          "method": "按每個歷史時點可見的損益和入榜規則重建名單，從下一段才開始評估，保留退榜者。",
+          "example": "計算示例｜現有 20 個標籤中只有 7 個在當時符合條件，回填名單會多出 13 個事後贏家候選。",
+          "check": "封存名單公布時間，和同年齡同規模的未入榜地址配對。",
+          "refs": [
+            "smart",
+            "vap",
+            "split"
+          ]
+        },
+        {
+          "id": "news_diffusion",
+          "question": "半數媒體跟進時，價格已經反映多少？",
+          "method": "以獨立媒體首次提及的中位時間切分固定事件窗，分別報告前段與全窗的同向淨變化。",
+          "example": "計算示例｜首發價 50，半數媒體跟進時 54，觀察結束 55，前段占全窗同向移動 80%。",
+          "check": "媒體名單事先固定，未提及者保留，報告截止時是否過半。",
+          "refs": [
+            "newstime",
+            "newsevt"
+          ]
+        },
+        {
+          "id": "ai_mask",
+          "question": "模型靠文字判讀，還是記住幣名和後來的行情？",
+          "method": "建立成對提示，保留當時可見事實，僅遮蔽資產名稱及可識別日期，固定模型版本比較答對情況。",
+          "example": "計算示例｜80 對中原文獨對 18、遮蔽獨對 10，正確率差 8÷80 即 10 個百分點。",
+          "check": "補測替代名稱及訓練截止後的新事件，檢查模板是否洩漏身分。",
+          "refs": [
+            "aileak",
+            "inter"
+          ]
+        },
+        {
+          "id": "ai_correlated",
+          "question": "模型全票同意時，共同犯錯的比率有多高？",
+          "method": "把全部同意、部分同意和分歧分開，在相同事後標籤下統計各組錯誤率與覆蓋率，再依共用資料來源分層。",
+          "example": "計算示例｜100 次中 40 次全票一致，仍錯 8 次。全票組錯誤率 20%，只覆蓋全部的 40%。",
+          "check": "移除共享摘要，改用獨立原件重試，對照單一模型及同樣覆蓋率的基準。",
+          "refs": [
+            "aiagree",
+            "ens",
+            "vote"
+          ]
+        },
+        {
+          "id": "ai_recal",
+          "question": "如何比較校準前後在下一段的機率誤差？",
+          "method": "用已到期標籤擬合校準映射，鎖定後只比較下一段相同樣本的機率平方誤差，保留原始機率。",
+          "example": "計算示例｜兩次結果為 1 和 0，原預測都為 0.8，平均平方誤差 0.34。若事前都校至 0.6，誤差變 0.26。",
+          "check": "依時間向前滾動，隔開標籤尚未成熟的區段並報各期樣本數。",
+          "refs": [
+            "aimodel",
+            "brier",
+            "split"
+          ]
         }
       ]
     },
@@ -2462,6 +2836,84 @@
           "refs": [
             "lifecycle",
             "perf"
+          ]
+        },
+        {
+          "id": "etf_stale",
+          "question": "幣價隔夜變動會讓 ETF 看似溢價多少？",
+          "method": "分別以公布淨值與同時點基礎資產估值計算市價除以基準再減一，保留兩種讀數。",
+          "example": "計算示例｜市價 51、昨淨值 50，表面溢價 2%。若同步估值 51.5，則約折價 0.97%。",
+          "check": "記錄基準定價時刻、基金持幣、現金與應計費用。",
+          "refs": [
+            "nav",
+            "ibit"
+          ]
+        },
+        {
+          "id": "dealer_center",
+          "question": "模型如何把過多庫存換成報價中心偏移？",
+          "method": "在簡化庫存模型中，以中價減去庫存乘風險厭惡係數、價格變異率及剩餘時間的乘積。",
+          "example": "計算示例｜中價 100、淨多 4 單位、係數 0.1、每小時變異率 2、剩半小時，中心為 99.6。",
+          "check": "確認使用價格變異率及同一時間單位，再以負庫存測試偏移方向。",
+          "refs": [
+            "mm",
+            "mmqty"
+          ]
+        },
+        {
+          "id": "dealer_size",
+          "question": "雙邊價格沒變，為何賣方掛量變多？",
+          "method": "比較庫存偏離目標前後的委託數量不平衡，買量減賣量再除以兩側合計。",
+          "example": "計算示例｜買賣各 5 單位時為零，改成買 3 賣 7 後為 −40%，即使價差不變。",
+          "check": "先控制最小委託量、可用資金與價格層級，再比較成交後的調整。",
+          "refs": [
+            "mmqty",
+            "mm"
+          ]
+        },
+        {
+          "id": "dealer_hedge",
+          "question": "看到的跨平台價差能留下多少避險收益？",
+          "method": "以已配對數量乘當時報價差，再扣兩邊費用、匯兌與實際滑價，未配對庫存單列。",
+          "example": "計算示例｜同時報價每枚差 0.80 美元，5 枚理論毛差 4 美元，費用 1.6、成交滑價 1.9，只剩 0.5 美元。",
+          "check": "以實際配對的逐筆價格核算，若已用成交價就別重扣同一筆滑價。",
+          "refs": [
+            "mmhedge",
+            "fees"
+          ]
+        },
+        {
+          "id": "auction_cross",
+          "question": "試撮時哪個價位能配對最多數量？",
+          "method": "對每個候選價統計願付不低於該價的買量、願收不高於該價的賣量，兩者取小。",
+          "example": "計算示例｜價格 9、10、11 對應累積買量 90、70、30 和賣量 20、65、100，可撮合 20、65、30，最大在 10。",
+          "check": "先驗證買量遞減、賣量遞增，再查平台對平手及價格限制的處理。",
+          "refs": [
+            "lis",
+            "auction"
+          ]
+        },
+        {
+          "id": "launch_gap",
+          "question": "兩家平台上市價差從哪一刻才可比較？",
+          "method": "取兩家連續撮合與可入金的共同區間，轉換相同報價幣和鏈別，另列較早的單邊行情。",
+          "example": "計算示例｜甲 10:00、乙 10:25 可撮合，乙 10:40 才可入金，若甲已開放轉出，共同比較最早在 10:40。",
+          "check": "檢核轉出、存款確認數及跨鏈版本是否相容。",
+          "refs": [
+            "liststages",
+            "bridge"
+          ]
+        },
+        {
+          "id": "wallet_delay",
+          "question": "觀察到聰明錢後，還剩多少原本的漲幅？",
+          "method": "從交易確認及資料服務第一次可見時刻起，按同額深度取延後可成交價，出口保持一致。",
+          "example": "計算示例｜原買 10、公開後能買 12、同樣出在 13，原毛報酬 30%，延後只剩 8.33%。",
+          "check": "分解區塊等待、索引更新及報價延遲，計入兩邊費用。",
+          "refs": [
+            "smart",
+            "vap",
+            "dexmev"
           ]
         }
       ]
@@ -3467,6 +3919,200 @@
           "refs": [
             "erc",
             "audit_defi"
+          ]
+        },
+        {
+          "id": "mine_energy",
+          "question": "礦機的純電費損益兩平點在哪裡？",
+          "method": "每 TH 的焦耳數乘每秒 TH 數得到瓦數。用扣除非電力變動成本後的日收入除以每日用電。",
+          "example": "計算示例｜20 J/TH 乘 100 TH/s 為 2 kW，全天 48 度。可付電費 3.84 美元，臨界每度 0.08 美元。",
+          "check": "另外試算冷卻耗能、停機率與尖峰電價。",
+          "refs": [
+            "minepower",
+            "minehp"
+          ]
+        },
+        {
+          "id": "heat_shift",
+          "question": "換一組槓桿假設，熱區位置還穩定嗎？",
+          "method": "固定同一批入場估值與價格格距，改變槓桿分布後比較兩組最亮區格的交集與聯集。",
+          "example": "計算示例｜甲為 3、4、5 格，乙為 4、5、6 格，交集 2 格、聯集 4 格，重合度 50%。",
+          "check": "分別擾動入場時間及維持保證金，再檢查區域排序。",
+          "refs": [
+            "heat",
+            "heat2",
+            "maint"
+          ]
+        },
+        {
+          "id": "heat_scale",
+          "question": "清算熱度集中在單一價帶嗎？",
+          "method": "同一快照內使用可相加的原始強度計算最大價帶占比，另外報相鄰區合併後占比。",
+          "example": "計算示例｜三帶強度為 20、30、50，最亮帶占 50%，與第二帶合併後為 80%。",
+          "check": "固定帶寬並核對有無跨平台重複計入同一資料流。",
+          "refs": [
+            "heat2",
+            "heat"
+          ]
+        },
+        {
+          "id": "dealer_retreat",
+          "question": "怎樣區分做市報價外移和整體撤離？",
+          "method": "將固定窄帶與寬帶內的累積深度並列，觀察內側消失的數量是否移到更外層。",
+          "example": "計算示例｜內側 10 基點深度由 80 降至 20，外圍含內側 50 基點總量仍為 120，外層增加 60。",
+          "check": "以相同中價基準重建兩個快照，檢查中間的成交與撤單。",
+          "refs": [
+            "book",
+            "mmrest",
+            "mm"
+          ]
+        },
+        {
+          "id": "meme_lock",
+          "question": "流動性永久鎖定，發行人還保有哪些權限？",
+          "method": "分開核對池子份額能否取回、費用歸誰、代幣能否增發或凍結，逐項記錄權限持有人。",
+          "example": "計算示例｜池子共 100 份，鎖住 95 份，另 5 份可提取。若凍結權保留，鎖定比例仍只說明池子份額。",
+          "check": "在同一區塊查池子合約及代幣鑄造帳戶，分辨費用憑證和本金。",
+          "refs": [
+            "meme2",
+            "meme3"
+          ]
+        },
+        {
+          "id": "meme_exit",
+          "question": "轉帳費和池子深度會吃掉多少退出價值？",
+          "method": "先扣代幣轉移費，再將池子收到的淨量代入恆定乘積，與賣出前中間價估額比較。",
+          "example": "計算示例｜賣 100 枚扣 2 枚，池內原有 1,000 枚與 10,000 美元，忽略池費，得 10,000×98÷1,098 約 892.53 美元。",
+          "check": "核對轉帳費上限、路由每一跳與實收餘額，另計網路費。",
+          "refs": [
+            "dexfee",
+            "amm",
+            "tokenext"
+          ]
+        },
+        {
+          "id": "por_hidden",
+          "question": "儲備覆蓋率能承受多少漏列負債？",
+          "method": "以可核實資產減已列負債作為緩衝，逐步加入尚未核定的負債並列出覆蓋區間。",
+          "example": "計算示例｜資產 110、已列債務 100，若另有 15 債務，覆蓋率從 110% 降至 95.65%。",
+          "check": "確認納入法人、產品、負餘額抵銷方法和審查範圍。",
+          "refs": [
+            "exchange",
+            "hd"
+          ]
+        },
+        {
+          "id": "por_pledge",
+          "question": "已質押和借入的資產能全額支應提領嗎？",
+          "method": "從同幣種可見資產扣除不可動用的質押及到期須返還的臨時借入，先剔除兩者重疊額。",
+          "example": "計算示例｜可見 120 枚，受限 30、須返還 20、重疊 5，短期可支用上限為 75 枚。",
+          "check": "核對權利順位、解押日期及借款是否已算入同一筆應付。",
+          "refs": [
+            "exchange",
+            "custody"
+          ]
+        },
+        {
+          "id": "queue_censor",
+          "question": "只看完成的提款，會低估多少延遲？",
+          "method": "用相同申請時間群組，將截止時仍等待者列為右設限，分開平台審核、廣播與鏈上確認。",
+          "example": "計算示例｜10 筆均已觀察滿 1 小時，6 筆在 10 分內完成，4 筆仍未廣播，至少 40% 等滿 1 小時。",
+          "check": "對照同鏈其他平台確認時間，區分維護公告與未說明停滯。",
+          "refs": [
+            "delayw",
+            "exchange"
+          ]
+        },
+        {
+          "id": "abuse_cash",
+          "question": "疑似拉高出貨後，發起者真的獲利了嗎？",
+          "method": "按可識別群組合併兌現收入、外部投入、推廣與鏈上成本，另列未售持幣及未識別地址。",
+          "example": "計算示例｜流回 100 單位，外部投入 85、費用 9、已查明推廣費 8，淨現金為負 2。",
+          "check": "排除內部轉帳並以同一計價資產重估，分列未知成本。",
+          "refs": [
+            "cryptoalert",
+            "meme",
+            "pump"
+          ]
+        },
+        {
+          "id": "dealer_gamma",
+          "question": "標的上漲 1% 時，整批 Gamma 曝險怎麼估？",
+          "method": "在線性單位下，把有號口數乘合約乘數、每元 Gamma 與價格變動，得到 Delta 單位變化，再乘現價。",
+          "example": "計算示例｜現價 200、乘數 1、100 口同向、Gamma 0.02，漲 2 元使 Delta 約變 4 單位，按原價折算 800 元。",
+          "check": "分別假設淨多與淨空列出正負結果，確認 Gamma 的價格單位。",
+          "refs": [
+            "gamma",
+            "opt3"
+          ]
+        },
+        {
+          "id": "surface_vega",
+          "question": "相同口數的跨期部位能抵銷波動風險嗎？",
+          "method": "先把 Vega 統一為隱含波動率變動一個百分點的金額，再分到期日加總帶符號的變化。",
+          "example": "計算示例｜近月每點正 30、遠月每點負 50，近月升 2 點、遠月升 1 點，合計約增 10 元。",
+          "check": "分開平行移動與曲線扭轉情境，用重新估值核對一階近似。",
+          "refs": [
+            "greeks",
+            "opt3"
+          ]
+        },
+        {
+          "id": "wallet_bags",
+          "question": "已實現高勝率會不會掩蓋未售庫存？",
+          "method": "在同一觀測日把已實現損益加上剩餘庫存按可成交深度重估的損益，再減尚未計入的退出費。",
+          "example": "計算示例｜已實現賺 40、剩餘成本 100、整批可賣 55、另付 3，合計虧 8。",
+          "check": "未售與無報價部位各列一欄，與只看已售交易的排名並排。",
+          "refs": [
+            "vap",
+            "smart",
+            "impact"
+          ]
+        },
+        {
+          "id": "isolation_cap",
+          "question": "隔離資產尚有多少借款空間？",
+          "method": "將隔離模式剩餘債務額度、帳戶抵押能力與可借資產的剩餘上限換成同幣值後取小。",
+          "example": "計算示例｜隔離額度剩 12 萬、借款上限餘 9 萬、帳戶可借 15 萬，三者共同上限 9 萬。",
+          "check": "再查允許借入的幣種、池內可用流動性與價格精度。",
+          "refs": [
+            "dfi",
+            "av3"
+          ]
+        },
+        {
+          "id": "oracle_common",
+          "question": "兩個協議共用報價來源時，風險有多集中？",
+          "method": "把底層價格來源、備援條件和使用協議逐層對照，以唯一經濟部位估算同時受錯價影響的名目額。",
+          "example": "計算示例｜甲曝險 60、乙 50，乙含甲憑證 20，兩者依賴同一價格，去重後合計 90。",
+          "check": "核對抵押憑證兌換率、價格更新時間及備援是否真獨立。",
+          "refs": [
+            "feed",
+            "audit_defi",
+            "defirisk"
+          ]
+        },
+        {
+          "id": "liquidator_net",
+          "question": "有清算獎勵為何仍可能出現壞帳？",
+          "method": "估計可取得的抵押品變現值，扣償債額、滑價與網路成本，再看延遲期間的抵押缺口。",
+          "example": "計算示例｜代償 100 可得帳面 105，變現折損 4、網路費 2，淨額 −1。若無人清算且抵押跌至 95，毛缺口 5。",
+          "check": "重算協議分成、單次可清算比例和其他可用深度。",
+          "refs": [
+            "loan",
+            "defirisk"
+          ]
+        },
+        {
+          "id": "defi_fire",
+          "question": "一個池子的拋售如何讓另一池跨過清算線？",
+          "method": "先估甲池抵押品出售後的價格，僅在乙池預言機實際採用該價格後才重算其健康因子。",
+          "example": "計算示例｜乙加權抵押價值 104、債務 100，若共用資產占加權價值一半且跌 10%，新健康因子為 0.988。",
+          "check": "按區塊重建出售、報價更新與清算先後，再試用其他深度情境。",
+          "refs": [
+            "defirisk",
+            "loan",
+            "feed"
           ]
         }
       ]
@@ -5082,6 +5728,312 @@
             "constituents",
             "coins"
           ]
+        },
+        {
+          "id": "mine_yield",
+          "question": "每 PH/s 一天生產多少收入？",
+          "method": "估計全網當日補貼與費用總額，除以同期平均算力，統一換成每 PH/s 每日收入。",
+          "example": "計算示例｜每日合計 500 BTC、全網 500 EH/s 即 500,000 PH/s，每 PH/s 每天約 0.001 BTC。",
+          "check": "分清算力單位及採樣天數，另外列出礦池費。",
+          "refs": [
+            "minehp",
+            "miningstats"
+          ]
+        },
+        {
+          "id": "mine_reward",
+          "question": "補貼減半時，費用要增加多少才補得回？",
+          "method": "以每區塊為單位，固定出塊數和幣價，比較補貼加平均手續費的差額。",
+          "example": "計算示例｜原為 6.25 加 0.5，減半後要讓 3.125 加上費用仍達 6.75，費用需達 3.625 BTC。",
+          "check": "並列每區塊費用中位數與均值，辨識少數異常大額區塊。",
+          "refs": [
+            "halving",
+            "btc24h"
+          ]
+        },
+        {
+          "id": "mine_epoch",
+          "question": "算力撤離後難度會立即跟著調降嗎？",
+          "method": "在難度固定的區段，平均出塊等待時間與算力成反比。另記距離下一次 2,016 區塊調整的剩餘高度。",
+          "example": "計算示例｜原期望 10 分鐘，算力只剩八成，理論等待變為 12.5 分鐘。若還有 120 塊，約需 25 小時。",
+          "check": "比對區塊高度、過去難度與實際間隔分布。",
+          "refs": [
+            "minediff",
+            "miningstats"
+          ]
+        },
+        {
+          "id": "mine_sale",
+          "question": "礦工地址餘額減少能推算賣壓嗎？",
+          "method": "先拆開礦池分帳、內部調撥與轉入交易所，將無法分類的轉出單列，再找成交佐證。",
+          "example": "計算示例｜轉出 90 BTC 中 60 是分帳、20 是內轉、10 到交易所，可追蹤的入所量占 11.11%。",
+          "check": "比較不同標籤版本，保留未辨識去向與是否借貸的註記。",
+          "refs": [
+            "miningstats",
+            "entity",
+            "glass"
+          ]
+        },
+        {
+          "id": "etf_create",
+          "question": "基金資產增加有多少來自新增股份？",
+          "method": "把期末資產減期初資產，拆成期初股數乘淨值變動，加上股數變動乘期末淨值。後者近似淨申贖。",
+          "example": "計算示例｜100 股每股 20 變為 110 股每股 22，資產增 420，其中重估 200、股數效果 220。",
+          "check": "校正分割與配息，另核對基金公布的每日股份及申贖價。",
+          "refs": [
+            "ibit",
+            "binflow"
+          ]
+        },
+        {
+          "id": "etf_secondary",
+          "question": "ETF 成交熱絡一定有新錢流入嗎？",
+          "method": "將次級市場成交股數與一級市場淨發行股數分欄，同時保留申購與贖回的毛額。",
+          "example": "計算示例｜成交 800 萬股，申購與贖回各 30 萬股，淨發行為 0 股，一級雙向合計 60 萬股。",
+          "check": "對齊基金代碼、結算日與交易日，分開列毛額和淨額。",
+          "refs": [
+            "binflow",
+            "nav"
+          ]
+        },
+        {
+          "id": "etf_rotation",
+          "question": "兩檔基金一進一出能證明機構換倉嗎？",
+          "method": "同範圍加總有正負號的淨申贖，再用絕對值合計描述相互抵銷的程度。",
+          "example": "計算示例｜甲流入 9 億、乙流出 8 億，合計淨流入 1 億，兩檔變動絕對值共 17 億。",
+          "check": "補齊其他同資產基金並比對結算時間，另查公開持倉的申報基準日。",
+          "refs": [
+            "binflow",
+            "ibit",
+            "cashw"
+          ]
+        },
+        {
+          "id": "heat_distance",
+          "question": "標記價離下方清算帶還有多遠？",
+          "method": "用標記價到價帶最近邊界的距離除以標記價，已落在帶內時距離記零。",
+          "example": "計算示例｜標記價 60,000，價帶 57,000 至 58,200，最近距離 1,800，相對距離 3%。",
+          "check": "並列最新成交價和標記價，依合約確認真正的清算觸發基準。",
+          "refs": [
+            "heat",
+            "pliq",
+            "maint"
+          ]
+        },
+        {
+          "id": "meme_float",
+          "question": "第一批持幣者究竟控制多少可轉移籌碼？",
+          "method": "在首個可交易區塊固定快照，排除已識別的池子、銷毀及鎖倉地址，分子分母一致處理。",
+          "example": "計算示例｜總量 1,000 萬枚，池子 300 萬、鎖倉 200 萬且不重疊，前五個一般地址占 250 萬，調整後為 50%。",
+          "check": "另列未辨識合約的餘額，公布包含與排除兩種結果。",
+          "refs": [
+            "meme",
+            "entity"
+          ]
+        },
+        {
+          "id": "meme_fund",
+          "question": "早期買家的資金來自同一處，證據有多強？",
+          "method": "取首買前最後一筆主要入金，先標註交易所與跨鏈橋，再比較共同來源的買家數及金額。",
+          "example": "計算示例｜20 個首買地址有 12 個同源，其中 9 個經公共出金服務，剩 3 個占全部 15%。",
+          "check": "以同鏈同期其他新幣的公共出金比例作對照。",
+          "refs": [
+            "entity",
+            "meme",
+            "cryptoalert"
+          ]
+        },
+        {
+          "id": "cash_bridge",
+          "question": "央行總資產增加時，銀行準備金為何可能減少？",
+          "method": "按資產負債表恆等式，由總資產變動扣掉政府存款、逆回購與其餘非準備金負債和資本變動。",
+          "example": "計算示例｜同以十億美元計，資產增 30、政府存款增 50、逆回購減 8、其他不變，準備金減 12。",
+          "check": "對齊同一報表的週三時點或週平均，回算準備金欄。",
+          "refs": [
+            "liqbank",
+            "shock12"
+          ]
+        },
+        {
+          "id": "dollar_weight",
+          "question": "兩種美元指數為何會給出相反方向？",
+          "method": "先統一為一美元能換取的外幣量，再用各貨幣對數變動乘權重，近似比較籃子差異。",
+          "example": "計算示例｜兩種外幣的美元對數變動為正 2% 和負 1%，第一種權重從 60% 降至 20%，合成值由正 0.8% 變負 0.4%。",
+          "check": "保存基期、權重版本與涵蓋貨幣，區分 Fed 廣義指數和 DXY。",
+          "refs": [
+            "dollar",
+            "vintage"
+          ]
+        },
+        {
+          "id": "real_yield",
+          "question": "十年美債殖利率上升是實質利率還是通膨補償？",
+          "method": "同天期名目殖利率減抗通膨公債實質殖利率，先看差值的基點變動再解讀。",
+          "example": "計算示例｜名目由 4.2% 升至 4.4%，實質由 1.9% 升至 2.2%，損益兩平通膨率由 2.3% 降至 2.2%。",
+          "check": "確定同一美國營業日，排除假期沿用舊報價。",
+          "refs": [
+            "realrate",
+            "cpi"
+          ]
+        },
+        {
+          "id": "sofr_pressure",
+          "question": "隔夜融資尾端變貴，中位數看得出來嗎？",
+          "method": "比較 SOFR 第 99 百分位與成交量加權中位數的差距，同時記錄總量及月底因素。",
+          "example": "計算示例｜中位數始終 5.30%，第 99 百分位從 5.40% 到 5.65%，尾差由 10 擴大到 35 基點。",
+          "check": "按公布日對齊並和相同季底位置比較，檢查成交量是否同步下滑。",
+          "refs": [
+            "sofrr",
+            "sofrguide",
+            "liqbank"
+          ]
+        },
+        {
+          "id": "launch_float",
+          "question": "上市首日實際可出售量和公告流通量差多少？",
+          "method": "將已發行流通量按可領取、可轉移、可入所條件逐層核減，同一批代幣不可扣兩次。",
+          "example": "計算示例｜流通 1,000 萬，已含待領 300 萬和不可轉移 200 萬，兩者重疊 50 萬，剩 550 萬。",
+          "check": "核對空投領取區塊、各鏈存款開放時點及做市借幣條款。",
+          "refs": [
+            "lis2",
+            "liststages",
+            "vest"
+          ]
+        },
+        {
+          "id": "launch_range",
+          "question": "上市首筆成交偏離後續價格多少？",
+          "method": "事先固定開盤後的觀察分鐘，以後續成交量加權均價對首筆成交估計開盤偏離和方向。",
+          "example": "計算示例｜首筆 15，後續 100 枚成交於 12、300 枚於 14，均價 13.5，首筆相對溢價 11.11%。",
+          "check": "同步報告首筆數量、時間窗內無成交秒數和價差。",
+          "refs": [
+            "lis",
+            "discovery"
+          ]
+        },
+        {
+          "id": "surface_curve",
+          "question": "相同到期日的兩翼波動率有多彎？",
+          "method": "以相同絕對 Delta 的買權與賣權隱含波動率平均減去平值波動率，作為簡化蝶式報價。",
+          "example": "計算示例｜兩翼為 72% 和 64%，平值 61%，平均翼部高 7 個波動率百分點。",
+          "check": "統一遠期平值、Delta 約定、報價時刻與到期日。",
+          "refs": [
+            "opt3",
+            "skew"
+          ]
+        },
+        {
+          "id": "expiry_theta",
+          "question": "到期前的時間耗損能用固定日額外推嗎？",
+          "method": "固定標的與波動率，按每日更新的 Theta 分段估算多頭時間價值耗損，與固定起點估值比較。",
+          "example": "計算示例｜最後三段每日估計減 2、3、5 元，合計 10 元。固定首日只估 6 元，少算 4 元。",
+          "check": "檢查日曆日或交易日基準、到期秒數與各段重新估值。",
+          "refs": [
+            "greeks",
+            "opt3"
+          ]
+        },
+        {
+          "id": "expiry_inverse",
+          "question": "反向 BTC 買權到期實收幾枚幣？",
+          "method": "以交割指數高於履約價的正差除以交割指數，再乘合約幣數，另列權利金與結算費。",
+          "example": "計算示例｜履約 50,000、交割 62,500，每口 1 BTC，兩口到期毛額 0.4 BTC。",
+          "check": "重建平台公布的交割均價窗，別用最後一筆現貨代替。",
+          "refs": [
+            "settle",
+            "opt2"
+          ]
+        },
+        {
+          "id": "btc_relative",
+          "question": "BTC 上漲時，ETH 相對表現如何？",
+          "method": "在相同報價幣與同步起訖下，用 ETH 的總報酬倍數除以 BTC 的總報酬倍數再減一。",
+          "example": "計算示例｜BTC 漲 10%、ETH 漲 4%，ETH 相對 BTC 變動為 1.04÷1.10−1，約 −5.45%。",
+          "check": "核對直接 ETH/BTC 交易對與兩條美元報價的差異。",
+          "refs": [
+            "relative",
+            "factor"
+          ]
+        },
+        {
+          "id": "gold_control",
+          "question": "黃金與 BTC 同漲有多少可由美元走弱解釋？",
+          "method": "用先前資料估各資產對美元指數的敏感度，從當期報酬扣掉共同美元因子，再比較殘差。",
+          "example": "計算示例｜美元跌 1%，黃金與 BTC 的敏感度為 −0.6 和 −1.5，實漲 0.8% 及 2%，剩正 0.2% 和正 0.5%。",
+          "check": "用相同收盤時刻，另加入實質利率與美股因子做敏感度檢查。",
+          "refs": [
+            "goldspot",
+            "dollar",
+            "factor"
+          ]
+        },
+        {
+          "id": "cycle_underwater",
+          "question": "從高點回本和從谷底反彈各花多久？",
+          "method": "固定收盤價高點，記錄到谷底的天數與首次收復高點的日期，分開下跌期和修復期。",
+          "example": "計算示例｜第 0 天為 100，第 20 天最低 60，第 75 天首度收回 100，修復 55 天，總水下期 75 天。",
+          "check": "查是否使用盤中價，明確處理同高與重複高點。",
+          "refs": [
+            "timecycle",
+            "risk"
+          ]
+        },
+        {
+          "id": "cycle_dominance",
+          "question": "穩定幣擴張會讓 BTC 市占率看似下降嗎？",
+          "method": "在相同幣種集合中計算含、扣穩定幣兩種市占率，另標記重複的跨鏈映射資產。",
+          "example": "計算示例｜BTC 市值 600、其他波動資產 300、穩定幣 100，含穩定幣為 60%，剔除後為 66.67%。",
+          "check": "留存當期資產分類表和缺失幣種，確認分母是否含包裝資產。",
+          "refs": [
+            "mrktcap",
+            "stable"
+          ]
+        },
+        {
+          "id": "cycle_stage",
+          "question": "小幣輪動是全面擴散還是少數大幣拉動？",
+          "method": "事先固定階段判準，依流通市值分層觀察跑贏 BTC 的比例及其跨層變化。",
+          "example": "計算示例｜大幣組 8/10、小幣組 18/90 勝過 BTC，整體 26%，兩組等權平均卻有 50%。",
+          "check": "比較不同分界、固定成分與逐期成分，保留下市樣本。",
+          "refs": [
+            "factor",
+            "breadth",
+            "mrktcap"
+          ]
+        },
+        {
+          "id": "news_latency",
+          "question": "市場反應延遲和資料收錄延遲怎麼分？",
+          "method": "同時記錄首發、首次抓到及首次達到預定異常門檻的交易時刻，分開計算兩種時差。",
+          "example": "計算示例｜12:00:00 發文、12:00:18 入庫、12:00:12 價格異動。市場晚 12 秒，資料卻晚於異動 6 秒。",
+          "check": "對齊來源時間精度，保存平台與資料商的接收時鐘。",
+          "refs": [
+            "newstime",
+            "newsevt"
+          ]
+        },
+        {
+          "id": "news_retract",
+          "question": "澄清後回吐了原本多少漲幅？",
+          "method": "用消息前價格、澄清前最後可見價格及固定澄清後時點，計算反向變動占原先變動的比例。",
+          "example": "計算示例｜由 100 漲至 108，澄清後回到 102，回吐 6÷8 即 75%。",
+          "check": "先確定更正的獨立時間戳，零初始變動時留空，超過全數回吐也保留原值。",
+          "refs": [
+            "newsfed",
+            "newsm",
+            "newsevt"
+          ]
+        },
+        {
+          "id": "pool_caps",
+          "question": "供給上限和借款上限會同時卡住嗎？",
+          "method": "分別用供給上限減存款餘額、借款上限減借款餘額，再和可立即動用的池內資產比較。",
+          "example": "計算示例｜供給 990 上限 1,000，借款 700 上限 800，新增存款空間 10，新增借款上限差額 100。",
+          "check": "確認是否停用上限、利息計入方式及代幣小數位。",
+          "refs": [
+            "av3",
+            "loan"
+          ]
         }
       ]
     },
@@ -6314,6 +7266,267 @@
           "refs": [
             "tost",
             "pw"
+          ]
+        },
+        {
+          "id": "etf_basket",
+          "question": "實物申購能換算成多少 BTC 交付量？",
+          "method": "按當日公布的籃子數乘每籃 BTC，將現金差額與純現金申購分列。",
+          "example": "計算示例｜每籃含 12.4 BTC，實物交付 8 籃即 99.2 BTC。另 2 籃現金申購不併入此數。",
+          "check": "確認產品、司法管轄區、機制生效日及每日籃子內容。",
+          "refs": [
+            "etf",
+            "ibit"
+          ]
+        },
+        {
+          "id": "heat_real",
+          "question": "亮區被碰到，真的有清算發生嗎？",
+          "method": "鎖定平台、合約、價帶與時間窗，逐筆配對清算回報。另列觸及但回報缺漏的區間。",
+          "example": "計算示例｜觸及 12 區，8 區有回報、2 區確認無事件、2 區資料中斷。可觀測的確認率 80%。",
+          "check": "重查來源是否只取時間窗內最後一筆，同一價帶重疊觸及只算一次。",
+          "refs": [
+            "heat",
+            "liq",
+            "heat2"
+          ]
+        },
+        {
+          "id": "heat_baseline",
+          "question": "熱區比一樣遠的普通價帶更常被碰到嗎？",
+          "method": "事前配對距離、方向、波動及帶寬相同的普通價帶，按相同觀察時間比較首次觸及率。",
+          "example": "計算示例｜各 40 組中，亮帶碰到 18 組、對照碰到 16 組，差 5 個百分點。",
+          "check": "保留未命中與失效快照，以不重疊日期做成對檢驗。",
+          "refs": [
+            "heat2",
+            "heat",
+            "split"
+          ]
+        },
+        {
+          "id": "dealer_refresh",
+          "question": "報價定期重掛會讓撤單統計失真嗎？",
+          "method": "按預先設定的時間容差，配對同側近價近量的新舊委託，另列無法配對的部分。",
+          "example": "計算示例｜100 次取消中 72 次很快出現近似替代單，未配對比例 28%。",
+          "check": "改用較短容差並平移時間當對照，估計純巧合配對率。",
+          "refs": [
+            "mmrest",
+            "disrupt"
+          ]
+        },
+        {
+          "id": "meme_attention",
+          "question": "搜尋暴增有多少轉成新的持幣者？",
+          "method": "同批查詢固定地區、期間與比較詞，用相對熱度及首次非空投買家數各自計算成長倍數。",
+          "example": "計算示例｜熱度指數由 20 到 80 變 4 倍，首次買家由 100 到 130 只變 1.3 倍。",
+          "check": "排除同名詞、機器人與重複錢包，並對照無熱搜的相似代幣。",
+          "refs": [
+            "social",
+            "meme"
+          ]
+        },
+        {
+          "id": "global_credit",
+          "question": "海外美元信用增加，會不會只是匯率換算？",
+          "method": "固定借款人地區與計價幣別。混合幣別時先用同一匯率重估，再另外處理統計斷點。",
+          "example": "計算示例｜歐元信用維持 100 億歐元，每歐元從 1.05 變 1.10 美元，換算後增 5 億美元，固定匯率增量為零。",
+          "check": "對照 BIS 經調整變動，分開非銀行借款人的銀行貸款與債券。",
+          "refs": [
+            "bor",
+            "dollar"
+          ]
+        },
+        {
+          "id": "por_window",
+          "question": "查核日的餘額高點能撐幾天？",
+          "method": "比較同一地址集在查核日前後的每日餘額，以查核日減兩側平常水準來標記短暫增加。",
+          "example": "計算示例｜查核前後兩週的日餘額中位數各為 80、84，查核日 110，高於兩者平均 28。",
+          "check": "比對錢包輪替、冷熱錢包移動及同期間的負債變化。",
+          "refs": [
+            "hd",
+            "exchange"
+          ]
+        },
+        {
+          "id": "custody_split",
+          "question": "不同品牌共用保管錢包時怎麼避免重算？",
+          "method": "先按鏈、地址和資產去重，再查客戶分戶簿能否將代管資產分配給不同法人。",
+          "example": "計算示例｜甲列 70 枚、乙列 60 枚，其中同一地址的 40 枚重複列入，唯一可見餘額為 90 枚。",
+          "check": "核對第三方保管人、法定實體及客戶帳簿對帳日期。",
+          "refs": [
+            "custody",
+            "hd"
+          ]
+        },
+        {
+          "id": "auction_revision",
+          "question": "試撮價穩定代表可成交量也穩定嗎？",
+          "method": "在相同倒數秒數擷取試撮價與可配對量，計算最後一次相對首次的留存比例。",
+          "example": "計算示例｜兩次試撮都報 10，可成交數從 900 變 360，留存 40%，實際撮合量仍待確認。",
+          "check": "記錄更新頻率及暫停訊息，將舊報價與真實不變區別。",
+          "refs": [
+            "lis",
+            "book"
+          ]
+        },
+        {
+          "id": "abuse_close",
+          "question": "收盤附近的異常移動只在單一市場出現嗎？",
+          "method": "固定基準定價窗和其他市場的同步報酬，計算本地相對移動，再與一般時段的分布比較。",
+          "example": "計算示例｜本地漲 80 基點，同資產對照中位數漲 65 基點，剩餘偏離 15 基點。",
+          "check": "查結算基準採樣規則、指數成分及是否公布新消息。",
+          "refs": [
+            "spoof",
+            "brref"
+          ]
+        },
+        {
+          "id": "abuse_cancel",
+          "question": "大量撤單究竟是異常掛單還是行情重建？",
+          "method": "將連線重設、序號缺口及平台批次取消相鄰的區段另分組，僅用連續資料推估委託壽命。",
+          "example": "計算示例｜看到 250 筆消失，重播快照解釋 180 筆，平台統一取消 40 筆，兩組互斥，餘 30 筆待查。",
+          "check": "比對逐筆事件和狀態通知，再找是否有明確的取消識別碼。",
+          "refs": [
+            "bookstep",
+            "spoof",
+            "disrupt"
+          ]
+        },
+        {
+          "id": "abuse_dex",
+          "question": "鏈上買回原幣的循環都屬洗量嗎？",
+          "method": "先依交易雜湊重建完整路由，將路由中繼、增減流動性及多跳交換與獨立來回交易分開。",
+          "example": "計算示例｜觀察 42 段代幣移動，其中 24 段組成 6 條多跳路由，另 8 段屬池子操作，剩 10 段待配對。",
+          "check": "以最終受益地址的淨餘額與池子事件交叉確認。",
+          "refs": [
+            "meme",
+            "amm",
+            "dexmev"
+          ]
+        },
+        {
+          "id": "abuse_audit",
+          "question": "只覆核高分警報會漏掉多少可疑樣本？",
+          "method": "從未觸發群體隨機抽樣，按抽樣率放大確認需複核的個案，再與已複核警報對照。",
+          "example": "計算示例｜900 筆未警示中抽 90 筆，3 筆需追查，估計未警示群約 30 筆需查，另報抽樣不確定性。",
+          "check": "固定複核標準，讓審查者不知道原先分數並交叉判讀。",
+          "refs": [
+            "spoof",
+            "cryptoalert",
+            "casewash"
+          ]
+        },
+        {
+          "id": "weekend_sync",
+          "question": "週末 BTC 行情要對照美股哪一段？",
+          "method": "分開美股週五收盤到週一開盤的缺口與週一盤中報酬，BTC 各自取同一段起訖。",
+          "example": "計算示例｜美股從 100 跳至 97，當日收 99，開盤缺口負 3%，盤中卻回升約 2.06%。",
+          "check": "依交易所時區處理夏令時間及連假，期貨與現貨分開。",
+          "refs": [
+            "macro",
+            "spill",
+            "hy"
+          ]
+        },
+        {
+          "id": "rotation_flow",
+          "question": "資產權重上升有多少只是漲得快？",
+          "method": "先固定數量重估組合，再按同一時點價格估計實際期末權重與被動漂移的差。",
+          "example": "計算示例｜BTC 和黃金各 100 元，BTC 漲 25%、黃金持平，沒有換倉時 BTC 已占 55.56%。",
+          "check": "將數量變化、估值變化和新存入資金的來源分列。",
+          "refs": [
+            "portfolio",
+            "goldspot",
+            "binflow"
+          ]
+        },
+        {
+          "id": "cycle_censor",
+          "question": "只計已經回本的熊市會漏掉什麼？",
+          "method": "先固定觀察期限，把期末仍未收復的事件保留為未完成，報告所有事件累積等待時間下限。",
+          "example": "計算示例｜兩次已回本各 30 和 60 天，第三次仍在第 180 天，完整三次平均至少 90 天，已完成平均僅 45 天。",
+          "check": "按事件起點列出追蹤長度及資料截止日，保留未完成標記。",
+          "refs": [
+            "timecycle",
+            "split"
+          ]
+        },
+        {
+          "id": "cycle_overlap",
+          "question": "減半前後的年度樣本真的相互獨立嗎？",
+          "method": "將每次減半視為一個事件，列出每條前後比較窗實際共用的日數，另做逐次排除。",
+          "example": "計算示例｜同次減半兩個 365 日窗起點相差 30 日，共用 335 日，占單窗約 91.78%。",
+          "check": "先按區塊高度定位，再固定日線時區，將樣本數同時報成事件數與視窗數。",
+          "refs": [
+            "timecycle",
+            "halving"
+          ]
+        },
+        {
+          "id": "wallet_basis",
+          "question": "早期地址轉入的幣沒有成本，獲利怎麼算？",
+          "method": "按時間排序批次，先進先出配對。將缺成本的批次單獨列示，對未知成本給出情境區間。",
+          "example": "計算示例｜先買 4 枚各 5 元，再轉入 3 枚。賣 6 枚每枚 8 元，已知部分賺 12 元，另 2 枚成本未知。",
+          "check": "同時核對橋接前的來源、空投、手續費和自轉帳。",
+          "refs": [
+            "vap",
+            "entity"
+          ]
+        },
+        {
+          "id": "wallet_fund",
+          "question": "基金標籤下的地址轉幣代表經理人加碼嗎？",
+          "method": "先區分基金受益持有人、保管人與作業錢包，按同一已知控制範圍合併對外淨流入。",
+          "example": "計算示例｜三個標記地址收到 500 枚，其中內部調撥 420 枚，對外只增加 80 枚，買入數量仍未知。",
+          "check": "查當期標籤依據、官方披露與交換事件，保留無法識別的分戶。",
+          "refs": [
+            "smart",
+            "entity",
+            "custody"
+          ]
+        },
+        {
+          "id": "news_roots",
+          "question": "二十篇快訊相互確認了幾次？",
+          "method": "逐篇回溯首發文件，將翻譯、轉載和引用同一匿名消息的報導按原始來源分組。",
+          "example": "計算示例｜20 篇中 14 篇轉述甲、5 篇轉述乙、1 篇無來源，可追溯來源至多 2 個。",
+          "check": "檢查甲乙有無共同上游，另列原始文件是否已取得。",
+          "refs": [
+            "newstime",
+            "newsfed"
+          ]
+        },
+        {
+          "id": "news_residual",
+          "question": "新聞後漲幅有多少超出同類幣正常反應？",
+          "method": "事件前估計市場敏感度，在事件窗逐段扣除截距和同類幣因子預期報酬，合計異常報酬。",
+          "example": "計算示例｜假設截距為零，敏感度 1.2，同類幣漲 3%、標的漲 5%，異常報酬為正 1.4 個百分點。",
+          "check": "對照籃子排除事件幣，另查同期重大政策和上市公告。",
+          "refs": [
+            "newsevt",
+            "factor"
+          ]
+        },
+        {
+          "id": "ai_cite",
+          "question": "AI 給的連結打得開，就代表主張有根據嗎？",
+          "method": "把輸出拆成最小可核對主張，逐項核對來源是否真的支持同一幣種、期間、數值與方向。",
+          "example": "計算示例｜12 項主張中 10 項有引用，只有 7 項獲原文支持。引用涵蓋 83.33%，整體支持率 58.33%。",
+          "check": "記錄原文位置和版本，將來源反駁與證據缺漏分開。",
+          "refs": [
+            "aieval",
+            "newsbias"
+          ]
+        },
+        {
+          "id": "ai_duplicates",
+          "question": "同篇新聞換標題後，會跨到測試集嗎？",
+          "method": "先依事件與原始文件分群，再比對正規化段落的近似重複，跨時間切分時保留最早可見版本。",
+          "example": "計算示例｜測試 300 篇，有 42 篇和訓練資料同源，其中 30 篇標題不同，只比標題會漏 30 篇。",
+          "check": "人工抽查重複群及同期不同事件，另列排除後的有效樣本數。",
+          "refs": [
+            "google",
+            "aileak"
           ]
         }
       ]

@@ -1,0 +1,186 @@
+{
+  "schema": "qookey-knowledge-relations-v0.1",
+  "status": "RESEARCH_ONLY",
+  "items": [
+    {
+      "id": "btc_price",
+      "title": "BTC 上漲與合約擴張",
+      "from": "btc_relative",
+      "to": "open_contracts",
+      "support": "把同期美元現貨漲幅與同合約的未平倉張數並排，兩者同升才保留擴倉假說。",
+      "alternative": "幣價上升也會抬高美元名目額，張數可能完全沒變。",
+      "invalid_if": "只有名目金額或合約乘數改變且無法換算時，停止比較。"
+    },
+    {
+      "id": "btc_rates",
+      "title": "持倉擴張與資金費率",
+      "from": "open_contracts",
+      "to": "funding_estimate",
+      "support": "若相同結算周期的永續溢價和已結算正費率也上升，追查持倉成本。",
+      "alternative": "新增部位可能是持有現貨同時放空永續的避險。",
+      "invalid_if": "只看預測費率、剛改週期或觸及費率上限時，不能直接比。"
+    },
+    {
+      "id": "btc_map",
+      "title": "費率升高與估計清算集中",
+      "from": "funding_estimate",
+      "to": "heat_scale",
+      "support": "獨立核對同平台同時窗的已結算費率和預先保存的下方清算帶占比。",
+      "alternative": "不同保證金餘額與槓桿分布可在同費率下形成不同熱區。",
+      "invalid_if": "熱圖若直接用同一費率生成，不能視為獨立佐證。"
+    },
+    {
+      "id": "btc_exposure",
+      "title": "清算集中與槓桿風險",
+      "from": "heat_scale",
+      "to": "effective_lev",
+      "support": "同時檢查估計集中區的距離，以及可核對部位的名目額和權益，再做回落情境。",
+      "alternative": "全倉補保證金或跨市場避險可能改變實際承壓程度。",
+      "invalid_if": "缺少帳戶權益只能描述市場風險，不能反推個人槓桿。"
+    },
+    {
+      "id": "miner_supply",
+      "title": "礦工收入與供給壓力",
+      "from": "mine_energy",
+      "to": "mine_sale",
+      "support": "當單位收入連續低於電費，檢查已識別礦工的外部轉入交易所量是否同步上升。",
+      "alternative": "礦場可借款周轉、停機或預先避險。",
+      "invalid_if": "無法排除礦池定期分帳時，不把轉出量解讀為新增賣盤。"
+    },
+    {
+      "id": "issuer_flow",
+      "title": "基金申贖與跨基金輪動",
+      "from": "etf_create",
+      "to": "etf_rotation",
+      "support": "先扣淨值重估，再比對同類產品的淨發行方向與共同結算日。",
+      "alternative": "單一基金流入可能僅抵銷另一檔的贖回。",
+      "invalid_if": "籃子制度或基金範圍改變又無可比資料時，合計中止。"
+    },
+    {
+      "id": "heat_test",
+      "title": "估計熱區與實際事件",
+      "from": "heat_distance",
+      "to": "heat_real",
+      "support": "固定快照後先查標記價是否進入，再查同平台同合約的時間序列。",
+      "alternative": "現貨短暫影線可能完全沒有觸發合約清算。",
+      "invalid_if": "平台回報中斷時保留未知，不能記成預測失敗。"
+    },
+    {
+      "id": "mm_inventory",
+      "title": "做市庫存與深度撤離",
+      "from": "dealer_size",
+      "to": "dealer_retreat",
+      "support": "先看單側尺寸偏移，再核對更寬價帶的累積深度是否也下降。",
+      "alternative": "報價只往遠端移動，寬帶總量可能仍穩定。",
+      "invalid_if": "市場資料只涵蓋內層時無法判斷整體撤離。"
+    },
+    {
+      "id": "meme_sale",
+      "title": "早期集中與退出壓力",
+      "from": "meme_float",
+      "to": "meme_exit",
+      "support": "把首批持有者的可轉移數量代入同一區塊的池深，分批試算淨退出金額。",
+      "alternative": "多個持有人未必同時出售，也可能另有交易市場。",
+      "invalid_if": "把鎖倉和池子誤列為一般持倉時，先修正分母。"
+    },
+    {
+      "id": "usd_funding",
+      "title": "準備金與美元融資價格",
+      "from": "cash_bridge",
+      "to": "sofr_pressure",
+      "support": "核對準備金收縮期尾端融資價差是否在相同日曆條件下持續擴大。",
+      "alternative": "月底抵押品需求也會使尾端價格上升。",
+      "invalid_if": "資料發布時間晚於觀察點或混用週平均和單日值時，無法檢驗領先。"
+    },
+    {
+      "id": "venue_run",
+      "title": "交易所負債與提款壓力",
+      "from": "por_hidden",
+      "to": "queue_censor",
+      "support": "先列明儲備核驗的負債範圍，另看廣播前的異常等待占比有無上升。",
+      "alternative": "單鏈維護、法遵覆核或服務商中斷均可能延遲。",
+      "invalid_if": "缺少跨鏈或同鏈他站對照時，不能由等待時間判定資不抵債。"
+    },
+    {
+      "id": "opening",
+      "title": "試撮修訂與開盤偏離",
+      "from": "auction_revision",
+      "to": "launch_range",
+      "support": "保留最後試撮量，按量能留存率分組比較首筆價格與後續均價。",
+      "alternative": "開盤後的新消息與做市深度也會影響均價。",
+      "invalid_if": "不同上市階段或試撮時鐘不連續時，不合併計算。"
+    },
+    {
+      "id": "cancel_screen",
+      "title": "撤單異常與例行刷新",
+      "from": "abuse_cancel",
+      "to": "dealer_refresh",
+      "support": "排除快照重設後，再比對同側新單的價格、尺寸與重掛間隔。",
+      "alternative": "一般庫存調整也會取消並改掛。",
+      "invalid_if": "沒有參與者與實際成交證據時，不推論意圖或指定違規者。"
+    },
+    {
+      "id": "expiry",
+      "title": "到期曝險與交割",
+      "from": "dealer_gamma",
+      "to": "expiry_inverse",
+      "support": "同到期日比較正負 Gamma 假設，另依實際交割指數重建合約支付。",
+      "alternative": "交易人可用不同期限或平台對沖，履約價附近可能沒有淨避險需求。",
+      "invalid_if": "把線性敏感度與反向支付直接加總，單位就不一致。"
+    },
+    {
+      "id": "cross_lead",
+      "title": "跨市場時差與可預測性",
+      "from": "weekend_sync",
+      "to": "lead_portability",
+      "support": "先配對相同可交易時間，再用固定時差與樣本外誤差比較。",
+      "alternative": "同一消息可能在休市後才進入另一市場的開盤價格。",
+      "invalid_if": "若把休市前價格向後填滿，先移除虛假的領先關係。"
+    },
+    {
+      "id": "cycle_breadth",
+      "title": "市占與牛熊輪動階段",
+      "from": "cycle_dominance",
+      "to": "cycle_stage",
+      "support": "扣除穩定幣後若 BTC 市占仍降，檢查小幣跑贏比例是否同步上升。",
+      "alternative": "少數大型代幣走強也能壓低 BTC 市占。",
+      "invalid_if": "成分幣大量增刪又未重建歷史集合時，無法區分擴散與樣本變動。"
+    },
+    {
+      "id": "follow",
+      "title": "聰明錢名單與跟隨延遲",
+      "from": "wallet_rank",
+      "to": "wallet_delay",
+      "support": "只選當期已公布地址，從首次可見時刻重估同額成交。",
+      "alternative": "地址可能有較低私募成本或場外避險部位。",
+      "invalid_if": "標籤或入場價只有事後回填時，無法聲稱當時可複製。"
+    },
+    {
+      "id": "correction",
+      "title": "消息來源與澄清效果",
+      "from": "news_roots",
+      "to": "news_retract",
+      "support": "核對原始文件後，依首發與澄清時間切分報酬，查看前段變化是否回吐。",
+      "alternative": "同期宏觀消息和流動性收縮也可能使價格逆轉。",
+      "invalid_if": "只有日線而更正間隔僅幾分鐘時，不能估計更正效果。"
+    },
+    {
+      "id": "cascade",
+      "title": "共用報價與連鎖清算",
+      "from": "oracle_common",
+      "to": "defi_fire",
+      "support": "核對同一報價傳至第二協議的區塊，重算受影響部位的健康因子。",
+      "alternative": "獨立備援或時間加權報價可能截斷傳導。",
+      "invalid_if": "第二協議先發生清算或未採用該價格，原順序便不成立。"
+    },
+    {
+      "id": "consensus",
+      "title": "模型引用與共同錯誤",
+      "from": "ai_cite",
+      "to": "ai_correlated",
+      "support": "按共享來源分組，檢查全票錯誤是否集中在同一批未獲支持的主張。",
+      "alternative": "模型即使讀到正確原件，也可能因相同標籤或訓練材料一起犯錯。",
+      "invalid_if": "無法追溯各模型的輸入版本時，不把共識當成多份獨立證據。"
+    }
+  ]
+}

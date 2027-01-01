@@ -1,0 +1,136 @@
+{
+  "schema": "qookey-knowledge-reviews-v0.1",
+  "status": "RESEARCH_ONLY",
+  "items": [
+    {
+      "id": "cluster_loss",
+      "title": "急跌反彈與資金擁擠",
+      "market": "多幣同時出現反彈條件，單筆均值看似有利。",
+      "diagnosis": "同時可用資金有限，訊號平均與資金加權、帳戶複利回答不同問題。",
+      "bias": "忽略時間重疊與未獲分配的交易。",
+      "next_check": "按每日可投資金重建部位，保留被排擠的機會，對照等額隨機時點。",
+      "invalid_if": "若固定曝險後差距未縮小，另查進出場及複利路徑。",
+      "related": [
+        "capital_mix",
+        "money_weight"
+      ]
+    },
+    {
+      "id": "grid_lock",
+      "title": "趨勢盤的動態網格",
+      "market": "震盪中的配對獲利掩蓋單邊行情的持倉成本。",
+      "diagnosis": "原網格總報酬落後持有對照且經歷大回撤。庫存滯留是待分解的原因。",
+      "bias": "只納入已結格和已實現收益。",
+      "next_check": "將未出售庫存、閒置現金、費用與持有對照每日同步估值。",
+      "invalid_if": "若持倉差異很小，優先拆解費用和重設頻率。",
+      "related": [
+        "grid_inventory",
+        "cycle_underwater"
+      ]
+    },
+    {
+      "id": "cost_reversal",
+      "title": "跨平台費率差與交易成本",
+      "market": "兩年的表面利差皆正，加壓後合計翻負。",
+      "diagnosis": "可承受的兩腿成本小於壓力情境，薄利不足以覆蓋摩擦。",
+      "bias": "用理想同步成交替代部分成交及補倉成本。",
+      "next_check": "固定資金費結算點，依腿別拆費用、深度與延遲，求損益平衡成本。",
+      "invalid_if": "若尚未計入成本就已翻負，須另查費率符號和持有期間。",
+      "related": [
+        "fee_ceiling",
+        "dealer_hedge"
+      ]
+    },
+    {
+      "id": "regime_decay",
+      "title": "選幣排名跨年度失效",
+      "market": "前期連年獲利，固定版本在後兩年均虧損。",
+      "diagnosis": "可能來自因子衰退、可選幣變化或行情切換，年份落差本身無法區分。",
+      "bias": "只展示表現好的前段或事後重選起訖。",
+      "next_check": "用每年當時可選幣和原規則，比較排序能力、成本及規模分層。",
+      "invalid_if": "若排序仍穩定但淨值轉負，應優先核對換手成本與共同市場風險。",
+      "related": [
+        "cycle_stage",
+        "threshold_churn"
+      ]
+    },
+    {
+      "id": "historical_forecast_gate",
+      "title": "時間序列模型未超過基準",
+      "market": "模型能輸出預測，容易被誤當作有可用優勢。",
+      "diagnosis": "Kronos-mini 失敗占比過高，TimesFM 點預測的整體改善為負，兩種失效不同。",
+      "bias": "排除缺報後只比較成功輸出的子樣本。",
+      "next_check": "同時保留所有請求和共同成功樣本兩個分母，按原期限對齊基準。",
+      "invalid_if": "降低缺報仍無法補救誤差落後。原九項結果須分項保留。",
+      "related": [
+        "forecast_missingness",
+        "ai_recal"
+      ]
+    },
+    {
+      "id": "state_placebo",
+      "title": "市場狀態切換與錯時對照",
+      "market": "兩段正報酬看似支持按狀態選策略。",
+      "diagnosis": "原始時間標籤未勝過錯時對照及最佳單一候選，擇時增益不足。",
+      "bias": "把持有風險資產的共同收益歸給狀態辨識。",
+      "next_check": "固定候選與風險預算，比較原標籤、錯時標籤和固定策略。",
+      "invalid_if": "若錯時版本也有同等收益，無從把改善歸因於原切換時點。",
+      "related": [
+        "regime_known",
+        "clock_placebo"
+      ]
+    },
+    {
+      "id": "rotation_control",
+      "title": "熱門幣輪動與下市偏誤",
+      "market": "兩年合計看似強勁，逐年結果和加入退市幣後不同。",
+      "diagnosis": "排名檢定與組合淨利檢定不同，後者未達原門檻。",
+      "bias": "用今日仍存活的交易對重建歷史名單。",
+      "next_check": "按上市與退市日建立候選池，分報排序和可實現的獲利。",
+      "invalid_if": "若換回當期名單後仍有顯著差距，再查持倉集中和尾部虧損。",
+      "related": [
+        "cycle_stage",
+        "rank_ic"
+      ]
+    },
+    {
+      "id": "model_paired_controls",
+      "title": "多模型挑選與隨機贏家",
+      "market": "最佳模型正報酬容易吸引注意，配對比較卻未普遍領先。",
+      "diagnosis": "多次試驗下隨機候選也可能突出，冠軍報酬不足以證明模型貢獻。",
+      "bias": "拿挑出的冠軍與未挑選的平均基準相比。",
+      "next_check": "等量生成對照、固定同樣的挑選流程，保留每組成對差與全體分布。",
+      "invalid_if": "若配對差無法跨期保留，單年勝出仍不足以支持外推。",
+      "related": [
+        "trial_budget",
+        "ai_correlated"
+      ]
+    },
+    {
+      "id": "retracement_placebo",
+      "title": "回撤比例的特殊性",
+      "market": "少數反彈恰好落在偏好的比例附近。",
+      "diagnosis": "原候選未呈現跨年一致性，普通回撤也可能捕捉同一段波動。",
+      "bias": "事後調整波段端點或只挑成功觸及。",
+      "next_check": "固定波段確認時間與價格容差，比較等寬普通回撤帶並保留未觸及者。",
+      "invalid_if": "若換成鄰近比例結果相近，特殊比例的解釋就缺少支持。",
+      "related": [
+        "matched_control",
+        "heat_baseline"
+      ]
+    },
+    {
+      "id": "carry_hard_gate",
+      "title": "高費率集中與年度虧損",
+      "market": "累積正收益且最後一年優於對照，仍有一個負年度。",
+      "diagnosis": "相對少虧與每年正報酬的原始要求不同。",
+      "bias": "看到結果才把絕對門檻換成相對勝出。",
+      "next_check": "逐年度列出兩腿損益、費率與滑價，保持原門檻和比較對象。",
+      "invalid_if": "若新研究改用相對目標，須另列結果，原判定不回寫。",
+      "related": [
+        "carry_legs",
+        "funding_estimate"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,9 @@
 
 [回總目錄](../README.md) · [主題索引](paths.json) · [研究索引](index.json)
 
-共 508 筆研究條目。36 個主題收錄 455 筆，另有 53 筆基本條目。
+[真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
+
+共 588 筆研究條目。52 個主題收錄 535 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -48,6 +50,22 @@
 - [DeFi 報價、排序器與提款風險](#path-defi_data)（12 筆）
 - [交易規則、遷移與終止交易](#path-venue_change)（10 筆）
 - [量化研究可信度與樣本需求](#path-stat_power)（10 筆）
+- [比特幣礦工經濟學](#path-mining)（5 筆）
+- [ETF 與機構資金流](#path-fund_flows)（5 筆）
+- [清算熱力圖與估算誤差](#path-heatmap)（5 筆）
+- [做市商庫存與報價行為](#path-dealer_quotes)（5 筆）
+- [迷因幣籌碼與退出流動性](#path-meme_launch)（5 筆）
+- [全球美元流動性](#path-world_liquidity)（5 筆）
+- [交易所儲備、提款與信用風險](#path-venue_solvency)（5 筆）
+- [新幣上市與價格發現](#path-listing)（5 筆）
+- [市場操縱警訊與誤判](#path-abuse_review)（5 筆）
+- [選擇權曝險、曲面與到期](#path-options_surface)（5 筆）
+- [跨市場資金輪動](#path-cross_asset)（5 筆）
+- [牛熊週期與階段辨識](#path-cycle_history)（5 筆）
+- [鏈上地址與聰明錢追蹤](#path-wallet_follow)（5 筆）
+- [新聞可信度與價格反應](#path-news_timeline)（5 筆）
+- [DeFi 系統性風險](#path-defi_network)（5 筆）
+- [AI 模型的引用、污染與校準](#path-ai_reliability)（5 筆）
 - [基本條目](#path-basics)（53 筆）
 
 <a id="path-participants"></a>
@@ -970,6 +988,294 @@
 - [自相關穩健標準誤（Newey–West）](validation.md#note-stat_hac)　定義與計算
 - [錯誤發現率控制（Benjamini–Hochberg）](validation.md#note-stat_bh)　定義與計算
 - [等效性檢定（TOST）](validation.md#note-stat_equiv)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-mining"></a>
+
+## 比特幣礦工經濟學
+
+把算力、補貼、手續費及電費放在同一天比較。
+
+**判讀限制**　礦工各有合約電價與庫存政策，平均成本不構成價格底部。
+
+> 教學情境｜減半後先核算每單位算力的收入，再看費用能否持續補足缺口。
+
+- [每 PH/s 一天生產多少收入？](market.md#note-mine_yield)　定義與計算
+- [礦機的純電費損益兩平點在哪裡？](risk.md#note-mine_energy)　定義與計算
+- [補貼減半時，費用要增加多少才補得回？](market.md#note-mine_reward)　定義與計算
+- [算力撤離後難度會立即跟著調降嗎？](market.md#note-mine_epoch)　定義與計算
+- [礦工地址餘額減少能推算賣壓嗎？](market.md#note-mine_sale)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-fund_flows"></a>
+
+## ETF 與機構資金流
+
+拆開一級申贖、次級成交、淨值重估與基金間換手。
+
+**判讀限制**　基金申贖資料通常無法識別最終投資人的身分與動機。
+
+> 教學情境｜基金規模變大時，先看股份是否變多，再查籃子內容。
+
+- [基金資產增加有多少來自新增股份？](market.md#note-etf_create)　定義與計算
+- [ETF 成交熱絡一定有新錢流入嗎？](market.md#note-etf_secondary)　定義與計算
+- [實物申購能換算成多少 BTC 交付量？](validation.md#note-etf_basket)　定義與計算
+- [幣價隔夜變動會讓 ETF 看似溢價多少？](execution.md#note-etf_stale)　定義與計算
+- [兩檔基金一進一出能證明機構換倉嗎？](market.md#note-etf_rotation)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-heatmap"></a>
+
+## 清算熱力圖與估算誤差
+
+把推算中的部位和平台回報的清算分開驗證。
+
+**判讀限制**　不同圖商的色階、槓桿假設與涵蓋平台未必相容。
+
+> 教學情境｜先保存未來尚未發生時的圖，再檢驗觸及後有多少可核對的事件。
+
+- [亮區被碰到，真的有清算發生嗎？](validation.md#note-heat_real)　定義與計算
+- [標記價離下方清算帶還有多遠？](market.md#note-heat_distance)　定義與計算
+- [換一組槓桿假設，熱區位置還穩定嗎？](risk.md#note-heat_shift)　待驗證假說
+- [清算熱度集中在單一價帶嗎？](risk.md#note-heat_scale)　定義與計算
+- [熱區比一樣遠的普通價帶更常被碰到嗎？](validation.md#note-heat_baseline)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-dealer_quotes"></a>
+
+## 做市商庫存與報價行為
+
+同時看報價中心、雙邊數量及實際避險成本。
+
+**判讀限制**　公開委託簿很難分辨單一做市商，只能檢驗行為假說。
+
+> 教學情境｜價差相同時，報價中心與兩側掛量仍可能改變。
+
+- [模型如何把過多庫存換成報價中心偏移？](execution.md#note-dealer_center)　定義與計算
+- [雙邊價格沒變，為何賣方掛量變多？](execution.md#note-dealer_size)　待驗證假說
+- [看到的跨平台價差能留下多少避險收益？](execution.md#note-dealer_hedge)　定義與計算
+- [怎樣區分做市報價外移和整體撤離？](risk.md#note-dealer_retreat)　待驗證假說
+- [報價定期重掛會讓撤單統計失真嗎？](validation.md#note-dealer_refresh)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-meme_launch"></a>
+
+## 迷因幣籌碼與退出流動性
+
+從首批持有者、合約權限、社群注意力追到實際可退出金額。
+
+**判讀限制**　熱度、持有人數與鎖池狀態各回答不同問題。
+
+> 教學情境｜同樣的市值，若首批籌碼高度集中，小額報價也可能高估可變現價值。
+
+- [第一批持幣者究竟控制多少可轉移籌碼？](market.md#note-meme_float)　定義與計算
+- [早期買家的資金來自同一處，證據有多強？](market.md#note-meme_fund)　待驗證假說
+- [流動性永久鎖定，發行人還保有哪些權限？](risk.md#note-meme_lock)　定義與計算
+- [搜尋暴增有多少轉成新的持幣者？](validation.md#note-meme_attention)　待驗證假說
+- [轉帳費和池子深度會吃掉多少退出價值？](risk.md#note-meme_exit)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-world_liquidity"></a>
+
+## 全球美元流動性
+
+分辨準備金存量、美元匯率、融資價格和跨境信用。
+
+**判讀限制**　資料發布時間與經濟涵義不同，不宜相加成單一買賣指標。
+
+> 教學情境｜即使央行資產不變，政府帳戶變動仍可能改變銀行準備金。
+
+- [央行總資產增加時，銀行準備金為何可能減少？](market.md#note-cash_bridge)　定義與計算
+- [兩種美元指數為何會給出相反方向？](market.md#note-dollar_weight)　定義與計算
+- [十年美債殖利率上升是實質利率還是通膨補償？](market.md#note-real_yield)　定義與計算
+- [隔夜融資尾端變貴，中位數看得出來嗎？](market.md#note-sofr_pressure)　待驗證假說
+- [海外美元信用增加，會不會只是匯率換算？](validation.md#note-global_credit)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-venue_solvency"></a>
+
+## 交易所儲備、提款與信用風險
+
+把資產可用性、負債範圍與提款實況逐項查核。
+
+**判讀限制**　地址餘額快照缺乏完整負債、所有權及內控證據。
+
+> 教學情境｜帳面超額覆蓋時，也要問哪些債務和受限資產沒有列入。
+
+- [儲備覆蓋率能承受多少漏列負債？](risk.md#note-por_hidden)　定義與計算
+- [已質押和借入的資產能全額支應提領嗎？](risk.md#note-por_pledge)　定義與計算
+- [查核日的餘額高點能撐幾天？](validation.md#note-por_window)　待驗證假說
+- [不同品牌共用保管錢包時怎麼避免重算？](validation.md#note-custody_split)　定義與計算
+- [只看完成的提款，會低估多少延遲？](risk.md#note-queue_censor)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-listing"></a>
+
+## 新幣上市與價格發現
+
+以可成交時間為基準，串起初始流通、試撮、首筆成交與後續價差。
+
+**判讀限制**　每個市場的開放階段及集合競價規則必須個別核對。
+
+> 教學情境｜掛單開始、撮合開始、開放移轉可能分屬三個時間點。
+
+- [上市首日實際可出售量和公告流通量差多少？](market.md#note-launch_float)　定義與計算
+- [試撮時哪個價位能配對最多數量？](execution.md#note-auction_cross)　定義與計算
+- [試撮價穩定代表可成交量也穩定嗎？](validation.md#note-auction_revision)　待驗證假說
+- [上市首筆成交偏離後續價格多少？](market.md#note-launch_range)　待驗證假說
+- [兩家平台上市價差從哪一刻才可比較？](execution.md#note-launch_gap)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-abuse_review"></a>
+
+## 市場操縱警訊與誤判
+
+從可疑現象追到對照樣本、資料品質與仍然缺少的證據。
+
+**判讀限制**　只能標示查核優先次序，不以行情推斷違法意圖。
+
+> 教學情境｜同一批撤單遇到行情中斷時，先清除資料重建的假象。
+
+- [收盤附近的異常移動只在單一市場出現嗎？](validation.md#note-abuse_close)　待驗證假說
+- [大量撤單究竟是異常掛單還是行情重建？](validation.md#note-abuse_cancel)　定義與計算
+- [鏈上買回原幣的循環都屬洗量嗎？](validation.md#note-abuse_dex)　定義與計算
+- [疑似拉高出貨後，發起者真的獲利了嗎？](risk.md#note-abuse_cash)　待驗證假說
+- [只覆核高分警報會漏掉多少可疑樣本？](validation.md#note-abuse_audit)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-options_surface"></a>
+
+## 選擇權曝險、曲面與到期
+
+從單口敏感度換算部位曝險，再看不同履約價與交割時段。
+
+**判讀限制**　公開未平倉量不足以識別做市商持倉方向。
+
+> 教學情境｜同一條選擇權鏈可同時建立多方與空方情境，再核對交割單位。
+
+- [標的上漲 1% 時，整批 Gamma 曝險怎麼估？](risk.md#note-dealer_gamma)　定義與計算
+- [相同到期日的兩翼波動率有多彎？](market.md#note-surface_curve)　定義與計算
+- [相同口數的跨期部位能抵銷波動風險嗎？](risk.md#note-surface_vega)　定義與計算
+- [到期前的時間耗損能用固定日額外推嗎？](market.md#note-expiry_theta)　定義與計算
+- [反向 BTC 買權到期實收幾枚幣？](market.md#note-expiry_inverse)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-cross_asset"></a>
+
+## 跨市場資金輪動
+
+把 BTC、ETH、美股、黃金與美元放到相同的可觀測時間上比較。
+
+**判讀限制**　報酬共振和領先關係都不能單獨證明資金轉移。
+
+> 教學情境｜週末幣價上漲時，等美股恢復交易才判斷有無共同變動。
+
+- [BTC 上漲時，ETH 相對表現如何？](market.md#note-btc_relative)　定義與計算
+- [週末 BTC 行情要對照美股哪一段？](validation.md#note-weekend_sync)　定義與計算
+- [黃金與 BTC 同漲有多少可由美元走弱解釋？](market.md#note-gold_control)　待驗證假說
+- [美股對幣價的領先關係能跨時段延續嗎？](prediction.md#note-lead_portability)　待驗證假說
+- [資產權重上升有多少只是漲得快？](validation.md#note-rotation_flow)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-cycle_history"></a>
+
+## 牛熊週期與階段辨識
+
+用事先明訂的高點、回復、減半及市場廣度定義階段。
+
+**判讀限制**　循環樣本有限，尚未完成的回復期必須保留。
+
+> 教學情境｜看似每次減半後都復甦，先核對視窗重疊和仍在等待的樣本。
+
+- [從高點回本和從谷底反彈各花多久？](market.md#note-cycle_underwater)　定義與計算
+- [只計已經回本的熊市會漏掉什麼？](validation.md#note-cycle_censor)　定義與計算
+- [減半前後的年度樣本真的相互獨立嗎？](validation.md#note-cycle_overlap)　定義與計算
+- [穩定幣擴張會讓 BTC 市占率看似下降嗎？](market.md#note-cycle_dominance)　定義與計算
+- [小幣輪動是全面擴散還是少數大幣拉動？](market.md#note-cycle_stage)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-wallet_follow"></a>
+
+## 鏈上地址與聰明錢追蹤
+
+把持倉成本、剩餘庫存、標籤有效期和跟隨延遲一起看。
+
+**判讀限制**　地址歸屬和獲利能力都需要額外佐證。
+
+> 教學情境｜排行榜第一名可能只實現了贏家，仍持有難以出售的部位。
+
+- [早期地址轉入的幣沒有成本，獲利怎麼算？](validation.md#note-wallet_basis)　定義與計算
+- [已實現高勝率會不會掩蓋未售庫存？](risk.md#note-wallet_bags)　定義與計算
+- [觀察到聰明錢後，還剩多少原本的漲幅？](execution.md#note-wallet_delay)　待驗證假說
+- [基金標籤下的地址轉幣代表經理人加碼嗎？](validation.md#note-wallet_fund)　待驗證假說
+- [今天上榜的錢包以前就有預測價值嗎？](prediction.md#note-wallet_rank)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-news_timeline"></a>
+
+## 新聞可信度與價格反應
+
+從消息首次可見、獨立確認、更正到市場消化，分段觀察。
+
+**判讀限制**　最早傳聞、官方帳號發文與正式文件是不同證據。
+
+> 教學情境｜看到核准貼文時，先追溯原件，再把更正前後的價格分開。
+
+- [二十篇快訊相互確認了幾次？](validation.md#note-news_roots)　定義與計算
+- [市場反應延遲和資料收錄延遲怎麼分？](market.md#note-news_latency)　定義與計算
+- [澄清後回吐了原本多少漲幅？](market.md#note-news_retract)　待驗證假說
+- [新聞後漲幅有多少超出同類幣正常反應？](validation.md#note-news_residual)　待驗證假說
+- [半數媒體跟進時，價格已經反映多少？](prediction.md#note-news_diffusion)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-defi_network"></a>
+
+## DeFi 系統性風險
+
+把協議上限、清算誘因、共同抵押品及價格衝擊放進同一壓力情境。
+
+**判讀限制**　協議版本、部署鏈和治理設定都會改變傳染路徑。
+
+> 教學情境｜兩個借貸池共同依賴同一種擔保資產時，分散到兩池仍有共同風險。
+
+- [隔離資產尚有多少借款空間？](risk.md#note-isolation_cap)　定義與計算
+- [供給上限和借款上限會同時卡住嗎？](market.md#note-pool_caps)　定義與計算
+- [兩個協議共用報價來源時，風險有多集中？](risk.md#note-oracle_common)　定義與計算
+- [有清算獎勵為何仍可能出現壞帳？](risk.md#note-liquidator_net)　待驗證假說
+- [一個池子的拋售如何讓另一池跨過清算線？](risk.md#note-defi_fire)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-ai_reliability"></a>
+
+## AI 模型的引用、污染與校準
+
+檢驗文字主張、訓練資料重疊、模型共同犯錯及信心漂移。
+
+**判讀限制**　語意可信、價格預測力與扣費後績效各需獨立證據。
+
+> 教學情境｜七個分析模型都引用同一則錯誤消息時，票數無法取代查證。
+
+- [AI 給的連結打得開，就代表主張有根據嗎？](validation.md#note-ai_cite)　定義與計算
+- [同篇新聞換標題後，會跨到測試集嗎？](validation.md#note-ai_duplicates)　定義與計算
+- [模型靠文字判讀，還是記住幣名和後來的行情？](prediction.md#note-ai_mask)　待驗證假說
+- [模型全票同意時，共同犯錯的比率有多高？](prediction.md#note-ai_correlated)　待驗證假說
+- [如何比較校準前後在下一段的機率誤差？](prediction.md#note-ai_recal)　定義與計算
 
 [回主題目錄](#topics)
 
