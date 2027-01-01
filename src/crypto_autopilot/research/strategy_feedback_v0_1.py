@@ -131,6 +131,9 @@ PORTFOLIO_FIGURES = (
 )
 PAPER_THRESHOLDS = ("minimum_trades", "minimum_expectancy_r", "minimum_profit_factor")
 TRADER_DAY = "qookey-research-traders-day-v0.1"
+# Research accounts that one fixed day compares with random accounts.
+REVIEWED = {"qookey-high-risk-contracts-v0.1": "HIGH_RISK_CONTRACTS",
+            "qookey-fixed-risk-pullback-v0.1": "FIXED_RISK_PULLBACK"}
 Rows = Mapping[str, Mapping[str, Any]]
 Read = Any  # Callable[[str], dict]: loads one config as it was at the evaluated commit.
 LoadPlan = Any  # Callable[[str, Read], dict]: builds the complete plan like the evaluation did.
@@ -1520,9 +1523,11 @@ def _performance(
     factor = wins / losses if losses else None
     if len(rows) < policy["minimum_trades"]:
         code = "PAPER_SAMPLE_TOO_SMALL"
-    elif ((expectancy is not None and expectancy <= policy["minimum_expectancy_r"])
-          or (factor is not None and factor < policy["minimum_profit_factor"])):
+    elif factor is not None and factor < policy["minimum_profit_factor"]:
         code = "PAPER_LOSES_AFTER_COSTS"
+    elif expectancy is not None and expectancy <= policy["minimum_expectancy_r"]:
+        # A few trades with a large size can lift the account while the usual trade loses.
+        code = "PAPER_GAINS_BUT_AVERAGE_TRADE_LOSES" if sum(net) > 0 else "PAPER_LOSES_AFTER_COSTS"
     else:
         code = "PAPER_PROFITABLE_SO_FAR"
     return {
@@ -1586,8 +1591,9 @@ def paper_record(
         "strategy_ledgers": own,
         "findings": findings,
         # A losing strategy needs a person to review its registration.
-        "owner_review": sorted({f["strategy_id"] for f in findings if f["code"] in
-                                {"PAPER_LOSES_AFTER_COSTS", "LEDGER_DRAWDOWN_STOP"}}),
+        "owner_review": sorted({f["strategy_id"] for f in findings if f["code"] in {
+            "PAPER_LOSES_AFTER_COSTS", "PAPER_GAINS_BUT_AVERAGE_TRADE_LOSES",
+            "LEDGER_DRAWDOWN_STOP"}}),
         "thresholds": {k: policy[k] for k in PAPER_THRESHOLDS},
         "authority": _no_authority(),
     }
@@ -1707,6 +1713,19 @@ def trader_record(
     }
 
 
+def _days_until_review(
+    days: Sequence[Mapping[str, Any]], config: Mapping[str, Any]
+) -> list[Mapping[str, Any]]:
+    """Every day up to the review that the config fixed. Empty before that time."""
+
+    review = utc_ms(config["review"]["at_utc"])
+    days = [day for day in days if day["closesAtMs"] <= review]
+    if not days or days[-1]["closesAtMs"] != review:
+        return []
+    _check_days(days, utc_ms(config["start_utc"]))
+    return days
+
+
 def score_record(
     days: Sequence[Mapping[str, Any]], *, commit: str, config: Mapping[str, Any],
     policy: Mapping[str, Any],
@@ -1716,12 +1735,10 @@ def score_record(
     None before that time, so nobody reads a conclusion early. Later days change nothing.
     """
 
-    start, review = utc_ms(config["start_utc"]), utc_ms(config["review"]["at_utc"])
     capital, fewest = float(config["virtual_equity_usd"]), config["minimum_closed_trades_to_compare"]
-    days = [day for day in days if day["closesAtMs"] <= review]
-    if not days or days[-1]["closesAtMs"] != review:
+    days = _days_until_review(days, config)
+    if not days:
         return None
-    _check_days(days, start)
     last, models = days[-1], score_models.models(config)
     lucky = last["twins"]
     if set(lucky) != {f"{model.model_id}-twin" for model in models}:
@@ -1762,13 +1779,85 @@ def score_record(
             "median_equity_usd": statistics.median(lucky.values()),
             "models_above_the_best": sum(row > best for row in value.values())},
         "findings": findings,
-        "data_used": [_research_window(config, review)],
+        "data_used": [_research_window(config, last["closesAtMs"])],
         "costs_bps_per_side": config["costs_bps_per_side"],
         "thresholds": {"minimum_trades": fewest, "equity_usd_above": max(capital, best)},
         "plan_says_next": config["review"]["rule"],
         "limits": [
             "The models trade the same coins on the same days, so they are not independent.",
             "A model that is worth a test was chosen on these days. The test needs other data.",
+        ],
+        "authority": _no_authority(),
+    }
+
+
+def _reviewed_ideas(config: Mapping[str, Any]) -> dict[str, list[tuple[str, str, str]]]:
+    """Each idea with its accounts, the hash of their rules and the ending of their rivals."""
+
+    if "rules" in config:
+        name = "fixed-risk-pullback"
+        return {name: [(name, "pullback-" + sha256_json(config["rules"])[:12], "")]}
+    fixed = [config["batches"]["slots"], config["batches"]["holding_days"], config["lookback_days"]]
+    return {idea: [(f"{idea}-{leverage}x",
+                    "risk-" + sha256_json([idea, leverage, *fixed])[:12], f"-{leverage}x")
+                   for leverage in config["leverages"]] for idea in config["directions"]}
+
+
+def review_record(
+    days: Sequence[Mapping[str, Any]], *, commit: str, config: Mapping[str, Any],
+    policy: Mapping[str, Any],
+) -> dict[str, Any] | None:
+    """Explain accounts that were started to compare them with random ones, once at their review.
+
+    None before that time. An idea passes only when each of its accounts passes.
+    """
+
+    days = _days_until_review(days, config)
+    if not days:
+        return None
+    capital, fewest = float(config["virtual_equity_usd"]), config["minimum_closed_trades_to_compare"]
+    last, ideas = days[-1], _reviewed_ideas(config)
+    rivals = {ending: {f"random-{number:02d}{ending}"
+                       for number in range(1, config["random"]["accounts"] + 1)}
+              for accounts in ideas.values() for _, _, ending in accounts}
+    if set(last["twins"]) != set().union(*rivals.values()):
+        raise FeedbackError("the random accounts differ from the config")
+    table, findings = {}, []
+    for idea, accounts in ideas.items():
+        failed = {}
+        for name, candidate, ending in accounts:
+            rows = [day["traders"][name] for day in days]
+            if any(row["candidateId"] != candidate for row in rows):
+                raise FeedbackError("a reviewed account changed its rules")
+            measured, _ = _performance(_closed_trades(rows), policy)
+            value = rows[-1]["equityUsd"]
+            lucky = [last["twins"][rival] for rival in rivals[ending]]
+            passed = {
+                "ENOUGH_CLOSED_TRADES": measured["closed_trades"] >= fewest,
+                "PROFIT_AFTER_COSTS": value > capital,
+                "BETTER_THAN_EVERY_RANDOM_ACCOUNT": value > max(lucky)}
+            failed[name] = [check for check, fine in passed.items() if not fine]
+            table[name] = {
+                "candidate_id": candidate, "equity_usd": value, **measured,
+                "random_accounts": {"count": len(lucky), "best_equity_usd": max(lucky),
+                                    "median_equity_usd": statistics.median(lucky),
+                                    "beaten": sum(value > other for other in lucky)}}
+        findings.append({
+            "code": "RESEARCH_IDEA_FAILED_THE_REVIEW" if any(failed.values())
+            else "RESEARCH_IDEA_IS_WORTH_ONE_FORMAL_TEST",
+            "strategy_id": idea, "measured": {"failed": failed}})
+    return {
+        "schema": RECORD,
+        "source": {"kind": REVIEWED[config["schema"]], "commit": commit, "days": len(days)},
+        "traders": table,
+        "findings": findings,
+        "data_used": [_research_window(config, last["closesAtMs"])],
+        "costs_bps_per_side": config["costs_bps_per_side"],
+        "thresholds": {"minimum_trades": fewest, "equity_usd_above": capital},
+        "plan_says_next": config["review"]["rule"],
+        "limits": [
+            "The coins move together, so the accounts are not independent.",
+            "An idea that is worth a test was chosen on these days. The test needs other data.",
         ],
         "authority": _no_authority(),
     }
@@ -1792,6 +1881,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     traders, league, scores = (
         [r for r in records if r["source"]["kind"] == kind][-1:]
         for kind in ("RESEARCH_TRADERS", "RESEARCH_LEAGUE", "SCORE_MODELS"))
+    reviewed = [r for r in records if r["source"]["kind"] in REVIEWED.values()]
     tested = {t["request_id"] for r in evaluations for t in r["tested_requests"]}
     evidence = [e for r in evaluations for e in r.get("request_evidence", ())]
     # A median of exactly zero every year means that half of the versions never trade.
@@ -1805,7 +1895,8 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             seen.setdefault(finding["code"], set()).add(
                 f"{record['source']['run_id']}:{label(record)}")
     used = {sha256_json({k: v for k, v in row.items() if k != "role"}): row
-            for r in [*evaluations, *traders, *league, *scores] for row in r["data_used"]
+            for r in [*evaluations, *traders, *league, *scores, *reviewed]
+            for row in r["data_used"]
             if row["role"] == "DEVELOPMENT"}
     return {
         "outcomes": {f"{r['source']['run_id']}:{label(r)}": r["outcome"] for r in evaluations},
@@ -1826,6 +1917,7 @@ def summarize(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "research_traders": traders[0] if traders else None,
         "research_league": league[0] if league else None,
         "score_models": scores[0] if scores else None,
+        "reviewed_research_accounts": reviewed,
     }
 
 

@@ -184,10 +184,11 @@ def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, A
     def read(paths: Iterable[Path]) -> list[dict[str, Any]]:
         return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
-    if "weight_sets" in config:
-        record = feedback.score_record(
-            read(names), commit=commit, config=config, policy=paper_policy(settings))
-        return [] if record is None else record_change(root, record, "scores-review")
+    if "review" in config:  # It is read once, on the day that its config fixed.
+        reader, kind = ((feedback.score_record, "scores") if "weight_sets" in config else (
+            feedback.review_record, feedback.REVIEWED[config["schema"]].lower().replace("_", "-")))
+        record = reader(read(names), commit=commit, config=config, policy=paper_policy(settings))
+        return [] if record is None else record_change(root, record, f"{kind}-review")
     reports = sorted(read(root.glob("evidence/*.json")), key=lambda r: int(r["run"]["run_id"]))
     record = feedback.trader_record(
         read(names), commit=commit, config=config, policy=paper_policy(settings),
@@ -199,15 +200,18 @@ def record_traders(root: Path, branch: Path, commit: str, config: Mapping[str, A
 def research_configs(sources: Mapping[str, str]) -> dict[str, dict[str, Any]]:
     """The accounts of the research area, each with the settings that it takes from another."""
 
-    traders, league, scores, heads, listings = (load(sources[name]) for name in (
+    traders, league, scores, heads, listings, risk, pullback = (load(sources[name]) for name in (
         "research_traders", "research_league", "score_models", "research_head_traders",
-        "research_new_listing"))
+        "research_new_listing", "high_risk_contracts", "fixed_risk_pullback"))
+    shared = {k: league[k] for k in ("coins", "costs_bps_per_side")}
     late = {**listings["analyst"], "kind": "NEW_LISTING_SHORT", "start_utc": listings["start_utc"]}
     return {
         "research traders": traders,
         "research league": {**league, "head_traders": heads["head_traders"], "late_analysts": [late],
                             "head_table": f"strategy-fit-table-{load(heads['table'])['version']}"},
-        "score models": {**{k: league[k] for k in ("coins", "costs_bps_per_side")}, **scores},
+        "score models": {**shared, **scores},
+        "leveraged accounts": {**shared, **risk, "coins": sorted(risk["liquidation"]["rates"])},
+        "account with a small fixed risk": {**shared, **pullback},
     }
 
 
