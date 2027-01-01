@@ -18,14 +18,12 @@ from typing import Any
 
 SCHEMA = "qookey-site-check-v0.1"
 DAY_MS, HOUR_MS = 86_400_000, 3_600_000
-# The hourly runs update the first five. The score models run once a day.
-CONTESTS = {"LEAGUE": "research-league", "SCORES": "research-score-models",
-            "FIXED": "research-traders"}
+# The hourly runs update the sources.
+CONTESTS = {"LEAGUE": "research-league", "FIXED": "research-traders"}
 FILES = {**CONTESTS, "PLANS": "coin-plans/index", "PAPER": "paper-account", "SMART": "smart-money"}
 CONFIG = Path(__file__).resolve().parents[1] / "config"
-CONFIGS = {"LEAGUE": "research_league_v0_1", "SCORES": "score_models_v0_1", "FIXED": "research_traders_v0_1"}
-# A contest that starts may take this long to show its first result. The score models have a
-# result once a day.
+CONFIGS = {"LEAGUE": "research_league_v0_1", "FIXED": "research_traders_v0_1"}
+# A contest that starts may take this long to show its first result.
 FIRST_RESULT_MS = 30 * HOUR_MS
 # An account that gains or loses this much in one day needs a look, whatever the reason.
 MAXIMUM_DAY_CHANGE = 0.30

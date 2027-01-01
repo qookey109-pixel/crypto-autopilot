@@ -4,7 +4,7 @@ const empty = require("../../web/data/site-check.json");
 
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-25T01:00:00Z"); // 09:00 in Taipei
-const IDS = ["LEAGUE", "SCORES", "FIXED", "PLANS", "PAPER", "SMART"];
+const IDS = ["LEAGUE", "FIXED", "PLANS", "PAPER", "SMART"];
 // Made-up numbers that only exercise the page.
 const view = (at = NOW) => ({
   ...empty, status: "READY", generatedAtMs: at,
@@ -28,10 +28,10 @@ async function open(page, answer) {
 
 test("the alert says what is wrong and since when, and leaves when it is repaired", async ({ page }) => {
   const answer = { check: view(), jobs: jobs({ count: 3, sinceUtc: "2026-12-24T20:00:00Z" }) };
-  answer.check.sources[4].updatedAtMs = NOW - 9 * HOUR;
+  answer.check.sources[3].updatedAtMs = NOW - 9 * HOUR;
   answer.check.anomalies = [
     { source: "LEAGUE", kind: "RECALCULATED", names: ["甲", "乙", "丙", "丁"], sinceMs: Date.parse("2026-12-24T00:00:00Z") },
-    { source: "SCORES", kind: "PRICE", names: ["均衡"], sinceMs: NOW - 2 * HOUR }];
+    { source: "FIXED", kind: "PRICE", names: ["均衡"], sinceMs: NOW - 2 * HOUR }];
   await open(page, answer);
   const alert = page.locator("#site-alert");
   await expect(alert.getByRole("heading")).toHaveText("有 4 個地方出問題");
@@ -67,7 +67,7 @@ test("a page that stays open reads the check again", async ({ page }) => {
   await open(page, answer);
   await expect(page.locator("#site-alert")).toBeHidden();
   answer.check = view(NOW + HOUR);
-  answer.check.sources[3].state = "UNREADABLE";
+  answer.check.sources[2].state = "UNREADABLE";
   await page.clock.runFor(22 * 60_000);
   await expect(page.locator("#site-alert li")).toHaveText("行情和交易方案這次更新讀不到資料。");
 });

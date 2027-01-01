@@ -94,8 +94,5 @@ function traderGuide(row) {
   if (row.coinsNow) return [
     "1 小時、4 小時、日 K 線收盤時，先判斷這個幣是上漲、下跌還是方向不明，再從對照表選出過去在同樣狀況下最好的策略。那個策略出現訊號，就在下一根開盤進場。",
     "停損和停利照所選策略的規則。每筆交易下面都寫著當時的狀況和選了哪個策略。"];
-  if (row.style === "SCORE") return [
-    `${{ "1H": "1 小時", "4H": "4 小時", "1D": "日" }[row.period]} K 線收盤時替每個幣打分數，${row.minimumScore} 分以上就在下一根開盤進場，分數高的優先。`,
-    `停損距離是 2.5 倍平均波幅（ATR14），停利是停損距離的 2 倍。`];
   return TRADER_GUIDES[row.candidateId] ?? null;
 }

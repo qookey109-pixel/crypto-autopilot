@@ -15,11 +15,11 @@ from pathlib import Path
 from typing import Any
 
 import run_research_traders_v0_1 as runner
-import run_score_models_v0_1 as stored
 
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import fixed_risk_pullback_v0_1 as pullback
 from crypto_autopilot.research import high_risk_contracts_v0_1 as risk
+from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
 CONFIG = "config/high_risk_contracts_v0_1.json"
@@ -27,6 +27,17 @@ PULLBACK = "config/fixed_risk_pullback_v0_1.json"
 VIEW_SCHEMA = "qookey-high-risk-contracts-view-v0.1"
 SHARED = ("coins", "costs_bps_per_side", "candles_from_utc")
 RECENT_TRADES = 10
+
+
+def stored_series(folder: Path, config: Mapping[str, Any]) -> dict[str, traders.RunningSeries]:
+    first, series = utc_ms(config["candles_from_utc"]), {}
+    for coin in config["coins"]:
+        path = folder / f"{coin}.json"
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        item = runner.running_series(coin, saved, first)
+        runner.require(item, f"No stored candles for {coin}")
+        series[coin] = item
+    return series
 
 
 def load_config(path: str = CONFIG) -> dict[str, Any]:
@@ -41,7 +52,7 @@ def run_pullback(
     provenance: Mapping[str, str],
 ) -> dict[str, Any]:
     """The account with a fixed small risk. It has its own start, record and review."""
-    series = stored.stored_series(market, config)
+    series = stored_series(market, config)
     row, chance = pullback.simulate(series, config)
     view = {
         "status": "READY" if now_ms >= utc_ms(config["start_utc"]) else "WAITING",
@@ -61,7 +72,7 @@ def run(
     config: Mapping[str, Any], *, market: Path, league: Path, state: Path, now_ms: int,
     remote: str | None, provenance: Mapping[str, str], fixed: Mapping[str, Any],
 ) -> dict[str, Any]:
-    series = stored.stored_series(market, config)
+    series = stored_series(market, config)
     rows, chance = risk.simulate(series, config)
     league_view = json.loads(league.read_text(encoding="utf-8"))
     start = utc_ms(config["start_utc"])

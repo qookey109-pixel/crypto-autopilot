@@ -6,7 +6,7 @@
 - **Qualified strategies:** none. The Paper, Shadow and account Shadow registries are empty.
 - **Paper account:** running since 2026-12-22 and still at its first US$10,000. Every decision so far is `NO_TRADE`, as it must be with an empty registry.
 - **Core100:** training is complete, model quality is `REJECT`.
-- **Research accounts:** the traders, the league and the score models run on virtual money. None qualifies a strategy.
+- **Research accounts:** the traders and the league run on virtual money. None qualifies a strategy.
 
 Sections run from the newest date to the oldest. Later dates win over earlier ones, and live `main` wins over this page.
 
@@ -36,7 +36,7 @@ GitHub deletes run files and logs after at most 90 days. [Evidence archive V0.1]
 
 ## Score models — 2026-12-25 Asia/Taipei
 
-Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) trade the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. They use the league's stored candles once a day and send no request. The result is read once, on 2027-02-20, and qualifies no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.
+Q asked to renew the 100-point model and to test many rules and parameters. No account trades the old score, and 45 of its points need SState history that does not exist. From 2026-12-26T00:00Z, [48 versions of a new score](docs/SCORE_MODELS_V0_1.md) traded the 100 coins of the research league with a virtual USD 10,000 each, beside 48 random twins. Q had the contest [stopped and removed](research/receipts/2027-01-01-score-models-v0-1-stopped.json) on 2027-01-01, before its review. Its records are kept and it qualified no strategy. On 2026-12-25 Q approved deleting the old model: its scoring code, manual tool and dashboard description are gone. `config/strategy_v0_1.json` stays unchanged for its risk limits. A [test on past prices](research/receipts/2026-12-25-score-models-history-v0-1-completion.json) rejected all 48 models the same day: 46 lost money on Binance 2020-08 to 2023-07 and none was selected.
 
 ## Which strategy fits the present situation — 2026-12-23 Asia/Taipei
 
@@ -165,7 +165,6 @@ Detailed evidence:
 | Every Monday | The Shadow stage checks each registered candidate. The registry is empty. | [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) |
 | 2026-12-28T00:00Z | The leveraged virtual accounts start. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
 | 2026-12-30T00:00Z | The account that risks half a percent on each trade starts. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
-| 2027-02-20 | The 48 score models are read once. | [Score models](docs/SCORE_MODELS_V0_1.md) |
 | 2027-07-04T08:00Z | The Shadow collection ends. | [Collection window](config/prospective_shadow_collection_runtime_v0_2.json) |
 
 The earlier list of finished work is in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).

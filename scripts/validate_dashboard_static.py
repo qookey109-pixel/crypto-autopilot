@@ -26,7 +26,6 @@ RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
 TRADER_GUIDE_JS = ROOT / "assets" / "js" / "trader-guide.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_LEAGUE = ROOT / "data" / "research-league.json"
-RESEARCH_SCORE_MODELS = ROOT / "data" / "research-score-models.json"
 HIGH_RISK_JS = ROOT / "assets" / "js" / "high-risk.js"
 HIGH_RISK = ROOT / "data" / "research-high-risk.json"
 COIN_DETAIL_JS = ROOT / "assets" / "js" / "coin-detail.js"
@@ -358,7 +357,7 @@ def main() -> int:
         if phrase in combined:
             raise RuntimeError(f"dashboard contains forbidden live/concurrent execution phrase: {phrase}")
 
-    for path in (RESEARCH_TRADERS, RESEARCH_LEAGUE, RESEARCH_SCORE_MODELS):
+    for path in (RESEARCH_TRADERS, RESEARCH_LEAGUE):
         research_traders = json.loads(path.read_text(encoding="utf-8"))
         if research_traders.get("status") != "NOT_BUILT" or research_traders.get("traders"):
             raise RuntimeError("checked-in research trader fixture must not invent results")

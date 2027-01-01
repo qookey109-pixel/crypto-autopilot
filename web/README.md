@@ -174,9 +174,9 @@ may label a stage as upcoming, in progress or past its window, but it never
 infers that evidence passed. `docs/CONTINUOUS_LEARNING_ROADMAP_V0_1.md` remains
 the roadmap source and Repository authorities still win every conflict.
 
-The Strategy view explains the [48 versions of the 100-point
-score](../docs/SCORE_MODELS_V0_1.md). The old score and its SState gate are
-retired and no longer shown. It separately shows the current research layer: 120 pre-registered candidates
+The [48 versions of the 100-point score](../docs/SCORE_MODELS_V0_1.md) were
+stopped on 2027-01-01 and are no longer shown, like the old score and its SState
+gate. The Strategy view shows the current research layer: 120 pre-registered candidates
 across four families and three horizons, six Edge validation methods, Shadow
 feature-group ablations and the still-undefined parameter-sweep framework.
 That projection remains synthetic/research-only and cannot promote a model.

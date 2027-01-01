@@ -1,0 +1,56 @@
+{
+  "schema": "qookey-score-models-stopped-v0.1",
+  "status": "STOPPED_AT_THE_OWNERS_REQUEST",
+  "date": "2027-01-01",
+  "owner_messages": [
+    {
+      "at_utc": "2026-12-29T03:51:45Z",
+      "text": "感覺 100分 模型 是不是 沒必要了？"
+    },
+    {
+      "at_utc": "2027-01-01T00:36:44Z",
+      "text": "好移除"
+    }
+  ],
+  "stops": "research/receipts/2026-12-25-score-models-v0-1-authority.json",
+  "config": "config/score_models_v0_1.json",
+  "config_file_sha256": "4303ca4cbb5f8e8b2ceba56eaa0e17beb4c22fb28a6b517aa79bf1717ce55f6b",
+  "reason": "The same 48 models were rejected on past prices (research/receipts/2026-12-25-score-models-history-v0-1-completion.json), so the contest was not expected to find a strategy.",
+  "records": {
+    "branch": "research-score-models-v0-1",
+    "commit": "93c98b829277d49321bfecc6e28ff670f3b73149",
+    "first_day": "2026-12-26",
+    "last_day": "2026-12-31",
+    "kept": true
+  },
+  "last_day_result": {
+    "models": 48,
+    "models_with_profit": 32,
+    "best_model": "balanced-80-1h-both",
+    "best_model_return_pct": 33.6,
+    "median_model_return_pct": 2.82,
+    "best_twin_return_pct": 24.83,
+    "median_twin_return_pct": -2.29,
+    "meaning": "Six days are too short for a conclusion. The review of 2027-02-20 was not held, so no model passed or failed it."
+  },
+  "removed": [
+    "score-models job of research-traders-v0-1.yml",
+    "scripts/run_score_models_v0_1.py",
+    "reader of the contest in the strategy feedback",
+    "contest and rules on the dashboard"
+  ],
+  "kept": [
+    "rules in src/crypto_autopilot/research/score_models_v0_1.py, because the test on past prices uses them",
+    "records, config and receipts"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "strategy_validation",
+    "strategy_registration",
+    "automatic_promotion",
+    "paper_account_input",
+    "holdout_access",
+    "real_money_order",
+    "live_trading"
+  ]
+}

@@ -201,7 +201,7 @@ def test_the_run_writes_a_view_and_records_complete_days(tmp_path, monkeypatch) 
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
     now = START + 2 * DAY + 5 * STEP
-    monkeypatch.setattr(contest.stored, "stored_series", lambda folder, config: series(now))
+    monkeypatch.setattr(contest, "stored_series", lambda folder, config: series(now))
     league = tmp_path / "league.json"
     league.write_text(json.dumps(league_view(2)), encoding="utf-8")
     options = {"market": tmp_path, "league": league, "state": tmp_path / "state", "now_ms": now,
@@ -224,7 +224,7 @@ def test_a_run_before_the_start_waits_without_a_record(tmp_path, monkeypatch) ->
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
     now = START - DAY
-    monkeypatch.setattr(contest.stored, "stored_series", lambda folder, config: series(now))
+    monkeypatch.setattr(contest, "stored_series", lambda folder, config: series(now))
     league = tmp_path / "league.json"
     before = league_view(0)
     for row in [*before["traders"], *before["lateTraders"]]:
@@ -234,3 +234,14 @@ def test_a_run_before_the_start_waits_without_a_record(tmp_path, monkeypatch) ->
                        now_ms=now, remote=str(remote), provenance={}, fixed=FIXED)
     assert view["status"] == view["fixedRisk"]["status"] == "WAITING" and view["mix"] is None
     assert view["record"]["addedDays"] == []
+
+
+def test_a_cancelled_run_cannot_block_the_candles_of_the_day() -> None:
+    workflow = (ROOT / ".github/workflows/research-traders-v0-1.yml").read_text(encoding="utf-8")
+    league, risky = workflow.split("  high-risk:\n")
+    run = "-${{ github.run_id }}-${{ github.run_attempt }}\n"
+    market = "key: research-league-market-v0-1-${{ %s.outputs.date }}"
+    assert market % "steps.today" + run in league
+    assert market % "needs.league" + run in risky
+    # A missing entry fails the job, so a day without trades cannot look like a success.
+    assert "fail-on-cache-miss: true" in risky

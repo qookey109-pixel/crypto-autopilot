@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import hashlib
 import json
-import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -18,10 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 
 import run_research_traders_v0_1 as runner  # noqa: E402
-import run_score_models_v0_1 as contest  # noqa: E402
 from test_research_traders_v0_1 import walk  # noqa: E402
 
-FULL = contest.load_config()
+NAME = "config/score_models_v0_1.json"
+FULL = runner.load(NAME)
+FULL = {**{name: runner.load(FULL["market_config"])[name] for name in (
+    "coins", "order_rules", "costs_bps_per_side", "account_rules", "candles_from_utc")}, **FULL}
 STEP, DAY, HOUR = traders.STEP_MS, traders.DAY_MS, 3_600_000
 START, END = utc_ms(FULL["start_utc"]), utc_ms(FULL["end_utc"])
 RISK = risk_from_config(runner.load("config/strategy_v0_1.json"))
@@ -55,7 +57,7 @@ def test_config_is_research_only_and_every_model_is_different() -> None:
     assert len(models) == len({model.model_id for model in models}) == 48
     assert not any(FULL["authority"].values()) and FULL["monthly_budget_usd"] == 0
     receipt = json.loads((ROOT / FULL["authority_receipt"]).read_text(encoding="utf-8"))
-    assert receipt["config"] == contest.CONFIG
+    assert receipt["config"] == NAME
     assert FULL["branch"] not in {runner.load(name)["branch"]
                                   for name in (runner.CONFIG, runner.LEAGUE)}
     assert START < utc_ms(FULL["review"]["at_utc"]) < END
@@ -160,45 +162,10 @@ def test_the_review_reads_one_day_and_needs_every_condition() -> None:
     assert scores.luck(rows, twins)["modelsAboveBest"] == 3
 
 
-def test_run_reads_stored_candles_and_records_complete_days(tmp_path: Path) -> None:
-    remote = tmp_path / "remote.git"
-    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
-    now = START + DAY + 2 * STEP
-    for coin, item in series(now).items():
-        runner.write(tmp_path / "market" / f"{coin}.json", {
-            "candles": [[c.time_ms, c.open, c.high, c.low, c.close, c.volume]
-                        for c in item.candles],
-            "funding": [[p.time_ms, p.rate] for p in item.funding]})
-    options = {"market": tmp_path / "market", "state": tmp_path / "state", "now_ms": now,
-               "remote": str(remote), "provenance": {}}
-    view = contest.run(CONFIG, **options)
-    assert view["schema"] == contest.VIEW_SCHEMA and view["status"] == "READY"
-    assert view["record"]["branch"] == "research-score-models-v0-1"
-    assert view["record"]["addedDays"] == ["days/2026-12-26.json"]
-    assert len(view["traders"]) == 8 and view["control"]["id"] == "random-twins"
-    assert view["worthATest"] is None and view["luck"]["twins"] == 8
-    assert json.loads((tmp_path / "state/view.json").read_text(encoding="utf-8")) == view
-    stored = json.loads(subprocess.run(
-        ["git", "-C", str(remote), "show", "research-score-models-v0-1:days/2026-12-26.json"],
-        check=True, capture_output=True, text=True).stdout)
-    assert set(stored["twins"]) == {f"{row['id']}-twin" for row in view["traders"]}
-    _, twins = scores.simulate(series(now), CONFIG, start_ms=START, end_ms=now, risk=RISK)
-    assert stored["twins"] == {row["id"]: next(
-        day["equityUsd"] for day in row["days"] if day["atMs"] == START + DAY) for row in twins}
-    again = contest.run(CONFIG, **options)["record"]
-    assert again["addedDays"] == [] and again["changedDays"] == []
-    (tmp_path / "market" / f"{COINS[0]}.json").unlink()
-    with pytest.raises(ValueError, match="No stored candles"):
-        contest.run(CONFIG, **options)
-
-
-def test_a_cancelled_run_cannot_block_the_candles_of_the_day() -> None:
-    workflow = (ROOT / ".github/workflows/research-traders-v0-1.yml").read_text(encoding="utf-8")
-    league, score = workflow.split("  score-models:\n")
-    run = "-${{ github.run_id }}-${{ github.run_attempt }}\n"
-    market = "key: research-league-market-v0-1-${{ %s.outputs.date }}"
-    assert market % "steps.today" + run in league
-    assert market % "needs.league" + run in score
-    assert score.count("restore-keys: ") == 2
-    # A missing entry fails the job, so a day without trades cannot look like a success.
-    assert "fail-on-cache-miss: true" in score
+def test_the_stopped_contest_keeps_its_rules_and_no_job_runs_it() -> None:
+    receipt = json.loads((ROOT / "research/receipts/2027-01-01-score-models-v0-1-stopped.json")
+                         .read_text(encoding="utf-8"))
+    assert receipt["config_file_sha256"] == hashlib.sha256((ROOT / NAME).read_bytes()).hexdigest()
+    workflows = (ROOT / ".github/workflows").glob("*.yml")
+    assert not any("research-score-models" in path.read_text(encoding="utf-8")
+                   for path in workflows)
