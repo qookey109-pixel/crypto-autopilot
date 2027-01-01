@@ -1,0 +1,438 @@
+{
+  "schema": "qookey-knowledge-tags-v0.1",
+  "status": "RESEARCH_ONLY",
+  "subjects": {
+    "participants": ["ENTRY"],
+    "structure": ["ENTRY"],
+    "flow": ["ENTRY"],
+    "rotation": ["ENTRY"],
+    "forecast": ["TESTING"],
+    "casebook": ["TESTING"],
+    "wyckoff": ["ENTRY"],
+    "breadth": ["REGIME"],
+    "options": ["REGIME"],
+    "macro": ["REGIME"],
+    "behavior": ["RISK"],
+    "attribution": ["TESTING"],
+    "falsification": ["TESTING"],
+    "onchain": ["DATA"],
+    "derivatives": ["RISK"],
+    "microstructure": ["DATA"],
+    "fundamentals": ["DATA"],
+    "events": ["RISK"],
+    "professionals": ["TESTING"],
+    "model_bias": ["TESTING"],
+    "account_audit": ["TESTING"],
+    "sample_audit": ["TESTING"],
+    "ownership_audit": ["DATA"],
+    "settlement_audit": ["RISK"],
+    "stress_audit": ["RISK"],
+    "ensemble_audit": ["TESTING"],
+    "regime_filter": ["REGIME"],
+    "integrity": ["DATA"],
+    "price_lead": ["DATA"],
+    "uncertainty": ["TESTING"],
+    "jump_tail": ["RISK"],
+    "pair_stats": ["ENTRY"],
+    "perp_rules": ["DATA"],
+    "defi_data": ["RISK"],
+    "venue_change": ["DATA"],
+    "stat_power": ["TESTING"],
+    "mining": ["DATA"],
+    "fund_flows": ["DATA"],
+    "heatmap": ["DATA"],
+    "dealer_quotes": ["DATA"],
+    "meme_launch": ["RISK"],
+    "world_liquidity": ["REGIME"],
+    "venue_solvency": ["RISK"],
+    "listing": ["DATA"],
+    "abuse_review": ["DATA"],
+    "options_surface": ["RISK"],
+    "cross_asset": ["REGIME"],
+    "cycle_history": ["REGIME"],
+    "wallet_follow": ["DATA"],
+    "news_timeline": ["DATA"],
+    "defi_network": ["RISK"],
+    "ai_reliability": ["TESTING"]
+  },
+  "tools": {
+    "TREND": ["REGIME"],
+    "VOLATILITY": ["REGIME", "RISK"],
+    "MOMENTUM": ["ENTRY"],
+    "VOLUME": ["ENTRY"],
+    "CYCLE": ["REGIME"],
+    "STATISTIC": ["REGIME"],
+    "PRICE": ["ENTRY"],
+    "INDECISION": ["ENTRY"]
+  },
+  "exceptions": {
+    "note.account_ratio": ["DATA"],
+    "note.aggressor_delta": ["DATA"],
+    "note.annual_carry": ["ENTRY"],
+    "note.attention_bias": ["TESTING"],
+    "note.bar_path": ["TESTING"],
+    "note.book_balance": ["ENTRY"],
+    "note.bridge_flow": ["DATA"],
+    "note.calendar_slope": ["DATA"],
+    "note.calibration_bins": ["TESTING"],
+    "note.carry_legs": ["ENTRY", "RISK"],
+    "note.closed_frames": ["TESTING"],
+    "note.cluster_loss": ["TESTING"],
+    "note.conditional_lift": ["TESTING"],
+    "note.contrary_signals": ["REGIME", "ENTRY"],
+    "note.cost_reversal": ["TESTING"],
+    "note.cross_asset_clock": ["REGIME"],
+    "note.cvd_anchor": ["DATA"],
+    "note.dao_fork": ["DATA"],
+    "note.dated_basis": ["DATA"],
+    "note.default_hold": ["EXIT"],
+    "note.delivery_spread": ["DATA"],
+    "note.depth_walk": ["TESTING"],
+    "note.drift": ["TESTING"],
+    "note.effective_spread": ["TESTING"],
+    "note.equity_drawdown": ["RISK"],
+    "note.etf_create": ["REGIME"],
+    "note.etp_timing": ["DATA"],
+    "note.exchange_wallet": ["DATA"],
+    "note.excursion_window": ["EXIT", "TESTING"],
+    "note.exit_clock": ["EXIT", "TESTING"],
+    "note.expiry_inverse": ["DATA"],
+    "note.expiry_theta": ["DATA"],
+    "note.factor_neutral": ["RISK"],
+    "note.feature_recipe": ["TESTING"],
+    "note.fifo_queue": ["TESTING"],
+    "note.flow_markout": ["TESTING"],
+    "note.fomc_windows": ["TESTING"],
+    "note.fomo_gap": ["ENTRY"],
+    "note.footprint_diagonal": ["DATA"],
+    "note.forced_side": ["DATA"],
+    "note.frozen_feed": ["DATA"],
+    "note.funding_clock": ["DATA"],
+    "note.funding_estimate": ["DATA"],
+    "note.funding_payer": ["DATA"],
+    "note.funding_position": ["DATA"],
+    "note.gap_stress": ["RISK"],
+    "note.giveback": ["EXIT", "RISK"],
+    "note.gox_repaid": ["DATA"],
+    "note.grid_inventory": ["RISK", "TESTING"],
+    "note.grid_lock": ["TESTING"],
+    "note.gross_net": ["RISK"],
+    "note.heat_baseline": ["TESTING"],
+    "note.heat_real": ["TESTING"],
+    "note.herd_origin": ["TESTING"],
+    "note.hindsight_revision": ["TESTING"],
+    "note.hit_rate_loss": ["TESTING"],
+    "note.inverse_funding": ["DATA"],
+    "note.label_cutoff": ["TESTING"],
+    "note.launch_range": ["RISK"],
+    "note.lead_granger": ["ENTRY"],
+    "note.lead_lag": ["ENTRY"],
+    "note.leader_concentration": ["REGIME"],
+    "note.limit_life": ["TESTING"],
+    "note.liquidation_sample": ["DATA"],
+    "note.loan_health": ["RISK"],
+    "note.loan_util": ["RISK"],
+    "note.locked_market": ["DATA"],
+    "note.loss_budget": ["RISK"],
+    "note.lp_divergence": ["RISK"],
+    "note.mark_last": ["DATA"],
+    "note.matched_control": ["TESTING"],
+    "note.meme_attention": ["DATA"],
+    "note.merge_series": ["DATA"],
+    "note.min_received": ["TESTING"],
+    "note.missed_winner": ["TESTING"],
+    "note.mixed_fee": ["TESTING"],
+    "note.net_cost": ["TESTING"],
+    "note.news_diffusion": ["TESTING"],
+    "note.news_residual": ["TESTING"],
+    "note.open_contracts": ["DATA"],
+    "note.option_gamma_local": ["RISK"],
+    "note.ordering_loss": ["TESTING"],
+    "note.outcome_blind": ["TESTING"],
+    "note.pair_carry": ["RISK"],
+    "note.pair_eg": ["TESTING"],
+    "note.pair_order": ["TESTING"],
+    "note.pair_rank": ["TESTING"],
+    "note.pair_universe": ["TESTING"],
+    "note.partial_fill": ["TESTING"],
+    "note.peak_window": ["RISK"],
+    "note.perp_premium": ["REGIME"],
+    "note.pool_curve": ["TESTING"],
+    "note.post_only": ["TESTING"],
+    "note.price_tick": ["TESTING"],
+    "note.probability_loss": ["TESTING"],
+    "note.queue_cancel": ["TESTING"],
+    "note.quote_depeg": ["RISK"],
+    "note.rank_ic": ["TESTING"],
+    "note.rank_turnover": ["TESTING"],
+    "note.ranking_cohort": ["TESTING"],
+    "note.realize_bias": ["EXIT"],
+    "note.redemption_gate": ["RISK"],
+    "note.regime_axes": ["REGIME"],
+    "note.regime_decay": ["TESTING"],
+    "note.relative_pair": ["REGIME"],
+    "note.release_clock": ["DATA"],
+    "note.replay_divergence": ["TESTING"],
+    "note.risk_contribution": ["RISK"],
+    "note.roll_gap": ["DATA"],
+    "note.rotation_attribution": ["TESTING"],
+    "note.route_cost": ["TESTING"],
+    "note.rule_exception": ["TESTING"],
+    "note.same_input": ["TESTING"],
+    "note.sector_overlap": ["DATA"],
+    "note.selective_search": ["TESTING"],
+    "note.self_match": ["TESTING"],
+    "note.sell_counter": ["EXIT", "TESTING"],
+    "note.sentiment_clock": ["ENTRY"],
+    "note.session_reclaim": ["ENTRY"],
+    "note.settlement_index": ["DATA"],
+    "note.shapella_flow": ["DATA"],
+    "note.shared_exposure": ["RISK"],
+    "note.side_regression": ["TESTING"],
+    "note.size_floor": ["TESTING"],
+    "note.split_exit": ["EXIT", "RISK"],
+    "note.spread_parts": ["TESTING"],
+    "note.stable_coverage": ["RISK"],
+    "note.stable_net": ["REGIME"],
+    "note.stop_cluster": ["ENTRY", "RISK"],
+    "note.stop_race": ["EXIT", "RISK"],
+    "note.sunk_cost": ["TESTING"],
+    "note.surface_curve": ["DATA"],
+    "note.survivor_universe": ["TESTING"],
+    "note.target_return": ["TESTING"],
+    "note.threshold_churn": ["REGIME"],
+    "note.time_in_force": ["TESTING"],
+    "note.topk_precision": ["TESTING"],
+    "note.trade_vs_cancel": ["DATA"],
+    "note.treasury_months": ["RISK"],
+    "note.trial_budget": ["TESTING"],
+    "note.trust_discount": ["DATA"],
+    "note.unlock_liquidity": ["RISK"],
+    "note.unlock_supply": ["DATA"],
+    "note.validator_net": ["RISK"],
+    "note.vintage_event_control": ["TESTING"],
+    "note.vol_scaling": ["RISK"],
+    "note.volatility_move": ["RISK"],
+    "note.volume_location": ["ENTRY"],
+    "note.walk_forward": ["TESTING"],
+    "note.wallet_delay": ["TESTING"],
+    "note.wallet_rank": ["TESTING"],
+    "note.weekend_sync": ["DATA"],
+    "note.wy_range_seed": ["REGIME", "ENTRY"],
+    "indicator.acceleration_bands": ["ENTRY"],
+    "indicator.atr": ["EXIT", "RISK"],
+    "indicator.average_daily_range": ["EXIT", "RISK"],
+    "indicator.bandwidth": ["REGIME"],
+    "indicator.bollinger_bands": ["REGIME", "ENTRY"],
+    "indicator.chande_kroll_stop": ["EXIT", "RISK"],
+    "indicator.chandelier_exit": ["EXIT", "RISK"],
+    "indicator.choppiness": ["REGIME"],
+    "indicator.donchian_channels": ["ENTRY"],
+    "indicator.heikin_ashi": ["REGIME"],
+    "indicator.keltner_channels": ["REGIME", "ENTRY"],
+    "indicator.kurtosis": ["RISK"],
+    "indicator.linear_regression": ["REGIME"],
+    "indicator.ma_envelope": ["REGIME", "ENTRY"],
+    "indicator.median_price": ["DATA"],
+    "indicator.midprice": ["DATA"],
+    "indicator.natr": ["EXIT", "RISK"],
+    "indicator.parabolic_sar": ["REGIME", "EXIT"],
+    "indicator.percent_b": ["ENTRY"],
+    "indicator.relative_volatility": ["REGIME", "ENTRY"],
+    "indicator.rolling_sharpe": ["RISK", "TESTING"],
+    "indicator.rolling_sortino": ["RISK", "TESTING"],
+    "indicator.skewness": ["RISK"],
+    "indicator.supertrend": ["REGIME", "EXIT"],
+    "indicator.ttm_squeeze": ["REGIME", "ENTRY"],
+    "indicator.typical_price": ["DATA"],
+    "indicator.ulcer_index": ["RISK", "TESTING"],
+    "indicator.weighted_close": ["DATA"]
+  },
+  "same_as": {
+    "note.btc_relative": "note.relative_pair"
+  },
+  "variants": {
+    "liquidity_sweep.prior_day_reclaim": {"parent": "chart_pattern.liquidity_sweep", "name": "跌破昨低後收復", "use": ["ENTRY", "EXIT"], "status": "UNTESTED"},
+    "range_bounce.volume_sweep": {"parent": "strategy.range_bounce", "name": "箱緣帶量刺破後收回", "use": ["ENTRY", "EXIT"], "status": "UNTESTED"},
+    "rectangle.two_part_exit": {"parent": "chart_pattern.rectangle", "name": "箱型突破分兩批出場", "use": ["ENTRY", "EXIT"], "status": "UNTESTED"},
+    "channel_breakout.open_interest": {"parent": "strategy.channel_breakout", "name": "未平倉量確認的突破", "use": ["ENTRY"], "status": "UNTESTED"},
+    "double_bottom.bollinger": {"parent": "chart_pattern.double_bottom", "name": "布林通道 W 底", "use": ["ENTRY"], "status": "UNTESTED"}
+  },
+  "analysts": {
+    "SHARED": {
+      "uses": {
+        "indicator.atr": [
+          "RISK",
+          "EXIT"
+        ],
+        "note.limit_life": [
+          "TESTING"
+        ],
+        "note.partial_fill": [
+          "TESTING"
+        ],
+        "note.bar_path": [
+          "TESTING"
+        ],
+        "note.price_tick": [
+          "TESTING"
+        ],
+        "note.loss_budget": [
+          "RISK"
+        ],
+        "note.gap_stress": [
+          "RISK"
+        ],
+        "note.stat_wilson": [
+          "TESTING"
+        ],
+        "note.walk_forward": [
+          "TESTING"
+        ],
+        "note.calibration_bins": [
+          "TESTING"
+        ],
+        "note.shared_exposure": [
+          "REGIME",
+          "RISK"
+        ],
+        "note.stop_race": [
+          "EXIT",
+          "RISK"
+        ]
+      },
+      "counterexamples": []
+    },
+    "cryptocred": {
+      "uses": {
+        "liquidity_sweep.prior_day_reclaim": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "note.stop_cluster": [
+          "ENTRY"
+        ],
+        "note.equal_extremes": [
+          "ENTRY"
+        ]
+      },
+      "counterexamples": [
+        "strategy.failed_breakout"
+      ]
+    },
+    "aoa": {
+      "uses": {
+        "range_bounce.volume_sweep": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "indicator.relative_volume": [
+          "ENTRY"
+        ]
+      },
+      "counterexamples": [
+        "strategy.range_bounce",
+        "strategy.failed_breakout"
+      ]
+    },
+    "brandt": {
+      "uses": {
+        "rectangle.two_part_exit": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "chart_pattern.rectangle": [
+          "ENTRY"
+        ],
+        "chart_pattern.ascending_triangle": [
+          "ENTRY"
+        ],
+        "chart_pattern.descending_triangle": [
+          "ENTRY"
+        ],
+        "chart_pattern.head_shoulders_bottom": [
+          "ENTRY"
+        ],
+        "chart_pattern.head_shoulders_top": [
+          "ENTRY"
+        ],
+        "chart_pattern.flag": [
+          "ENTRY"
+        ]
+      },
+      "counterexamples": [
+        "strategy.channel_breakout"
+      ]
+    },
+    "sam": {
+      "uses": {
+        "indicator.choppiness": [
+          "REGIME"
+        ],
+        "note.grid_inventory": [
+          "RISK",
+          "TESTING"
+        ],
+        "note.grid_lock": [
+          "TESTING"
+        ]
+      },
+      "counterexamples": [
+        "strategy.range_bounce"
+      ]
+    },
+    "hayes": {
+      "uses": {
+        "note.carry_legs": [
+          "ENTRY",
+          "RISK"
+        ],
+        "note.annual_carry": [
+          "ENTRY"
+        ],
+        "note.funding_payer": [
+          "ENTRY"
+        ],
+        "note.funding_estimate": [
+          "TESTING"
+        ],
+        "note.carry_hard_gate": [
+          "TESTING"
+        ]
+      },
+      "counterexamples": []
+    },
+    "gcr": {
+      "uses": {
+        "strategy.overheat_breakdown": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "strategy.funding_overheat": [
+          "ENTRY"
+        ],
+        "note.unlock_supply": [
+          "ENTRY"
+        ],
+        "note.unlock_liquidity": [
+          "RISK"
+        ]
+      },
+      "counterexamples": []
+    },
+    "richmanbtc": {
+      "uses": {
+        "note.path_first_touch": [
+          "TESTING"
+        ],
+        "note.target_return": [
+          "TESTING"
+        ],
+        "note.side_regression": [
+          "TESTING"
+        ]
+      },
+      "counterexamples": []
+    }
+  }
+}

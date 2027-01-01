@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from crypto_autopilot.knowledge.cards import SITUATIONS, Card, cards
+from crypto_autopilot.knowledge.catalog import catalog_page, expand
 from crypto_autopilot.knowledge.collections import NAV, TITLES, collection_pages
 from crypto_autopilot.knowledge.entries import KINDS, index_row, load_entries
 from crypto_autopilot.knowledge.rules import needs_data
@@ -349,7 +350,7 @@ def readme(entries: Mapping[str, Mapping[str, Any]], guide: Mapping[str, Any]) -
 
 <!-- 由 scripts/build_knowledge_base.py 產生，不要直接修改。 -->
 
-查型態和指標的計算方式，請看四類規則。查幣圈案例、計算方法和研究限制，請從研究導讀開始。
+想照用途、可信度或分析師找，請看[知識目錄](catalog.md)。查型態和指標的計算方式，請看四類規則。查幣圈案例、計算方法和研究限制，請從研究導讀開始。
 
 ## 按主題查
 
@@ -662,6 +663,29 @@ def atlas_outputs(root: Path, entries: Mapping[str, Any]) -> dict[Path, str]:
     return files
 
 
+def catalog_outputs(
+    base: Path, entries: Mapping[str, Any], guide: Mapping[str, Any], paths: Mapping[str, Any],
+    documents: Mapping[str, Any],
+) -> dict[Path, str]:
+    tags = json.loads((base / "tags.json").read_text("utf-8"), object_pairs_hook=unique_fields)
+    catalog = expand(tags, entries, paths, documents)
+    links = {k: f"entries/{k.replace('.', '/')}.md" for k in entries}
+    links |= {k + "#name": e["name"]["zh"] for k, e in entries.items()}
+    for group in guide["groups"]:
+        for topic in group["topics"]:
+            key = "note." + topic["id"]
+            links |= {key: f"research/{group['id']}.md#note-{topic['id']}", key + "#name": topic["question"]}
+    blocks = [f'  "{name}": {{\n' + ",\n".join(
+        f"    {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in catalog[name].items()
+    ) + "\n  }" for name in catalog]
+    head = '{\n  "schema": "qookey-knowledge-catalog-v0.1",\n  "status": "RESEARCH_ONLY",\n'
+    return {
+        base / "catalog.json": head + ",\n".join(blocks) + "\n}\n",
+        base / "catalog.md": catalog_page(
+            catalog, links, {s["id"]: s["title"] for s in paths["sections"]}, documents),
+    }
+
+
 CARD_TABLES = ("config/strategy_fit_table_v0_1.json",)
 VERDICT_NAMES = {
     "SUITABLE": "適合", "NOT_SUITABLE": "不適合", "UNPROVEN": "還不能確定", "TOO_FEW": "資料太少",
@@ -749,6 +773,7 @@ def outputs(root: Path) -> dict[Path, str]:
         files[study / f"{group['id']}.md"] = study_page(group, entries, guide, notes, related)
     files[study / "features.md"] = feature_page(features, entries, guide)
     files.update(atlas_outputs(root, entries))
+    files.update(catalog_outputs(base, entries, guide, paths, documents))
     files[base / "cards" / "README.md"] = card_page(root)
     return files
 
