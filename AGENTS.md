@@ -146,6 +146,13 @@ The user's CLOUD_ONLY instruction is permanent for this repository and applies t
   used when Repository protection requires a pull request and is removed after
   merge; audit an existing branch before cleanup.
 
+## Working lessons
+
+Before a change, read the rows of `docs/WORKING_LESSONS_V0_1.md` that match it.
+Before finishing, record a mistake only if it meets the bar in that file. When
+the same mistake happens a second time, add a test or check that prevents it.
+The lessons grant no authority.
+
 ## Cloud maintenance V0.1
 
 `config/cloud_project_maintenance_v0_1.json` and its dated receipt authorize only metadata inspection, the two marked documentation blocks, and draft PRs after main merge. Follow CLOUD-01/CLOUD-02 in the continuation runbook. This is a narrow GitHub maintenance authority; it does not change the planning-only issue contract, grant issue creation, merge, dispatch, provider/R2/training access, or permit any user-local work. Do not substitute a model's judgement for the fixed publication guards.

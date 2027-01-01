@@ -7,11 +7,17 @@ from pathlib import Path
 from scripts.validate_cloud_paper_r2_writer_inventory import (
     contains_d1_access_reference,
     find_d1_rest_source_paths,
+    main,
     validate_d1_source_boundary,
 )
 
 
 class D1WorkflowInventoryTests(unittest.TestCase):
+
+    def test_recorded_inventory_matches_the_repository(self) -> None:
+        # After adding or removing a workflow, update
+        # research/status/cloud-paper-r2-writer-inventory-v0-1.json.
+        self.assertEqual(main(), 0)
 
     def test_accepts_single_guarded_repository_d1_client(self) -> None:
         path = "src/crypto_autopilot/paper/cloud_budget_ledger_v0_1.py"
