@@ -340,6 +340,23 @@ jobs:
             echo "::warning::No research league result is stored yet"
           fi
 
+      - name: Read the newest result of the seven analysts
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-seven
+          key: research-seven-v0-1-newest
+          restore-keys: research-seven-v0-1-
+
+      - name: Add the seven analysts to the site
+        if: github.event_name != 'pull_request'
+        run: |
+          if [[ -f research-seven/view.json ]]; then
+            cp research-seven/view.json _site/data/research-seven.json
+          else
+            echo "::warning::No result of the seven analysts is stored yet"
+          fi
+
       - name: Read the newest smart money view
         if: github.event_name != 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -568,7 +585,7 @@ jobs:
           assert Path('_site/data/forecasts.json').is_file()
           assert Path('_site/assets/js/research-traders.js').is_file()
           assert Path('_site/assets/js/trader-guide.js').is_file()
-          for group in ('traders', 'league'):
+          for group in ('traders', 'league', 'seven'):
               view = json.loads(Path(f'_site/data/research-{group}.json').read_text(encoding='utf-8'))
               assert view['schema'] == f'qookey-research-{group}-view-v0.1'
               assert view['authority'] is False

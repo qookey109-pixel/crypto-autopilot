@@ -730,10 +730,6 @@
         <div class="block-bar"><h2 id="traders-heading">分析師的模擬交易</h2><span class="badge danger">未通過驗證，只供研究</span><i class="block-marks" aria-hidden="true"></i></div>
         <div class="block-body">
         <p class="trader-boundary"><strong>和正式模擬帳戶分開。</strong>每位用自己的虛擬資金交易，賺賠都不算進「績效中心」的正式帳戶。策略都還沒通過驗證，也不會真的下單。</p>
-        <div class="tabs" id="trader-groups" role="group" aria-label="選擇比較的對象">
-          <button type="button" data-group="LEAGUE" aria-pressed="false">分析師 PK</button>
-          <button type="button" data-group="FIXED" aria-pressed="true">固定策略</button>
-        </div>
         <p class="panel-intro" id="trader-status" aria-live="polite">讀取中。</p>
         <div data-trader-result hidden>
           <div class="tabs" id="trader-horizons" role="group" aria-label="選擇長短線">
@@ -750,6 +746,16 @@
           <p id="trader-overview"></p>
           <p class="chart-source" id="trader-source"></p>
         </div>
+        <ul class="trader-preparing" id="trader-preparing" aria-label="還沒上場的分析師" hidden></ul>
+        <details class="trader-records">
+          <summary>背景紀錄：先前的分析師和固定策略</summary>
+          <p>先前的分析師和固定策略還在背景用虛擬資金繼續記錄，開始的日期不同，不和新的分析師排名次。</p>
+          <div class="tabs" id="trader-groups" role="group" aria-label="選擇比較的對象">
+            <button type="button" data-group="SEVEN" aria-pressed="true">新的分析師</button>
+            <button type="button" data-group="LEAGUE" aria-pressed="false">先前的分析師</button>
+            <button type="button" data-group="FIXED" aria-pressed="false">固定策略</button>
+          </div>
+        </details>
         </div>
       </section>
       <section class="panel block trader-detail" aria-labelledby="trader-name" data-trader-result hidden>
@@ -760,6 +766,8 @@
             <dl class="trader-guide" id="trader-guide" hidden>
               <div><dt>什麼時候進場</dt><dd id="trader-guide-entry"></dd></div>
               <div><dt>什麼時候出場</dt><dd id="trader-guide-exit"></dd></div>
+              <div hidden><dt>自己的規則</dt><dd id="trader-guide-own"></dd></div>
+              <div hidden><dt>從知識庫取用</dt><dd id="trader-guide-knowledge"></dd></div>
             </dl>
             <div class="line-chart" id="trader-chart" hidden></div>
             <section class="trader-trade" id="trader-trade" aria-labelledby="trader-trade-name" hidden>

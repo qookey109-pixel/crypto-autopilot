@@ -19,10 +19,10 @@ from typing import Any
 SCHEMA = "qookey-site-check-v0.1"
 DAY_MS, HOUR_MS = 86_400_000, 3_600_000
 # The hourly runs update the sources.
-CONTESTS = {"LEAGUE": "research-league", "FIXED": "research-traders"}
+CONTESTS = {"SEVEN": "research-seven", "LEAGUE": "research-league", "FIXED": "research-traders"}
 FILES = {**CONTESTS, "PLANS": "coin-plans/index", "PAPER": "paper-account", "SMART": "smart-money"}
 CONFIG = Path(__file__).resolve().parents[1] / "config"
-CONFIGS = {"LEAGUE": "research_league_v0_1", "FIXED": "research_traders_v0_1"}
+CONFIGS = {"SEVEN": "research_seven_v0_1", "LEAGUE": "research_league_v0_1", "FIXED": "research_traders_v0_1"}
 # A contest that starts may take this long to show its first result.
 FIRST_RESULT_MS = 30 * HOUR_MS
 # An account that gains or loses this much in one day needs a look, whatever the reason.
@@ -135,6 +135,9 @@ def contest_anomalies(
     initial, through = data["initialEquityUsd"], data["dataThroughMs"]
     everyone = [*data["traders"], *data.get("headTraders", []), *data.get("lateTraders", [])]
     found: list[dict[str, Any]] = []
+    if data.get("failedAnalysts"):
+        found.append({"source": name, "kind": "FAILED", "sinceMs": data["generatedAtMs"],
+                      "names": [row["name"] for row in data["failedAnalysts"]]})
 
     def add(kind: str, row: Mapping[str, Any], since: int) -> None:
         same = next((item for item in found if item["kind"] == kind), None)

@@ -81,6 +81,24 @@ jobs:
         with:
           path: research-league
           key: research-league-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+      # The seven analysts read the candles that the step above stored, so they send no request.
+      # They have their own accounts and branches. A fault in the league does not stop them, and
+      # a fault in them does not stop the league. The alert on the site names a missing update.
+      - name: Trade the candles with the new analysts
+        id: seven
+        if: ${{ !cancelled() && steps.market.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scripts/run_research_seven_v0_1.py --state research-seven \
+            --market research-league-market --record
+      - if: ${{ !cancelled() && steps.seven.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: research-seven
+          key: research-seven-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
   # Leveraged accounts with their own money, page and branch. They use the candles that the
   # league saved today, so they send no request. One run a day is enough.
   high-risk:

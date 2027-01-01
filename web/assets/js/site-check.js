@@ -7,7 +7,7 @@
 const SITE_CHECK_HOUR_MS = 60 * 60 * 1000;
 // Name and the hours without an update after which something is wrong.
 const SITE_CHECK_SOURCES = {
-  LEAGUE: ["分析師 PK", 6], FIXED: ["固定策略比較", 6],
+  SEVEN: ["分析師 PK", 6], LEAGUE: ["先前的分析師", 6], FIXED: ["固定策略比較", 6],
   PLANS: ["行情和交易方案", 4], PAPER: ["模擬帳戶", 5], SMART: ["聰明錢動態", 6]
 };
 const SITE_CHECK_BUILD_HOURS = 4;
@@ -32,6 +32,7 @@ function siteAnomaly({ kind, names, sinceMs }) {
   if (kind === "JUMP") return `${who ? `${who}的` : ""}資金一天變動超過 30%，可能算錯。${since}`;
   if (kind === "MONEY") return `${who ? `${who}的` : ""}資金和交易紀錄加總對不起來。${since}`;
   if (kind === "PRICE") return `${who}用的成交價和真實行情對不起來，可能算錯。${since}`;
+  if (kind === "FAILED") return `${who}這次沒有算成功，其他人不受影響。${since}`;
   return `成績有異常。${since}`;
 }
 
