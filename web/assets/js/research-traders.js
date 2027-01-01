@@ -50,9 +50,11 @@ function traderHeadNow(row) {
   return `先看每個幣在 1 小時、4 小時、1 天線的狀況，再從對照表選策略。目前 ${number(total, 0)} 組幣種和週期中，${number(usable, 0)} 組有策略可用。`;
 }
 
+const TRADER_NOT_THE_PERSON = "參考其公開做法的模擬策略，非本人操作或背書";
+
 function traderModelled(row) {
   const waiting = row.waiting.map(order => `${order.coin} ${order.side === "SHORT" ? "放空" : "買進"} ${number(order.limitPrice, 6)}`);
-  return `靈感來自 ${row.inspiredBy} 公開的做法，非本人操作或背書，門檻數字是我們訂的。${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
+  return `這是參考 ${row.inspiredBy} 公開做法的模擬策略，非本人操作或背書，門檻數字是我們訂的。${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
     row.maximumHoldingHours < 48 ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
     + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
     + (waiting.length ? `正在等的單：${waiting.join("、")}。` : "");
@@ -277,7 +279,7 @@ function renderTraderTable() {
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>不適用</td><td>不適用</td><td>不適用</td><td>不適用</td></tr>` : `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
-      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}</small>` : ""}</th>
+      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}${row.inspiredBy ? `<br>${TRADER_NOT_THE_PERSON}` : ""}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
@@ -339,7 +341,8 @@ function renderTraderGroup() {
     ...(data.failedAnalysts || []).map(row => [row, row.step === "RECORD" ? "這次的紀錄沒有存成功，下次會再試。" : "這次計算失敗，下次會再算。其他人不受影響。"]),
     ...(data.preparing || []).map(row => [row, `準備中。${row.reason}`])
   ].map(([row, what]) => homeNode("li", "", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name),
-    homeNode("span", "", `${row.name}（參考 ${row.inspiredBy}）`), homeNode("small", "", what))) : []));
+    homeNode("span", "", row.name),
+    homeNode("small", "", TRADER_NOT_THE_PERSON), homeNode("small", "", what))) : []));
   others.hidden = !others.children.length;
   if (!ready) return;
   traderView.data = data;
@@ -418,6 +421,7 @@ function homeAnalyst(row, place, scale) {
   const what = last && (last.exitedAtMs ? "出場" : { SHORT: "放空", HEDGED: "對沖" }[last.side] ?? "買進");
   const link = homeNode("a", "", homeNode("span", "analyst-place", place),
     homeNode("span", "analyst-name", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name), homeNode("span", "", row.name),
+      ...(row.inspiredBy ? [homeNode("small", "", TRADER_NOT_THE_PERSON)] : []),
       homeNode("small", "", last ? `${homeTime(last.exitedAtMs ?? last.enteredAtMs)} ${what} ${last.coin}，持倉 ${row.open.length} 筆` : "還沒有交易，持有現金")),
     percentBar(row.returnPct || null, scale),
     homeNode("span", `change ${row.returnPct < 0 ? "fall" : row.returnPct > 0 ? "rise" : ""}`, paperPercent(row.returnPct, { signed: true })));

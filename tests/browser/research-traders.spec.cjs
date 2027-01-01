@@ -263,10 +263,10 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
     { id: "brandt", name: "日線大箱子突破", inspiredBy: "Peter Brandt", step: "CALCULATE" }] });
   const rows = view.locator("#trader-table tr");
   await expect(rows).toHaveCount(3);
-  await expect(rows.nth(0)).toContainText("第 1 名小掃掃過昨日低點後收回");
+  await expect(rows.nth(0)).toContainText("第 1 名CryptoCred掃過昨日低點後收回參考其公開做法的模擬策略，非本人操作或背書");
   await expect(rows.nth(2)).toContainText("什麼都不做");
   await expect(view.locator("#trader-horizons")).toBeHidden();
-  await expect(view.locator("#trader-preparing li")).toContainText([/老圖.*這次計算失敗/, /格格.*參考 2140 Sam.*準備中/]);
+  await expect(view.locator("#trader-preparing li")).toContainText([/Peter Brandt.*非本人操作或背書.*這次計算失敗/, /Sam.*非本人操作或背書.*準備中/]);
   await expect(view.locator("#trader-groups")).toBeHidden();
   await rows.nth(0).locator("button").click();
   await expect(view.locator("#trader-summary")).toContainText("非本人操作或背書");
@@ -285,5 +285,6 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await expect(view.locator("#trader-preparing")).toBeHidden();
   await page.goto("./#overview");
   await expect(page.locator("#home-analyst-list li")).toHaveCount(2);
+  await expect(page.locator("#home-analyst-list li").first()).toContainText("非本人操作或背書");
   await expect(page.locator("#home-analyst-market")).toContainText("另外 1 位準備中。");
 });

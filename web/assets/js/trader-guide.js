@@ -82,13 +82,15 @@ const TRADER_GUIDES = (() => {
 // The names and characters of the analysts and head traders, by account. They only describe the
 // rules above. The records keep the account's own id.
 const TRADER_PEOPLE = {
-  "cryptocred": ["小掃", "有耐心，等別人被掃出場才動手，不追價。"],
-  "aoa": ["箱哥", "看量說話，進出快，不戀戰。"],
-  "brandt": ["老圖", "沉得住氣，等大型態完成。"],
-  "sam": ["格格", "喜歡在區間裡來回，一格一格慢慢賺。"],
-  "hayes": ["包租", "不猜漲跌，像收房租一樣收資金費。"],
-  "gcr": ["唱反", "大家太興奮時懷疑，大家恐慌時才撿。"],
-  "richmanbtc": ["算盤", "只相信算得出來的期望值，不憑感覺。"],
+  // Real names, as the owner chose. The page says beside each one that it is a simulated strategy
+  // and not that person, so the words here describe the strategy.
+  "cryptocred": ["CryptoCred", "這套策略很有耐心，等別人被掃出場才動手，不追價。"],
+  "aoa": ["AOA", "這套策略看量說話，進出快，不戀戰。"],
+  "brandt": ["Peter Brandt", "這套策略沉得住氣，等大型態完成才進場。"],
+  "sam": ["Sam", "這套策略在區間裡來回，一格一格慢慢賺。"],
+  "hayes": ["Arthur Hayes", "這套策略不猜漲跌，像收房租一樣收資金費。"],
+  "gcr": ["GCR", "這套策略在大家太興奮時懷疑，大家恐慌時才撿。"],
+  "richmanbtc": ["richmanbtc", "這套策略只相信算得出來的期望值，不憑感覺。"],
   "trend-4h": ["阿順", "順著趨勢走，漲勢確定才跟上，不急著下車。"],
   "breakout-1h": ["小衝", "急性子，價格創新高又放量就追，看錯就停損。"],
   "breakout-1d": ["大山", "沉得住氣，只看日線，等到大突破才動。"],
