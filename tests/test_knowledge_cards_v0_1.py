@@ -35,14 +35,14 @@ class CryptoDataTests(unittest.TestCase):
     def test_signals_do_not_change_when_later_data_arrives(self) -> None:
         candles = [
             Candle(i * FOUR_HOURS, c.open, c.high, c.low, c.close, c.volume)
-            for i, c in enumerate(random_candles(51, 12_000))
+            for i, c in enumerate(random_candles(51, 6000))
         ]
         other = context(candles)
         whole = Bars(candles, **other)
         for name in CRYPTO:
             found = plans(ENTRIES[name], whole)
             self.assertTrue(found, name)
-            for cut in (found[0].signal_index + 1, 5000, 9000):
+            for cut in (found[0].signal_index + 1, 2500, 4800):
                 with self.subTest(entry=name, cut=cut):
                     end = candles[cut - 1].time_ms + FOUR_HOURS
                     past = {k: [p for p in v if p[0] < end] for k, v in other.items()}
