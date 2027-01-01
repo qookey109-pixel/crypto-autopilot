@@ -46,7 +46,7 @@
 
 ## 證據
 
-- 待驗證。圖卡整理自 Lance Breitstein 的觀念，但公式和門檻是圖卡作者自己延伸的，不是 Breitstein 的原始規則。作者自標「尚未證實勝率」，沒有回測成績。12 張圖卡讀到 9 張，第 7、8、12 張載不到。相近的[假突破反向](failed_breakout.md)放空測過不合格，它看的是突破波段高點後又收回；[資金費率過熱反轉](funding_overheat.md)用資金費率判斷過熱；[急跌回歸](zscore_reversion.md)一過熱就進場，不等跌破。
+- 待驗證。圖卡整理自 Lance Breitstein 的觀念，但公式和門檻是圖卡作者自己延伸的，不是 Breitstein 的原始規則。作者自標「尚未證實勝率」，沒有回測成績。12 張圖卡都讀過。第 8 張用到台股分點資料，第 12 張是總整理，都沒有收錄。相近的[假突破反向](failed_breakout.md)放空測過不合格，它看的是突破波段高點後又收回；[資金費率過熱反轉](funding_overheat.md)用資金費率判斷過熱；[急跌回歸](zscore_reversion.md)一過熱就進場，不等跌破。
 
 ## 用在加密貨幣要注意
 
@@ -54,4 +54,4 @@
 
 ## 來源
 
-- Threads @ken680124 圖卡（讀到 9／12 張）：<https://www.threads.com/@ken680124/post/DhoO12LD9UD>
+- Threads @ken680124 圖卡（12 張）：<https://www.threads.com/@ken680124/post/DhoO12LD9UD>
