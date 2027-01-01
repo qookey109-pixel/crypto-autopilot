@@ -146,12 +146,14 @@ The user's CLOUD_ONLY instruction is permanent for this repository and applies t
   used when Repository protection requires a pull request and is removed after
   merge; audit an existing branch before cleanup.
 
-## Working lessons
+## Goals and working lessons
 
-Before a change, read the rows of `docs/WORKING_LESSONS_V0_1.md` that match it.
-Before finishing, record a mistake only if it meets the bar in that file. When
-the same mistake happens a second time, add a test or check that prevents it.
-The lessons grant no authority.
+Before a change, read the goals and the matching lessons in
+`docs/WORKING_LESSONS_V0_1.md`, and name the goal that the change serves. Only
+the owner changes a goal or fills in an open limit. Before finishing, record a
+mistake only if it meets the bar in that file. When the same mistake happens a
+second time, add a test or check that prevents it.
+The goals and lessons grant no authority.
 
 ## Cloud maintenance V0.1
 
