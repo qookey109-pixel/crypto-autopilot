@@ -127,6 +127,11 @@ def truth(bars: Bars, condition: Mapping[str, Any]) -> Truth:
         if count < 1:
             raise KnowledgeError("within needs at least one bar")
         return [any(state[max(0, i - count + 1) : i + 1]) for i in range(size)]
+    if kind == "absent":
+        state, count = truth(bars, value["condition"]), int(value["bars"])
+        if count < 1:
+            raise KnowledgeError("absent needs at least one bar")
+        return [i + 1 >= count and not any(state[i - count + 1 : i + 1]) for i in range(size)]
     if kind == "before":
         state, count = truth(bars, value["condition"]), int(value["bars"])
         if count < 1:
@@ -351,7 +356,7 @@ def needs_talib(rule: Any) -> bool:
 
 
 def needs_data(rule: Any) -> list[str]:
-    """What the rule reads besides candles: funding, open_interest, both or nothing."""
+    """What the rule reads besides candles: funding, open_interest, taker_delta or nothing."""
 
     if isinstance(rule, Mapping):
         own = {NEEDS_DATA[rule["series"]]} if rule.get("series") in NEEDS_DATA else set()

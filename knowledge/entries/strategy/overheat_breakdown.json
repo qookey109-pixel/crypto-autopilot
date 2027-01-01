@@ -1,0 +1,238 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.overheat_breakdown",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "暴漲後等跌破才做空",
+    "en": "Overheat breakdown"
+  },
+  "tags": {
+    "type": [
+      "REVERSAL"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "SMA",
+      "乖離率",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "用日線。先看價格離 20 日均線的百分比（乖離率）有多反常：比平常高 2 個標準差算過熱，3 個算極端。過熱之後，收盤跌破前一根低點才算反轉候選。「平常」看最近 60 根、過熱後 5 根內有效，這兩個數字是本專案補的。",
+    "meaning": "漲太多只代表風險升高，不是放空理由。等收盤跌破前一根低點，才有買盤接不住的證據。",
+    "fails": "跌破後又站回去，變成假跌破。空單被迫回補時，暴漲的幣可能再漲一倍。",
+    "entry": "收盤跌破前一根低點後，下一根開盤放空。盤中跌破和收盤跌破要分開測，這條只做收盤跌破。",
+    "exit": "某根的最高價突破前一根高點，下一根開盤離場。圖卡把這當成空方退出或移動停損的參考。",
+    "stop": "圖卡只寫突破前高就認錯。本專案補上固定停損：最近 5 根最高價再讓 0.1 倍 ATR。",
+    "crypto_note": "做空要算滑價和資金費。資金費率是負的時候，空方要付錢。圖卡另外提到兩個觀察值，這條沒有放進條件：加速＝5 日漲幅減去 20 日漲幅的四分之一；相對量＝本根成交量除以前 20 根平均。做多版本（暴跌後收盤突破前一根高點）是本專案照鏡像補的，圖卡沒有寫。"
+  },
+  "suited_market": {
+    "textbook": [
+      "VOLATILE"
+    ],
+    "textbook_text": "單邊暴漲的末段。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "待驗證。圖卡整理自 Lance Breitstein 的觀念，但公式和門檻是圖卡作者自己延伸的，不是 Breitstein 的原始規則。作者自標「尚未證實勝率」，沒有回測成績。12 張圖卡讀到 9 張，第 7、8、12 張載不到。相近的[假突破反向](failed_breakout.md)放空測過不合格，它看的是突破波段高點後又收回；[資金費率過熱反轉](funding_overheat.md)用資金費率判斷過熱；[急跌回歸](zscore_reversion.md)一過熱就進場，不等跌破。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "Threads @ken680124 圖卡（讀到 9／12 張）",
+      "url": "https://www.threads.com/@ken680124/post/DhoO12LD9UD",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "within": {
+                  "bars": 5,
+                  "condition": {
+                    ">=": [
+                      {
+                        "series": "stretch",
+                        "params": {
+                          "period": 20,
+                          "window": 60
+                        }
+                      },
+                      2
+                    ]
+                  }
+                }
+              },
+              {
+                "<": [
+                  "close",
+                  {
+                    "series": "low",
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "within": {
+                  "bars": 5,
+                  "condition": {
+                    "<=": [
+                      {
+                        "series": "stretch",
+                        "params": {
+                          "period": 20,
+                          "window": 60
+                        }
+                      },
+                      -2
+                    ]
+                  }
+                }
+              },
+              {
+                ">": [
+                  "close",
+                  {
+                    "series": "high",
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "within": {
+                  "bars": 5,
+                  "condition": {
+                    ">=": [
+                      {
+                        "series": "stretch",
+                        "params": {
+                          "period": 20,
+                          "window": 60
+                        }
+                      },
+                      2
+                    ]
+                  }
+                }
+              },
+              {
+                "<": [
+                  "close",
+                  {
+                    "series": "low",
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 5,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          ">": [
+            "high",
+            {
+              "series": "high",
+              "shift": 1
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                "within": {
+                  "bars": 5,
+                  "condition": {
+                    "<=": [
+                      {
+                        "series": "stretch",
+                        "params": {
+                          "period": 20,
+                          "window": 60
+                        }
+                      },
+                      -2
+                    ]
+                  }
+                }
+              },
+              {
+                ">": [
+                  "close",
+                  {
+                    "series": "high",
+                    "shift": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "RANGE",
+          "bars": 5,
+          "buffer_atr": 0.1
+        },
+        "exit_when": {
+          "<": [
+            "low",
+            {
+              "series": "low",
+              "shift": 1
+            }
+          ]
+        },
+        "added_by_us": [
+          "stop",
+          "parameters",
+          "long"
+        ]
+      }
+    ]
+  }
+}

@@ -138,6 +138,11 @@
       "contrast": "同根同時超過前高與前低，收盤顏色無法還原先後。兩側都碰到的回放要保留路徑不明。"
     },
     {
+      "id": "strategy.overheat_breakdown",
+      "compare": "strategy.zscore_reversion",
+      "contrast": "過熱只是提醒。收盤跌破前一根低點才算候選，盤中跌破又收回的要另外分組。"
+    },
+    {
       "id": "strategy.parabolic_sar",
       "compare": "strategy.supertrend",
       "contrast": "追蹤點會隨趨勢延伸而加速。把同一區間內多次反轉視作一段來回損耗，再對照趨勢段。"
@@ -191,6 +196,11 @@
       "id": "strategy.supertrend",
       "compare": "strategy.parabolic_sar",
       "contrast": "翻線受 ATR 帶寬與前一狀態影響。超級趨勢指標和同設定策略的翻向，只能計一次。"
+    },
+    {
+      "id": "strategy.taker_volume_burst",
+      "compare": "strategy.volume_thrust",
+      "contrast": "成交量大不代表買方主動。先看主動買賣量差的方向，再記下信號停止的時間，同向信號再現才重新計時。"
     },
     {
       "id": "strategy.technical_rating",

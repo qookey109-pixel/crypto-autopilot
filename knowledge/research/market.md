@@ -204,15 +204,15 @@
 
 **定義與計算** · [回導讀](paths.md#path-basics)
 
-同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。
+同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。圖卡原本拿個股比大盤和產業，看 5、10、20、60 日。改成比 BTC 和同類幣是本專案的調整。
 
 > ETH 漲 8%，BTC 漲 10%，相對報酬為 1.08 ÷ 1.10 − 1，約 −1.82%。若預先估得敏感度 0.7 且截距設零，簡化殘差卻是正 1 個百分點。
 
-**核對方式**　核對直接 ETH/BTC 與同時點換算價。拆分高波動和低波動期間，檢查敏感度穩定性。報價不同步或基準變動太小時先標記。
+**核對方式**　核對直接 ETH/BTC 與同時點換算價。拆分高波動和低波動期間，檢查敏感度穩定性。報價不同步或基準變動太小時先標記。BTC 漲而某幣不漲，可列為弱勢候選，待驗證。只用來挑幣，不單獨當買賣訊號。專案測過的最強幣輪動和買強空弱都不合格。
 
 **判讀限制**　基準幣同時大跌時，比值上升仍可能伴隨美元損失。
 
-延伸查閱　[投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+延伸查閱　[投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [相對強度比值](https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/price-relative-relative-strength) · [選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [最強幣輪動原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十五筆真實輸入) · [相對強弱圖卡（社群整理，無回測）](https://www.threads.com/@ken680124/post/DhoO12LD9UD)
 
 <a id="note-inventory_proxy"></a>
 

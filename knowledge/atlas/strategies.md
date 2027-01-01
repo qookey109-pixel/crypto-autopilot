@@ -1,4 +1,4 @@
-# 45 套策略的適用行情與誤判
+# 47 套策略的適用行情與誤判
 
 [回知識庫](../README.md) · [查歷史樣本和失敗原因](evidence.md) · [比較索引](strategies.json)
 
@@ -38,6 +38,7 @@
 | [NR7 窄幅突破](../entries/strategy/nr7_breakout.md) | 波動小 | 振幅在七根中最小不保證落在前一根範圍內。先查低流動性、零成交及最小跳動造成的假壓縮。 | [內包 K 突破](../entries/strategy/inside_bar.md) | 未測 |
 | [未平倉量暴增順勢](../entries/strategy/open_interest_surge.md) | 上漲、下跌 | 成交量大可能只是換手，未平倉量增加才代表新部位。幣價上漲會推高美元計價的未平倉值，要用幣的數量。 | [放量上漲](../entries/strategy/volume_thrust.md) | 未測 |
 | [外包 K](../entries/strategy/outside_bar.md) | 波動大 | 同根同時超過前高與前低，收盤顏色無法還原先後。兩側都碰到的回放要保留路徑不明。 | [內包 K 突破](../entries/strategy/inside_bar.md) | 未測 |
+| [暴漲後等跌破才做空](../entries/strategy/overheat_breakdown.md) | 波動大 | 過熱只是提醒。收盤跌破前一根低點才算候選，盤中跌破又收回的要另外分組。 | [急跌回歸（Z 分數）](../entries/strategy/zscore_reversion.md) | 未測 |
 | [拋物線 SAR 翻轉](../entries/strategy/parabolic_sar.md) | 上漲、下跌 | 追蹤點會隨趨勢延伸而加速。把同一區間內多次反轉視作一段來回損耗，再對照趨勢段。 | [超級趨勢](../entries/strategy/supertrend.md) | 未測 |
 | [%B 加資金流](../entries/strategy/percent_b_money_flow.md) | 波動小、上漲、下跌 | 價格在帶內偏高且 MFI 強是動能條件。遇單筆巨量時檢查移除該筆後資金流判讀是否翻轉。 | [布林帶回歸](../entries/strategy/bollinger_reversion.md) | 未測 |
 | [波段轉折延伸](../entries/strategy/pivot_extension.md) | 盤整 | 波段點右邊還需兩根才能確認。最低點在第十根，最早要到第十二根收完才知道。 | [日樞軸反彈](../entries/strategy/daily_pivot_bounce.md) | 未測 |
@@ -49,6 +50,7 @@
 | [慢速隨機交叉](../entries/strategy/stochastic_cross.md) | 盤整 | 低檔快慢線交叉與強勢穿越高檔用途相反。盤整邊界被有效跌破後，原本的回歸前提要重查。 | [隨機爆發](../entries/strategy/stochastic_pop.md) | 未測 |
 | [隨機爆發](../entries/strategy/stochastic_pop.md) | 波動小、上漲、下跌 | 核對長短週期、ADX 和相對量。只有短線越過 80，無法證明前面曾盤整或這次有量。 | [慢速隨機交叉](../entries/strategy/stochastic_cross.md) | 未測 |
 | [超級趨勢](../entries/strategy/supertrend.md) | 上漲、下跌 | 翻線受 ATR 帶寬與前一狀態影響。超級趨勢指標和同設定策略的翻向，只能計一次。 | [拋物線 SAR 翻轉](../entries/strategy/parabolic_sar.md) | 未測 |
+| [爆量主動買盤，信號停了就倒數出場](../entries/strategy/taker_volume_burst.md) | 上漲、下跌、波動大 | 成交量大不代表買方主動。先看主動買賣量差的方向，再記下信號停止的時間，同向信號再現才重新計時。 | [放量上漲](../entries/strategy/volume_thrust.md) | 未測 |
 | [技術評級（精簡版）](../entries/strategy/technical_rating.md) | 上漲、下跌 | 分別拿掉均線群與震盪群再看結論。十二條均線都靠價格，票數多不等於獨立樣本多。 | [顧比均線](../entries/strategy/guppy_ribbon.md) | 未測 |
 | [趨勢回檔](../entries/strategy/trend_pullback.md) | 上漲、下跌 | 檢查快線仍在慢線上方，再看價格回到快線之上。若排列已反轉，原續勢解釋便失去背景。 | [5-8-13 均線短線](../entries/strategy/ema_5_8_13.md) | 未通過 |
 | [趨勢線反轉加 RSI](../entries/strategy/trendline_reversal.md) | 下跌、上漲 | 突破事前畫好的下降線還要比較十根前 RSI。事後移動第二個高點，可能把失敗例重新畫成成功。 | [假突破反向](../entries/strategy/failed_breakout.md) | 未通過 |

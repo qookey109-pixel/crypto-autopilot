@@ -58,7 +58,7 @@ class KnowledgeAtlasTests(unittest.TestCase):
                 self.assertNotEqual(row["id"], row["compare"])
                 self.assertEqual(ENTRIES[row["id"]]["kind"], ENTRIES[row["compare"]]["kind"])
         self.assertEqual(len(CASES), 102)
-        self.assertEqual(len(MATRIX["strategies"]), 45)
+        self.assertEqual(len(MATRIX["strategies"]), 47)
         self.assertEqual(sum(r["side"] is None for r in CASES.values()), 6)
         self.assertEqual(sum(r["signal"] == "NEUTRAL" for r in CASES.values()), 9)
         with self.assertRaises(ValueError):
