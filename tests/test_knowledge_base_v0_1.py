@@ -35,6 +35,24 @@ def random_candles(seed: int, count: int, gaps: float = 1.0) -> list[Candle]:
     return output
 
 
+def context(candles: list[Candle], upside_down: bool = False) -> dict[str, list]:
+    """Made-up funding and open interest. In a mirrored market the other side pays."""
+
+    rng, rate, size, funding, interest = random.Random(99), 0.0, 1e6, [], []
+    step = candles[1].time_ms - candles[0].time_ms
+    for i, candle in enumerate(candles):
+        rate = 0.97 * rate + rng.gauss(0, 0.0001)
+        size *= math.exp(rng.gauss(0, 0.01))
+        if abs(candle.close / candle.open - 1) > 0.027:
+            size *= 0.6  # a violent candle closes many positions
+        elif rng.random() < 0.006:
+            size *= 1.6
+        if i % 8 == 0:
+            funding.append((candle.time_ms, -rate if upside_down else rate))
+        interest.append((candle.time_ms + step - 60_000, size))
+    return {"funding": funding, "open_interest": interest}
+
+
 def path_candles(points: list[tuple[int, float]], noise: float = 0.15) -> list[Candle]:
     """Candles along straight lines between the given (bar, price) points."""
 
@@ -101,21 +119,25 @@ class CausalityTests(unittest.TestCase):
             "stddev": {"period": 9}, "zscore": {"period": 9}, "highest": {"period": 9},
             "lowest": {"period": 9}, "midpoint": {"period": 9}, "cloud": {"edge": "top"},
             "swing": {"side": "low"}, "swing_age": {"side": "high"},
+            "funding_rank": {"days": 1, "window_days": 2},
+            "open_interest_shock": {"days": 0.25, "window_days": 2},
         }
-        whole = Bars(candles)
+        other = context(candles)
+        whole = Bars(candles, **other)
         for name in SERIES:
             full = whole.series(name, **extra.get(name, {}))
             self.assertEqual(len(full), len(candles), name)
             for cut in (1, 60, 251, 329):
                 with self.subTest(series=name, cut=cut):
-                    part = Bars(candles[:cut]).series(name, **extra.get(name, {}))
+                    part = Bars(candles[:cut], **other, step_ms=HOUR).series(name, **extra.get(name, {}))
                     self.assertEqual(part, full[:cut])
 
     def test_no_entry_changes_a_signal_when_later_candles_arrive(self) -> None:
         candles = random_candles(11, 900)
-        whole = Bars(candles)
+        other = context(candles)
+        whole = Bars(candles, **other)
         cuts = [300, 455, 610, 777]
-        parts = {cut: Bars(candles[:cut]) for cut in cuts}
+        parts = {cut: Bars(candles[:cut], **other) for cut in cuts}
         for entry in runnable():
             all_signals, all_plans = signals(entry, whole), plans(entry, whole)
             for cut in cuts:
@@ -129,7 +151,8 @@ class CausalityTests(unittest.TestCase):
                     )
 
     def test_every_plan_has_its_stop_and_target_on_the_right_side(self) -> None:
-        bars = Bars(random_candles(12, 2500))
+        candles = random_candles(12, 2500)
+        bars = Bars(candles, **context(candles))
         for entry in runnable():
             with self.subTest(entry=entry["id"]):
                 for plan in plans(entry, bars):

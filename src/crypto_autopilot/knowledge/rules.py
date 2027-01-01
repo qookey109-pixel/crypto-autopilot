@@ -14,7 +14,7 @@ from typing import Any
 
 from ..backtest import LongTradePlan
 from ..models import Candle
-from .bars import Bars, KnowledgeError, Series
+from .bars import NEEDS_DATA, Bars, KnowledgeError, Series
 from .chart_patterns import DETECTORS, chart_events
 
 Truth = list[bool]
@@ -350,7 +350,18 @@ def needs_talib(rule: Any) -> bool:
     return isinstance(rule, (list, tuple)) and any(needs_talib(v) for v in rule)
 
 
+def needs_data(rule: Any) -> list[str]:
+    """What the rule reads besides candles: funding, open_interest, both or nothing."""
+
+    if isinstance(rule, Mapping):
+        own = {NEEDS_DATA[rule["series"]]} if rule.get("series") in NEEDS_DATA else set()
+        return sorted(own.union(*(needs_data(v) for v in rule.values())))
+    if isinstance(rule, (list, tuple)):
+        return sorted(set().union(*(needs_data(v) for v in rule)))
+    return []
+
+
 __all__ = [
-    "DETECTORS", "Plan", "Signal", "Trade", "check_rule", "needs_talib", "plans", "replay",
-    "signals", "truth",
+    "DETECTORS", "Plan", "Signal", "Trade", "check_rule", "needs_data", "needs_talib", "plans",
+    "replay", "signals", "truth",
 ]

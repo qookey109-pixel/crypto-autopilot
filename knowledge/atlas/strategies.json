@@ -53,6 +53,11 @@
       "contrast": "先確認有效波段和一次收盤突破，再等五根內收回。只有影線刺過的案例要另分組。"
     },
     {
+      "id": "strategy.funding_overheat",
+      "compare": "strategy.trend_pullback",
+      "contrast": "費率偏高只說明多方付錢，不是賣出訊號。先看是否落在自身 90 天的極端，再等收盤跌破均線。"
+    },
+    {
       "id": "strategy.gap_and_go",
       "compare": "strategy.greedy_gap",
       "contrast": "跳空當根之外還要下一根收過極值。先查是否缺棒，漏報一根也能製造假缺口。"
@@ -93,6 +98,11 @@
       "contrast": "先檢查長週期位置，再比前五根最高收盤。盤中創高卻未創收盤高不算同一條件。"
     },
     {
+      "id": "strategy.leverage_flush_rebound",
+      "compare": "strategy.zscore_reversion",
+      "contrast": "急跌時未平倉量也要驟減才算清槓桿。跌很多但未平倉量反而增加，是新空單進場。"
+    },
+    {
       "id": "strategy.macd_signal_cross",
       "compare": "strategy.macd_zero_swing",
       "contrast": "訊號線交叉與柱體換號共用一次資訊。在零軸下的反彈也會交叉，不能據此認定已轉成長多。"
@@ -116,6 +126,11 @@
       "id": "strategy.nr7_breakout",
       "compare": "strategy.inside_bar",
       "contrast": "振幅在七根中最小不保證落在前一根範圍內。先查低流動性、零成交及最小跳動造成的假壓縮。"
+    },
+    {
+      "id": "strategy.open_interest_surge",
+      "compare": "strategy.volume_thrust",
+      "contrast": "成交量大可能只是換手，未平倉量增加才代表新部位。幣價上漲會推高美元計價的未平倉值，要用幣的數量。"
     },
     {
       "id": "strategy.outside_bar",

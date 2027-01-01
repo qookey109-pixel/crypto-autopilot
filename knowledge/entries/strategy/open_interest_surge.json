@@ -1,0 +1,259 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.open_interest_surge",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "未平倉量暴增順勢",
+    "en": "Open interest surge"
+  },
+  "tags": {
+    "type": [
+      "TREND",
+      "MOMENTUM"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "未平倉量",
+      "EMA",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "一天的未平倉量增幅比前 90 天的平均高出 2 個標準差，而且收盤在 EMA20 之上、收紅，就看漲。收盤在 EMA20 之下、收黑就看跌。",
+    "meaning": "價格和未平倉量一起動，代表有新資金進場，不只是舊部位平倉。",
+    "fails": "未平倉量太高也代表槓桿在堆積，行情突然反轉時會連環平倉。",
+    "entry": "未平倉量剛跨過門檻那根收盤後，下一根開盤順著價格方向進場。門檻由本專案定。",
+    "exit": "收盤反向穿過 EMA20。",
+    "stop": "離訊號收盤 2.5 倍 ATR14，和 crypto 現有策略的預設一樣。",
+    "crypto_note": "免費的未平倉量歷史來自 Binance，多數幣從 2021-12 才有，不能標成 Pionex 的資料。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN"
+    ],
+    "textbook_text": "剛有新資金推動方向的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "來源只說明價格和未平倉量怎麼一起看，沒有績效數字。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "TradingView",
+      "url": "https://www.tradingview.com/support/solutions/43000762388-understanding-crypto-open-interest/",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "open_interest_shock",
+                    "params": {
+                      "days": 1,
+                      "window_days": 90
+                    }
+                  },
+                  2
+                ]
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 20
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "open_interest_shock",
+                    "params": {
+                      "days": 1,
+                      "window_days": 90
+                    }
+                  },
+                  2
+                ]
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 20
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "open_interest_shock",
+                    "params": {
+                      "days": 1,
+                      "window_days": 90
+                    }
+                  },
+                  2
+                ]
+              }
+            },
+            {
+              ">": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 20
+                  }
+                }
+              ]
+            },
+            {
+              ">": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_below": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              "first": {
+                ">=": [
+                  {
+                    "series": "open_interest_shock",
+                    "params": {
+                      "days": 1,
+                      "window_days": 90
+                    }
+                  },
+                  2
+                ]
+              }
+            },
+            {
+              "<": [
+                "close",
+                {
+                  "series": "ema",
+                  "params": {
+                    "period": 20
+                  }
+                }
+              ]
+            },
+            {
+              "<": [
+                "close",
+                "open"
+              ]
+            }
+          ]
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "crosses_above": [
+            "close",
+            {
+              "series": "ema",
+              "params": {
+                "period": 20
+              }
+            }
+          ]
+        },
+        "added_by_us": [
+          "entry",
+          "stop",
+          "exit_when",
+          "parameters"
+        ]
+      }
+    ]
+  }
+}
