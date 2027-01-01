@@ -1,0 +1,252 @@
+{
+  "schema": "qookey-knowledge-entry-v0.1",
+  "id": "strategy.taker_volume_burst",
+  "kind": "STRATEGY",
+  "name": {
+    "zh": "爆量主動買盤，信號停了就倒數出場",
+    "en": "Taker volume burst with a signal timeout"
+  },
+  "tags": {
+    "type": [
+      "MOMENTUM",
+      "VOLUME"
+    ],
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "indicators": [
+      "成交量",
+      "主動買賣量差",
+      "ATR"
+    ],
+    "bars": null,
+    "needs_gap": false
+  },
+  "talib": null,
+  "text": {
+    "recognise": "只用在 15 分 K。原文的信號是量比大於 3，而且淨主動買盤為正，也就是主動買進的量比主動賣出多。原文沒寫量比怎麼算，這裡用本根成交量除以前 20 根平均，不含本根。",
+    "meaning": "原文認為大資金突然放量買進時，市場方向最一致，趨勢最順。沒有新消息後方向會變亂，要等下一波買盤。原文把變亂叫「熵增」。這只是比喻，文中沒有計算熵。",
+    "fails": "爆量買盤可能是空單被強制平倉的最後一波，買完就反轉，追進去會買在高點。30 分鐘後就變亂、卻可以等到 60 分鐘才出場，中間可能把獲利還回去。",
+    "entry": "信號剛出現的那根收盤後，下一根開盤做多。放空是本專案補的相反版本，原文沒有寫。",
+    "exit": "原文：連續信號停止後最晚 60 分鐘出場。60 分鐘內又出現同向信號，就從新一波信號結束重新計時。例如信號連續 15 分鐘，最晚在第 75 分鐘出場。",
+    "stop": "原文沒有停損。本專案補上離訊號收盤 2.5 倍 ATR14，和其他策略的預設一樣。",
+    "crypto_note": "進出頻繁，手續費和滑價可能吃掉獲利。測試時要比較信號停止後 15、30、60 分鐘出場，並扣掉成本。這是短線當沖，不能直接搬到日線，但「進場理由消失後限時出場」可以借用。\n\n**資料夠不夠：** 2027-01-01 查過。Binance 的 K 線檔有「主動買進量」一欄，主動買進量乘 2 再減總量就是淨主動買盤。BTC 合約從 2020-01 的檔案就有，1 分和 15 分都有，可以免費做歷史測試。Pionex 的 K 線沒有這一欄，只查得到最新 500 筆成交的買賣方向，所以只能從現在開始收集，不能回頭測。Binance 的資料不能標成 Pionex 的。"
+  },
+  "suited_market": {
+    "textbook": [
+      "UP",
+      "DOWN",
+      "VOLATILE"
+    ],
+    "textbook_text": "剛有大資金或新消息推動方向的時候。",
+    "tested": null
+  },
+  "evidence": {
+    "crypto_history": "NOT_TESTED",
+    "references": [],
+    "note": "待驗證。想法來自 2027-01-01 收到的一篇社群貼文，沒有網址，也沒有附成績。30 和 60 分鐘怎麼來的，文中沒有說明。相近的[放量上漲](volume_thrust.md)看 K 棒大小和成交量，做多測過不合格；[依主動買賣量幫多個幣排名](../../../docs/STRATEGY_INDEX_V0_1.md)也不合格。這條的買賣方向條件和限時出場還沒測過。",
+    "source_statistics": []
+  },
+  "sources": [
+    {
+      "site": "Binance 公開資料說明（只用來確認主動買進量欄位）",
+      "url": "https://github.com/binance/binance-public-data",
+      "read": true
+    },
+    {
+      "site": "Pionex API 文件（只用來確認成交方向欄位）",
+      "url": "https://pionex-doc.gitbook.io/apidocs/restful/markets/get-trades",
+      "read": true
+    }
+  ],
+  "rule": {
+    "detect": [
+      {
+        "direction": "LONG",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                3
+              ]
+            },
+            {
+              ">": [
+                {
+                  "series": "taker_delta"
+                },
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "all": [
+            {
+              ">": [
+                {
+                  "series": "volume_ratio",
+                  "params": {
+                    "period": 20
+                  }
+                },
+                3
+              ]
+            },
+            {
+              "<": [
+                {
+                  "series": "taker_delta"
+                },
+                0
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "setups": [
+      {
+        "direction": "LONG",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "volume_ratio",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  3
+                ]
+              },
+              {
+                ">": [
+                  {
+                    "series": "taker_delta"
+                  },
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "absent": {
+            "bars": 4,
+            "condition": {
+              "all": [
+                {
+                  ">": [
+                    {
+                      "series": "volume_ratio",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    3
+                  ]
+                },
+                {
+                  ">": [
+                    {
+                      "series": "taker_delta"
+                    },
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "added_by_us": [
+          "stop",
+          "parameters"
+        ]
+      },
+      {
+        "direction": "SHORT",
+        "when": {
+          "first": {
+            "all": [
+              {
+                ">": [
+                  {
+                    "series": "volume_ratio",
+                    "params": {
+                      "period": 20
+                    }
+                  },
+                  3
+                ]
+              },
+              {
+                "<": [
+                  {
+                    "series": "taker_delta"
+                  },
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "ATR",
+          "period": 14,
+          "multiple": 2.5
+        },
+        "exit_when": {
+          "absent": {
+            "bars": 4,
+            "condition": {
+              "all": [
+                {
+                  ">": [
+                    {
+                      "series": "volume_ratio",
+                      "params": {
+                        "period": 20
+                      }
+                    },
+                    3
+                  ]
+                },
+                {
+                  "<": [
+                    {
+                      "series": "taker_delta"
+                    },
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "added_by_us": [
+          "stop",
+          "parameters",
+          "short"
+        ]
+      }
+    ]
+  }
+}

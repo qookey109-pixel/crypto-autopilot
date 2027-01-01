@@ -170,6 +170,10 @@
       "name": "相對強度比值",
       "path": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/price-relative-relative-strength"
     },
+    "rs_cards": {
+      "name": "相對強弱圖卡（社群整理，無回測）",
+      "path": "https://www.threads.com/@ken680124/post/DhoO12LD9UD"
+    },
     "spearman": {
       "name": "Spearman 等級相關",
       "path": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html"
@@ -3614,12 +3618,16 @@
         {
           "id": "relative_pair",
           "question": "ETH 漲了，怎麼知道是跟著 BTC 還是相對走強？",
-          "method": "同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。",
+          "method": "同交易所、同報價幣、同起訖時點下，以 (1＋ETH 報酬) ÷ (1＋BTC 報酬) − 1 算相對報酬。另用過去窗口估計 ETH 對 BTC 的敏感度，兩者回答不同問題。圖卡原本拿個股比大盤和產業，看 5、10、20、60 日。改成比 BTC 和同類幣是本專案的調整。",
           "example": "ETH 漲 8%，BTC 漲 10%，相對報酬為 1.08 ÷ 1.10 − 1，約 −1.82%。若預先估得敏感度 0.7 且截距設零，簡化殘差卻是正 1 個百分點。",
-          "check": "核對直接 ETH/BTC 與同時點換算價。拆分高波動和低波動期間，檢查敏感度穩定性。報價不同步或基準變動太小時先標記。",
+          "check": "核對直接 ETH/BTC 與同時點換算價。拆分高波動和低波動期間，檢查敏感度穩定性。報價不同步或基準變動太小時先標記。BTC 漲而某幣不漲，可列為弱勢候選，待驗證。只用來挑幣，不單獨當買賣訊號。專案測過的最強幣輪動和買強空弱都不合格。",
           "refs": [
             "basket",
-            "context"
+            "context",
+            "relative",
+            "rotation",
+            "winners",
+            "rs_cards"
           ]
         },
         {

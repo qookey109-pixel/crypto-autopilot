@@ -36,10 +36,11 @@ MARKET_NAMES = {
     "ANY": "不限",
 }
 HISTORY_NAMES = {"NOT_TESTED": "還沒用加密貨幣歷史測過", "REJECTED": "測過，不合格"}
-DATA_NAMES = {"funding": "資金費率", "open_interest": "未平倉量"}
+DATA_NAMES = {"funding": "資金費率", "open_interest": "未平倉量",
+              "taker_delta": "主動買賣量差"}
 ADDED_NAMES = {
     "stop": "停損", "target": "停利", "max_hold_bars": "最長持有", "exit_when": "出場條件",
-    "prior_trend_ema10": "用 EMA10 判斷先前走勢", "entry": "進場細節", "short": "放空方向",
+    "prior_trend_ema10": "用 EMA10 判斷先前走勢", "entry": "進場細節", "short": "放空方向", "long": "做多方向",
     "parameters": "參數", "trend_filter": "趨勢條件",
 }
 

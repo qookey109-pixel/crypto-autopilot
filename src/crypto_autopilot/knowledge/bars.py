@@ -24,7 +24,7 @@ class KnowledgeError(ValueError):
 
 
 class MissingDataError(KnowledgeError):
-    """The rule needs funding or open interest, and the bars were made without it."""
+    """The rule needs funding, open interest or taker delta, and the bars were made without it."""
 
 
 class TalibUnavailableError(RuntimeError):
@@ -79,8 +79,10 @@ def _zip(function: Callable[..., float | None], *columns: Sequence[float | None]
 class Bars:
     """One market and one timeframe. Series are computed once and kept.
 
-    Funding rates and open interest are optional (time_ms, value) points in time order. A bar
-    sees only points from before its close, so points that lie later may be passed as well.
+    Funding rates, open interest and taker delta are optional (time_ms, value) points in time
+    order. A bar sees only points from before its close, so later points may be passed as well.
+    Taker delta is what takers bought minus what they sold, dated at the open of its period.
+    That period must not be longer than a bar.
     """
 
     def __init__(
@@ -89,6 +91,7 @@ class Bars:
         *,
         funding: Sequence[tuple[int, float]] | None = None,
         open_interest: Sequence[tuple[int, float]] | None = None,
+        taker_delta: Sequence[tuple[int, float]] | None = None,
         step_ms: int | None = None,
     ) -> None:
         previous = None
@@ -112,7 +115,8 @@ class Bars:
         self.low = [c.low for c in candles]
         self.close = [c.close for c in candles]
         self.volume = [c.volume for c in candles]
-        self.points = {"funding": funding, "open_interest": open_interest}
+        self.points = {"funding": funding, "open_interest": open_interest,
+                       "taker_delta": taker_delta}
         for name, points in self.points.items():
             if points and any(
                 b[0] <= a[0] or not math.isfinite(b[1]) for a, b in zip(points, points[1:])
@@ -224,6 +228,21 @@ def zscore(b: Bars, period: int, source: str = "close") -> Series:
         sma(b, period, source),
         stddev(b, period, source),
     )
+
+
+@_register
+def stretch(b: Bars, period: int = 20, window: int = 60) -> Series:
+    """How unusual the distance of the close from its average is, in standard deviations."""
+    away = _zip(lambda c, m: c / m - 1, b.close, sma(b, period))
+    output: Series = []
+    for i, value in enumerate(away):
+        past = away[max(0, i - window + 1) : i + 1]
+        if len(past) < window or None in past:
+            output.append(None)
+            continue
+        spread = _deviation(past)
+        output.append((value - _mean(past)) / spread if spread > 0 else 0.0)
+    return output
 
 
 @_register
@@ -773,10 +792,24 @@ def open_interest_shock(b: Bars, days: float = 1, window_days: float = 90) -> Se
     return output
 
 
+@_register
+def taker_delta(b: Bars) -> Series:
+    """What takers bought minus what they sold inside the bar. No trade record means missing."""
+    points = b.known("taker_delta")
+    times = [t for t, _ in points]
+    output: Series = []
+    for candle in b.candles:
+        first = bisect_left(times, candle.time_ms)
+        last = bisect_left(times, candle.time_ms + b.step_ms)
+        output.append(math.fsum(v for _, v in points[first:last]) if last > first else None)
+    return output
+
+
 # Series that read something other than candles.
 NEEDS_DATA = {
     "funding_average": "funding",
     "funding_rank": "funding",
     "open_interest": "open_interest",
     "open_interest_shock": "open_interest",
+    "taker_delta": "taker_delta",
 }

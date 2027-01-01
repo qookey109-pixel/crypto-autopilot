@@ -12,13 +12,13 @@
 
 ## 從實例查
 
-[102 種型態圖解與反例](atlas/README.md) · [45 套策略的適用行情與誤判](atlas/strategies.md) · [適用結果卡](cards/README.md) · [歷史驗證與可比條件](atlas/evidence.md)
+[102 種型態圖解與反例](atlas/README.md) · [47 套策略的適用行情與誤判](atlas/strategies.md) · [適用結果卡](cards/README.md) · [歷史驗證與可比條件](atlas/evidence.md)
 
 圖解用合成行情檢查規則，歷史結果另列來源。要查週期衝突和訊號重複，先看[預測方法](research/prediction.md)。要查未平倉量、清算和跨市場關係，先看[市場結構](research/market.md)。
 
 ## 規則目錄
 
-[K 線型態（66）](#candlestick) · [圖表型態（36）](#chart_pattern) · [基底策略（45）](#strategy) · [指標（127）](#indicator)
+[K 線型態（66）](#candlestick) · [圖表型態（36）](#chart_pattern) · [基底策略（47）](#strategy) · [指標（127）](#indicator)
 
 每條有說明、JSON 規則與測試。收錄不表示獲利，尚無條目通過專案的歷史驗證。「不合格」指原規則或近似做法未通過，方向與測試範圍以各條證據為準。
 
@@ -155,7 +155,7 @@
 
 <a id="strategy"></a>
 
-## 基底策略（45）
+## 基底策略（47）
 
 | 名稱 | 類型 | 方向 | 指標 | TA-Lib | 教科書說的行情 | 歷史測試 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -186,6 +186,7 @@
 | [NR7 窄幅突破](entries/strategy/nr7_breakout.md) | 突破、波動 | 做多、放空 | ATR | 無 | 波動小 | 未測 | 無 |
 | [未平倉量暴增順勢](entries/strategy/open_interest_surge.md) | 趨勢、動能 | 做多、放空 | 未平倉量、EMA、ATR | 無 | 上漲、下跌 | 未測 | 另需未平倉量 |
 | [外包 K](entries/strategy/outside_bar.md) | 動能 | 做多、放空 | ATR | 無 | 波動大 | 未測 | 無 |
+| [暴漲後等跌破才做空](entries/strategy/overheat_breakdown.md) | 反轉 | 做多、放空 | SMA、乖離率、ATR | 無 | 波動大 | 未測 | 無 |
 | [拋物線 SAR 翻轉](entries/strategy/parabolic_sar.md) | 趨勢 | 做多、放空 | 拋物線 SAR | 無 | 上漲、下跌 | 未測 | 無 |
 | [%B 加資金流](entries/strategy/percent_b_money_flow.md) | 趨勢、動能 | 做多、放空 | 布林帶 %B、MFI、拋物線 SAR | 無 | 波動小、上漲、下跌 | 未測 | 無 |
 | [波段轉折延伸](entries/strategy/pivot_extension.md) | 回歸 | 做多、放空 | 波段高低點、ATR | 無 | 盤整 | 未測 | 無 |
@@ -197,6 +198,7 @@
 | [慢速隨機交叉](entries/strategy/stochastic_cross.md) | 回歸 | 做多、放空 | 隨機指標、ATR | 無 | 盤整 | 未測 | 無 |
 | [隨機爆發](entries/strategy/stochastic_pop.md) | 突破、動能 | 做多、放空 | 隨機指標、ADX、成交量 | 無 | 波動小、上漲、下跌 | 未測 | 無 |
 | [超級趨勢](entries/strategy/supertrend.md) | 趨勢 | 做多、放空 | 超級趨勢、ATR | 無 | 上漲、下跌 | 未測 | 無 |
+| [爆量主動買盤，信號停了就倒數出場](entries/strategy/taker_volume_burst.md) | 動能、成交量 | 做多、放空 | 成交量、主動買賣量差、ATR | 無 | 上漲、下跌、波動大 | 未測 | 另需主動買賣量差 |
 | [技術評級（精簡版）](entries/strategy/technical_rating.md) | 趨勢 | 做多、放空 | SMA、EMA、RSI、隨機指標、CCI、威廉指標、動量、MACD、ATR | 無 | 上漲、下跌 | 未測 | 無 |
 | [趨勢回檔](entries/strategy/trend_pullback.md) | 趨勢 | 做多、放空 | EMA、ATR | 無 | 上漲、下跌 | 不合格 | 無 |
 | [趨勢線反轉加 RSI](entries/strategy/trendline_reversal.md) | 趨勢、回歸 | 做多、放空 | 趨勢線、RSI | 無 | 下跌、上漲 | 不合格 | 無 |

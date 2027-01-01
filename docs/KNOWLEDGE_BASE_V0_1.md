@@ -67,7 +67,7 @@
 
 ## 圖解、對照與證據
 
-從 [102 種圖解](../knowledge/atlas/README.md) 和 [45 套策略對照](../knowledge/atlas/strategies.md) 查易混淆條件。沿用完整的規則 ID。原規則、教材行情、合成路徑與歷史結果四者分開，圖中確認收盤不當作成交價。由先前趨勢補方向的十字類保留原始中性訊號。
+從 [102 種圖解](../knowledge/atlas/README.md) 和 [47 套策略對照](../knowledge/atlas/strategies.md) 查易混淆條件。沿用完整的規則 ID。原規則、教材行情、合成路徑與歷史結果四者分開，圖中確認收盤不當作成交價。由先前趨勢補方向的十字類保留原始中性訊號。
 
 - [圖例資料](../knowledge/atlas/index.json) 的 `bar` 從 1 起算，`signal` 是單純辨識，`side` 是包含背景條件的計畫方向。無方向時保留空值。`plot` 為截至確認時的最後十根 OHLC 或整段收盤序列。顯示資料四捨五入到小數六位，計算用原始合成資料。
 - [策略比較](../knowledge/atlas/strategies.json) 只補關聯、辨別條件、比較欄位和來源指標。行情與判定取自原條目。[歷史摘要](../knowledge/atlas/study_results.json) 由兩份歷史回執的三個相關家族重建。報酬與回撤以百分點表示到小數四位，期間右端不含。驗證未開啟時為空，未報告的統計不推算。閱讀[證據頁](../knowledge/atlas/evidence.md)時請按原版、近似版及方向分開。
@@ -79,7 +79,7 @@
 | --- | --- | --- |
 | K 線型態 | 66 | TA-Lib 的 61 種，加上 5 種本專案替沒有跳空的市場放寬的版本 |
 | 圖表型態 | 36 | 自己寫的判斷程式。諧波、流動性掃單、FVG 和訂單塊沿用[既有定義](DETERMINISTIC_TECHNICAL_DETECTORS_V0_1.md) |
-| 基底策略 | 45 | 每套都有進場、出場、停損和適合的行情，做多和放空都有 |
+| 基底策略 | 47 | 每套都有進場、出場、停損和適合的行情，做多和放空都有 |
 | 指標 | 127 | 只有讀數條件，沒有進場和停損 |
 
 ## 三個會影響分類的發現
@@ -90,13 +90,14 @@
 
 ## 加密貨幣專用的規則
 
-多數策略只看 K 線。下面三套還要資金費率或未平倉量，缺資料時程式會報錯，不會當成沒有訊號。
+多數策略只看 K 線。下面四套還要資金費率、未平倉量或主動買賣量，缺資料時程式會報錯，不會當成沒有訊號。
 
 | 規則 | 免費歷史資料 | 和已淘汰做法的差別 |
 | --- | --- | --- |
 | [資金費率過熱反轉](../knowledge/entries/strategy/funding_overheat.md) | Binance 公開檔案，2020 年起 | 看單一幣種的時機。已淘汰的是多幣排名和賺費率的對沖 |
 | [未平倉量暴增順勢](../knowledge/entries/strategy/open_interest_surge.md) | Binance 公開檔案，BTC 從 2020-09、多數幣從 2021-12 | 看新部位。已淘汰的「放量上漲」看成交量 |
 | [大量平倉後反彈](../knowledge/entries/strategy/leverage_flush_rebound.md) | 同上，用未平倉量驟減代替清算 | 已淘汰的「急跌反彈」只看價格 |
+| [爆量主動買盤，信號停了就倒數出場](../knowledge/entries/strategy/taker_volume_burst.md) | Binance K 線檔的主動買進量，BTC 合約從 2020-01。Pionex 沒有歷史 | 看買賣方向，出場看信號停了多久。待驗證 |
 
 **缺資料，先不寫成規則**
 
@@ -146,7 +147,7 @@
 ```
 
 - 比較：`>`、`>=`、`<`、`<=`、`crosses_above`、`crosses_below`
-- 組合：`all`、`any`、`first`（剛成立的那一根）、`within`（最近 N 根內）、`before`（N 根前）
+- 組合：`all`、`any`、`first`（剛成立的那一根）、`within`（最近 N 根內）、`before`（N 根前）、`absent`（最近 N 根都沒有，用來做信號停止後的倒數）
 - 型態：`candle`（TA-Lib）、`chart`（圖表型態）
 - 數值：價格、`series`（本專案算的）、`talib`（TA-Lib 算的），可以加 `shift`、`multiply`、`plus`
 
@@ -175,7 +176,7 @@ replay(entry, candles)   # 照規則走一遍，結果用 R 表示，已扣手�
 
 - 版本固定在 [requirements/knowledge-base.txt](../requirements/knowledge-base.txt)，只有[知識庫自己的 workflow](../.github/workflows/knowledge-base-v0-1.yml) 會安裝。
 - 沒有放進 `pyproject.toml` 和 `ci-constraints.txt`，因為那兩個檔受凍結保護，而且模擬交易的工作都靠它們安裝。
-- 目錄的 `needs_talib` 標出哪些規則要 TA-Lib。45 套策略、36 種圖表型態和 5 種無跳空版都不需要。
+- 目錄的 `needs_talib` 標出哪些規則要 TA-Lib。47 套策略、36 種圖表型態和 5 種無跳空版都不需要。
 - 沒裝 TA-Lib 時，要用到它的規則會報錯，不會默默給出空的結果。
 - 本專案自己算的 31 項數值（RSI、MACD、ADX、超級趨勢等）都和 TA-Lib 比對過，結果相同。
 
@@ -203,7 +204,7 @@ ThePatternSite 的插入線（Thrusting）和鑽石底交易頁打不開，前�
 - **需要很多幣一起比的 crypto 策略：** 強弱輪動、多空、資金費率、對沖、新幣放空、網格。規則檔只看單一幣種，它們的結果在[策略索引](STRATEGY_INDEX_V0_1.md)。
 - **只適用美股的策略：** VIX 擇時、類股輪動、興登堡凶兆、節日效應、六個月週期。
 - **沒有客觀畫法的型態：** 艾略特波浪、沃爾夫波浪、扇貝。
-- **鏈上和 ETF 數據：** TradingView 另外有一批這類說明，但它們不是從 K 線算得出來的。未平倉量和資金費率已有三套規則，見上方。
+- **鏈上和 ETF 數據：** TradingView 另外有一批這類說明，但它們不是從 K 線算得出來的。未平倉量、資金費率和主動買賣量已有四套規則，見上方。
 - **TA-Lib 的數學運算和重複變形：** 例如 `ROCP`、`MACDEXT`、`MA`，以及需要兩條輸入序列的 `BETA`、`CORREL`。教材的 `BETA` 用同一商品的高低價，詳見模型欄位對照。
 
 ## 還沒做的事

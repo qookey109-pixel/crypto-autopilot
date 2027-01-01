@@ -36,9 +36,9 @@ def random_candles(seed: int, count: int, gaps: float = 1.0) -> list[Candle]:
 
 
 def context(candles: list[Candle], upside_down: bool = False) -> dict[str, list]:
-    """Made-up funding and open interest. In a mirrored market the other side pays."""
+    """Made-up funding, open interest and taker delta. In a mirrored market the other side pays."""
 
-    rng, rate, size, funding, interest = random.Random(99), 0.0, 1e6, [], []
+    rng, rate, size, funding, interest, delta = random.Random(99), 0.0, 1e6, [], [], []
     step = candles[1].time_ms - candles[0].time_ms
     for i, candle in enumerate(candles):
         rate = 0.97 * rate + rng.gauss(0, 0.0001)
@@ -50,7 +50,9 @@ def context(candles: list[Candle], upside_down: bool = False) -> dict[str, list]
         if i % 8 == 0:
             funding.append((candle.time_ms, -rate if upside_down else rate))
         interest.append((candle.time_ms + step - 60_000, size))
-    return {"funding": funding, "open_interest": interest}
+        bought = (candle.close - candle.open) * candle.volume
+        delta.append((candle.time_ms, -bought if upside_down else bought))
+    return {"funding": funding, "open_interest": interest, "taker_delta": delta}
 
 
 def path_candles(points: list[tuple[int, float]], noise: float = 0.15) -> list[Candle]:
