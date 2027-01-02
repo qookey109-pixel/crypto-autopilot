@@ -206,7 +206,8 @@ class HistoryAccount(seven.Account):
 
     def leave_gone(self, at_ms: int, last: int) -> None:
         for name in sorted({*self.held, *self.orders}):
-            if at_ms < min(self.coins[name].end, last):
+            coin = (self.held.get(name) or self.orders[name]).plan.coin
+            if at_ms < min(self.coins[coin].end, last):
                 continue
             if name in self.orders:
                 self.cancel(name)
@@ -245,8 +246,10 @@ def replay(
                 continue
         account.leave_gone(at, end_ms)
         now = waiting.get(at, ())
+        taken = {item.plan.coin for item in (*account.held.values(), *account.orders.values())}
         for index, plan in now:
-            if plan.coin not in account.held and plan.coin not in account.orders:
+            # A second method in a coin may stay longer than the first, so the stretch moves on.
+            if plan.coin not in taken or account.limits.get("plays_share_a_coin"):
                 lanes.now[plan.coin] = index, panel.month_start(at)
         value = account.step(at, [plan for _, plan in now])
         at += STEP_MS
