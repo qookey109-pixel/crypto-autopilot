@@ -1617,6 +1617,78 @@
     "kol_hbs": {
       "name": "哈佛商學院｜跟著網紅買幣的報酬",
       "path": "https://www.library.hbs.edu/working-knowledge/when-celebrity-crypto-influencers-rake-in-cash-investors-lose-big"
+    },
+    "cred_levels": {
+      "name": "CryptoCred｜支撐壓力新版課程，影片摘要",
+      "path": "https://www.youtube.com/watch?v=j5pBnAiQz-c"
+    },
+    "cred_levels_old": {
+      "name": "CryptoCred｜支撐壓力早期課程，影片摘要",
+      "path": "https://www.youtube.com/watch?v=azB9Q_9MYsI"
+    },
+    "cred_entry": {
+      "name": "CryptoCred｜進場方式，影片摘要",
+      "path": "https://www.youtube.com/watch?v=7mnz-JxhHnk"
+    },
+    "cred_qa": {
+      "name": "CryptoCred｜問答 2018",
+      "path": "https://xamanap.medium.com/q-a-with-cryptocred-bbcc680ba713"
+    },
+    "brandt_2026": {
+      "name": "Peter Brandt｜訪談 2026",
+      "path": "https://chatwithtraders.com/episode/329-peter-brandt"
+    },
+    "brandt_2024": {
+      "name": "Peter Brandt｜訪談 2024",
+      "path": "https://www.tradingwithrayner.com/how-to-trade-for-a-living-with-peter-brandt/"
+    },
+    "brandt_2011": {
+      "name": "Peter Brandt｜訪談 2011",
+      "path": "https://www.peterlbrandt.com/wp-content/uploads/2017/05/03.16.2011-Mercenary-Traders-Interview-With-a-Trading-Legend-Pts-1-8.pdf"
+    },
+    "gcr_30": {
+      "name": "GCR 貼文三十則整理，轉述",
+      "path": "https://www.techflowpost.com/en-US/article/11871"
+    },
+    "mex_basis": {
+      "name": "BitMEX｜期貨溢價的波動，約 2017 年",
+      "path": "https://www.bitmex.com/blog/bitcoin-basis-volatility"
+    },
+    "sam_1226": {
+      "name": "2140 Sam｜2026-12-26 直播，逐字稿整理",
+      "path": "https://youtu.be/kB3sGC6ePqI"
+    },
+    "sam_1212": {
+      "name": "2140 Sam｜2026-12-12 直播，逐字稿整理",
+      "path": "https://youtu.be/ZtRNczJrVxw"
+    },
+    "sam_1205": {
+      "name": "2140 Sam｜2026-12-05 直播，逐字稿整理",
+      "path": "https://youtu.be/szovDslbTLA"
+    },
+    "sam_1107": {
+      "name": "2140 Sam｜2026-11-07 直播，逐字稿整理",
+      "path": "https://youtu.be/wVW91TjYxr0"
+    },
+    "sam_0801": {
+      "name": "2140 Sam｜2026-08-01 直播，逐字稿整理",
+      "path": "https://youtu.be/Kis7TBvWkac"
+    },
+    "sam_0719": {
+      "name": "2140 Sam｜2026-07-19 直播，逐字稿整理",
+      "path": "https://youtu.be/fWI5Iua1540"
+    },
+    "sam_0704": {
+      "name": "2140 Sam｜2026-07-04 直播，逐字稿整理",
+      "path": "https://youtu.be/QSlATXSBsf8"
+    },
+    "sam_0606": {
+      "name": "2140 Sam｜2026-06-06 直播，逐字稿整理",
+      "path": "https://youtu.be/Gfc6LcR_xio"
+    },
+    "sam_net24": {
+      "name": "2140 Sam｜2024-03-23 直播，淨利幣段落",
+      "path": "https://www.youtube.com/watch?v=sbkL-wHR4YU"
     }
   },
   "groups": [
@@ -2476,6 +2548,18 @@
             "trends",
             "nine"
           ]
+        },
+        {
+          "id": "shape_repeat_divergence",
+          "question": "底背離連續出現好幾次，會比第一次可靠嗎？",
+          "method": "Sam 會看價格創新低而 RSI 墊高，常搭配 MACD 翻多。他也承認不知道第幾次才有效，RSI 跌破前低就算失效。",
+          "example": "計算示例｜第一次背離 30 次中 12 次上漲，是 40%。連續三次的只有 10 次，6 次上漲是 60%，但 95% 區間約 31% 到 83%，還不能說比較好。",
+          "check": "每次背離要等低點確認後才算。一段下跌裡的多次背離是同一件事，統計時不能當成獨立樣本。",
+          "refs": [
+            "sam_1212",
+            "indicator.rsi",
+            "indicator.macd"
+          ]
         }
       ]
     },
@@ -3304,6 +3388,39 @@
           "refs": [
             "rich_critic",
             "rich_qiita"
+          ]
+        },
+        {
+          "id": "habit_late_retest",
+          "question": "突破後多久才回測，會影響勝率嗎？",
+          "method": "CryptoCred 說好的突破會很快離開，隔很久才第一次回測的價位，比一到三小時內就回測可靠。時間和離開的距離都要先換成數字。",
+          "example": "計算示例｜3 小時內就回測的 40 次中 16 次成功，是 40%。隔 24 小時以上的 25 次中 14 次成功，是 56%。",
+          "check": "沒有回來的突破也要記下來，不然會高估等回測的做法。時間分界在看資料前就固定。",
+          "refs": [
+            "cred_entry",
+            "cred_levels_old"
+          ]
+        },
+        {
+          "id": "ratio_second_break",
+          "question": "第一次突破不買，等第二次突破才買，會比較好嗎？",
+          "method": "Sam 對大幣的做法是從最後一段急跌的高點畫到低點。第一次站上 0.382 不買，回踩後再突破才買一半，停損在 0.236。0.786 也用同樣的方式買第二筆。",
+          "example": "計算示例｜從 100 跌到 60，0.382 在 75.28，0.236 在 69.44。第二次突破 75.28 時買進，停損約虧 7.76%。",
+          "check": "他自己說以太幣只有兩次樣本，比特幣很亂，所以只能當判讀參考。沒有出現第二次突破的情況也要記下來。",
+          "refs": [
+            "sam_1205",
+            "indicator.fibonacci_retracement"
+          ]
+        },
+        {
+          "id": "shape_half_retest",
+          "question": "突破先買一半，回踩守住再買另一半，划算嗎？",
+          "method": "Sam 認為突破後多半會回踩，所以先買一半，守住再加。如果沒有回踩，就只有一半的部位。",
+          "example": "計算示例｜100 突破買 500 元，回踩 96 再買 500 元，平均約 97.96。沒有回踩直接漲到 120，只賺 100 元，一次買滿會賺 200 元。",
+          "check": "分開統計有回踩和沒有回踩的突破，以及回踩後直接失敗的次數，再和一次買滿比較。",
+          "refs": [
+            "sam_0801",
+            "cred_entry"
           ]
         }
       ]
@@ -4751,12 +4868,102 @@
         {
           "id": "habit_net_coins",
           "question": "翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？",
-          "method": "漲一倍時賣掉一部分拿回本金，剩下的繼續抱。Q 的研究文件提到 2140 的直播有這個章節，但沒有取得逐字內容。文件裡的比例是一位受訪者自己調整的：虧 10% 停損、漲 75% 保本、漲 100% 賣一半，不是 Sam 的規則。",
+          "method": "2140 的 Sam 在 2024 年 3 月說，先用移動停損整筆出場，獲利達兩倍才把錢分成買回舊幣、買新幣和收回本金。2026 年 12 月改說漲兩倍以上先拿回一半，剩下的續抱。另一位受訪者的版本是虧 10% 停損、漲 75% 保本、漲 100% 賣一半。三種要分開測。",
           "example": "計算示例｜花 1,000 元買 100 枚，漲到每枚 20 元，賣 50 枚扣 0.1% 手續費收回 999 元，還差 1 元才回本。同時另有 6 個幣沒翻倍，各虧 10%，共虧 600 元，剩下的 50 枚要再賣到 601 元以上，全部加起來才賺錢。",
           "check": "用同一批進場比較翻倍全賣、賣一半續抱、全程移動停損，沒翻倍和下架的幣都要算。一份澳洲股票測試中，漲到目標就賣掉一部分會讓回落變小，但報酬也都變低。",
           "refs": [
+            "sam_net24",
+            "sam_1226",
             "est_partial",
             "disp"
+          ]
+        },
+        {
+          "id": "habit_cover_most",
+          "question": "空單已經賺到大部分跌幅，還要抱最後一段嗎？",
+          "method": "GCR 的貼文整理提到，已經拿到預期跌幅的 70% 到 90%，就該重新考慮要不要為了剩下的一點繼續抱。內容是別人轉述。",
+          "example": "計算示例｜100 放空、目標 40。跌到 52 時賺 48，已經是預期的 80%。再抱下去最多多賺 12，反彈到 70 卻會少賺 18。",
+          "check": "目標價要在進場前寫好。和固定停利、移動停損用同一批空單比較，並計入資金費。",
+          "refs": [
+            "gcr_30",
+            "gcr_notes"
+          ]
+        },
+        {
+          "id": "habit_divergence_trim",
+          "question": "指標和持倉方向相反時，先收一部分有用嗎？",
+          "method": "CryptoCred 在問答中說，1 小時、4 小時或日線出現和持倉相反的背離，他會先收一部分。他沒有說收多少，所以比例要自己先訂。",
+          "example": "計算示例｜背離時賺 2 倍風險，先收三分之一。之後回到 1 倍出場，平均 1.33 倍，比不收的 1 倍好。若漲到 5 倍才出場，平均只有 4 倍。",
+          "check": "背離要等轉折確認後才算，確認晚了幾根就用那時的價格。大漲行情要分開統計。",
+          "refs": [
+            "cred_qa",
+            "indicator.rsi"
+          ]
+        },
+        {
+          "id": "habit_losing_shrink",
+          "question": "連續虧損時把單筆風險調小，會改善結果嗎？",
+          "method": "Peter Brandt 在 2011 年說，平常一筆約冒 1% 的風險，開始虧損後會降到 0.75%、0.5%，最低到 0.25%，開始賺錢後再放大。",
+          "example": "計算示例｜連虧 4 筆，固定 1% 約虧 3.94%。改成 1%、0.75%、0.5%、0.25%，約虧 2.48%。之後第一筆賺 3 倍風險，固定的賺回 3%，縮小的只賺回 0.75%。",
+          "check": "虧損會縮小，但賺回來也變慢。用整個帳戶的淨值和最大回落比較，不看勝率。什麼時候放大也要先寫好。",
+          "refs": [
+            "brandt_2011",
+            "risk"
+          ]
+        },
+        {
+          "id": "habit_extreme_basis",
+          "question": "只在溢價極端時才收租，會比一直做好嗎？",
+          "method": "BitMEX 約 2017 年的文章提到，可以在市場極度緊張時建立收租部位，等溢價恢復正常就平倉，不必抱到到期。文章沒有標作者，也不是明確的門檻規則。",
+          "example": "計算示例｜剩 30 天的期貨年化溢價 100%，價差約 8.22%。10 天後溢價降到 20%，剩 20 天的價差約 1.10%，扣成本前約賺 7.12%。",
+          "check": "專案測過挑時機做資金費率對沖，輸給一直對沖。新差別只有極端才做，要先固定門檻並算進沒有機會的日子。",
+          "refs": [
+            "mex_basis",
+            "funding"
+          ]
+        },
+        {
+          "id": "ratio_ladder",
+          "question": "小幣從最低點漲上來，怎麼分兩次買、分三次賣？",
+          "method": "Sam 的做法是從歷史高點畫到歷史低點。0.236 以下先買一半，碰到 0.382 後回到 0.236 再買另一半。0.618、0.786、1 各賣一次，收盤連續跌破兩條線就全部賣出。",
+          "example": "計算示例｜高點 1 元、低點 0.2 元，0.236 在 0.3888 元。第二筆買在這裡，停損放在低點到這條線的 0.618，也就是 0.3167 元，約虧 18.55%。",
+          "check": "他說牛市很少連續跌破兩條線，但沒有給統計，要自己數。破新低就要重畫，已經下架的幣也要算。",
+          "refs": [
+            "sam_1226",
+            "indicator.fibonacci_retracement"
+          ]
+        },
+        {
+          "id": "ratio_giveback",
+          "question": "已經賺錢的部位，停損跟著 0.618 往上移好嗎？",
+          "method": "Sam 從自己的成本價畫到目前最高點。原本那筆的停損放在 0.5，也就是獲利吐回一半就走。一直上漲時，停損跟著 0.618 往上移，整理後再創新高就改到 0.786。",
+          "example": "計算示例｜成本 100、最高 200，0.618 在 161.8，0.5 在 150。最高到 300 時，0.618 上移到 223.6。",
+          "check": "和固定停利、ATR 移動停損用同一批進場比較。逐字稿分不出加碼和停損是不是同一次畫線，不能混用。",
+          "refs": [
+            "sam_1212",
+            "indicator.fibonacci_retracement"
+          ]
+        },
+        {
+          "id": "ratio_short_out",
+          "question": "空單快到目標時，先出多少、留多少？",
+          "method": "Sam 分兩次時，走到目標距離的 0.786 先出七到八成，到 1 全部出場。沒到 1 就反彈，再碰到 0.786 時全出。分三次時，最後兩成等價格拉回 1 才出。",
+          "example": "計算示例｜100 放空、目標 80，0.786 在 84.28。先出 75%、到 80 出完，平均賺 16.79。沒到 80 就反彈而全在 84.28 出場，賺 15.72。",
+          "check": "和全部等到目標、全部在 0.786 出場用同一批空單比較。資金費和分批的手續費都要算。",
+          "refs": [
+            "sam_1107",
+            "chart_pattern.measured_move_down"
+          ]
+        },
+        {
+          "id": "shape_neck_stop",
+          "question": "頭肩底的停損放在頸線，會不會太近？",
+          "method": "Sam 多半守頸線或右肩低點。停損放在頸線，每筆虧得少，但價格常常回踩頸線，所以更容易先被掃出場。",
+          "example": "計算示例｜101 買、目標 120。停損 99 時賺賠比 9.5，停損 89 時約 1.58。若勝率從 45% 掉到 10%，每筆期望值會從 0.16 倍風險降到 0.05 倍。",
+          "check": "同一批頭肩底分別用兩種停損，記錄回踩頸線後又漲上去的比例。",
+          "refs": [
+            "sam_0704",
+            "chart_pattern.head_shoulders_bottom"
           ]
         }
       ]
@@ -6839,6 +7046,63 @@
           "refs": [
             "gcr_notes",
             "context"
+          ]
+        },
+        {
+          "id": "habit_level_wear",
+          "question": "同一個支撐被測試越多次，會越強還是越弱？",
+          "method": "CryptoCred 在教學影片裡認為第一次測試最好，次數越多越弱，因為想買的人已經買完。先固定價位的寬度和兩次測試至少隔幾根，再依次數分組。",
+          "example": "計算示例｜第一次測試 50 次守住 30 次，守住率 60%。第三次以後 20 次守住 9 次，只有 45%。",
+          "check": "守住的定義要先寫好，例如 10 根內先漲 1 倍 ATR。和附近的普通價位比較，才知道支撐有沒有用。",
+          "refs": [
+            "cred_levels",
+            "cred_levels_old"
+          ]
+        },
+        {
+          "id": "habit_quiet_box",
+          "question": "Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？",
+          "method": "他 2026 年說喜歡 8 到 12 週，最長約 14 週，高低差約 15% 以內，14 日 ADX 低於約 12，突破上緣再加 30 日 ATR 的 50% 才買。2024 年說 8 到 16 週，加的幅度依長短從約 20% 到接近 100%。",
+          "example": "計算示例｜箱子 92 到 104，高低差約 13%，符合 15% 以內。30 日 ATR 是 3，買進停損單放在 104 加 1.5，也就是 105.5。",
+          "check": "和專案測過的日線突破比較，那些沒有箱子長度和安靜的條件，結果不合格。幣的歷史短，符合的次數可能很少。",
+          "refs": [
+            "brandt_2026",
+            "brandt_2024",
+            "chart_pattern.rectangle"
+          ]
+        },
+        {
+          "id": "ratio_equal_legs",
+          "question": "兩段跌幅差不多長時，哪裡可以買、哪裡算看錯？",
+          "method": "Sam 把第二段走到第一段的 0.786 到 1 倍當成目標區，在裡面分批買，收盤跌出 1 倍就全部停損。超過 1 倍就不再預測。",
+          "example": "計算示例｜第一段從 100 跌到 80，反彈到 92。0.786 在 76.28，1 倍在 72。各買一半平均 74.14，收在 71.5 停損約虧 3.56%。",
+          "check": "現有的等距漲跌要走滿 1 倍才算到目標，這裡提早到 0.786，兩種要分開統計。反彈點要確認後才能畫。",
+          "refs": [
+            "sam_0719",
+            "chart_pattern.measured_move_down",
+            "chart_pattern.harmonic"
+          ]
+        },
+        {
+          "id": "shape_open_height",
+          "question": "三角收斂的目標，要量最寬處還是開口處？",
+          "method": "Sam 量收斂開始的開口高度，不量最極端的高低點，所以目標比較近。現有的規則是用型態的最大高度。",
+          "example": "計算示例｜突破點 100，最極端高低差 20，開口高度 14。兩種目標分別是 120 和 114。",
+          "check": "比較兩種目標各有多少比例先到，也要比較平均獲利，因為目標近本來就比較容易到。",
+          "refs": [
+            "sam_0606",
+            "chart_pattern.symmetrical_triangle"
+          ]
+        },
+        {
+          "id": "shape_broad_wait",
+          "question": "喇叭形來回洗人，要等到什麼時候才做？",
+          "method": "Sam 說喇叭形最難做。他會等它轉成收斂再做，或把買進價掛到整個範圍之外。",
+          "example": "計算示例｜在 105 追突破 4 次都失敗，各虧 2%，共虧約 8%。改在整個範圍外的 110 才買，少了這些虧損，但進場價貴約 4.76%。",
+          "check": "比較兩種進場的次數、勝率和平均獲利。次數太少就不下結論。",
+          "refs": [
+            "sam_0606",
+            "chart_pattern.broadening"
           ]
         }
       ]

@@ -3023,3 +3023,83 @@ GCR 的貼文整理提到，市場對消息的反應比消息本身重要。先�
 延伸查閱　[GCR 貼文整理，轉述](https://cryptonarratives.substack.com/p/compilation-of-the-best-gcr-nuggets) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 相關紀錄　[法規預期與市場反應](relations.md#relations-news_expect)
+
+<a id="note-habit_level_wear"></a>
+
+## 同一個支撐被測試越多次，會越強還是越弱？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 在教學影片裡認為第一次測試最好，次數越多越弱，因為想買的人已經買完。先固定價位的寬度和兩次測試至少隔幾根，再依次數分組。
+
+> 計算示例｜第一次測試 50 次守住 30 次，守住率 60%。第三次以後 20 次守住 9 次，只有 45%。
+
+**核對方式**　守住的定義要先寫好，例如 10 根內先漲 1 倍 ATR。和附近的普通價位比較，才知道支撐有沒有用。
+
+**判讀限制**　等價格跌破後才回頭數測試次數，或把連續幾根碰到同一價位算成好幾次。
+
+延伸查閱　[CryptoCred｜支撐壓力新版課程，影片摘要](https://www.youtube.com/watch?v=j5pBnAiQz-c) · [CryptoCred｜支撐壓力早期課程，影片摘要](https://www.youtube.com/watch?v=azB9Q_9MYsI)
+
+<a id="note-habit_quiet_box"></a>
+
+## Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+他 2026 年說喜歡 8 到 12 週，最長約 14 週，高低差約 15% 以內，14 日 ADX 低於約 12，突破上緣再加 30 日 ATR 的 50% 才買。2024 年說 8 到 16 週，加的幅度依長短從約 20% 到接近 100%。
+
+> 計算示例｜箱子 92 到 104，高低差約 13%，符合 15% 以內。30 日 ATR 是 3，買進停損單放在 104 加 1.5，也就是 105.5。
+
+**核對方式**　和專案測過的日線突破比較，那些沒有箱子長度和安靜的條件，結果不合格。幣的歷史短，符合的次數可能很少。
+
+**判讀限制**　把兩次訪談的數字混在一起，或挑事後最賺的緩衝幅度。
+
+延伸查閱　[Peter Brandt｜訪談 2026](https://chatwithtraders.com/episode/329-peter-brandt) · [Peter Brandt｜訪談 2024](https://www.tradingwithrayner.com/how-to-trade-for-a-living-with-peter-brandt/) · [矩形（箱型）](../entries/chart_pattern/rectangle.md)
+
+<a id="note-ratio_equal_legs"></a>
+
+## 兩段跌幅差不多長時，哪裡可以買、哪裡算看錯？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 把第二段走到第一段的 0.786 到 1 倍當成目標區，在裡面分批買，收盤跌出 1 倍就全部停損。超過 1 倍就不再預測。
+
+> 計算示例｜第一段從 100 跌到 80，反彈到 92。0.786 在 76.28，1 倍在 72。各買一半平均 74.14，收在 71.5 停損約虧 3.56%。
+
+**核對方式**　現有的等距漲跌要走滿 1 倍才算到目標，這裡提早到 0.786，兩種要分開統計。反彈點要確認後才能畫。
+
+**判讀限制**　反彈高點還沒確認就先畫第二段，或跌破後換一組高低點重畫。
+
+延伸查閱　[2140 Sam｜2026-07-19 直播，逐字稿整理](https://youtu.be/fWI5Iua1540) · [等距下跌](../entries/chart_pattern/measured_move_down.md) · [諧波型態](../entries/chart_pattern/harmonic.md)
+
+<a id="note-shape_open_height"></a>
+
+## 三角收斂的目標，要量最寬處還是開口處？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 量收斂開始的開口高度，不量最極端的高低點，所以目標比較近。現有的規則是用型態的最大高度。
+
+> 計算示例｜突破點 100，最極端高低差 20，開口高度 14。兩種目標分別是 120 和 114。
+
+**核對方式**　比較兩種目標各有多少比例先到，也要比較平均獲利，因為目標近本來就比較容易到。
+
+**判讀限制**　看完走勢才決定哪裡算開口。開口的畫法要看圖，逐字稿沒有寫清楚。
+
+延伸查閱　[2140 Sam｜2026-06-06 直播，逐字稿整理](https://youtu.be/Gfc6LcR_xio) · [對稱三角](../entries/chart_pattern/symmetrical_triangle.md)
+
+<a id="note-shape_broad_wait"></a>
+
+## 喇叭形來回洗人，要等到什麼時候才做？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 說喇叭形最難做。他會等它轉成收斂再做，或把買進價掛到整個範圍之外。
+
+> 計算示例｜在 105 追突破 4 次都失敗，各虧 2%，共虧約 8%。改在整個範圍外的 110 才買，少了這些虧損，但進場價貴約 4.76%。
+
+**核對方式**　比較兩種進場的次數、勝率和平均獲利。次數太少就不下結論。
+
+**判讀限制**　範圍一直擴大時，事後才說哪一個高點是整個範圍的邊界。
+
+延伸查閱　[2140 Sam｜2026-06-06 直播，逐字稿整理](https://youtu.be/Gfc6LcR_xio) · [擴散（喇叭口）](../entries/chart_pattern/broadening.md)

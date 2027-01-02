@@ -50,7 +50,7 @@ def test_the_choice_is_stable_and_an_empty_use_stays_empty() -> None:
     assert again == related(CATALOG, "aoa", "ENTRY")
     assert [row["why"] for row in again[:SHOWN]] == ["OWN", "OWN", "COUNTER"]
     # Nothing is listed for entries, so the counterexamples do not stand there alone.
-    assert related(CATALOG, "sam", "ENTRY") == []
+    assert related(CATALOG, "richmanbtc", "ENTRY") == []
     assert plain("**進場：** 先看[圖](a.md)。\n\n- 再等。") == "進場：先看圖。再等。"
 
 

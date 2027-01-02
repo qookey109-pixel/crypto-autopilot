@@ -52,7 +52,7 @@ EXPANSION = {
 PRACTICE = {
     "regulation": 6, "uptrend": 7, "grid_rules": 6, "launch_unlock": 6,
     "liquidity_call": 4, "stablecoin_use": 4, "event_calendar": 3, "miner_cost": 4,
-    "coin_classes": 3, "scam_check": 3, "free_data": 4, "trade_habits": 11,
+    "coin_classes": 3, "scam_check": 3, "free_data": 4, "trade_habits": 18, "ratio_plays": 10,
     "rejected_ideas": 10,
 }
 BASE_RECORDS = {"cluster_loss", "grid_lock", "cost_reversal", "regime_decay"}
@@ -73,9 +73,9 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         self.assertEqual(sum(counts[k] for k in AUDITS), 60)
         self.assertEqual(sum(counts[k] for k in ADVANCED), 120)
         self.assertEqual(sum(counts[k] for k in EXPANSION), 80)
-        self.assertEqual(len(TOPICS), 659)
+        self.assertEqual(len(TOPICS), 676)
         self.assertEqual(set(TOPICS), set(notes))
-        self.assertIn("65 個主題收錄 606 筆，另有 53 筆基本條目", index)
+        self.assertIn("66 個主題收錄 623 筆，另有 53 筆基本條目", index)
         self.assertEqual(len({t["example"] for t in TOPICS.values()}), len(TOPICS))
         self.assertEqual(len({v[2] for v in notes.values()}), len(notes))
         self.assertEqual(index.count('id="basics"'), 1)
