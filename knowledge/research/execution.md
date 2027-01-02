@@ -1117,3 +1117,51 @@
 延伸查閱　[Nansen｜錢包標籤與篩選](https://docs.nansen.ai/api/smart-money) · [Nansen｜錢包損益資料定義](https://docs.nansen.ai/api/profiler/address-pnl-and-trade-performance) · [以太坊交易排序與 MEV](https://ethereum.org/developers/docs/mev/)
 
 相關紀錄　[聰明錢名單與跟隨延遲](relations.md#relations-follow)
+
+<a id="note-trend_trail"></a>
+
+## 移動停損放在通道中間是什麼意思？
+
+**定義與計算** · [回導讀](paths.md#path-uptrend)
+
+取最近一段期間收盤的最高與最低，停損放在中間。停損只能往上移，不能往下移。
+
+> 計算示例｜最高 120、最低 100，停損是 110。之後最高 126、最低 104，停損升到 115。再下一天算出 113，停損仍留在 115。
+
+**核對方式**　停損用前一天收盤算好，隔天才生效。用當天收盤算當天的停損，就是偷看未來。
+
+**判讀限制**　停損跟著通道往下調，或在同一根 K 線先算停損再假設已經出場。
+
+延伸查閱　[九種長度趨勢做法的規則摘要](https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/) · [唐奇安通道](../entries/indicator/donchian_channels.md)
+
+<a id="note-grid_step_cost"></a>
+
+## 每格要多寬，才不會被手續費吃掉？
+
+**定義與計算** · [回導讀](paths.md#path-grid_rules)
+
+用買進和賣出兩次手續費去扣每格價差。格子越密，成交越多，手續費占的比例也越高。
+
+> 計算示例｜100 買、101 賣，單邊手續費 0.05%，淨賺約 0.90。若 100 買、100.2 賣，手續費約 0.10，吃掉一半獲利。
+
+**核對方式**　用自己帳戶的實際費率，再加上滑價與資金費率。平台顯示的每格獲利要確認是否已扣手續費。
+
+**判讀限制**　用掛單費率估算，實際卻常常吃單成交。
+
+延伸查閱　[OKX｜合約網格常見問題](https://www.okx.com/en-au/help/futures-grid-bot-faq) · [派網｜全倉合約網格說明](https://intercom.help/pionex/en/articles/14616323-cross-margin-futures-grids-bot)
+
+<a id="note-cal_expiry"></a>
+
+## 選擇權到期價是最後一筆成交嗎？
+
+**定義與計算** · [回導讀](paths.md#path-event_calendar)
+
+Deribit 的到期時間是世界協調時間早上八點，到期價取前 30 分鐘的平均。台北時間是下午三點半到四點。
+
+> 計算示例｜前 15 分鐘都在 100，後 15 分鐘都在 104，到期價是 102，不是最後的 104。
+
+**核對方式**　對照平台公布的到期價，不用自己看到的最後價格。
+
+**判讀限制**　把到期前的最後價格當成結算價。
+
+延伸查閱　[Deribit｜交割指數及時間窗](https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)

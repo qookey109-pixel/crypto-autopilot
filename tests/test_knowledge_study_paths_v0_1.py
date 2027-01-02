@@ -49,6 +49,11 @@ EXPANSION = {
     "abuse_review", "options_surface", "cross_asset", "cycle_history",
     "wallet_follow", "news_timeline", "defi_network", "ai_reliability",
 }
+PRACTICE = {
+    "regulation": 6, "uptrend": 7, "grid_rules": 6, "launch_unlock": 6,
+    "liquidity_call": 4, "stablecoin_use": 4, "event_calendar": 3, "miner_cost": 4,
+    "coin_classes": 3, "scam_check": 3, "free_data": 4,
+}
 BASE_RECORDS = {"cluster_loss", "grid_lock", "cost_reversal", "regime_decay"}
 
 
@@ -60,16 +65,16 @@ class KnowledgeStudyPathTests(unittest.TestCase):
         self.assertEqual(counts, {
             **dict.fromkeys(ORIGINAL_SECTIONS, 6), **EXTRA_SECTIONS,
             **dict.fromkeys(AUDITS, 10), **ADVANCED,
-            **dict.fromkeys(EXPANSION, 5), "basics": 53,
+            **dict.fromkeys(EXPANSION, 5), **PRACTICE, "basics": 53,
         })
         self.assertEqual(sum(counts[k] for k in ORIGINAL_SECTIONS), 60)
         self.assertEqual(sum(EXTRA_SECTIONS.values()), 215)
         self.assertEqual(sum(counts[k] for k in AUDITS), 60)
         self.assertEqual(sum(counts[k] for k in ADVANCED), 120)
         self.assertEqual(sum(counts[k] for k in EXPANSION), 80)
-        self.assertEqual(len(TOPICS), 588)
+        self.assertEqual(len(TOPICS), 638)
         self.assertEqual(set(TOPICS), set(notes))
-        self.assertIn("52 個主題收錄 535 筆，另有 53 筆基本條目", index)
+        self.assertIn("63 個主題收錄 585 筆，另有 53 筆基本條目", index)
         self.assertEqual(len({t["example"] for t in TOPICS.values()}), len(TOPICS))
         self.assertEqual(len({v[2] for v in notes.values()}), len(notes))
         self.assertEqual(index.count('id="basics"'), 1)
@@ -149,7 +154,7 @@ class KnowledgeStudyPathTests(unittest.TestCase):
                                 if s["id"] in ORIGINAL_SECTIONS or s["id"] in EXTRA_SECTIONS]
         guide = copy.deepcopy(GUIDE)
         _, notes = study_paths(PATHS, GUIDE)
-        recent = AUDITS | set(ADVANCED) | EXPANSION
+        recent = AUDITS | set(ADVANCED) | EXPANSION | set(PRACTICE)
         for group in guide["groups"]:
             group["topics"] = [t for t in group["topics"] if notes[t["id"]][0] not in recent]
         index, old_notes = study_paths(previous, guide)
@@ -166,12 +171,12 @@ class KnowledgeStudyPathTests(unittest.TestCase):
     def test_advanced_research_is_reference_only(self) -> None:
         previous = copy.deepcopy(PATHS)
         previous["sections"] = [s for s in previous["sections"]
-                                if s["id"] not in set(ADVANCED) | EXPANSION]
+                                if s["id"] not in set(ADVANCED) | EXPANSION | set(PRACTICE)]
         guide = copy.deepcopy(GUIDE)
         _, notes = study_paths(PATHS, GUIDE)
         added = {k for k, (slug, _, _) in notes.items() if slug in ADVANCED}
         self.assertEqual(len(added), 120)
-        excluded = added | {k for k, v in notes.items() if v[0] in EXPANSION}
+        excluded = added | {k for k, v in notes.items() if v[0] in EXPANSION | set(PRACTICE)}
         for group in guide["groups"]:
             group["topics"] = [t for t in group["topics"] if t["id"] not in excluded]
         index, old_notes = study_paths(previous, guide)

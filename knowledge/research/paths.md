@@ -6,7 +6,7 @@
 
 [真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
 
-共 588 筆研究條目。52 個主題收錄 535 筆，另有 53 筆基本條目。
+共 638 筆研究條目。63 個主題收錄 585 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -66,6 +66,17 @@
 - [新聞可信度與價格反應](#path-news_timeline)（5 筆）
 - [DeFi 系統性風險](#path-defi_network)（5 筆）
 - [AI 模型的引用、污染與校準](#path-ai_reliability)（5 筆）
+- [監管與法規](#path-regulation)（6 筆）
+- [大漲時的順勢做法](#path-uptrend)（7 筆）
+- [網格什麼時候開、什麼時候停](#path-grid_rules)（6 筆）
+- [新幣上市前後與代幣解鎖](#path-launch_unlock)（6 筆）
+- [全球流動性寬鬆或收緊的判斷](#path-liquidity_call)（4 筆）
+- [穩定幣的增減與脫鉤](#path-stablecoin_use)（4 筆）
+- [重要事件的時間與交易安排](#path-event_calendar)（3 筆）
+- [礦工總成本與賣壓](#path-miner_cost)（4 筆）
+- [幣種分類與連動](#path-coin_classes)（3 筆）
+- [詐騙與授權風險](#path-scam_check)（3 筆）
+- [免費資料從哪裡來](#path-free_data)（4 筆）
 - [基本條目](#path-basics)（53 筆）
 
 <a id="path-participants"></a>
@@ -1276,6 +1287,199 @@
 - [模型靠文字判讀，還是記住幣名和後來的行情？](prediction.md#note-ai_mask)　待驗證假說
 - [模型全票同意時，共同犯錯的比率有多高？](prediction.md#note-ai_correlated)　待驗證假說
 - [如何比較校準前後在下一段的機率誤差？](prediction.md#note-ai_recal)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-regulation"></a>
+
+## 監管與法規
+
+先分清提案、通過、公布與生效，再看哪些平台和商品受影響。
+
+**判讀限制**　各地規定會改，這裡只記到 2027 年 1 月 1 日查得到的版本，不是法律意見。
+
+> 教學情境｜看到「法案通過」的新聞時，先查它是一個院通過，還是已經公布並有生效日。
+
+- [法案通過和真正生效差多久？](market.md#note-reg_clock)　定義與計算
+- [台灣的新法會改變哪些平台和穩定幣？](risk.md#note-reg_tw)　定義與計算
+- [美國的穩定幣規則和市場結構法案走到哪裡？](risk.md#note-reg_us)　定義與計算
+- [歐盟過渡期結束後，沒有執照的平台會怎樣？](risk.md#note-reg_eu)　定義與計算
+- [永續合約在不同地區的槓桿差多少？](risk.md#note-reg_perp)　定義與計算
+- [法規消息對價格的影響怎麼檢查？](validation.md#note-reg_news)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-uptrend"></a>
+
+## 大漲時的順勢做法
+
+大漲時最難的是抱得住、加得對、走得掉，這裡把三件事分開算。
+
+**判讀限制**　專案測過合併九種長度的趨勢做法，結果不合格。這些內容只幫忙理解，不能當作已經有效的策略。
+
+> 教學情境｜同樣看對方向，一個在高點重倉加碼，一個越加越小，回跌一成時結果完全不同。
+
+- [獲利後加碼，怎麼讓總風險不變大？](risk.md#note-trend_ladder)　定義與計算
+- [等量加碼會不會把獲利吐光？](risk.md#note-trend_giveback)　定義與計算
+- [移動停損放在通道中間是什麼意思？](execution.md#note-trend_trail)　定義與計算
+- [波動變大時，部位要縮到多少？](risk.md#note-trend_vol_size)　定義與計算
+- [同時看九種長度，會比挑一種好嗎？](prediction.md#note-trend_vote)　待驗證假說
+- [怎麼判斷現在真的是大漲，不是只有比特幣在漲？](market.md#note-trend_state)　待驗證假說
+- [學術上的幣圈趨勢因子，扣掉成本還剩多少？](validation.md#note-trend_factor_gap)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-grid_rules"></a>
+
+## 網格什麼時候開、什麼時候停
+
+先看價格走出區間會發生什麼事，再談每格賺多少。
+
+**判讀限制**　專案測過的區間網格輸給只買一次，動態網格輸給一直持有。這裡的開停條件都還沒有驗證。
+
+> 教學情境｜網格每天都有小賺，但價格已經跌出下緣，帳戶其實在虧錢。
+
+- [每格要多寬，才不會被手續費吃掉？](execution.md#note-grid_step_cost)　定義與計算
+- [合約網格跌出下緣後會發生什麼？](risk.md#note-grid_outside)　定義與計算
+- [沒有方向優勢時，網格的期望值是多少？](validation.md#note-grid_zero)　定義與計算
+- [什麼行情才適合考慮開網格？](market.md#note-grid_open)　待驗證假說
+- [網格什麼時候該停？](risk.md#note-grid_stop)　待驗證假說
+- [突破後重新開網格，風險會歸零嗎？](failures.md#note-grid_reset_cost)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-launch_unlock"></a>
+
+## 新幣上市前後與代幣解鎖
+
+把公告、開盤、解鎖前後三段時間分開看，再扣掉大盤漲跌。
+
+**判讀限制**　上市與解鎖的公開研究多由市場參與者發布。專案放空新幣的測試不合格，解鎖時間也沒有可靠的免費資料。
+
+> 教學情境｜公告當天漲三成的幣，一般人買得到的第一個價格可能已經在高點。
+
+- [上市公告前後的漲幅，一般人拿得到嗎？](market.md#note-prelist_runup)　待驗證假說
+- [多數新幣會跌，為什麼放空還是會虧？](failures.md#note-list_short_tail)　待驗證假說
+- [研究上市表現時，已經下市的幣怎麼算？](validation.md#note-list_dead)　定義與計算
+- [解鎖前就開始跌，要怎麼和大盤分開？](market.md#note-unlock_window)　待驗證假說
+- [解鎖給誰，會改變賣壓的估計嗎？](risk.md#note-unlock_receiver)　待驗證假說
+- [公告的解鎖時間和實際領取一樣嗎？](validation.md#note-unlock_actual)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-liquidity_call"></a>
+
+## 全球流動性寬鬆或收緊的判斷
+
+把聯準會資產、財政部帳戶與逆回購換成同一個單位，再看方向是否一致。
+
+**判讀限制**　這是背景判斷，沒有證明能預測幣價。資料每週才更新，不能拿來做短線進場。
+
+> 教學情境｜社群圖表說流動性大增，先查單位有沒有換對，再查公布日。
+
+- [三個流動性數字的單位一樣嗎？](validation.md#note-liq_units)　定義與計算
+- [每週的流動性資料，最早哪一天能用？](validation.md#note-liq_release)　定義與計算
+- [怎麼把流動性說成寬鬆、收緊或看不出來？](market.md#note-liq_direction)　待驗證假說
+- [流動性和幣價高度相關，樣本真的夠嗎？](validation.md#note-liq_samples)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-stablecoin_use"></a>
+
+## 穩定幣的增減與脫鉤
+
+分開看總量、跨鏈重複、單一平台脫鉤和對幣價的影響。
+
+**判讀限制**　供給增加不等於有人要買幣，也可能是套利或換鏈。
+
+> 教學情境｜新聞說增發二十億，先查是已經流通，還是只先印好放著。
+
+- [只有一個平台脫鉤時，抵押品該用哪個價格？](risk.md#note-stable_venue)　定義與計算
+- [穩定幣增發會讓比特幣上漲嗎？](validation.md#note-stable_mint)　待驗證假說
+- [同一枚穩定幣跨到別的鏈，會被算兩次嗎？](validation.md#note-stable_chains)　定義與計算
+- [穩定幣資金流入會影響美債利率嗎？](market.md#note-stable_bills)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-event_calendar"></a>
+
+## 重要事件的時間與交易安排
+
+先確認最新日期和台北時間，再決定事件前後要不要開新倉。
+
+**判讀限制**　官方日曆會改期。市場預期值沒有查到免費而且可以還原當時版本的來源。
+
+> 教學情境｜官方把公布日往後移三天，舊日曆上的提醒卻沒有改。
+
+- [選擇權到期價是最後一筆成交嗎？](execution.md#note-cal_expiry)　定義與計算
+- [官方改期後，舊的回測還對嗎？](validation.md#note-cal_moved)　定義與計算
+- [大消息前後先不開新倉，划算嗎？](risk.md#note-cal_quiet)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-miner_cost"></a>
+
+## 礦工總成本與賣壓
+
+把電費、其他現金支出和折舊分開，再看哪一層低於幣價。
+
+**判讀限制**　成本來自上市公司財報或研究機構估計，季度才更新，也不能代表全部礦工。
+
+> 教學情境｜同一天有人說成本六萬，有人說八萬，可能只是算的項目不同。
+
+- [礦工成本為什麼有好幾種數字？](market.md#note-cost_layers)　定義與計算
+- [上市礦工的平均成本能代表全網嗎？](validation.md#note-cost_listed)　定義與計算
+- [幣價跌破礦工成本，就是底部嗎？](market.md#note-cost_floor)　待驗證假說
+- [算力均線下彎，一定是礦工撐不下去嗎？](market.md#note-hash_slow)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-coin_classes"></a>
+
+## 幣種分類與連動
+
+先確認分類是哪個版本，再算手上的幣是不是其實在押同一件事。
+
+**判讀限制**　分類由指數公司定義，會定期調整。連動程度也會隨行情改變。
+
+> 教學情境｜買了十個不同名字的幣，大跌時卻一起跌，分散的效果不見了。
+
+- [分類改過之後，過去的板塊績效要重算嗎？](validation.md#note-class_asof)　定義與計算
+- [十個高度連動的幣，其實等於幾個獨立部位？](risk.md#note-class_bets)　定義與計算
+- [平常分散得不錯，大跌時還有用嗎？](risk.md#note-class_crash)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-scam_check"></a>
+
+## 詐騙與授權風險
+
+先認出常見手法，再用小額和官方資料確認。
+
+**判讀限制**　這是防範知識，不是交易訊號。統計只含有報案的金額。
+
+> 教學情境｜轉帳前從歷史紀錄複製地址，貼到的是騙子做的相似地址。
+
+- [從轉帳紀錄複製地址，為什麼會出事？](risk.md#note-scam_address)　定義與計算
+- [保證每天賺 1%，換成一年是多少？](risk.md#note-scam_daily)　定義與計算
+- [被騙後說能追回款項的人可信嗎？](risk.md#note-scam_recover)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-free_data"></a>
+
+## 免費資料從哪裡來
+
+每一項都先問三件事：免費嗎、會更新嗎、能不能知道當時的數字。
+
+**判讀限制**　沒有免費資料的內容只當背景，不能寫成可以交易的策略。
+
+> 教學情境｜網站今天顯示的 ETF 流入，可能和第一天公布的數字不一樣。
+
+- [怎麼分清資料的日期和看得到的日期？](validation.md#note-data_first_seen)　定義與計算
+- [ETF 每日流入的免費資料夠用嗎？](market.md#note-data_etf)　定義與計算
+- [只有最近一個月的資料，該怎麼辦？](market.md#note-data_forward)　定義與計算
+- [只有付費來源的資料，能不能寫成策略？](validation.md#note-data_paid)　定義與計算
 
 [回主題目錄](#topics)
 

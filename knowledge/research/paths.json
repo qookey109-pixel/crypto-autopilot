@@ -3152,6 +3152,355 @@
       ]
     },
     {
+      "id": "regulation",
+      "title": "監管與法規",
+      "focus": "先分清提案、通過、公布與生效，再看哪些平台和商品受影響。",
+      "scope": "各地規定會改，這裡只記到 2027 年 1 月 1 日查得到的版本，不是法律意見。",
+      "example": "教學情境｜看到「法案通過」的新聞時，先查它是一個院通過，還是已經公布並有生效日。",
+      "items": [
+        {
+          "topic": "reg_clock",
+          "evidence": "definition",
+          "invalid_if": "把預計施行日當成已經生效，或只用新聞標題的日期。"
+        },
+        {
+          "topic": "reg_tw",
+          "evidence": "definition",
+          "invalid_if": "把草案數字當成定案，或自行推論某個海外平台合法或違法。"
+        },
+        {
+          "topic": "reg_us",
+          "evidence": "definition",
+          "invalid_if": "把眾議院通過說成已經立法，或把兩部法案混成一件事。"
+        },
+        {
+          "topic": "reg_eu",
+          "evidence": "definition",
+          "invalid_if": "把某一國的許可當成全球都適用。"
+        },
+        {
+          "topic": "reg_perp",
+          "evidence": "definition",
+          "invalid_if": "拿其他地區的槓桿上限推算派網的規則。"
+        },
+        {
+          "topic": "reg_news",
+          "evidence": "hypothesis",
+          "invalid_if": "事件前已經走漏，或同一天還有其他大消息，不能把漲跌都算給法規。"
+        }
+      ]
+    },
+    {
+      "id": "uptrend",
+      "title": "大漲時的順勢做法",
+      "focus": "大漲時最難的是抱得住、加得對、走得掉，這裡把三件事分開算。",
+      "scope": "專案測過合併九種長度的趨勢做法，結果不合格。這些內容只幫忙理解，不能當作已經有效的策略。",
+      "example": "教學情境｜同樣看對方向，一個在高點重倉加碼，一個越加越小，回跌一成時結果完全不同。",
+      "items": [
+        {
+          "topic": "trend_ladder",
+          "evidence": "definition",
+          "invalid_if": "停損沒有先移動，或把還沒實現的獲利當成新的本金。"
+        },
+        {
+          "topic": "trend_giveback",
+          "evidence": "definition",
+          "invalid_if": "只展示一路上漲的例子，沒有列出加碼後馬上回跌的情況。"
+        },
+        {
+          "topic": "trend_trail",
+          "evidence": "definition",
+          "invalid_if": "停損跟著通道往下調，或在同一根 K 線先算停損再假設已經出場。"
+        },
+        {
+          "topic": "trend_vol_size",
+          "evidence": "definition",
+          "invalid_if": "大跌後才重算波動，卻說當時已經降低部位。"
+        },
+        {
+          "topic": "trend_vote",
+          "evidence": "hypothesis",
+          "invalid_if": "只引用論文的成績，沒有一起寫出專案測過不合格。"
+        },
+        {
+          "topic": "trend_state",
+          "evidence": "hypothesis",
+          "invalid_if": "大漲結束後才回頭標出起點，當時根本看不出來。"
+        },
+        {
+          "topic": "trend_factor_gap",
+          "evidence": "hypothesis",
+          "invalid_if": "只引用原始論文的結論，沒有看後來的重做結果。"
+        }
+      ]
+    },
+    {
+      "id": "grid_rules",
+      "title": "網格什麼時候開、什麼時候停",
+      "focus": "先看價格走出區間會發生什麼事，再談每格賺多少。",
+      "scope": "專案測過的區間網格輸給只買一次，動態網格輸給一直持有。這裡的開停條件都還沒有驗證。",
+      "example": "教學情境｜網格每天都有小賺，但價格已經跌出下緣，帳戶其實在虧錢。",
+      "items": [
+        {
+          "topic": "grid_step_cost",
+          "evidence": "definition",
+          "invalid_if": "用掛單費率估算，實際卻常常吃單成交。"
+        },
+        {
+          "topic": "grid_outside",
+          "evidence": "definition",
+          "invalid_if": "只看已配對的格子獲利，把買滿的庫存虧損放到一邊。"
+        },
+        {
+          "topic": "grid_zero",
+          "evidence": "definition",
+          "invalid_if": "把高勝率當成有優勢，沒有看虧一次要幾次才賺得回來。"
+        },
+        {
+          "topic": "grid_open",
+          "evidence": "hypothesis",
+          "invalid_if": "區間是看到後來的走勢才畫出來的，或只挑有成功來回的時段。"
+        },
+        {
+          "topic": "grid_stop",
+          "evidence": "hypothesis",
+          "invalid_if": "跌破後把下緣往下移，讓網格看起來從來沒有失敗。"
+        },
+        {
+          "topic": "grid_reset_cost",
+          "evidence": "hypothesis",
+          "invalid_if": "每次重開都當成新的帳戶，前一次的虧損不見了。"
+        }
+      ]
+    },
+    {
+      "id": "launch_unlock",
+      "title": "新幣上市前後與代幣解鎖",
+      "focus": "把公告、開盤、解鎖前後三段時間分開看，再扣掉大盤漲跌。",
+      "scope": "上市與解鎖的公開研究多由市場參與者發布。專案放空新幣的測試不合格，解鎖時間也沒有可靠的免費資料。",
+      "example": "教學情境｜公告當天漲三成的幣，一般人買得到的第一個價格可能已經在高點。",
+      "items": [
+        {
+          "topic": "prelist_runup",
+          "evidence": "hypothesis",
+          "invalid_if": "用公告前的低價計算獲利，或把內線才知道的時間當成進場點。"
+        },
+        {
+          "topic": "list_short_tail",
+          "evidence": "hypothesis",
+          "invalid_if": "只報下跌比例，沒有列出漲最多的幾個幣。"
+        },
+        {
+          "topic": "list_dead",
+          "evidence": "definition",
+          "invalid_if": "用今天的交易對清單回推過去，卻沒有說明少了哪些幣。"
+        },
+        {
+          "topic": "unlock_window",
+          "evidence": "hypothesis",
+          "invalid_if": "同一個幣每個月都解鎖，前後期間重疊，卻當成獨立樣本。"
+        },
+        {
+          "topic": "unlock_receiver",
+          "evidence": "hypothesis",
+          "invalid_if": "把解鎖量全部當成賣單，或看不到接收方卻仍分類。"
+        },
+        {
+          "topic": "unlock_actual",
+          "evidence": "definition",
+          "invalid_if": "用現在的日曆重建過去，沒有發現日期後來改過。"
+        }
+      ]
+    },
+    {
+      "id": "liquidity_call",
+      "title": "全球流動性寬鬆或收緊的判斷",
+      "focus": "把聯準會資產、財政部帳戶與逆回購換成同一個單位，再看方向是否一致。",
+      "scope": "這是背景判斷，沒有證明能預測幣價。資料每週才更新，不能拿來做短線進場。",
+      "example": "教學情境｜社群圖表說流動性大增，先查單位有沒有換對，再查公布日。",
+      "items": [
+        {
+          "topic": "liq_units",
+          "evidence": "definition",
+          "invalid_if": "圖上看起來合理就不查單位，逆回購很小時錯誤不容易發現。"
+        },
+        {
+          "topic": "liq_release",
+          "evidence": "definition",
+          "invalid_if": "用星期三的日期對齊同一天的幣價。"
+        },
+        {
+          "topic": "liq_direction",
+          "evidence": "hypothesis",
+          "invalid_if": "看到幣價漲了才選有利的週數，或把看不出來硬分成寬鬆。"
+        },
+        {
+          "topic": "liq_samples",
+          "evidence": "hypothesis",
+          "invalid_if": "直接用價格和總額的水準算相關，或自己挑領先幾週最好看。"
+        }
+      ]
+    },
+    {
+      "id": "stablecoin_use",
+      "title": "穩定幣的增減與脫鉤",
+      "focus": "分開看總量、跨鏈重複、單一平台脫鉤和對幣價的影響。",
+      "scope": "供給增加不等於有人要買幣，也可能是套利或換鏈。",
+      "example": "教學情境｜新聞說增發二十億，先查是已經流通，還是只先印好放著。",
+      "items": [
+        {
+          "topic": "stable_venue",
+          "evidence": "definition",
+          "invalid_if": "把平台內的短暫價格說成穩定幣本身倒了，或反過來忽略自己就在那個平台。"
+        },
+        {
+          "topic": "stable_mint",
+          "evidence": "hypothesis",
+          "invalid_if": "比特幣先漲、之後才增發，卻說是增發推升價格。"
+        },
+        {
+          "topic": "stable_chains",
+          "evidence": "definition",
+          "invalid_if": "把換鏈當成資金流入，或重複扣掉官方直接發行的數量。"
+        },
+        {
+          "topic": "stable_bills",
+          "evidence": "hypothesis",
+          "invalid_if": "把利率小幅變化直接解釋成幣價會漲。"
+        }
+      ]
+    },
+    {
+      "id": "event_calendar",
+      "title": "重要事件的時間與交易安排",
+      "focus": "先確認最新日期和台北時間，再決定事件前後要不要開新倉。",
+      "scope": "官方日曆會改期。市場預期值沒有查到免費而且可以還原當時版本的來源。",
+      "example": "教學情境｜官方把公布日往後移三天，舊日曆上的提醒卻沒有改。",
+      "items": [
+        {
+          "topic": "cal_expiry",
+          "evidence": "definition",
+          "invalid_if": "把到期前的最後價格當成結算價。"
+        },
+        {
+          "topic": "cal_moved",
+          "evidence": "definition",
+          "invalid_if": "用現在的日曆回填過去，看不出曾經改期。"
+        },
+        {
+          "topic": "cal_quiet",
+          "evidence": "hypothesis",
+          "invalid_if": "只挑大虧的消息日來說明，沒有算避開後錯過的獲利。"
+        }
+      ]
+    },
+    {
+      "id": "miner_cost",
+      "title": "礦工總成本與賣壓",
+      "focus": "把電費、其他現金支出和折舊分開，再看哪一層低於幣價。",
+      "scope": "成本來自上市公司財報或研究機構估計，季度才更新，也不能代表全部礦工。",
+      "example": "教學情境｜同一天有人說成本六萬，有人說八萬，可能只是算的項目不同。",
+      "items": [
+        {
+          "topic": "cost_layers",
+          "evidence": "definition",
+          "invalid_if": "拿只算電費的數字和含折舊的數字直接比較。"
+        },
+        {
+          "topic": "cost_listed",
+          "evidence": "definition",
+          "invalid_if": "把上市公司的平均直接寫成全網損益兩平點。"
+        },
+        {
+          "topic": "cost_floor",
+          "evidence": "hypothesis",
+          "invalid_if": "用事後的最低點挑一條剛好吻合的成本線。"
+        },
+        {
+          "topic": "hash_slow",
+          "evidence": "hypothesis",
+          "invalid_if": "看到均線交叉就說礦工正在大量賣幣，沒有查轉入交易所的量。"
+        }
+      ]
+    },
+    {
+      "id": "coin_classes",
+      "title": "幣種分類與連動",
+      "focus": "先確認分類是哪個版本，再算手上的幣是不是其實在押同一件事。",
+      "scope": "分類由指數公司定義，會定期調整。連動程度也會隨行情改變。",
+      "example": "教學情境｜買了十個不同名字的幣，大跌時卻一起跌，分散的效果不見了。",
+      "items": [
+        {
+          "topic": "class_asof",
+          "evidence": "definition",
+          "invalid_if": "用今天的熱門題材命名過去的幣，讓題材看起來早就很強。"
+        },
+        {
+          "topic": "class_bets",
+          "evidence": "definition",
+          "invalid_if": "幣的大小和波動差很多，仍直接套用同一個平均數。"
+        },
+        {
+          "topic": "class_crash",
+          "evidence": "hypothesis",
+          "invalid_if": "只有兩三天大跌的樣本，就下結論說相關一定會升高。"
+        }
+      ]
+    },
+    {
+      "id": "scam_check",
+      "title": "詐騙與授權風險",
+      "focus": "先認出常見手法，再用小額和官方資料確認。",
+      "scope": "這是防範知識，不是交易訊號。統計只含有報案的金額。",
+      "example": "教學情境｜轉帳前從歷史紀錄複製地址，貼到的是騙子做的相似地址。",
+      "items": [
+        {
+          "topic": "scam_address",
+          "evidence": "definition",
+          "invalid_if": "只核對前四碼和後四碼就當作正確。"
+        },
+        {
+          "topic": "scam_daily",
+          "evidence": "definition",
+          "invalid_if": "看到別人成功出金的截圖，就當成平台可靠的證據。"
+        },
+        {
+          "topic": "scam_recover",
+          "evidence": "definition",
+          "invalid_if": "對方知道你被騙的細節，就以為他是官方人員。"
+        }
+      ]
+    },
+    {
+      "id": "free_data",
+      "title": "免費資料從哪裡來",
+      "focus": "每一項都先問三件事：免費嗎、會更新嗎、能不能知道當時的數字。",
+      "scope": "沒有免費資料的內容只當背景，不能寫成可以交易的策略。",
+      "example": "教學情境｜網站今天顯示的 ETF 流入，可能和第一天公布的數字不一樣。",
+      "items": [
+        {
+          "topic": "data_first_seen",
+          "evidence": "definition",
+          "invalid_if": "只存一個日期，之後無法分辨是偷看還是當時已知。"
+        },
+        {
+          "topic": "data_etf",
+          "evidence": "definition",
+          "invalid_if": "把修改後的歷史當成當時看到的數字。"
+        },
+        {
+          "topic": "data_forward",
+          "evidence": "definition",
+          "invalid_if": "資料只存了三個月，就拿來說明整個牛熊循環。"
+        },
+        {
+          "topic": "data_paid",
+          "evidence": "definition",
+          "invalid_if": "用試用帳號或網頁截圖建立策略，之後資料卻停止更新。"
+        }
+      ]
+    },
+    {
       "id": "basics",
       "title": "基本條目",
       "focus": "先根據資料與交易發生的次序，檢查模型輸入、模擬成交、曝險與研究對照。",

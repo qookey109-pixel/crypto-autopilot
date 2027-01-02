@@ -4,7 +4,7 @@
 
 [回知識庫](README.md) · [標籤原檔](tags.json) · [目錄資料](catalog.json)
 
-共 864 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
+共 914 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
 
 ## 依用途
 
@@ -12,21 +12,21 @@
 
 | 用途 | 筆數 |
 | --- | ---: |
-| 判斷行情 | 109 |
-| 進場 | 254 |
-| 出場 | 161 |
-| 風險控制 | 133 |
-| 測試與成交 | 216 |
-| 讀懂資料 | 176 |
+| 判斷行情 | 116 |
+| 進場 | 267 |
+| 出場 | 174 |
+| 風險控制 | 165 |
+| 測試與成交 | 222 |
+| 讀懂資料 | 191 |
 
 ## 依可信度
 
 | 狀態 | 筆數 |
 | --- | ---: |
-| 待驗證 | 295 |
+| 待驗證 | 314 |
 | 測過，不合格 | 13 |
 | 已有測試結論 | 10 |
-| 背景知識，不需要測 | 551 |
+| 背景知識，不需要測 | 582 |
 
 ## 依主題
 
@@ -84,7 +84,46 @@
 | [新聞可信度與價格反應](research/paths.md#path-news_timeline) | 測試與成交、讀懂資料 | 2 | 3 | 0 |
 | [DeFi 系統性風險](research/paths.md#path-defi_network) | 風險控制 | 3 | 2 | 0 |
 | [AI 模型的引用、污染與校準](research/paths.md#path-ai_reliability) | 測試與成交 | 3 | 2 | 0 |
+| [監管與法規](research/paths.md#path-regulation) | 風險控制 | 5 | 1 | 0 |
+| [大漲時的順勢做法](research/paths.md#path-uptrend) | 進場、出場 | 4 | 3 | 0 |
+| [網格什麼時候開、什麼時候停](research/paths.md#path-grid_rules) | 進場、出場、風險控制 | 3 | 3 | 0 |
+| [新幣上市前後與代幣解鎖](research/paths.md#path-launch_unlock) | 風險控制、測試與成交 | 2 | 4 | 0 |
+| [全球流動性寬鬆或收緊的判斷](research/paths.md#path-liquidity_call) | 判斷行情 | 2 | 2 | 0 |
+| [穩定幣的增減與脫鉤](research/paths.md#path-stablecoin_use) | 風險控制、讀懂資料 | 2 | 2 | 0 |
+| [重要事件的時間與交易安排](research/paths.md#path-event_calendar) | 判斷行情、風險控制 | 2 | 1 | 0 |
+| [礦工總成本與賣壓](research/paths.md#path-miner_cost) | 讀懂資料 | 2 | 2 | 0 |
+| [幣種分類與連動](research/paths.md#path-coin_classes) | 風險控制、讀懂資料 | 2 | 1 | 0 |
+| [詐騙與授權風險](research/paths.md#path-scam_check) | 風險控制 | 3 | 0 | 0 |
+| [免費資料從哪裡來](research/paths.md#path-free_data) | 讀懂資料 | 4 | 0 | 0 |
 | [基本條目](research/paths.md#path-basics) | 測試與成交 | 37 | 12 | 4 |
+
+## 免費資料
+
+這裡只列查證過的項目，沒有列出的主題還沒查。標成「只當背景」的內容不能當作進場或出場理由。
+
+| 主題或筆記 | 資料 | 能不能用 | 來源 | 注意 |
+| --- | --- | --- | --- | --- |
+| [大漲時的順勢做法](research/paths.md#path-uptrend) | 日線與成交量 | 免費，查得到當時的數字 | 派網與幣安公開行情 | 要含已經下市的幣。 |
+| [網格什麼時候開、什麼時候停](research/paths.md#path-grid_rules) | 日線、小時線與手續費 | 免費，查得到當時的數字 | 派網與幣安公開行情 | 網格成交要用更細的 K 線核對。 |
+| [新幣上市與價格發現](research/paths.md#path-listing) | 上市時間與第一筆行情 | 免費，查得到當時的數字 | 交易所公告與公開行情 | 公告時間要另外保存。 |
+| [新幣上市前後與代幣解鎖](research/paths.md#path-launch_unlock) | 上市公告、上市後行情 | 免費，但要從現在開始自己存 | 交易所公告與公開行情 | 公告沒有統一的歷史檔，要自己存。 |
+| [解鎖前就開始跌，要怎麼和大盤分開？](research/market.md#note-unlock_window) | 解鎖日程 | 沒有可用的免費資料，只當背景 | DefiLlama 的解鎖資料要付費 | 沒有查到免費又會更新的來源。 |
+| [解鎖給誰，會改變賣壓的估計嗎？](research/risk.md#note-unlock_receiver) | 解鎖對象 | 沒有可用的免費資料，只當背景 | 項目官方文件 | 要逐個項目人工查。 |
+| [公告的解鎖時間和實際領取一樣嗎？](research/validation.md#note-unlock_actual) | 實際領取數量 | 沒有可用的免費資料，只當背景 | 鏈上合約 | 要逐個合約查，沒有整理好的免費來源。 |
+| [解鎖量會使可流通供給增加多少？](research/market.md#note-unlock_supply) | 解鎖日程 | 沒有可用的免費資料，只當背景 | DefiLlama 的解鎖資料要付費 | 只用來避開風險，不當進場理由。 |
+| [解鎖相當於幾日成交量](research/market.md#note-unlock_liquidity) | 解鎖日程 | 沒有可用的免費資料，只當背景 | DefiLlama 的解鎖資料要付費 | 只用來避開風險，不當進場理由。 |
+| [ETF 與機構資金流](research/paths.md#path-fund_flows) | ETF 每日流入 | 免費，但要從現在開始自己存 | TFTC 資料檔，2024 年 1 月起 | 改過的數字會蓋掉舊的，晚一天再用。 |
+| [全球美元流動性](research/paths.md#path-world_liquidity) | 聯準會資產、財政部帳戶、逆回購、利率 | 免費，查得到當時的數字 | FRED，需要免費金鑰 | 可以查某一天當時看得到的值。 |
+| [全球流動性寬鬆或收緊的判斷](research/paths.md#path-liquidity_call) | 聯準會資產、財政部帳戶、逆回購 | 免費，查得到當時的數字 | FRED，需要免費金鑰 | 每週四才公布，逆回購單位不同。 |
+| [總體經濟公告與事件研究](research/paths.md#path-macro) | 通膨、就業與利率的公布值 | 免費，查得到當時的數字 | FRED 歷次公布版本 | 市場預期值沒有查到免費來源。 |
+| [重要事件的時間與交易安排](research/paths.md#path-event_calendar) | 公布日程 | 免費，但要從現在開始自己存 | 美國勞工統計局與聯準會官方日曆 | 會改期，要每週存一份。 |
+| [穩定幣的增減與脫鉤](research/paths.md#path-stablecoin_use) | 各種穩定幣的流通量 | 免費，但要從現在開始自己存 | DefiLlama，不用金鑰 | 歷史可能重算，要自己存當時的值。 |
+| [衍生品、槓桿與清算機制](research/paths.md#path-derivatives) | 未平倉量、資金費率 | 免費，但要從現在開始自己存 | 交易所公開行情 | 幣安官方的未平倉量只有最近一個月。 |
+| [清算熱力圖與估算誤差](research/paths.md#path-heatmap) | 清算熱區 | 沒有可用的免費資料，只當背景 | 付費平台的估計 | 是模型推估，不是真實倉位。 |
+| [幣種分類與連動](research/paths.md#path-coin_classes) | 幣種分類 | 免費，但要從現在開始自己存 | CoinDesk 公開方法文件 | 只有現在的分類，要自己存每季版本。 |
+| [礦工總成本與賣壓](research/paths.md#path-miner_cost) | 礦工成本 | 沒有可用的免費資料，只當背景 | 上市公司財報與研究機構 | 每季才更新，也只含部分礦工。 |
+| [監管與法規](research/paths.md#path-regulation) | 法規進度 | 沒有可用的免費資料，只當背景 | 主管機關公告 | 只當風險提醒。 |
+| [詐騙與授權風險](research/paths.md#path-scam_check) | 詐騙手法 | 沒有可用的免費資料，只當背景 | 研究論文與警方報告 | 只用來避開。 |
 
 ## 三種資料庫
 
@@ -141,7 +180,7 @@
 
 - [暴漲後等跌破才做空](entries/strategy/overheat_breakdown.md)　進場、出場，待驗證
 - [資金費率過熱反轉](entries/strategy/funding_overheat.md)　進場，待驗證
-- [解鎖量會使可流通供給增加多少？](research/market.md#note-unlock_supply)　進場，背景知識，不需要測
+- [解鎖量會使可流通供給增加多少？](research/market.md#note-unlock_supply)　風險控制，背景知識，不需要測
 - [解鎖相當於幾日成交量](research/market.md#note-unlock_liquidity)　風險控制，待驗證
 
 <a id="aoa"></a>

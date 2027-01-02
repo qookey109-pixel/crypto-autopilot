@@ -1737,3 +1737,275 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 延伸查閱　[BIS｜去中心化市場的系統性風險](https://www.bis.org/publications/working-paper-1062-systemic-fragility-decentralised-markets) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations) · [Chainlink｜資料饋送 API](https://docs.chain.link/data-feeds/api-reference)
 
 相關紀錄　[共用報價與連鎖清算](relations.md#relations-cascade)
+
+<a id="note-reg_tw"></a>
+
+## 台灣的新法會改變哪些平台和穩定幣？
+
+**定義與計算** · [回導讀](paths.md#path-regulation)
+
+業者要取得許可才能營業，既有業者有 12 個月可以申請。穩定幣發行人要有足額準備並經會計師查核。草案把業務分成三種風險，最低資本額從新台幣 5 千萬到 2 億元，全部都做要 5 億元。
+
+> 計算示例｜只做買賣平台要 1 億元資本和 3 千萬元保證金，合計 1.3 億元，比全業務的 6.3 億元少 5 億元。
+
+**核對方式**　子法還是草案，施行前要重查定稿。查到的來源沒有說明海外平台能否繼續服務台灣用戶，這點要留白。
+
+**判讀限制**　把草案數字當成定案，或自行推論某個海外平台合法或違法。
+
+延伸查閱　[台灣九項子法草案重點｜鉅亨網](https://news.cnyes.com/news/id/6645579) · [台灣虛擬資產服務法三讀｜中央社、華視](https://news.cts.com.tw/cna/money/202606/202606303049992.html)
+
+<a id="note-reg_us"></a>
+
+## 美國的穩定幣規則和市場結構法案走到哪裡？
+
+**定義與計算** · [回導讀](paths.md#path-regulation)
+
+兩件事要分開看。穩定幣的 GENIUS 法已經立法，OCC 的最終規則在 2027 年 1 月 18 日生效。劃分主管機關的 CLARITY 法案在 2026 年 9 月 15 日的參議院程序表決以 49 比 50 沒過。
+
+> 計算示例｜程序表決需要 60 票，只拿到 49 票，還差 11 票。
+
+**核對方式**　查國會紀錄和主管機關公告。新一屆國會在 2027 年 1 月 3 日開始，之後的提案要用新編號追蹤。
+
+**判讀限制**　把眾議院通過說成已經立法，或把兩部法案混成一件事。
+
+延伸查閱　[OCC｜穩定幣發行人最終規則](https://occ.gov/news-issuances/bulletins/2026/bulletin-2026-50.html) · [CLARITY 法案進度與表決](https://defirate.com/odds/clarity-act/)
+
+<a id="note-reg_eu"></a>
+
+## 歐盟過渡期結束後，沒有執照的平台會怎樣？
+
+**定義與計算** · [回導讀](paths.md#path-regulation)
+
+歐盟的過渡期在 2026 年 7 月 1 日結束。沒有取得許可的業者要停止招收歐盟客戶，並有秩序地結束服務。持倉在這類平台時，要先查轉出期限。
+
+> 計算示例｜平台給 30 天提領，提款審核要 5 天，鏈上確認算 1 天，最晚要在第 24 天送出申請。
+
+**核對方式**　向主管機關的名冊查許可，不只看平台自己的說法。
+
+**判讀限制**　把某一國的許可當成全球都適用。
+
+延伸查閱　[ESMA｜MiCA 過渡期結束聲明](https://www.esma.europa.eu/sites/default/files/2026-06/ESMA75-113276571-1710_Public_Statement_MiCA_transitional_period_ends.pdf) · [台灣虛擬資產服務法三讀｜中央社、華視](https://news.cts.com.tw/cna/money/202606/202606303049992.html)
+
+<a id="note-reg_perp"></a>
+
+## 永續合約在不同地區的槓桿差多少？
+
+**定義與計算** · [回導讀](paths.md#path-regulation)
+
+歐盟主管機關在 2026 年 2 月 24 日提醒，永續合約多半適用差價合約的規定，包含槓桿上限與強制平倉保護。美國在 2026 年 5 月 29 日核准一檔比特幣永續合約上市。零售槓桿上限依地區而不同，媒體整理歐盟是 2 倍，美國一家平台是 10 倍。
+
+> 計算示例｜保證金 1,000 美元，2 倍槓桿的部位是 2,000 美元，10 倍是 10,000 美元。不計維持保證金時，反向走 50% 和 10% 就會虧完。
+
+**核對方式**　用平台現行規格表核對。法規上限和平台實際上限可能不同。
+
+**判讀限制**　拿其他地區的槓桿上限推算派網的規則。
+
+延伸查閱　[ESMA 永續合約聲明摘要](https://www.regulationtomorrow.com/2026/02/esma-reminds-firms-of-their-obligations-under-cfd-product-intervention-measures-amid-rising-offerings-of-perpetual-futures/) · [CFTC｜核准比特幣永續合約](https://www.cftc.gov/PressRoom/PressReleases/9240-26) · [各地永續合約規定比較](https://theindustryspread.com/us-crypto-perpetual-futures-split-uk-eu-rules-2026/)
+
+<a id="note-trend_ladder"></a>
+
+## 獲利後加碼，怎麼讓總風險不變大？
+
+**定義與計算** · [回導讀](paths.md#path-uptrend)
+
+每次加碼前，先把全部部位的停損往上移，再用新的停損重算總虧損。加碼量要小於原來的部位。
+
+> 計算示例｜100 買 10 單位、停損 95，風險 50。漲到 110 再買 5 單位，全部停損移到 103，同時出場是賺 30 減 35，只虧 5。
+
+**核對方式**　把跳空和滑價加進停損價再算一次。加碼後的最大虧損不可以超過第一筆原本的風險。
+
+**判讀限制**　停損沒有先移動，或把還沒實現的獲利當成新的本金。
+
+延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
+
+<a id="note-trend_giveback"></a>
+
+## 等量加碼會不會把獲利吐光？
+
+**定義與計算** · [回導讀](paths.md#path-uptrend)
+
+比較只買一次和每漲一段就買同樣數量。加碼會把平均成本拉高，所以小小的回跌就可能吃掉全部獲利。
+
+> 計算示例｜在 100、110、120 各買 1 單位，平均成本 110。到 120 時共賺 30，跌回 110 就變成 0，只買第一筆的人還賺 10。
+
+**核對方式**　同時畫出平均成本、停損和帳戶淨值，再決定加碼的間距。
+
+**判讀限制**　只展示一路上漲的例子，沒有列出加碼後馬上回跌的情況。
+
+延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [九種長度趨勢做法的規則摘要](https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/)
+
+<a id="note-trend_vol_size"></a>
+
+## 波動變大時，部位要縮到多少？
+
+**定義與計算** · [回導讀](paths.md#path-uptrend)
+
+先定好希望承受的年化波動，再除以這個幣近期的年化波動，就是部位比例。論文用 25% 當目標，並把上限設在 200%。
+
+> 計算示例｜目標 25%，幣的年化波動 80%，部位是 31.25%。若波動只有 10%，算出來是 250%，要改用事先定好的上限。
+
+**核對方式**　波動只用下單前的資料算。上限要自己先定，不要跟著論文用兩倍槓桿。
+
+**判讀限制**　大跌後才重算波動，卻說當時已經降低部位。
+
+延伸查閱　[九種長度趨勢做法的規則摘要](https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/) · [平均真實波幅](../entries/indicator/atr.md)
+
+<a id="note-grid_outside"></a>
+
+## 合約網格跌出下緣後會發生什麼？
+
+**定義與計算** · [回導讀](paths.md#path-grid_rules)
+
+派網的說明寫明，價格走出區間時網格會停止掛單，但不會自動平倉。做多網格跌破下緣後，手上是全部的多單。價格回到區間內才會繼續。
+
+> 計算示例｜做多網格買滿 1 個比特幣，平均成本 95,000，跌到 88,000 時還沒平倉就已虧 7,000 美元。
+
+**核對方式**　開網格前先算出買滿時的平均成本、停損虧損和強制平倉價。全倉模式還會和其他部位共用保證金。
+
+**判讀限制**　只看已配對的格子獲利，把買滿的庫存虧損放到一邊。
+
+延伸查閱　[派網｜全倉合約網格說明](https://intercom.help/pionex/en/articles/14616323-cross-margin-futures-grids-bot) · [OKX｜合約網格常見問題](https://www.okx.com/en-au/help/futures-grid-bot-faq)
+
+<a id="note-grid_stop"></a>
+
+## 網格什麼時候該停？
+
+**待驗證假說** · [回導讀](paths.md#path-grid_rules)
+
+開之前先寫好三個停止條件：跌破下緣一格、區間時間到期、波動突然放大。停止時要一起賣掉庫存，不能只停掉掛單。
+
+> 計算示例｜10 單位平均成本 95，在 88.2 停損虧 68。之前每格累積賺 40，整體仍虧 28。
+
+**核對方式**　停損要用買滿的庫存算，不是用第一格算。已賺的格子獲利只能抵掉一部分。
+
+**判讀限制**　跌破後把下緣往下移，讓網格看起來從來沒有失敗。
+
+延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [派網｜全倉合約網格說明](https://intercom.help/pionex/en/articles/14616323-cross-margin-futures-grids-bot)
+
+<a id="note-unlock_receiver"></a>
+
+## 解鎖給誰，會改變賣壓的估計嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-launch_unlock)
+
+先分清團隊、投資人和生態基金各拿多少，再各自假設可能賣出的比例。Keyrock 的報告裡，團隊解鎖後表現最差，生態用途的平均略漲。
+
+> 計算示例｜團隊 600 萬枚估賣 50%，投資人 300 萬枚估賣 40%，生態 100 萬枚估賣 10%，共 430 萬枚。日成交 215 萬枚時約 2 天消化。
+
+**核對方式**　賣出比例是假設，要列出低、中、高三種情況。之後用鏈上轉入交易所的量核對。
+
+**判讀限制**　把解鎖量全部當成賣單，或看不到接收方卻仍分類。
+
+延伸查閱　[Keyrock｜一萬六千次代幣解鎖](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/) · [解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions)
+
+<a id="note-stable_venue"></a>
+
+## 只有一個平台脫鉤時，抵押品該用哪個價格？
+
+**定義與計算** · [回導讀](paths.md#path-stablecoin_use)
+
+2025 年 10 月 10 日，USDe 在幣安一度遠低於 1 美元，其他地方沒有同樣的跌幅。抵押品若只用單一平台的價格，會讓好的部位被清算。
+
+> 計算示例｜抵押 1,000 枚，單一平台價 0.65，只值 650 美元，低於 700 美元債務。多個平台的中位價 0.998，值 998 美元。
+
+**核對方式**　開倉前查平台怎麼算抵押品價格。避免把同一種幣同時當抵押品和停利工具。
+
+**判讀限制**　把平台內的短暫價格說成穩定幣本身倒了，或反過來忽略自己就在那個平台。
+
+延伸查閱　[CoinGecko｜2025 年 10 月 10 日急跌](https://www.coingecko.com/learn/october-10-crypto-crash-explained) · [幣安對 10 月 10 日脫鉤的說明](https://fxnewsgroup.com/forex-news/cryptocurrency/binance-issues-statement-on-recent-market-volatility/)
+
+<a id="note-cal_quiet"></a>
+
+## 大消息前後先不開新倉，划算嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-event_calendar)
+
+消息前後買賣價差通常會變大，停損也更容易滑價。先估多付的成本，再和避開後少賺的部分比較。
+
+> 計算示例｜部位 10,000 美元，單邊價差成本從 0.02% 變 0.10%，進場一次多付 8 美元。
+
+**核對方式**　同樣比較沒有消息的同一時段。避開時間要先固定，不能看結果再加長。
+
+**判讀限制**　只挑大虧的消息日來說明，沒有算避開後錯過的獲利。
+
+延伸查閱　[聯準會決策與會議紀錄](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) · [美國 CPI 官方發布日曆](https://www.bls.gov/schedule/news_release/cpi.htm)
+
+<a id="note-class_bets"></a>
+
+## 十個高度連動的幣，其實等於幾個獨立部位？
+
+**定義與計算** · [回導讀](paths.md#path-coin_classes)
+
+用平均相關係數估算有效部位數。公式是數量除以「1 加上數量減一再乘相關係數」。
+
+> 計算示例｜10 個同額同波動的幣，平均相關 0.8，10 除以 8.2，約等於 1.22 個獨立部位。
+
+**核對方式**　相關係數用日報酬算，不用價格算。這個公式假設每個幣的波動和金額相同。
+
+**判讀限制**　幣的大小和波動差很多，仍直接套用同一個平均數。
+
+延伸查閱　[CoinDesk｜數位資產分類方法](https://downloads.coindesk.com/cd3/CDI/Digital-Asset-Classification-Standard-Methodology.pdf) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-class_crash"></a>
+
+## 平常分散得不錯，大跌時還有用嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-coin_classes)
+
+把平常和大跌日分開算相關。若大跌時相關升高，部位上限要用大跌時的數字。
+
+> 計算示例｜10 個幣的相關從 0.5 升到 0.9，有效部位數從 1.82 降到 1.10。
+
+**核對方式**　大跌日的定義先固定，例如比特幣單日跌 5% 以上，並列出有幾天。
+
+**判讀限制**　只有兩三天大跌的樣本，就下結論說相關一定會升高。
+
+延伸查閱　[CoinGecko｜2025 年 10 月 10 日急跌](https://www.coingecko.com/learn/october-10-crypto-crash-explained) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
+
+<a id="note-scam_address"></a>
+
+## 從轉帳紀錄複製地址，為什麼會出事？
+
+**定義與計算** · [回導讀](paths.md#path-scam_check)
+
+騙子會做出頭尾相同的地址，再轉一筆極小額給你，讓它出現在紀錄裡。研究在兩條鏈上兩年內找到約 2.7 億次嘗試，6,633 次得手，至少損失 8,380 萬美元。
+
+> 計算示例｜8,380 萬美元除以 6,633 次，平均每次約損失 12,634 美元。
+
+**核對方式**　用通訊錄或白名單，並核對完整地址。第一次先轉小額。
+
+**判讀限制**　只核對前四碼和後四碼就當作正確。
+
+延伸查閱　[地址投毒研究｜USENIX Security 2025](https://www.usenix.org/conference/usenixsecurity25/presentation/tsuchiya) · [Ethereum｜區塊瀏覽器欄位](https://ethereum.org/developers/docs/data-and-analytics/block-explorers/)
+
+<a id="note-scam_daily"></a>
+
+## 保證每天賺 1%，換成一年是多少？
+
+**定義與計算** · [回導讀](paths.md#path-scam_check)
+
+把宣傳的報酬換成年報酬，就能看出是否合理。保證獲利、只能找客服出金、要先付稅才能提款，都是常見警訊。
+
+> 計算示例｜每天 1% 複利一年是 1.01 的 365 次方，約 37.78 倍，也就是賺 3,678%。
+
+**核對方式**　查公司登記與主管機關名冊，再試一次小額提款。能提小額也不代表安全。
+
+**判讀限制**　看到別人成功出金的截圖，就當成平台可靠的證據。
+
+延伸查閱　[FBI 2025 年網路犯罪報告摘要](https://www.theblock.co/news/ecosystems/2026-04-12-fbi-says-crypto-related-fraud-losses-hit-record-11-4-billion-in-2025-with-seniors-bearing-the-brunt-397134) · [Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/)
+
+<a id="note-scam_recover"></a>
+
+## 被騙後說能追回款項的人可信嗎？
+
+**定義與計算** · [回導讀](paths.md#path-scam_check)
+
+聲稱是律師、官員或追款公司的人可能是第二次詐騙。FBI 2025 年收到 10,516 件這類報案，損失約 14 億美元。
+
+> 計算示例｜14 億美元除以 10,516 件，平均每件約 133,130 美元。
+
+**核對方式**　不先付費、不給錢包的助記詞。直接向警方和平台官方管道報案。
+
+**判讀限制**　對方知道你被騙的細節，就以為他是官方人員。
+
+延伸查閱　[FBI 2025 年網路犯罪報告摘要](https://www.theblock.co/news/ecosystems/2026-04-12-fbi-says-crypto-related-fraud-losses-hit-record-11-4-billion-in-2025-with-seniors-bearing-the-brunt-397134) · [Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/)

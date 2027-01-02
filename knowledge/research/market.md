@@ -2775,3 +2775,195 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 **判讀限制**　達到存款上限不必然使既有存戶的提款停止。
 
 延伸查閱　[Aave｜V3 借款及供給限制](https://aave.com/docs/aave-v3/overview) · [Aave 健康因子與清算](https://aave.com/help/borrowing/liquidations)
+
+<a id="note-reg_clock"></a>
+
+## 法案通過和真正生效差多久？
+
+**定義與計算** · [回導讀](paths.md#path-regulation)
+
+分開記錄三讀、公布、施行與申請期限四個日期。台灣的虛擬資產服務法在 2026 年 6 月 30 日三讀，7 月 22 日公布，主管機關預計 2027 年第一季施行。
+
+> 計算示例｜6 月 30 日三讀到 7 月 22 日公布共 22 天。若 2027 年 3 月 31 日施行，離三讀已有 274 天。
+
+**核對方式**　每個日期都留下公告網址。只有預計日期時標成預計，正式公告後另存一筆。
+
+**判讀限制**　把預計施行日當成已經生效，或只用新聞標題的日期。
+
+延伸查閱　[台灣虛擬資產服務法三讀｜中央社、華視](https://news.cts.com.tw/cna/money/202606/202606303049992.html) · [台灣九項子法草案重點｜鉅亨網](https://news.cnyes.com/news/id/6645579)
+
+<a id="note-trend_state"></a>
+
+## 怎麼判斷現在真的是大漲，不是只有比特幣在漲？
+
+**待驗證假說** · [回導讀](paths.md#path-uptrend)
+
+同時看三件事：比特幣在長期均線之上、多數幣也在自己的均線之上、成交金額沒有萎縮。三件都成立才標成大漲。
+
+> 計算示例｜400 個幣有 320 個在 50 日均線之上，比例 80%。若只有 120 個，比例 30%，就算比特幣創新高也先不標成大漲。
+
+**核對方式**　用當時可交易的幣算比例，已經下市的也要算。門檻先寫好，不看結果再改。
+
+**判讀限制**　大漲結束後才回頭標出起點，當時根本看不出來。
+
+延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢) · [簡單移動平均](../entries/indicator/sma.md)
+
+<a id="note-grid_open"></a>
+
+## 什麼行情才適合考慮開網格？
+
+**待驗證假說** · [回導讀](paths.md#path-grid_rules)
+
+先確認區間真的被來回碰過，再看區間寬度是不是平常波動的好幾倍，最後確認沒有明顯趨勢。三項都過才列入觀察。
+
+> 計算示例｜最近 60 根高點 110、低點 100，平均波動 1.25，區間寬度是 8 倍。現價 105 位在正中間。
+
+**核對方式**　用還沒開網格時的資料判斷。每次都同時記錄「同一時間只買一次」的結果當對照。
+
+**判讀限制**　區間是看到後來的走勢才畫出來的，或只挑有成功來回的時段。
+
+延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [OKX｜合約網格常見問題](https://www.okx.com/en-au/help/futures-grid-bot-faq) · [波動指數（CHOP）](../entries/indicator/choppiness.md) · [平均趨向指標](../entries/indicator/adx.md)
+
+<a id="note-prelist_runup"></a>
+
+## 上市公告前後的漲幅，一般人拿得到嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-launch_unlock)
+
+把價格分成公告前、公告到開盤、開盤後三段。只有公告後看得到、買得到的那一段，才是一般人可能拿到的。2024 年的整理顯示，兩家大型平台的幣在上市前就先漲，之後的漲勢多半消退。
+
+> 計算示例｜公告前 1.00、公告時 1.30、平台首筆 1.56、30 天後 1.01。從首筆買進虧 35.26%，從公告時買進虧 22.31%。
+
+**核對方式**　確認公告前真的有可以交易的市場。沒有時不能假設可以先買。
+
+**判讀限制**　用公告前的低價計算獲利，或把內線才知道的時間當成進場點。
+
+延伸查閱　[RockawayX｜2024 年上市後價格](https://rockawayx.com/insights/bullish-or-bearish-what-really-happens-when-tokens-list-on-a-cex) · [交易所上市效果｜AFT 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.11)
+
+<a id="note-unlock_window"></a>
+
+## 解鎖前就開始跌，要怎麼和大盤分開？
+
+**待驗證假說** · [回導讀](paths.md#path-launch_unlock)
+
+Keyrock 看了一萬六千多次解鎖，認為壓力大約從前 30 天開始，解鎖後約 14 天趨穩。報告沒有做顯著性檢定，作者本身也是做市商，所以先當假說。
+
+> 計算示例｜解鎖前 30 天幣跌 12%，同期 ETH 跌 5%，相對 ETH 是 0.88÷0.95−1，約跌 7.37%。
+
+**核對方式**　同時比較沒有解鎖、市值和波動接近的幣。解鎖日期要用當時公告的版本。
+
+**判讀限制**　同一個幣每個月都解鎖，前後期間重疊，卻當成獨立樣本。
+
+延伸查閱　[Keyrock｜一萬六千次代幣解鎖](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/) · [交易所上市效果｜AFT 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.11)
+
+<a id="note-liq_direction"></a>
+
+## 怎麼把流動性說成寬鬆、收緊或看不出來？
+
+**待驗證假說** · [回導讀](paths.md#path-liquidity_call)
+
+先固定看 13 週的變化。淨流動性增加而且美元走弱，標成寬鬆。兩者都相反，標成收緊。其他情況一律標成看不出來。
+
+> 計算示例｜13 週淨額增 1.2%、美元指數跌 0.8%，標成寬鬆。若淨額增 1.2%、美元漲 0.8%，標成看不出來。
+
+**核對方式**　門檻和週數先寫好。每週保存當時的判斷，事後不改。
+
+**判讀限制**　看到幣價漲了才選有利的週數，或把看不出來硬分成寬鬆。
+
+延伸查閱　[聯準會｜H.4.1 每週資產負債表](https://www.federalreserve.gov/Releases/h41) · [聯準會｜美元指數權重與修訂](https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf) · [聯準會｜準備金變動的會計項目](https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm)
+
+<a id="note-stable_bills"></a>
+
+## 穩定幣資金流入會影響美債利率嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-stablecoin_use)
+
+BIS 的研究估計，35 億美元的流入會讓三個月國庫券利率當天低約 0.71 個基點，10 天內最多約 4 個基點。效果很小，也只集中在短天期。
+
+> 計算示例｜若硬用直線放大，70 億美元當天約 1.42 個基點。離原本的樣本越遠，這種算法越不可靠。
+
+**核對方式**　這是總體背景，不能拿來預測隔天幣價。
+
+**判讀限制**　把利率小幅變化直接解釋成幣價會漲。
+
+延伸查閱　[BIS｜穩定幣與安全資產價格](https://www.bis.org/publications/working-paper-1270-stablecoins-and-safe-asset-prices) · [聯準會｜準備金變動的會計項目](https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm)
+
+<a id="note-cost_layers"></a>
+
+## 礦工成本為什麼有好幾種數字？
+
+**定義與計算** · [回導讀](paths.md#path-miner_cost)
+
+先分三層：只算電費、加上其他現金支出、再加上折舊。CoinShares 估計 2025 年第四季上市礦工的現金成本約 79,995 美元，這個數字沒有包含折舊。
+
+> 計算示例｜電費 50,000、其他現金 30,000、折舊 25,000 美元。幣價 90,000 時，現金多 10,000，全部成本卻虧 15,000。
+
+**核對方式**　引用時寫明哪一季、哪些公司、有沒有折舊。
+
+**判讀限制**　拿只算電費的數字和含折舊的數字直接比較。
+
+延伸查閱　[CoinShares 礦工成本報導｜The Block](https://www.theblock.co/news/business/2026-03-26-bitcoin-miners-face-breakeven-pressure-as-ai-pivot-accelerates-coinshares-says-395259) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+<a id="note-cost_floor"></a>
+
+## 幣價跌破礦工成本，就是底部嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-miner_cost)
+
+成本會跟著變。礦工關機後難度下降，留下來的礦工每枚成本也會降低，所以成本線不是固定的地板。
+
+> 計算示例｜難度降 10%，同一台機器每枚電費從 50,000 降到約 45,000 美元。
+
+**核對方式**　列出每一次跌破的時間和之後的走勢，包含跌破後繼續跌的例子。
+
+**判讀限制**　用事後的最低點挑一條剛好吻合的成本線。
+
+延伸查閱　[CoinShares 礦工成本報導｜The Block](https://www.theblock.co/news/business/2026-03-26-bitcoin-miners-face-breakeven-pressure-as-ai-pivot-accelerates-coinshares-says-395259) · [Bitcoin 開發指南｜難度調整](https://developer.bitcoin.org/devguide/block_chain.html)
+
+<a id="note-hash_slow"></a>
+
+## 算力均線下彎，一定是礦工撐不下去嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-miner_cost)
+
+常見做法是比較 30 天與 60 天算力均線。下彎也可能來自天候限電、機器更換，或轉做人工智慧機房。
+
+> 計算示例｜30 天均線 950、60 天均線 1,000，短期低 5%。這只說明算力變少，沒有說明原因。
+
+**核對方式**　查公司公告與難度調整，再和同期幣價分開看。
+
+**判讀限制**　看到均線交叉就說礦工正在大量賣幣，沒有查轉入交易所的量。
+
+延伸查閱　[2026 年 2 月急跌的三種說法](https://cointelegraph.com/features/what-crashed-bitcoin-three-theories-btc-trip-below-60k) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+<a id="note-data_etf"></a>
+
+## ETF 每日流入的免費資料夠用嗎？
+
+**定義與計算** · [回導讀](paths.md#path-free_data)
+
+TFTC 提供 2024 年 1 月 11 日以來的每日資料檔，每天更新兩次。但數字修改後會蓋掉舊的，所以看不到第一天公布的值。
+
+> 計算示例｜第一次公布流入 2.0 億，後來改成 1.6 億，差了 20%。用修改後的值測試，會以為當時就知道。
+
+**核對方式**　從現在開始每天自己存一份。用過去的資料時，至少晚一天才使用，並寫明可能改過。
+
+**判讀限制**　把修改後的歷史當成當時看到的數字。
+
+延伸查閱　[TFTC｜ETF 資金流方法與資料檔](https://www.tftc.io/bitcoin-etf-flows/methodology) · [iShares｜IBIT 股份與籃子資料](https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf)
+
+<a id="note-data_forward"></a>
+
+## 只有最近一個月的資料，該怎麼辦？
+
+**定義與計算** · [回導讀](paths.md#path-free_data)
+
+幣安官方的未平倉量歷史只提供最近一個月。想做長期測試，就要從今天開始自己存，不能用現在的值回填過去。
+
+> 計算示例｜每 5 分鐘一筆，一天 288 筆。100 個幣一年約 1,051 萬筆。
+
+**核對方式**　先算儲存量和請求次數是否在免費額度內。中斷的時段要標成缺少，不補零。
+
+**判讀限制**　資料只存了三個月，就拿來說明整個牛熊循環。
+
+延伸查閱　[帳戶數與持倉量的統計口徑](https://developers.binance.com/zh-CN/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
