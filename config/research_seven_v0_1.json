@@ -6,7 +6,7 @@
   "provider": "PIONEX_PUBLIC",
   "market_config": "config/research_league_v0_1.json",
   "market_rule": "The coins, costs, order rules and stored candles are those of the research league. This simulation sends no request of its own.",
-  "start_utc": "2027-01-02T00:00:00Z",
+  "start_utc": "2027-01-03T00:00:00Z",
   "end_utc": "2027-06-21T00:00:00Z",
   "virtual_equity_usd": 10000,
   "rule_source": "The numbers are assumptions of the owner's implementation document and of this project. None is a parameter that a trader published, and none was tried on past prices.",
