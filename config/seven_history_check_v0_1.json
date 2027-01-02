@@ -1,0 +1,88 @@
+{
+  "schema": "qookey-seven-history-check-v0.1",
+  "status_date": "2027-01-02",
+  "status": "PREPARED_WAITING_FOR_ALL_SEVEN",
+  "authority_receipt": "research/receipts/2027-01-02-seven-history-check-v0-1-authority.json",
+  "purpose": "Show in which market situations each method of the seven analysts earned or lost money on Binance history, and where the past holds too few trades to say so.",
+  "written_before_any_result": "On 2027-01-02, before any rule of the seven was run on past prices. The numbers below are not changed after a result. A changed number needs a new version, and every rule tried stays counted.",
+  "analysts_config": "config/research_seven_v0_1.json",
+  "required_people": ["2140 Sam", "CryptoCred", "GCR", "AOA", "richmanbtc", "Arthur Hayes", "Peter Brandt"],
+  "data_plan": "config/learned_rank_later_years_plan_v0_1.json",
+  "data_changes": {"source_interval": "15m", "quarters": true},
+  "why_this_data": "The same 463 Binance perpetuals, months and repairs that earlier tests used, coins that disappeared included. The crash rebound test read all 15-minute files of it on 2026-12-24. Binance results are never called Pionex results.",
+  "periods": {
+    "extra_year_start_utc": "2020-08-01T00:00:00Z",
+    "check_start_utc": "2021-08-01T00:00:00Z",
+    "recent_start_utc": "2023-08-01T00:00:00Z",
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "year_boundaries_utc": ["2021-08-01T00:00:00Z", "2022-08-01T00:00:00Z", "2023-08-01T00:00:00Z", "2024-08-01T00:00:00Z", "2025-08-01T00:00:00Z"],
+    "extra_year": "Shown beside the result of each method and used in no verdict, because a trained model has no result for it.",
+    "why_recent_years_apart": "The owner said that what lost in the past does not have to lose now. The last two years are therefore compared with the two before."
+  },
+  "training_split": {
+    "for": "Any method that learns from prices, such as richmanbtc",
+    "first_training_day_utc": "2020-01-01T00:00:00Z",
+    "folds": [
+      {"train_end_exclusive_utc": "2021-07-01T00:00:00Z", "check": ["2021-08-01T00:00:00Z", "2022-08-01T00:00:00Z"]},
+      {"train_end_exclusive_utc": "2022-07-01T00:00:00Z", "check": ["2022-08-01T00:00:00Z", "2023-08-01T00:00:00Z"]},
+      {"train_end_exclusive_utc": "2023-07-01T00:00:00Z", "check": ["2023-08-01T00:00:00Z", "2024-08-01T00:00:00Z"]},
+      {"train_end_exclusive_utc": "2024-07-01T00:00:00Z", "check": ["2024-08-01T00:00:00Z", "2025-08-01T00:00:00Z"]}
+    ],
+    "gap_days": 31,
+    "labels": "A sample whose outcome ends after the training does is removed. Scaling, chosen signals and calibration use the training days of the same fold only.",
+    "choices": "Signals, kind of model and parameters are fixed before the first fold is checked. They may be compared only inside the training days of the first fold, and each one compared counts as a try.",
+    "live_model": "Also stops at 2025-07-31, unless the owner decides to spend the closed year."
+  },
+  "closed_data": {
+    "from_utc": "2025-08-01T00:00:00Z",
+    "why": "Pionex from 2025-08 to 2026-07 is kept for the last exam. The same year of Binance has almost the same prices, so choosing methods with it would spoil that exam. The sealed week 2026-08-28 to 2026-09-03 and all of 2027 lie behind the same line, which is fixed in the code."
+  },
+  "coins": {
+    "eligibility": {"minimum_history_days": 100, "volume_median_days": 30, "minimum_median_daily_volume_usd": 100000},
+    "per_month": 100,
+    "rule": "At the start of each month, the 100 coins with the largest median daily turnover of the 30 days before. The live analysts also have 100 coins. An open trade continues when its coin leaves the list.",
+    "lookback_days": 180,
+    "why_lookback": "The live analysts see between 81 and 250 days before a decision.",
+    "named_coins": "Sam, GCR and AOA name their coins. Those lists were written in 2026 from coins that survived, which flatters them."
+  },
+  "costs_bps_per_side": {"fee": 5.0, "slippage": 5.0},
+  "funding": "Published Binance funding",
+  "orders": "Same account rules as the live analysts. Order steps are free, because the steps of today do not fit earlier prices, and the price step is the smallest decimal place that a coin's prices use.",
+  "situations": "The six situations of strategy_fit_v0_1 at the last closed 4-hour bar when the order is placed, as the live analysts use them.",
+  "summary": {
+    "minimum_trades": 30,
+    "minimum_months": 12,
+    "minimum_months_per_part": 6,
+    "tail": 0.05,
+    "resamples": 10000,
+    "best_coins_removed": 5,
+    "earned": "The average trade stays above zero in 95 percent of the draws of whole months. Lost is the mirror of it. Everything between is unclear, and fewer trades or months are too few.",
+    "tries": "Six situations for every rule ever run here. The stricter check divides the tail by that number."
+  },
+  "controls": {
+    "bitcoin": "Bought at the start of the check period with the same money and held, costs and funding included",
+    "no_trade": "0 percent",
+    "overlap": "Correlation of the weekly moves of all accounts and of Bitcoin, to see whether seven opinions are one"
+  },
+  "use_of_the_result": "To be read by the owner and by the analyst top. It stops, removes or blocks no analyst, and a profit here is no validation. The standard for the formal Paper account is unchanged.",
+  "known_limits": [
+    "These years were used by earlier tests of other ideas, and their large moves are public knowledge. They are no proof for the future.",
+    "Each trade may take 0.1 percent of the volume of a candle. Binance has more volume than Pionex, so fills are easier here.",
+    "A coin that disappears is sold at its last price. A coin month without valid files is a gap, and an open trade ends there."
+  ],
+  "result_branch": "seven-history-check-v0-1",
+  "authority": {
+    "execution_authorized": false,
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "training_or_parameter_selection": false,
+    "source_switch": false,
+    "holdout_access": false,
+    "r2_access": false,
+    "private_provider_access": false,
+    "real_money_orders": false
+  },
+  "monthly_budget_usd": 0
+}
