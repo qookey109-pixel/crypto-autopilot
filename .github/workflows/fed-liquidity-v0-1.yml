@@ -27,14 +27,6 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -c requirements/ci-constraints.txt -e .
-      - name: Look at four pages first
-        run: |
-          for day in 20180104 20210107 20240704 20261231; do
-            url="https://www.federalreserve.gov/releases/h41/${day}/default.htm"
-            curl -sS -L -m 60 -o page.html -w "${day} %{http_code} %{size_download} %{time_total}s %{url_effective}\n" "${url}"
-            sed 's/<[^>]*>/ /g' page.html | tr -s ' \n\r\t' ' ' | grep -o -i -E "release.{0,160}" | head -3 || true
-            grep -i -A14 -E "Total assets|Treasury, General Account|>Others" page.html | head -60 | cut -c1-220 || true
-          done
       - run: python scripts/run_fed_liquidity_v0_1.py --state fed-liquidity/releases.json --since 2018-01-04 --most 600
       - if: ${{ !cancelled() }}
         run: cat fed-liquidity/releases.json

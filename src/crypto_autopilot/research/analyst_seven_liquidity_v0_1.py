@@ -19,10 +19,13 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 NEW_YORK = ZoneInfo("America/New_York")
-RELEASE = re.compile(
-    r"For release at\s+(\d{1,2}):(\d\d)\s*([AP])\.?M\.?\s*(?:Eastern time|E[SD]?T)?\.?,?\s*"
-    r"([A-Z][a-z]+ \d{1,2}, \d{4})", re.IGNORECASE)
+# The first date of a dated page is its own. Not every page repeats the time, which is 16:30.
+DATE = re.compile(
+    r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December)"
+    r" \d{1,2}, \d{4})\b")
 NUMBER = re.compile(r"[+-]?\s*\d{1,3}(?:,\d{3})*")
+# Until 2021 a table was plain text: a name, then numbers with a detached sign.
+LINE = re.compile(r"\s*(\S.*?)\s{2,}((?:\(0\)|[+-]?\s*\d[\d,]*|\s)+)$")
 DAY_MS, WEEK_DAYS = 86_400_000, 7
 
 
@@ -83,15 +86,17 @@ def parse_release(html: str) -> dict[str, Any]:
     page = _Rows()
     page.feed(html)
     page.close()
-    text = " ".join(" ".join(page.text).split())
-    found = RELEASE.search(text)
+    found = DATE.search(" ".join(" ".join(page.text).split()))
     if not found:
-        raise ValueError(f"The release time is missing: {text[:300]}")
-    hour, minute, half, date = found.groups()
-    published = datetime.strptime(f"{date} {hour}:{minute} {half.upper()}M", "%B %d, %Y %I:%M %p")
+        raise ValueError("The release date is missing")
+    published = datetime.strptime(found[1] + " 16:30", "%B %d, %Y %H:%M")
+    rows = page.rows + [
+        [line[1], *re.findall(r"\(0\)|[+-]?\s*\d[\d,]*", line[2])]
+        for text in page.text if "\n" in text for line in map(LINE.fullmatch, text.splitlines())
+        if line]
     values: dict[str, int] = {}
     repurchases = False
-    for row in page.rows:
+    for row in rows:
         label, numbers = _label(row), _numbers(row)
         if label.startswith("reverse repurchase agreements"):
             repurchases = True

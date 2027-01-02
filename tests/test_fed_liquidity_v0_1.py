@@ -41,6 +41,21 @@ def test_a_page_gives_its_own_publication_time_and_wednesday_levels() -> None:
     assert fed.parse_release(page("January 7, 2021"))["published_ms"] == ms("2021-01-07T21:30:00+00:00")
 
 
+def test_an_early_page_is_plain_text() -> None:
+    text = """<html><title>H.4.1 Release-- January 04, 2018</title><pre>
+  Reverse repurchase agreements (11)                           420,135   +   88,404   -  244,100      392,302
+    Foreign official and international accounts                241,000   +    1,000   -   10,000      239,000
+    Others                                                     179,135   +   87,404   -  234,100      153,302
+  Deposits with F.R. Banks, other than reserve balances
+    U.S. Treasury, General Account                             211,566   +   21,283   -  176,423      169,957 
+ Total assets                                                       (0)    4,443,718   -    4,962   -    9,383  
+    U.S. Treasury, General Account                                           169,957   -   16,529   -  201,876 
+</pre></html>"""
+    assert fed.parse_release(text) == {
+        "published_ms": ms("2018-01-04T21:30:00+00:00"), "total_assets": 4_443_718,
+        "treasury_account": 169_957, "reverse_repos": 153_302}
+
+
 @pytest.mark.parametrize("bad", [
     "<html>Not found</html>", page(total="6,958"), page().replace("Total assets", "Assets")])
 def test_an_unreadable_page_or_a_wrong_unit_is_refused(bad: str) -> None:
