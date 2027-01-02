@@ -1,0 +1,4 @@
+# One analyst reads its trained trees with numpy. It is kept apart from the project's own
+# dependencies, because those are part of the fingerprint of the earlier training baseline.
+# Install with: python -m pip install -r requirements/research-seven.txt
+numpy==2.2.6
