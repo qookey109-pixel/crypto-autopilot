@@ -117,6 +117,7 @@ async function renderTraderTrade() {
   document.querySelectorAll("#trader-trades [data-trade]").forEach(button =>
     button.setAttribute("aria-pressed", String(Number(button.dataset.trade) === place)));
   if (!chosen) return;
+  renderTradeMarket(chosen, () => traderView.trades === trades && traderView.trade === place);
   const now = data.dataThroughMs;
   const period = traderView.period ?? tradePeriod(chosen, now);
   document.getElementById("trader-trade-name").textContent = `${chosen.coin} 的進出場`;
@@ -188,6 +189,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
+  followAnalyst(id);
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
@@ -402,6 +404,7 @@ document.getElementById("trader-trade-periods").addEventListener("click", event 
 });
 
 async function loadResearchTraders() {
+  loadAnalystKnowledge();
   const loaded = await Promise.all(Object.entries(TRADER_GROUPS).map(async ([group, { file }]) => {
     try {
       return [group, await fetchJson(`./data/${file}`)];

@@ -16,6 +16,7 @@ from typing import Any
 from crypto_autopilot.knowledge.cards import SITUATIONS, Card, cards
 from crypto_autopilot.knowledge.catalog import catalog_page, expand
 from crypto_autopilot.knowledge.collections import NAV, TITLES, collection_pages
+from crypto_autopilot.knowledge.context import page_data
 from crypto_autopilot.knowledge.entries import KINDS, index_row, load_entries
 from crypto_autopilot.knowledge.rules import needs_data
 from crypto_autopilot.knowledge.research import SCALES, load_research
@@ -675,6 +676,7 @@ def catalog_outputs(
         for topic in group["topics"]:
             key = "note." + topic["id"]
             links |= {key: f"research/{group['id']}.md#note-{topic['id']}", key + "#name": topic["question"]}
+    limits = {i["topic"]: i["invalid_if"] for s in paths["sections"] for i in s["items"]}
     blocks = [f'  "{name}": {{\n' + ",\n".join(
         f"    {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in catalog[name].items()
     ) + "\n  }" for name in catalog]
@@ -683,6 +685,8 @@ def catalog_outputs(
         base / "catalog.json": head + ",\n".join(blocks) + "\n}\n",
         base / "catalog.md": catalog_page(
             catalog, links, {s["id"]: s["title"] for s in paths["sections"]}, documents),
+        base.parent / "web/data/analyst-knowledge.json": json.dumps(
+            page_data(catalog, entries, guide, limits, links), ensure_ascii=False, indent=1) + "\n",
     }
 
 
