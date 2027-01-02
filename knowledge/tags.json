@@ -66,7 +66,8 @@
     "scam_check": ["RISK"],
     "free_data": ["DATA"],
     "trade_habits": ["EXIT", "ENTRY"],
-    "rejected_ideas": ["TESTING"]
+    "rejected_ideas": ["TESTING"],
+    "ratio_plays": ["ENTRY", "EXIT"]
   },
   "tools": {
     "TREND": ["REGIME"],
@@ -79,6 +80,16 @@
     "INDECISION": ["ENTRY"]
   },
   "exceptions": {
+    "note.ratio_ladder": ["ENTRY", "EXIT"],
+    "note.ratio_second_break": ["ENTRY"],
+    "note.ratio_giveback": ["EXIT"],
+    "note.ratio_short_out": ["EXIT"],
+    "note.ratio_equal_legs": ["ENTRY", "EXIT"],
+    "note.shape_open_height": ["EXIT"],
+    "note.shape_neck_stop": ["EXIT", "RISK"],
+    "note.shape_half_retest": ["ENTRY"],
+    "note.shape_broad_wait": ["ENTRY"],
+    "note.shape_repeat_divergence": ["ENTRY"],
     "note.habit_level_wear": ["ENTRY", "RISK"],
     "note.habit_late_retest": ["ENTRY"],
     "note.habit_quiet_box": ["ENTRY"],
@@ -466,6 +477,39 @@
         "note.habit_net_coins": [
           "EXIT",
           "RISK"
+        ],
+        "note.ratio_ladder": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "note.ratio_second_break": [
+          "ENTRY"
+        ],
+        "note.ratio_giveback": [
+          "EXIT"
+        ],
+        "note.ratio_short_out": [
+          "EXIT"
+        ],
+        "note.ratio_equal_legs": [
+          "ENTRY",
+          "EXIT"
+        ],
+        "note.shape_open_height": [
+          "EXIT"
+        ],
+        "note.shape_neck_stop": [
+          "EXIT",
+          "RISK"
+        ],
+        "note.shape_half_retest": [
+          "ENTRY"
+        ],
+        "note.shape_broad_wait": [
+          "ENTRY"
+        ],
+        "note.shape_repeat_divergence": [
+          "ENTRY"
         ]
       },
       "counterexamples": [
