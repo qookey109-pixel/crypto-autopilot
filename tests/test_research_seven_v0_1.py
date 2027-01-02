@@ -14,6 +14,7 @@ from crypto_autopilot.models import Candle
 from crypto_autopilot.research import analyst_seven_plays_v0_1 as plays
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
+from crypto_autopilot.research import analyst_seven_model_v0_1 as model
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
@@ -70,6 +71,8 @@ def loose(name: str) -> dict:
                 "DAILY_SWEEP": {"support_distance_atr": 5},
                 "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
                               "minimum_net_reward": 0.05, "maximum_days": 4, "breakout_atr": 0, "trend_days": play["rules"].get("trend_days")},
+                "MODEL_ORDERS": {"minimum_expected_r": -0.05},
+                "EDGE_ORDERS": {"minimum_lean": 0.05},
                 }.get(play["kind"], {})
             if name.startswith("hayes") and play["kind"] == "TREND_HOLD":
                 del play["coins"]
@@ -162,15 +165,14 @@ def test_each_analyst_uses_only_its_listed_and_pinned_knowledge() -> None:
             *sorted({name, *contest.knowledge_of(entry, library)["changed"]})]
 
 
-HOOKS = ("hour_plan", "day_plan", "manage", "keeps_waiting", "liquidity")
+HOOKS = ("hour_plan", "day_plan", "manage", "keeps_waiting", "liquidity", "wanted", "order", "place")
 
 
 def code(name: str) -> object:
     """The rule in the program that a line of the knowledge names."""
     first, *rest = name.split(".")
-    if first == "fed":
-        return getattr(fed, rest[0]) if len(rest) == 1 else getattr(getattr(fed, rest[0]), rest[1])
-    found = getattr(seven, first, None) or getattr(plays, first)
+    found = {"fed": fed, "model": model}.get(first) or next(
+        getattr(module, first) for module in (seven, plays, model) if hasattr(module, first))
     for part in rest:
         found = getattr(found, part)
     return found
@@ -448,7 +450,7 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(contest, "stored_series", lambda folder, config: flat)
     view = contest.run(CONFIG, market=tmp_path, state=tmp_path, now_ms=now, remote=None,
                        provenance={})
-    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 1
+    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and view["preparing"] == []
     assert all(row["equityUsd"] == 10_000 and not row["days"] for row in view["traders"])
     assert {row["review"]["status"] for row in view["traders"]} == {"NOT_YET"}
     assert view["overlap"] == [] and view["bitcoinHoldPct"] is None

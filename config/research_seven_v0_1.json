@@ -1289,10 +1289,6 @@
           {
             "method": "2026 年的新打法",
             "reason": "寫在 Sam 的 2026 年新版，兩版並排比較"
-          },
-          {
-            "method": "2026 年的新打法",
-            "reason": "寫在 Sam 的 2026 年新版，兩版並排比較"
           }
         ],
         "sha256": {
@@ -1925,16 +1921,162 @@
           "strategy.range_bounce": "5a3cc0ba1ac3bb5b90d7ae50477e61cd5ff823bf16431538a1230e1fbdaf72fb"
         }
       }
-    }
-  ],
-  "preparing": [
+    },
     {
       "id": "richmanbtc",
-      "name": "機器學習限價單",
+      "kind": "PLAYBOOK",
+      "name": "機器學習限價單：兩招",
       "inspired_by": "richmanbtc",
-      "reason": "需要先訓練模型，開始前會再問 Q。"
+      "branch": "research-seven-richmanbtc-v0-1",
+      "rules": {
+        "plays": [
+          {
+            "name": "模型說會賺才掛單",
+            "kind": "MODEL_ORDERS",
+            "rules": {
+              "distance": 0.5,
+              "stop_ranges": 2.0,
+              "hold_bars": 4,
+              "largest_coins": 20,
+              "model": "config/analyst_seven_model_v0_1.json",
+              "model_sha256": "83206596ff1438a62768e80952b790d0b6be2eaefc37b587e909142da20d37b1",
+              "maximum_hours": 2,
+              "minimum_expected_r": 0.0
+            }
+          },
+          {
+            "name": "預測高低點再掛單",
+            "kind": "EDGE_ORDERS",
+            "rules": {
+              "distance": 0.5,
+              "stop_ranges": 2.0,
+              "hold_bars": 4,
+              "largest_coins": 20,
+              "model": "config/analyst_seven_model_v0_1.json",
+              "model_sha256": "83206596ff1438a62768e80952b790d0b6be2eaefc37b587e909142da20d37b1",
+              "maximum_hours": 2,
+              "minimum_lean": 0.3,
+              "minimum_net_reward": 0.3
+            }
+          }
+        ]
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "ENTRY"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "note.limit_life": [
+            "ENTRY"
+          ],
+          "note.label_cutoff": [
+            "TESTING"
+          ],
+          "note.walk_forward": [
+            "TESTING"
+          ]
+        },
+        "counterexamples": [],
+        "private": [
+          "每根 15 分鐘 K 線收完，在收盤價外半個平均波幅掛限價單。模型算出扣掉成本後會賺才掛。",
+          "先預測下一根 K 線的最高和最低，再決定掛在哪裡。",
+          "模型只看最近的 24 個數字，像漲跌、波動和成交量。",
+          "只做前一個月成交額最大的 20 個幣。",
+          "掛單只等一根 K 線，成交後最多抱 4 根。停損是 2 倍平均波幅，這是我們加的，他本人說不設停損。",
+          "模型用幣安 2025 年 7 月以前的資料訓練。"
+        ],
+        "written_as": {
+          "indicator.atr": [
+            "model.usual_range"
+          ],
+          "note.price_tick": [
+            "Coin.toward_entry"
+          ],
+          "note.bar_path": [
+            "Account.during",
+            "model.results"
+          ],
+          "note.loss_budget": [
+            "Account.accept"
+          ],
+          "note.limit_life": [
+            "ModelOrders.place",
+            "Account.fill_orders"
+          ],
+          "note.label_cutoff": [
+            "model.load_models"
+          ],
+          "note.walk_forward": [
+            "model.Models.number"
+          ],
+          "每根 15 分鐘 K 線收完，在收盤價外半個平均波幅掛限價單。模型算出扣掉成本後會賺才掛。": [
+            "ModelOrders.wanted",
+            "ModelOrders.order"
+          ],
+          "先預測下一根 K 線的最高和最低，再決定掛在哪裡。": [
+            "EdgeOrders.wanted",
+            "EdgeOrders.order",
+            "model.next_edges"
+          ],
+          "模型只看最近的 24 個數字，像漲跌、波動和成交量。": [
+            "model.signals"
+          ],
+          "只做前一個月成交額最大的 20 個幣。": [
+            "ModelOrders.largest"
+          ],
+          "掛單只等一根 K 線，成交後最多抱 4 根。停損是 2 倍平均波幅，這是我們加的，他本人說不設停損。": [
+            "ModelOrders.place"
+          ],
+          "模型用幣安 2025 年 7 月以前的資料訓練。": [
+            "model.load_models",
+            "ModelOrders.view"
+          ]
+        },
+        "not_written": [
+          {
+            "method": "選造市策略的模型",
+            "reason": "要看掛單簿和排隊，用 K 線會高估"
+          },
+          {
+            "method": "BBbot",
+            "reason": "規則沒有公開"
+          },
+          {
+            "method": "分散成 16 張單",
+            "reason": "對照帳戶同一時間只新增一張，主要帳戶可以同時掛 16 張"
+          },
+          {
+            "method": "約三個月重新訓練一次",
+            "reason": "現在一年一次，因為 2025 年 8 月以後的資料要留給最後考試"
+          },
+          {
+            "method": "機率校準",
+            "reason": "要等有足夠的交易紀錄"
+          }
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.label_cutoff": "7434c05523a7678efd729afec0b8b3403a93d023ca0889205edcb1312cfcebb1",
+          "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "note.walk_forward": "cd883d5c41b0240d5c55162a34c17bef3c5adeea0b30fdd5040e79fb5b2800ec"
+        }
+      }
     }
   ],
+  "preparing": [],
   "minimum_closed_trades_to_compare": 30,
   "review": {
     "rule": "On the first day of each month. Results come from trades closed before it. At most one method is named, a person decides, and a changed rule becomes a new analyst with a new id and branch beside the old one.",
@@ -2289,6 +2431,23 @@
             "maximum_hours": 4320
           }
         }
+      },
+      {
+        "id": "richmanbtc-main",
+        "of": "richmanbtc",
+        "branch": "research-seven-richmanbtc-main-v0-1",
+        "sizing": "他把錢分散成 16 張限價單，這裡每張最多用十六分之一的資金。他本人不設停損，也用過 5 倍以下的槓桿，這兩點我們沒有照做。",
+        "said_in_public": "分散成 16 張限價單；不設停損；2021 年說槓桿 5 倍以下並有避險；2020-09 失去約 65% 資產",
+        "added_by_us": "2 倍平均波幅的停損；單筆最多虧 1%；合計 16%；拿掉當天停單；不用槓桿",
+        "limits": {
+          "risk_per_plan": 0.01,
+          "risk_of_all_plans": 0.16,
+          "money_per_plan": 0.0625,
+          "daily_loss": 1,
+          "scale_money": true,
+          "new_plans_at_once": 16
+        },
+        "rule_changes": {}
       }
     ]
   }
