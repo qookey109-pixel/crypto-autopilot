@@ -297,6 +297,14 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await expect(page.locator("#home-analyst-market")).toContainText("另外 1 位準備中。");
 });
 
+test("says how much of a trade is borrowed and where it would be taken away", async ({ page }) => {
+  await open(page);
+  const story = await page.evaluate(() => tradeStory({ coin: "BTC", side: "LONG", enteredAtMs: 1, entryPrice: 100,
+    notionalUsd: 3000, netPnlUsd: 30, leverage: 3, ownMoneyUsd: 1000, liquidationPrice: 67.4 }));
+  expect(story).toContain("其中押自己的");
+  expect(story).toContain("（3 倍合約），強制平倉價 67.4。");
+});
+
 test("ranks only the main account of each analyst and keeps the others beside it", async ({ page }) => {
   const row = (id, equity, more = {}) => ({ ...SEVEN.traders[1], ...trader(id, "箱子", "SHORT", 6, equity, 2), inspiredBy: "AOA", waiting: [], ...more });
   const view = await open(page, SAMPLE, LEAGUE, { ...SEVEN, overlap: [], preparing: [], traders: [

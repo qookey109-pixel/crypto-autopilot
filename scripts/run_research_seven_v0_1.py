@@ -51,7 +51,22 @@ def with_own_sizes(config: Mapping[str, Any]) -> dict[str, Any]:
         main.append({**follows, "rules": {**follows["rules"], "plays": plays}, "id": row["id"], "branch": row["branch"], "follows": row["of"],
                      "sizing": row["sizing"],
                      "limits": {**follows.get("limits", {}), **row["limits"]}})
-    return {**config, "analysts": [*main, *config["analysts"]]}
+    return {**config, "analysts": [*main, *borrowed(config, main), *config["analysts"]]}
+
+
+def borrowed(config: Mapping[str, Any], main: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The accounts of traders who said that they borrow. They stand beside the main accounts."""
+    about = config.get("borrowed_accounts", {"accounts": ()})
+    found, rows = {entry["id"]: entry for entry in main}, []
+    for row in about["accounts"]:
+        follows = found[row["of"]]
+        runner.require(set(row["borrow"]["plays"]) <= {
+            play["name"] for play in follows["rules"]["plays"]}, "Unknown method")
+        rows.append({**follows, **{key: row[key] for key in ("id", "branch", "name", "sizing")},
+                     "follows": row["of"], "compare": True, "limits": {
+                         **follows["limits"], **row["limits"],
+                         "borrow": {**row["borrow"], "rates": about["rates"]}}})
+    return rows
 
 
 def read_knowledge(root: Path = runner.ROOT / "knowledge") -> dict[str, dict[str, Any]]:
@@ -111,7 +126,7 @@ def run(
             continue
         rows.append({**row, "knowledge": knowledge_of(entry, library),
                      "sizing": entry.get("sizing", config["common_sizing"]), **(
-            {"main": True, "followsId": by_id[entry["follows"]]}
+            {"main": not entry.get("compare"), "followsId": by_id[entry["follows"]]}
             if "follows" in entry else {}), **(
             {"liquidity": liquidity_now(entry, facts["liquidity"], now_ms)}
             if "liquidity" in entry["rules"] else {})})

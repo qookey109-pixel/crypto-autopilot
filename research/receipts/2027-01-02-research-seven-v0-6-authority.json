@@ -1,0 +1,21 @@
+{
+  "schema": "qookey-research-seven-authority-v0.6",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-research-seven-v0-5-authority.json",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-02T02:24:49Z",
+      "text": "這不是高不高風險吧"
+    },
+    {
+      "at_utc": "2027-01-02T02:26:36Z",
+      "text": "你知道 合約做法吧 假設 他知道 或是覺得 後面會上漲 然後把證金也多 可能一開始 跌5% 看是不出場 隔一段時間 暴漲 20％ 這樣就賺到啦  做空也是如此"
+    }
+  ],
+  "reading": "Two traders said in public that they use contracts with borrowed money: Sam and richmanbtc. Each gets one more virtual account that borrows up to three times, the limit of this project, with its own money, the price at which the exchange takes the position away, and funding simulated. The accounts without borrowed money keep their rules and stay beside them. The others said that they use none or gave no number, so they borrow nothing.",
+  "config": "config/research_seven_v0_1.json",
+  "config_part": "borrowed_accounts",
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipts that this one extends. Real orders and real borrowed money, more than three times the own money, a trade without a stop, and a size that grows after a loss."
+}

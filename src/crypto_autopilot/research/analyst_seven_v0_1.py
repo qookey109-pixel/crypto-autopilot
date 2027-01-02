@@ -182,6 +182,8 @@ class Order:
     started: bool = False
     # The size of every share, so that a grid can place it again.
     sizes: tuple[float, ...] = ()
+    # The size of the plan as a multiple of its own money. The rest is borrowed.
+    times: float = 1.0
 
 
 @dataclass(slots=True)
@@ -200,6 +202,7 @@ class Position:
     price: float = 0.0
     exits: list[dict[str, Any]] = field(default_factory=list)
     marks: dict[str, Any] = field(default_factory=dict)
+    times: float = 1.0
 
     @property
     def size(self) -> float:
@@ -487,12 +490,12 @@ class Account:
 
     def used(self) -> tuple[float, float]:
         """The money and the risk that positions and waiting orders already take."""
-        money = sum(p.size * p.price for p in self.held.values())
+        money = sum(p.size * p.price / p.times for p in self.held.values())
         risk = sum(
             sum(left * max(0.0, p.plan.side * (p.entry - stop) + self.cost * (p.entry + stop))
                 for left, stop in zip(p.left, p.stops, strict=True))
             for p in self.held.values())
-        return (money + sum(sum(o.quantities) * o.entry for o in self.orders.values()),
+        return (money + sum(sum(o.quantities) * o.entry / o.times for o in self.orders.values()),
                 risk + sum(o.risk_usd for o in self.orders.values()))
 
     # Orders
@@ -531,19 +534,46 @@ class Account:
         # Where the money and not the stop decides the size, half a plan uses half the money.
         return most * (plan.risk_scale * self.share_now(plan) if limits.get("scale_money") else 1)
 
+    def times_for(self, plan: Plan, entry: float) -> float:
+        """How many times its own money a plan may use. The stop must come well before the price at
+        which an exchange would take the position away, so a far stop borrows less or nothing."""
+        rule = self.limits.get("borrow")
+        rate = rule["rates"].get(plan.coin) if rule and plan.play in rule["plays"] else None
+        if rate is None:
+            return 1.0
+        away = max(abs(p.stop / (p.limit or entry) - 1) for p in plan.parts) / rule["stop_within"]
+        own = 1 - (1 - rate) * (1 - away) if plan.side > 0 else (1 + rate) * (1 + away) - 1
+        return max(1.0, min(rule["times"], math.floor(10 / own) / 10))
+
+    def free_money(self) -> float:
+        """Money that is in no position and no order. A profit that is still open is not free."""
+        return (self.cash - sum(p.size * p.entry / p.times for p in self.held.values())
+                - sum(sum(o.quantities) * o.entry / o.times for o in self.orders.values()))
+
+    def taken_at(self, position: Position) -> tuple[float, float] | None:
+        """The price at which the exchange takes a borrowed position, and the price at which its own
+        money is gone. Funding is paid from that money."""
+        if position.times <= 1 or not position.size:
+            return None
+        side, rate = position.plan.side, self.limits["borrow"]["rates"][position.plan.coin]
+        own = position.entry / position.times - max(0.0, position.funding) / position.size
+        gone = position.entry - side * own
+        return gone / (1 - side * rate), gone
+
     def accept(self, plan: Plan, entry: float) -> Order | None:
         """Size the plan by what its stops would lose. Too little room means no order."""
         limits, equity = self.limits, self.equity()
         money, risk = self.used()
-        unit = self.analyst.unit_risk(entry, plan.parts)
+        unit, times = self.analyst.unit_risk(entry, plan.parts), self.times_for(plan, entry)
         quantity = min(
             limits["risk_per_plan"] * plan.risk_scale * self.share_now(plan) * equity / unit,
             (limits["risk_of_all_plans"] * equity - risk) / unit,
-            self.money_for(plan) * equity / entry,
-            (limits["money_of_all_plans"] * equity - money) / entry, plan.most_units)
+            self.money_for(plan) * equity * times / entry,
+            (limits["money_of_all_plans"] * equity - money) * times / entry, plan.most_units,
+            self.free_money() * times / entry if "borrow" in limits else math.inf)
         quantities = self.split(quantity, plan, entry) if quantity > 0 else None
         return Order(plan, quantities, entry, sum(quantities) * unit,
-                     sizes=tuple(quantities)) if quantities else None
+                     sizes=tuple(quantities), times=times) if quantities else None
 
     def key(self, plan: Plan) -> str:
         """One position for each coin, or one for each method of a coin."""
@@ -587,7 +617,7 @@ class Account:
         self.held[self.key(plan)] = Position(
             plan, at_ms, price, size, list(quantities), [part.stop for part in plan.parts],
             self.analyst.unit_risk(price, plan.parts) * size, plan.parts[0].stop,
-            fees=fee, price=price)
+            fees=fee, price=price, times=order.times)
 
     def leave(self, coin: str, part: int, price: float, at_ms: int, reason: str) -> None:
         position = self.held[coin]
@@ -617,7 +647,10 @@ class Account:
             "netPnlUsd": round(net, 4), "r": round(net / position.risk_usd, 2),
             "exits": list(position.exits),
             **({"play": position.plan.play, "situation": position.plan.situation}
-               if position.plan.play else {})}
+               if position.plan.play else {}),
+            **({"leverage": position.times, "ownMoneyUsd": round(
+                position.quantity * position.entry / position.times, 2)}
+               if position.times > 1 else {})}
 
     # One candle
 
@@ -637,11 +670,13 @@ class Account:
             self.cash -= paid
             position.funding += paid
             self.analyst.manage(position, coin, at_ms)
-            late = at_ms >= position.plan.leaves_ms
+            late, taken = at_ms >= position.plan.leaves_ms, self.taken_at(position)
             for part, left in enumerate(list(position.left)):
                 if not left:
                     continue
-                if position.marks.get("leave"):
+                if taken and side * bar.open <= side * taken[0]:
+                    self.leave(name, part, taken[1], at_ms, "liquidation")
+                elif position.marks.get("leave"):
                     self.leave(name, part, bar.open, at_ms, position.marks["leave"])
                 elif side * bar.open <= side * position.stops[part]:
                     self.leave(name, part, bar.open, at_ms, self.stop_reason(position, part, True))
@@ -739,7 +774,7 @@ class Account:
         if name not in self.held:
             self.held[name] = Position(
                 plan, at_ms, price, 0.0, [0.0] * len(plan.parts), [p.stop for p in plan.parts],
-                0.0, plan.parts[0].stop, price=price)
+                0.0, plan.parts[0].stop, price=price, times=order.times)
         held = self.held[name]
         held.entry = (held.entry * held.size + price * size) / (held.size + size)
         held.quantity += size
@@ -764,10 +799,13 @@ class Account:
                 continue
             side, ends = position.plan.side, at_ms + STEP_MS
             low, high = (bar.low, bar.high) if side > 0 else (-bar.high, -bar.low)
-            position.price = bar.close
+            position.price, taken = bar.close, self.taken_at(position)
             for part, left in enumerate(list(position.left)):
                 target = position.plan.parts[part].target
-                if left and low <= side * position.stops[part]:
+                if left and taken and side * position.stops[part] <= side * taken[0] and (
+                        low <= side * taken[0]):
+                    self.leave(name, part, taken[1], ends, "liquidation")
+                elif left and low <= side * position.stops[part]:
                     self.leave(name, part, position.stops[part], ends,
                                self.stop_reason(position, part))
                 elif left and high > side * target:
@@ -846,7 +884,9 @@ def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]
             days.append(round(value, 4))
     still = [{**account.row(p), "markPrice": p.price, "stopPrice": max(
         (stop for stop, left in zip(p.stops, p.left, strict=True) if left),
-        key=lambda value, side=p.plan.side: side * value)} for p in account.held.values()]
+        key=lambda value, side=p.plan.side: side * value),
+        **({"liquidationPrice": taken[0]} if (taken := account.taken_at(p)) else {})}
+        for p in account.held.values()]
     hours = horizon_hours(entry)
     trades = [{**trade, **({"bitcoinFell": True} if bitcoin_fell(series, trade["enteredAtMs"])
                            else {})} for trade in (*account.closed, *still)]
