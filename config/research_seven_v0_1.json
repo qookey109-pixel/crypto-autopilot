@@ -143,6 +143,12 @@
           ],
           "indicator.fibonacci_retracement": [
             "ENTRY"
+          ],
+          "note.habit_clean_cross": [
+            "ENTRY"
+          ],
+          "note.habit_exit_regime": [
+            "EXIT"
           ]
         },
         "counterexamples": [
@@ -159,6 +165,8 @@
           "indicator.fibonacci_retracement": "cbb197498aa26fbf141a32bec1cc238670d0aab8611b1f4557700fbc957a6e7a",
           "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
           "note.equal_extremes": "cb884fd5047665b14f3d7a80c201f4eb8e1a2cdc076de98d37a17b548c34e30b",
+          "note.habit_clean_cross": "0938a5de60890a93a7814159b7b1dbebe83ed49ea8929bc6c3434017636600b6",
+          "note.habit_exit_regime": "ca72e0b3db37194f62c0747a1cd1c9a1649d4d9e341cac9c0020d2c29f99c922",
           "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
           "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
           "note.partial_fill": "3211df30bdbd4313e373875a07cb948afae329ccff2ffa5de4345bc34d7ba638",
@@ -250,6 +258,9 @@
           ],
           "indicator.sma": [
             "ENTRY"
+          ],
+          "note.habit_scale_against": [
+            "RISK"
           ]
         },
         "counterexamples": [
@@ -266,6 +277,7 @@
           "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
           "indicator.sma": "703efbb61a486ece796b37c9e805fd59c4fbd12642907c7362971fc295349276",
           "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.habit_scale_against": "02027e5b6f616369479fe4bb73cc6436bdb23f74275f5726b2b4f02cd1c235da",
           "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
           "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
           "strategy.failed_breakout": "b7a458ef85cba60cf4309ce0e38f4701f38899f052f5d2bac23bcceedbf8c4a7",
@@ -342,6 +354,9 @@
           ],
           "chart_pattern.flag": [
             "ENTRY"
+          ],
+          "note.habit_weekend": [
+            "EXIT"
           ]
         },
         "counterexamples": [
@@ -358,6 +373,7 @@
           "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
           "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
           "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.habit_weekend": "d665a6bf65564644c0c0e246516b0a1daf559ef97ccc95e0c172b91ff5429d57",
           "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
           "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
           "strategy.channel_breakout": "dd177944e3818e954ac301cb3e702af2c8ab97cf1bff5e685417e7f31a93790c"
@@ -584,6 +600,12 @@
           ],
           "note.limit_life": [
             "TESTING"
+          ],
+          "note.habit_two_hands": [
+            "RISK"
+          ],
+          "note.grid_inventory": [
+            "RISK"
           ]
         },
         "counterexamples": [
@@ -599,6 +621,8 @@
           "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
           "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
           "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.grid_inventory": "396ae851728897df806af8ebd07674a14cc1d6c6d659ee99d927ad85b3f04bcf",
+          "note.habit_two_hands": "912b08e354ba0754aa34303974025184fb28e388abbeabda797447d5e615bc25",
           "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
           "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
           "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",

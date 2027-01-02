@@ -23,6 +23,8 @@ SITE_CHECK = ROOT / "data" / "site-check.json"
 SMART_MONEY_JS = ROOT / "assets" / "js" / "smart-money.js"
 SMART_MONEY = ROOT / "data" / "smart-money.json"
 RESEARCH_TRADERS_JS = ROOT / "assets" / "js" / "research-traders.js"
+ANALYST_KNOWLEDGE_JS = ROOT / "assets" / "js" / "analyst-knowledge.js"
+ANALYST_KNOWLEDGE = ROOT / "data" / "analyst-knowledge.json"
 TRADER_GUIDE_JS = ROOT / "assets" / "js" / "trader-guide.js"
 RESEARCH_TRADERS = ROOT / "data" / "research-traders.json"
 RESEARCH_SEVEN = ROOT / "data" / "research-seven.json"
@@ -80,6 +82,8 @@ REQUIRED = (
     PAPER_BOOKS_JS,
     PAPER_BOOKS,
     TRADER_GUIDE_JS,
+    ANALYST_KNOWLEDGE_JS,
+    ANALYST_KNOWLEDGE,
     RESEARCH_TRADERS,
     RESEARCH_SEVEN,
     COIN_DETAIL_JS,
@@ -367,6 +371,10 @@ def main() -> int:
             research_traders["safetyBoundary"].values()
         ):
             raise RuntimeError("research trader fixture must not claim authority")
+
+    knowledge = json.loads(ANALYST_KNOWLEDGE.read_text(encoding="utf-8"))
+    if (knowledge["authority"], knowledge["affectsDecision"], knowledge["mode"]) != (False, False, "REFERENCE_ONLY"):
+        raise RuntimeError("the knowledge beside the analysts must stay for reading only")
 
     high_risk = json.loads(HIGH_RISK.read_text(encoding="utf-8"))
     if high_risk.get("status") != "NOT_BUILT" or high_risk["accounts"] or high_risk["mix"]:
