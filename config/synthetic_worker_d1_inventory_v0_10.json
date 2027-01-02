@@ -1,0 +1,23 @@
+{
+  "schema": "qookey-worker-d1-synthetic-inventory-v0.10",
+  "source_path": "workers/paper-gateway/d1-job-claim.mjs",
+  "source_sha256": "5c583a4b6fa7d76507d0e2c5a5cf3ee7c6a2d0c07925dc89fdf795016e702b7d",
+  "disposition": "SYNTHETIC_ONLY_NOT_PRODUCTION_AUTHORITY",
+  "activation_enabled": false,
+  "cloudflare_execution_authorized": false,
+  "account_wide_coverage_proven": false,
+  "caller_path": "workers/paper-gateway/synthetic-admission.mjs",
+  "caller_sha256": "2f3c2fea58d51ddf12f065f4a57cc60e1d656f1c78f22dd838b529e154effd05",
+  "clock_migration_path": "migrations/paper_gateway_job_claim_clock_candidate_v0_2.sql",
+  "clock_migration_sha256": "9690cd82c487b8a7252751d7048fee7644a4b9d7b1510451994deeba2147aabe",
+  "dispatch_path": "workers/paper-gateway/manual-dispatch.mjs",
+  "dispatch_sha256": "e32a615d2a42b9e51f1fbfbafac21beb687be46cad348e40ae6820e898fecdc1",
+  "scope_migration_path": "migrations/paper_gateway_manual_job_scope_candidate_v0_3.sql",
+  "scope_migration_sha256": "3295602aeb87fba412e64e24e23f495440eccfa214fefb748ccd391935fb6526",
+  "journal_path": "workers/paper-gateway/manual-dispatch-journal.mjs",
+  "journal_sha256": "39565cb7c3f9ee8ec7159451e439934914510854848ce09bfb7b43a60857b12b",
+  "budget_migration_path": "migrations/paper_gateway_job_budget_candidate_v0_4.sql",
+  "budget_migration_sha256": "d7367476df2a1c669f803ccf021db663083bfb40d239813fecd4ed1b9c134fb0",
+  "publication_path": "workers/paper-gateway/research-publication.mjs",
+  "publication_sha256": "3ca64e51bb84f48775511cbe6920dd5be609b9e5a683239509ad53dbeaf92c87"
+}
