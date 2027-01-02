@@ -173,7 +173,8 @@ def next_day(
     if not math.isfinite(equity) or equity <= 0:
         raise BookError("EQUITY_NOT_POSITIVE")
     peak = max([capital, *(row["equity_usd"] for row in stored)])
-    stopped = equity <= peak * (1 - policy.maximum_drawdown_fraction)
+    stopped = policy.stops_at_drawdown_limit and (
+        equity <= peak * (1 - policy.maximum_drawdown_fraction))
     holdings = _coins([p for p in run.positions if p.exited_ms is None], base)
     closed = _coins([p for p in run.positions if p.exited_ms == day], base)
     if before and day == period:

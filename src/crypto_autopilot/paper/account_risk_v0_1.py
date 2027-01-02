@@ -2,8 +2,8 @@
 
 Per-trade risk, leverage, the daily loss limit and the daily position limit come
 from the existing sizing policy, and exposure limits from the existing portfolio
-policy. This module measures the account against them and adds the one missing
-rule: a maximum drawdown for the whole account.
+policy. This module measures the account against them, and the drawdown of the whole
+account against a reference line. The config says whether that line stops new entries.
 """
 from __future__ import annotations
 
@@ -27,8 +27,9 @@ FIXED = {
     "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
     "position_sizing": "config/risk_position_sizing_v0_1.json",
     "portfolio_admission": "config/portfolio_admission_v0_1.json",
-    "at_drawdown_limit": "STOP_NEW_ENTRIES_KEEP_EXITS_UNTIL_REVIEWED_RESET",
 }
+AT_DRAWDOWN_LIMIT = {"RECORD_AND_SHOW_ONLY": False,
+                     "STOP_NEW_ENTRIES_KEEP_EXITS_UNTIL_REVIEWED_RESET": True}
 
 
 class ReportStore(Protocol):
@@ -43,6 +44,7 @@ class AccountRiskPolicy:
     maximum_drawdown_fraction: float
     # A reviewed reset after a stop moves this forward. Evidence is never edited.
     drawdown_counted_from_slot: int = 0
+    stops_at_drawdown_limit: bool = True
 
     def __post_init__(self) -> None:
         limit, first = self.maximum_drawdown_fraction, self.drawdown_counted_from_slot
@@ -59,6 +61,8 @@ def load_account_risk_policy(root: Path) -> AccountRiskPolicy:
     config = read(CONFIG)
     if {key: config.get(key) for key in FIXED} != FIXED:
         raise ValueError("Paper account risk scope changed without a code review")
+    if config.get("at_drawdown_limit") not in AT_DRAWDOWN_LIMIT:
+        raise ValueError("at_drawdown_limit is not a reviewed choice")
     portfolio = portfolio_policy_from_config(read(FIXED["portfolio_admission"]))
     if portfolio != PortfolioPolicy():
         # The existing Paper loop admits a basket under its built-in limits.
@@ -68,6 +72,7 @@ def load_account_risk_policy(root: Path) -> AccountRiskPolicy:
         portfolio=portfolio,
         maximum_drawdown_fraction=config["maximum_drawdown_fraction"],
         drawdown_counted_from_slot=config["drawdown_counted_from_slot"],
+        stops_at_drawdown_limit=AT_DRAWDOWN_LIMIT[config["at_drawdown_limit"]],
     )
 
 
@@ -91,8 +96,9 @@ def assess_account_risk(
 ) -> dict[str, Any]:
     """Measure verified account state. The result is stored with the decision.
 
-    The stop uses the deepest drawdown since counting began, so it stays on after
-    a recovery. Only a reviewed change of ``drawdown_counted_from_slot`` ends it.
+    The line uses the deepest drawdown since counting began, so it stays passed after a
+    recovery. Entries stop there only when the policy says so, and then only a reviewed
+    change of ``drawdown_counted_from_slot`` ends the stop.
     """
     checkpoint = state["checkpoint_report"]
     account = checkpoint["account_snapshot"]
@@ -104,6 +110,7 @@ def assess_account_risk(
         current = 1 - equity / peak
         deepest = max(deepest, current)
 
+    passed = round(deepest, 8) >= policy.maximum_drawdown_fraction
     today = tick_ms // DAY_MS
     realized, opened = 0.0, 0
     for record in checkpoint["next_account_input"]["records"]:
@@ -122,7 +129,8 @@ def assess_account_risk(
         "deepest_drawdown_fraction": round(deepest, 8),
         "maximum_drawdown_fraction": policy.maximum_drawdown_fraction,
         "drawdown_counted_from_slot": policy.drawdown_counted_from_slot,
-        "new_entries_stopped": round(deepest, 8) >= policy.maximum_drawdown_fraction,
+        "drawdown_limit_passed": passed,
+        "new_entries_stopped": passed and policy.stops_at_drawdown_limit,
         "realized_today_usd": round(realized, 8),
         "realized_daily_r": round(realized / one_r, 8) if one_r > 0 else 0.0,
         "daily_loss_limit_r": policy.sizing.daily_loss_limit_r,

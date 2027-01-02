@@ -234,7 +234,7 @@ class PaperPathTests(unittest.TestCase):
         self.assertEqual(self.cycle(2, assets=("BTC", "ETH", "SOL"))["provider_requests"], 12)
 
     def test_account_drawdown_stops_entries_until_a_reviewed_reset(self) -> None:
-        strict = replace(POLICY, maximum_drawdown_fraction=0.005)
+        strict = replace(POLICY, maximum_drawdown_fraction=0.005, stops_at_drawdown_limit=True)
         self.cycle(0, policy=strict)
         self.lose(2, policy=strict)
         for hours in (4, 24):
@@ -246,9 +246,19 @@ class PaperPathTests(unittest.TestCase):
         reset = replace(strict, drawdown_counted_from_slot=int(stopped["slot"]))
         self.assertEqual(self.cycle(26, policy=reset)["open_positions"], 1)
 
+    def test_the_shipped_account_only_records_a_passed_line(self) -> None:
+        self.assertFalse(POLICY.stops_at_drawdown_limit)
+        shipped = replace(POLICY, maximum_drawdown_fraction=0.005)
+        self.cycle(0, policy=shipped)
+        self.lose(2, policy=shipped)
+        later = self.cycle(26, policy=shipped)
+        self.assertTrue(later["account_risk"]["drawdown_limit_passed"])
+        self.assertFalse(later["account_risk"]["new_entries_stopped"])
+        self.assertEqual(later["open_positions"], 1)
+
     def test_open_position_still_exits_when_entries_are_impossible(self) -> None:
         self.cycle(0)
-        strict = replace(POLICY, maximum_drawdown_fraction=0.0001)
+        strict = replace(POLICY, maximum_drawdown_fraction=0.0001, stops_at_drawdown_limit=True)
         # The entry fee alone is beyond this limit, the feed is down and the
         # strategy has left the registry. The stop must still work.
         closed = self.lose(2, market=Down, policy=strict, registered=False)
@@ -370,7 +380,8 @@ class AccountRiskTests(unittest.TestCase):
             "next_account_input": {"records": []}}}
         return risk.assess_account_risk(
             state, recorded, tick_ms=START,
-            policy=replace(POLICY, maximum_drawdown_fraction=limit))
+            policy=replace(POLICY, maximum_drawdown_fraction=limit,
+                           stops_at_drawdown_limit=True))
 
     def test_drawdown_is_measured_from_the_peak_and_stays_after_a_recovery(self) -> None:
         self.assertFalse(self.assess(10_000, 12_000, 10_801)["new_entries_stopped"])
