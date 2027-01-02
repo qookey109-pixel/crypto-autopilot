@@ -87,6 +87,13 @@ class HourCandle(Candle):
     hours: array[float]
 
 
+@dataclass(frozen=True, slots=True)
+class QuarterCandle(Candle):
+    """A 4-hour candle with the open, high, low, close and volume of its 15-minute candles."""
+
+    quarters: array[float]
+
+
 def _whole_steps(quarters: Sequence[Candle]) -> Iterator[Sequence[Candle]]:
     """Complete runs of sixteen 15-minute candles. An incomplete one is left out."""
 
@@ -123,6 +130,16 @@ def with_half_hours(quarters: Sequence[Candle]) -> list[Candle]:
         group[0].time_ms, group[0].open, max(c.high for c in group), min(c.low for c in group),
         group[-1].close, sum(c.volume for c in group),
         array("d", [c.open for c in group[::2]]), array("d", [c.close for c in group[1::2]]),
+    ) for group in _whole_steps(quarters)]
+
+
+def with_quarters(quarters: Sequence[Candle]) -> list[Candle]:
+    """Merge 15-minute candles into 4-hour ones that keep all of them."""
+
+    return [QuarterCandle(
+        group[0].time_ms, group[0].open, max(c.high for c in group), min(c.low for c in group),
+        group[-1].close, sum(c.volume for c in group),
+        array("d", [v for c in group for v in (c.open, c.high, c.low, c.close, c.volume)]),
     ) for group in _whole_steps(quarters)]
 
 
@@ -305,7 +322,8 @@ def load_delisted(
     `daily_files` names the days that a coin's monthly files miss. They are read
     from the daily files, and a missing daily file stops the run. `taker_values` keeps how
     much of the traded value takers bought. `half_hours` reads 15-minute files and keeps the
-    half hours of each 4-hour candle, and `hours` keeps its hours in the same way.
+    half hours of each 4-hour candle. `hours` and `quarters` keep its hours and its 15-minute
+    candles in the same way.
     """
 
     start = data["start_utc"][:7]
@@ -319,6 +337,8 @@ def load_delisted(
             return with_half_hours(bars.candles)
         if check.get("hours"):
             return with_hours(bars.candles)
+        if check.get("quarters"):
+            return with_quarters(bars.candles)
         return list(bars.candles)
 
     def one(coin: Mapping[str, str]) -> tuple[tuple[SymbolSeries, ...], int, list[str]]:

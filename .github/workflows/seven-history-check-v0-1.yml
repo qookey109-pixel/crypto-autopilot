@@ -1,0 +1,65 @@
+name: Seven history check V0.1
+# Replays the methods of the seven analysts on public Binance history and stores one result for
+# each version of their rules. Research only. It starts by itself when a method is added or
+# changed, and ends at once while an analyst is missing or when the result already exists.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/research_seven_v0_1.json
+      - config/seven_history_check_v0_1.json
+      - src/crypto_autopilot/research/analyst_seven*.py
+      - src/crypto_autopilot/research/seven_history_check_v0_1.py
+permissions: {}
+concurrency:
+  group: seven-history-check-v0-1
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - name: Read the stored results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git init -q -b seven-history-check-v0-1 stored
+          git -C stored remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git -C stored ls-remote --exit-code origin refs/heads/seven-history-check-v0-1; then
+            git -C stored pull -q --depth 1 origin seven-history-check-v0-1
+          fi
+          mkdir -p stored/results
+      - name: Check every method on past prices
+        run: python scripts/run_seven_history_check_v0_1.py --earlier stored/results --output new-result
+      # A stored result is never replaced, and a push that would rewrite the branch is refused.
+      - name: Store a new result
+        if: hashFiles('new-result/*.json') != ''
+        run: |
+          for file in new-result/*.json; do
+            test ! -e "stored/results/$(basename "$file")"
+            cp "$file" stored/results/
+          done
+          cd stored
+          git config user.name "Seven history check"
+          git config user.email "seven-history-check@users.noreply.github.com"
+          git add results
+          git commit -q -m "Store the history check of run $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/seven-history-check-v0-1
+      - if: ${{ !cancelled() && hashFiles('new-result/*.json') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: seven-history-check-${{ github.run_id }}
+          path: new-result
+          retention-days: 90
