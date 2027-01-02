@@ -468,3 +468,8 @@ builder refuses synthetic or unfinished forecasts. The page is research display 
 `web/data/research-traders.json` is empty in the repository. The Pages build replaces it with
 the newest view of `research-traders-v0-1.yml`. The strategies have not passed validation and
 the page never ranks them. See `docs/RESEARCH_TRADERS_V0_1.md`.
+
+`web/data/analyst-knowledge.json` is written by `scripts/build_knowledge_base.py` from the
+knowledge base. `analyst-knowledge.js` shows it below the analysts, for reading only. Without the
+file only that block goes away. Below each trade it also says how straight the price ran in the 20
+closed bars before the entry, from the candles that the site already has.

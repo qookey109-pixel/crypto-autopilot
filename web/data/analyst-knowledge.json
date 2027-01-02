@@ -1,0 +1,1581 @@
+{
+ "schema": "qookey-analyst-knowledge-v0.1",
+ "authority": false,
+ "mode": "REFERENCE_ONLY",
+ "affectsDecision": false,
+ "revision": "09786d357fe0a6f0c8c60a92e51937b4339e32b73f67587b5fb07d0cf0a57495",
+ "shown": 3,
+ "names": {
+  "use": {
+   "REGIME": "判斷行情",
+   "ENTRY": "進場",
+   "EXIT": "出場",
+   "RISK": "風險控制",
+   "TESTING": "測試與成交",
+   "DATA": "讀懂資料"
+  },
+  "status": {
+   "UNTESTED": "待驗證",
+   "REJECTED": "測過，不合格",
+   "RECORDED": "已有測試結論",
+   "REFERENCE": "背景知識，不需要測"
+  },
+  "why": {
+   "OWN": "這位的知識",
+   "SHARED": "七位共用",
+   "COUNTER": "反例"
+  },
+  "access": {
+   "HISTORY": "免費，查得到當時的數字",
+   "FORWARD": "免費，但要從現在開始自己存",
+   "BACKGROUND": "沒有可用的免費資料，只當背景"
+  }
+ },
+ "marketNotes": [
+  "note.regime_axes",
+  "note.closed_frames"
+ ],
+ "analysts": [
+  {
+   "id": "sam",
+   "name": "2140 Sam",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "indicator.choppiness",
+      "why": "OWN"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "note.grid_inventory",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_two_hands",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.grid_inventory",
+      "why": "OWN"
+     },
+     {
+      "id": "note.grid_lock",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cryptocred",
+   "name": "CryptoCred",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "ENTRY": [
+     {
+      "id": "liquidity_sweep.prior_day_reclaim",
+      "why": "OWN"
+     },
+     {
+      "id": "note.stop_cluster",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.equal_extremes",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_no_retest",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_clean_cross",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "liquidity_sweep.prior_day_reclaim",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_time_stop",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.habit_exit_regime",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_false_break",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gcr",
+   "name": "GCR",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_new_short",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "ENTRY": [
+     {
+      "id": "strategy.overheat_breakdown",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.funding_overheat",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_new_short",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.habit_news_reaction",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "strategy.overheat_breakdown",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_new_short",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "note.unlock_supply",
+      "why": "OWN"
+     },
+     {
+      "id": "note.unlock_liquidity",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_new_short",
+      "why": "COUNTER"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_new_short",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "aoa",
+   "name": "AOA",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_meanrev",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cluster_loss",
+      "why": "COUNTER"
+     }
+    ],
+    "ENTRY": [
+     {
+      "id": "range_bounce.volume_sweep",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.relative_volume",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_meanrev",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cluster_loss",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "range_bounce.volume_sweep",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_meanrev",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cluster_loss",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "note.habit_scale_against",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_meanrev",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cluster_loss",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_meanrev",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.cluster_loss",
+      "why": "COUNTER"
+     },
+     {
+      "id": "strategy.range_bounce",
+      "why": "COUNTER"
+     },
+     {
+      "id": "strategy.failed_breakout",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "richmanbtc",
+   "name": "richmanbtc",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.regime_decay",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.model_paired_controls",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.regime_decay",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.model_paired_controls",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "note.habit_one_side",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.regime_decay",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.model_paired_controls",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.path_first_touch",
+      "why": "OWN"
+     },
+     {
+      "id": "note.target_return",
+      "why": "OWN"
+     },
+     {
+      "id": "note.regime_decay",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.side_regression",
+      "why": "OWN"
+     },
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.model_paired_controls",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hayes",
+   "name": "Arthur Hayes",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.liq_direction",
+      "why": "OWN"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_hedge_timing",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cost_reversal",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "ENTRY": [
+     {
+      "id": "note.carry_legs",
+      "why": "OWN"
+     },
+     {
+      "id": "note.annual_carry",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_hedge_timing",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.funding_payer",
+      "why": "OWN"
+     },
+     {
+      "id": "note.cost_reversal",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_hedge_timing",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.cost_reversal",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "note.carry_legs",
+      "why": "OWN"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_hedge_timing",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.cost_reversal",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.funding_estimate",
+      "why": "OWN"
+     },
+     {
+      "id": "note.carry_hard_gate",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_hedge_timing",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.liq_units",
+      "why": "OWN"
+     },
+     {
+      "id": "note.liq_release",
+      "why": "OWN"
+     },
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.cost_reversal",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_rank_sides",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  },
+  {
+   "id": "brandt",
+   "name": "Peter Brandt",
+   "lists": {
+    "REGIME": [
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.channel_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.rej_breakout",
+      "why": "COUNTER"
+     }
+    ],
+    "ENTRY": [
+     {
+      "id": "rectangle.two_part_exit",
+      "why": "OWN"
+     },
+     {
+      "id": "chart_pattern.rectangle",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.channel_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "chart_pattern.ascending_triangle",
+      "why": "OWN"
+     },
+     {
+      "id": "chart_pattern.descending_triangle",
+      "why": "OWN"
+     },
+     {
+      "id": "chart_pattern.head_shoulders_bottom",
+      "why": "OWN"
+     },
+     {
+      "id": "chart_pattern.head_shoulders_top",
+      "why": "OWN"
+     },
+     {
+      "id": "chart_pattern.flag",
+      "why": "OWN"
+     },
+     {
+      "id": "note.rej_breakout",
+      "why": "COUNTER"
+     }
+    ],
+    "EXIT": [
+     {
+      "id": "rectangle.two_part_exit",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_weekend",
+      "why": "OWN"
+     },
+     {
+      "id": "strategy.channel_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_breakout",
+      "why": "COUNTER"
+     }
+    ],
+    "RISK": [
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.channel_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.gap_stress",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.shared_exposure",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_breakout",
+      "why": "COUNTER"
+     }
+    ],
+    "TESTING": [
+     {
+      "id": "note.limit_life",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.partial_fill",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.rej_breakout",
+      "why": "COUNTER"
+     },
+     {
+      "id": "note.bar_path",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.price_tick",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.stat_wilson",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.walk_forward",
+      "why": "SHARED"
+     },
+     {
+      "id": "note.calibration_bins",
+      "why": "SHARED"
+     },
+     {
+      "id": "strategy.channel_breakout",
+      "why": "COUNTER"
+     }
+    ]
+   }
+  }
+ ],
+ "items": {
+  "chart_pattern.ascending_triangle": {
+   "title": "上升三角",
+   "status": "UNTESTED",
+   "text": "上緣是差不多水平的壓力，至少碰兩次；下緣是一路墊高的低點，至少兩個。我們的程式把 15% 型態高度以內的傾斜當成水平，收盤站上上緣才算完成。跌破下緣不給訊號。",
+   "limit": "低點不再墊高，跌到前一個低點或更低。",
+   "path": "knowledge/entries/chart_pattern/ascending_triangle.md"
+  },
+  "chart_pattern.descending_triangle": {
+   "title": "下降三角",
+   "status": "UNTESTED",
+   "text": "下緣是差不多水平的支撐，至少碰兩次；上緣是一路降低的高點，至少兩個。我們的程式收盤跌破下緣才算完成，站上上緣不給訊號。",
+   "limit": "高點不再降低，漲到前一個高點或更高。",
+   "path": "knowledge/entries/chart_pattern/descending_triangle.md"
+  },
+  "chart_pattern.flag": {
+   "title": "旗形",
+   "status": "UNTESTED",
+   "text": "一段又急又長的走勢（旗桿）後，出現一小段平行、稍微逆勢的整理。我們的程式要求旗桿在 8 根內走至少 4 倍 ATR，整理 4 到 19 根、回吐不超過旗桿一半、高低範圍沒有明顯變窄，收盤突破整理區才算完成。",
+   "limit": "整理回吐超過旗桿一半，或整理太久。",
+   "path": "knowledge/entries/chart_pattern/flag.md"
+  },
+  "chart_pattern.head_shoulders_bottom": {
+   "title": "頭肩底",
+   "status": "UNTESTED",
+   "text": "下跌後三個低點，中間（頭）最深，兩邊（肩）較淺而且差不多。連接兩個反彈高點就是頸線，可以傾斜。我們的程式要求肩比頭淺至少頭深的 20%，兩肩相差不超過 30%，收盤站上頸線才算完成。",
+   "limit": "收盤跌破右肩的低點。",
+   "path": "knowledge/entries/chart_pattern/head_shoulders_bottom.md"
+  },
+  "chart_pattern.head_shoulders_top": {
+   "title": "頭肩頂",
+   "status": "UNTESTED",
+   "text": "上升後三個高點，中間（頭）最高，兩邊（肩）較低而且差不多。連接兩個回檔低點就是頸線，可以傾斜。我們的程式要求肩比頭低至少頭高的 20%，兩肩相差不超過 30%，收盤跌破頸線才算完成。",
+   "limit": "收盤站上右肩的高點。TradingView 也用這一點判定型態失敗。",
+   "path": "knowledge/entries/chart_pattern/head_shoulders_top.md"
+  },
+  "chart_pattern.rectangle": {
+   "title": "矩形（箱型）",
+   "status": "UNTESTED",
+   "text": "高點差不多高、低點差不多低，至少各兩個。我們的程式把 15% 型態高度以內的傾斜當成水平，往哪邊收盤突破就跟哪邊。",
+   "limit": "收盤回到箱子另一側的最後一個轉折之外。",
+   "path": "knowledge/entries/chart_pattern/rectangle.md"
+  },
+  "indicator.atr": {
+   "title": "平均真實波幅",
+   "status": "REFERENCE",
+   "text": "平均一根會走多遠，包含跳空。規則檔記錄 ATR14 升過 ATR50。",
+   "limit": "是價格單位，不同幣不能直接比，要除以價格。",
+   "path": "knowledge/entries/indicator/atr.md"
+  },
+  "indicator.choppiness": {
+   "title": "波動指數（CHOP）",
+   "status": "REFERENCE",
+   "text": "市場是在走趨勢還是來回震盪，不分方向。規則檔記錄它降到 38.2 以下。",
+   "limit": "有跳空時可以超過 100。",
+   "path": "knowledge/entries/indicator/choppiness.md"
+  },
+  "indicator.relative_volume": {
+   "title": "相對成交量",
+   "status": "REFERENCE",
+   "text": "這根的量是平均的幾倍。規則檔用前 20 根的平均，不含這一根，記錄它超過 2 倍。",
+   "limit": "不能單獨使用。",
+   "path": "knowledge/entries/indicator/relative_volume.md"
+  },
+  "liquidity_sweep.prior_day_reclaim": {
+   "title": "跌破昨低後收復",
+   "status": "UNTESTED",
+   "text": "待驗證的變化版：掃過昨日低點後收復開盤價。和原條目的差別是用前一天的高低點，還要收復當日開盤價。做多的寫法如下，做空相反：背景：日線的轉折高點和低點都墊高。進場：15 分 K 跌破昨日低點後 4 根內，收盤同時高於昨日低點和當日開盤價，再到開盤價掛限價單，4 根內有效。出場：停損在當日低點外一跳，目標是最近的日線轉折，UTC 換日平倉。扣成本後賺賠比不到 2 就不做。靈感來自 CryptoCred 2019 年的文章，出自專案收到的交易者研究報告，數字多是報告作者自訂，不是本人公開的參數，也沒有附成績。規則檔還不支援限價單，所以只記文字，程式不會算出這個變化版。",
+   "limit": "收盤再次越過這根 K 的極值。",
+   "path": "knowledge/entries/chart_pattern/liquidity_sweep.md"
+  },
+  "note.annual_carry": {
+   "title": "資金費率的簡單年化尺度",
+   "status": "REFERENCE",
+   "text": "假設費率和間隔固定，以單期費率乘全年期數。",
+   "limit": "費率會換向，換算值不能視為未來收入。",
+   "path": "knowledge/research/market.md#note-annual_carry",
+   "data": {
+    "access": "FORWARD",
+    "what": "未平倉量、資金費率",
+    "note": "幣安官方的未平倉量只有最近一個月。"
+   }
+  },
+  "note.bar_path": {
+   "title": "同一根 K 線同時碰到停損和停利怎麼辦？",
+   "status": "REFERENCE",
+   "text": "先查已保存的更細資料。若先後順序未知，明示採用的保守假設，並另外統計有歧義的筆數。既有快速回放對已進場部位先檢查跳空及停損。",
+   "limit": "只有整棒高低點時，不能把最有利的順序寫成已知事實。",
+   "path": "knowledge/research/execution.md#note-bar_path"
+  },
+  "note.calibration_bins": {
+   "title": "說有七成機率上漲，怎麼知道七成可信？",
+   "status": "REFERENCE",
+   "text": "先定義事件為接下來四根收盤報酬大於零。按預測機率固定分組，逐組列樣本數、平均機率及事件比例。校準用的區段要在最終評估期之前，兩者不能共用答案。",
+   "limit": "分組內只有少數觀察或標籤大幅重疊時，頻率估計會很不穩定。",
+   "path": "knowledge/research/prediction.md#note-calibration_bins"
+  },
+  "note.carry_hard_gate": {
+   "title": "資金費率對沖十項過九項，為何不能換算成九十分？",
+   "status": "RECORDED",
+   "text": "集中在資金費率最高的幣，三年合計 ＋28.4%，最大回落 2.0%。三個年度各為 ＋25.0%、＋3.0%、−0.2%，最後一年仍比全幣對沖的 −1.8% 好。",
+   "limit": "事後把每年獲利改成總計獲利就算通過，或在沒有年度拆解時指定單一虧損來源。",
+   "path": "knowledge/research/failures.md#note-carry_hard_gate"
+  },
+  "note.carry_legs": {
+   "title": "期現價差和永續資金費要怎麼分帳？",
+   "status": "REFERENCE",
+   "text": "相同計價幣且等量的線性部位，買現貨、賣期貨的毛價差損益等於進場基差減退出基差，基差定義為期貨減現貨。永續合約再逐次記錄有正負號的實際資金費收付。",
+   "limit": "名目未對齊或一腿未成交時，價差以外還有方向損益。",
+   "path": "knowledge/research/market.md#note-carry_legs"
+  },
+  "note.closed_frames": {
+   "title": "15 分鐘、1 小時、4 小時和日線要在哪一刻對齊？",
+   "status": "REFERENCE",
+   "text": "先固定交易所的切日與分桶規則。用每根資料可被讀到的時間做向後配對。日線描述大方向，4 小時標區間，1 小時辨識結構，15 分鐘記錄觸發。四層角色是研究假設，要個別驗證。",
+   "limit": "收盤時間已過但資料還沒到達，仍不屬於當時資訊。",
+   "path": "knowledge/research/prediction.md#note-closed_frames"
+  },
+  "note.cluster_loss": {
+   "title": "平均每筆賺錢，為什麼帳戶大幅虧損？",
+   "status": "RECORDED",
+   "text": "急跌反彈的 16,914 筆交易平均約 +0.79%，按資金加權約 +0.07%，五年帳戶卻為 −65.0%。",
+   "limit": "不能把逐筆平均當成同時投入有限本金後的五年成長率。",
+   "path": "knowledge/research/failures.md#note-cluster_loss"
+  },
+  "note.cost_reversal": {
+   "title": "一般費用下獲利，成本加壓後還成立嗎？",
+   "status": "RECORDED",
+   "text": "2023 年 8 月至 2025 年 7 月的 Binance 與 Hyperliquid 費率差研究，兩年度分別為 +10.7% 和 +1.7%，加壓後兩年合計 −0.9%。",
+   "limit": "該成本結果限定原兩個場所與研究期間，不適用於其他組合。",
+   "path": "knowledge/research/failures.md#note-cost_reversal"
+  },
+  "note.equal_extremes": {
+   "title": "等高點附近一定藏有停損單嗎？",
+   "status": "UNTESTED",
+   "text": "以事前容差把多個已確認高點合併成價帶，只記錄可能引起關注的位置。再分別記錄刺穿後收回、越過後留在外側和完全沒有觸及。",
+   "limit": "逐點放寬容差直到涵蓋事後高點，或把流動性誘導當作已查證的行為。",
+   "path": "knowledge/research/market.md#note-equal_extremes"
+  },
+  "note.funding_estimate": {
+   "title": "預估費率與實際帳單",
+   "status": "UNTESTED",
+   "text": "封存決策當時預估，逐期核對結算結果。",
+   "limit": "只存最終費率無法驗證早期預估。",
+   "path": "knowledge/research/failures.md#note-funding_estimate",
+   "data": {
+    "access": "FORWARD",
+    "what": "未平倉量、資金費率",
+    "note": "幣安官方的未平倉量只有最近一個月。"
+   }
+  },
+  "note.funding_payer": {
+   "title": "資金費由哪一方負擔",
+   "status": "REFERENCE",
+   "text": "正費率由多付空的約定下，多方現金流為負名目金額乘費率。",
+   "limit": "帳戶收支已有正負號時不能再次反轉。",
+   "path": "knowledge/research/risk.md#note-funding_payer",
+   "data": {
+    "access": "FORWARD",
+    "what": "未平倉量、資金費率",
+    "note": "幣安官方的未平倉量只有最近一個月。"
+   }
+  },
+  "note.gap_stress": {
+   "title": "黑天鵝時跳過停損，帳面風險會差多少？",
+   "status": "REFERENCE",
+   "text": "分開觸發價、首個可成交報價與實際成交均價。假設連續報價中斷、深度蒸發及相關部位同時承壓，逐項改變一個條件，再做聯合壓力測試。情境幅度不代表發生機率。",
+   "limit": "設定保護價不等於該價位有足量對手單。",
+   "path": "knowledge/research/risk.md#note-gap_stress"
+  },
+  "note.grid_inventory": {
+   "title": "網格配對賺錢，整體資產也增加了嗎？",
+   "status": "REFERENCE",
+   "text": "等差網格每格固定價差，等比網格每格固定比例。追蹤每一格實際配對、剩餘庫存與可用現金。比較起訖總權益時，尚未出售的數量按同一時點估值。",
+   "limit": "未按可退出價格重估庫存時，配對收益無法代表整體權益。",
+   "path": "knowledge/research/execution.md#note-grid_inventory"
+  },
+  "note.grid_lock": {
+   "title": "網格獲利，為什麼沒有通過比較？",
+   "status": "RECORDED",
+   "text": "BTC、ETH 的動態網格五年報酬 +362.0%，持有對照為 +494.2%。網格最大回撤為 74.5%。",
+   "limit": "不能省略持有對照與實際回撤，只引用網格正報酬。",
+   "path": "knowledge/research/failures.md#note-grid_lock"
+  },
+  "note.habit_clean_cross": {
+   "title": "怎樣才算乾淨的假突破？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 的定義是收盤穿過重要價位，很快又收回另一側，中間沒有回測或來回磨蹭。快和乾淨都要先換成數字。",
+   "limit": "先看到後來下跌，才說這次穿越很乾淨。",
+   "path": "knowledge/research/market.md#note-habit_clean_cross"
+  },
+  "note.habit_exit_regime": {
+   "title": "趨勢盤和盤整盤該用同一種出場嗎？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 在趨勢用移動停損，在盤整用固定目標。他也不會自動把停損移到成本價，因為價格常回頭碰重要價位。",
+   "limit": "出場後才決定這次是趨勢還是盤整。",
+   "path": "knowledge/research/risk.md#note-habit_exit_regime"
+  },
+  "note.habit_news_reaction": {
+   "title": "利多出來卻不漲，代表什麼？",
+   "status": "UNTESTED",
+   "text": "GCR 的貼文整理提到，市場對消息的反應比消息本身重要。先找同類消息平常的漲跌，再看這次差多少。內容是別人轉述。",
+   "limit": "只找事後下跌的利多，沒有統計利多不漲後又上漲的次數。",
+   "path": "knowledge/research/market.md#note-habit_news_reaction"
+  },
+  "note.habit_no_retest": {
+   "title": "強勢突破不回測，等回測會錯過多少？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 說大盤整後的第一段常常不給回測，強趨勢時他把橫盤當成回檔，並優先挑比比特幣強的幣。要把直接進場和等回測分開統計。",
+   "limit": "只拿後來大漲的突破當例子，沒有列出同時期失敗的突破。",
+   "path": "knowledge/research/execution.md#note-habit_no_retest"
+  },
+  "note.habit_one_side": {
+   "title": "單邊行情時，兩邊掛單為什麼只成交一邊？",
+   "status": "UNTESTED",
+   "text": "一篇批評指出，下跌時買單一直成交、賣單碰不到，部位就越積越多。那只是推論，沒有附測試，所以先當待驗證的風險。",
+   "limit": "回測假設兩邊都會成交，讓部位看起來一直是零。",
+   "path": "knowledge/research/execution.md#note-habit_one_side"
+  },
+  "note.habit_scale_against": {
+   "title": "逆勢小量加碼，勝率高就安全嗎？",
+   "status": "UNTESTED",
+   "text": "第三方統計 AOA 的公開紀錄，說他多半在價格不利時小量加碼，勝率高，但平均虧損比平均獲利大，獲利也集中在少數日子。",
+   "limit": "沒有下載原始紀錄重算，就把第三方統計當成已經核對的事實。",
+   "path": "knowledge/research/risk.md#note-habit_scale_against"
+  },
+  "note.habit_time_stop": {
+   "title": "假突破的單子拖太久，要不要先出場？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 認為這類單子應該很快反轉，拖太久就表示看法可能錯了。先固定幾根 K 線內要有反應，到時間沒有就出場。",
+   "limit": "看完結果才挑剛好最好的根數，或把後來會賺的單子也算成應該提早走。",
+   "path": "knowledge/research/risk.md#note-habit_time_stop"
+  },
+  "note.habit_two_hands": {
+   "title": "八成做長線、兩成做短線，有什麼代價？",
+   "status": "UNTESTED",
+   "text": "2140 的 Sam 說他把大部分資產放在大行情，小部分做震盪，再用短線淨利回補長線。上漲時會少賺，下跌時短線也補不了長線的虧損。",
+   "limit": "只報短線勝率，沒有把長線的虧損算進來。",
+   "path": "knowledge/research/risk.md#note-habit_two_hands"
+  },
+  "note.habit_weekend": {
+   "title": "虧損的部位不過週末，在全年無休的幣圈怎麼用？",
+   "status": "UNTESTED",
+   "text": "Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天虧損也先砍，而且獲利後不加碼。幣圈沒有休市，只能改成固定時間檢查。",
+   "limit": "把期貨市場的週末跳空直接套到沒有休市的幣圈。",
+   "path": "knowledge/research/risk.md#note-habit_weekend"
+  },
+  "note.limit_life": {
+   "title": "價格碰到限價就算成交嗎？",
+   "status": "REFERENCE",
+   "text": "把限價和高低價換成整數跳動單位。教材用收盤價上下各半個 ATR、至少一跳作為距離。買單看下一根低點是否嚴格低於掛價，賣單看高點是否嚴格高於掛價。",
+   "limit": "一根棒內價格穿越限價仍無法交代自己在隊列的位置。",
+   "path": "knowledge/research/execution.md#note-limit_life"
+  },
+  "note.liq_direction": {
+   "title": "怎麼把流動性說成寬鬆、收緊或看不出來？",
+   "status": "UNTESTED",
+   "text": "先固定看 13 週的變化。淨流動性增加而且美元走弱，標成寬鬆。兩者都相反，標成收緊。其他情況一律標成看不出來。",
+   "limit": "看到幣價漲了才選有利的週數，或把看不出來硬分成寬鬆。",
+   "path": "knowledge/research/market.md#note-liq_direction",
+   "data": {
+    "access": "HISTORY",
+    "what": "聯準會資產、財政部帳戶、逆回購",
+    "note": "每週四才公布，逆回購單位不同。"
+   }
+  },
+  "note.liq_release": {
+   "title": "每週的流動性資料，最早哪一天能用？",
+   "status": "REFERENCE",
+   "text": "資料記到星期三，聯準會在星期四下午四點半左右公布。回測時要用公布時間，不是用資料日期。",
+   "limit": "用星期三的日期對齊同一天的幣價。",
+   "path": "knowledge/research/validation.md#note-liq_release",
+   "data": {
+    "access": "HISTORY",
+    "what": "聯準會資產、財政部帳戶、逆回購",
+    "note": "每週四才公布，逆回購單位不同。"
+   }
+  },
+  "note.liq_units": {
+   "title": "三個流動性數字的單位一樣嗎？",
+   "status": "REFERENCE",
+   "text": "聯準會資產與財政部帳戶以百萬美元表示，逆回購以十億美元表示。相減前要先換成同一個單位。",
+   "limit": "圖上看起來合理就不查單位，逆回購很小時錯誤不容易發現。",
+   "path": "knowledge/research/validation.md#note-liq_units",
+   "data": {
+    "access": "HISTORY",
+    "what": "聯準會資產、財政部帳戶、逆回購",
+    "note": "每週四才公布，逆回購單位不同。"
+   }
+  },
+  "note.loss_budget": {
+   "title": "如何把停損距離換成可承受的部位？",
+   "status": "REFERENCE",
+   "text": "先標示交易假設失效的位置。線性商品每單位預估損失為進場與停損價差的絕對值乘合約乘數，再加費用與滑價準備。將損失預算除以每單位損失，依數量步長向下取整。",
+   "limit": "停損距離為零或數量低於可成交下限時，不能把公式結果直接取整放大。",
+   "path": "knowledge/research/risk.md#note-loss_budget"
+  },
+  "note.model_paired_controls": {
+   "title": "48 個選幣評分模型，如何避免只拿冠軍說故事？",
+   "status": "RECORDED",
+   "text": "2020 年 8 月至 2023 年 7 月，48 個模型中只有 19 個勝過自己的對照。最佳模型三年 ＋23.2%，其中一年 −4.4%。最佳隨機對照卻有 ＋353.0%。",
+   "limit": "用最好的隨機對照估計一般隨機選幣的預期收益，或把模型數當作獨立市場數。",
+   "path": "knowledge/research/failures.md#note-model_paired_controls"
+  },
+  "note.partial_fill": {
+   "title": "部分成交後還有多少數量可以退出？",
+   "status": "REFERENCE",
+   "text": "用委託編號與成交編號去重，分開記錄累計成交量、已撤量及剩餘掛單量。退出量以實際持倉為上限，撤單只釋放已確認撤掉的餘額。",
+   "limit": "把未確認撤銷的剩餘數量當成可重用資金會低估曝險。",
+   "path": "knowledge/research/execution.md#note-partial_fill"
+  },
+  "note.path_first_touch": {
+   "title": "只預測到期價格，能否知道停利和停損哪個先到？",
+   "status": "REFERENCE",
+   "text": "對每條有時間順序的預測路徑，從模擬成交之後尋找第一次碰上界、下界或到期。分別統計上界先到、下界先到、兩者皆未到與順序未知。只有終點分位數時不推斷先後。",
+   "limit": "只有平均路徑、只存終點，或同根雙觸卻沒有更細時間資料時，無法識別真實先後。",
+   "path": "knowledge/research/prediction.md#note-path_first_touch"
+  },
+  "note.price_tick": {
+   "title": "限價的最小跳動誤差",
+   "status": "REFERENCE",
+   "text": "以不突破買入上限為目標向下取價，賣出下限則向上取。",
+   "limit": "分段格距不能一律用固定小數位。",
+   "path": "knowledge/research/execution.md#note-price_tick"
+  },
+  "note.regime_axes": {
+   "title": "走勢有方向，波動就一定大嗎？",
+   "status": "REFERENCE",
+   "text": "把方向和波動拆開。以過去 20 根淨變動除以每根絕對變動之和，得到帶正負號的方向效率。另把 ATR 除以收盤，與同幣同週期先前的分位數比較。路徑長度為零或暖機不足就留空。",
+   "limit": "低方向性仍可能伴隨大幅來回震盪，不能當成低風險。",
+   "path": "knowledge/research/market.md#note-regime_axes"
+  },
+  "note.regime_decay": {
+   "title": "早期有效，換一段時間為什麼失效？",
+   "status": "RECORDED",
+   "text": "原有選幣排名模型在前 3 年都有獲利，未改版本的後 2 年卻分別為 −17.6% 及 −24.4%。這是另一套選幣研究，與限價教材分開。",
+   "limit": "年份間表現改變不代表已辨識單一失效原因。",
+   "path": "knowledge/research/failures.md#note-regime_decay"
+  },
+  "note.rej_breakout": {
+   "title": "買突破的做法，為什麼只有大漲那年賺錢？",
+   "status": "RECORDED",
+   "text": "日線突破三年是 +0.97%、−0.13%、−0.43%。放量突破是 +5.54%、−0.53%、−0.18%。趨勢線突破三年都賺，但合計只有 1.21%。",
+   "limit": "把趨勢線突破的三年獲利當成有效，忽略隨機進場約有一半至少一樣好。",
+   "path": "knowledge/research/failures.md#note-rej_breakout"
+  },
+  "note.rej_false_break": {
+   "title": "假突破後放空，比一般放空好，為什麼仍然不合格？",
+   "status": "RECORDED",
+   "text": "4 小時線兩年報酬的中位數是 −1.07% 和 −1.33%，扣成本前就沒有獲利。日線是 +0.03% 和 −0.21%。",
+   "limit": "把少虧寫成有效，或把做空的問題全部歸給成本。",
+   "path": "knowledge/research/failures.md#note-rej_false_break"
+  },
+  "note.rej_hedge_timing": {
+   "title": "挑時機做資金費率對沖，為什麼輸給一直對沖？",
+   "status": "RECORDED",
+   "text": "兩年合計 +5.13%，一直對沖的對照是 +6.31%。第一年 +4.23%，第二年只剩 +0.87%。",
+   "limit": "只說過了八項，沒有說沒過的是最重要的比較。",
+   "path": "knowledge/research/failures.md#note-rej_hedge_timing"
+  },
+  "note.rej_meanrev": {
+   "title": "跌深就買，為什麼多數在付手續費前就虧了？",
+   "status": "RECORDED",
+   "text": "派網 320 個幣種的均值回歸，4 小時線 12 個候選兩年都虧損，4 小時與日線所有候選在扣成本前就虧損。RSI 回升的 4 小時版本也是兩年都虧。",
+   "limit": "把跌深反彈的漂亮圖例當成反證，沒有算同條件失敗的次數。",
+   "path": "knowledge/research/failures.md#note-rej_meanrev"
+  },
+  "note.rej_new_short": {
+   "title": "放空新幣五年賺 187.7%，為什麼不合格？",
+   "status": "RECORDED",
+   "text": "五年有四年獲利，第四年虧 7.3%。那一年新幣 14 天漲跌的中位數是 −10.5%，平均卻是 +6.0%。最差一天虧 16.8%。",
+   "limit": "只用合計獲利說它有效，沒有提到門檻和單日虧損。",
+   "path": "knowledge/research/failures.md#note-rej_new_short"
+  },
+  "note.rej_rank_sides": {
+   "title": "買強幣、空弱幣，賺的到底是哪一邊？",
+   "status": "RECORDED",
+   "text": "依漲幅排名三年是 +39.8%、−9.3%、−18.2%，放空那邊三年都虧。依資金費率排名是 +87.4%、+1.6%、−2.7%，放空那邊也是三年都虧。",
+   "limit": "只看合計獲利，沒發現幾乎都來自 2020 年 8 月到 2021 年 7 月。",
+   "path": "knowledge/research/failures.md#note-rej_rank_sides"
+  },
+  "note.shared_exposure": {
+   "title": "不同幣種是否其實承擔同一項風險？",
+   "status": "UNTESTED",
+   "text": "按計價資產、主要市場因子、交易場所和擔保品分組。比較單筆風險合計、同向急跌和共同流動性枯竭時的資金需求。",
+   "limit": "同方向持倉背後的共同因子可能在壓力期間突然升高。",
+   "path": "knowledge/research/risk.md#note-shared_exposure"
+  },
+  "note.side_regression": {
+   "title": "LightGBM 的兩個分數要怎麼讀？",
+   "status": "REFERENCE",
+   "text": "公開範例把同一列特徵配上買、賣兩組淨報酬，各訓練一個迴歸器。用平方誤差說明時，後續的樹會根據先前預測的殘差修正估計。兩邊的數值單位都是報酬。",
+   "limit": "淨報酬的迴歸值沒有機率上下界，不能讀成方向命中率。",
+   "path": "knowledge/research/prediction.md#note-side_regression"
+  },
+  "note.stat_wilson": {
+   "title": "命中率的威爾遜區間（Wilson interval）",
+   "status": "REFERENCE",
+   "text": "反解二項比例的分數檢定，用修正中心與半寬避免極端命中率出現零寬區間。",
+   "limit": "大量同源訊號違反獨立二項試驗假設。",
+   "path": "knowledge/research/validation.md#note-stat_wilson"
+  },
+  "note.stop_cluster": {
+   "title": "停損密集區的穿價事件（Stop cascade）",
+   "status": "UNTESTED",
+   "text": "用事前局部極值作代理，記錄穿越後主動成交與回補，對照普通價位。",
+   "limit": "圖表不揭示未觸發的停損量，也不能證明獵殺意圖。",
+   "path": "knowledge/research/execution.md#note-stop_cluster"
+  },
+  "note.stop_race": {
+   "title": "停損觸發和強平的先後",
+   "status": "UNTESTED",
+   "text": "分別依觸發價、偵測時間與成交回報排序。",
+   "limit": "分鐘高低價無法確認兩個事件的順序。",
+   "path": "knowledge/research/failures.md#note-stop_race",
+   "data": {
+    "access": "FORWARD",
+    "what": "未平倉量、資金費率",
+    "note": "幣安官方的未平倉量只有最近一個月。"
+   }
+  },
+  "note.target_return": {
+   "title": "掛單沒成交，訓練資料要留嗎？",
+   "status": "REFERENCE",
+   "text": "以只等下一根的掛單為例，買向答案為退出價 ÷ 進場價 − 1 − 2f，賣向為 1 − 回補價 ÷ 進場價 − 2f。f 是每邊費率。確認未成交記 0，缺下一根資料或成交後仍未退出則保留未決。",
+   "limit": "必須先證實未成交，不能將結果未定的樣本當成零報酬。",
+   "path": "knowledge/research/prediction.md#note-target_return"
+  },
+  "note.unlock_liquidity": {
+   "title": "解鎖相當於幾日成交量",
+   "status": "UNTESTED",
+   "text": "可轉讓新增量除以前段可信現貨日量中位數。",
+   "limit": "可解鎖不代表實際出售。",
+   "path": "knowledge/research/market.md#note-unlock_liquidity",
+   "data": {
+    "access": "BACKGROUND",
+    "what": "解鎖日程",
+    "note": "只用來避開風險，不當進場理由。"
+   }
+  },
+  "note.unlock_supply": {
+   "title": "解鎖量會使可流通供給增加多少？",
+   "status": "REFERENCE",
+   "text": "保留公告發布、資料收到、原定及實際解鎖時間。分開計算解鎖量占原流通量的比例與完全稀釋估值（FDV）。記錄採用的總供給或最大供給口徑，另查歸屬限制與接收方。",
+   "limit": "尚未流通的代幣解鎖後可能繼續留在原地址。",
+   "path": "knowledge/research/market.md#note-unlock_supply",
+   "data": {
+    "access": "BACKGROUND",
+    "what": "解鎖日程",
+    "note": "只用來避開風險，不當進場理由。"
+   }
+  },
+  "note.walk_forward": {
+   "title": "如何分開訓練、選參與驗證？",
+   "status": "REFERENCE",
+   "text": "依時間向前移動。每輪只在訓練段估計縮放、缺值處理與模型，另用較晚的時段選參，鎖定後才評估再下一段。切點遇到未結束的標籤就剔除。",
+   "limit": "在後續窗口看過結果才回頭修改前一折，會污染前推比較。",
+   "path": "knowledge/research/validation.md#note-walk_forward"
+  },
+  "range_bounce.volume_sweep": {
+   "title": "箱緣帶量刺破後收回",
+   "status": "UNTESTED",
+   "text": "待驗證的變化版：箱緣放量刺破後收回。和假突破反向也很像，兩條的原版都測過不合格，這版多了放量和 15 分 K 確認。做多的寫法：箱體：前 20 根 1 小時 K 的高低點。進場：刺破下緣又收回，成交量至少是前 20 根中位數的 1.5 倍，再等 15 分 K 收過前一根高點。放量收在箱外就取消。出場：停損在刺破低點外。走到箱體中線先出一半，其餘在接近對側時出，最多 6 小時。靈感來自交易者 AOA 的訪談，出自專案收到的交易者研究報告，數字多是報告作者自訂，不是本人公開的參數，也沒有附成績。規則檔一次只看一個週期，也不支援分批出場，所以只記文字，程式不會算出這個變化版。",
+   "limit": "跌破區間低點。",
+   "path": "knowledge/entries/strategy/range_bounce.md"
+  },
+  "rectangle.two_part_exit": {
+   "title": "箱型突破分兩批出場",
+   "status": "UNTESTED",
+   "text": "待驗證的出場法：分兩批。靈感來自 Peter Brandt 2023 年的文件，這裡依專案收到的研究報告整理，沒有附成績。快單：用三日移動停損。先找創新高的那一天，收盤跌破那天的低點後，再跌破收盤日的低點才出場。做空相反。波段單：等型態高度推算的目標價。規則檔不支援分批出場，所以只記文字。",
+   "limit": "收盤回到箱子另一側的最後一個轉折之外。",
+   "path": "knowledge/entries/chart_pattern/rectangle.md"
+  },
+  "strategy.channel_breakout": {
+   "title": "通道突破（唐奇安）",
+   "status": "REJECTED",
+   "text": "收盤突破前 20 根的最高點或最低點。這是 crypto 現有的突破家族（20 或 55 根，可加放量），也是分析師小衝、大山和多個固定策略用的想法。做多在三種歷史上都測過，沒有任何一組參數通過。日線突破在 Binance 2020-08 到 2023-07 只有第一年賺。",
+   "limit": "突破後收盤回到通道內。假突破很常見。",
+   "path": "knowledge/entries/strategy/channel_breakout.md"
+  },
+  "strategy.failed_breakout": {
+   "title": "假突破反向",
+   "status": "REJECTED",
+   "text": "收盤突破最近的波段高點，但 5 根內又收回高點之下，就放空；跌破低點又收回來就做多。分析師小疑用的想法。crypto 測過放空：4 小時線扣成本前就虧，日線第二年虧。做多方向沒測過，是照鏡像補的。",
+   "limit": "收盤再次站上那個波段高點。",
+   "path": "knowledge/entries/strategy/failed_breakout.md"
+  },
+  "strategy.funding_overheat": {
+   "title": "資金費率過熱反轉",
+   "status": "UNTESTED",
+   "text": "最近 3 天的資金費率高過前 90 天裡 95% 的時候，而且多方在付錢，3 根內收盤又跌破 EMA20，就看跌。相反看漲。",
+   "limit": "強勢趨勢裡費率可以高好幾週，價格照漲。",
+   "path": "knowledge/entries/strategy/funding_overheat.md"
+  },
+  "strategy.overheat_breakdown": {
+   "title": "暴漲後等跌破才做空",
+   "status": "UNTESTED",
+   "text": "用日線。先看價格離 20 日均線的百分比（乖離率）有多反常：比平常高 2 個標準差算過熱，3 個算極端。過熱之後，收盤跌破前一根低點才算反轉候選。「平常」看最近 60 根、過熱後 5 根內有效，這兩個數字是本專案補的。",
+   "limit": "跌破後又站回去，變成假跌破。空單被迫回補時，暴漲的幣可能再漲一倍。",
+   "path": "knowledge/entries/strategy/overheat_breakdown.md"
+  },
+  "strategy.range_bounce": {
+   "title": "區間邊緣反彈",
+   "status": "REJECTED",
+   "text": "價格原本在前 20 根區間最低的 20% 裡，收盤回到這一區上方；放空相反。分析師阿彈用的想法。做多在 BTC、ETH、SOL 的 4 小時線沒通過，日線測了兩批，扣成本前就虧。",
+   "limit": "跌破區間低點。",
+   "path": "knowledge/entries/strategy/range_bounce.md"
+  }
+ }
+}
