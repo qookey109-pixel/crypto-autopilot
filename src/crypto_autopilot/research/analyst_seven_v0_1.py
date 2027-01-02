@@ -796,19 +796,18 @@ class Account:
         fee = size * price * self.cost
         self.cash -= fee
         if name not in self.held:
+            # A result is measured against the whole plan. Against the filled shares alone, a gain
+            # that only one share caught would look larger than a loss that hit them all.
+            whole = sum(planned * self.analyst.unit_risk(share.limit, [share]) / share.share
+                        for planned, share in zip(order.sizes, plan.parts, strict=True))
             self.held[name] = Position(
                 plan, at_ms, price, 0.0, [0.0] * len(plan.parts), [p.stop for p in plan.parts],
-                0.0, plan.parts[0].stop, price=price, times=order.times)
+                whole, plan.parts[0].stop, price=price, times=order.times)
         held = self.held[name]
         held.entry = (held.entry * held.size + price * size) / (held.size + size)
         held.quantity += size
         held.left[part] += size
         held.fees += fee
-        # A grid that buys the same share again still risks it only once.
-        if part not in (filled := held.marks.setdefault("filled", set())):
-            filled.add(part)
-            held.risk_usd += size * self.analyst.unit_risk(price, [plan.parts[part]]) / plan.parts[
-            part].share
         held.marks["filled_ms"] = at_ms
 
     def cancel(self, coin: str) -> None:

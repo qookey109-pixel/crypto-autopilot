@@ -578,6 +578,8 @@ def test_a_ladder_never_loses_more_than_its_plan(side: int) -> None:
 def test_a_ladder_keeps_only_what_was_filled_and_stops_waiting_after_an_exit() -> None:
     book = ladder([(101, 101, 99.5, 100), (100, 103.5, 100, 103), (103, 103, 95, 96), (96,) * 4])
     (trade,) = book.closed
+    # One share of three gained 3 where the plan risked 6, 5 and 4, so 0.2 and not 0.5.
+    assert trade["r"] == pytest.approx(trade["netPnlUsd"] / 50, abs=0.01) and 0.1 < trade["r"] < 0.25
     assert [row["reason"] for row in trade["exits"]] == ["target"] and trade["netPnlUsd"] > 0
     assert not book.held and not book.orders and book.unfilled == 0
     touched = ladder([(101, 101, 100, 100.5), (100.5, 104, 100, 103)])
