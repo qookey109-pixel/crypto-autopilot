@@ -80,3 +80,12 @@ way. A price below zero now becomes the smallest possible price, which is not re
 or the time ends the trade. No number of a rule changed. The program refuses an order with a stop
 or target on the wrong side, and every result counts them in `ordersWithImpossiblePrices`, which
 must be 0. The corrected result has another identity and is the one to read.
+
+## The average of orders in shares
+
+Until result `ce42298cc59dc245` the result of a trade was divided by the risk of the shares that
+were filled. A small win of one share and a loss of all shares then counted the same, and the
+average looked better than the account. Every later result divides by the risk of the whole plan.
+This touches the ladders of AOA and 2140 Sam and the grid of Sam. It changes no order and no
+account. Every later result also gives the fees, the funding and the result before both for each
+method of an account.

@@ -186,21 +186,24 @@ class TrendBox(seven.LongBox):
     """The 70-day box with the exits for trades that do not work, and optionally a prior trend."""
 
     def day_plan(self, coin: Coin, side: int, day: int) -> Plan | None:
-        before = self.rules.get("trend_days")
-        if before:
-            daily, first = coin.side(side, DAY_BARS), day - self.rules["box_days"]
-            if first < before:
-                return None
-            high, low = max(daily.high[first:day]), min(daily.low[first:day])
-            # The move into the box must be at least as large as the box.
-            if low - min(daily.low[first - before:first]) < high - low:
-                return None
-        plan = super().day_plan(coin, side, day)
-        daily, edge = coin.side(side, DAY_BARS), day - self.rules["box_days"]
-        # A close just beyond the box does not count yet.
-        if plan and daily.close[day] < max(daily.high[edge:day]) + (
-                self.rules["breakout_atr"] * daily.atr[day]):
+        """The shortest box that ends today. Without other lengths there is one."""
+        for days in self.rules.get("box_lengths", (self.rules["box_days"],)):
+            plan = self.box_plan(coin, side, day, days) if day >= days else None
+            if plan:
+                return plan
+        return None
+
+    def box_plan(self, coin: Coin, side: int, day: int, days: int) -> Plan | None:
+        before, daily, first = self.rules.get("trend_days"), coin.side(side, DAY_BARS), day - days
+        high, low = max(daily.high[first:day]), min(daily.low[first:day])
+        # The move before the box must be at least as large as the box, so the box gives back no
+        # more than half of the whole move.
+        if before and (first < before or low - min(daily.low[first - before:first]) < high - low):
             return None
+        # A close just beyond the box does not count yet.
+        if daily.close[day] < high + self.rules["breakout_atr"] * daily.atr[day]:
+            return None
+        plan = self.box(coin, side, day, days)
         return plan and replace(plan, pattern_ms=plan.at_ms)
 
     def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
