@@ -155,22 +155,23 @@ def _together(number: int) -> tuple[str, list[float], dict[str, Any]]:
         indexes = check.universe(pieces, month, config["coins"]["per_month"])
         return [(index, replace(plan, order=method["order"])) for method in its_methods
                 for index, plan in _orders(method["ruleId"], indexes, month)]
-    about = {"trades": 0, "liquidations": 0, "byMethod": defaultdict(lambda: [0, 0.0])}
+    about = {"trades": 0, "liquidations": 0}
+    by_method: dict[str, Counter[str]] = defaultdict(Counter)
 
     def sink(trades: list[dict[str, Any]]) -> None:
         for trade in trades:
             about["trades"] += 1
             about["liquidations"] += trade["exitReason"] == "liquidation"
-            row = about["byMethod"][trade["play"]]
-            row[0] += 1
-            row[1] += trade["netPnlUsd"]
+            by_method[trade["play"]].update(
+                trades=1, **{name: trade[name] for name in ("netPnlUsd", "feesUsd", "fundingUsd")})
     _, days = check.replay(
         entry, orders, check.Lanes(window, 32), config=STATE["seven"], cost=STATE["cost"],
         start_ms=utc_ms(config["periods"]["check_start_utc"]), end_ms=STATE["end"],
         facts=STATE["facts"], sink=sink)
     return entry["id"], days, {**about, "byMethod": {
-        name: {"trades": count, "netPnlUsd": round(money, 2)}
-        for name, (count, money) in about["byMethod"].items()}}
+        name: {key: round(value, 2) for key, value in {**row, "beforeCostsUsd": sum(
+            row[key] for key in ("netPnlUsd", "feesUsd", "fundingUsd"))}.items()}
+        for name, row in by_method.items()}}
 
 
 def hold_bitcoin(piece: check.Piece, capital: float, cost: float, start: int, end: int) -> list[float]:
