@@ -2110,7 +2110,7 @@ Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天�
 
 **待驗證假說** · [回導讀](paths.md#path-trade_habits)
 
-漲一倍時賣掉一部分拿回本金，剩下的繼續抱。Q 的研究文件提到 2140 的直播有這個章節，但沒有取得逐字內容。文件裡的比例是一位受訪者自己調整的：虧 10% 停損、漲 75% 保本、漲 100% 賣一半，不是 Sam 的規則。
+2140 的 Sam 在 2024 年 3 月說，先用移動停損整筆出場，獲利達兩倍才把錢分成買回舊幣、買新幣和收回本金。2026 年 12 月改說漲兩倍以上先拿回一半，剩下的續抱。另一位受訪者的版本是虧 10% 停損、漲 75% 保本、漲 100% 賣一半。三種要分開測。
 
 > 計算示例｜花 1,000 元買 100 枚，漲到每枚 20 元，賣 50 枚扣 0.1% 手續費收回 999 元，還差 1 元才回本。同時另有 6 個幣沒翻倍，各虧 10%，共虧 600 元，剩下的 50 枚要再賣到 601 元以上，全部加起來才賺錢。
 
@@ -2118,7 +2118,7 @@ Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天�
 
 **判讀限制**　只看翻倍的幣，或把剩下的部位當成零成本，忽略它回跌也是虧損。
 
-延伸查閱　[分批停利測試，澳洲股票](https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work) · [Odean 處分效果研究](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf)
+延伸查閱　[2140 Sam｜2024-03-23 直播，淨利幣段落](https://www.youtube.com/watch?v=sbkL-wHR4YU) · [2140 Sam｜2026-12-26 直播，逐字稿整理](https://youtu.be/kB3sGC6ePqI) · [分批停利測試，澳洲股票](https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work) · [Odean 處分效果研究](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf)
 
 <a id="note-habit_cover_most"></a>
 
@@ -2183,3 +2183,67 @@ BitMEX 約 2017 年的文章提到，可以在市場極度緊張時建立收租�
 **判讀限制**　用最大溢價那一天當進場點，或忽略溢價擴大時合約那邊要補的保證金。
 
 延伸查閱　[BitMEX｜期貨溢價的波動，約 2017 年](https://www.bitmex.com/blog/bitcoin-basis-volatility) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+<a id="note-ratio_ladder"></a>
+
+## 小幣從最低點漲上來，怎麼分兩次買、分三次賣？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 的做法是從歷史高點畫到歷史低點。0.236 以下先買一半，碰到 0.382 後回到 0.236 再買另一半。0.618、0.786、1 各賣一次，收盤連續跌破兩條線就全部賣出。
+
+> 計算示例｜高點 1 元、低點 0.2 元，0.236 在 0.3888 元。第二筆買在這裡，停損放在低點到這條線的 0.618，也就是 0.3167 元，約虧 18.55%。
+
+**核對方式**　他說牛市很少連續跌破兩條線，但沒有給統計，要自己數。破新低就要重畫，已經下架的幣也要算。
+
+**判讀限制**　只挑後來漲上去的幣，或價格走完才選畫線的高低點。
+
+延伸查閱　[2140 Sam｜2026-12-26 直播，逐字稿整理](https://youtu.be/kB3sGC6ePqI) · [費波納契回撤](../entries/indicator/fibonacci_retracement.md)
+
+<a id="note-ratio_giveback"></a>
+
+## 已經賺錢的部位，停損跟著 0.618 往上移好嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 從自己的成本價畫到目前最高點。原本那筆的停損放在 0.5，也就是獲利吐回一半就走。一直上漲時，停損跟著 0.618 往上移，整理後再創新高就改到 0.786。
+
+> 計算示例｜成本 100、最高 200，0.618 在 161.8，0.5 在 150。最高到 300 時，0.618 上移到 223.6。
+
+**核對方式**　和固定停利、ATR 移動停損用同一批進場比較。逐字稿分不出加碼和停損是不是同一次畫線，不能混用。
+
+**判讀限制**　用最後的最高點回頭畫線，讓出場看起來剛好賣在高處。
+
+延伸查閱　[2140 Sam｜2026-12-12 直播，逐字稿整理](https://youtu.be/ZtRNczJrVxw) · [費波納契回撤](../entries/indicator/fibonacci_retracement.md)
+
+<a id="note-ratio_short_out"></a>
+
+## 空單快到目標時，先出多少、留多少？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 分兩次時，走到目標距離的 0.786 先出七到八成，到 1 全部出場。沒到 1 就反彈，再碰到 0.786 時全出。分三次時，最後兩成等價格拉回 1 才出。
+
+> 計算示例｜100 放空、目標 80，0.786 在 84.28。先出 75%、到 80 出完，平均賺 16.79。沒到 80 就反彈而全在 84.28 出場，賺 15.72。
+
+**核對方式**　和全部等到目標、全部在 0.786 出場用同一批空單比較。資金費和分批的手續費都要算。
+
+**判讀限制**　看到反彈後才決定這次要分兩次還是三次。
+
+延伸查閱　[2140 Sam｜2026-11-07 直播，逐字稿整理](https://youtu.be/wVW91TjYxr0) · [等距下跌](../entries/chart_pattern/measured_move_down.md)
+
+<a id="note-shape_neck_stop"></a>
+
+## 頭肩底的停損放在頸線，會不會太近？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 多半守頸線或右肩低點。停損放在頸線，每筆虧得少，但價格常常回踩頸線，所以更容易先被掃出場。
+
+> 計算示例｜101 買、目標 120。停損 99 時賺賠比 9.5，停損 89 時約 1.58。若勝率從 45% 掉到 10%，每筆期望值會從 0.16 倍風險降到 0.05 倍。
+
+**核對方式**　同一批頭肩底分別用兩種停損，記錄回踩頸線後又漲上去的比例。
+
+**判讀限制**　只比較賺賠比，沒有放進被掃出場的次數。
+
+延伸查閱　[2140 Sam｜2026-07-04 直播，逐字稿整理](https://youtu.be/QSlATXSBsf8) · [頭肩底](../entries/chart_pattern/head_shoulders_bottom.md)

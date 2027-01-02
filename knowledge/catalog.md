@@ -4,7 +4,7 @@
 
 [回知識庫](README.md) · [標籤原檔](tags.json) · [目錄資料](catalog.json)
 
-共 942 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
+共 952 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
 
 ## 依用途
 
@@ -13,9 +13,9 @@
 | 用途 | 筆數 |
 | --- | ---: |
 | 判斷行情 | 116 |
-| 進場 | 280 |
-| 出場 | 186 |
-| 風險控制 | 169 |
+| 進場 | 286 |
+| 出場 | 192 |
+| 風險控制 | 170 |
 | 測試與成交 | 233 |
 | 讀懂資料 | 191 |
 
@@ -23,7 +23,7 @@
 
 | 狀態 | 筆數 |
 | --- | ---: |
-| 待驗證 | 331 |
+| 待驗證 | 341 |
 | 測過，不合格 | 13 |
 | 已有測試結論 | 20 |
 | 背景知識，不需要測 | 583 |
@@ -96,6 +96,7 @@
 | [詐騙與授權風險](research/paths.md#path-scam_check) | 風險控制 | 3 | 0 | 0 |
 | [免費資料從哪裡來](research/paths.md#path-free_data) | 讀懂資料 | 4 | 0 | 0 |
 | [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 1 | 17 | 0 |
+| [用比例線和型態分批進出](research/paths.md#path-ratio_plays) | 進場、出場 | 0 | 10 | 0 |
 | [其他淘汰的做法](research/paths.md#path-rejected_ideas) | 測試與成交 | 0 | 0 | 10 |
 | [基本條目](research/paths.md#path-basics) | 測試與成交 | 37 | 12 | 4 |
 
@@ -165,6 +166,16 @@
 - [網格獲利，為什麼沒有通過比較？](research/failures.md#note-grid_lock)　測試與成交，已有測試結論
 - [八成做長線、兩成做短線，有什麼代價？](research/risk.md#note-habit_two_hands)　風險控制，待驗證
 - [翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？](research/risk.md#note-habit_net_coins)　出場、風險控制，待驗證
+- [小幣從最低點漲上來，怎麼分兩次買、分三次賣？](research/risk.md#note-ratio_ladder)　進場、出場，待驗證
+- [第一次突破不買，等第二次突破才買，會比較好嗎？](research/execution.md#note-ratio_second_break)　進場，待驗證
+- [已經賺錢的部位，停損跟著 0.618 往上移好嗎？](research/risk.md#note-ratio_giveback)　出場，待驗證
+- [空單快到目標時，先出多少、留多少？](research/risk.md#note-ratio_short_out)　出場，待驗證
+- [兩段跌幅差不多長時，哪裡可以買、哪裡算看錯？](research/market.md#note-ratio_equal_legs)　進場、出場，待驗證
+- [三角收斂的目標，要量最寬處還是開口處？](research/market.md#note-shape_open_height)　出場，待驗證
+- [頭肩底的停損放在頸線，會不會太近？](research/risk.md#note-shape_neck_stop)　出場、風險控制，待驗證
+- [突破先買一半，回踩守住再買另一半，划算嗎？](research/execution.md#note-shape_half_retest)　進場，待驗證
+- [喇叭形來回洗人，要等到什麼時候才做？](research/market.md#note-shape_broad_wait)　進場，待驗證
+- [底背離連續出現好幾次，會比第一次可靠嗎？](research/prediction.md#note-shape_repeat_divergence)　進場，待驗證
 
 反例，專案測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)、[假突破後放空，比一般放空好，為什麼仍然不合格？](research/failures.md#note-rej_false_break)
 

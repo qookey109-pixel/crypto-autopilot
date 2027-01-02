@@ -6,7 +6,7 @@
 
 [真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
 
-共 666 筆研究條目。65 個主題收錄 613 筆，另有 53 筆基本條目。
+共 676 筆研究條目。66 個主題收錄 623 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -78,6 +78,7 @@
 - [詐騙與授權風險](#path-scam_check)（3 筆）
 - [免費資料從哪裡來](#path-free_data)（4 筆）
 - [交易者常用的進出場習慣](#path-trade_habits)（18 筆）
+- [用比例線和型態分批進出](#path-ratio_plays)（10 筆）
 - [其他淘汰的做法](#path-rejected_ideas)（10 筆）
 - [基本條目](#path-basics)（53 筆）
 
@@ -1513,6 +1514,29 @@
 - [指標和持倉方向相反時，先收一部分有用嗎？](risk.md#note-habit_divergence_trim)　待驗證假說
 - [連續虧損時把單筆風險調小，會改善結果嗎？](risk.md#note-habit_losing_shrink)　待驗證假說
 - [只在溢價極端時才收租，會比一直做好嗎？](risk.md#note-habit_extreme_basis)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-ratio_plays"></a>
+
+## 用比例線和型態分批進出
+
+先畫好一段漲跌的比例線，再決定哪裡買一部分、哪裡停損、哪裡賣一部分。
+
+**判讀限制**　來自 2140 的 Sam 在 2026 年下半年直播的逐字稿，語音辨識有錯字，也看不到圖上的畫線。全部沒有測過，也沒有統計。
+
+> 教學情境｜同一段漲跌，有人從最高點畫，有人從成本價畫，同樣叫 0.618 卻是不同價格，所以畫線的起點要先寫下來。
+
+- [小幣從最低點漲上來，怎麼分兩次買、分三次賣？](risk.md#note-ratio_ladder)　待驗證假說
+- [第一次突破不買，等第二次突破才買，會比較好嗎？](execution.md#note-ratio_second_break)　待驗證假說
+- [已經賺錢的部位，停損跟著 0.618 往上移好嗎？](risk.md#note-ratio_giveback)　待驗證假說
+- [空單快到目標時，先出多少、留多少？](risk.md#note-ratio_short_out)　待驗證假說
+- [兩段跌幅差不多長時，哪裡可以買、哪裡算看錯？](market.md#note-ratio_equal_legs)　待驗證假說
+- [三角收斂的目標，要量最寬處還是開口處？](market.md#note-shape_open_height)　待驗證假說
+- [頭肩底的停損放在頸線，會不會太近？](risk.md#note-shape_neck_stop)　待驗證假說
+- [突破先買一半，回踩守住再買另一半，划算嗎？](execution.md#note-shape_half_retest)　待驗證假說
+- [喇叭形來回洗人，要等到什麼時候才做？](market.md#note-shape_broad_wait)　待驗證假說
+- [底背離連續出現好幾次，會比第一次可靠嗎？](prediction.md#note-shape_repeat_divergence)　待驗證假說
 
 [回主題目錄](#topics)
 

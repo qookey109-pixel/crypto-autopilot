@@ -3600,6 +3600,65 @@
       ]
     },
     {
+      "id": "ratio_plays",
+      "title": "用比例線和型態分批進出",
+      "focus": "先畫好一段漲跌的比例線，再決定哪裡買一部分、哪裡停損、哪裡賣一部分。",
+      "scope": "來自 2140 的 Sam 在 2026 年下半年直播的逐字稿，語音辨識有錯字，也看不到圖上的畫線。全部沒有測過，也沒有統計。",
+      "example": "教學情境｜同一段漲跌，有人從最高點畫，有人從成本價畫，同樣叫 0.618 卻是不同價格，所以畫線的起點要先寫下來。",
+      "items": [
+        {
+          "topic": "ratio_ladder",
+          "evidence": "hypothesis",
+          "invalid_if": "只挑後來漲上去的幣，或價格走完才選畫線的高低點。"
+        },
+        {
+          "topic": "ratio_second_break",
+          "evidence": "hypothesis",
+          "invalid_if": "只用兩次成功的例子就說有效，或沒有二次突破時改用別的買點。"
+        },
+        {
+          "topic": "ratio_giveback",
+          "evidence": "hypothesis",
+          "invalid_if": "用最後的最高點回頭畫線，讓出場看起來剛好賣在高處。"
+        },
+        {
+          "topic": "ratio_short_out",
+          "evidence": "hypothesis",
+          "invalid_if": "看到反彈後才決定這次要分兩次還是三次。"
+        },
+        {
+          "topic": "ratio_equal_legs",
+          "evidence": "hypothesis",
+          "invalid_if": "反彈高點還沒確認就先畫第二段，或跌破後換一組高低點重畫。"
+        },
+        {
+          "topic": "shape_open_height",
+          "evidence": "hypothesis",
+          "invalid_if": "看完走勢才決定哪裡算開口。開口的畫法要看圖，逐字稿沒有寫清楚。"
+        },
+        {
+          "topic": "shape_neck_stop",
+          "evidence": "hypothesis",
+          "invalid_if": "只比較賺賠比，沒有放進被掃出場的次數。"
+        },
+        {
+          "topic": "shape_half_retest",
+          "evidence": "hypothesis",
+          "invalid_if": "只算有回踩又漲上去的例子，忽略最會漲的那些通常沒有回踩。"
+        },
+        {
+          "topic": "shape_broad_wait",
+          "evidence": "hypothesis",
+          "invalid_if": "範圍一直擴大時，事後才說哪一個高點是整個範圍的邊界。"
+        },
+        {
+          "topic": "shape_repeat_divergence",
+          "evidence": "hypothesis",
+          "invalid_if": "只記最後成功的那一次，把前面失敗的背離改稱為還沒完成。"
+        }
+      ]
+    },
+    {
       "id": "rejected_ideas",
       "title": "其他淘汰的做法",
       "focus": "把測過不合格的想法依原因合併，查它在哪種行情失效，再看值不值得重測。",

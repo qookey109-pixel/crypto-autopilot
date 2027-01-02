@@ -1235,3 +1235,19 @@ P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央�
 延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢)
 
 相關紀錄　[九種長度合併後仍只在大漲時賺](reviews.md#reviews-rej_trend_nine) · [趨勢合併與專案結果](relations.md#relations-trend_tested)
+
+<a id="note-shape_repeat_divergence"></a>
+
+## 底背離連續出現好幾次，會比第一次可靠嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-ratio_plays)
+
+Sam 會看價格創新低而 RSI 墊高，常搭配 MACD 翻多。他也承認不知道第幾次才有效，RSI 跌破前低就算失效。
+
+> 計算示例｜第一次背離 30 次中 12 次上漲，是 40%。連續三次的只有 10 次，6 次上漲是 60%，但 95% 區間約 31% 到 83%，還不能說比較好。
+
+**核對方式**　每次背離要等低點確認後才算。一段下跌裡的多次背離是同一件事，統計時不能當成獨立樣本。
+
+**判讀限制**　只記最後成功的那一次，把前面失敗的背離改稱為還沒完成。
+
+延伸查閱　[2140 Sam｜2026-12-12 直播，逐字稿整理](https://youtu.be/ZtRNczJrVxw) · [相對強弱指標](../entries/indicator/rsi.md) · [MACD](../entries/indicator/macd.md)
