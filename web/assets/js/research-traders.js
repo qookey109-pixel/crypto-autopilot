@@ -8,7 +8,7 @@ const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
-  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天",
+  funding: "資金費率變低", liquidation: "合約被強制平倉", new_listing: "放空滿 14 天",
   losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變",
   liquidity_fell: "美元被抽走，全部賣出", lost_two_lines: "連破兩條線，全部賣出", break_failed: "跌破後又站回，認錯出場"
 };
@@ -139,7 +139,9 @@ function tradeStory(trade) {
   const result = `${paperUsd(trade.netPnlUsd, { signed: true })}（部位的 ${paperPercent(change, { signed: true })}）`;
   const parts = (trade.exits || []).slice(0, trade.exitedAtMs ? -1 : undefined).map(part =>
     `${formatTradeTime(part.atMs)}先以 ${number(part.price, 6)} 出場 ${number(part.share * 100, 0)}%（${paperLabel(TRADER_EXITS, part.reason)}）。`).join("");
-  return `${formatTradeTime(trade.enteredAtMs)}以 ${number(trade.entryPrice, 6)} ${side}，用了 ${paperUsd(trade.notionalUsd)}。${parts}`
+  const borrowed = trade.leverage ? `，其中押自己的 ${paperUsd(trade.ownMoneyUsd)}（${number(trade.leverage, 1)} 倍合約）${
+    trade.liquidationPrice ? `，強制平倉價 ${number(trade.liquidationPrice, 6)}` : ""}` : "";
+  return `${formatTradeTime(trade.enteredAtMs)}以 ${number(trade.entryPrice, 6)} ${side}，用了 ${paperUsd(trade.notionalUsd)}${borrowed}。${parts}`
     + (trade.exitedAtMs
       ? `${formatTradeTime(trade.exitedAtMs)}以 ${number(trade.exitPrice, 6)} 出場，原因是${paperLabel(TRADER_EXITS, trade.exitReason)}，淨損益 ${result}。`
       : `還沒出場，目前損益 ${result}。`);

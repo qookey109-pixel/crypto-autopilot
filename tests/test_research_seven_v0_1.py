@@ -221,7 +221,7 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
         assert row["equityUsd"] == pytest.approx(10_000 + total, abs=0.02)
         # A grid counts everything that it bought again, so only its others can be checked here.
         assert grid or all(
-            name.endswith("-main") or trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
+            "follows" in ENTRIES[name] or trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
     sides = {trade["side"] for trade in late["closed"]}
     assert sides == {"LONG"} if name in ("sam", "sam-once", "hayes", "hayes-main") else sides <= {"LONG", "SHORT"} and "LONG" in sides
 
@@ -923,7 +923,8 @@ def test_sam_sells_short_after_a_bounce_and_buys_back_in_two_parts() -> None:
 # The main accounts, which handle their money as the traders described ----------------------
 
 
-MAIN = [entry for entry in CONFIG["analysts"] if "follows" in entry]
+MAIN = [entry for entry in CONFIG["analysts"] if entry["id"].endswith("-main")]
+BORROWED = [entry for entry in CONFIG["analysts"] if "borrow" in entry.get("limits", {})]
 
 
 def test_every_analyst_has_one_main_account_with_the_same_methods() -> None:
@@ -991,6 +992,118 @@ def test_a_main_account_never_borrows(name: str, monkeypatch) -> None:
     monkeypatch.setattr(seven.Account, "accept", watched)
     simulate(name, START + 30 * DAY)
     assert 0 < max(most) <= 1.0 + 1e-9
+
+
+# Accounts with borrowed money ---------------------------------------------------------------
+
+
+def borrowing(rows, plan: seven.Plan, *, paid=0.0) -> tuple[seven.Account, seven.Order]:
+    """An account that may borrow three times its own money, with funding every eight hours."""
+    item = seven.Coin("X", traders.RunningSeries("X_USDT_PERP", candles(rows), tuple(
+        FundingPoint("X_USDT_PERP", FIRST + i * 8 * HOUR, paid) for i in range(60) if paid)),
+        0.1, 10**15)
+    book = account(item, "aoa")
+    book.limits = {**book.limits, "risk_per_plan": 0.5, "risk_of_all_plans": 1, "daily_loss": 1,
+                   "borrow": {"times": 3, "stop_within": 0.75, "plays": ["one"], "rates": {"X": 0.02}}}
+    order = book.accept(plan, rows[0][0])
+    book.enter(order, FIRST, rows[0][0], order.quantities)
+    for bar in item.candles:
+        book.step(bar.time_ms, ())
+    return book, order
+
+
+def market_plan(side: int, stop: float, play="one") -> seven.Plan:
+    return seven.Plan(FIRST, "X", side, (seven.Part(1.0, stop, 100 + side * 99),),
+                      leaves_ms=FIRST + 50 * DAY, rank=1, play=play)
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_the_stop_comes_well_before_the_exchange_takes_the_position(side: int) -> None:
+    times = []
+    for away in (1, 5, 10, 20, 25, 30, 40, 60, 80):
+        book, order = borrowing([(100, 100, 100, 100)], market_plan(side, 100 - side * away))
+        position, rate = book.held["X"], 0.02
+        times.append(order.times)
+        assert 1 <= order.times <= 3
+        # Three times the money for the same share of the account.
+        assert order.quantities[0] * 100 / order.times == pytest.approx(2_000, rel=0.02) or away > 20
+        if order.times == 1:
+            assert book.taken_at(position) is None
+            continue
+        taken, gone = book.taken_at(position)
+        assert away <= 0.75 * abs(100 - taken) + 1e-6
+        # What is left there is just the share that the exchange asks for.
+        own = 100 / order.times + side * (taken - 100)
+        assert own == pytest.approx(rate * taken) and side * gone < side * taken
+    assert times == sorted(times, reverse=True) and times[0] == 3 and times[-1] == 1
+    # A method that the trader does not borrow for uses its own money only.
+    assert borrowing([(100, 100, 100, 100)], market_plan(side, 99, "other"))[1].times == 1
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_a_jump_beyond_the_last_price_loses_the_own_money_and_no_more(side: int) -> None:
+    jump = 100 - side * 60
+    book, order = borrowing([(100, 100, 100, 100), (jump,) * 4], market_plan(side, 100 - side * 10))
+    trade, = book.closed
+    own = order.quantities[0] * 100 / 3
+    assert trade["exitReason"] == "liquidation" and trade["leverage"] == 3
+    assert trade["ownMoneyUsd"] == pytest.approx(own, abs=0.01)
+    assert trade["netPnlUsd"] + trade["feesUsd"] == pytest.approx(-own, abs=0.01)
+    # Without a jump the stop ends the trade first.
+    slow = [(100, 100, 100, 100), (100, 100, 85, 86) if side > 0 else (100, 115, 100, 114)]
+    trade, = borrowing(slow, market_plan(side, 100 - side * 10))[0].closed
+    assert trade["exitReason"] == "stop" and trade["exitPrice"] == 100 - side * 10
+
+
+def test_funding_is_paid_from_the_own_money_and_may_end_the_position() -> None:
+    rows = [(100, 100, 100, 100)] * (20 * 96) + [(100, 100, 92, 92)]
+    trade, = borrowing(rows, market_plan(1, 90), paid=0.005)[0].closed
+    assert trade["exitReason"] == "liquidation" and trade["exitPrice"] > 90
+    assert trade["netPnlUsd"] + trade["feesUsd"] == pytest.approx(-trade["ownMoneyUsd"], rel=0.001)
+    assert not borrowing(rows, market_plan(1, 90))[0].closed
+
+
+@pytest.mark.parametrize("entry", BORROWED, ids=lambda entry: entry["id"])
+def test_an_account_borrows_only_within_its_limits(entry: dict, monkeypatch) -> None:
+    about, main = CONFIG["borrowed_accounts"], ENTRIES[entry["follows"]]
+    most = entry["limits"]["borrow"]["times"]
+    assert "compare" in main and "compare" not in entry
+    assert entry["rules"] == main["rules"] and entry["knowledge"] == main["knowledge"]
+    assert set(about["rates"]) == set(CONFIG["coins"]) and most <= 10
+    assert 0 < entry["limits"]["borrow"]["stop_within"] < 1
+    assert (ROOT / about["authority_receipt"]).is_file()
+    seen, accept = [], seven.Account.accept
+
+    def watched(self, plan, price):
+        order = accept(self, plan, price)
+        if order:
+            size = sum(order.quantities) * price
+            seen.append(order.times)
+            assert order.times == 1 or plan.play in entry["limits"]["borrow"]["plays"]
+            assert size / order.times <= self.free_money() * (1 + 1e-9)
+            assert self.used()[0] + size / order.times <= self.equity() * (1 + 1e-9)
+        return order
+    monkeypatch.setattr(seven.Account, "accept", watched)
+    row = simulate(entry["id"], START + 30 * DAY)
+    assert 1 < max(seen) <= entry["limits"]["borrow"].get("times_with_gains", most) and row["closedCount"]
+    assert all(trade["liquidationPrice"] > 0 for trade in row["open"] if "leverage" in trade)
+
+
+def test_seven_accounts_are_ranked_one_for_each_person() -> None:
+    ranked = [entry for entry in CONFIG["analysts"] if "follows" in entry and "compare" not in entry]
+    assert len(ranked) == 7 == len({entry["inspired_by"] for entry in ranked})
+
+
+def test_more_is_borrowed_only_when_the_account_has_earned_the_own_money() -> None:
+    book, _ = borrowing([(100, 100, 100, 100)], market_plan(1, 99))
+    book.limits["borrow"]["times_with_gains"] = 10
+    book.held.clear()
+    book.cash = 12_000
+    assert book.times_for(market_plan(1, 99), 100) == 3
+    book.cash = 13_000
+    assert book.times_for(market_plan(1, 99), 100) == 10
+    # The distance of the stop still decides.
+    assert book.times_for(market_plan(1, 80), 100) < 4
 
 
 def test_the_page_names_and_explains_every_account() -> None:
