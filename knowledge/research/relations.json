@@ -181,6 +181,96 @@
       "support": "按共享來源分組，檢查全票錯誤是否集中在同一批未獲支持的主張。",
       "alternative": "模型即使讀到正確原件，也可能因相同標籤或訓練材料一起犯錯。",
       "invalid_if": "無法追溯各模型的輸入版本時，不把共識當成多份獨立證據。"
+    },
+    {
+      "id": "trend_tested",
+      "title": "趨勢合併與專案結果",
+      "from": "trend_vote",
+      "to": "rej_trend_nine",
+      "support": "論文和專案用了很接近的九種長度與移動停損，所以可以對照。",
+      "alternative": "論文的幣種、年份和成本和專案不同，成績不同不代表其中一個算錯。",
+      "invalid_if": "只引用一邊的成績時，不能下結論。"
+    },
+    {
+      "id": "false_break_tested",
+      "title": "乾淨假突破與舊測試",
+      "from": "habit_clean_cross",
+      "to": "rej_false_break",
+      "support": "兩者都在價格穿過高點又收回時反向。",
+      "alternative": "新條件限制了速度和回測，舊測試沒有，結果可能不同。",
+      "invalid_if": "沒有先把快和乾淨寫成數字時，不能說新版比較好。"
+    },
+    {
+      "id": "listing_tail",
+      "title": "上市前漲幅與放空風險",
+      "from": "prelist_runup",
+      "to": "list_short_tail",
+      "support": "上市前先漲、之後消退，和多數新幣下跌的方向一致。",
+      "alternative": "熱門題材的新幣可能繼續暴漲，平均數會被少數幣拉高。",
+      "invalid_if": "只看中位數，不看最大漲幅時，不能判斷放空是否安全。"
+    },
+    {
+      "id": "unlock_absorb",
+      "title": "解鎖對象與消化天數",
+      "from": "unlock_receiver",
+      "to": "unlock_liquidity",
+      "support": "先估誰會賣，再除以日成交量，才知道市場要幾天消化。",
+      "alternative": "接收方可能早已在場外避險，解鎖當天未必有賣單。",
+      "invalid_if": "日成交量含大量假成交時，天數會被低估。"
+    },
+    {
+      "id": "liquidity_bridge",
+      "title": "單位換算與流動性方向",
+      "from": "liq_units",
+      "to": "liq_direction",
+      "support": "三個數字換成同一單位後，才可以比較 13 週變化。",
+      "alternative": "方向改變也可能來自季節性繳稅，不是政策轉向。",
+      "invalid_if": "逆回購單位沒有換算，或用了還沒公布的數字。"
+    },
+    {
+      "id": "mint_cause",
+      "title": "穩定幣增發與外部流通",
+      "from": "stable_mint",
+      "to": "stable_net",
+      "support": "扣掉庫存和跨鏈後仍增加，才算有新的流通量。",
+      "alternative": "增發可能只是回應價格偏離一美元，不是有人要買幣。",
+      "invalid_if": "幣價在增發前就已經上漲時，不能說是增發造成。"
+    },
+    {
+      "id": "grid_exit",
+      "title": "開網格條件與跌破下緣",
+      "from": "grid_open",
+      "to": "grid_outside",
+      "support": "開之前就要知道買滿時的成本和跌破後的處理方式。",
+      "alternative": "區間可能本來就不存在，只是短暫的低波動。",
+      "invalid_if": "沒有寫好停止條件時，不能只用來回次數評估。"
+    },
+    {
+      "id": "miner_line",
+      "title": "成本分層與底部說法",
+      "from": "cost_layers",
+      "to": "cost_floor",
+      "support": "先確認用的是哪一層成本，再看幣價跌破後發生什麼。",
+      "alternative": "跌破後難度下降，成本也會跟著降，價格不一定要反彈。",
+      "invalid_if": "不同機構的成本混在同一條線上時，停止比較。"
+    },
+    {
+      "id": "news_expect",
+      "title": "法規預期與市場反應",
+      "from": "reg_news",
+      "to": "habit_news_reaction",
+      "support": "事前預期越高，消息公布後能再漲的空間可能越小。",
+      "alternative": "同時間的大盤變動也會讓反應看起來變小。",
+      "invalid_if": "沒有事前預期的紀錄時，不能說已經反映。"
+    },
+    {
+      "id": "crash_bets",
+      "title": "大跌時的連動與加碼",
+      "from": "class_crash",
+      "to": "trend_ladder",
+      "support": "連動升高時，多個部位會同時碰到停損，加碼的總風險要一起算。",
+      "alternative": "某些幣有獨立消息，未必一起跌。",
+      "invalid_if": "只用平常的相關係數估計時，會低估同時虧損。"
     }
   ]
 }

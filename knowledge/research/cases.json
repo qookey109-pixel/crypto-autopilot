@@ -29,7 +29,8 @@
       "related": [
         "heat_real",
         "cash_bridge"
-      ]
+      ],
+      "market": "StatMuse BTC/USD"
     },
     {
       "id": "may_flush",
@@ -57,7 +58,8 @@
       "related": [
         "open_contracts",
         "heat_distance"
-      ]
+      ],
+      "market": "StatMuse BTC/USD"
     },
     {
       "id": "ftx_run",
@@ -87,7 +89,8 @@
       "related": [
         "por_hidden",
         "queue_censor"
-      ]
+      ],
+      "market": "StatMuse BTC/USD"
     },
     {
       "id": "sec_post",
@@ -118,7 +121,8 @@
       "related": [
         "news_retract",
         "etf_create"
-      ]
+      ],
+      "market": "StatMuse BTC/USD"
     },
     {
       "id": "fourth_halving",
@@ -148,7 +152,8 @@
       "related": [
         "mine_reward",
         "cycle_overlap"
-      ]
+      ],
+      "market": "StatMuse BTC/USD"
     },
     {
       "id": "yen_unwind",
@@ -177,6 +182,135 @@
       "related": [
         "weekend_sync",
         "heat_real"
+      ],
+      "market": "StatMuse BTC/USD"
+    },
+    {
+      "id": "bybit_theft",
+      "date": "2025-02-21",
+      "title": "Bybit 冷錢包遭竊約 15 億美元",
+      "market": "幣安現貨 BTC/USDT",
+      "context": "攻擊者改動多人簽名錢包的介面，轉走約 40 萬枚 ETH 和其他質押憑證。",
+      "before": "平台執行長在世界協調時間 15:44 才第一次公開說明，離 14:13 遭竊約一個半小時。在那之前，外界只能從鏈上看到不尋常的大額轉出。",
+      "candle": {
+        "prior_close": 98305.0,
+        "prior_volume": 17057.39177,
+        "open": 98305.01,
+        "high": 99475.0,
+        "low": 94871.95,
+        "close": 96181.98,
+        "volume": 32249.2814,
+        "next_close": 96551.01
+      },
+      "onchain": "Glassnode 統計，平台主要儲備到 2 月 24 日從 108 億降到 65 億美元，流出 43 億美元。",
+      "derivatives": "引用的報告沒有列出當天的未平倉量與清算金額，這裡留白。",
+      "hindsight": "美國調查機關在 2 月 26 日才公布攻擊者身分。平台約 12 小時後處理完提款，這是事後才知道的，當下不能假設會順利。",
+      "refs": [
+        "day2502",
+        "bybit_line",
+        "gn2508",
+        "fbi_bybit"
+      ],
+      "related": [
+        "por_window",
+        "queue_censor",
+        "pause_reply"
+      ]
+    },
+    {
+      "id": "tariff_rumor",
+      "date": "2025-04-07",
+      "title": "關稅急跌與一小時後被否認的假消息",
+      "market": "幣安現貨 BTC/USDT",
+      "context": "美國宣布對等關稅後，全球市場下跌。當天早上又出現暫停關稅 90 天的假消息。",
+      "before": "假消息約在美東早上十點由一個匿名帳號發出，也有媒體短暫引用。當時能查的是原始發言並不存在，白宮約一小時後才否認。",
+      "candle": {
+        "prior_close": 78430.0,
+        "prior_volume": 27942.71436,
+        "open": 78430.0,
+        "high": 81243.58,
+        "low": 74508.0,
+        "close": 79163.24,
+        "volume": 78387.53089,
+        "next_close": 76322.42
+      },
+      "onchain": "Glassnode 說跌到 7.5 萬美元附近時，處於虧損的持幣成本總額達 4,100 億美元，創新高。",
+      "derivatives": "引用的資料沒有當天的清算統計，這裡留白。",
+      "hindsight": "真正的暫停在兩天後的 4 月 9 日宣布。假消息期間比特幣 35 分鐘內從不到 7.6 萬漲到約 8.08 萬美元，再跌回來，追進去的人等於買在高點。",
+      "refs": [
+        "day2504",
+        "fake_tariff",
+        "fake_btc",
+        "gn2515"
+      ],
+      "related": [
+        "news_roots",
+        "news_retract",
+        "reg_news"
+      ]
+    },
+    {
+      "id": "october_cascade",
+      "date": "2025-10-10",
+      "title": "史上最大清算與平台內脫鉤",
+      "market": "StatMuse BTC/USD",
+      "context": "美國宣布新關稅後價格快速下跌，多個平台連續強制平倉，部分抵押品在幣安內短暫脫鉤。",
+      "before": "前幾天剛創新高，槓桿偏高是當時就看得到的。清算總額、哪個平台脫鉤和補償金額都是事後才知道。",
+      "candle": {
+        "prior_close": 121705.58,
+        "prior_volume": 74653009425,
+        "open": 121704.74,
+        "high": 122509.66,
+        "low": 104582.41,
+        "close": 113214.37,
+        "volume": 153125018868,
+        "next_close": 110807.88
+      },
+      "onchain": "Glassnode 說大跌時幣安以主動賣出為主，Coinbase 則是淨買入。",
+      "derivatives": "CoinGecko 引用的清算超過 190 億美元。幣安說 USDe 等抵押品在世界協調時間 21:36 之後嚴重脫鉤，分兩批補償約 2.83 億美元。",
+      "hindsight": "有避險的帳戶也可能因為自動減倉失去空單，變成只剩多單。清算總額各家算法不同，不能直接相加。這一天在專案保留的驗證年度內，只當背景，不能用來設計或挑選規則。",
+      "refs": [
+        "day2510",
+        "crash1010",
+        "bnc1010",
+        "gn2541"
+      ],
+      "related": [
+        "stable_venue",
+        "adl_residual",
+        "heat_real"
+      ]
+    },
+    {
+      "id": "february_flush",
+      "date": "2026-02-05",
+      "title": "跌到 6 萬美元附近，原因沒有定論",
+      "market": "幣安現貨 BTC/USDT",
+      "context": "比特幣一天內從約 7.3 萬跌到約 6.3 萬美元，隔天最低到 6 萬美元後反彈。",
+      "before": "前一天已連續下跌，成交量也放大。當時沒有單一官方消息可以解釋。",
+      "candle": {
+        "prior_close": 73165.83,
+        "prior_volume": 38375.36,
+        "open": 73165.84,
+        "high": 73341.18,
+        "low": 62345.0,
+        "close": 62909.86,
+        "volume": 106298.82899,
+        "next_close": 70580.26
+      },
+      "onchain": "報導引用 Glassnode 的估計，當天已實現虧損約 32 億美元，是當時的單日最高。",
+      "derivatives": "報導說當天超過 10 億美元的比特幣部位被清算。Glassnode 後來說永續合約溢價回到接近中性。",
+      "hindsight": "事後有三種說法：香港基金平倉、銀行替結構型商品避險、礦工轉做人工智慧機房。前兩種各自只來自一個人的貼文，都沒有證實。這一天在專案保留的驗證年度內，只當背景，不能用來設計或挑選規則。",
+      "refs": [
+        "day2602",
+        "feb26why",
+        "loss2602",
+        "gn2606"
+      ],
+      "related": [
+        "hash_slow",
+        "heat_real",
+        "class_crash"
       ]
     }
   ]

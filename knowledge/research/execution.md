@@ -232,6 +232,8 @@
 
 延伸查閱　[選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [成交與委託狀態](../../docs/PAPER_FILL_ORDER_LIFECYCLE_V0_1.md) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md) · [MSCI 單邊與雙邊換手率](https://www.msci.com/documents/1296102/1336482/Introducing_MSCI_IndexMetrics.pdf/23cbc36f-cf2c-4bf0-96c3-206eecdfdf6d#page=27)
 
+相關紀錄　[冷清漲跌反轉每年都虧](reviews.md#reviews-rej_quiet)
+
 <a id="note-release_clock"></a>
 
 ## 美東早上 8:30 的公告，台北每次都是晚上 8:30 嗎？
@@ -1134,6 +1136,8 @@
 
 延伸查閱　[九種長度趨勢做法的規則摘要](https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/) · [唐奇安通道](../entries/indicator/donchian_channels.md)
 
+相關紀錄　[買突破只在大漲時有效](reviews.md#reviews-rej_breakout)
+
 <a id="note-grid_step_cost"></a>
 
 ## 每格要多寬，才不會被手續費吃掉？
@@ -1165,3 +1169,35 @@ Deribit 的到期時間是世界協調時間早上八點，到期價取前 30 �
 **判讀限制**　把到期前的最後價格當成結算價。
 
 延伸查閱　[Deribit｜交割指數及時間窗](https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-habit_no_retest"></a>
+
+## 強勢突破不回測，等回測會錯過多少？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 說大盤整後的第一段常常不給回測，強趨勢時他把橫盤當成回檔，並優先挑比比特幣強的幣。要把直接進場和等回測分開統計。
+
+> 計算示例｜10 次真突破有 4 次回測、各賺 0.5 倍風險，6 次沒回測、各賺 2 倍。等回測共賺 2 倍，直接進場共賺 14 倍，但多吃 8 次假突破各虧 1 倍，剩 6 倍。
+
+**核對方式**　假突破也要算進直接進場的成本。強勢的定義只用當時已知的漲幅。
+
+**判讀限制**　只拿後來大漲的突破當例子，沒有列出同時期失敗的突破。
+
+延伸查閱　[CryptoCred｜突破與回測 2021](https://www.youtube.com/watch?v=inqHN8q57X4) · [CryptoCred｜強趨勢文章 2023](https://en.rattibha.com/thread/1724064553015603545)
+
+<a id="note-habit_one_side"></a>
+
+## 單邊行情時，兩邊掛單為什麼只成交一邊？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+一篇批評指出，下跌時買單一直成交、賣單碰不到，部位就越積越多。那只是推論，沒有附測試，所以先當待驗證的風險。
+
+> 計算示例｜下跌途中在 100、99、98、97、96 各買 1 個，平均 98。跌到 94 時共虧 20，賣單一張都沒成交。
+
+**核對方式**　記錄每段行情買賣成交的比例，並設部位上限。用更細的 K 線確認誰先成交。
+
+**判讀限制**　回測假設兩邊都會成交，讓部位看起來一直是零。
+
+延伸查閱　[對 richmanbtc 教材的批評](https://web-lukes.info/articles/richmanbtc-mlbot-nanpin-problem) · [richmanbtc｜公開教學](https://qiita.com/richmanbtc/items/05916384bf9d2b1e2f35)
