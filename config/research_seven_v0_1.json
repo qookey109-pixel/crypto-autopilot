@@ -1,0 +1,348 @@
+{
+  "schema": "qookey-research-seven-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "purpose": "Seven analysts that follow the public methods of known traders, each with its own virtual money. Three start first.",
+  "authority_receipt": "research/receipts/2027-01-01-research-seven-v0-1-authority.json",
+  "provider": "PIONEX_PUBLIC",
+  "market_config": "config/research_league_v0_1.json",
+  "market_rule": "The coins, costs, order rules and stored candles are those of the research league. This simulation sends no request of its own.",
+  "start_utc": "2027-01-03T00:00:00Z",
+  "end_utc": "2027-06-21T00:00:00Z",
+  "virtual_equity_usd": 10000,
+  "rule_source": "The numbers are assumptions of the owner's implementation document and of this project. None is a parameter that a trader published, and none was tried on past prices.",
+  "price_steps_source": "quoteStep of https://api.pionex.com/api/v1/common/symbols?type=PERP, read once on 2027-01-01",
+  "limits_per_account": {
+    "risk_per_plan": 0.005,
+    "risk_of_all_plans": 0.02,
+    "money_per_plan": 0.2,
+    "money_of_all_plans": 1.0,
+    "daily_loss": 0.02,
+    "maximum_plans": 100,
+    "minimum_order_usd": 10,
+    "share_of_bar_volume": 0.001
+  },
+  "analysts": [
+    {
+      "id": "cryptocred",
+      "kind": "DAILY_SWEEP",
+      "name": "掃過昨日低點後收回",
+      "inspired_by": "CryptoCred",
+      "branch": "research-seven-cryptocred-v0-1",
+      "rules": {
+        "support_distance_atr": 0.25,
+        "reclaim_bars": 4,
+        "order_bars": 4,
+        "minimum_net_reward": 2.0
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "note.stop_cluster": [
+            "ENTRY"
+          ],
+          "note.equal_extremes": [
+            "ENTRY"
+          ],
+          "note.limit_life": [
+            "TESTING"
+          ],
+          "note.partial_fill": [
+            "TESTING"
+          ]
+        },
+        "counterexamples": [
+          "strategy.failed_breakout"
+        ],
+        "private": [
+          "日線最近兩個已確認的高點和低點都墊高才做多，都降低才做空。",
+          "回到今天開盤價才掛單買，4 根 15 分鐘 K 線沒成交就撤掉，換日前一定平倉。",
+          "扣掉成本後，可能賺的要有可能虧的 2 倍，否則不做。"
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.equal_extremes": "cb884fd5047665b14f3d7a80c201f4eb8e1a2cdc076de98d37a17b548c34e30b",
+          "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.partial_fill": "3211df30bdbd4313e373875a07cb948afae329ccff2ffa5de4345bc34d7ba638",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "note.stop_cluster": "ebee7699520cce0c7c15ec94df1685943303f30540926b6976dc3f1363700149",
+          "strategy.failed_breakout": "b7a458ef85cba60cf4309ce0e38f4701f38899f052f5d2bac23bcceedbf8c4a7"
+        }
+      }
+    },
+    {
+      "id": "aoa",
+      "kind": "VOLUME_BOX",
+      "name": "箱子邊緣放量後收回",
+      "inspired_by": "AOA",
+      "branch": "research-seven-aoa-v0-1",
+      "limits": {
+        "maximum_plans": 1
+      },
+      "rules": {
+        "box_hours": 20,
+        "edge_band": 0.1,
+        "edge_tests": 2,
+        "minimum_volume_ratio": 1.5,
+        "confirm_bars": 2,
+        "far_edge_divisor": 12,
+        "maximum_hours": 6,
+        "wild_atr_ratio": 1.5,
+        "wild_risk_scale": 0.5,
+        "size_bars": 20,
+        "size_share_of_turnover": 0.001
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "indicator.relative_volume": [
+            "ENTRY"
+          ]
+        },
+        "counterexamples": [
+          "strategy.range_bounce",
+          "strategy.failed_breakout"
+        ],
+        "private": [
+          "過去 20 小時的箱子，上緣和下緣都要測試過至少兩次。",
+          "中線先出一半，另一半在接近對面時出，最多 6 小時。",
+          "波動明顯變大時，這一筆的風險減半。同時只做一筆。"
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "indicator.relative_volume": "cbe445c8090ee27465151b71d673c7dc1aa3e499937c8948719a51eda7fe358c",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "strategy.failed_breakout": "b7a458ef85cba60cf4309ce0e38f4701f38899f052f5d2bac23bcceedbf8c4a7",
+          "strategy.range_bounce": "5a3cc0ba1ac3bb5b90d7ae50477e61cd5ff823bf16431538a1230e1fbdaf72fb"
+        }
+      }
+    },
+    {
+      "id": "brandt",
+      "kind": "LONG_BOX",
+      "name": "日線大箱子突破",
+      "inspired_by": "Peter Brandt",
+      "branch": "research-seven-brandt-v0-1",
+      "rules": {
+        "box_days": 70,
+        "edge_band": 0.05,
+        "days_between_tests": 7,
+        "last_day_share": 0.5,
+        "minimum_net_reward": 1.0,
+        "average_days": 8,
+        "maximum_days": 30
+      },
+      "changed_by_us": "The document follows BTC only. The owner approved all 100 coins on 2027-01-01.",
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "chart_pattern.rectangle": [
+            "ENTRY"
+          ]
+        },
+        "counterexamples": [
+          "strategy.channel_breakout"
+        ],
+        "private": [
+          "箱子至少 70 天，上下緣都有相隔 7 天以上的兩個轉折。",
+          "分兩半：一半在第一個壓力或三日移動停損出場，另一半跟著趨勢走。",
+          "最多 30 天，同一次突破不加碼。"
+        ],
+        "sha256": {
+          "chart_pattern.rectangle": "d9d344507e335d0b81904bb319cc105f09fbedfe382d1867c9670759fc4b1f25",
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "strategy.channel_breakout": "dd177944e3818e954ac301cb3e702af2c8ab97cf1bff5e685417e7f31a93790c"
+        }
+      }
+    }
+  ],
+  "preparing": [
+    {
+      "id": "sam",
+      "name": "現貨區間網格",
+      "inspired_by": "2140 Sam",
+      "reason": "網格要先寫好什麼行情才開、什麼時候停。"
+    },
+    {
+      "id": "hayes",
+      "name": "買現貨並放空合約收資金費",
+      "inspired_by": "Arthur Hayes",
+      "reason": "要先讓現貨和合約兩邊能一起成交和核帳。"
+    },
+    {
+      "id": "gcr",
+      "name": "大跌後撿現貨、太熱時放空",
+      "inspired_by": "GCR",
+      "reason": "還缺當時就已公布的代幣解鎖資料，這部分會先停用。"
+    },
+    {
+      "id": "richmanbtc",
+      "name": "機器學習限價單",
+      "inspired_by": "richmanbtc",
+      "reason": "需要先訓練模型，開始前會再問 Q。"
+    }
+  ],
+  "minimum_closed_trades_to_compare": 30,
+  "limits": {
+    "maximum_branch_bytes": 52428800
+  },
+  "monthly_budget_usd": 0,
+  "authority": {
+    "strategy_validation": false,
+    "strategy_registration": false,
+    "strategy_promotion": false,
+    "paper_account_input": false,
+    "training_or_parameter_selection": false,
+    "source_switch": false,
+    "holdout_access": false,
+    "r2_access": false,
+    "private_provider_access": false,
+    "real_money_orders": false,
+    "historical_backtest": false
+  },
+  "price_steps": {
+    "BTC": 0.1,
+    "ETH": 0.01,
+    "SOL": 0.001,
+    "ZEC": 0.01,
+    "SKYAI": 1e-05,
+    "HYPE": 0.001,
+    "ADA": 0.0001,
+    "INIT": 0.0001,
+    "BNB": 0.01,
+    "LTC": 0.01,
+    "XRP": 0.0001,
+    "ONDO": 0.0001,
+    "NEAR": 0.001,
+    "QNT": 0.01,
+    "STRK": 1e-05,
+    "BTW": 1e-06,
+    "ICP": 0.001,
+    "DOGE": 1e-05,
+    "PIEVERSE": 0.0001,
+    "POWER": 1e-05,
+    "AAVE": 0.01,
+    "WLD": 0.0001,
+    "UNI": 0.001,
+    "TAO": 0.01,
+    "O": 0.0001,
+    "INJ": 0.001,
+    "ENA": 1e-05,
+    "EVAA": 0.0001,
+    "PUMP": 1e-06,
+    "VVV": 0.001,
+    "LINK": 0.001,
+    "PEPE": 1e-10,
+    "AVAX": 0.001,
+    "BANK": 1e-05,
+    "ALGO": 0.0001,
+    "WIF": 0.0001,
+    "DOT": 0.0001,
+    "LIT": 0.001,
+    "SUI": 0.0001,
+    "APT": 0.0001,
+    "USELESS": 1e-05,
+    "HBAR": 1e-05,
+    "XMR": 0.01,
+    "EDEN": 1e-05,
+    "AKE": 1e-07,
+    "ORDI": 0.001,
+    "CC": 1e-05,
+    "RIVER": 0.001,
+    "BLESS": 1e-06,
+    "EDGE": 0.0001,
+    "JELLYJELLY": 1e-05,
+    "ICNT": 0.0001,
+    "MMT": 0.0001,
+    "BCH": 0.01,
+    "KAT": 1e-06,
+    "ASTER": 0.0001,
+    "ZEST": 1e-05,
+    "GWEI": 1e-05,
+    "GRASS": 0.0001,
+    "PENDLE": 0.0001,
+    "XPL": 1e-05,
+    "XLM": 1e-05,
+    "TRX": 1e-05,
+    "PONS": 0.0001,
+    "CAP": 1e-05,
+    "MAGMA": 1e-05,
+    "NOT": 1e-07,
+    "LAB": 1e-05,
+    "OKB": 0.01,
+    "FOGO": 1e-06,
+    "KAS": 1e-05,
+    "PENGU": 1e-06,
+    "ARB": 1e-05,
+    "CAKE": 0.0001,
+    "AERO": 0.0001,
+    "TIA": 0.0001,
+    "JUP": 0.0001,
+    "SAND": 1e-05,
+    "LIGHT": 0.0001,
+    "SHIB": 1e-09,
+    "币安人生": 1e-05,
+    "ETHFI": 0.0001,
+    "TRUTH": 1e-06,
+    "NIL": 1e-05,
+    "SKY": 1e-05,
+    "RAY": 0.0001,
+    "AGT": 1e-06,
+    "ZRO": 0.0001,
+    "DASH": 0.01,
+    "NIGHT": 1e-05,
+    "LDO": 0.0001,
+    "FF": 1e-05,
+    "NMR": 0.001,
+    "ETC": 0.001,
+    "EGLD": 0.001,
+    "POL": 1e-05,
+    "ELSA": 1e-05,
+    "GRVT": 0.0001,
+    "BONK": 1e-09,
+    "ENSO": 0.0001
+  },
+  "knowledge_commit": "33c8ea4d89cb1ea5d581c92be3a3970077ccb724"
+}

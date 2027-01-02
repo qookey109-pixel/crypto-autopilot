@@ -1,0 +1,36 @@
+{
+  "schema": "qookey-research-seven-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-01",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-01T15:46:56Z",
+      "text": "要照草案開始做第一批三位分析師嗎？： 開始做第一批（先做 CryptoCred、AOA、Brandt（Brandt 擴大到 100 個幣），用虛擬資金上場。第一批上場後，網站只顯示新分析師，舊的在背景跑。）"
+    }
+  ],
+  "config": "config/research_seven_v0_1.json",
+  "module": "src/crypto_autopilot/research/analyst_seven_v0_1.py",
+  "rule_documents": "Two documents of the owner on seven traders, read on 2027-01-01. Their numbers are assumptions, not the traders' own parameters.",
+  "separate_start": "It starts at a fixed UTC midnight after the merge. The accounts of the research league do not change and keep running.",
+  "allows": [
+    "virtual_long_and_short_positions_outside_the_paper_account",
+    "one_append_only_branch_for_each_analyst",
+    "the_website_shows_the_new_analysts_first"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": [
+    "historical_backtest",
+    "strategy_validation",
+    "strategy_registration",
+    "strategy_promotion",
+    "paper_account_input",
+    "parameter_selection",
+    "model_training",
+    "holdout_access",
+    "source_switch",
+    "private_api",
+    "real_money_order",
+    "live_trading",
+    "stop_of_the_research_league"
+  ]
+}

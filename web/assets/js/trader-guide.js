@@ -26,7 +26,17 @@ const TRADER_GUIDES = (() => {
   const plunge = reversion("1 小時", 2.5);
   const rise = breakout("1 小時", 55, true, 2);
   return {
-    // The analysts.
+    // The analysts that follow the public methods of known traders.
+    "cryptocred-84442b4a4627": [
+      "日線的高點和低點都墊高時找做多的機會。價格先跌破昨天低點，又在 4 根 15 分鐘 K 線內收回到昨天低點和今天開盤價之上，就在今天開盤價掛單買進，等 1 小時，沒成交就撤掉。做空相反。",
+      "停損放在今天最低點再低一格，停利抓最近的日線高點。早上 8 點（台北時間）換日前沒到價也會平倉。先走出一倍風險後，停損才會跟著上移。"],
+    "aoa-1fe1e250a100": [
+      "把過去 20 小時的最高和最低價當成箱子。某個小時放量刺破箱底又收回箱內，接下來 30 分鐘內的 15 分鐘 K 線再轉強，就在下一根開盤買進。刺破箱頂時相反，改成放空。",
+      "停損放在刺破的最低點再低一格。走到箱子中間先出一半，另一半在接近對面時出場，最多抱 6 小時。"],
+    "brandt-cf0c55b3fd6d": [
+      "價格在 70 天以上的大箱子裡整理，日線收盤突破箱頂，就在早上 8 點（台北時間）買進。跌破箱底時相反，改成放空。",
+      "分成兩半。一半在第一個壓力停利，或創新高後轉弱就出場。另一半目標是箱子高度的距離，8 日平均轉弱後再跌破就出場。最多抱 30 天。"],
+    // The earlier analysts.
     "sr-v0-1-0020-42f1bc197121": trend("4 小時", 20, 100, 1),
     "sr-v0-1-0080-db342e6b888e": rise,
     "sr-v0-1-0090-78a250614bee-1d": breakout("日", 20, true, 2),
@@ -72,6 +82,15 @@ const TRADER_GUIDES = (() => {
 // The names and characters of the analysts and head traders, by account. They only describe the
 // rules above. The records keep the account's own id.
 const TRADER_PEOPLE = {
+  // Real names, as the owner chose. The page says beside each one that it is a simulated strategy
+  // and not that person, so the words here describe the strategy.
+  "cryptocred": ["CryptoCred", "這套策略很有耐心，等別人被掃出場才動手，不追價。"],
+  "aoa": ["AOA", "這套策略看量說話，進出快，不戀戰。"],
+  "brandt": ["Peter Brandt", "這套策略沉得住氣，等大型態完成才進場。"],
+  "sam": ["Sam", "這套策略在區間裡來回，一格一格慢慢賺。"],
+  "hayes": ["Arthur Hayes", "這套策略不猜漲跌，像收房租一樣收資金費。"],
+  "gcr": ["GCR", "這套策略在大家太興奮時懷疑，大家恐慌時才撿。"],
+  "richmanbtc": ["richmanbtc", "這套策略只相信算得出來的期望值，不憑感覺。"],
   "trend-4h": ["阿順", "順著趨勢走，漲勢確定才跟上，不急著下車。"],
   "breakout-1h": ["小衝", "急性子，價格創新高又放量就追，看錯就停損。"],
   "breakout-1d": ["大山", "沉得住氣，只看日線，等到大突破才動。"],

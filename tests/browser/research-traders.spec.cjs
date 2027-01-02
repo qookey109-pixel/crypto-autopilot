@@ -40,8 +40,24 @@ const LEAGUE = {
   control: { ...trader("equal-split", "對照組：平均分給所有分析師", null, null, 10_000, 0), open: [] },
 };
 
-// The published site holds a real league, which would open first.
-async function open(page, data, league = { status: "NOT_BUILT", traders: [] }) {
+const SEVEN = {
+  ...SAMPLE, schema: "qookey-research-seven-view-v0.1",
+  accountLimits: { risk_per_plan: 0.005, money_per_plan: 0.2, daily_loss: 0.02 }, failedAnalysts: [],
+  preparing: [{ id: "sam", name: "現貨區間網格", inspiredBy: "2140 Sam", reason: "網格要先寫好什麼行情才開。" }],
+  traders: [{ ...trader("cryptocred", "掃過昨日低點後收回", "SHORT", 24, 10_120, 5), inspiredBy: "CryptoCred",
+    ordersPlaced: 9, ordersUnfilled: 4, candidateId: "cryptocred-84442b4a4627",
+    waiting: [{ coin: "SOL", side: "SHORT", limitPrice: 108, stopPrice: 111.4, targetPrice: 100, expiresAtMs: START }],
+    knowledge: { uses: ["平均真實波幅"], changed: [], private: ["不追價。"] },
+    closed: [{ ...trader("z", "", "LONG", 1, 0, 1).closed[0], side: "LONG", exits: [
+      { atMs: START + DAY + 3_600_000, price: 3_100, share: 0.5, reason: "target" },
+      { atMs: START + 2 * DAY, price: 2_950, share: 0.5, reason: "stop" }] }] },
+  { ...trader("aoa", "箱子邊緣放量後收回", "SHORT", 6, 9_950, 2), inspiredBy: "AOA", ordersPlaced: 2,
+    ordersUnfilled: 0, waiting: [], knowledge: { uses: [], changed: [], private: [] } }],
+};
+
+// The published site holds real analysts, which would open first.
+async function open(page, data, league = { status: "NOT_BUILT", traders: [] }, seven = { status: "NOT_BUILT", traders: [] }) {
+  await page.route("**/data/research-seven.json", route => route.fulfill({ json: seven }));
   await page.route("**/data/research-league.json", route => route.fulfill({ json: league }));
   await page.route("**/data/research-traders.json", route => route.fulfill({ json: data }));
   await page.goto("./#traders");
@@ -123,6 +139,7 @@ test("ranks the analysts around the control account", async ({ page }, testInfo)
   await expect(view.locator("#trader-trades")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
+  await view.locator(".trader-records summary").click();
   await view.locator("#trader-groups button", { hasText: "固定策略" }).click();
   await expect(view.locator("#trader-name")).toHaveText("突破 15 分鐘");
   await expect(rows.nth(0)).not.toContainText("第 1 名");
@@ -167,6 +184,7 @@ test("draws the entry and the exit of a trade and opens an analyst from the over
     schema: "qookey-coin-bars-v0.1", authority: false, source: "PIONEX_PUBLIC", id: "ETH", period: "1H", complete: true,
     startMs: START - 3 * DAY, stepMs: HOUR,
     bars: Array.from({ length: 144 }, (_, i) => [2900 + i, 2910 + i, 2890 + i, 2902 + i, 10]) } }));
+  await page.route("**/data/research-seven.json", route => route.fulfill({ json: { ...SEVEN, status: "WAITING" } }));
   await page.route("**/data/research-league.json", route => route.fulfill({ json: league }));
   await page.goto("./");
   const first = page.locator("#home-analyst-list li").first();
@@ -233,9 +251,40 @@ test("does not rank an analyst that joined later", async ({ page }, testInfo) =>
 
 test("no longer shows the score models", async ({ page }) => {
   const view = await open(page, SAMPLE);
-  await expect(view.locator("#trader-groups button")).toHaveText(["分析師 PK", "固定策略"]);
+  await expect(view.locator("#trader-groups button")).toHaveText(["新的分析師", "先前的分析師", "固定策略"]);
   await page.goto("./#strategy");
   await page.locator("summary", { hasText: "策略規則與參數" }).click();
   await expect(page.locator(".strategy-risk-panel")).toContainText("3x");
   await expect(page.locator("#score-models")).toHaveCount(0);
+});
+
+test("shows the new analysts first and keeps the earlier ones in the records", async ({ page }, testInfo) => {
+  const view = await open(page, SAMPLE, LEAGUE, { ...SEVEN, failedAnalysts: [
+    { id: "brandt", name: "日線大箱子突破", inspiredBy: "Peter Brandt", step: "CALCULATE" }] });
+  const rows = view.locator("#trader-table tr");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("第 1 名CryptoCred掃過昨日低點後收回參考其公開做法的模擬策略，非本人操作或背書");
+  await expect(rows.nth(2)).toContainText("什麼都不做");
+  await expect(view.locator("#trader-horizons")).toBeHidden();
+  await expect(view.locator("#trader-preparing li")).toContainText([/Peter Brandt.*非本人操作或背書.*這次計算失敗/, /Sam.*非本人操作或背書.*準備中/]);
+  await expect(view.locator("#trader-groups")).toBeHidden();
+  await rows.nth(0).locator("button").click();
+  await expect(view.locator("#trader-summary")).toContainText("非本人操作或背書");
+  await expect(view.locator("#trader-summary")).toContainText("送出 9 張單，其中 4 張沒等到價格，不算交易。正在等的單：SOL 放空 108。");
+  await expect(view.locator("#trader-guide-own")).toHaveText("不追價。");
+  await expect(view.locator("#trader-guide-knowledge")).toHaveText("平均真實波幅");
+  await view.locator("#trader-closed-table button").click();
+  await expect(view.locator("#trader-trade-story")).toContainText("先以 3,100 出場 50%（停利）");
+  await testInfo.attach("seven", { body: await view.screenshot(), contentType: "image/png" });
+  await rows.nth(1).locator("button").click();
+  await expect(view.locator("#trader-guide-own")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await view.locator(".trader-records summary").click();
+  await view.locator("#trader-groups button", { hasText: "先前的分析師" }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(view.locator("#trader-preparing")).toBeHidden();
+  await page.goto("./#overview");
+  await expect(page.locator("#home-analyst-list li")).toHaveCount(2);
+  await expect(page.locator("#home-analyst-list li").first()).toContainText("非本人操作或背書");
+  await expect(page.locator("#home-analyst-market")).toContainText("另外 1 位準備中。");
 });

@@ -7,7 +7,7 @@ const TRADERS_LATE_MS = 6 * 60 * 60 * 1000;
 const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
-  max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
+  trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
@@ -15,8 +15,10 @@ const TRADER_SITUATIONS = {
   UP: "上漲", DOWN: "下跌", MIXED: "方向不明", ACTIVE: "波動放大", QUIET: "波動縮小"
 };
 const TRADER_SIDES = { SHORT: "（做空）", HEDGED: "（對沖）" };
-// The analysts compete, so they are ranked. The fixed strategies keep their order.
+// The analysts compete, so they are ranked. The fixed strategies keep their order. The first
+// group is the one that the site shows. The others keep running and open from the records below.
 const TRADER_GROUPS = {
+  SEVEN: { file: "research-seven.json", schema: "qookey-research-seven-view-v0.1", noun: "分析師" },
   LEAGUE: { file: "research-league.json", schema: "qookey-research-league-view-v0.1", noun: "分析師" },
   FIXED: { file: "research-traders.json", schema: "qookey-research-traders-view-v0.1", noun: "策略" }
 };
@@ -48,9 +50,20 @@ function traderHeadNow(row) {
   return `先看每個幣在 1 小時、4 小時、1 天線的狀況，再從對照表選策略。目前 ${number(total, 0)} 組幣種和週期中，${number(usable, 0)} 組有策略可用。`;
 }
 
+const TRADER_NOT_THE_PERSON = "參考其公開做法的模擬策略，非本人操作或背書";
+
+function traderModelled(row) {
+  const waiting = row.waiting.map(order => `${order.coin} ${order.side === "SHORT" ? "放空" : "買進"} ${number(order.limitPrice, 6)}`);
+  return `這是參考 ${row.inspiredBy} 公開做法的模擬策略，非本人操作或背書，門檻數字是我們訂的。${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
+    row.maximumHoldingHours < 48 ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
+    + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
+    + (waiting.length ? `正在等的單：${waiting.join("、")}。` : "");
+}
+
 function traderHolding(row, control) {
   if (row.coinsNow) return traderHeadNow(row);
   if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
+  if (row.inspiredBy) return traderModelled(row);
   if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
   if (row.style === "FUNDING_RANKING") return "每天比較所有幣過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一。";
   if (row.style === "NEW_LISTING_SHORT") return `${formatTradeTime(row.startMs)}才加入，所以不和其他分析師排名次。Pionex 有新的幣上市時，在第一個完整交易日之後放空 14 天，同時買進同樣金額的 100 個舊幣，抵銷大盤漲跌。它的五年歷史測試賺錢，但八項只過五項，沒有合格。這種機會大約一個月一次，其他時間持有現金。舊幣那一邊目前損益 ${paperUsd(row.hedgePnlUsd, { signed: true })}。`;
@@ -64,8 +77,8 @@ function traderWinRate(row, minimum) {
   return paperPercent(row.winCount / row.closedCount * 100);
 }
 
-// Only the league has names. A fixed strategy can share its id with an analyst.
-const traderPerson = (row, group = traderView.group) => (group === "LEAGUE" ? TRADER_PEOPLE[row.id] : null) ?? null;
+// Only the analysts have names. A fixed strategy can share its id with an analyst.
+const traderPerson = (row, group = traderView.group) => (group !== "FIXED" ? TRADER_PEOPLE[row.id] : null) ?? null;
 
 const traderRows = data => [...data.traders, ...(data.headTraders || []), ...(data.lateTraders || []), data.control].filter(Boolean);
 
@@ -88,7 +101,9 @@ function tradeStory(trade) {
   const side = trade.side === "SHORT" ? "放空" : trade.side === "HEDGED" ? "買現貨並放空合約" : "買進";
   const change = trade.netPnlUsd / trade.notionalUsd * 100;
   const result = `${paperUsd(trade.netPnlUsd, { signed: true })}（部位的 ${paperPercent(change, { signed: true })}）`;
-  return `${formatTradeTime(trade.enteredAtMs)}以 ${number(trade.entryPrice, 6)} ${side}，用了 ${paperUsd(trade.notionalUsd)}。`
+  const parts = (trade.exits || []).slice(0, trade.exitedAtMs ? -1 : undefined).map(part =>
+    `${formatTradeTime(part.atMs)}先以 ${number(part.price, 6)} 出場 ${number(part.share * 100, 0)}%（${paperLabel(TRADER_EXITS, part.reason)}）。`).join("");
+  return `${formatTradeTime(trade.enteredAtMs)}以 ${number(trade.entryPrice, 6)} ${side}，用了 ${paperUsd(trade.notionalUsd)}。${parts}`
     + (trade.exitedAtMs
       ? `${formatTradeTime(trade.exitedAtMs)}以 ${number(trade.exitPrice, 6)} 出場，原因是${paperLabel(TRADER_EXITS, trade.exitReason)}，淨損益 ${result}。`
       : `還沒出場，目前損益 ${result}。`);
@@ -181,12 +196,17 @@ function renderTraderDetail() {
   character.textContent = person?.[1] ?? "";
   document.getElementById("trader-summary").textContent =
     `${traderHolding(row, control)}目前淨值 ${paperUsd(row.equityUsd)}`
-    + (control ? "。" : `，已扣手續費 ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
+    + (control ? "。" : `，已扣手續費${row.inspiredBy ? "和滑價" : ""} ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
   document.getElementById("trader-trades").hidden = control;
   const guide = control ? null : traderGuide(row);
   document.getElementById("trader-guide").hidden = !guide;
   if (guide) ["trader-guide-entry", "trader-guide-exit"].forEach((name, index) => {
     document.getElementById(name).textContent = guide[index];
+  });
+  const { uses = [], private: own = [] } = row.knowledge || {};
+  [["trader-guide-own", own], ["trader-guide-knowledge", uses]].forEach(([name, lines]) => {
+    document.getElementById(name).parentElement.hidden = !lines.length;
+    document.getElementById(name).textContent = lines.join(name === "trader-guide-own" ? "" : "；");
   });
   // The newest entry first, and what is still held before what has ended.
   const held = row.open.slice().sort((one, other) => other.enteredAtMs - one.enteredAtMs);
@@ -236,10 +256,12 @@ function renderTraderTable() {
   const { data, horizon } = traderView;
   document.querySelectorAll("#trader-horizons button").forEach(button =>
     button.setAttribute("aria-pressed", String(button.dataset.horizon === horizon)));
+  const ranked = traderView.group !== "FIXED";
+  document.getElementById("trader-horizons").hidden = traderView.group === "SEVEN";
   const rows = data.traders.filter(row => horizon === "ALL" || row.horizon === horizon);
   const ranks = new Map();
-  if (data.control) {
-    rows.push(data.control, ...(data.headTraders || []), ...(data.lateTraders || []));
+  if (ranked) {
+    rows.push(...[data.control].filter(Boolean), ...(data.headTraders || []), ...(data.lateTraders || []));
     if (data.status === "READY") {
       const best = (one, other) => other.returnPct - one.returnPct;
       [...data.traders].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
@@ -249,7 +271,7 @@ function renderTraderTable() {
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
   // Holding the same coins is the bar to clear, so it stands in the list and not only below it.
   const held = marketRow(data);
-  if (held) rows.splice(data.control ? rows.filter(row => row.returnPct >= held.returnPct).length : rows.length, 0, held);
+  if (held) rows.splice(ranked ? rows.filter(row => row.returnPct >= held.returnPct).length : rows.length, 0, held);
   const scale = percentScale(rows.map(row => row.returnPct));
   document.getElementById("trader-table").innerHTML = rows.map(row => row === held ? `<tr class="market-row">
     <th scope="row">什麼都不做<small class="trader-strategy">${escapeHtml(row.name)}</small></th>
@@ -257,7 +279,7 @@ function renderTraderTable() {
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>不適用</td><td>不適用</td><td>不適用</td><td>不適用</td></tr>` : `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
-      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}</small>` : ""}</th>
+      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}${row.inspiredBy ? `<br>${TRADER_NOT_THE_PERSON}` : ""}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
@@ -277,7 +299,7 @@ function tradersStatus(data) {
   const late = Date.now() - data.generatedAtMs > TRADERS_LATE_MS && Date.now() < data.endMs;
   const short = data.traders.filter(row => row.closedCount < data.minimumClosedTrades).length;
   return `從 ${formatTrustedTime(data.startMs)}開始，行情更新到 ${formatTrustedTime(data.dataThroughMs)}。`
-    + (short ? `${data.traders.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${data.control ? "名次只是暫定" : "還不能比較好壞"}。` : "")
+    + (short ? `${data.traders.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${traderView.group !== "FIXED" ? "名次只是暫定" : "還不能比較好壞"}。` : "")
     + (late ? "之後超過 6 小時沒有更新，排程可能延遲。" : "");
 }
 
@@ -286,7 +308,8 @@ const tradersReady = (data, group) =>
 
 function renderResearchTraders(sources) {
   traderView.sources = sources;
-  traderView.group ??= tradersReady(sources.LEAGUE, "LEAGUE") && sources.LEAGUE.status === "READY" ? "LEAGUE" : "FIXED";
+  traderView.group ??= tradersReady(sources.SEVEN, "SEVEN") ? "SEVEN"
+    : tradersReady(sources.LEAGUE, "LEAGUE") && sources.LEAGUE.status === "READY" ? "LEAGUE" : "FIXED";
   const linked = coinFromLocation();
   const opened = Boolean(linked) && linked !== traderView.id && openTrader(linked);
   renderTraderGroup();
@@ -313,6 +336,14 @@ function renderTraderGroup() {
   document.getElementById("trader-status").textContent = ready ? tradersStatus(data)
     : tradersSafe(data, group) && data.status === "NOT_BUILT" ? "這個版本還沒有帶入研究區的結果。"
       : "目前讀不到可以核對的研究區結果。";
+  const others = document.getElementById("trader-preparing");
+  others.replaceChildren(...(ready && group === "SEVEN" ? [
+    ...(data.failedAnalysts || []).map(row => [row, row.step === "RECORD" ? "這次的紀錄沒有存成功，下次會再試。" : "這次計算失敗，下次會再算。其他人不受影響。"]),
+    ...(data.preparing || []).map(row => [row, `準備中。${row.reason}`])
+  ].map(([row, what]) => homeNode("li", "", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name),
+    homeNode("span", "", row.name),
+    homeNode("small", "", TRADER_NOT_THE_PERSON), homeNode("small", "", what))) : []));
+  others.hidden = !others.children.length;
   if (!ready) return;
   traderView.data = data;
   renderTraderTable();
@@ -323,10 +354,12 @@ function renderTraderGroup() {
   document.getElementById("trader-benchmark").textContent =
     `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`;
   document.getElementById("trader-source").textContent =
-    (data.control
+    (group === "SEVEN"
+      ? `每位分析師各自看同樣 ${coins.length} 個 Pionex 永續合約，可以做多也可以放空，不開槓桿。一筆最多虧掉帳戶的 ${number(data.accountLimits.risk_per_plan * 100, 1)}%，最多用 ${number(data.accountLimits.money_per_plan * 100, 0)}% 資金。當天虧到 ${number(data.accountLimits.daily_loss * 100, 0)}% 就不再開新單。`
+      : data.control
       ? `每個分析師交易同樣 ${coins.length} 個 Pionex 永續合約。看訊號進場的，每筆用 ${number(data.accountRules.signals.position_share_of_equity * 100, 0)}% 資金，同時最多 ${data.accountRules.signals.maximum_open_positions} 筆，每天最多開 ${data.accountRules.signals.maximum_new_positions_per_day} 筆。比較強弱的，每天調整一次。`
       : `每個策略的資金平均分給 ${coins.length} 個 Pionex 永續合約：${coins.join("、")}。`)
-    + `每邊扣 ${number((data.costsBpsPerSide.fee + data.costsBpsPerSide.slippage) / 100, 2)}% 手續費與滑價，並計入資金費${data.control ? "" : "，目前只做多"}。`
+    + `每邊扣 ${number((data.costsBpsPerSide.fee + data.costsBpsPerSide.slippage) / 100, 2)}% 手續費與滑價，並計入資金費${group !== "FIXED" ? "" : "，目前只做多"}。`
     + (data.lateCoins.length ? `行情較舊的幣：${data.lateCoins.join("、")}。` : "");
 }
 
@@ -388,6 +421,7 @@ function homeAnalyst(row, place, scale) {
   const what = last && (last.exitedAtMs ? "出場" : { SHORT: "放空", HEDGED: "對沖" }[last.side] ?? "買進");
   const link = homeNode("a", "", homeNode("span", "analyst-place", place),
     homeNode("span", "analyst-name", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name), homeNode("span", "", row.name),
+      ...(row.inspiredBy ? [homeNode("small", "", TRADER_NOT_THE_PERSON)] : []),
       homeNode("small", "", last ? `${homeTime(last.exitedAtMs ?? last.enteredAtMs)} ${what} ${last.coin}，持倉 ${row.open.length} 筆` : "還沒有交易，持有現金")),
     percentBar(row.returnPct || null, scale),
     homeNode("span", `change ${row.returnPct < 0 ? "fall" : row.returnPct > 0 ? "rise" : ""}`, paperPercent(row.returnPct, { signed: true })));
@@ -398,15 +432,19 @@ function homeAnalyst(row, place, scale) {
 async function loadHomeAnalysts() {
   const block = document.getElementById("home-analysts");
   let data = null;
-  try { data = await fetchJson(`./data/${TRADER_GROUPS.LEAGUE.file}`); }
-  catch (error) { console.warn("Research league unavailable", error); }
-  block.hidden = !tradersReady(data, "LEAGUE") || data.status !== "READY";
+  // The earlier analysts stand here until the new ones have started.
+  for (const group of ["SEVEN", "LEAGUE"]) {
+    try { data = await fetchJson(`./data/${TRADER_GROUPS[group].file}`); }
+    catch (error) { console.warn("Research analysts unavailable", group, error); data = null; }
+    block.hidden = !tradersReady(data, group) || data.status !== "READY";
+    if (!block.hidden) break;
+  }
   if (block.hidden) return;
   const ranked = [...data.traders].sort((one, other) => other.returnPct - one.returnPct);
   const others = [...(data.headTraders || []), ...(data.lateTraders || [])];
   const market = marketRow(data);
   document.getElementById("home-analyst-market").textContent = market
-    ? `什麼都不做，${market.name}：${paperPercent(market.returnPct, { signed: true })}。${ranked.length} 位中有 ${ranked.filter(row => row.returnPct > market.returnPct).length} 位贏過它。` : "";
+    ? `什麼都不做，${market.name}：${paperPercent(market.returnPct, { signed: true })}。${ranked.length} 位中有 ${ranked.filter(row => row.returnPct > market.returnPct).length} 位贏過它。${data.preparing?.length ? `另外 ${data.preparing.length} 位準備中。` : ""}` : "";
   const scale = percentScale([...ranked, ...others].map(row => row.returnPct));
   document.getElementById("home-analyst-list").replaceChildren(
     ...ranked.map((row, index) => homeAnalyst(row, String(index + 1), scale)),

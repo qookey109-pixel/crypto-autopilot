@@ -780,6 +780,13 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 #forecast-source a { margin-left: 8px; }
 .trader-select { min-height: 44px; padding: 0; border: 0; color: var(--ink); background: transparent; cursor: pointer; font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
 #trader-groups { margin-top: 14px; }
+#trader-horizons[hidden], .trader-preparing[hidden] { display: none; }
+.trader-preparing { margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; }
+.trader-preparing li { padding: 12px 16px; border: 1px solid var(--line); font-size: 15px; }
+.trader-preparing strong { margin-right: 8px; }
+.trader-preparing small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.trader-records { margin-top: 20px; }
+.trader-records summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
 .trader-reason { display: block; min-width: 210px; margin-top: 4px; font-size: 13px; line-height: 1.5; }
 .trader-rank { display: block; font-size: 13px; font-weight: 400; }
 #trader-horizons { margin: 18px 0; }
@@ -826,7 +833,7 @@ code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .analyst-name span { font-size: 14px; }
 .analyst-name small { display: block; color: var(--muted); font-size: 14px; }
 @media (max-width: 760px) {
-  .trader-guide, .analyst-list { grid-template-columns: minmax(0, 1fr); }
+  .trader-guide, .trader-preparing, .analyst-list { grid-template-columns: minmax(0, 1fr); }
   .analyst-list { padding-inline: 16px; }
   .analyst-list a { grid-template-columns: 34px minmax(0, 1fr) 72px; }
   .analyst-list .percent-bar { display: none; }
