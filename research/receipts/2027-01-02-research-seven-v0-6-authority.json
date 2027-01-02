@@ -11,11 +11,31 @@
     {
       "at_utc": "2027-01-02T02:26:36Z",
       "text": "你知道 合約做法吧 假設 他知道 或是覺得 後面會上漲 然後把證金也多 可能一開始 跌5% 看是不出場 隔一段時間 暴漲 20％ 這樣就賺到啦  做空也是如此"
+    },
+    {
+      "at_utc": "2027-01-02T04:06:30Z",
+      "text": "最多 3 倍？"
+    },
+    {
+      "at_utc": "2027-01-02T04:06:39Z",
+      "text": "他們有說 最多最多 3 倍嗎"
+    },
+    {
+      "at_utc": "2027-01-02T04:07:23Z",
+      "text": "就算 他們最多 10倍也沒關係啊 只要是 符合他們的策略"
+    },
+    {
+      "at_utc": "2027-01-02T04:08:16Z",
+      "text": "重點是 是依照本的的策略 下去寫的 所以範圍 多寬都沒關係"
+    },
+    {
+      "at_utc": "2027-01-02T04:08:29Z",
+      "text": "依照他們本人"
     }
   ],
-  "reading": "Two traders said in public that they use contracts with borrowed money: Sam and richmanbtc. Each gets one more virtual account that borrows up to three times, the limit of this project, with its own money, the price at which the exchange takes the position away, and funding simulated. The accounts without borrowed money keep their rules and stay beside them. The others said that they use none or gave no number, so they borrow nothing.",
+  "reading": "Leverage follows what each trader said in public and not a limit of this project. Four of them have a way that needs borrowed money: CryptoCred, AOA, Sam and richmanbtc. Their ranked account borrows, with its own money, the price at which the exchange takes the position away, and funding simulated. The same methods without a loan stay beside it. GCR, Arthur Hayes and Peter Brandt gave no number for themselves and borrow nothing. The first plan took three times from the formal Paper account, which keeps that limit.",
   "config": "config/research_seven_v0_1.json",
   "config_part": "borrowed_accounts",
   "monthly_budget_usd": 0,
-  "not_authorized": "As in the receipts that this one extends. Real orders and real borrowed money, more than three times the own money, a trade without a stop, and a size that grows after a loss."
+  "not_authorized": "As in the receipts that this one extends. Real orders and real borrowed money, more than ten times the own money of a position, any change of the formal Paper account, a trade without a stop, and a size that grows after a loss."
 }

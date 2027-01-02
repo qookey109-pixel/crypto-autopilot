@@ -2452,7 +2452,7 @@
     ]
   },
   "borrowed_accounts": {
-    "rule": "The main account once more, with borrowed money only where the trader said that he borrows. A plan uses up to three times its own money, which is the limit of this project. The stop must lie within three quarters of the way to the price at which the exchange takes the position away; a stop that lies further away borrows less or nothing. The own money of a position is separate from the others. Funding is paid from it, and it is lost completely when the exchange takes the position away.",
+    "rule": "The main account once more, with borrowed money only where the public method of the trader needs it. How much follows what the trader said, and never more than ten times the own money of a plan. The stop must lie within three quarters of the way to the price at which the exchange takes the position away; a stop that lies further away borrows less or nothing. The own money of a position is separate from the others. Funding is paid from it, and it is lost completely when the exchange takes the position away.",
     "authority_receipt": "research/receipts/2027-01-02-research-seven-v0-6-authority.json",
     "rates_source": "liquidationFeeRate of each perpetual, read once on 2027-01-02 from https://api.pionex.com/api/v1/common/symbols?type=PERP. Pionex publishes a maintenance margin of 0.5 percent for BTC, which is lower, so the simulation takes positions away slightly early.",
     "rates": {
@@ -2559,18 +2559,62 @@
     },
     "accounts": [
       {
+        "id": "cryptocred-borrowed",
+        "of": "cryptocred-main",
+        "branch": "research-seven-cryptocred-borrowed-v0-1",
+        "name": "先看方向再選招：用合約",
+        "sizing": "和主要帳戶相同，但部位完全照他的算法：要虧的錢除以停損距離。停損只有 1% 到 3% 時，虧 3% 需要的部位比本金大，所以用合約補足，最多 10 倍。他說槓桿只決定押多少錢，不決定部位大小。",
+        "said_in_public": "部位等於風險金額除以停損距離；槓桿只影響押多少保證金，不影響部位大小。沒有說最多幾倍",
+        "added_by_us": "一筆最多押三分之一資金；上限 10 倍",
+        "limits": {
+          "money_per_plan": 0.3333
+        },
+        "borrow": {
+          "times": 10,
+          "stop_within": 0.75,
+          "plays": [
+            "恐慌後站回才買",
+            "掃過昨日低點後收回",
+            "跌破又快速站回",
+            "突破後等深回檔",
+            "強趨勢買淺回檔"
+          ]
+        }
+      },
+      {
+        "id": "aoa-borrowed",
+        "of": "aoa-main",
+        "branch": "research-seven-aoa-borrowed-v0-1",
+        "name": "大幣反向：用合約",
+        "sizing": "照他說的小資金做法：錢分成 10 份，一份最多用 10 倍合約，所以一筆部位大約等於整個帳戶。只做比特幣和以太幣，合計約 2 倍，低於他 2021 年說的整體 4 倍。他資金變大後改成最近不超過 1 倍，那是主要帳戶的做法。",
+        "said_in_public": "小資金分 10 份、用 10 到 15 倍；資金變大後分 3 份、約 3 倍（2023 年轉貼問答）；2021 年說整體不超過總資產 4 倍；2025 年說最近不超過 1 倍",
+        "added_by_us": "用 10 到 15 倍裡最低的 10 倍；把 10,000 美元當成小資金",
+        "limits": {
+          "money_per_plan": 0.1
+        },
+        "borrow": {
+          "times": 10,
+          "stop_within": 0.75,
+          "plays": [
+            "連漲或連跌三天後反向",
+            "偏離平均太遠時分批反向"
+          ]
+        }
+      },
+      {
         "id": "sam-borrowed",
         "of": "sam-main",
         "branch": "research-seven-sam-borrowed-v0-1",
         "name": "2026 年新版：短線用合約",
-        "sizing": "和主要帳戶相同，但短線的四招改用最多 3 倍的合約。他說合約通常 2 到 5 倍，專案上限是 3 倍。長線、山寨幣比例和網格照他的說法用現貨，不借錢。",
+        "sizing": "和主要帳戶相同，但短線的四招改用最多 5 倍的合約，因為他說通常 2 到 5 倍。帳戶賺到的錢夠押一筆時，才最多用 10 倍，這也是他說的。停損比較遠的單會自動少借。長線、山寨幣比例和網格照他的說法用現貨，不借錢。",
         "said_in_public": "2026-06-06 直播：合約通常 2 到 5 倍，從不超過 10 倍，10 倍只用賺來的錢",
-        "added_by_us": "上限 3 倍；哪幾招用合約；合計最多虧 35%",
+        "added_by_us": "哪幾招用合約；合計最多虧 35%",
         "limits": {
           "risk_of_all_plans": 0.35
         },
         "borrow": {
-          "times": 3,
+          "times": 5,
+          "times_with_gains": 10,
           "stop_within": 0.75,
           "plays": [
             "第二次站上 0.382 才買",
@@ -2585,15 +2629,15 @@
         "of": "richmanbtc-main",
         "branch": "research-seven-richmanbtc-borrowed-v0-1",
         "name": "機器學習限價單：用合約",
-        "sizing": "和主要帳戶相同，但每張單最多用 3 倍的合約。他說槓桿 5 倍以下並且有避險，這裡沒有避險，專案上限是 3 倍。",
+        "sizing": "和主要帳戶相同，但每張單最多用 5 倍的合約，因為他說槓桿 5 倍以下。他本人有避險，這裡沒有。",
         "said_in_public": "2021 年說槓桿 5 倍以下並有避險；前一年底曾是 10 倍、沒有避險",
-        "added_by_us": "上限 3 倍；單筆最多虧 3%；合計 30%；停損",
+        "added_by_us": "單筆最多虧 3%；合計 30%；停損",
         "limits": {
           "risk_per_plan": 0.03,
           "risk_of_all_plans": 0.3
         },
         "borrow": {
-          "times": 3,
+          "times": 5,
           "stop_within": 0.75,
           "plays": [
             "模型說會賺才掛單",

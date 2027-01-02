@@ -51,11 +51,17 @@ def with_own_sizes(config: Mapping[str, Any]) -> dict[str, Any]:
         main.append({**follows, "rules": {**follows["rules"], "plays": plays}, "id": row["id"], "branch": row["branch"], "follows": row["of"],
                      "sizing": row["sizing"],
                      "limits": {**follows.get("limits", {}), **row["limits"]}})
-    return {**config, "analysts": [*main, *borrowed(config, main), *config["analysts"]]}
+    loans = borrowed(config, main)
+    replaced = {entry["follows"] for entry in loans}
+    return {**config, "analysts": [
+        *loans, *(entry for entry in main if entry["id"] not in replaced),
+        *({**entry, "compare": True} for entry in main if entry["id"] in replaced),
+        *config["analysts"]]}
 
 
 def borrowed(config: Mapping[str, Any], main: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The accounts of traders who said that they borrow. They stand beside the main accounts."""
+    """Traders whose own way needs borrowed money have their main account here. The account that
+    it follows stays beside it and shows the same methods without a loan."""
     about = config.get("borrowed_accounts", {"accounts": ()})
     found, rows = {entry["id"]: entry for entry in main}, []
     for row in about["accounts"]:
@@ -63,7 +69,7 @@ def borrowed(config: Mapping[str, Any], main: Sequence[Mapping[str, Any]]) -> li
         runner.require(set(row["borrow"]["plays"]) <= {
             play["name"] for play in follows["rules"]["plays"]}, "Unknown method")
         rows.append({**follows, **{key: row[key] for key in ("id", "branch", "name", "sizing")},
-                     "follows": row["of"], "compare": True, "limits": {
+                     "follows": row["of"], "limits": {
                          **follows["limits"], **row["limits"],
                          "borrow": {**row["borrow"], "rates": about["rates"]}}})
     return rows

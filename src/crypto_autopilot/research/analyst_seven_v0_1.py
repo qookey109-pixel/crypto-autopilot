@@ -476,7 +476,7 @@ class Account:
         self.behind: dict[str, int] = {}
         self.closed: list[dict[str, Any]] = []
         self.placed = self.unfilled = 0
-        self.opening, self.halted = capital, False
+        self.opening, self.halted, self.start = capital, False, capital
 
     # Values
 
@@ -543,7 +543,11 @@ class Account:
             return 1.0
         away = max(abs(p.stop / (p.limit or entry) - 1) for p in plan.parts) / rule["stop_within"]
         own = 1 - (1 - rate) * (1 - away) if plan.side > 0 else (1 + rate) * (1 + away) - 1
-        return max(1.0, min(rule["times"], math.floor(10 / own) / 10))
+        equity, most = self.equity(), rule["times"]
+        # Some borrow more only with money that the account has earned.
+        if equity - self.start >= self.money_for(plan) * equity:
+            most = rule.get("times_with_gains", most)
+        return max(1.0, min(most, math.floor(10 / own) / 10))
 
     def free_money(self) -> float:
         """Money that is in no position and no order. A profit that is still open is not free."""

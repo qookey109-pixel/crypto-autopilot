@@ -923,8 +923,8 @@ def test_sam_sells_short_after_a_bounce_and_buys_back_in_two_parts() -> None:
 # The main accounts, which handle their money as the traders described ----------------------
 
 
-MAIN = [entry for entry in CONFIG["analysts"] if "follows" in entry and "compare" not in entry]
-BORROWED = [entry for entry in CONFIG["analysts"] if "compare" in entry]
+MAIN = [entry for entry in CONFIG["analysts"] if entry["id"].endswith("-main")]
+BORROWED = [entry for entry in CONFIG["analysts"] if "borrow" in entry.get("limits", {})]
 
 
 def test_every_analyst_has_one_main_account_with_the_same_methods() -> None:
@@ -1066,8 +1066,10 @@ def test_funding_is_paid_from_the_own_money_and_may_end_the_position() -> None:
 @pytest.mark.parametrize("entry", BORROWED, ids=lambda entry: entry["id"])
 def test_an_account_borrows_only_within_its_limits(entry: dict, monkeypatch) -> None:
     about, main = CONFIG["borrowed_accounts"], ENTRIES[entry["follows"]]
+    most = entry["limits"]["borrow"]["times"]
+    assert "compare" in main and "compare" not in entry
     assert entry["rules"] == main["rules"] and entry["knowledge"] == main["knowledge"]
-    assert set(about["rates"]) == set(CONFIG["coins"]) and entry["limits"]["borrow"]["times"] <= 3
+    assert set(about["rates"]) == set(CONFIG["coins"]) and most <= 10
     assert 0 < entry["limits"]["borrow"]["stop_within"] < 1
     assert (ROOT / about["authority_receipt"]).is_file()
     seen, accept = [], seven.Account.accept
@@ -1083,8 +1085,25 @@ def test_an_account_borrows_only_within_its_limits(entry: dict, monkeypatch) -> 
         return order
     monkeypatch.setattr(seven.Account, "accept", watched)
     row = simulate(entry["id"], START + 30 * DAY)
-    assert max(seen) == 3 and row["closedCount"]
+    assert 1 < max(seen) <= entry["limits"]["borrow"].get("times_with_gains", most) and row["closedCount"]
     assert all(trade["liquidationPrice"] > 0 for trade in row["open"] if "leverage" in trade)
+
+
+def test_seven_accounts_are_ranked_one_for_each_person() -> None:
+    ranked = [entry for entry in CONFIG["analysts"] if "follows" in entry and "compare" not in entry]
+    assert len(ranked) == 7 == len({entry["inspired_by"] for entry in ranked})
+
+
+def test_more_is_borrowed_only_when_the_account_has_earned_the_own_money() -> None:
+    book, _ = borrowing([(100, 100, 100, 100)], market_plan(1, 99))
+    book.limits["borrow"]["times_with_gains"] = 10
+    book.held.clear()
+    book.cash = 12_000
+    assert book.times_for(market_plan(1, 99), 100) == 3
+    book.cash = 13_000
+    assert book.times_for(market_plan(1, 99), 100) == 10
+    # The distance of the stop still decides.
+    assert book.times_for(market_plan(1, 80), 100) < 4
 
 
 def test_the_page_names_and_explains_every_account() -> None:
