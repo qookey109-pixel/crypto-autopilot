@@ -9,6 +9,7 @@ trader published, and none was tried on past prices.
 from __future__ import annotations
 
 import statistics
+import math
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Any
@@ -41,12 +42,16 @@ class HourPlay(Analyst):
     def hour_plan(self, coin: Coin, side: int, hour: int, at: int) -> Plan | None:
         raise NotImplementedError
 
+    def too_far(self, entry: float, stop: float) -> bool:
+        """An analyst may leave a trade alone when its stop would be too far away."""
+        return abs(entry - stop) > self.rules.get("furthest_stop", math.inf) * abs(entry)
+
     def market_order(self, coin: Coin, side: int, at: int, stop: float,
                      targets: Iterable[float], pattern_ms: int) -> Plan | None:
         """Buy at the next open when the targets still pay for the stop."""
         entry = coin.side(side, 1).open[coin.index(at)]
         targets = [coin.toward_entry(target) for target in targets]
-        if stop >= entry or min(targets) <= entry:
+        if stop >= entry or min(targets) <= entry or self.too_far(entry, stop):
             return None
         parts = tuple(Part(1 / len(targets), abs(stop), abs(target)) for target in targets)
         reward = self.net_reward(abs(entry), parts)
@@ -342,7 +347,8 @@ class TrendHold(HourPlay):
         return (coin.situation(at_ms) or "").startswith("UP")
 
     def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
-        if (coin.situation(at_ms) or "").startswith("DOWN"):
+        if self.rules.get("leave_when_down", True) and (
+                coin.situation(at_ms) or "").startswith("DOWN"):
             position.marks["leave"] = "trend_ended"
 
 
@@ -491,7 +497,7 @@ class RatioLadder(HourPlay):
     """Buy a cheap coin near the bottom of its long range and sell it at fixed shares of it.
 
     The first purchase is made below the lowest line. With ``after_touch`` the price must first
-    reach the second line and come back. The two are separate methods, so a coin has one position.
+    reach the second line and come back. The two are separate methods.
     """
 
     def levels(self, coin: Coin, day: int) -> tuple[float, float] | None:
@@ -596,7 +602,7 @@ class SplitShort(HourPlay):
         stop = top + coin.tick
         parts = (Part(rules["near_share"], stop, -coin.toward_entry(-near)),
                  Part(1 - rules["near_share"], stop, -coin.toward_entry(-whole)))
-        if not near < entry < stop:
+        if not near < entry < stop or self.too_far(entry, stop):
             return None
         reward = self.net_reward(entry, parts)
         if reward < rules["minimum_net_reward"]:

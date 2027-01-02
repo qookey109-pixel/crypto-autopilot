@@ -34,7 +34,24 @@ def load_config(path: str = CONFIG) -> dict[str, Any]:
     """The analysts with the coins, costs and order rules that they take from the league."""
     config = runner.load(path)
     market = runner.load(config["market_config"])
-    return {**{name: market[name] for name in SHARED}, **config}
+    return with_own_sizes({**{name: market[name] for name in SHARED}, **config})
+
+
+def with_own_sizes(config: Mapping[str, Any]) -> dict[str, Any]:
+    """The main accounts first. Each follows another account and handles its money, and the time
+    that it holds, in its own way."""
+    found = {entry["id"]: entry for entry in config["analysts"]}
+    main = []
+    for row in config.get("own_sizes", {}).get("accounts", ()):
+        follows = found[row["of"]]
+        changes = row["rule_changes"]
+        plays = [{**play, "rules": {**play["rules"], **changes.get(play["name"], {})}}
+                 for play in follows["rules"]["plays"]]
+        runner.require(set(changes) <= {play["name"] for play in plays}, "Unknown method")
+        main.append({**follows, "rules": {**follows["rules"], "plays": plays}, "id": row["id"], "branch": row["branch"], "follows": row["of"],
+                     "sizing": row["sizing"],
+                     "limits": {**follows.get("limits", {}), **row["limits"]}})
+    return {**config, "analysts": [*main, *config["analysts"]]}
 
 
 def read_knowledge(root: Path = runner.ROOT / "knowledge") -> dict[str, dict[str, Any]]:
@@ -83,6 +100,7 @@ def run(
     series, library = stored_series(market, config), read_knowledge()
     facts = {"liquidity": fed.Liquidity(releases)}
     rows, records, failed = [], {}, []
+    by_id = {entry["id"]: seven.candidate_id(entry) for entry in config["analysts"]}
     for entry in config["analysts"]:
         try:
             row = seven.simulate(entry, series, config, facts)
@@ -91,7 +109,10 @@ def run(
             failed.append({"id": entry["id"], "name": entry["name"],
                            "inspiredBy": entry["inspired_by"], "step": "CALCULATE"})
             continue
-        rows.append({**row, "knowledge": knowledge_of(entry, library), **(
+        rows.append({**row, "knowledge": knowledge_of(entry, library),
+                     "sizing": entry.get("sizing", config["common_sizing"]), **(
+            {"main": True, "followsId": by_id[entry["follows"]]}
+            if "follows" in entry else {}), **(
             {"liquidity": liquidity_now(entry, facts["liquidity"], now_ms)}
             if "liquidity" in entry["rules"] else {})})
         if remote is None:
@@ -120,7 +141,7 @@ def run(
                        "reason": row["reason"]} for row in config["preparing"]],
         "accountLimits": config["limits_per_account"],
         "bitcoinHoldPct": monthly.hold_return(bitcoin, start),
-        "overlap": monthly.overlap(rows, capital=config["virtual_equity_usd"],
+        "overlap": monthly.overlap([row for row in rows if row.get("main")] or rows, capital=config["virtual_equity_usd"],
                                    rules=config["overlap"]),
     }
     if records:

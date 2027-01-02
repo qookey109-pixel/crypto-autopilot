@@ -109,18 +109,26 @@ const TRADER_GUIDES = (() => {
 const TRADER_PEOPLE = {
   // Real names, as the owner chose. The page says beside each one that it is a simulated strategy
   // and not that person, so the words here describe the strategy.
-  "cryptocred-full": ["CryptoCred", "這套策略先看大方向，再從五招裡挑一招，沒有適合的就不動。"],
-  "aoa-full": ["AOA", "這套策略只做兩種大幣，便宜就分批買，太貴就分批空。"],
-  "brandt-full": ["Peter Brandt", "這套策略只做圖形突破，看錯就趕快認錯。"],
+  "cryptocred-main": ["CryptoCred", "這套策略先看大方向，再從五招裡挑一招，沒有適合的就不動。"],
+  "aoa-main": ["AOA", "這套策略只做兩種大幣，便宜就分批買，太貴就分批空。"],
+  "brandt-main": ["Peter Brandt", "這套策略只做圖形突破，看錯就趕快認錯。"],
+  "gcr-main": ["GCR", "這套策略多頭買最強的，太瘋狂時懷疑，大家恐慌時才撿。"],
+  "sam-main": ["Sam", "這套策略照他 2026 年的新打法，再加上抱長線、分批買和網格。"],
+  "hayes-main": ["Arthur Hayes", "這套策略看市場上的錢變多還是變少，錢變少就空手。"],
+  "richmanbtc-main": ["richmanbtc", "這套策略只相信算得出來的期望值，不憑感覺。"],
+  // The same methods with the common sizes, earlier versions and single methods, to compare with.
+  "cryptocred-full": ["CryptoCred（共同 0.5% 對照）", "這套策略先看大方向，再從五招裡挑一招，沒有適合的就不動。"],
+  "aoa-full": ["AOA（共同 0.5% 對照）", "這套策略只做兩種大幣，便宜就分批買，太貴就分批空。"],
+  "brandt-full": ["Peter Brandt（共同 0.5% 對照）", "這套策略只做圖形突破，看錯就趕快認錯。"],
   "cryptocred": ["CryptoCred（單招版）", "這套策略很有耐心，等別人被掃出場才動手，不追價。"],
   "aoa": ["AOA（單招版）", "這套策略看量說話，進出快，不戀戰。"],
   "brandt": ["Peter Brandt（單招版）", "這套策略沉得住氣，等大型態完成才進場。"],
-  "sam": ["Sam", "這套策略有兩手：大行情抱長線，盤整時一格一格慢慢賺。"],
+  "sam": ["Sam（原版）", "這套策略有兩手：大行情抱長線，盤整時一格一格慢慢賺。"],
   "sam-once": ["Sam（只買一次的對照）", "這套策略看同樣的盤整，但只買一次，用來檢查網格有沒有用。"],
-  "sam-2026": ["Sam（2026 新版）", "這套策略照他 2026 年直播的新打法，和原本那一版並排比較。"],
-  "hayes": ["Arthur Hayes", "這套策略看市場上的錢變多還是變少，錢變少就空手。"],
-  "gcr": ["GCR", "這套策略多頭買最強的，太瘋狂時懷疑，大家恐慌時才撿。"],
-  "richmanbtc": ["richmanbtc", "這套策略只相信算得出來的期望值，不憑感覺。"],
+  "sam-2026": ["Sam（共同 0.5% 對照）", "這套策略照他 2026 年直播的新打法，和原本那一版並排比較。"],
+  "hayes": ["Arthur Hayes（共同 0.5% 對照）", "這套策略看市場上的錢變多還是變少，錢變少就空手。"],
+  "gcr": ["GCR（共同 0.5% 對照）", "這套策略多頭買最強的，太瘋狂時懷疑，大家恐慌時才撿。"],
+  "richmanbtc": ["richmanbtc（共同 0.5% 對照）", "這套策略只相信算得出來的期望值，不憑感覺。"],
   "trend-4h": ["阿順", "順著趨勢走，漲勢確定才跟上，不急著下車。"],
   "breakout-1h": ["小衝", "急性子，價格創新高又放量就追，看錯就停損。"],
   "breakout-1d": ["大山", "沉得住氣，只看日線，等到大突破才動。"],
@@ -143,5 +151,5 @@ function traderGuide(row) {
   if (row.coinsNow) return [
     "1 小時、4 小時、日 K 線收盤時，先判斷這個幣是上漲、下跌還是方向不明，再從對照表選出過去在同樣狀況下最好的策略。那個策略出現訊號，就在下一根開盤進場。",
     "停損和停利照所選策略的規則。每筆交易下面都寫著當時的狀況和選了哪個策略。"];
-  return TRADER_GUIDES[row.candidateId] ?? null;
+  return TRADER_GUIDES[row.followsId ?? row.candidateId] ?? null;
 }

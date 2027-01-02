@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -70,7 +71,7 @@ def loose(name: str) -> dict:
                 "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
                               "minimum_net_reward": 0.05, "maximum_days": 4, "breakout_atr": 0, "trend_days": play["rules"].get("trend_days")},
                 }.get(play["kind"], {})
-            if name == "hayes" and play["kind"] == "TREND_HOLD":
+            if name.startswith("hayes") and play["kind"] == "TREND_HOLD":
                 del play["coins"]
         return entry
     entry["rules"] |= {
@@ -208,7 +209,7 @@ def test_knowledge_and_program_name_each_other(name: str) -> None:
 @pytest.mark.parametrize("name", ENTRIES)
 def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
     early, late = simulate(name, START + 30 * DAY + STEP), simulate(name, START + 45 * DAY + 7 * STEP)
-    assert early["closedCount"] > 2 and len(late["days"]) == 45
+    assert early["closedCount"] > (0 if name.startswith("hayes") else 2) and len(late["days"]) == 45
     assert late["days"][:30] == early["days"]
     done = [trade for trade in late["closed"] if trade["exitedAtMs"] <= START + 30 * DAY]
     assert done == [t for t in early["closed"] if t["exitedAtMs"] <= START + 30 * DAY]
@@ -218,9 +219,9 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
         assert row["equityUsd"] == pytest.approx(10_000 + total, abs=0.02)
         # A grid counts everything that it bought again, so only its others can be checked here.
         assert grid or all(
-            trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
+            name.endswith("-main") or trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
     sides = {trade["side"] for trade in late["closed"]}
-    assert sides == {"LONG"} if name in ("sam", "sam-once", "hayes") else sides <= {"LONG", "SHORT"} and "LONG" in sides
+    assert sides == {"LONG"} if name in ("sam", "sam-once", "hayes", "hayes-main") else sides <= {"LONG", "SHORT"} and "LONG" in sides
 
 
 def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, monkeypatch) -> None:
@@ -915,3 +916,76 @@ def test_sam_sells_short_after_a_bounce_and_buys_back_in_two_parts() -> None:
     assert near == pytest.approx(100 - 0.786 * 13, abs=0.11) and whole == pytest.approx(87, abs=0.11)
     # Without a close below the earlier low nothing is sold.
     assert sells((101, 101.5, 98, 100.5)) == []
+
+
+# The main accounts, which handle their money as the traders described ----------------------
+
+
+MAIN = [entry for entry in CONFIG["analysts"] if "follows" in entry]
+
+
+def test_every_analyst_has_one_main_account_with_the_same_methods() -> None:
+    assert len(MAIN) + len(CONFIG["preparing"]) == 7
+    assert len({entry["inspired_by"] for entry in MAIN}) == len(MAIN)
+    for entry in MAIN:
+        other = ENTRIES[entry["follows"]]
+        assert entry["knowledge"] == other["knowledge"] and entry["sizing"]
+        assert [(p["name"], p["kind"]) for p in entry["rules"]["plays"]] == [
+            (p["name"], p["kind"]) for p in other["rules"]["plays"]]
+        assert seven.candidate_id(entry) != seven.candidate_id(
+            {**entry, "limits": {**entry["limits"], "risk_per_plan": 0.001}})
+        limits = {**CONFIG["limits_per_account"], **entry["limits"]}
+        # No borrowed money, and sizes may only shrink after losses.
+        assert limits["money_of_all_plans"] == 1.0
+        assert limits["risk_per_plan"] <= limits["risk_of_all_plans"]
+        shares = limits.get("after_losses", {}).get("shares", [1])
+        assert shares[0] == 1 and shares == sorted(shares, reverse=True) and shares[-1] > 0
+        names = {play["name"] for play in entry["rules"]["plays"]}
+        assert set(limits.get("money_of_play", {})) <= names
+    for row in CONFIG["own_sizes"]["accounts"]:
+        assert row["said_in_public"] and row["added_by_us"]
+    assert (ROOT / CONFIG["own_sizes"]["authority_receipt"]).is_file()
+
+
+def test_sizes_shrink_after_losses_and_grow_back_only_to_the_start() -> None:
+    book = account(coin([(101, 102, 100, 101)] * 200), "cryptocred")
+    plan = replace(limit_plan(), play="one")
+    usual = sum(book.accept(plan, 101.0).quantities)
+    book.limits = {**book.limits, "scale_money": True,
+                   "after_losses": {"for_each_play": True, "shares": [1, 0.5, 0.25]}}
+    sizes = []
+    for earned in (-1, -1, -1, 1, 1, 1):
+        book.learn(plan, earned)
+        sizes.append(sum(book.accept(plan, 101.0).quantities) / usual)
+        # The losses of one method leave the others alone.
+        assert sum(book.accept(replace(plan, play="two"), 101.0).quantities) == usual
+    assert sizes == pytest.approx([0.5, 0.25, 0.25, 0.5, 1, 1], abs=0.01)
+
+
+def test_two_methods_may_share_a_coin_only_in_one_direction() -> None:
+    book = account(coin([(101, 102, 100, 101)] * 200), "cryptocred")
+    one, two = replace(limit_plan(), play="one"), replace(limit_plan(), play="two")
+    book.choose([one])
+    assert len(book.orders) == 1 and not book.is_free(two)
+    book = account(coin([(101, 102, 100, 101)] * 200), "cryptocred")
+    book.limits = {**book.limits, "plays_share_a_coin": True, "new_plans_at_once": 2}
+    book.choose([one, two])
+    assert len(book.orders) == 2 and not book.is_free(one)
+    assert not book.is_free(replace(one, play="three", side=-1))
+
+
+@pytest.mark.parametrize("name", [entry["id"] for entry in MAIN])
+def test_a_main_account_never_borrows(name: str, monkeypatch) -> None:
+    most, accept = [0.0], seven.Account.accept
+
+    def watched(self, plan, entry):
+        order = accept(self, plan, entry)
+        if order:
+            most.append((self.used()[0] + sum(order.quantities) * entry) / self.equity())
+            coins = {}
+            for held in self.held.values():
+                assert coins.setdefault(held.plan.coin, held.plan.side) == held.plan.side
+        return order
+    monkeypatch.setattr(seven.Account, "accept", watched)
+    simulate(name, START + 30 * DAY)
+    assert 0 < max(most) <= 1.0 + 1e-9

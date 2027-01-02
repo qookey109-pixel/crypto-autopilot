@@ -1,0 +1,40 @@
+{
+  "schema": "qookey-research-seven-authority-v0.5",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-research-seven-v0-4-authority.json",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-02T02:23:34Z",
+      "text": "他們應該 可以接受的更多吧 為什麼只有 0.5% 這樣不就很容易洗掉"
+    },
+    {
+      "at_utc": "2027-01-02T02:24:11Z",
+      "text": "我覺得 0.5% 真的太少了"
+    },
+    {
+      "at_utc": "2027-01-02T02:24:42Z",
+      "text": "有些說不定 可以接受 好幾％ 你真的有去看他們的 做法嗎"
+    },
+    {
+      "at_utc": "2027-01-02T02:24:49Z",
+      "text": "這不是高不高風險吧"
+    },
+    {
+      "at_utc": "2027-01-02T02:26:36Z",
+      "text": "你知道 合約做法吧 假設 他知道 或是覺得 後面會上漲 然後把證金也多 可能一開始 跌5% 看是不出場 隔一段時間 暴漲 20％ 這樣就賺到啦  做空也是如此"
+    }
+  ],
+  "reading": "Each analyst gets a main account that handles its money, its stops and the time that it holds as the trader described in public. The accounts with the common sizes stay beside it to compare with. Borrowed money is a later version with its own id, because margin and liquidation must be simulated first.",
+  "config": "config/research_seven_v0_1.json",
+  "config_part": "own_sizes",
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipts that this one extends. Every trade keeps its stop, and no size grows after a loss.",
+  "owner_decision": {
+    "at_utc": "2027-01-02T02:55:18Z",
+    "question": "要讓訓練流程把 richmanbtc 的模型檔存進你的 GitHub 專案嗎？",
+    "chosen": "可以，存進專案分支",
+    "told": "雲端重跑約 25 分鐘訓練，再把約 1 MB 的模型檔存到專案的專用分支，費用 US$0。"
+  },
+  "model_branch": "analyst-seven-model-v0-1"
+}

@@ -1,6 +1,7 @@
 name: Analyst seven training V0.1
 # Trains the trees of one analyst on public Binance history before the closed year. A change of
 # the settings is a new version, so this runs by hand only.
+# The trees are kept on their own branch, which the owner approved on 2027-01-02.
 on:
   workflow_dispatch:
 permissions: {}
@@ -32,3 +33,35 @@ jobs:
           name: analyst-seven-model-${{ github.run_id }}
           path: model
           retention-days: 30
+  store:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: analyst-seven-model-${{ github.run_id }}
+          path: model
+      - name: Add the trees to their branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: analyst-seven-model-v0-1
+        run: |
+          gh auth setup-git
+          git init -q store
+          cd store
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin "$BRANCH"; then
+            git checkout -q -B "$BRANCH" FETCH_HEAD
+          else
+            git checkout -q -b "$BRANCH"
+          fi
+          cp ../model/analyst_seven_model_v0_1.json "model-${GITHUB_RUN_ID}.json"
+          sha256sum "model-${GITHUB_RUN_ID}.json"
+          git add .
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Add the trees of run ${GITHUB_RUN_ID} from ${GITHUB_SHA}"
+          git push -q origin "$BRANCH"
