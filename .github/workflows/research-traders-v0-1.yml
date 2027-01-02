@@ -84,6 +84,28 @@ jobs:
       # The seven analysts read the candles that the step above stored, so they send no request.
       # They have their own accounts and branches. A fault in the league does not stop them, and
       # a fault in them does not stop the league. The alert on the site names a missing update.
+      # One analyst reads the weekly numbers of the Federal Reserve. The history is in the
+      # repository, and a request is sent only when a newer week is due. Without the newest week
+      # that analyst buys nothing new, and the others do not notice.
+      - if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fed-liquidity
+          key: fed-liquidity-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fed-liquidity-v0-1-
+      - name: Read the newest week of the Federal Reserve
+        id: liquidity
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/run_fed_liquidity_v0_1.py --state fed-liquidity/releases.json --output "${GITHUB_OUTPUT}"
+      - if: ${{ !cancelled() && steps.liquidity.outputs.new == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fed-liquidity
+          key: fed-liquidity-v0-1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Trade the candles with the new analysts
         id: seven
         if: ${{ !cancelled() && steps.market.outcome == 'success' }}
@@ -93,7 +115,7 @@ jobs:
         run: |
           gh auth setup-git
           python scripts/run_research_seven_v0_1.py --state research-seven \
-            --market research-league-market --record
+            --market research-league-market --liquidity fed-liquidity/releases.json --record
       - if: ${{ !cancelled() && steps.seven.outcome == 'success' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

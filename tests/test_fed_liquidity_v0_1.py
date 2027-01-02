@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_fed_liquidity_v0_1 as runner
 
-from crypto_autopilot.research import fed_liquidity_v0_1 as fed
+from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
 
 
 def page(day: str = "July 16, 2020", total: str = "6,958,604", treasury: str = "1,740,455") -> str:

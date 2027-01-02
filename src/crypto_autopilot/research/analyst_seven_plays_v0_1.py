@@ -425,10 +425,10 @@ class Playbook(Analyst):
         super().__init__(rules, cost)
         self.plays = [seven.KINDS[play["kind"]](play["rules"], cost) for play in rules["plays"]]
 
-    def see(self, market: Mapping[str, Coin]) -> None:
-        super().see(market)
+    def see(self, market: Mapping[str, Coin], facts: Mapping[str, Any] | None = None) -> None:
+        super().see(market, facts)
         for play in self.plays:
-            play.see(market)
+            play.see(market, facts)
 
     @staticmethod
     def allowed(play: Mapping[str, Any], situation: str | None) -> tuple[int, ...]:
@@ -456,8 +456,61 @@ class Playbook(Analyst):
         return self.plays[plan.order].keeps_waiting(plan, coin, at_ms)
 
 
+class SecondLow(HourPlay):
+    """After a fall, buy only when a second daily low held near the first one."""
+
+    def hour_plan(self, coin: Coin, side: int, hour: int, at: int) -> Plan | None:
+        if side != LONG or at % DAY_MS:
+            return None
+        rules, daily, day = self.rules, coin.side(LONG, DAY_BARS), at_day(coin, at) - 1
+        # The second low is confirmed today, by two closed days after it.
+        second = day - 2
+        if not daily.is_low(second):
+            return None
+        firsts = [i for i in daily.lows
+                  if rules["fewest_days"] <= second - i <= rules["most_days"]]
+        if not firsts:
+            return None
+        first = min(firsts, key=daily.low.__getitem__)
+        floor, began = daily.low[first], first - rules["high_days"]
+        if began < 0 or abs(daily.low[second] / floor - 1) > rules["distance"]:
+            return None
+        before = max(daily.high[began:first + 1])
+        between = max(daily.high[first:second + 1])
+        if floor > before * (1 - rules["minimum_fall"]) or (
+                floor > min(daily.low[began:first + 1])):
+            return None
+        return self.market_order(
+            coin, side, at, min(daily.low[first:day + 1]) - coin.tick,
+            [between, max(between, (between + before) / 2)], coin.first + first * DAY_MS)
+
+
+class LiquidityPlaybook(Playbook):
+    """Dollar liquidity decides whether anything may be bought, and sells everything when it falls.
+
+    Each method names the states that allow it. Missing or old numbers allow no purchase and
+    sell nothing.
+    """
+
+    def liquidity(self, at_ms: int) -> str | None:
+        source = self.facts.get("liquidity")
+        return source.state(at_ms, **self.rules["liquidity"]) if source else None
+
+    def plans(self, coin: Coin, start_ms: int) -> Iterable[Plan]:
+        for plan in super().plans(coin, start_ms):
+            if self.liquidity(plan.at_ms) in self.rules["plays"][plan.order]["liquidity"]:
+                yield plan
+
+    def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
+        if self.liquidity(at_ms) == "FALLING":
+            position.marks["leave"] = "liquidity_fell"
+        else:
+            super().manage(position, coin, at_ms)
+
+
 seven.KINDS.update({
     "PLAYBOOK": Playbook, "TREND_PULLBACK": TrendPullback, "CLEAN_RECLAIM": CleanReclaim,
     "DEEP_PULLBACK": DeepPullback, "PANIC_RECLAIM": PanicReclaim, "TREND_BOX": TrendBox,
     "VALUE_LADDER": ValueLadder, "RUN_FADE": RunFade, "GRID": Grid,
-    "TREND_HOLD": TrendHold, "PUMP_FADE": PumpFade, "STRONG_COIN": StrongCoin})
+    "TREND_HOLD": TrendHold, "PUMP_FADE": PumpFade, "STRONG_COIN": StrongCoin,
+    "SECOND_LOW": SecondLow, "LIQUIDITY_PLAYBOOK": LiquidityPlaybook})

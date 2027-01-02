@@ -14,7 +14,7 @@ from typing import Any
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from crypto_autopilot.research import fed_liquidity_v0_1 as fed
+from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "config/fed_liquidity_history_v0_1.json"
@@ -94,6 +94,8 @@ def update(known: list[dict[str, Any]], now_ms: int, *, most: int, get: Fetch = 
             break
         else:
             missing.append(day.isoformat())
+            if len(missing) >= 3 and not new:
+                break  # The pages changed, so more requests would not help.
         day += timedelta(days=7)
     return new, missing
 
@@ -103,6 +105,7 @@ def main() -> None:
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--since", type=date.fromisoformat, help="start without any history")
     parser.add_argument("--most", type=int, default=8, help="the largest number of weeks to read")
+    parser.add_argument("--output", type=Path, help="tell the workflow whether a week was added")
     args = parser.parse_args()
     known = [] if args.since else merged(read(HISTORY), read(args.state))
     new, missing = update(known, time.time_ns() // 1_000_000, most=args.most, since=args.since)
@@ -111,6 +114,9 @@ def main() -> None:
     args.state.write_text(json.dumps({
         "source": "Federal Reserve H.4.1, dated pages", "unit": "millions of dollars",
         "releases": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
+    if args.output:
+        with args.output.open("a", encoding="utf-8") as file:
+            file.write(f"new={str(bool(new)).lower()}\n")
     print(json.dumps({"known": len(known), "new": len(new), "missing": missing,
                       "first": rows[:1], "last": rows[-1:]}, indent=1))
 

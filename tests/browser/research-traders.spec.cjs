@@ -42,12 +42,14 @@ const LEAGUE = {
 
 const SEVEN = {
   ...SAMPLE, schema: "qookey-research-seven-view-v0.1",
+  bitcoinHoldPct: 2.5, overlap: [{ ids: ["cryptocred", "aoa"], sharedPositions: 3, correlation: null }],
   accountLimits: { risk_per_plan: 0.005, money_per_plan: 0.2, daily_loss: 0.02 }, failedAnalysts: [],
   preparing: [{ id: "sam", name: "現貨區間網格", inspiredBy: "2140 Sam", reason: "網格要先寫好什麼行情才開。" }],
   traders: [{ ...trader("cryptocred", "掃過昨日低點後收回", "SHORT", 24, 10_120, 5), inspiredBy: "CryptoCred",
+    review: { status: "LOOK_AT_ONE_METHOD", lookAt: "強趨勢買淺回檔", beatsCash: true, beatsBitcoin: false, nextAtMs: START },
     ordersPlaced: 9, ordersUnfilled: 4, candidateId: "cryptocred-84442b4a4627",
     waiting: [{ coin: "SOL", side: "SHORT", limitPrice: 108, stopPrice: 111.4, targetPrice: 100, expiresAtMs: START }],
-    knowledge: { uses: ["平均真實波幅"], changed: [], private: ["不追價。"] },
+    knowledge: { uses: ["平均真實波幅"], changed: [], private: ["不追價。"], notWritten: ["週線版（歷史不夠長）"] }, liquidity: { state: "FALLING", publishedMs: 1798752600000, changePct: -1.24 },
     closed: [{ ...trader("z", "", "LONG", 1, 0, 1).closed[0], side: "LONG", play: "強趨勢買淺回檔", situation: "UP_ACTIVE", exits: [
       { atMs: START + DAY + 3_600_000, price: 3_100, share: 0.5, reason: "target" },
       { atMs: START + 2 * DAY, price: 2_950, share: 0.5, reason: "stop" }] }] },
@@ -271,8 +273,13 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await rows.nth(0).locator("button").click();
   await expect(view.locator("#trader-summary")).toContainText("非本人操作或背書");
   await expect(view.locator("#trader-summary")).toContainText("送出 9 張單，其中 4 張沒等到價格，不算交易。正在等的單：SOL 放空 108。");
+  await expect(view.locator("#trader-summary")).toContainText("建議先看這一招。要改就另開新版本並排比較，這個帳戶不變。到那時贏過不交易，沒贏過持有比特幣。");
+  await expect(view.locator("#trader-benchmark")).toContainText("只買比特幣是 +2.50%。做法很像、只能當成一種意見的：CryptoCred（單招版）和AOA（單招版）。");
   await expect(view.locator("#trader-guide-own")).toHaveText("不追價。");
   await expect(view.locator("#trader-guide-knowledge")).toHaveText("平均真實波幅");
+  await expect(view.locator("#trader-guide-missing")).toHaveText("週線版（歷史不夠長）");
+  await expect(view.locator("#trader-summary")).toContainText("美元流動性比 13 週前少 1.2%");
+  await expect(view.locator("#trader-summary")).toContainText("算錢被抽走，只拿現金。");
   await view.locator("#trader-closed-table button").click();
   await expect(view.locator("#trader-trade-story")).toContainText("先以 3,100 出場 50%（停利）");
   await expect(view.locator("#trader-closed-table")).toContainText("強趨勢買淺回檔進場時 4 小時線：上漲、波動放大");
