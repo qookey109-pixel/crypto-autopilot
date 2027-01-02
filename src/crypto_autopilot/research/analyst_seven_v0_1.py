@@ -209,13 +209,20 @@ class Position:
 class Analyst:
     """The rules of one analyst. A subclass reads closed bars and never an account."""
 
+    # Whether an order that just ended makes room for the next one at the same moment.
+    renews = False
+
     def __init__(self, rules: Mapping[str, Any], cost: float) -> None:
         self.rules, self.cost = rules, cost
         self.market: Mapping[str, Coin] = {}
+        self.facts: Mapping[str, Any] = {}
 
-    def see(self, market: Mapping[str, Coin]) -> None:
-        """Every analyst may compare the coins. It still sees no account."""
-        self.market = market
+    def see(self, market: Mapping[str, Coin], facts: Mapping[str, Any] | None = None) -> None:
+        """Every analyst may compare the coins. It still sees no account.
+
+        ``facts`` holds public numbers from outside the market, each with its publication time.
+        """
+        self.market, self.facts = market, facts or {}
 
     def plans(self, coin: Coin, start_ms: int) -> Iterable[Plan]:
         raise NotImplementedError
@@ -728,6 +735,9 @@ class Account:
         if not at_ms % DAY_MS:
             self.opening, self.halted = self.equity(), False
         self.at_open(at_ms)
+        if self.analyst.renews:
+            for name in [n for n, o in self.orders.items() if at_ms >= o.plan.expires_ms]:
+                self.cancel(name)
         self.choose(plans)
         self.fill_orders(at_ms)
         self.during(at_ms)
@@ -765,7 +775,8 @@ def horizon_hours(entry: Mapping[str, Any]) -> int:
         "plays" in entry["rules"]) else hours(entry["rules"])
 
 
-def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]) -> dict[str, Any]:
+def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any],
+             facts: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The account of one analyst. It gets no other analyst, so it cannot depend on one."""
     start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
     capital = float(config["virtual_equity_usd"])
@@ -773,7 +784,7 @@ def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]
     coins = {name: Coin(name, item, config["price_steps"][name], end)
              for name, item in series.items() if name in chosen}
     analyst = load_analyst(entry, config)
-    analyst.see(coins)
+    analyst.see(coins, facts)
     waiting: dict[int, list[Plan]] = {}
     for coin in coins.values():
         for plan in analyst.plans(coin, start):

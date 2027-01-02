@@ -12,6 +12,7 @@ from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import analyst_seven_plays_v0_1 as plays
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
+from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
@@ -25,7 +26,7 @@ from test_research_traders_v0_1 import walk  # noqa: E402
 CONFIG = contest.load_config()
 ENTRIES = {entry["id"]: entry for entry in CONFIG["analysts"]}
 FIRST_THREE = ("cryptocred", "aoa", "brandt")
-FULL = tuple(name for name, entry in ENTRIES.items() if entry["kind"] == "PLAYBOOK")
+FULL = tuple(name for name, entry in ENTRIES.items() if "plays" in entry["rules"])
 STEP, DAY, HOUR = seven.STEP_MS, seven.DAY_MS, seven.HOUR_MS
 COST = 0.001
 FIRST = utc_ms("2026-10-14T00:00:00Z")
@@ -35,6 +36,16 @@ WALK_START = next(iter(WALKS.values()))[0].time_ms
 START = WALK_START + 20 * DAY
 TEST_CONFIG = {**CONFIG, "start_utc": "", "coins": list(WALKS),
                "price_steps": dict.fromkeys(WALKS, 0.01)}
+
+
+def releases(change, count=40) -> list[dict[str, int]]:
+    """Made-up weekly numbers that grow or shrink by one share a week."""
+    return [{"published_ms": WALK_START + (i - 20) * 7 * DAY + 21 * HOUR, "reverse_repos": 0,
+             "treasury_account": 0, "total_assets": round(7_000_000 * (1 + change) ** i)}
+            for i in range(count)]
+
+
+FACTS = {"liquidity": fed.Liquidity(releases(0.002))}
 
 
 @pytest.fixture(autouse=True)
@@ -59,6 +70,8 @@ def loose(name: str) -> dict:
                 "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
                               "minimum_net_reward": 0.05, "maximum_days": 4, "breakout_atr": 0, "trend_days": play["rules"].get("trend_days")},
                 }.get(play["kind"], {})
+            if name == "hayes" and play["kind"] == "TREND_HOLD":
+                del play["coins"]
         return entry
     entry["rules"] |= {
         "cryptocred": {"support_distance_atr": 5, "minimum_net_reward": 0.3},
@@ -70,7 +83,7 @@ def loose(name: str) -> dict:
 
 
 def simulate(name: str, end_ms: int, **changes) -> dict:
-    return seven.simulate({**loose(name), **changes}, series(end_ms), TEST_CONFIG)
+    return seven.simulate({**loose(name), **changes}, series(end_ms), TEST_CONFIG, FACTS)
 
 
 # Hand-made candles -----------------------------------------------------------------------
@@ -148,6 +161,50 @@ def test_each_analyst_uses_only_its_listed_and_pinned_knowledge() -> None:
             *sorted({name, *contest.knowledge_of(entry, library)["changed"]})]
 
 
+HOOKS = ("hour_plan", "day_plan", "manage", "keeps_waiting", "liquidity")
+
+
+def code(name: str) -> object:
+    """The rule in the program that a line of the knowledge names."""
+    first, *rest = name.split(".")
+    if first == "fed":
+        return getattr(fed, rest[0]) if len(rest) == 1 else getattr(getattr(fed, rest[0]), rest[1])
+    found = getattr(seven, first, None) or getattr(plays, first)
+    for part in rest:
+        found = getattr(found, part)
+    return found
+
+
+def rules_of(entry: dict) -> set[str]:
+    """Every rule of the program that this analyst runs, by class and method."""
+    kinds = {play["kind"] for play in entry["rules"].get("plays", ())} | ({entry["kind"]} - {"PLAYBOOK"})
+    return {f"{one.__name__}.{hook}" for kind in kinds for one in seven.KINDS[kind].__mro__
+            if one not in (seven.Analyst, plays.HourPlay, plays.Playbook, object) for hook in HOOKS
+            # A method that a later class replaces does not run.
+            if hook in vars(one) and getattr(seven.KINDS[kind], hook) is vars(one)[hook]
+            or hook in vars(one) and one is seven.LongBox}
+
+
+@pytest.mark.parametrize("name", ENTRIES)
+def test_knowledge_and_program_name_each_other(name: str) -> None:
+    about = ENTRIES[name]["knowledge"]
+    written = about["written_as"]
+    # Every line of knowledge points to a rule that exists, and nothing else is listed.
+    assert set(written) == {*about["uses"], *about["private"]}
+    for rules in written.values():
+        assert rules and all(code(rule) is not None for rule in rules)
+    # Every rule that runs is explained by at least one line.
+    named = {rule for rules in written.values() for rule in rules}
+    assert rules_of(ENTRIES[name]) <= named
+    # A method is explained only by an analyst that runs it.
+    own = {one.__name__ for kind in seven.KINDS.values() for one in kind.__mro__} - {
+        "Analyst", "HourPlay", "Playbook", "object"}
+    running = {rule.split(".")[0] for rule in rules_of(ENTRIES[name])}
+    assert {rule.split(".")[0] for rule in named} & own <= running
+    if name in FULL:
+        assert about["not_written"] and all(row["method"] and row["reason"] for row in about["not_written"])
+
+
 @pytest.mark.parametrize("name", ENTRIES)
 def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
     early, late = simulate(name, START + 30 * DAY + STEP), simulate(name, START + 45 * DAY + 7 * STEP)
@@ -155,7 +212,7 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
     assert late["days"][:30] == early["days"]
     done = [trade for trade in late["closed"] if trade["exitedAtMs"] <= START + 30 * DAY]
     assert done == [t for t in early["closed"] if t["exitedAtMs"] <= START + 30 * DAY]
-    grid = name.startswith("sam")
+    grid = name.startswith(("sam", "hayes"))
     for row in (early, late):
         total = sum(trade["netPnlUsd"] for trade in (*row["closed"], *row["open"]))
         assert row["equityUsd"] == pytest.approx(10_000 + total, abs=0.02)
@@ -163,7 +220,7 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
         assert grid or all(
             trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
     sides = {trade["side"] for trade in late["closed"]}
-    assert sides == {"LONG"} if grid else sides <= {"LONG", "SHORT"} and "LONG" in sides
+    assert sides == {"LONG"} if name in ("sam", "sam-once", "hayes") else sides <= {"LONG", "SHORT"} and "LONG" in sides
 
 
 def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, monkeypatch) -> None:
@@ -390,8 +447,10 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(contest, "stored_series", lambda folder, config: flat)
     view = contest.run(CONFIG, market=tmp_path, state=tmp_path, now_ms=now, remote=None,
                        provenance={})
-    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 2
+    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 1
     assert all(row["equityUsd"] == 10_000 and not row["days"] for row in view["traders"])
+    assert {row["review"]["status"] for row in view["traders"]} == {"NOT_YET"}
+    assert view["overlap"] == [] and view["bitcoinHoldPct"] is None
 
 
 def test_the_league_and_the_new_analysts_cannot_stop_each_other() -> None:
@@ -734,3 +793,125 @@ def test_gcr_buys_the_strongest_only_when_most_coins_rise(monkeypatch) -> None:
     assert buys({"B", "X", "C"}) == []  # Bitcoin does not rise.
     assert buys({"BTC", "X"}) == []  # Too few coins rise.
     assert buys({"BTC", "B", "C", "X", "S"}, others=5) == []  # Five coins are stronger.
+
+
+def test_hayes_buys_a_second_low_that_holds_near_the_first() -> None:
+    rules = method("hayes", 0)["rules"]
+
+    def buys(second=80.5, first=80.0):
+        rows = [bar for _ in range(60) for bar in one_day(100, 101, 99, 100)]
+        for opened, high, low, close in (
+                (100, 100, 90, 91), (91, 92, 85, 86), (86, 88, first, 87), (87, 92, 86, 91),
+                (91, 95, 90, 94), (94, 95, 89, 90), (90, 91, 86, 87), (87, 88, 84, 85),
+                (85, 86, second, 84), (84, 86, 83, 85), (85, 87, 84, 84)):
+            rows += one_day(opened, high, low, close)
+        return found("SECOND_LOW", rules, [*rows, (84,) * 4], 1)
+    plan, = buys()
+    assert plan.at_ms == FIRST + 71 * DAY and plan.limit is None
+    assert [part.stop for part in plan.parts] == pytest.approx([79.9] * 2)
+    assert [part.target for part in plan.parts] == pytest.approx([95, 98])
+    assert buys(second=76) == [] and buys(second=83) == []  # Too far from the first low.
+    assert buys(first=90, second=90) == []  # It did not fall enough.
+
+
+@pytest.mark.parametrize("change, trades", [(0.002, True), (0.0, False), (-0.002, False)])
+def test_hayes_buys_only_while_liquidity_rises(change: float, trades: bool) -> None:
+    entry = loose("hayes")
+    entry["rules"]["plays"] = [play for play in entry["rules"]["plays"] if play["kind"] != "SECOND_LOW"]
+    row = seven.simulate(entry, series(START + 30 * DAY), TEST_CONFIG,
+                         {"liquidity": fed.Liquidity(releases(change))})
+    assert bool(row["ordersPlaced"]) is trades
+    assert seven.simulate(entry, series(START + 30 * DAY), TEST_CONFIG)["ordersPlaced"] == 0
+
+
+def test_hayes_sells_everything_when_liquidity_falls_but_not_when_a_week_is_late() -> None:
+    entry, weeks = loose("hayes"), releases(0.002)
+    now = START + 30 * DAY
+    turn = next(i for i, row in enumerate(weeks) if row["published_ms"] > START + 15 * DAY)
+    fell = [{**row, "total_assets": 5_000_000} if i >= turn else row for i, row in enumerate(weeks)]
+    row = seven.simulate(entry, series(now), TEST_CONFIG, {"liquidity": fed.Liquidity(fell)})
+    sold = [t for t in row["closed"] if t["exitReason"] == "liquidity_fell"]
+    first = weeks[turn]["published_ms"]
+    assert sold and all(t["exitedAtMs"] == first for t in sold)
+    assert not row["open"] and all(t["enteredAtMs"] < first for t in row["closed"])
+    late = seven.simulate(entry, series(now), TEST_CONFIG,
+                          {"liquidity": fed.Liquidity(weeks[:turn - 1])})
+    assert not any(t["exitReason"] == "liquidity_fell" for t in late["closed"])
+
+
+def test_the_page_names_the_liquidity_that_was_public() -> None:
+    weeks = releases(0.002)
+    shown = contest.liquidity_now(ENTRIES["hayes"], fed.Liquidity(weeks), weeks[20]["published_ms"])
+    assert shown == {"state": "RISING", "publishedMs": weeks[20]["published_ms"], "changePct": 2.63}
+    assert contest.liquidity_now(ENTRIES["hayes"], fed.Liquidity([]), START)["state"] is None
+
+
+def days(*rows) -> list[tuple]:
+    return [bar for row in rows for bar in one_day(*row)]
+
+
+def slide(first: float, last: float, count: int, wide=0.5) -> list[tuple]:
+    """Days that move evenly from one price to another."""
+    step = (last - first) / count
+    return [(first + i * step, max(first + i * step, first + (i + 1) * step) + wide,
+             min(first + i * step, first + (i + 1) * step) - wide, first + (i + 1) * step)
+            for i in range(count)]
+
+
+def ratio(number: int, *rows, tick=0.001, scale=0.001) -> list[seven.Plan]:
+    """The made-up prices are around 100, so they are divided to cost less than one dollar."""
+    small = [tuple(value * scale for value in row) for row in days(*rows, rows[-1])]
+    return found("RATIO_LADDER", method("sam-2026", number)["rules"], small, 1)
+
+
+def test_sam_buys_a_cheap_coin_near_the_bottom_of_its_range(monkeypatch) -> None:
+    monkeypatch.setitem(globals(), "coin", lambda rows, tick=0.00001: seven.Coin(
+        "X", traders.RunningSeries("X", candles(rows), ()), tick, 10**15))
+    fall = [*[(150, 151, 149, 150)] * 9, (150, 200.5, 149, 200), *slide(200, 100.5, 70)]
+    calm = [(100.5, 104, 101, 103)] * 3
+    plan = ratio(0, *fall, *calm)[0]
+    low, width = 0.1, 0.1005
+    assert plan.risk_scale == 0.5 and plan.parts[0].stop == pytest.approx(low - 0.00001)
+    assert [part.target for part in plan.parts] == pytest.approx(
+        [low + share * width for share in (0.618, 0.786, 1.0)], abs=2e-5)
+    # The second purchase waits until the price touched the second line and came back.
+    assert ratio(1, *fall, *calm) == []
+    back = [*fall, *calm, (103, 140, 102, 120)]
+    assert all(plan.at_ms <= FIRST + len(fall + calm) * DAY for plan in ratio(0, *back))
+    again = [plan for plan in ratio(1, *back, (120, 121, 110, 112))]
+    assert again and again[0].parts[0].stop == pytest.approx(
+        low + 0.382 * 0.236 * width - 0.00001, abs=2e-5)
+    # A dear coin and a platform coin are left alone.
+    assert [*found("RATIO_LADDER", method("sam-2026", 0)["rules"], days(*fall, *calm, calm[-1]), 1)] == []
+
+
+def test_sam_ignores_the_first_break_and_buys_the_second() -> None:
+    rules = method("sam-2026", 2)["rules"]
+    fall = [*[(200, 201, 199, 200)] * 40, (200, 210, 199, 200), *slide(200, 100.5, 40)]
+    line = 100 + 0.382 * 110
+    up = [(100.5, 120, 100.2, 118), (118, 146, 117, 145), (145, 146, 130, 132)]
+    second = (132, 147, 131, 146)
+    assert found("SECOND_BREAK", rules, days(*fall, *up, up[-1]), 1) == []
+    plans = found("SECOND_BREAK", rules, days(*fall, *up, second, second), 1)
+    assert len(plans) == 1 and 145 > line
+    assert plans[0].parts[0].stop == pytest.approx(100 + 0.236 * 110 - 0.1)
+    assert [part.target for part in plans[0].parts] == pytest.approx([186.4, 210], abs=0.11)
+
+
+def test_sam_sells_short_after_a_bounce_and_buys_back_in_two_parts() -> None:
+    rules = method("sam-2026", 4)["rules"]
+    rows = [*[(120, 121, 119, 120)] * 20, *slide(120, 101, 5), (101, 102, 100, 101.5),
+            *slide(101.5, 112, 4), (112, 113, 111, 112), *slide(112, 101, 4)]
+    down = (101, 101.5, 98, 99)
+
+    def sells(*more) -> list[seven.Plan]:
+        analyst = seven.KINDS["SPLIT_SHORT"](rules, COST)
+        return list(analyst.plans(coin(days(*rows, *more, (99,) * 4)), FIRST))
+    plan, = sells(down)
+    top = 113
+    assert plan.side == -1 and [part.stop for part in plan.parts] == pytest.approx([top + 0.1] * 2)
+    assert [part.share for part in plan.parts] == pytest.approx([0.75, 0.25])
+    near, whole = (part.target for part in plan.parts)
+    assert near == pytest.approx(100 - 0.786 * 13, abs=0.11) and whole == pytest.approx(87, abs=0.11)
+    # Without a close below the earlier low nothing is sold.
+    assert sells((101, 101.5, 98, 100.5)) == []

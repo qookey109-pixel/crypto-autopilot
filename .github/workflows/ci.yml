@@ -138,7 +138,7 @@ jobs:
       - name: Install lint tool
         run: python -m pip install -c requirements/ci-constraints.txt ruff
       - name: Install test tool
-        run: python -m pip install -c requirements/ci-constraints.txt pytest
+        run: python -m pip install -c requirements/ci-constraints.txt pytest -r requirements/research-seven.txt
       - name: Ruff core correctness
         run: ruff check src tests scripts
 

@@ -10,16 +10,19 @@ import json
 import os
 import tempfile
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import run_fed_liquidity_v0_1 as fed_reader
 import run_research_traders_v0_1 as runner
 from run_high_risk_contracts_v0_1 import stored_series
 
 from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.research import analyst_seven_plays_v0_1  # noqa: F401 - adds its methods
+from crypto_autopilot.research import analyst_review_v0_1 as monthly
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
+from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
 
 CONFIG = "config/research_seven_v0_1.json"
 VIEW_SCHEMA = "qookey-research-seven-view-v0.1"
@@ -58,24 +61,39 @@ def knowledge_of(entry: Mapping[str, Any], library: Mapping[str, Mapping[str, An
         "changed": sorted(name for name in pinned
                           if name not in library or library[name]["sha256"] != pinned[name]),
         "private": about["private"],
+        "notWritten": [f"{row['method']}（{row['reason']}）" for row in about.get("not_written", ())],
     }
+
+
+def liquidity_now(entry: Mapping[str, Any], source: fed.Liquidity, now_ms: int) -> dict[str, Any]:
+    """What the analyst reads in the newest numbers, for the page."""
+    rule = entry["rules"]["liquidity"]
+    known = [row for row in source.releases if row["published_ms"] <= now_ms]
+    if len(known) <= rule["weeks"]:
+        return {"state": None, "publishedMs": None, "changePct": None}
+    last, before = known[-1], known[-1 - rule["weeks"]]
+    return {"state": source.state(now_ms, **rule), "publishedMs": last["published_ms"],
+            "changePct": round((source.net(last) / source.net(before) - 1) * 100, 2)}
 
 
 def run(
     config: Mapping[str, Any], *, market: Path, state: Path, now_ms: int, remote: str | None,
-    provenance: Mapping[str, str],
+    provenance: Mapping[str, str], releases: Sequence[Mapping[str, int]] = (),
 ) -> dict[str, Any]:
     series, library = stored_series(market, config), read_knowledge()
+    facts = {"liquidity": fed.Liquidity(releases)}
     rows, records, failed = [], {}, []
     for entry in config["analysts"]:
         try:
-            row = seven.simulate(entry, series, config)
+            row = seven.simulate(entry, series, config, facts)
         except Exception as error:  # noqa: BLE001 - one analyst must not stop another
             print(f"::error::{entry['id']} could not be calculated: {error!r}")
             failed.append({"id": entry["id"], "name": entry["name"],
                            "inspiredBy": entry["inspired_by"], "step": "CALCULATE"})
             continue
-        rows.append({**row, "knowledge": knowledge_of(entry, library)})
+        rows.append({**row, "knowledge": knowledge_of(entry, library), **(
+            {"liquidity": liquidity_now(entry, facts["liquidity"], now_ms)}
+            if "liquidity" in entry["rules"] else {})})
         if remote is None:
             continue
         try:
@@ -88,12 +106,22 @@ def run(
             failed.append({"id": entry["id"], "name": entry["name"],
                            "inspiredBy": entry["inspired_by"], "step": "RECORD"})
     runner.require(rows, "No analyst could be calculated")
+    start = seven.utc_ms(config["start_utc"])
+    bitcoin = series["BTC"].candles if "BTC" in series else ()
+    rules = {**config["review"], "capital": config["virtual_equity_usd"]}
+    through = max(item.end_ms for item in series.values())
+    for row in rows:
+        row["review"] = monthly.review(
+            row, start_ms=start, through_ms=through, rules=rules, bitcoin=bitcoin)
     view = {
         **runner.build_view(config, rows, series, [], now_ms), "schema": VIEW_SCHEMA,
         "failedAnalysts": failed,
         "preparing": [{"id": row["id"], "name": row["name"], "inspiredBy": row["inspired_by"],
                        "reason": row["reason"]} for row in config["preparing"]],
         "accountLimits": config["limits_per_account"],
+        "bitcoinHoldPct": monthly.hold_return(bitcoin, start),
+        "overlap": monthly.overlap(rows, capital=config["virtual_equity_usd"],
+                                   rules=config["overlap"]),
     }
     if records:
         view["record"] = {
@@ -116,6 +144,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--market", type=Path, required=True)
+    parser.add_argument("--liquidity", type=Path, help="the newest weeks beside the history")
     parser.add_argument("--record", action="store_true", help="write complete days to the branches")
     args = parser.parse_args()
     config = load_config()
@@ -130,7 +159,9 @@ def main() -> None:
                       "githubRunId": os.environ["GITHUB_RUN_ID"],
                       "configSha256": sha256_json(config)}
     view = run(config, market=args.market, state=args.state, now_ms=time.time_ns() // 1_000_000,
-               remote=runner.REMOTE if args.record else None, provenance=provenance)
+               remote=runner.REMOTE if args.record else None, provenance=provenance,
+               releases=fed_reader.merged(fed_reader.read(fed_reader.HISTORY), *(
+                   [fed_reader.read(args.liquidity)] if args.liquidity else [])))
     for name in view.get("record", {}).get("changedDays", ()):
         print(f"::warning::{name} differs from the stored record. The stored one is kept.")
     print(json.dumps({

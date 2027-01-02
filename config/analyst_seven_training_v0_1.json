@@ -1,0 +1,40 @@
+{
+  "schema": "qookey-analyst-seven-training-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "status_date": "2027-01-02",
+  "authority_receipt": "research/receipts/2027-01-02-research-seven-v0-4-authority.json",
+  "purpose": "Train the trees of the analyst that follows the public lesson of richmanbtc.",
+  "written_before_any_result": "On 2027-01-02. This is the only setting that is trained. A changed setting is a new version and counts as another try.",
+  "settings_tried": 1,
+  "data": "Binance USD-M history as config/seven_history_check_v0_1.json reads it: 2020-01 to 2025-07, coins that disappeared included. Nothing from 2025-08 on is read.",
+  "split": "training_split of config/seven_history_check_v0_1.json. An outcome that ends after a training does is left out.",
+  "live_training": {
+    "train_end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "use_from_utc": "2025-09-01T00:00:00Z"
+  },
+  "largest_coins": 20,
+  "order": {
+    "distance": 0.5,
+    "stop_ranges": 2.0,
+    "hold_bars": 4
+  },
+  "costs_bps_per_side": {
+    "fee": 5.0,
+    "slippage": 5.0
+  },
+  "trees": {
+    "objective": "regression",
+    "num_iterations": 100,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_data_in_leaf": 2000,
+    "seed": 1,
+    "deterministic": true,
+    "force_row_wise": true,
+    "num_threads": 4,
+    "verbose": -1
+  },
+  "trial_symbols": ["BTCUSDT", "ETHUSDT", "DOGEUSDT"],
+  "lightgbm": "4.6.0",
+  "monthly_budget_usd": 0
+}

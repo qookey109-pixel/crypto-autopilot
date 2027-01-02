@@ -1,0 +1,24 @@
+{
+  "schema": "qookey-research-seven-authority-v0.3",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-research-seven-v0-2-authority.json",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-02T00:23:37Z",
+      "text": "繼續吧"
+    },
+    {
+      "text": "所以 每位分析師 知識庫 程式碼都要寫好"
+    },
+    {
+      "at_utc": "2027-01-02T01:35:14Z",
+      "text": "這市場 找不到嗎？"
+    }
+  ],
+  "reading": "Arthur Hayes, one of the seven analysts that the owner chose, starts as a playbook that buys only while dollar liquidity allows it. The owner asked whether the numbers can be found elsewhere than in FRED, which needs a key. The dated H.4.1 pages of the Federal Reserve need none and keep the numbers of their own day.",
+  "module": "src/crypto_autopilot/research/analyst_seven_liquidity_v0_1.py",
+  "data_rule": "Public pages of the Federal Reserve without a key. At most one new week is requested when it is due. A number counts from its publication time. Missing or old numbers allow no purchase.",
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipts that this one extends."
+}

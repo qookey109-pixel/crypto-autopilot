@@ -9,7 +9,8 @@ const TRADER_EXITS = {
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天",
-  losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變"
+  losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變",
+  liquidity_fell: "美元被抽走，全部賣出", lost_two_lines: "連破兩條線，全部賣出", break_failed: "跌破後又站回，認錯出場"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
@@ -60,6 +61,36 @@ function traderModelled(row) {
     row.maximumHoldingHours < 48 ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
     + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
     + (waiting.length ? `正在等的單：${waiting.join("、")}。` : "");
+}
+
+// The numbers that decide whether this analyst may buy at all.
+function traderLiquidity({ liquidity }) {
+  if (!liquidity) return "";
+  if (!liquidity.publishedMs) return "美元流動性的資料還不夠，先不買。";
+  const change = `${Math.abs(liquidity.changePct).toFixed(1)}%`;
+  const moved = `美元流動性比 13 週前${liquidity.changePct < 0 ? "少" : "多"} ${change}（${formatTradeTime(liquidity.publishedMs)} 公布）`;
+  return `${moved}，${{ RISING: "算錢變多，可以找機會買", FALLING: "算錢被抽走，只拿現金",
+    FLAT: "變化不大，只做大跌後第二次守住這一招" }[liquidity.state] ?? "資料太舊，先不買新的"}。`;
+}
+
+// The monthly review only describes. A changed rule always starts as another account.
+function traderReview(row) {
+  const { review } = row;
+  if (!review) return "";
+  const next = `下次檢查：${formatTradeTime(review.nextAtMs)}。`;
+  const than = (better, name) => `${better ? "贏過" : "沒贏過"}${name}`;
+  return {
+    NOT_YET: `每月檢查一次成績，平倉滿 30 筆才會考慮改規則。${next}`,
+    TOO_FEW_TRADES: `這個月檢查時平倉 ${number(review.closedCount, 0)} 筆，還太少，規則不變。${next}`,
+    KEEP: `這個月檢查過，規則不變。到那時${than(review.beatsCash, "不交易")}，${than(review.beatsBitcoin, "持有比特幣")}。${next}`,
+    LOOK_AT_ONE_METHOD: `這個月檢查時，「${review.lookAt}」平均每筆都在虧，建議先看這一招。要改就另開新版本並排比較，這個帳戶不變。到那時${than(review.beatsCash, "不交易")}，${than(review.beatsBitcoin, "持有比特幣")}。${next}`
+  }[review.status] ?? "";
+}
+
+function traderControls(data) {
+  const names = id => TRADER_PEOPLE[id]?.[0] ?? id;
+  return (Number.isFinite(data.bitcoinHoldPct) ? `只買比特幣是 ${paperPercent(data.bitcoinHoldPct, { signed: true })}。` : "")
+    + (data.overlap?.length ? `做法很像、只能當成一種意見的：${data.overlap.map(pair => pair.ids.map(names).join("和")).join("、")}。` : "");
 }
 
 function traderHolding(row, control) {
@@ -191,7 +222,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
-  followAnalyst(id.replace(/-(full|once)$/, "")); // Every version of an analyst has the same knowledge.
+  followAnalyst(id.replace(/-(full|once|2026)$/, "")); // Every version of an analyst has the same knowledge.
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
@@ -200,15 +231,15 @@ function renderTraderDetail() {
   character.textContent = person?.[1] ?? "";
   document.getElementById("trader-summary").textContent =
     `${traderHolding(row, control)}目前淨值 ${paperUsd(row.equityUsd)}`
-    + (control ? "。" : `，已扣手續費${row.inspiredBy ? "和滑價" : ""} ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。`);
+    + (control ? "。" : `，已扣手續費${row.inspiredBy ? "和滑價" : ""} ${paperUsd(row.feesUsd)}，${row.fundingUsd < 0 ? "已收" : "已付"}資金費 ${paperUsd(Math.abs(row.fundingUsd))}。${traderLiquidity(row)}${traderReview(row)}`);
   document.getElementById("trader-trades").hidden = control;
   const guide = control ? null : traderGuide(row);
   document.getElementById("trader-guide").hidden = !guide;
   if (guide) ["trader-guide-entry", "trader-guide-exit"].forEach((name, index) => {
     document.getElementById(name).textContent = guide[index];
   });
-  const { uses = [], private: own = [] } = row.knowledge || {};
-  [["trader-guide-own", own], ["trader-guide-knowledge", uses]].forEach(([name, lines]) => {
+  const { uses = [], private: own = [], notWritten = [] } = row.knowledge || {};
+  [["trader-guide-own", own], ["trader-guide-knowledge", uses], ["trader-guide-missing", notWritten]].forEach(([name, lines]) => {
     document.getElementById(name).parentElement.hidden = !lines.length;
     document.getElementById(name).textContent = lines.join(name === "trader-guide-own" ? "" : "；");
   });
@@ -356,7 +387,8 @@ function renderTraderGroup() {
     ? `目前共有 ${overview.openPositions} 筆持倉，分布在 ${overview.tradersWithPosition} 個${noun}，平均用了 ${paperPercent(overview.exposurePct)} 的資金。最多${noun}同時持有的是 ${overview.mostHeldCoin}，有 ${overview.mostHeldBy} 個。`
     : `目前所有${noun}都沒有持倉。`;
   document.getElementById("trader-benchmark").textContent =
-    `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`;
+    `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`
+    + traderControls(data);
   document.getElementById("trader-source").textContent =
     (group === "SEVEN"
       ? `每位分析師從同樣 ${coins.length} 個 Pionex 永續合約裡挑，可以做多也可以放空，不開槓桿。一筆最多虧掉帳戶的 ${number(data.accountLimits.risk_per_plan * 100, 1)}%，最多用 ${number(data.accountLimits.money_per_plan * 100, 0)}% 資金。當天虧到 ${number(data.accountLimits.daily_loss * 100, 0)}% 就不再開新單。`

@@ -1,0 +1,18 @@
+{
+  "schema": "qookey-research-seven-authority-v0.4",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-research-seven-v0-3-authority.json",
+  "owner_decision": {
+    "at_utc": "2027-01-02T01:53:10Z",
+    "question": "可以開始訓練 richmanbtc 的模型嗎？",
+    "chosen": "可以，用舊資料訓練",
+    "told": "免費在雲端跑，只用幣安 2025 年 7 月以前的資料，新資料留給最後考試。"
+  },
+  "reading": "Train once for each fold of the history check and once for live use, with settings written before the first run. First a trial with three coins and one training, then the whole.",
+  "training_config": "config/analyst_seven_training_v0_1.json",
+  "module": "src/crypto_autopilot/research/analyst_seven_model_v0_1.py",
+  "data_rule": "Public Binance USD-M archives that end before 2025-08-01. They stay labelled as Binance and are never stored. Only the trees are stored.",
+  "monthly_budget_usd": 0,
+  "not_authorized": "Data from 2025-08-01 on, a choice between settings by the years of the check, R2, the holdout, the formal Paper account, real orders, and everything that the earlier receipts exclude."
+}
