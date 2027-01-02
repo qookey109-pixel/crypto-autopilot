@@ -1,0 +1,60 @@
+{
+  "authority": {
+    "automatic_model_promotion": false,
+    "direct_trade_trigger": false,
+    "external_source_fetch": true,
+    "live_trading": false,
+    "production_r2_write": true,
+    "real_money_order": false
+  },
+  "generated_at_utc": "2027-01-01T09:53:30.831024Z",
+  "kol_forecasts": [],
+  "mode": "RESEARCH_ONLY",
+  "run_id": "github-53121921729-1",
+  "schema": "research-signal-layer-run-v0.2",
+  "source_snapshots": [
+    {
+      "body_sha256": "6512b13890176227269e3814ed9dc892062156677dbb0e646fa22c916b29fa6d",
+      "bytes": 424910,
+      "content_type": "text/html; charset=utf-8",
+      "description": "Capafy 是面向 Claude Agent、Codex、Hermes、OpenClaw 與 DeepSeek Harness Skills 的 AI Agent 商店。探索專家 Skill、在線執行，或上傳你自己的 Skill 開始獲利。",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1798797210462,
+      "source_id": "capafy_category_11",
+      "source_url": "https://capafy.ai/zh-hant/?category=11",
+      "status": "PARSED",
+      "title": "Capafy | Agent Skills 市集 | 發現頂尖專家 Skills"
+    },
+    {
+      "body_sha256": "9bc58e8bc8b162b61d49f330d698b6379330d318ab6ae241dac0a47c151ee01f",
+      "bytes": 304887,
+      "content_type": "text/html; charset=utf-8",
+      "description": "I built this Skill for research-only Bitcoin market-cycle monitoring using public/free data and indicators such as MA200, RSI, Fear & Greed…",
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1798797210776,
+      "source_id": "capafy_btc_cycle_radar",
+      "source_url": "https://capafy.ai/zh-hant/agent/bitcoin-cycle-radar-btc-health-buzz/8672024464",
+      "status": "PARSED",
+      "title": "Bitcoin Cycle Radar — BTC Health & Buzz - Capafy"
+    },
+    {
+      "body_sha256": "a303d8742f8491a31909a806826f09fc7068d24eba0aea1958d008c993c02637",
+      "bytes": 29706,
+      "content_type": "text/html; charset=utf-8",
+      "description": null,
+      "error": null,
+      "forecast_count": 0,
+      "http_status": 200,
+      "retrieved_at_ms": 1798797210830,
+      "source_id": "x_aleabitoreddit",
+      "source_url": "https://x.com/aleabitoreddit",
+      "status": "PARSED",
+      "title": null
+    }
+  ],
+  "status": "PASS"
+}
