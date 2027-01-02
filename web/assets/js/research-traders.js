@@ -59,7 +59,7 @@ function traderModelled(row) {
   const waiting = row.waiting.map(order => `${order.coin} ${order.side === "SHORT" ? "放空" : "買進"} ${number(order.limitPrice, 6)}`);
   return `這是參考 ${row.inspiredBy} 公開做法的模擬策略，非本人操作或背書，門檻數字是我們訂的。${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
     row.maximumHoldingHours < 48 ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
-    + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
+    + (row.sizing ? `資金做法：${row.sizing}` : "") + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
     + (waiting.length ? `正在等的單：${waiting.join("、")}。` : "");
 }
 
@@ -112,6 +112,9 @@ function traderWinRate(row, minimum) {
 
 // Only the analysts have names. A fixed strategy can share its id with an analyst.
 const traderPerson = (row, group = traderView.group) => (group !== "FIXED" ? TRADER_PEOPLE[row.id] : null) ?? null;
+
+// The main account of each analyst is ranked. The others only stand beside it to compare with.
+const traderMain = data => data.traders.some(row => row.main) ? data.traders.filter(row => row.main) : data.traders;
 
 const traderRows = data => [...data.traders, ...(data.headTraders || []), ...(data.lateTraders || []), data.control].filter(Boolean);
 
@@ -222,7 +225,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
-  followAnalyst(id.replace(/-(full|once|2026)$/, "")); // Every version of an analyst has the same knowledge.
+  followAnalyst(id.replace(/-(full|once|2026|main)$/, "")); // Every version of an analyst has the same knowledge.
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
@@ -299,21 +302,24 @@ function renderTraderTable() {
     rows.push(...[data.control].filter(Boolean), ...(data.headTraders || []), ...(data.lateTraders || []));
     if (data.status === "READY") {
       const best = (one, other) => other.returnPct - one.returnPct;
-      [...data.traders].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
+      [...traderMain(data)].sort(best).forEach((row, index) => ranks.set(row.id, index + 1));
       rows.sort(best);
     }
   }
   if (!rows.some(row => row.id === traderView.id)) traderView.id = rows[0].id;
   // Holding the same coins is the bar to clear, so it stands in the list and not only below it.
   const held = marketRow(data);
+  const besides = data.traders.some(row => row.main) ? rows.filter(row => !row.main && row !== data.control) : [];
+  if (besides.length) rows.splice(0, rows.length, ...rows.filter(row => !besides.includes(row)));
   if (held) rows.splice(ranked ? rows.filter(row => row.returnPct >= held.returnPct).length : rows.length, 0, held);
+  rows.push(...besides);
   const scale = percentScale(rows.map(row => row.returnPct));
   document.getElementById("trader-table").innerHTML = rows.map(row => row === held ? `<tr class="market-row">
     <th scope="row">什麼都不做<small class="trader-strategy">${escapeHtml(row.name)}</small></th>
     <td>大盤</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>不適用</td><td>不適用</td><td>不適用</td><td>不適用</td></tr>` : `<tr>
-    <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
+    <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : besides.includes(row) ? `<span class="trader-rank">比較用</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
       aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}${row.inspiredBy ? `<br>${TRADER_NOT_THE_PERSON}` : ""}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
@@ -332,9 +338,10 @@ function tradersStatus(data) {
     return `${formatTrustedTime(data.startMs)}開始模擬。在那之前每個${noun}都是起始資金 ${paperUsd(data.initialEquityUsd)}。`;
   }
   const late = Date.now() - data.generatedAtMs > TRADERS_LATE_MS && Date.now() < data.endMs;
-  const short = data.traders.filter(row => row.closedCount < data.minimumClosedTrades).length;
+  const main = traderMain(data);
+  const short = main.filter(row => row.closedCount < data.minimumClosedTrades).length;
   return `從 ${formatTrustedTime(data.startMs)}開始，行情更新到 ${formatTrustedTime(data.dataThroughMs)}。`
-    + (short ? `${data.traders.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${traderView.group !== "FIXED" ? "名次只是暫定" : "還不能比較好壞"}。` : "")
+    + (short ? `${main.length} 個${noun}中有 ${short} 個平倉未滿 ${data.minimumClosedTrades} 筆，${traderView.group !== "FIXED" ? "名次只是暫定" : "還不能比較好壞"}。` : "")
     + (late ? "之後超過 6 小時沒有更新，排程可能延遲。" : "");
 }
 
@@ -477,7 +484,7 @@ async function loadHomeAnalysts() {
     if (!block.hidden) break;
   }
   if (block.hidden) return;
-  const ranked = [...data.traders].sort((one, other) => other.returnPct - one.returnPct);
+  const ranked = [...traderMain(data)].sort((one, other) => other.returnPct - one.returnPct);
   const others = [...(data.headTraders || []), ...(data.lateTraders || [])];
   const market = marketRow(data);
   document.getElementById("home-analyst-market").textContent = market

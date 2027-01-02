@@ -470,6 +470,7 @@ class Account:
         self.orders: dict[str, Order] = {}
         self.held: dict[str, Position] = {}
         self.ended: dict[str, int] = {}
+        self.behind: dict[str, int] = {}
         self.closed: list[dict[str, Any]] = []
         self.placed = self.unfilled = 0
         self.opening, self.halted = capital, False
@@ -506,26 +507,65 @@ class Account:
         quantities = [round(count * step, 12) for count in counts]
         return quantities if min(quantities) >= least else None
 
+    def share_now(self, plan: Plan) -> float:
+        """The part of the usual size, smaller after losses for an analyst that works that way."""
+        rule = self.limits.get("after_losses")
+        if not rule:
+            return 1.0
+        behind = self.behind.get(plan.play if rule["for_each_play"] else "", 0)
+        return rule["shares"][min(behind, len(rule["shares"]) - 1)]
+
+    def learn(self, plan: Plan, earned: float) -> None:
+        """One step down after a loss and one step up after a gain. It never goes above the start."""
+        rule = self.limits.get("after_losses")
+        if rule:
+            key = plan.play if rule["for_each_play"] else ""
+            behind = self.behind.get(key, 0) + (1 if earned < 0 else -1)
+            self.behind[key] = min(max(behind, 0), len(rule["shares"]) - 1)
+
+    def money_for(self, plan: Plan) -> float:
+        """The largest part of the account that one plan may use."""
+        limits = self.limits
+        most = limits.get("money_of_coin", {}).get(plan.coin) or limits.get(
+            "money_of_play", {}).get(plan.play) or limits["money_per_plan"]
+        # Where the money and not the stop decides the size, half a plan uses half the money.
+        return most * (plan.risk_scale * self.share_now(plan) if limits.get("scale_money") else 1)
+
     def accept(self, plan: Plan, entry: float) -> Order | None:
         """Size the plan by what its stops would lose. Too little room means no order."""
         limits, equity = self.limits, self.equity()
         money, risk = self.used()
         unit = self.analyst.unit_risk(entry, plan.parts)
         quantity = min(
-            limits["risk_per_plan"] * plan.risk_scale * equity / unit,
+            limits["risk_per_plan"] * plan.risk_scale * self.share_now(plan) * equity / unit,
             (limits["risk_of_all_plans"] * equity - risk) / unit,
-            limits["money_per_plan"] * equity / entry,
+            self.money_for(plan) * equity / entry,
             (limits["money_of_all_plans"] * equity - money) / entry, plan.most_units)
         quantities = self.split(quantity, plan, entry) if quantity > 0 else None
         return Order(plan, quantities, entry, sum(quantities) * unit,
                      sizes=tuple(quantities)) if quantities else None
 
+    def key(self, plan: Plan) -> str:
+        """One position for each coin, or one for each method of a coin."""
+        return f"{plan.coin}|{plan.play}" if self.limits.get("plays_share_a_coin") else plan.coin
+
+    def is_free(self, plan: Plan) -> bool:
+        """A coin never has positions in both directions."""
+        taken = [item.plan for item in (*self.held.values(), *self.orders.values())
+                 if item.plan.coin == plan.coin]
+        return all(other.side == plan.side and self.key(other) != self.key(plan)
+                   for other in taken)
+
     def choose(self, plans: Sequence[Plan]) -> None:
-        """At most one new plan at a time: the first choice of the analyst, or none."""
-        free = [plan for plan in plans if plan.coin not in self.held
-                and plan.coin not in self.orders
+        """One new plan at a time, or a few for an analyst that spreads its money."""
+        for _ in range(self.limits.get("new_plans_at_once", 1)):
+            self.choose_one(plans)
+
+    def choose_one(self, plans: Sequence[Plan]) -> None:
+        """The first choice of the analyst, or none."""
+        free = [plan for plan in plans if self.is_free(plan)
                 and (plan.pattern_ms is None
-                     or plan.pattern_ms >= self.ended.get(plan.coin, 0))]
+                     or plan.pattern_ms >= self.ended.get(self.key(plan), 0))]
         if self.halted or not free or (
                 len(self.held) + len(self.orders) >= self.limits["maximum_plans"]):
             return
@@ -538,13 +578,13 @@ class Account:
         if plan.limit is None:
             self.enter(order, plan.at_ms, bar.open, order.quantities)
         else:
-            self.orders[plan.coin] = order
+            self.orders[self.key(plan)] = order
 
     def enter(self, order: Order, at_ms: int, price: float, quantities: list[float]) -> None:
         plan, size = order.plan, sum(quantities)
         fee = size * price * self.cost
         self.cash -= fee
-        self.held[plan.coin] = Position(
+        self.held[self.key(plan)] = Position(
             plan, at_ms, price, size, list(quantities), [part.stop for part in plan.parts],
             self.analyst.unit_risk(price, plan.parts) * size, plan.parts[0].stop,
             fees=fee, price=price)
@@ -563,6 +603,7 @@ class Account:
             self.closed.append({**self.row(position), "exitedAtMs": at_ms, "exitPrice": price,
                                 "exitReason": reason})
             self.ended[coin] = at_ms
+            self.learn(position.plan, self.closed[-1]["netPnlUsd"])
             del self.held[coin]
 
     def row(self, position: Position) -> dict[str, Any]:
@@ -587,10 +628,11 @@ class Account:
     def at_open(self, at_ms: int) -> None:
         """Funding, tighter stops and every exit that the first price already decides."""
         for name in list(self.held):
-            position, bar = self.held[name], self.bar(name, at_ms)
+            position = self.held[name]
+            bar = self.bar(position.plan.coin, at_ms)
             if bar is None:
                 continue
-            side, coin = position.plan.side, self.coins[name]
+            side, coin = position.plan.side, self.coins[position.plan.coin]
             paid = side * coin.payments.get(at_ms, 0.0) * position.size * bar.open
             self.cash -= paid
             position.funding += paid
@@ -615,7 +657,8 @@ class Account:
     def fill_orders(self, at_ms: int) -> None:
         """A limit order needs a price beyond it. A touch is no trade."""
         for name in list(self.orders):
-            order, bar = self.orders[name], self.bar(name, at_ms)
+            order = self.orders[name]
+            bar = self.bar(order.plan.coin, at_ms)
             plan, part = order.plan, order.plan.parts[0]
             if bar is None:
                 continue
@@ -647,7 +690,7 @@ class Account:
 
     def fill_ladder(self, order: Order, bar: Candle) -> None:
         """Every share waits at its own price. The first exit withdraws the shares still waiting."""
-        plan, name, side = order.plan, order.plan.coin, order.plan.side
+        plan, name, side = order.plan, self.key(order.plan), order.plan.side
         held, stop = self.held.get(name), side * plan.parts[0].stop
         low, high = (bar.low, bar.high) if side > 0 else (-bar.high, -bar.low)
         stopped = low <= stop
@@ -655,12 +698,12 @@ class Account:
             order.quantities = [0.0 if held and held.left[i] else size
                                 for i, size in enumerate(order.sizes)]
         if (bar.time_ms >= plan.expires_ms or side * bar.open <= stop
-                or not self.analyst.keeps_waiting(plan, self.coins[name], bar.time_ms)
+                or not self.analyst.keeps_waiting(plan, self.coins[plan.coin], bar.time_ms)
                 or order.started and not plan.repeat and (held is None or held.exits)
                 or not order.started and not plan.repeat and not stopped and high >= side * plan.parts[0].target):
             self.cancel(name)
             return
-        step, smallest, _, minimum_usd = self.order_rules[name]
+        step, smallest, _, minimum_usd = self.order_rules[plan.coin]
         room = self.limits["share_of_bar_volume"] * bar.volume
         for i, part in enumerate(plan.parts):
             if not order.quantities[i] or low >= side * part.limit:
@@ -690,14 +733,14 @@ class Account:
 
     def add(self, order: Order, part: int, size: float, at_ms: int) -> None:
         """Put one share of a ladder into the position. Its price is the average of the shares."""
-        plan, price = order.plan, order.plan.parts[part].limit
+        plan, price, name = order.plan, order.plan.parts[part].limit, self.key(order.plan)
         fee = size * price * self.cost
         self.cash -= fee
-        if plan.coin not in self.held:
-            self.held[plan.coin] = Position(
+        if name not in self.held:
+            self.held[name] = Position(
                 plan, at_ms, price, 0.0, [0.0] * len(plan.parts), [p.stop for p in plan.parts],
                 0.0, plan.parts[0].stop, price=price)
-        held = self.held[plan.coin]
+        held = self.held[name]
         held.entry = (held.entry * held.size + price * size) / (held.size + size)
         held.quantity += size
         held.left[part] += size
@@ -715,7 +758,8 @@ class Account:
     def during(self, at_ms: int) -> None:
         """Stops before targets, because a candle does not tell which came first."""
         for name in list(self.held):
-            position, bar = self.held[name], self.bar(name, at_ms)
+            position = self.held[name]
+            bar = self.bar(position.plan.coin, at_ms)
             if bar is None or position.marks.get("filled_ms") == at_ms:
                 continue
             side, ends = position.plan.side, at_ms + STEP_MS
@@ -755,7 +799,9 @@ def load_analyst(entry: Mapping[str, Any], config: Mapping[str, Any]) -> Analyst
 
 
 def candidate_id(entry: Mapping[str, Any]) -> str:
-    return f"{entry['id']}-{sha256_json([entry['kind'], entry['rules']])[:12]}"
+    """Changed rules are another version, and so are the changed sizes of a main account."""
+    sizes = [entry["limits"]] if "follows" in entry else []
+    return f"{entry['id']}-{sha256_json([entry['kind'], entry['rules'], *sizes])[:12]}"
 
 
 def bitcoin_fell(series: Series, at_ms: int) -> bool:

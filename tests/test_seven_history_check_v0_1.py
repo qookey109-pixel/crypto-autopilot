@@ -134,6 +134,25 @@ def test_a_coin_that_disappears_is_sold_at_its_last_price():
     assert len(days) == (END - START) // DAY
 
 
+def test_two_methods_in_one_coin_both_end_with_their_coin():
+    entry, gone = ENTRIES["sam-main"], piece("BTC", 3, 95)
+    first, second = START + 9 * DAY // 2, utc_ms("2021-04-02T00:00:00Z")
+    plans = [seven.Plan(at, "BTC", 1, (seven.Part(1, gone.price(at) / 2, gone.price(at) * 2),),
+                        leaves_ms=at + 60 * DAY, rank=1, play=play)
+             for at, play in ((first, "a"), (second, "b"))]
+    loaded = []
+
+    def load(_, month):
+        loaded.append(month)
+        return gone.coin()
+    account, _ = check.replay(
+        entry, [(0, plan) for plan in plans], check.Lanes(load, 9), config=live_config(),
+        cost=0.001, start_ms=START, end_ms=END)
+    assert [t["exitReason"] for t in account.closed] == ["no_longer_traded"] * 2
+    assert [t["enteredAtMs"] for t in account.closed] == [first, second]
+    assert loaded == [START, utc_ms("2021-04-01T00:00:00Z")]
+
+
 def test_fifteen_minute_candles_survive_the_merge():
     bars = [Candle(FIRST + i * STEP, 10 + i, 12 + i, 9 + i, 11 + i, 1.5) for i in range(96 * 101)]
     series, = panel.contiguous_series("SOLUSDT", sources.with_quarters(bars), ())
