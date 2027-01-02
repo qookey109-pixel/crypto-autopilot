@@ -26,7 +26,17 @@ const TRADER_GUIDES = (() => {
   const plunge = reversion("1 小時", 2.5);
   const rise = breakout("1 小時", 55, true, 2);
   return {
-    // The analysts that follow the public methods of known traders.
+    // The analysts that follow the public methods of known traders: first the ones with several
+    // methods, then the single methods that they are compared with.
+    "cryptocred-full-23703292467a": [
+      "先看 4 小時均線：上漲只做多，下跌只做空，方向不明時只用第 1、3、4 招。1. 暴跌兩成以上後，等 4 小時收盤站回前一天高點才買。2. 跌破昨天低點又收回今天開盤價，掛單買。3. 小時收盤跌破日線低點，3 小時內乾脆地站回就買。4. 收盤突破前高後，掛單等七成的深回檔。5. 強趨勢中回碰 20 小時均線後轉強，而且 7 天內比比特幣強，就買。做空相反，第 1 招只做多。",
+      "停損都放在這一招的最低點下方。目標多半是前一個日線高點；強趨勢那招分兩半，在賺到停損的 2 倍和 4 倍時出場，走出一倍後停損跟著上移。最久從 1 天到 5 天，看用哪一招。"],
+    "aoa-full-5428bd1cc1e4": [
+      "只做比特幣和以太幣。價格離 24 小時平均超過 2 倍平均波幅時，在更便宜的地方掛三張一樣大的限價單；上漲時只做多，下跌時只做空，盤整有波動才兩邊都做。另外，連跌三天後分三張反向買，連漲三天後分三張放空，這時風險減半。",
+      "三張單共用一個停損，第一張成交前就固定，不再加碼。價格回到平均的一半先出一份，回到平均再出其餘。前一種最多抱 24 小時，後一種最多 48 小時。"],
+    "brandt-full-c51fed192d62": [
+      "大箱子：價格整理 70 天以上，日線收盤突破箱頂，就在早上 8 點（台北時間）買進。小箱子：已經有一段漲勢，中途整理 28 天後再突破，也買進。跌破時相反，改成放空。其他時候不交易。",
+      "連續兩天收盤都在虧就出場；星期五收盤還在虧，也在星期六早上 8 點（台北時間）出場。有賺的分成兩半：一半在第一個壓力停利或轉弱時出場，另一半目標是箱子高度的距離。最多抱 30 天。"],
     "cryptocred-84442b4a4627": [
       "日線的高點和低點都墊高時找做多的機會。價格先跌破昨天低點，又在 4 根 15 分鐘 K 線內收回到昨天低點和今天開盤價之上，就在今天開盤價掛單買進，等 1 小時，沒成交就撤掉。做空相反。",
       "停損放在今天最低點再低一格，停利抓最近的日線高點。早上 8 點（台北時間）換日前沒到價也會平倉。先走出一倍風險後，停損才會跟著上移。"],
@@ -84,9 +94,12 @@ const TRADER_GUIDES = (() => {
 const TRADER_PEOPLE = {
   // Real names, as the owner chose. The page says beside each one that it is a simulated strategy
   // and not that person, so the words here describe the strategy.
-  "cryptocred": ["CryptoCred", "這套策略很有耐心，等別人被掃出場才動手，不追價。"],
-  "aoa": ["AOA", "這套策略看量說話，進出快，不戀戰。"],
-  "brandt": ["Peter Brandt", "這套策略沉得住氣，等大型態完成才進場。"],
+  "cryptocred-full": ["CryptoCred", "這套策略先看大方向，再從五招裡挑一招，沒有適合的就不動。"],
+  "aoa-full": ["AOA", "這套策略只做兩種大幣，便宜就分批買，太貴就分批空。"],
+  "brandt-full": ["Peter Brandt", "這套策略只做圖形突破，看錯就趕快認錯。"],
+  "cryptocred": ["CryptoCred（單招版）", "這套策略很有耐心，等別人被掃出場才動手，不追價。"],
+  "aoa": ["AOA（單招版）", "這套策略看量說話，進出快，不戀戰。"],
+  "brandt": ["Peter Brandt（單招版）", "這套策略沉得住氣，等大型態完成才進場。"],
   "sam": ["Sam", "這套策略在區間裡來回，一格一格慢慢賺。"],
   "hayes": ["Arthur Hayes", "這套策略不猜漲跌，像收房租一樣收資金費。"],
   "gcr": ["GCR", "這套策略在大家太興奮時懷疑，大家恐慌時才撿。"],

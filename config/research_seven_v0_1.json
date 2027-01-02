@@ -1,7 +1,7 @@
 {
   "schema": "qookey-research-seven-v0.1",
   "status": "OWNER_APPROVED_RESEARCH_ONLY",
-  "purpose": "Seven analysts that follow the public methods of known traders, each with its own virtual money. Three start first.",
+  "purpose": "Seven analysts that follow the public methods of known traders, each with its own virtual money. Three start first, each as a complete playbook and as a single method to compare it with.",
   "authority_receipt": "research/receipts/2027-01-01-research-seven-v0-1-authority.json",
   "provider": "PIONEX_PUBLIC",
   "market_config": "config/research_league_v0_1.json",
@@ -22,6 +22,346 @@
     "share_of_bar_volume": 0.001
   },
   "analysts": [
+    {
+      "id": "cryptocred-full",
+      "kind": "PLAYBOOK",
+      "name": "完整打法：五招",
+      "inspired_by": "CryptoCred",
+      "branch": "research-seven-cryptocred-full-v0-1",
+      "rules": {
+        "plays": [
+          {
+            "name": "恐慌後站回才買",
+            "kind": "PANIC_RECLAIM",
+            "sides": {
+              "DOWN": "LONG",
+              "MIXED": "LONG"
+            },
+            "rules": {
+              "minimum_fall": 0.2,
+              "high_days": 7,
+              "low_days": 3,
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 120
+            }
+          },
+          {
+            "name": "掃過昨日低點後收回",
+            "kind": "DAILY_SWEEP",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT"
+            },
+            "rules": {
+              "support_distance_atr": 0.25,
+              "reclaim_bars": 4,
+              "order_bars": 4,
+              "minimum_net_reward": 2.0
+            }
+          },
+          {
+            "name": "跌破又快速站回",
+            "kind": "CLEAN_RECLAIM",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT",
+              "MIXED": "BOTH"
+            },
+            "rules": {
+              "reclaim_hours": 3,
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 24
+            }
+          },
+          {
+            "name": "突破後等深回檔",
+            "kind": "DEEP_PULLBACK",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT",
+              "MIXED": "BOTH"
+            },
+            "rules": {
+              "retracement": 0.7,
+              "order_hours": 48,
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 72
+            }
+          },
+          {
+            "name": "強趨勢買淺回檔",
+            "kind": "TREND_PULLBACK",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT"
+            },
+            "rules": {
+              "fast_hours": 20,
+              "slow_hours": 50,
+              "pullback_hours": 6,
+              "compare_hours": 168,
+              "targets_r": [
+                2,
+                4
+              ],
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 72
+            }
+          }
+        ]
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "note.stop_cluster": [
+            "ENTRY"
+          ],
+          "note.equal_extremes": [
+            "ENTRY"
+          ],
+          "note.limit_life": [
+            "TESTING"
+          ],
+          "note.partial_fill": [
+            "TESTING"
+          ],
+          "indicator.ema": [
+            "REGIME",
+            "ENTRY"
+          ],
+          "indicator.fibonacci_retracement": [
+            "ENTRY"
+          ]
+        },
+        "counterexamples": [
+          "strategy.failed_breakout"
+        ],
+        "private": [
+          "先看 4 小時均線分出上漲、下跌或方向不明。上漲只做多，下跌只做空，恐慌後站回例外。",
+          "五招有固定順序：恐慌站回、掃過昨日低點、快速站回、深回檔、淺回檔。同一支幣一次只用一招。",
+          "追強勢幣時，過去 7 天要比比特幣強。目標太近、賺不夠停損的 1.5 到 2 倍就不做。"
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
+          "indicator.fibonacci_retracement": "cbb197498aa26fbf141a32bec1cc238670d0aab8611b1f4557700fbc957a6e7a",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.equal_extremes": "cb884fd5047665b14f3d7a80c201f4eb8e1a2cdc076de98d37a17b548c34e30b",
+          "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.partial_fill": "3211df30bdbd4313e373875a07cb948afae329ccff2ffa5de4345bc34d7ba638",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "note.stop_cluster": "ebee7699520cce0c7c15ec94df1685943303f30540926b6976dc3f1363700149",
+          "strategy.failed_breakout": "b7a458ef85cba60cf4309ce0e38f4701f38899f052f5d2bac23bcceedbf8c4a7"
+        }
+      }
+    },
+    {
+      "id": "aoa-full",
+      "kind": "PLAYBOOK",
+      "name": "完整打法：分批反向",
+      "inspired_by": "AOA",
+      "branch": "research-seven-aoa-full-v0-1",
+      "limits": {
+        "maximum_plans": 2
+      },
+      "rules": {
+        "coins": [
+          "BTC",
+          "ETH"
+        ],
+        "plays": [
+          {
+            "name": "連漲或連跌三天後反向",
+            "kind": "RUN_FADE",
+            "rules": {
+              "run_days": 3,
+              "minimum_run_atr": 1.5,
+              "steps_atr": [
+                0.25,
+                0.5,
+                0.75
+              ],
+              "stop_atr": 1.5,
+              "targets_of_run": [
+                0.3,
+                0.5,
+                0.5
+              ],
+              "risk_scale": 0.5,
+              "order_hours": 24,
+              "minimum_net_reward": 0.7,
+              "maximum_hours": 48
+            }
+          },
+          {
+            "name": "偏離平均太遠時分批反向",
+            "kind": "VALUE_LADDER",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT",
+              "MIXED_ACTIVE": "BOTH"
+            },
+            "rules": {
+              "average_hours": 24,
+              "distance_atr": 2.0,
+              "steps_atr": [
+                0.5,
+                1.0,
+                1.5
+              ],
+              "stop_atr": 3.0,
+              "order_hours": 4,
+              "minimum_net_reward": 0.7,
+              "maximum_hours": 24
+            }
+          }
+        ]
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "indicator.ema": [
+            "REGIME"
+          ],
+          "indicator.sma": [
+            "ENTRY"
+          ]
+        },
+        "counterexamples": [
+          "strategy.failed_breakout",
+          "strategy.range_bounce"
+        ],
+        "private": [
+          "只做比特幣和以太幣。",
+          "分三張同樣大小的限價單，價格越便宜才越往下成交。張數、大小和共同停損在第一筆成交前就固定，不會再加碼。",
+          "上漲時只分批買，下跌時只分批空。盤整又沒波動就休息。連漲或連跌三天後反向時，風險減半。"
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
+          "indicator.sma": "703efbb61a486ece796b37c9e805fd59c4fbd12642907c7362971fc295349276",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "strategy.failed_breakout": "b7a458ef85cba60cf4309ce0e38f4701f38899f052f5d2bac23bcceedbf8c4a7",
+          "strategy.range_bounce": "5a3cc0ba1ac3bb5b90d7ae50477e61cd5ff823bf16431538a1230e1fbdaf72fb"
+        }
+      }
+    },
+    {
+      "id": "brandt-full",
+      "kind": "PLAYBOOK",
+      "name": "完整打法：兩種箱子加認錯出場",
+      "inspired_by": "Peter Brandt",
+      "branch": "research-seven-brandt-full-v0-1",
+      "changed_by_us": "The document follows BTC only. The owner approved all 100 coins on 2027-01-01. Crypto has no closing bell, so the week ends on Saturday 00:00 UTC.",
+      "rules": {
+        "plays": [
+          {
+            "name": "日線大箱子突破",
+            "kind": "TREND_BOX",
+            "rules": {
+              "box_days": 70,
+              "edge_band": 0.05,
+              "days_between_tests": 7,
+              "last_day_share": 0.5,
+              "minimum_net_reward": 1.0,
+              "average_days": 8,
+              "maximum_days": 30,
+              "losing_days": 2
+            }
+          },
+          {
+            "name": "趨勢中途的小箱子",
+            "kind": "TREND_BOX",
+            "sides": {
+              "UP": "LONG",
+              "DOWN": "SHORT"
+            },
+            "rules": {
+              "box_days": 28,
+              "edge_band": 0.05,
+              "days_between_tests": 5,
+              "last_day_share": 0.5,
+              "minimum_net_reward": 1.0,
+              "average_days": 8,
+              "maximum_days": 30,
+              "trend_days": 28,
+              "losing_days": 2
+            }
+          }
+        ]
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "chart_pattern.rectangle": [
+            "ENTRY"
+          ],
+          "indicator.ema": [
+            "REGIME"
+          ],
+          "chart_pattern.flag": [
+            "ENTRY"
+          ]
+        },
+        "counterexamples": [
+          "strategy.channel_breakout"
+        ],
+        "private": [
+          "大箱子至少 70 天，漲跌都能做。28 天的小箱子只順著原本的趨勢做，而且前一段漲跌要不小於箱子高度。",
+          "連續兩天收盤都在虧就出場。星期五收盤還在虧，也在台北時間星期六早上 8 點出場。",
+          "沒有圖形就不交易，獲利也不加碼。"
+        ],
+        "sha256": {
+          "chart_pattern.flag": "8679bb8d219247ec8cac2777332e11b049e890881f8ece26884b34d37185053c",
+          "chart_pattern.rectangle": "d9d344507e335d0b81904bb319cc105f09fbedfe382d1867c9670759fc4b1f25",
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "strategy.channel_breakout": "dd177944e3818e954ac301cb3e702af2c8ab97cf1bff5e685417e7f31a93790c"
+        }
+      }
+    },
     {
       "id": "cryptocred",
       "kind": "DAILY_SWEEP",

@@ -10,6 +10,7 @@ import pytest
 
 from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import analyst_seven_plays_v0_1 as plays
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
@@ -23,6 +24,8 @@ from test_research_traders_v0_1 import walk  # noqa: E402
 
 CONFIG = contest.load_config()
 ENTRIES = {entry["id"]: entry for entry in CONFIG["analysts"]}
+FIRST_THREE = ("cryptocred", "aoa", "brandt")
+FULL = tuple(f"{name}-full" for name in FIRST_THREE)
 STEP, DAY, HOUR = seven.STEP_MS, seven.DAY_MS, seven.HOUR_MS
 COST = 0.001
 FIRST = utc_ms("2026-10-14T00:00:00Z")
@@ -49,6 +52,14 @@ def series(end_ms: int) -> dict[str, traders.RunningSeries]:
 def loose(name: str) -> dict:
     """Rules so wide that random prices give enough trades to check the bookkeeping."""
     entry = deepcopy(ENTRIES[name])
+    if name not in FIRST_THREE:
+        for play in entry["rules"]["plays"]:
+            play["rules"] |= {"minimum_net_reward": 0.2} | {
+                "DAILY_SWEEP": {"support_distance_atr": 5},
+                "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
+                              "minimum_net_reward": 0.05, "maximum_days": 4, "trend_days": play["rules"].get("trend_days")},
+                }.get(play["kind"], {})
+        return entry
     entry["rules"] |= {
         "cryptocred": {"support_distance_atr": 5, "minimum_net_reward": 0.3},
         "aoa": {"edge_band": 0.3, "edge_tests": 1, "minimum_volume_ratio": 0.5},
@@ -111,7 +122,8 @@ def test_scope_receipt_and_separation() -> None:
     league = runner.load(runner.LEAGUE)
     assert league["branch"] not in {entry["branch"] for entry in CONFIG["analysts"]}
     names = [*ENTRIES, *(row["id"] for row in CONFIG["preparing"])]
-    assert len(names) == len(set(names)) == 7
+    assert len(names) == len(set(names))
+    assert len({row["inspired_by"] for row in (*CONFIG["analysts"], *CONFIG["preparing"])}) == 7
     paper = [*(ROOT / "src/crypto_autopilot/paper").glob("*.py"),
              *(ROOT / "scripts").glob("*github_paper*.py")]
     assert not any("research_seven" in path.read_text(encoding="utf-8") for path in paper)
@@ -156,7 +168,7 @@ def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, mon
     monkeypatch.setattr(runner, "utc_ms", lambda text: utc_ms(text) if text else START)
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
-    config = {**TEST_CONFIG, "analysts": [loose(name) for name in ENTRIES]}
+    config = {**TEST_CONFIG, "analysts": [loose(name) for name in FIRST_THREE]}
     options = {"market": tmp_path, "state": tmp_path / "state", "now_ms": now, "provenance": {}}
 
     def rows(changed, remote=None):
@@ -188,7 +200,7 @@ def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, mon
     assert len(again["record"]["addedDays"]) == 25 and not again["record"]["changedDays"]
     branches = subprocess.run(["git", "--git-dir", str(remote), "branch", "--format=%(refname:short)"],
                               check=True, capture_output=True, text=True).stdout.split()
-    assert set(branches) == {entry["branch"] for entry in CONFIG["analysts"]}
+    assert set(branches) == {ENTRIES[name]["branch"] for name in FIRST_THREE}
 
 
 # The worked examples of the owner's document ----------------------------------------------
@@ -374,7 +386,7 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(contest, "stored_series", lambda folder, config: flat)
     view = contest.run(CONFIG, market=tmp_path, state=tmp_path, now_ms=now, remote=None,
                        provenance={})
-    assert view["status"] == "WAITING" and len(view["traders"]) == 3 and len(view["preparing"]) == 4
+    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 4
     assert all(row["equityUsd"] == 10_000 and not row["days"] for row in view["traders"])
 
 
@@ -385,3 +397,223 @@ def test_the_league_and_the_new_analysts_cannot_stop_each_other() -> None:
     assert "--market research-league-market" in step
     # The earlier analysts keep their own run, which the new ones do not read.
     assert "research_league_v0_1.json" in workflow and "research-league/view" not in step
+
+
+# The complete versions ---------------------------------------------------------------------
+
+
+def method(name: str, number: int) -> dict:
+    return ENTRIES[name]["rules"]["plays"][number]
+
+
+def found(kind: str, rules: dict, rows, side: int, market=None) -> list[seven.Plan]:
+    item = coin(rows if side > 0 else upside_down(rows))
+    analyst = seven.KINDS[kind](rules, COST)
+    analyst.see({"X": item, **(market or {})})
+    return [plan for plan in analyst.plans(item, FIRST) if plan.side == side]
+
+
+def at_price(side: int, *values: float) -> list:
+    return pytest.approx([value if side > 0 else 300 - value for value in values])
+
+
+def hour(opened, high, low, close) -> list[tuple]:
+    return [(opened, max(opened, close, high), min(opened, close, low), close),
+            *[(close,) * 4] * 3]
+
+
+def test_a_playbook_trades_only_where_a_method_fits() -> None:
+    allowed = plays.Playbook.allowed
+    for entry in (ENTRIES[name] for name in FULL):
+        for play in entry["rules"]["plays"]:
+            sides = play.get("sides")
+            if sides is None:
+                assert allowed(play, None) == (1, -1)
+                continue
+            assert allowed(play, None) == ()  # Too little history is no reason to guess.
+            assert set(allowed(play, "MIXED_QUIET")) <= set(allowed(play, "MIXED_ACTIVE"))
+    trend, ladder = method("cryptocred-full", 4), method("aoa-full", 1)
+    assert allowed(trend, "UP_QUIET") == (1,) and allowed(trend, "DOWN_ACTIVE") == (-1,)
+    assert allowed(trend, "MIXED_ACTIVE") == ()
+    assert allowed(ladder, "MIXED_ACTIVE") == (1, -1) and allowed(ladder, "MIXED_QUIET") == ()
+
+
+def test_the_first_method_of_the_list_wins_and_a_coin_has_one_position() -> None:
+    book = account(coin([(100, 100.5, 99.5, 100)] * 3), "cryptocred")
+    first, second = (limit_plan(limit=None, parts=(seven.Part(1.0, 98.0, 108.0),), order=order,
+                                rank=rank, play=str(order), side=side)
+                     for order, rank, side in ((0, 1.0, 1), (1, 9.0, 1)))
+    book.step(FIRST, [second, first])
+    assert book.held["X"].plan.play == "0"
+    book.step(FIRST + STEP, [limit_plan(limit=None, at_ms=FIRST + STEP)])
+    assert len(book.held) == 1 and book.placed == 1
+
+
+def test_every_trade_names_its_method_and_its_situation() -> None:
+    for name in FULL:
+        names = {play["name"] for play in ENTRIES[name]["rules"]["plays"]}
+        trades = simulate(name, START + 45 * DAY)["closed"]
+        assert trades and {trade["play"] for trade in trades} <= names
+        assert {trade["coin"] for trade in trades} <= set(
+            ENTRIES[name]["rules"].get("coins", WALKS))
+
+
+def ladder_plan(**changes) -> seven.Plan:
+    return limit_plan(limit=100.0, parts=tuple(
+        seven.Part(1 / 3, 94.0, target, limit)
+        for limit, target in ((100.0, 103.0), (99.0, 106.0), (98.0, 106.0))), **changes)
+
+
+def ladder(rows, side=1, volume=1e9):
+    plan = ladder_plan()
+    if side < 0:
+        plan = limit_plan(
+            side=-1, limit=200.0, parts=tuple(seven.Part(p.share, 300 - p.stop, 300 - p.target,
+                                                         300 - p.limit) for p in plan.parts))
+        rows = upside_down(rows)
+    item = seven.Coin("X", traders.RunningSeries("X_USDT_PERP", candles(rows, volume=volume), ()),
+                      0.1, 10**15)
+    book = account(item, "aoa")
+    book.step(FIRST, [plan])
+    assert book.placed == 1
+    for bar in item.candles[1:]:
+        book.step(bar.time_ms, ())
+    return book
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_a_ladder_never_loses_more_than_its_plan(side: int) -> None:
+    book = ladder([(101, 101, 99.5, 100), (100, 100, 97.5, 98), (98, 98, 93, 93.5)], side)
+    (trade,) = book.closed
+    assert trade["r"] == -1 and not book.held and not book.orders
+    assert book.equity() == pytest.approx(10_000 - 50, abs=0.5)
+    # The three shares are equal, so a worse price never brings a larger order.
+    crash = ladder([(101, 101, 90, 92)], side)
+    assert crash.closed[0]["r"] == -1 and not crash.orders
+
+
+def test_a_ladder_keeps_only_what_was_filled_and_stops_waiting_after_an_exit() -> None:
+    book = ladder([(101, 101, 99.5, 100), (100, 103.5, 100, 103), (103, 103, 95, 96), (96,) * 4])
+    (trade,) = book.closed
+    assert [row["reason"] for row in trade["exits"]] == ["target"] and trade["netPnlUsd"] > 0
+    assert not book.held and not book.orders and book.unfilled == 0
+    touched = ladder([(101, 101, 100, 100.5), (100.5, 104, 100, 103)])
+    assert not touched.closed and touched.unfilled == 1 and touched.equity() == 10_000
+    # Too little volume for even one smallest order is no fill.
+    assert not ladder([(101, 101, 97, 100)] * 2, volume=1e-3).held
+    used = ladder([(101, 101, 99.5, 100)])
+    money, risk = used.used()
+    assert risk == pytest.approx(50, abs=0.5) and len(used.orders) == len(used.held) == 1
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_cryptocred_regains_a_level_quickly_or_not_at_all(side: int) -> None:
+    rules = method("cryptocred-full", 2)["rules"]
+    days = [bar for day in RISING for bar in day]
+
+    def plans(*hours):
+        return [p for p in found("CLEAN_RECLAIM", rules,
+                                 days + [bar for item in hours for bar in hour(*item)] + [(97,) * 4],
+                                 side) if p.at_ms > FIRST + len(RISING) * DAY]
+    # The last confirmed daily low is 95.5.
+    lost, below, back = (101, 101, 94, 95), (95, 95.2, 94.5, 95), (95, 97, 95, 97)
+    (plan,) = plans(lost, back)
+    assert [plan.parts[0].stop] == at_price(side, 93.9)
+    assert len(plans(lost, below, below, back)) == 1
+    assert plans(lost, below, below, below, back) == []  # Too slow.
+    assert plans(lost, (95, 95.6, 94.5, 95), back) == []  # It came back to the level in between.
+    assert plans((101, 101, 94, 96), back) == []  # It never closed below.
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_cryptocred_waits_deep_in_the_pullback_after_a_break(side: int) -> None:
+    rules = method("cryptocred-full", 3)["rules"]
+    four = lambda o, h, low, c: [*hour(o, h, low, c), *[(c,) * 4] * 12]  # noqa: E731
+    rows = [bar for item in [
+        *[(100, 101, 99, 100)] * 3, (100, 110, 100, 105), (105, 106, 100, 101), (101, 102, 95, 96),
+        (96, 90.5, 90, 95), (95, 99, 94, 98), (98, 100, 95, 99)] for bar in four(*item)]
+    assert found("DEEP_PULLBACK", rules, [*rows, *four(99, 110.5, 99, 109.9), (109,) * 4], side) == []
+    (plan,) = found("DEEP_PULLBACK", rules, [*rows, *four(99, 120, 99, 119), (119,) * 4], side)
+    assert [plan.limit, plan.parts[0].stop, plan.parts[0].target] == at_price(side, 99, 89.9, 120)
+
+
+def test_cryptocred_buys_a_crash_only_after_it_regained_the_day_before() -> None:
+    rules = method("cryptocred-full", 0)["rules"]
+    quiet = [bar for _ in range(8) for bar in one_day(120, 121, 119, 120)]
+    crash = [*one_day(120, 120, 70, 75), *one_day(75, 80, 72, 78)]
+    after = lambda close: [*[(78,) * 4] * 15, (78, close, 78, close), (close,) * 4]  # noqa: E731
+    assert found("PANIC_RECLAIM", rules, [*quiet, *crash, *after(79.5)], 1) == []
+    (plan,) = found("PANIC_RECLAIM", rules, [*quiet, *crash, *after(81)], 1)
+    assert [v for p in plan.parts for v in (p.stop, p.target)] == pytest.approx([69.9, 101, 69.9, 121])
+    mild = [*one_day(120, 120, 100, 105), *one_day(105, 107, 103, 106)]
+    assert found("PANIC_RECLAIM", rules, [
+        *quiet, *mild, *[(106,) * 4] * 15, (106, 108, 106, 108), (108,) * 4], 1) == []
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_cryptocred_follows_only_a_coin_that_beats_bitcoin(side: int) -> None:
+    rules = method("cryptocred-full", 4)["rules"]
+    price, rows = 100.0, []
+    for _ in range(200):
+        rows += hour(price, price + 0.3, price, price + 0.2)
+        price += 0.2
+    dip = price - 3
+    rows += [*hour(price, price, dip, dip + 1), *hour(dip + 1, price + 1, dip + 1, price + 0.5),
+             (price + 0.5,) * 4]
+    last = FIRST + 202 * HOUR
+
+    def plans(bitcoin):
+        shape = bitcoin if side > 0 else upside_down(bitcoin)
+        other = seven.Coin("BTC", traders.RunningSeries("BTC", candles(shape), ()), 0.1, 10**15)
+        return [p for p in found("TREND_PULLBACK", rules, rows, side, {"BTC": other})
+                if p.at_ms == last]
+    (plan,) = plans([(150,) * 4] * len(rows))
+    risk = abs(rows[-1][0] - (plan.parts[0].stop if side > 0 else 300 - plan.parts[0].stop))
+    assert abs(plan.parts[0].target - plan.parts[0].stop) == pytest.approx(3 * risk, abs=0.11)
+    strong = [(100 + i / 4,) * 4 for i in range(len(rows))]
+    assert plans(strong) == [] and found("TREND_PULLBACK", rules, rows, side) == []
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_aoa_places_three_equal_orders_below_the_market(side: int) -> None:
+    far = method("aoa-full", 1)["rules"]
+    flat = [bar for _ in range(45) for bar in hour(150, 151, 149, 150)]
+    (plan,) = found("VALUE_LADDER", far, [*flat, *hour(150, 150, 139, 140), (140,) * 4], side)
+    limits = [side * part.limit for part in plan.parts]
+    assert limits == sorted(limits, reverse=True) and limits[0] < side * (140 if side > 0 else 160)
+    assert len({part.share for part in plan.parts}) == len({part.stop for part in plan.parts}) == 1
+    assert found("VALUE_LADDER", far, [*flat, *hour(150, 150, 148, 148.5), (148.5,) * 4], side) == []
+    run = method("aoa-full", 0)["rules"]
+    days = [bar for _ in range(16) for bar in one_day(150, 152, 148, 150)]
+    fall = [bar for start in (150, 145, 140) for bar in one_day(start, start, start - 6, start - 5)]
+    (plan,) = found("RUN_FADE", run, [*days, *fall, (135,) * 4], side)
+    assert plan.risk_scale == 0.5 and all(
+        side * part.limit < side * (135 if side > 0 else 165) for part in plan.parts)
+    assert found("RUN_FADE", run, [*days, *fall[:192], (140,) * 4], side) == []
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_brandt_needs_a_trend_for_the_small_box_and_admits_a_mistake(side: int) -> None:
+    rules = {**method("brandt-full", 1)["rules"], "box_days": 70}
+    box = long_box_rows()
+    rise = [bar for i in range(28) for bar in one_day(80 + i, 81 + i, 79 + i, 81 + i)]
+    assert len(found("TREND_BOX", rules, [*rise, *box], side)) == 1
+    assert found("TREND_BOX", rules, [*[(105,) * 4] * 28 * 96, *box], side) == []
+
+    def reasons(closes, start):
+        rows = [bar for close in closes for bar in one_day(100, max(101, close), min(99, close), close)]
+        item = coin(rows if side > 0 else upside_down(rows))
+        analyst = seven.KINDS["TREND_BOX"]({**rules, "average_days": 1}, COST)
+        entry, stop, target = (100, 50, 150) if side > 0 else (200, 250, 150)
+        plan = limit_plan(side=side, limit=None, at_ms=start,
+                          parts=(seven.Part(.5, stop, target),) * 2)
+        position = seven.Position(plan, start, entry, 2.0, [1.0, 1.0], [stop] * 2, 1.0, stop)
+        output = []
+        for at in range(start + DAY, item.end, DAY):
+            analyst.manage(position, item, at)
+            output.append(position.marks.pop("leave", None))
+        return output
+    # 2026-10-14 was a Wednesday: the third day to come, 10-17, is a Saturday.
+    start = FIRST + 2 * DAY  # Friday 2026-10-16
+    assert reasons([100, 100, 98, 102, 98, 98, 102], start) == ["losing_week", None, None, "losing_days"]
+    assert reasons([100, 100, 102, 98, 102, 98, 102], start) == [None] * 4

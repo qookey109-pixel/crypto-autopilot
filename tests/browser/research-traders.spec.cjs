@@ -48,7 +48,7 @@ const SEVEN = {
     ordersPlaced: 9, ordersUnfilled: 4, candidateId: "cryptocred-84442b4a4627",
     waiting: [{ coin: "SOL", side: "SHORT", limitPrice: 108, stopPrice: 111.4, targetPrice: 100, expiresAtMs: START }],
     knowledge: { uses: ["平均真實波幅"], changed: [], private: ["不追價。"] },
-    closed: [{ ...trader("z", "", "LONG", 1, 0, 1).closed[0], side: "LONG", exits: [
+    closed: [{ ...trader("z", "", "LONG", 1, 0, 1).closed[0], side: "LONG", play: "強趨勢買淺回檔", situation: "UP_ACTIVE", exits: [
       { atMs: START + DAY + 3_600_000, price: 3_100, share: 0.5, reason: "target" },
       { atMs: START + 2 * DAY, price: 2_950, share: 0.5, reason: "stop" }] }] },
   { ...trader("aoa", "箱子邊緣放量後收回", "SHORT", 6, 9_950, 2), inspiredBy: "AOA", ordersPlaced: 2,
@@ -263,7 +263,7 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
     { id: "brandt", name: "日線大箱子突破", inspiredBy: "Peter Brandt", step: "CALCULATE" }] });
   const rows = view.locator("#trader-table tr");
   await expect(rows).toHaveCount(3);
-  await expect(rows.nth(0)).toContainText("第 1 名CryptoCred掃過昨日低點後收回參考其公開做法的模擬策略，非本人操作或背書");
+  await expect(rows.nth(0)).toContainText("第 1 名CryptoCred（單招版）掃過昨日低點後收回參考其公開做法的模擬策略，非本人操作或背書");
   await expect(rows.nth(2)).toContainText("什麼都不做");
   await expect(view.locator("#trader-horizons")).toBeHidden();
   await expect(view.locator("#trader-preparing li")).toContainText([/Peter Brandt.*非本人操作或背書.*這次計算失敗/, /Sam.*非本人操作或背書.*準備中/]);
@@ -275,6 +275,7 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await expect(view.locator("#trader-guide-knowledge")).toHaveText("平均真實波幅");
   await view.locator("#trader-closed-table button").click();
   await expect(view.locator("#trader-trade-story")).toContainText("先以 3,100 出場 50%（停利）");
+  await expect(view.locator("#trader-closed-table")).toContainText("強趨勢買淺回檔進場時 4 小時線：上漲、波動放大");
   await testInfo.attach("seven", { body: await view.screenshot(), contentType: "image/png" });
   await rows.nth(1).locator("button").click();
   await expect(view.locator("#trader-guide-own")).toBeHidden();

@@ -1,0 +1,25 @@
+{
+  "schema": "qookey-research-seven-authority-v0.2",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-01-research-seven-v0-1-authority.json",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-01T16:12:55Z",
+      "text": "他們不可能 只有這些策略啊"
+    },
+    {
+      "at_utc": "2027-01-01T16:13:42Z",
+      "text": "你自己要知道 不用我講吧  就他們會有自己的策略模式 不是單一個而已啊"
+    },
+    {
+      "at_utc": "2027-01-02T00:23:37Z",
+      "text": "繼續吧"
+    }
+  ],
+  "reading": "Each analyst gets a playbook with several methods. The single-method versions stay unchanged and run beside them.",
+  "module": "src/crypto_autopilot/research/analyst_seven_plays_v0_1.py",
+  "ladder_rule": "At most three equal limit orders with one stop. Number, sizes and largest loss are fixed before the first fill. No order grows after a loss.",
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipt that this one extends."
+}
