@@ -25,7 +25,7 @@ import numpy as np
 from crypto_autopilot.lineage import sha256_bytes
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research.analyst_seven_v0_1 import (
-    LONG, SHORT, STEP_MS, Analyst, Coin, Part, Plan, at_day,
+    LONG, SHORT, STEP_MS, Analyst, Coin, Plan, at_day,
 )
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
@@ -279,7 +279,7 @@ class ModelOrders(Analyst):
         stop = limit - self.rules["stop_ranges"] * unit
         if not stop < limit < target or side > 0 and stop <= 0 or side < 0 and target >= 0:
             return None
-        return Plan(at, coin.name, side, (Part(1.0, abs(stop), abs(target)),),
+        return Plan(at, coin.name, side, (coin.part(side, 1.0, stop, target),),
                     leaves_ms=at + (self.rules["hold_bars"] + 1) * STEP_MS, rank=rank,
                     limit=abs(limit), expires_ms=at + STEP_MS)
 

@@ -97,11 +97,14 @@ def _stored(rule: str, index: int, month: int) -> Path:
     return STATE["folder"] / rule / f"{index:04d}-{month}.pickle"
 
 
-def _plans(month: int) -> dict[str, int]:
-    """Keep the orders of one month on disk, apart for every method and coin."""
-    config = STATE["config"]
+def _plans(month: int) -> tuple[dict[str, int], dict[str, int]]:
+    """Keep the orders of one month on disk, apart for every method and coin.
+
+    Gives the number of orders of each method, and how many of them cannot be right.
+    """
+    config, pieces = STATE["config"], STATE["pieces"]
     found = check.month_plans(
-        list(STATE["singles"].values()), STATE["pieces"], month, cost=STATE["cost"],
+        list(STATE["singles"].values()), pieces, month, cost=STATE["cost"],
         lookback_days=config["coins"]["lookback_days"], coins=config["coins"]["per_month"],
         facts=STATE["facts"])
     for rule, rows in found.items():
@@ -110,7 +113,9 @@ def _plans(month: int) -> dict[str, int]:
             by_piece[index].append(plan)
         for index, plans in by_piece.items():
             _stored(rule, index, month).write_bytes(pickle.dumps(plans, pickle.HIGHEST_PROTOCOL))
-    return {rule: len(rows) for rule, rows in found.items()}
+    return {rule: len(rows) for rule, rows in found.items()}, {
+        rule: sum(not plan.possible(pieces[index].price(plan.at_ms)) for index, plan in rows)
+        for rule, rows in found.items()}
 
 
 def _orders(rule: str, indexes: Sequence[int], month: int) -> list[tuple[int, Any]]:
@@ -219,11 +224,12 @@ def evaluate(
         STATE.update(config=config, seven=seven, pieces=pieces, cost=cost, end=end,
                      bitcoin=bitcoin, singles=singles, facts=facts, folder=Path(folder))
         with multiprocessing.get_context("fork").Pool(workers) as pool:
-            count: Counter[str] = Counter()
-            for found in pool.imap(_plans, check.months_between(
+            count, wrong = Counter[str](), Counter[str]()
+            for found, bad in pool.imap(_plans, check.months_between(
                     utc_ms(periods["extra_year_start_utc"]), end)):
                 count.update(found)
-            tell("orders", count=sum(count.values()))
+                wrong.update(bad)
+            tell("orders", count=sum(count.values()), impossible=sum(wrong.values()))
             for rows in pool.imap_unordered(_alone, range(len(pieces))):
                 for rule, found in rows:
                     trades[rule].extend(found)
@@ -239,7 +245,8 @@ def evaluate(
         found = sorted(trades[rule], key=lambda t: (t["enteredAtMs"], t["coin"]))
         extra = [trade["r"] for trade in found if trade["enteredAtMs"] < start]
         about = {"ruleId": rule, "name": single["name"], "inspiredBy": single["inspired_by"],
-                 "accounts": single["accounts"], "ordersPossible": count[rule]}
+                 "accounts": single["accounts"], "ordersPossible": count[rule],
+                 "ordersWithImpossiblePrices": wrong[rule]}
         reports.append({**check.method_report(
             about, [trade for trade in found if trade["enteredAtMs"] >= start],
             config["summary"], boundaries, recent_ms=utc_ms(periods["recent_start_utc"]),

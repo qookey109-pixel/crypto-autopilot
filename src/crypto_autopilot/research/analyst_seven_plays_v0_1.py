@@ -18,7 +18,7 @@ from crypto_autopilot.research import analyst_seven_model_v0_1  # noqa: F401 - a
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research.analyst_seven_v0_1 import (
     DAY_BARS, DAY_MS, FOUR_HOUR_BARS, HOUR_BARS, HOUR_MS, LONG, SHORT,
-    Analyst, Coin, Part, Plan, Position, at_day, tighten,
+    Analyst, Coin, Plan, Position, at_day, tighten,
 )
 
 WAYS = {"LONG": (LONG,), "SHORT": (SHORT,), "BOTH": (LONG, SHORT)}
@@ -53,7 +53,7 @@ class HourPlay(Analyst):
         targets = [coin.toward_entry(target) for target in targets]
         if stop >= entry or min(targets) <= entry or self.too_far(entry, stop):
             return None
-        parts = tuple(Part(1 / len(targets), abs(stop), abs(target)) for target in targets)
+        parts = tuple(coin.part(side, 1 / len(targets), stop, target) for target in targets)
         reward = self.net_reward(abs(entry), parts)
         if reward < self.rules["minimum_net_reward"]:
             return None
@@ -151,7 +151,7 @@ class DeepPullback(HourPlay):
         stop, entry = low - coin.tick, coin.side(side, 1).open[coin.index(at)]
         if not stop < limit < entry:
             return None
-        parts = (Part(1.0, abs(stop), abs(coin.toward_entry(high))),)
+        parts = (coin.part(side, 1.0, stop, coin.toward_entry(high)),)
         reward = self.net_reward(abs(limit), parts)
         if reward < rules["minimum_net_reward"]:
             return None
@@ -232,7 +232,7 @@ class ValueLadder(HourPlay):
         if stop >= min(limits) or min(targets) <= max(limits) or side < 0 and stop >= 0 or (
                 side > 0 and stop <= 0):
             return None
-        parts = tuple(Part(1 / len(limits), abs(stop), abs(target), abs(limit))
+        parts = tuple(coin.part(side, 1 / len(limits), stop, target, limit)
                       for limit, target in zip(limits, targets, strict=True))
         plan = Plan(at, coin.name, side, parts, rank=coin.turnover(at_day(coin, at) - 1),
                     leaves_ms=at + rules["maximum_hours"] * HOUR_MS, limit=abs(limits[0]),
@@ -311,7 +311,7 @@ class Grid(HourPlay):
             return self.market_order(coin, side, at, stop, [high], began)
         levels = [coin.toward_entry(low + k * step) for k in range(count)]
         levels = [level for level in levels if level < close - step / 4][::-1]
-        parts = tuple(Part(1 / len(levels), stop, coin.toward_entry(level + step), level)
+        parts = tuple(coin.part(side, 1 / len(levels), stop, coin.toward_entry(level + step), level)
                       for level in levels)
         ends = at + rules["maximum_hours"] * HOUR_MS
         return Plan(at, coin.name, side, parts, rank=coin.turnover(at_day(coin, at) - 1),
@@ -600,8 +600,8 @@ class SplitShort(HourPlay):
             return None
         entry = coin.side(LONG, 1).open[coin.index(at)]
         stop = top + coin.tick
-        parts = (Part(rules["near_share"], stop, -coin.toward_entry(-near)),
-                 Part(1 - rules["near_share"], stop, -coin.toward_entry(-whole)))
+        parts = (coin.part(SHORT, rules["near_share"], -stop, coin.toward_entry(-near)),
+                 coin.part(SHORT, 1 - rules["near_share"], -stop, coin.toward_entry(-whole)))
         if not near < entry < stop or self.too_far(entry, stop):
             return None
         reward = self.net_reward(entry, parts)
