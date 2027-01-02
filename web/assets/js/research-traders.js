@@ -236,7 +236,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
-  followAnalyst(id.replace(/-(full|once|2026|main)$/, "")); // Every version of an analyst has the same knowledge.
+  followAnalyst(id.replace(/-(full|once|2026|main|borrowed)$/, "")); // Every version of an analyst has the same knowledge.
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;

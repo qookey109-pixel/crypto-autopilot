@@ -11,7 +11,7 @@ const SEVEN = {
   costsBpsPerSide: { fee: 5, slippage: 5 }, minimumClosedTrades: 30, buyAndHoldPct: 1,
   overview: { openPositions: 0, tradersWithPosition: 0, exposurePct: 0, mostHeldCoin: null, mostHeldBy: 0 },
   accountLimits: { risk_per_plan: 0.005, money_per_plan: 0.2, daily_loss: 0.02 }, failedAnalysts: [], preparing: [],
-  traders: [["cryptocred", "CryptoCred", 10_100], ["aoa", "AOA", 9_900]].map(([id, inspiredBy, equityUsd]) => ({
+  traders: [["cryptocred", "CryptoCred", 10_100], ["aoa-borrowed", "AOA", 9_900]].map(([id, inspiredBy, equityUsd]) => ({
     id, name: `${id} 的做法`, inspiredBy, horizon: "SHORT", candidateId: id, maximumHoldingHours: 24, equityUsd,
     returnPct: (equityUsd / 10_000 - 1) * 100, maxDrawdownPct: 1, closedCount: 1, winCount: 1, averageR: 1, feesUsd: 1,
     fundingUsd: 0, ordersPlaced: 1, ordersUnfilled: 0, waiting: [], knowledge: { uses: [], changed: [], private: [] },
