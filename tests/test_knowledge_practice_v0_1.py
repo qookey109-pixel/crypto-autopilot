@@ -53,6 +53,8 @@ class PracticeNoteTests(unittest.TestCase):
             "habit_news_reaction": f"低了約 {(2 - .1) / .5:g} 個",
             "habit_two_hands": f"仍虧 {.8 * .3 - .2 * .1:.0%}",
             "habit_scale_against": f"總共賺 {77 - 23 * 3}",
+            "habit_net_coins": f"收回 {50 * 20 * .999:g} 元，還差 {1000 - 50 * 20 * .999:g} 元",
+            "call_ledger": f"約 {5 / 7:.0%}，",
             "habit_one_side": f"共虧 {sum(range(96, 101)) - 5 * 94}",
             "data_forward": f"約 {288 * 100 * 365 / 10000:,.0f} 萬筆",
         }

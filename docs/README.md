@@ -1,6 +1,6 @@
 # 文件總目錄
 
-2027-01-02 台北時間 · 共 325 份：使用中 83、已結束 135、舊方案 107
+2027-01-02 台北時間 · 共 326 份：使用中 84、已結束 135、舊方案 107
 
 - **使用中**：描述現在的規則、功能，或還在跑的工作。
 - **已結束**：一次性的工作、測試或當時的快照。留著當證據，不要重跑。
@@ -31,6 +31,7 @@
 | --- | --- | --- |
 | [KNOWLEDGE_BASE_V0_1](KNOWLEDGE_BASE_V0_1.md) | 使用中 | 共用知識庫怎麼查、怎麼加 |
 | [RESEARCH_SEVEN_V0_1](RESEARCH_SEVEN_V0_1.md) | 使用中 | 七位新分析師的做法、帳戶和共同規則 |
+| [SEVEN_HISTORY_CHECK_V0_1](SEVEN_HISTORY_CHECK_V0_1.md) | 使用中 | 七位的每一招在幣安歷史各種行情的成績，等七位都做好才執行 |
 | [RESEARCH_TRADERS_V0_1](RESEARCH_TRADERS_V0_1.md) | 使用中 | 研究交易員、分析師 PK 和交易員頭的規則 |
 | [HIGH_RISK_CONTRACTS_V0_1](HIGH_RISK_CONTRACTS_V0_1.md) | 使用中 | 高槓桿虛擬帳戶和「冠軍回檔」 |
 | [SCORE_MODELS_V0_1](SCORE_MODELS_V0_1.md) | 已結束 | 48 組評分模型，歷史測試全部不合格，2027-01-01 停止 |

@@ -37,6 +37,7 @@
     "v0-11-synthetic-failure-rehearsal-"
   ],
   "skip_artifacts": {
+    "seven-history-check-": "The same result is stored on the branch seven-history-check-v0-1. The artifact only helps when that push fails.",
     "codeql-security-visibility-": "Every push makes a new one.",
     "dashboard-": "Screenshots and builds of the site. The code makes them again.",
     "dependency-security-": "Every push makes a new one.",

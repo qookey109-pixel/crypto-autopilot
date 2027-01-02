@@ -1,0 +1,16 @@
+{
+  "schema": "qookey-seven-history-check-authority-v0.1",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "config": "config/seven_history_check_v0_1.json",
+  "owner_messages": [
+    {"at_utc": "2027-01-01T16:05:41Z", "text": "要做回測的話 都用 幣安歷史 因為歷史都會比較長"},
+    {"at_utc": "2027-01-02T01:30:47Z", "text": "用幣安歷史  但我要你知道一點 歷史會賠的 現在不一定會賠"},
+    {"at_utc": "2027-01-02T01:31:17Z", "text": "然後 這些都是要在之後 網站上可以 網站自己實作的 你知道吧"},
+    {"at_utc": "2027-01-02T01:33:15Z", "text": "等等 你不等 七位分析師 做好 再跑幣安嗎？"}
+  ],
+  "reading": "The check is prepared now and runs once all seven analysts are finished, on the same data and years for all of them. It runs in the cloud and can be repeated when a method is added or changed. Its result decides nothing by itself.",
+  "authorized_now": "Code, tests with made-up prices, and reading a few archives to check their format. No rule of the seven is run on past prices.",
+  "not_authorized": "Prices from 2025-08-01 on, parameter choice from the result, promotion, Paper orders, real orders, paid services.",
+  "monthly_budget_usd": 0
+}

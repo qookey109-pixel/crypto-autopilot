@@ -4,7 +4,7 @@
 
 [回知識庫](README.md) · [標籤原檔](tags.json) · [目錄資料](catalog.json)
 
-共 933 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
+共 935 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
 
 ## 依用途
 
@@ -14,19 +14,19 @@
 | --- | ---: |
 | 判斷行情 | 116 |
 | 進場 | 276 |
-| 出場 | 183 |
-| 風險控制 | 165 |
-| 測試與成交 | 232 |
+| 出場 | 184 |
+| 風險控制 | 166 |
+| 測試與成交 | 233 |
 | 讀懂資料 | 191 |
 
 ## 依可信度
 
 | 狀態 | 筆數 |
 | --- | ---: |
-| 待驗證 | 323 |
+| 待驗證 | 324 |
 | 測過，不合格 | 13 |
 | 已有測試結論 | 20 |
-| 背景知識，不需要測 | 582 |
+| 背景知識，不需要測 | 583 |
 
 ## 依主題
 
@@ -95,7 +95,7 @@
 | [幣種分類與連動](research/paths.md#path-coin_classes) | 風險控制、讀懂資料 | 2 | 1 | 0 |
 | [詐騙與授權風險](research/paths.md#path-scam_check) | 風險控制 | 3 | 0 | 0 |
 | [免費資料從哪裡來](research/paths.md#path-free_data) | 讀懂資料 | 4 | 0 | 0 |
-| [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 0 | 9 | 0 |
+| [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 1 | 10 | 0 |
 | [其他淘汰的做法](research/paths.md#path-rejected_ideas) | 測試與成交 | 0 | 0 | 10 |
 | [基本條目](research/paths.md#path-basics) | 測試與成交 | 37 | 12 | 4 |
 
@@ -164,6 +164,7 @@
 - [網格配對賺錢，整體資產也增加了嗎？](research/execution.md#note-grid_inventory)　風險控制、測試與成交，背景知識，不需要測
 - [網格獲利，為什麼沒有通過比較？](research/failures.md#note-grid_lock)　測試與成交，已有測試結論
 - [八成做長線、兩成做短線，有什麼代價？](research/risk.md#note-habit_two_hands)　風險控制，待驗證
+- [翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？](research/risk.md#note-habit_net_coins)　出場、風險控制，待驗證
 
 反例，專案測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)、[假突破後放空，比一般放空好，為什麼仍然不合格？](research/failures.md#note-rej_false_break)
 
