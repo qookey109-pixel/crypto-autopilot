@@ -6,7 +6,7 @@
 
 [真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
 
-共 638 筆研究條目。63 個主題收錄 585 筆，另有 53 筆基本條目。
+共 657 筆研究條目。65 個主題收錄 604 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -77,6 +77,8 @@
 - [幣種分類與連動](#path-coin_classes)（3 筆）
 - [詐騙與授權風險](#path-scam_check)（3 筆）
 - [免費資料從哪裡來](#path-free_data)（4 筆）
+- [交易者常用的進出場習慣](#path-trade_habits)（9 筆）
+- [其他淘汰的做法](#path-rejected_ideas)（10 筆）
 - [基本條目](#path-basics)（53 筆）
 
 <a id="path-participants"></a>
@@ -1480,6 +1482,51 @@
 - [ETF 每日流入的免費資料夠用嗎？](market.md#note-data_etf)　定義與計算
 - [只有最近一個月的資料，該怎麼辦？](market.md#note-data_forward)　定義與計算
 - [只有付費來源的資料，能不能寫成策略？](validation.md#note-data_paid)　定義與計算
+
+[回主題目錄](#topics)
+
+<a id="path-trade_habits"></a>
+
+## 交易者常用的進出場習慣
+
+把公開說過的習慣寫成可以檢查的條件，再和不這樣做的結果比較。
+
+**判讀限制**　來源是交易者自己的影片、文章，或別人整理的統計。全部都沒有在專案測過。
+
+> 教學情境｜同一筆單，有人等停損，有人到時間就走，要用同一批交易比較才知道差別。
+
+- [假突破的單子拖太久，要不要先出場？](risk.md#note-habit_time_stop)　待驗證假說
+- [強勢突破不回測，等回測會錯過多少？](execution.md#note-habit_no_retest)　待驗證假說
+- [怎樣才算乾淨的假突破？](market.md#note-habit_clean_cross)　待驗證假說
+- [趨勢盤和盤整盤該用同一種出場嗎？](risk.md#note-habit_exit_regime)　待驗證假說
+- [虧損的部位不過週末，在全年無休的幣圈怎麼用？](risk.md#note-habit_weekend)　待驗證假說
+- [利多出來卻不漲，代表什麼？](market.md#note-habit_news_reaction)　待驗證假說
+- [八成做長線、兩成做短線，有什麼代價？](risk.md#note-habit_two_hands)　待驗證假說
+- [逆勢小量加碼，勝率高就安全嗎？](risk.md#note-habit_scale_against)　待驗證假說
+- [單邊行情時，兩邊掛單為什麼只成交一邊？](execution.md#note-habit_one_side)　待驗證假說
+
+[回主題目錄](#topics)
+
+<a id="path-rejected_ideas"></a>
+
+## 其他淘汰的做法
+
+把測過不合格的想法依原因合併，查它在哪種行情失效，再看值不值得重測。
+
+**判讀限制**　只引用原本的報告，沒有重跑。不合格表示沒有達到門檻，不一定代表規則完全沒用。
+
+> 閱讀示例｜同樣不合格，有的是每年都虧，有的是賺錢但分不出是不是運氣，處理方式不同。
+
+- [買突破的做法，為什麼只有大漲那年賺錢？](failures.md#note-rej_breakout)　既有研究結果
+- [跌深就買，為什麼多數在付手續費前就虧了？](failures.md#note-rej_meanrev)　既有研究結果
+- [買強幣、空弱幣，賺的到底是哪一邊？](failures.md#note-rej_rank_sides)　既有研究結果
+- [合併九種長度的趨勢，為什麼還是不合格？](failures.md#note-rej_trend_nine)　既有研究結果
+- [放空新幣五年賺 187.7%，為什麼不合格？](failures.md#note-rej_new_short)　既有研究結果
+- [冷清時的漲跌隔天會反轉嗎？](failures.md#note-rej_quiet)　既有研究結果
+- [假突破後放空，比一般放空好，為什麼仍然不合格？](failures.md#note-rej_false_break)　既有研究結果
+- [挑時機做資金費率對沖，為什麼輸給一直對沖？](failures.md#note-rej_hedge_timing)　既有研究結果
+- [最佳參數很賺，旁邊的參數卻守不住，代表什麼？](failures.md#note-rej_peak)　既有研究結果
+- [只用一個幣反覆調參數，問題出在哪裡？](failures.md#note-rej_one_coin)　既有研究結果
 
 [回主題目錄](#topics)
 

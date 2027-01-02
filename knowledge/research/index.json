@@ -1433,6 +1433,178 @@
     "tftc": {
       "name": "TFTC｜ETF 資金流方法與資料檔",
       "path": "https://www.tftc.io/bitcoin-etf-flows/methodology"
+    },
+    "cred_mgmt": {
+      "name": "CryptoCred｜交易管理影片 2020",
+      "path": "https://www.youtube.com/watch?v=_ndAoizXy64"
+    },
+    "cred_clean": {
+      "name": "CryptoCred｜乾淨的兩次穿越 2019",
+      "path": "https://www.youtube.com/watch?v=owF4u48hUKI"
+    },
+    "cred_break": {
+      "name": "CryptoCred｜突破與回測 2021",
+      "path": "https://www.youtube.com/watch?v=inqHN8q57X4"
+    },
+    "cred_trend": {
+      "name": "CryptoCred｜強趨勢文章 2023",
+      "path": "https://en.rattibha.com/thread/1724064553015603545"
+    },
+    "brandt_ever": {
+      "name": "Peter Brandt｜短句整理 2021",
+      "path": "https://www.peterlbrandt.com/evergreen-280-characters-less/"
+    },
+    "brandt_trail": {
+      "name": "Peter Brandt｜三日移動停損問答",
+      "path": "https://peterlbrandt.com/wp-content/uploads/2016/03/3-Day-Trailing-Stop-Rule-3DTSR.pdf"
+    },
+    "gcr_notes": {
+      "name": "GCR 貼文整理，轉述",
+      "path": "https://cryptonarratives.substack.com/p/compilation-of-the-best-gcr-nuggets"
+    },
+    "sam_grid": {
+      "name": "2140 Sam｜網格教學 2021",
+      "path": "https://www.youtube.com/watch?v=Cn3M7wfXa6s"
+    },
+    "aoa_stats": {
+      "name": "AOA 公開紀錄統計，第三方",
+      "path": "https://economybloc.com/article/130051/"
+    },
+    "aoa_stats2": {
+      "name": "AOA 公開紀錄另一份統計，第三方",
+      "path": "https://sigbtc.pro/ko/community/analysis-board/post/15375"
+    },
+    "rich_critic": {
+      "name": "對 richmanbtc 教材的批評",
+      "path": "https://web-lukes.info/articles/richmanbtc-mlbot-nanpin-problem"
+    },
+    "rich_qiita": {
+      "name": "richmanbtc｜公開教學",
+      "path": "https://qiita.com/richmanbtc/items/05916384bf9d2b1e2f35"
+    },
+    "run1": {
+      "name": "趨勢追蹤原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第一筆真實輸入"
+    },
+    "run2": {
+      "name": "突破與均值回歸原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第二筆真實輸入"
+    },
+    "run6": {
+      "name": "派網 320 個幣種原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第六筆真實輸入"
+    },
+    "run8": {
+      "name": "較早年度日線突破原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第八筆真實輸入"
+    },
+    "run9": {
+      "name": "日線趨勢線突破原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第九筆真實輸入"
+    },
+    "run10": {
+      "name": "資金費率對沖原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十筆真實輸入"
+    },
+    "run11": {
+      "name": "第一批自動策略原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十一筆真實輸入"
+    },
+    "run12": {
+      "name": "較早年度放量突破原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十二筆真實輸入"
+    },
+    "run13": {
+      "name": "假突破放空與網格原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十三筆真實輸入"
+    },
+    "run14": {
+      "name": "第二批自動策略原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十四筆真實輸入"
+    },
+    "run16": {
+      "name": "多強空弱原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十六筆真實輸入"
+    },
+    "run18": {
+      "name": "九種長度趨勢原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十八筆真實輸入"
+    },
+    "run19": {
+      "name": "資金費率排名原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第十九筆真實輸入"
+    },
+    "run22": {
+      "name": "放空新幣原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第二十二筆真實輸入"
+    },
+    "run26": {
+      "name": "冷清漲跌反轉原始判讀",
+      "path": "docs/STRATEGY_FEEDBACK_V0_1.md#第二十六筆真實輸入"
+    },
+    "zec3": {
+      "name": "ZEC 第三版開發結果",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json"
+    },
+    "zecmacd": {
+      "name": "ZEC 的 MACD 測試結果",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json"
+    },
+    "core_sweep": {
+      "name": "一百個幣方向模型的門檻測試",
+      "path": "https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-15-core100-threshold-sweep-replay-run-34936331199.json"
+    },
+    "day2510": {
+      "name": "StatMuse｜2025 年 10 月 BTC 日線",
+      "path": "https://www.statmuse.com/money/ask/price-of-bitcoin-october-2025"
+    },
+    "day2502": {
+      "name": "幣安公開行情｜2025 年 2 月 BTC 日線",
+      "path": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=1740009600000&limit=3"
+    },
+    "day2504": {
+      "name": "幣安公開行情｜2025 年 4 月 BTC 日線",
+      "path": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=1743897600000&limit=3"
+    },
+    "day2602": {
+      "name": "幣安公開行情｜2026 年 2 月 BTC 日線",
+      "path": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=1770163200000&limit=3"
+    },
+    "gn2508": {
+      "name": "Glassnode｜Bybit 遭竊後的資金流",
+      "path": "https://research.glassnode.com/the-week-onchain-week-08-2025/"
+    },
+    "bybit_line": {
+      "name": "Bybit｜遭竊事件時間表",
+      "path": "https://www.bybit.com/en/learn/this-week-in-bybit/bybit-security-incident-timeline"
+    },
+    "fbi_bybit": {
+      "name": "FBI｜Bybit 遭竊公告",
+      "path": "https://www.ic3.gov/PSA/2025/psa250226"
+    },
+    "gn2515": {
+      "name": "Glassnode｜2025 年 4 月關稅急跌",
+      "path": "https://research.glassnode.com/the-week-onchain-week-15-2025/"
+    },
+    "fake_tariff": {
+      "name": "假的關稅暫停消息｜Fortune",
+      "path": "https://fortune.com/2025/04/07/trump-tariff-pause-walter-bloomberg-fake-report-debunked-markets/"
+    },
+    "fake_btc": {
+      "name": "假消息期間的比特幣價格｜Decrypt",
+      "path": "https://decrypt.co/313661/bitcoin-stocks-pump-dump-90-day-tariffs-pause?amp=1"
+    },
+    "gn2541": {
+      "name": "Glassnode｜2025 年 10 月去槓桿",
+      "path": "https://research.glassnode.com/the-week-onchain-week-41-2025/"
+    },
+    "gn2606": {
+      "name": "Glassnode｜2026 年 2 月急跌後",
+      "path": "https://research.glassnode.com/the-week-onchain-week-06-2026/"
+    },
+    "loss2602": {
+      "name": "2026 年 2 月已實現虧損報導",
+      "path": "https://www.cryptopolitan.com/bitcoin-leads-largest-realized-loss/"
     }
   },
   "groups": [
@@ -3099,6 +3271,28 @@
             "opt2",
             "context"
           ]
+        },
+        {
+          "id": "habit_no_retest",
+          "question": "強勢突破不回測，等回測會錯過多少？",
+          "method": "CryptoCred 說大盤整後的第一段常常不給回測，強趨勢時他把橫盤當成回檔，並優先挑比比特幣強的幣。要把直接進場和等回測分開統計。",
+          "example": "計算示例｜10 次真突破有 4 次回測、各賺 0.5 倍風險，6 次沒回測、各賺 2 倍。等回測共賺 2 倍，直接進場共賺 14 倍，但多吃 8 次假突破各虧 1 倍，剩 6 倍。",
+          "check": "假突破也要算進直接進場的成本。強勢的定義只用當時已知的漲幅。",
+          "refs": [
+            "cred_break",
+            "cred_trend"
+          ]
+        },
+        {
+          "id": "habit_one_side",
+          "question": "單邊行情時，兩邊掛單為什麼只成交一邊？",
+          "method": "一篇批評指出，下跌時買單一直成交、賣單碰不到，部位就越積越多。那只是推論，沒有附測試，所以先當待驗證的風險。",
+          "example": "計算示例｜下跌途中在 100、99、98、97、96 各買 1 個，平均 98。跌到 94 時共虧 20，賣單一張都沒成交。",
+          "check": "記錄每段行情買賣成交的比例，並設部位上限。用更細的 K 線確認誰先成交。",
+          "refs": [
+            "rich_critic",
+            "rich_qiita"
+          ]
         }
       ]
     },
@@ -4485,6 +4679,61 @@
           "refs": [
             "ic3",
             "cryptoalert"
+          ]
+        },
+        {
+          "id": "habit_time_stop",
+          "question": "假突破的單子拖太久，要不要先出場？",
+          "method": "CryptoCred 認為這類單子應該很快反轉，拖太久就表示看法可能錯了。先固定幾根 K 線內要有反應，到時間沒有就出場。",
+          "example": "計算示例｜10 筆中 6 筆在 5 根內賺 1.2 倍風險，其他 4 筆抱到最後各虧 0.6 倍，共賺 4.8 倍。4 筆改在第 5 根各虧 0.2 倍出場，共賺 6.4 倍。",
+          "check": "同時比較不設時間停損、換成 3 根和 8 根的結果。根數在看資料前就固定。",
+          "refs": [
+            "cred_mgmt",
+            "cred_clean"
+          ]
+        },
+        {
+          "id": "habit_exit_regime",
+          "question": "趨勢盤和盤整盤該用同一種出場嗎？",
+          "method": "CryptoCred 在趨勢用移動停損，在盤整用固定目標。他也不會自動把停損移到成本價，因為價格常回頭碰重要價位。",
+          "example": "計算示例｜100 進場、95 停損。趨勢漲到 130，移動停損 122 出場賺 4.4 倍風險，固定目標 110 只賺 2 倍。盤整漲到 110 又回到 100，固定目標賺 2 倍，移動停損可能是 0。",
+          "check": "行情要在進場前就分好。另外比較移到成本價和不移的差別。",
+          "refs": [
+            "cred_mgmt",
+            "indicator.adx"
+          ]
+        },
+        {
+          "id": "habit_weekend",
+          "question": "虧損的部位不過週末，在全年無休的幣圈怎麼用？",
+          "method": "Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天虧損也先砍，而且獲利後不加碼。幣圈沒有休市，只能改成固定時間檢查。",
+          "example": "計算示例｜20 筆在檢查時各虧 0.4 倍風險，全部出場共虧 8 倍。若續抱，12 筆各虧 1 倍、8 筆各賺 0.5 倍，同樣共虧 8 倍。",
+          "check": "先確認檢查時間是不是剛好碰到交易清淡。和停損價不變的版本比較。",
+          "refs": [
+            "brandt_ever",
+            "brandt_trail"
+          ]
+        },
+        {
+          "id": "habit_two_hands",
+          "question": "八成做長線、兩成做短線，有什麼代價？",
+          "method": "2140 的 Sam 說他把大部分資產放在大行情，小部分做震盪，再用短線淨利回補長線。上漲時會少賺，下跌時短線也補不了長線的虧損。",
+          "example": "計算示例｜10,000 元中 8,000 做長線、2,000 做短線。大漲 30% 且短線賺 10%，共賺 26%。大跌 30% 且短線同樣賺 10%，仍虧 22%。",
+          "check": "和全部長抱、全部放現金比較，風險用整個帳戶算。",
+          "refs": [
+            "sam_grid",
+            "pgrid"
+          ]
+        },
+        {
+          "id": "habit_scale_against",
+          "question": "逆勢小量加碼，勝率高就安全嗎？",
+          "method": "第三方統計 AOA 的公開紀錄，說他多半在價格不利時小量加碼，勝率高，但平均虧損比平均獲利大，獲利也集中在少數日子。",
+          "example": "計算示例｜100 筆有 77 筆各賺 1，23 筆各虧 3，總共賺 8。若其中 10 來自最好的兩天，拿掉後變成虧 2。",
+          "check": "看最大單日虧損和拿掉最好的幾天後的結果。加碼次數和總風險要事先封頂。",
+          "refs": [
+            "aoa_stats",
+            "aoa_stats2"
           ]
         }
       ]
@@ -6546,6 +6795,28 @@
             "ratio",
             "context"
           ]
+        },
+        {
+          "id": "habit_clean_cross",
+          "question": "怎樣才算乾淨的假突破？",
+          "method": "CryptoCred 的定義是收盤穿過重要價位，很快又收回另一側，中間沒有回測或來回磨蹭。快和乾淨都要先換成數字。",
+          "example": "計算示例｜價位 100，第一根收 101.5，兩根後收 99.2，中間最低 100.8。設定 3 根內、不碰 100.5 以下，這次符合。",
+          "check": "和專案測過的假突破放空比較，那一版沒有乾淨這個條件，結果不合格。新條件要用沒看過的資料。",
+          "refs": [
+            "cred_clean",
+            "run13"
+          ]
+        },
+        {
+          "id": "habit_news_reaction",
+          "question": "利多出來卻不漲，代表什麼？",
+          "method": "GCR 的貼文整理提到，市場對消息的反應比消息本身重要。先找同類消息平常的漲跌，再看這次差多少。內容是別人轉述。",
+          "example": "計算示例｜同類利多平常一小時漲 2%、標準差 0.5%，這次只漲 0.1%，低了約 3.8 個標準差。",
+          "check": "消息可能早就走漏。要先看公布前的漲幅，再和沒有消息的時段比較。",
+          "refs": [
+            "gcr_notes",
+            "context"
+          ]
         }
       ]
     },
@@ -8600,6 +8871,120 @@
           "refs": [
             "newshort",
             "rockaway"
+          ]
+        },
+        {
+          "id": "rej_breakout",
+          "question": "買突破的做法，為什麼只有大漲那年賺錢？",
+          "method": "把日線突破、趨勢線突破和放量突破放在一起看。三種都只做多，成績要和同期一直持有比較。",
+          "example": "專案紀錄｜日線突破三年是 +0.97%、−0.13%、−0.43%。放量突破是 +5.54%、−0.53%、−0.18%。趨勢線突破三年都賺，但合計只有 1.21%。",
+          "check": "第一年全部幣種平均買進持有賺 557%。查原報告的兩項運氣檢定，三種都沒過。",
+          "refs": [
+            "run8",
+            "run9",
+            "run12"
+          ]
+        },
+        {
+          "id": "rej_meanrev",
+          "question": "跌深就買，為什麼多數在付手續費前就虧了？",
+          "method": "比較扣成本前後的結果。如果扣成本前就虧，降低手續費也救不回來。",
+          "example": "專案紀錄｜派網 320 個幣種的均值回歸，4 小時線 12 個候選兩年都虧損，4 小時與日線所有候選在扣成本前就虧損。RSI 回升的 4 小時版本也是兩年都虧。",
+          "check": "三個大幣的早期測試同樣三年都虧。每個版本的適用幣種和週期要分開寫。",
+          "refs": [
+            "run6",
+            "run2",
+            "run11"
+          ]
+        },
+        {
+          "id": "rej_rank_sides",
+          "question": "買強幣、空弱幣，賺的到底是哪一邊？",
+          "method": "把做多和放空的成績拆開看。避險有效只表示大盤影響小，不表示選幣有用。",
+          "example": "專案紀錄｜依漲幅排名三年是 +39.8%、−9.3%、−18.2%，放空那邊三年都虧。依資金費率排名是 +87.4%、+1.6%、−2.7%，放空那邊也是三年都虧。",
+          "check": "依漲幅排名沒有明顯贏過隨機選幣，依資金費率排名有贏，但整體獲利還不能排除運氣。",
+          "refs": [
+            "run16",
+            "run19"
+          ]
+        },
+        {
+          "id": "rej_trend_nine",
+          "question": "合併九種長度的趨勢，為什麼還是不合格？",
+          "method": "同時看每年獲利、進出場時機和最大回落。少虧和賺錢是兩件事。",
+          "example": "專案紀錄｜三年是 +15.4%、−2.5%、−4.3%，合計 +7.8%，最大回落 11.0%。同樣部位一直持有的最大回落是 32.3%。",
+          "check": "九種長度單獨看也都只有第一年獲利，所以問題不在挑哪一種長度。",
+          "refs": [
+            "run18",
+            "nine"
+          ]
+        },
+        {
+          "id": "rej_new_short",
+          "question": "放空新幣五年賺 187.7%，為什麼不合格？",
+          "method": "看中位數、平均數和單日最大虧損。多數新幣下跌時，少數暴漲的幣仍會造成大虧。",
+          "example": "專案紀錄｜五年有四年獲利，第四年虧 7.3%。那一年新幣 14 天漲跌的中位數是 −10.5%，平均卻是 +6.0%。最差一天虧 16.8%。",
+          "check": "兩項運氣檢定是 0.013 和 0.025，門檻是 0.0045。來源研究也看過其中四年半的資料。",
+          "refs": [
+            "run22",
+            "newshort"
+          ]
+        },
+        {
+          "id": "rej_quiet",
+          "question": "冷清時的漲跌隔天會反轉嗎？",
+          "method": "先看扣成本前有沒有獲利，再看每天換新部位要付多少成本。",
+          "example": "專案紀錄｜五年每年都虧 57% 到 68%，合計 −99.2%。一年換手約 602 倍，扣成本前也虧 25.2 個百分點。",
+          "check": "999 次隨機選幣約有 70% 至少一樣好，代表排名沒有用。",
+          "refs": [
+            "run26",
+            "catalog"
+          ]
+        },
+        {
+          "id": "rej_false_break",
+          "question": "假突破後放空，比一般放空好，為什麼仍然不合格？",
+          "method": "贏過對照組只表示少虧。還要看自己是不是每年都賺錢。",
+          "example": "專案紀錄｜4 小時線兩年報酬的中位數是 −1.07% 和 −1.33%，扣成本前就沒有獲利。日線是 +0.03% 和 −0.21%。",
+          "check": "同一次測試的區間網格也沒有贏過只買一次的對照組。",
+          "refs": [
+            "run13",
+            "grid"
+          ]
+        },
+        {
+          "id": "rej_hedge_timing",
+          "question": "挑時機做資金費率對沖，為什麼輸給一直對沖？",
+          "method": "有獲利還不夠，要看挑時機有沒有比最簡單的做法多賺。",
+          "example": "專案紀錄｜兩年合計 +5.13%，一直對沖的對照是 +6.31%。第一年 +4.23%，第二年只剩 +0.87%。",
+          "check": "九項檢查過了八項。對照組事先只用來比較，不能看到結果後改成候選。",
+          "refs": [
+            "run10",
+            "funding"
+          ]
+        },
+        {
+          "id": "rej_peak",
+          "question": "最佳參數很賺，旁邊的參數卻守不住，代表什麼？",
+          "method": "把最佳參數往旁邊移一格，成績就掉很多，多半是剛好碰到，不是穩定的做法。",
+          "example": "專案紀錄｜長線趨勢的最佳候選三年賺 4.0%、3.3%、3.7%，3 個相鄰參數都沒撐住。派網日線突破 12 個候選有 11 個兩年都賺，最佳那個同樣沒守住。",
+          "check": "MACD 轉折和動能的版本也卡在同一關。看整片參數，不只看第一名。",
+          "refs": [
+            "run1",
+            "run6",
+            "run14"
+          ]
+        },
+        {
+          "id": "rej_one_coin",
+          "question": "只用一個幣反覆調參數，問題出在哪裡？",
+          "method": "固定分段檢查，每一段都要成立。單一幣種的樣本少，試得越多越容易碰巧。",
+          "example": "專案紀錄｜ZEC 第三版 64 組參數在最差的一段沒有一組獲利。ZEC 的 MACD 測試選出 24 組，確認時也沒有一組獲利。一百個幣的方向模型換了門檻，仍沒有一個在四段都有效。",
+          "check": "查原回執。這些結果只限當時的幣種、週期和成本。",
+          "refs": [
+            "zec3",
+            "zecmacd",
+            "core_sweep"
           ]
         }
       ]

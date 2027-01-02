@@ -30,6 +30,16 @@
 - [消息來源與澄清效果](#relations-correction)
 - [共用報價與連鎖清算](#relations-cascade)
 - [模型引用與共同錯誤](#relations-consensus)
+- [趨勢合併與專案結果](#relations-trend_tested)
+- [乾淨假突破與舊測試](#relations-false_break_tested)
+- [上市前漲幅與放空風險](#relations-listing_tail)
+- [解鎖對象與消化天數](#relations-unlock_absorb)
+- [單位換算與流動性方向](#relations-liquidity_bridge)
+- [穩定幣增發與外部流通](#relations-mint_cause)
+- [開網格條件與跌破下緣](#relations-grid_exit)
+- [成本分層與底部說法](#relations-miner_line)
+- [法規預期與市場反應](#relations-news_expect)
+- [大跌時的連動與加碼](#relations-crash_bets)
 
 <a id="relations-btc_price"></a>
 
@@ -308,5 +318,145 @@
 **其他解釋**　模型即使讀到正確原件，也可能因相同標籤或訓練材料一起犯錯。
 
 **何時不能推論**　無法追溯各模型的輸入版本時，不把共識當成多份獨立證據。
+
+[回目錄](#contents)
+
+<a id="relations-trend_tested"></a>
+
+## 趨勢合併與專案結果
+
+[同時看九種長度，會比挑一種好嗎？](prediction.md#note-trend_vote) → [合併九種長度的趨勢，為什麼還是不合格？](failures.md#note-rej_trend_nine)
+
+**支持條件**　論文和專案用了很接近的九種長度與移動停損，所以可以對照。
+
+**其他解釋**　論文的幣種、年份和成本和專案不同，成績不同不代表其中一個算錯。
+
+**何時不能推論**　只引用一邊的成績時，不能下結論。
+
+[回目錄](#contents)
+
+<a id="relations-false_break_tested"></a>
+
+## 乾淨假突破與舊測試
+
+[怎樣才算乾淨的假突破？](market.md#note-habit_clean_cross) → [假突破後放空，比一般放空好，為什麼仍然不合格？](failures.md#note-rej_false_break)
+
+**支持條件**　兩者都在價格穿過高點又收回時反向。
+
+**其他解釋**　新條件限制了速度和回測，舊測試沒有，結果可能不同。
+
+**何時不能推論**　沒有先把快和乾淨寫成數字時，不能說新版比較好。
+
+[回目錄](#contents)
+
+<a id="relations-listing_tail"></a>
+
+## 上市前漲幅與放空風險
+
+[上市公告前後的漲幅，一般人拿得到嗎？](market.md#note-prelist_runup) → [多數新幣會跌，為什麼放空還是會虧？](failures.md#note-list_short_tail)
+
+**支持條件**　上市前先漲、之後消退，和多數新幣下跌的方向一致。
+
+**其他解釋**　熱門題材的新幣可能繼續暴漲，平均數會被少數幣拉高。
+
+**何時不能推論**　只看中位數，不看最大漲幅時，不能判斷放空是否安全。
+
+[回目錄](#contents)
+
+<a id="relations-unlock_absorb"></a>
+
+## 解鎖對象與消化天數
+
+[解鎖給誰，會改變賣壓的估計嗎？](risk.md#note-unlock_receiver) → [解鎖相當於幾日成交量](market.md#note-unlock_liquidity)
+
+**支持條件**　先估誰會賣，再除以日成交量，才知道市場要幾天消化。
+
+**其他解釋**　接收方可能早已在場外避險，解鎖當天未必有賣單。
+
+**何時不能推論**　日成交量含大量假成交時，天數會被低估。
+
+[回目錄](#contents)
+
+<a id="relations-liquidity_bridge"></a>
+
+## 單位換算與流動性方向
+
+[三個流動性數字的單位一樣嗎？](validation.md#note-liq_units) → [怎麼把流動性說成寬鬆、收緊或看不出來？](market.md#note-liq_direction)
+
+**支持條件**　三個數字換成同一單位後，才可以比較 13 週變化。
+
+**其他解釋**　方向改變也可能來自季節性繳稅，不是政策轉向。
+
+**何時不能推論**　逆回購單位沒有換算，或用了還沒公布的數字。
+
+[回目錄](#contents)
+
+<a id="relations-mint_cause"></a>
+
+## 穩定幣增發與外部流通
+
+[穩定幣增發會讓比特幣上漲嗎？](validation.md#note-stable_mint) → [穩定幣外部流通增量](market.md#note-stable_net)
+
+**支持條件**　扣掉庫存和跨鏈後仍增加，才算有新的流通量。
+
+**其他解釋**　增發可能只是回應價格偏離一美元，不是有人要買幣。
+
+**何時不能推論**　幣價在增發前就已經上漲時，不能說是增發造成。
+
+[回目錄](#contents)
+
+<a id="relations-grid_exit"></a>
+
+## 開網格條件與跌破下緣
+
+[什麼行情才適合考慮開網格？](market.md#note-grid_open) → [合約網格跌出下緣後會發生什麼？](risk.md#note-grid_outside)
+
+**支持條件**　開之前就要知道買滿時的成本和跌破後的處理方式。
+
+**其他解釋**　區間可能本來就不存在，只是短暫的低波動。
+
+**何時不能推論**　沒有寫好停止條件時，不能只用來回次數評估。
+
+[回目錄](#contents)
+
+<a id="relations-miner_line"></a>
+
+## 成本分層與底部說法
+
+[礦工成本為什麼有好幾種數字？](market.md#note-cost_layers) → [幣價跌破礦工成本，就是底部嗎？](market.md#note-cost_floor)
+
+**支持條件**　先確認用的是哪一層成本，再看幣價跌破後發生什麼。
+
+**其他解釋**　跌破後難度下降，成本也會跟著降，價格不一定要反彈。
+
+**何時不能推論**　不同機構的成本混在同一條線上時，停止比較。
+
+[回目錄](#contents)
+
+<a id="relations-news_expect"></a>
+
+## 法規預期與市場反應
+
+[法規消息對價格的影響怎麼檢查？](validation.md#note-reg_news) → [利多出來卻不漲，代表什麼？](market.md#note-habit_news_reaction)
+
+**支持條件**　事前預期越高，消息公布後能再漲的空間可能越小。
+
+**其他解釋**　同時間的大盤變動也會讓反應看起來變小。
+
+**何時不能推論**　沒有事前預期的紀錄時，不能說已經反映。
+
+[回目錄](#contents)
+
+<a id="relations-crash_bets"></a>
+
+## 大跌時的連動與加碼
+
+[平常分散得不錯，大跌時還有用嗎？](risk.md#note-class_crash) → [獲利後加碼，怎麼讓總風險不變大？](risk.md#note-trend_ladder)
+
+**支持條件**　連動升高時，多個部位會同時碰到停損，加碼的總風險要一起算。
+
+**其他解釋**　某些幣有獨立消息，未必一起跌。
+
+**何時不能推論**　只用平常的相關係數估計時，會低估同時虧損。
 
 [回目錄](#contents)

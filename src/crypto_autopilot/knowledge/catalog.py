@@ -115,8 +115,8 @@ def expand(
                  f"{who}: {key} has no free data, so it cannot open or close a trade")
             users.setdefault(key, []).append(who)
         for key in chosen["counterexamples"]:
-            need(items.get(key, {}).get("status") == "REJECTED" and key not in chosen["uses"],
-                 f"{who}: {key} is not a rejected rule")
+            need(items.get(key, {}).get("status") in ("REJECTED", "RECORDED")
+                 and key not in chosen["uses"], f"{who}: {key} is not a rejected rule or record")
         lists[who] = {"name": ANALYSTS[who], **chosen}
     shared = set(tags["analysts"]["SHARED"]["uses"])
     for key, names in users.items():
@@ -183,7 +183,7 @@ def catalog_page(
             row = items.get(key) or variants[key]
             lines.append(f"- {link(key)}　{'、'.join(USES[u] for u in use)}，{STATUS[row['status']]}")
         if chosen["counterexamples"]:
-            lines += ["", "反例，原版測過不合格，不能當規則：" +
+            lines += ["", "反例，專案測過不合格，不能當規則：" +
                       "、".join(link(k) for k in chosen["counterexamples"])]
         lines.append("")
     lines += ["## 變化版", "", "寫在原條目的「用在加密貨幣要注意」裡。原版不合格，不代表變化版也不合格，兩者要分開測。", "",

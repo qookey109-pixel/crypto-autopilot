@@ -490,6 +490,8 @@ Spring 要放回先前已建立的區間和累積假說中。分別記錄探出�
 
 延伸查閱　[威科夫的量價事件與階段](https://chartschool.stockcharts.com/table-of-contents/market-analysis/wyckoff-analysis-articles/the-wyckoff-method-a-tutorial) · [假突破反向](../entries/strategy/failed_breakout.md)
 
+相關紀錄　[假突破放空只是少虧](reviews.md#reviews-rej_false_break)
+
 <a id="note-wy_sow_lpsy"></a>
 
 ## 弱勢訊號 SOW 後的反彈，何時較像最後供給點 LPSY？
@@ -1402,6 +1404,8 @@ IV 是用模型從選擇權價格反推的波動參數。實現波動率可用�
 
 延伸查閱　[解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions) · [CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution)
 
+相關紀錄　[解鎖對象與消化天數](relations.md#relations-unlock_absorb)
+
 <a id="note-fee_split"></a>
 
 ## 使用者付費有多少留在協議
@@ -1513,6 +1517,8 @@ IV 是用模型從選擇權價格反推的波動參數。實現波動率可用�
 **判讀限制**　原來源若已排除庫存不可再扣。
 
 延伸查閱　[Circle 儲備揭露](https://www.circle.com/transparency) · [跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges)
+
+相關紀錄　[穩定幣增發與外部流通](relations.md#relations-mint_cause)
 
 <a id="note-quorum_vote"></a>
 
@@ -2758,7 +2764,7 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 
 延伸查閱　[美國 SEC｜社群帳號未授權發文時間線](https://www.sec.gov/newsroom/speeches-statements/gensler-x-account) · [美國司法部｜SEC 帳號事件的時間資料](https://www.justice.gov/usao-dc/pr/fbi-arrests-alabama-man-january-2024-sec-x-hack-spiked-value-bitcoin) · [MacKinlay｜事件研究法](https://www.bu.edu/econ/files/2011/01/MacKinlay-1996-Event-Studies-in-Economics-and-Finance.pdf)
 
-相關紀錄　[2024-01-09　SEC 帳號誤訊與隔日正式公告](cases.md#cases-sec_post) · [消息來源與澄清效果](relations.md#relations-correction)
+相關紀錄　[2024-01-09　SEC 帳號誤訊與隔日正式公告](cases.md#cases-sec_post) · [2025-04-07　關稅急跌與一小時後被否認的假消息](cases.md#cases-tariff_rumor) · [消息來源與澄清效果](relations.md#relations-correction)
 
 <a id="note-pool_caps"></a>
 
@@ -2808,6 +2814,8 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 
 延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢) · [簡單移動平均](../entries/indicator/sma.md)
 
+相關紀錄　[買突破只在大漲時有效](reviews.md#reviews-rej_breakout)
+
 <a id="note-grid_open"></a>
 
 ## 什麼行情才適合考慮開網格？
@@ -2824,6 +2832,8 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 
 延伸查閱　[區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md) · [OKX｜合約網格常見問題](https://www.okx.com/en-au/help/futures-grid-bot-faq) · [波動指數（CHOP）](../entries/indicator/choppiness.md) · [平均趨向指標](../entries/indicator/adx.md)
 
+相關紀錄　[跌深買進在扣成本前就虧](reviews.md#reviews-rej_meanrev) · [開網格條件與跌破下緣](relations.md#relations-grid_exit)
+
 <a id="note-prelist_runup"></a>
 
 ## 上市公告前後的漲幅，一般人拿得到嗎？
@@ -2839,6 +2849,8 @@ NUPL 是未實現淨損益占市值的比率。以市場市值減去已實現市
 **判讀限制**　用公告前的低價計算獲利，或把內線才知道的時間當成進場點。
 
 延伸查閱　[RockawayX｜2024 年上市後價格](https://rockawayx.com/insights/bullish-or-bearish-what-really-happens-when-tokens-list-on-a-cex) · [交易所上市效果｜AFT 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.11)
+
+相關紀錄　[放空新幣敗給少數暴漲](reviews.md#reviews-rej_new_short) · [上市前漲幅與放空風險](relations.md#relations-listing_tail)
 
 <a id="note-unlock_window"></a>
 
@@ -2872,6 +2884,8 @@ Keyrock 看了一萬六千多次解鎖，認為壓力大約從前 30 天開始�
 
 延伸查閱　[聯準會｜H.4.1 每週資產負債表](https://www.federalreserve.gov/Releases/h41) · [聯準會｜美元指數權重與修訂](https://www.federalreserve.gov/econres/notes/ifdp-notes/Revisions_to_the_Federal_Reserve_Dollar_Indexes_Jan_2019.pdf) · [聯準會｜準備金變動的會計項目](https://www.federalreserve.gov/monetarypolicy/bst_table1popup.htm)
 
+相關紀錄　[單位換算與流動性方向](relations.md#relations-liquidity_bridge)
+
 <a id="note-stable_bills"></a>
 
 ## 穩定幣資金流入會影響美債利率嗎？
@@ -2904,6 +2918,8 @@ BIS 的研究估計，35 億美元的流入會讓三個月國庫券利率當天�
 
 延伸查閱　[CoinShares 礦工成本報導｜The Block](https://www.theblock.co/news/business/2026-03-26-bitcoin-miners-face-breakeven-pressure-as-ai-pivot-accelerates-coinshares-says-395259) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
 
+相關紀錄　[成本分層與底部說法](relations.md#relations-miner_line)
+
 <a id="note-cost_floor"></a>
 
 ## 幣價跌破礦工成本，就是底部嗎？
@@ -2920,6 +2936,8 @@ BIS 的研究估計，35 億美元的流入會讓三個月國庫券利率當天�
 
 延伸查閱　[CoinShares 礦工成本報導｜The Block](https://www.theblock.co/news/business/2026-03-26-bitcoin-miners-face-breakeven-pressure-as-ai-pivot-accelerates-coinshares-says-395259) · [Bitcoin 開發指南｜難度調整](https://developer.bitcoin.org/devguide/block_chain.html)
 
+相關紀錄　[成本分層與底部說法](relations.md#relations-miner_line)
+
 <a id="note-hash_slow"></a>
 
 ## 算力均線下彎，一定是礦工撐不下去嗎？
@@ -2935,6 +2953,8 @@ BIS 的研究估計，35 億美元的流入會讓三個月國庫券利率當天�
 **判讀限制**　看到均線交叉就說礦工正在大量賣幣，沒有查轉入交易所的量。
 
 延伸查閱　[2026 年 2 月急跌的三種說法](https://cointelegraph.com/features/what-crashed-bitcoin-three-theories-btc-trip-below-60k) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+相關紀錄　[2026-02-05　跌到 6 萬美元附近，原因沒有定論](cases.md#cases-february_flush)
 
 <a id="note-data_etf"></a>
 
@@ -2967,3 +2987,39 @@ TFTC 提供 2024 年 1 月 11 日以來的每日資料檔，每天更新兩次�
 **判讀限制**　資料只存了三個月，就拿來說明整個牛熊循環。
 
 延伸查閱　[帳戶數與持倉量的統計口徑](https://developers.binance.com/zh-CN/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-habit_clean_cross"></a>
+
+## 怎樣才算乾淨的假突破？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 的定義是收盤穿過重要價位，很快又收回另一側，中間沒有回測或來回磨蹭。快和乾淨都要先換成數字。
+
+> 計算示例｜價位 100，第一根收 101.5，兩根後收 99.2，中間最低 100.8。設定 3 根內、不碰 100.5 以下，這次符合。
+
+**核對方式**　和專案測過的假突破放空比較，那一版沒有乾淨這個條件，結果不合格。新條件要用沒看過的資料。
+
+**判讀限制**　先看到後來下跌，才說這次穿越很乾淨。
+
+延伸查閱　[CryptoCred｜乾淨的兩次穿越 2019](https://www.youtube.com/watch?v=owF4u48hUKI) · [假突破放空與網格原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十三筆真實輸入)
+
+相關紀錄　[假突破放空只是少虧](reviews.md#reviews-rej_false_break) · [乾淨假突破與舊測試](relations.md#relations-false_break_tested)
+
+<a id="note-habit_news_reaction"></a>
+
+## 利多出來卻不漲，代表什麼？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+GCR 的貼文整理提到，市場對消息的反應比消息本身重要。先找同類消息平常的漲跌，再看這次差多少。內容是別人轉述。
+
+> 計算示例｜同類利多平常一小時漲 2%、標準差 0.5%，這次只漲 0.1%，低了約 3.8 個標準差。
+
+**核對方式**　消息可能早就走漏。要先看公布前的漲幅，再和沒有消息的時段比較。
+
+**判讀限制**　只找事後下跌的利多，沒有統計利多不漲後又上漲的次數。
+
+延伸查閱　[GCR 貼文整理，轉述](https://cryptonarratives.substack.com/p/compilation-of-the-best-gcr-nuggets) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+相關紀錄　[法規預期與市場反應](relations.md#relations-news_expect)

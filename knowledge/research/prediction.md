@@ -1233,3 +1233,5 @@ P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央�
 **判讀限制**　只引用論文的成績，沒有一起寫出專案測過不合格。
 
 延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢)
+
+相關紀錄　[九種長度合併後仍只在大漲時賺](reviews.md#reviews-rej_trend_nine) · [趨勢合併與專案結果](relations.md#relations-trend_tested)

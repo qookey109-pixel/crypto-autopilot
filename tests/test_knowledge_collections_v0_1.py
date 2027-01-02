@@ -79,6 +79,10 @@ class ResearchCollectionTests(unittest.TestCase):
             "2024-01-09": ("dayjan", "-1.77%", "+1.06%", "0.93"),
             "2024-04-20": ("dayh", "+1.80%", "-0.10%", "0.46"),
             "2024-08-05": ("day24", "-7.10%", "+3.78%", "3.43"),
+            "2025-02-21": ("day2502", "-2.16%", "+0.38%", "1.89"),
+            "2025-04-07": ("day2504", "+0.93%", "-3.59%", "2.81"),
+            "2025-10-10": ("day2510", "-6.98%", "-2.13%", "2.05"),
+            "2026-02-05": ("day2602", "-14.02%", "+12.19%", "2.77"),
         }
         events = DOCUMENTS["cases"]["items"]
         self.assertEqual([r["date"] for r in events], list(expected))
@@ -92,7 +96,7 @@ class ResearchCollectionTests(unittest.TestCase):
                 self.assertIn(GUIDE["sources"][ref]["path"], section)
         records = {k for k, t in TOPICS.items() if t["example"].startswith("專案紀錄｜")}
         self.assertEqual({r["id"] for r in DOCUMENTS["reviews"]["items"]}, records)
-        self.assertEqual(len(records), 10)
+        self.assertEqual(len(records), 20)
         for key in records:
             self.assertIn(TOPICS[key]["example"], pages["reviews"])
 
@@ -119,7 +123,7 @@ class ResearchCollectionTests(unittest.TestCase):
                     self.assertIn(f"({kind}.md#{anchor})", part)
                     self.assertTrue(all(link in part for link in reverse[key]))
         relations = DOCUMENTS["relations"]["items"]
-        self.assertEqual(len(relations), 20)
+        self.assertEqual(len(relations), 30)
         chain = ["btc_relative", "open_contracts", "funding_estimate", "heat_scale", "effective_lev"]
         pairs = [(r["from"], r["to"]) for r in relations[:4]]
         self.assertEqual(pairs, list(zip(chain[:-1], chain[1:], strict=True)))
@@ -127,7 +131,8 @@ class ResearchCollectionTests(unittest.TestCase):
     def test_inconsistent_evidence_and_action_fields_fail_closed(self) -> None:
         for kind, fields in [
             ("cases", {"refs": ["day20", "absent"]}), ("cases", {"before": " "}),
-            ("cases", {"date": "2021-02-29"}), ("reviews", {"id": "heat_shift"}),
+            ("cases", {"date": "2021-02-29"}), ("cases", {"market": "BTC"}),
+            ("reviews", {"reopen": " "}), ("reviews", {"id": "heat_shift"}),
             ("reviews", {"related": []}), ("relations", {"from": "absent"}),
             ("relations", {"alternative": ""}), ("relations", {"to": "btc_relative"}),
         ]:
