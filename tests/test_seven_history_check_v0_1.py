@@ -284,3 +284,12 @@ def test_the_whole_check_runs_on_made_up_prices():
     assert sum(method["all"]["trades"] for method in report["methods"]) > 0
     assert report["tries"]["rules"] == len({m["ruleId"] for m in report["methods"]}) + 1
     assert report == script.evaluate(config, live, PIECES, ["an-older-rule"], workers=1, facts=FACTS)
+
+
+def test_every_step_that_talks_to_github_has_the_token() -> None:
+    steps = Path(".github/workflows/seven-history-check-v0-1.yml").read_text(
+        encoding="utf-8").split("\n      - ")[1:]
+    talking = [step for step in steps if any(
+        word in step for word in ("git push", "ls-remote", "gh run download"))]
+    assert len(talking) == 3
+    assert all("GH_TOKEN: ${{ github.token }}" in step for step in talking)

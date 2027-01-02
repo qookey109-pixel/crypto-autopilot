@@ -4,6 +4,11 @@ name: Seven history check V0.1
 # changed, and ends at once while an analyst is missing or when the result already exists.
 on:
   workflow_dispatch:
+    inputs:
+      store_run_id:
+        description: Store the finished result of this earlier run again instead of calculating it
+        type: string
+        default: ''
   push:
     branches: [main]
     paths:
@@ -21,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -41,11 +47,25 @@ jobs:
             git -C stored pull -q --depth 1 origin seven-history-check-v0-1
           fi
           mkdir -p stored/results
+      # A run keeps its result for 90 days, so a failed push never costs the calculation again.
+      - name: Take the result of an earlier run
+        if: inputs.store_run_id
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.store_run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          from="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.path + " " + .head_branch')"
+          test "$from" = ".github/workflows/seven-history-check-v0-1.yml main"
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n "seven-history-check-$RUN_ID" -D new-result
       - name: Check every method on past prices
+        if: ${{ !inputs.store_run_id }}
         run: python scripts/run_seven_history_check_v0_1.py --earlier stored/results --output new-result
       # A stored result is never replaced, and a push that would rewrite the branch is refused.
       - name: Store a new result
         if: hashFiles('new-result/*.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for file in new-result/*.json; do
             test ! -e "stored/results/$(basename "$file")"
