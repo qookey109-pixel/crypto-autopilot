@@ -70,7 +70,7 @@ def loose(name: str) -> dict:
         for play in entry["rules"]["plays"]:
             play["rules"] |= {"minimum_net_reward": 0.2} | {
                 "DAILY_SWEEP": {"support_distance_atr": 5},
-                "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
+                "TREND_BOX": {"box_days": 14, "box_lengths": [14], "edge_band": 0.9, "days_between_tests": 1,
                               "minimum_net_reward": 0.05, "maximum_days": 4, "breakout_atr": 0, "trend_days": play["rules"].get("trend_days")},
                 "MODEL_ORDERS": {"minimum_expected_r": -0.05},
                 "EDGE_ORDERS": {"minimum_lean": 0.05},
@@ -676,8 +676,26 @@ def test_aoa_places_three_equal_orders_below_the_market(side: int) -> None:
 
 
 @pytest.mark.parametrize("side", [1, -1])
+def test_brandt_trades_a_small_box_of_four_to_eight_weeks_in_a_trend(side: int) -> None:
+    rules = method("brandt-full", 1)["rules"]
+
+    def plans(days, uneven=0.0):
+        rise = [bar for i in range(40) for bar in one_day(60 + i, 61 + i, 59 + i, 61 + i)]
+        # Two highs and two lows that differ by a part of the height of 10.
+        turns = {4: (110, 104), 12: (106, 100), 18: (110 - uneven, 104),
+                 23: (106, 100 + uneven)}
+        box = [bar for day in range(days) for bar in one_day(105, *turns.get(day, (106, 104)), 105)]
+        rows = [*rise, *box, *one_day(106, 112, 106, 111.9), *[(112,) * 4] * 2]
+        return found("TREND_BOX", rules, rows, side)
+
+    assert len(plans(28)) == len(plans(42)) == len(plans(56)) == 1
+    assert len(plans(42, uneven=1.4)) == 1 and plans(42, uneven=1.7) == []
+    assert plans(21) == []  # Too short.
+
+
+@pytest.mark.parametrize("side", [1, -1])
 def test_brandt_needs_a_trend_for_the_small_box_and_admits_a_mistake(side: int) -> None:
-    rules = {**method("brandt-full", 1)["rules"], "box_days": 70}
+    rules = {**method("brandt-full", 1)["rules"], "box_lengths": [70], "edge_band": 0.05}
     box = long_box_rows()
     rise = [bar for i in range(28) for bar in one_day(80 + i, 81 + i, 79 + i, 81 + i)]
     assert found("TREND_BOX", rules, [*rise, *box], side) == []  # Only 2 beyond a box of 10.

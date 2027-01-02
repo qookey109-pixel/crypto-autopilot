@@ -424,8 +424,11 @@ class LongBox(Analyst):
         return len(points) > 1 and points[-1] - points[0] >= self.rules["days_between_tests"]
 
     def day_plan(self, coin: Coin, side: int, day: int) -> Plan | None:
+        return self.box(coin, side, day, self.rules["box_days"])
+
+    def box(self, coin: Coin, side: int, day: int, days: int) -> Plan | None:
         rules, daily = self.rules, coin.side(side, DAY_BARS)
-        first = day - rules["box_days"]
+        first = day - days
         high, low = max(daily.high[first:day]), min(daily.low[first:day])
         width = high - low
         if daily.close[day] <= high or width <= 0:
