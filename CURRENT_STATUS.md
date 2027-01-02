@@ -1,11 +1,12 @@
 # Current status — machine summary dated 2026-10-27
 
-## At a glance — 2026-12-27 Asia/Taipei
+## At a glance — 2027-01-02 Asia/Taipei
 
 - **Mode:** simulated money only. Real orders are closed and the budget is US$0.
 - **Qualified strategies:** none. The Paper, Shadow and account Shadow registries are empty.
-- **Paper account:** running since 2026-12-22 and still at its first US$10,000. Every decision so far is `NO_TRADE`, as it must be with an empty registry.
+- **Paper account:** the GitHub account, running since 2026-12-22 and still at its first US$10,000. Every decision so far is `NO_TRADE`, as it must be with an empty registry.
 - **Core100:** training is complete, model quality is `REJECT`.
+- **Older Cloudflare account:** a separate design that never ran. See [its section](#older-cloudflare-paper-design--never-run). "Cloud Paper `NOT_RUN`" anywhere in this repository means that design, not the GitHub account.
 - **Research accounts:** the traders and the league run on virtual money. None qualifies a strategy.
 
 Sections run from the newest date to the oldest. Later dates win over earlier ones, and live `main` wins over this page.
@@ -44,7 +45,7 @@ Q asked which strategy suits a coin and time frame in its present situation. [On
 
 ## Research league — 2026-12-23 Asia/Taipei
 
-Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 11 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Three of the ideas sell short or use double leverage. A control account splits its money equally among them. Two head traders start with them. For each coin and time frame they name the present situation and trade only the strategy that the fixed fit table gives for it. The strict one holds cash where none fits, and the bold one takes the closest. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.
+Q asked for bolder simulated analysts that compete. From 2026-12-24T00:00Z, 13 analysts trade 100 Pionex perpetuals with a virtual USD 10,000 each, beside the 16 research traders, whose accounts stay unchanged. Some of the ideas sell short or use double leverage. A control account splits its money equally among the 13. On 2026-12-26 a [fourteenth analyst](config/research_new_listing_v0_1.json) started, which sells newly listed coins short. Two head traders start with them. For each coin and time frame they name the present situation and trade only the strategy that the fixed fit table gives for it. The strict one holds cash where none fits, and the bold one takes the closest. None is validated and none feeds the Paper account. See `docs/RESEARCH_TRADERS_V0_1.md`.
 
 ## Core100 weekly check repair — 2026-12-22 Asia/Taipei
 
@@ -74,52 +75,21 @@ Q approved a separate research area for strategies that have not passed validati
 
 The [coin plan view](docs/COIN_PLAN_VIEW_V0_1.md) runs the existing strategy router over every live Pionex USDT coin at 1H, 4H, 1D and 1W and shows the result on the dashboard. It is a display of families that have not passed validation. It is not a Paper input, backtest, training data or order. The workflow is scheduled for minute 7 of every hour, and each run also asks for the next one through the wait timer of the `hourly-timer` environment. It reads public Pionex data within a fixed request limit and stores its pages in the GitHub Actions cache only. Until the owner sets that wait timer, GitHub starts the schedule only every three to six hours. The owner allowed the 1D and 1W plans to read the daily bars of the frozen week for display. The replacement holdout stays `FROZEN_UNOPENED`, and shorter bars from that week are not read. [The first full run](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51023897425) refreshed 637 coins with no failed read. Scheduled runs have completed since, for example [on 2026-12-26](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/51950368492).
 
-## Current safety clarification — 2026-11-06
+## Older Cloudflare Paper design — never run
 
-Evidence basis: reviewed parent `90501bf923c7a53bd06166367fcc69d83f9a12aa`; resolve live main and run history before acting.
+This is the earlier plan for a simulated account on Cloudflare D1 and R2. It is separate from the GitHub Paper account above, which does run. Last reviewed 2026-11-06; resolve live `main` before acting on it.
 
-**Billing Metadata Diagnostic V0.5 is CONSUMED. Do not dispatch or rerun it.** [Run 41841230890](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/41841230890), attempt 1, made one read-only Cloudflare request and returned `REVIEW_REQUIRED / PAGINATION_METADATA_INVALID`. Its [result receipt](research/receipts/2026-11-04-billing-metadata-v0-5-result-v0-1.json) is authoritative for the observed run; the contract describes the pre-execution authorization, not its current consumption state. Older October checkpoints below that say V0.5 is pending or suggest a first dispatch are historical and superseded. A further external billing investigation needs a distinct merged versioned authority. Billing completeness, account-wide zero cost, usage freshness and headroom remain UNKNOWN.
+- **State:** production entry `NOT_WIRED`, cycle `NOT_RUN`, schedule `NOT_CONFIGURED`. D1 is unprovisioned for it. Its parts are merged, disabled and tested with synthetic data only. Do not rebuild them or infer activation from tests.
+- **Consumed, never dispatch or rerun:** Billing Metadata Diagnostic V0.5 ([run 41841230890](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/41841230890), [result](research/receipts/2026-11-04-billing-metadata-v0-5-result-v0-1.json)) and the earlier Billing, Usage and bootstrap runs. A further external billing investigation needs a distinct merged versioned authority.
+- **Still `UNKNOWN`:** billing completeness, account-wide zero cost, usage freshness and headroom.
+- **Still open before it could run:** independent current-job identity, budget coverage of all writers, fresh account evidence and controlled acceptance on `main`.
+- **Dated evidence, 2026-10-27:** the [machine checkpoint](research/status/vnext-delivery-checkpoint-2026-10-27-v0-1.json) records Shadow context 16/21, `INSUFFICIENT` and `REVIEW_REQUIRED`, Core100 quality `REJECT` and 66/66 website browser tests.
 
-[#874](https://github.com/qookey109-pixel/crypto-autopilot/pull/874) and [#875](https://github.com/qookey109-pixel/crypto-autopilot/pull/875) prepared disabled Live-Paper and Core100 V0.5 shared-admission compositions. [#876](https://github.com/qookey109-pixel/crypto-autopilot/pull/876) tested the Core100 frozen metadata loaders and comparator with synthetic data; the catalog validator and host-specific inputs were mocked. These are not production identity, all-writer coverage, live D1 or cost proof; existing legacy workflows are not cut over.
-
-Cloud Paper remains `NOT_WIRED / NOT_RUN / NOT_CONFIGURED`, D1 is unprovisioned, and the formal strategy registry is empty. Independent current-job identity, all-writer budget coverage, fresh account evidence and controlled main acceptance remain incomplete. Core100 model quality remains `REJECT`; no bootstrap rerun, holdout, source switch, promotion or real-money trading follows from these engineering checks.
-
-## Shared budget and Paper engineering checkpoint — 2026-10-27 Asia/Taipei
-
-**CLOUD_ONLY / LOCAL_FILES_EXCLUDED_BY_USER / 0 USD target / PAPER-LIVE-PAPER ONLY.**
-Evidence basis: reviewed parent main `c42eb8a85fb81fea499ca4a91550c8b5ee02878f`; this is **not** a latest-main claim. Resolve `main` live at read time. Machine summary: [dated current checkpoint](research/status/vnext-delivery-checkpoint-2026-10-27-v0-1.json); older machine navigation/checkpoints keep their original dates.
-
-| Area | Verified engineering / observed evidence | Still incomplete |
-| --- | --- | --- |
-| Shared budget | [#817](https://github.com/qookey109-pixel/crypto-autopilot/pull/817) research acquisition/publication; [#819](https://github.com/qookey109-pixel/crypto-autopilot/pull/819) bounded immutable result-seal recovery. Both merged and disabled; #819 postmerge [CI40434731062](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40434731062),1977 tests PASS. | Active legacy workflow cutovers, all-writer admission, live query claims, fresh account cost/capacity and D1 remain unverified. |
-| Existing PAPER assembly | Prepaid runtime already reuses coordinator, account continuation and empty-registry NO_TRADE in synthetic integration tests; initial virtual account10000 USD. | Production entry NOT_WIRED, cycle NOT_RUN, schedule NOT_CONFIGURED; no production D1 provision. Do not duplicate this assembly or infer activation from tests. |
-| Research features | [#814](https://github.com/qookey109-pixel/crypto-autopilot/pull/814) strict field coverage; [#816](https://github.com/qookey109-pixel/crypto-autopilot/pull/816) authenticates one existing archive:13/15 fields in all five markets. | OI change/liquidation imbalance absent. No new context observations; historical 16/21 remains INSUFFICIENT/REVIEW_REQUIRED. Historical signal-cutoff no-lookahead and edge unproven. |
-| Core100 | [#811](https://github.com/qookey109-pixel/crypto-autopilot/pull/811) pure full-manifest field diagnostic merged. Latest natural Health [40424249254](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40424249254) has one Core100 failure alert; Shadow HEALTHY. | Runtime drift is not cleared; model quality REJECT. No rebaseline, bootstrap rerun or training authorization. |
-| Maintenance | [40393490245](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40393490245): inspect/propose SUCCESS,DRAFT_UPDATED/1commit. [40424318868](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40424318868): inspect/propose SUCCESS,NO_CHANGE/0commits. | Latest stdout lacks its exact triggering Health ID and has no artifact; full two-distinct-source acceptance is not claimed. This successor logs each future validated source separately without altering semantic dedup. |
-| Website | [Pages40424318857](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/40424318857), source7b63a7e: build/deploy/browser-production SUCCESS;66/66 desktop/mobile tests and exact content hash verified. | Website deployment is not PAPER execution or strategy quality. #817/#819 did not trigger Pages. |
-
-The generated blocks from Draft [#818](https://github.com/qookey109-pixel/crypto-autopilot/pull/818) are incorporated verbatim as dated evidence; its exact head has no check runs and is not treated as passed CI. Close it unmerged after this reconciliation lands and preserve its branch. #807 and six dependency PRs remain separate reviews; use exact current heads/checks, not old counts or green checks on old bases.
-
-**Next:** finish route-specific writer cutovers and finite shared budgets, complete fresh account cost/headroom and protected D1 metering/provision authority, then controlled main PAPER and separately verified natural schedule. Billing V0.5 first attempt is approved by the owner's delegated decision; the [decision receipt](research/receipts/2026-10-27-billing-v0-5-owner-delegated-decision-v0-1.json) records the scope and UNKNOWN Token validity. It was still undispatched at the06:13 UTC history check; the connector lacks first-dispatch capability, so the owner must click the existing main workflow once. No consumed Billing/Usage/bootstrap is rerun. Existing runtime guards, frozen evidence, holdout, source switch, promotion and real-money/live closure remain binding.
-
-Recovery's explicit persisted-PUT/failed-readback and later multi-seal partial-failure fixtures remain deferred coverage; the bounded successor reports unknown writes as null and retains the full envelope.
-
----
-## Current merged release checkpoint — 2026-10-11 15:10 Asia/Taipei (machine-status version updated_date: 2026-10-09; dated, resolve main afresh)
-
-**Cloud-only evidence, no local files, no new authority.** The release reviewed at `main=a7ee3e951d1d1f1e02e58a62c7951ea1ca5763db` includes merged [#795](https://github.com/qookey109-pixel/crypto-autopilot/pull/795) (15- and 16-artifact versioned receipts), [#796](https://github.com/qookey109-pixel/crypto-autopilot/pull/796) (fail-closed 16/21 dashboard), [#797](https://github.com/qookey109-pixel/crypto-autopilot/pull/797) (read-only stale maintenance draft guard and dated Core100 drift diagnosis) and [#798](https://github.com/qookey109-pixel/crypto-autopilot/pull/798) (pure bounded original ZIP verifier). The subsequent [#800](https://github.com/qookey109-pixel/crypto-autopilot/pull/800) provides bounded deployed-hash retry without accepting a mismatched build. GitHub remains formal authority over this dated snapshot.
-
-- **Verified Shadow evidence:** 16 distinct existing natural-schedule artifact ZIPs, **16/21 context observations**, 15,604 identical overlapping 60-minute candle instances across 15 adjacent run pairs, **nine actual capture intervals over six hours** (latest 374 minutes), maximum source lag 55 minutes. The independent sixteenth original-archive read-only [audit #38117712031](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38117712031) passed. Source receipts: [15 observations](research/receipts/2026-10-11-shadow-fifteen-incremental-audit-v0-1.json) and [16th bridge](research/receipts/2026-10-11-shadow-sixteen-incremental-audit-v0-1.json). **`REVIEW_REQUIRED` / `INSUFFICIENT`**, NOT continuous warmup, original Cron slot identity or missed-trigger root-cause proof.
-- **Production website:** [GitHub Pages run #38120258816](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38120258816), source `a7ee3e951...`, completed `build=success / deploy=success / browser-production=success`; **60/60** deployed desktop/mobile browser tests passed and exact served content hash was checked. [Public dashboard](https://qookey109-pixel.github.io/crypto-autopilot/) is still **not live-trading authority**.
-- **Separate unresolved health:** Research Automation Health natural [#38118418391](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38118418391) reported a failed Core100 training workflow; versioned Core100 runtime comparator [diagnosis](docs/CORE100_RUNTIME_DRIFT_HEALTH_MAINTENANCE_DIAGNOSTIC_2026_10_11.md) is `RUNTIME_CHANGED / REVIEW_REQUIRED`. The last reviewed Cloud Project Maintenance [#38118448804](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38118448804) reported `OBSERVATION_CHANGED` during propose **before #797 merged**; stale bot [#789](https://github.com/qookey109-pixel/crypto-autopilot/pull/789) is **CLOSED_UNMERGED**. Do not infer a successful post-merge natural maintenance rerun from the guard's CI success.
-- **Hard boundaries:** Core100 model quality **`REJECT`**; Cloud Paper **`NOT_WIRED / NOT_RUN / NOT_CONFIGURED`**; no live trading or real-money orders; no model promotion, threshold/source switch, holdout, training re-authorization, Cron/collector dispatch, R2/D1/provider work, backfill or new expense. Runtime cost target remains **0 USD/month**.
-- **Next:** confirm the *next naturally triggered* Shadow / Research Health / Maintenance runs, authenticate any new original ZIP before increasing the 16/21 projection, diagnose failures by workflow instead of collapsing them into one health flag; never equate a successful collector job with source-continuity PASS. The **nine-run Cron theoretical arrival-grid** discussion directly below is a historically bounded 2026-10-09 subset, not the current overall evidence count.
-
----
+No holdout access, source switch, promotion or real-money trading follows from any of this. The full 2026-10-27 and 2026-11-06 checkpoints are in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).
 
 ## Read and act from the right source
 
-1. **Resolve `main` live at read time.** The dated September 23 observation below is retained as history only; this document now records the V0.2 bootstrap outcome reviewed against main `41c79994a82a30d938774ff540c97767c0ad01d6` on 2026-09-25. It is not a latest-main claim after this checkpoint.
+1. **Resolve `main` live at read time.** No commit named on this page is a latest-main claim.
 2. Use the exact versioned config, receipt and immutable run evidence for any execution decision. This document adds no authority.
 3. Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for governance and retired-stage lineage, [README.md](README.md) for the product map, and [AGENTS.md](AGENTS.md) for agent rules.
 4. Use live [pull requests](https://github.com/qookey109-pixel/crypto-autopilot/pulls) and [Actions](https://github.com/qookey109-pixel/crypto-autopilot/actions) for moving operational state.
@@ -127,7 +97,7 @@ Recovery's explicit persisted-PUT/failed-readback and later multi-seal partial-f
 
 - Current Operations V0.3 declares parent main `41878ffdb2ff98a935d352604c5a8664fd1d7cff` (source merge PR #682), reviewed before that status version. This historical parent is **not** a latest-main claim; resolve `main` live at read time for current decisions.
 
-The machine-readable [Current Operations V0.3](research/status/current-operations-v0-3.json) remains a versioned lifecycle/evidence companion. Its evidence-basis parent `9ffe30c8f0ab28bc3b2a95ae19de6938ed613dae` has semantics `REPOSITORY_MAIN_REVIEWED_BEFORE_THIS_STATUS_VERSION` and is **not** a latest-main claim. Its dated PR counts and type-debt values are historical snapshots, not live backlog queries. Likewise, [PR triage V0.7](research/status/open-pr-triage-v0-7.json) records the completed September 22 review; do not reopen its closed dependency batch.
+The machine-readable [Current Operations V0.3](research/status/current-operations-v0-3.json) remains a versioned lifecycle/evidence companion. Its dated PR counts and type-debt values are historical snapshots, not live backlog queries. Likewise, [PR triage V0.7](research/status/open-pr-triage-v0-7.json) records the completed September 22 review; do not reopen its closed dependency batch.
 
 ## Checkpoint: what is complete and what is still closed
 
@@ -142,13 +112,12 @@ The machine-readable [Current Operations V0.3](research/status/current-operation
 | Pionex validation V0.2 | Run `35054729471`: COMPLETE / PASS; 197 markets, 682 partitions, 1,534 requests | The bounded materialization contract completed; complete multiyear coverage and Pionex training are not claimed. |
 | ZEC V0.3 | Run `35573236145`: 256/256 cells complete; NO_ELIGIBLE_DEVELOPMENT_CANDIDATE | No champion; fresh confirmation remains unopened. |
 | ZEC V0.4 | Run `35618367238`: 24/24 cells complete; NO_ELIGIBLE_DEVELOPMENT_CANDIDATE | One-shot development is finished; do not dispatch it again from its earlier preregistration text. |
-| Live Paper | Explicit public-market-data simulation, persistence and slot claim contracts exist | Manual governed operation only; no automatic schedule/candidate selection or private exchange orders. |
-| Pages / Health reliability | Natural Pages schedule `35843351924` succeeded on main `87ad32fd8f29a0c34bbf61ad11694fe4ef29df51`; later natural Health schedule `35870216734` succeeded on main `5b4aa2a4903ad2b630f3bbd4b4117adcffe867bf` | Pages build / deploy / browser-production succeeded; Health reported `Overall: PASS`, `alerts: 0`, with the dashboard backstop HEALTHY. TD-010 acceptance is satisfied. |
+| Live Paper coordinator (older, manual) | Explicit public-market-data simulation, persistence and slot claim contracts exist | Not the GitHub Paper account. Manual governed operation only; no automatic schedule/candidate selection or private exchange orders. |
 
 Core100 dataset fingerprint: `91d5ac26e94fe86d175f2ec6972b648d63851c8727849f92d57f94073e377876`.
-Weekly Training remains scheduled with dataset/model-blob fingerprint deduplication. An exact match returns `NO_CHANGE`, with no retraining or R2 write. The **legacy V0.1 scheduled projection** still references experiment fingerprint `25b3178ce0d13052684d20b35a0e1f6949f0d97a5ac0c5b9e8f0a52d4d12f9c8`; the governed V0.2 bootstrap published experiment fingerprint `12ff384302785645144832115114a88f726bcc4ce51caa56497bec1209c76ed7`. Keep that projection distinction explicit until the 2026-09-27 natural Weekly Training report confirms successor behavior.
+Weekly Training remains scheduled with dataset/model-blob fingerprint deduplication. An exact match returns `NO_CHANGE`, with no retraining or R2 write. The V0.2 baseline has experiment fingerprint `12ff384302785645144832115114a88f726bcc4ce51caa56497bec1209c76ed7`. The older V0.1 projection still names `25b3178ce0d13052684d20b35a0e1f6949f0d97a5ac0c5b9e8f0a52d4d12f9c8`.
 
-The V0.2 preparation audit found that V0.1 omitted `features/advanced.py`; its baseline-migration risk was addressed by the merged, separately versioned authority and successor implementation in PRs #504 and #505. The one-time bootstrap [run `36110721415`](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36110721415) completed on main `41c79994a82a30d938774ff540c97767c0ad01d6`. Its secret-free report artifact is [10860768638](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36110721415/artifacts/10860768638). The report records status `PASS`, 14,274 partitions / 18,235,427 rows, dataset fingerprint `91d5ac26e94fe86d175f2ec6972b648d63851c8727849f92d57f94073e377876`, experiment fingerprint `12ff384302785645144832115114a88f726bcc4ce51caa56497bec1209c76ed7`, and runtime guard fingerprint `c6733aab1c4f598ce3f4be36fa1b9058757459d1de4ef7394a4d0568c3d41d79`. It performed no provider requests and did not access holdout. Three immutable V0.2 objects were written and readback-verified; the latest pointer was written last and its SHA-256 readback passed. The model-quality gate is `REJECT`: not all folds beat naive log loss and not all base-cost average returns are positive. The one-time authority is consumed; do not rerun. No promotion, threshold change, source switch, trade plan, order, or live trading is authorized.
+The one-time [bootstrap run `36110721415`](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36110721415) is consumed; do not rerun. It authorizes no promotion, threshold change, source switch, trade plan, order or live trading. Its full record is in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).
 
 Detailed evidence:
 
@@ -163,8 +132,10 @@ Detailed evidence:
 | When | What happens | Where |
 | --- | --- | --- |
 | Every Monday | The Shadow stage checks each registered candidate. The registry is empty. | [Shadow stage](docs/STRATEGY_SHADOW_VALIDATION_V0_1.md) |
-| 2026-12-28T00:00Z | The leveraged virtual accounts start. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
-| 2026-12-30T00:00Z | The account that risks half a percent on each trade starts. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
+| 2027-03-29T00:00Z | The only review of the leveraged virtual accounts. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
+| 2027-03-31T00:00Z | The only review of the account that risks half a percent on each trade. | [High-risk contracts](docs/HIGH_RISK_CONTRACTS_V0_1.md) |
+| 2027-06-21T00:00Z | The league and the leveraged accounts end. | [League config](config/research_league_v0_1.json) |
+| 2027-07-01T06:00Z | The earliest time for the hedged funding exam on January to June 2027. | [Forward plan](config/hedged_funding_forward_plan_v0_1.json) |
 | 2027-07-04T08:00Z | The Shadow collection ends. | [Collection window](config/prospective_shadow_collection_runtime_v0_2.json) |
 
 The earlier list of finished work is in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).
@@ -188,16 +159,27 @@ The [technical-debt register](docs/TECH_DEBT_REGISTER_2026_09_17.md) remains the
 - Keep secrets out of files/logs/chat; Render never receives R2 credentials.
 - The September 22 [PR review record](docs/OPEN_PR_TRIAGE_2026_09_22.md), earlier handoffs and Current Operations V0.3 retain their historical evidence. Live GitHub state takes precedence for open PRs and runs.
 
-## Cloud-only maintenance V0.1 — rollout checkpoint
+## Dated release evidence kept on this page
 
-PR #498 merged on 2026-09-25 at `cd39f99909c5dadba7f446ccb1ccb61947ca569f`. The [versioned maintenance contract](config/cloud_project_maintenance_v0_1.json) is now effective under its `AUTHORIZED_ON_MAIN_MERGE` gate. The linked [preparation receipt](research/receipts/2026-09-25-cloud-project-maintenance-v0-1.json) preserves its preparation-time evidence basis `f9296aca33858c907b42e825db8a9d334df1986e`; its pending acceptance snapshot is not a current run result.
+The next section is history from 2026-10-11. It stays here word for word because `tests/test_shadow_release_status_documentation_v0_1.py` reads it on this page. Its "Next" steps are finished or superseded.
 
-The GitHub-hosted listener follows same-repository natural Health V0.2 completions on `main`; it adds no cron. Health V0.2 and its read-only permissions remain unchanged.
+---
+## Current merged release checkpoint — 2026-10-11 15:10 Asia/Taipei (machine-status version updated_date: 2026-10-09; dated, resolve main afresh)
 
-- At the PR #496 merge checkpoint (`d77ac1356ff47c7e758b5eb0c0fadfbd05d6275d`), the V0.2 comparator was `PREPARED_NOT_ACTIVE`; PRs #504/#505 and bootstrap run `36110721415` superseded that preparation state. Current baseline result and authority boundary are recorded above.
-- PR #497 merged at `a633dcd87b4f70027e6c86e51c743ca1aa4e5a08`, recording the 25 disabled historical workflow registrations and preserved run history.
-- Post-merge checks on `cd39f999`: [CI 36083508707](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36083508707), [CodeQL 36083508741](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36083508741), [Pages 36083508786](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36083508786), and [Freeze Guard 36083508705](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/36083508705) passed. Pages deploy and production-browser jobs were skipped for the documentation-only change.
-- Cloud Maintenance natural acceptance is **COMPLETE (2/2 required; 3 successful post-permission chains observed)**. The qualifying natural Health → Maintenance chains are `36168047712` → `36168107765`, `36193834603` → `36193882301`, and `36206764619` → `36206794716`; all maintenance `inspect` / `propose` jobs completed successfully. The first chain created draft PR #509 with `commits_created=1`; the next two independently returned `NO_CHANGE / commits_created=0`. PR #509 was reviewed as generated-block-only, approved through CI, and merged at `1e5234fc7b37572a178ee6d06b10214a50263258`. The pre-permission `BLOCKED_PERMISSION` rounds remain historical and do not count. No dispatch or rerun was used to manufacture acceptance evidence.
+**Cloud-only evidence, no local files, no new authority.** The release reviewed at `main=a7ee3e951d1d1f1e02e58a62c7951ea1ca5763db` includes merged [#795](https://github.com/qookey109-pixel/crypto-autopilot/pull/795) (15- and 16-artifact versioned receipts), [#796](https://github.com/qookey109-pixel/crypto-autopilot/pull/796) (fail-closed 16/21 dashboard), [#797](https://github.com/qookey109-pixel/crypto-autopilot/pull/797) (read-only stale maintenance draft guard and dated Core100 drift diagnosis) and [#798](https://github.com/qookey109-pixel/crypto-autopilot/pull/798) (pure bounded original ZIP verifier). The subsequent [#800](https://github.com/qookey109-pixel/crypto-autopilot/pull/800) provides bounded deployed-hash retry without accepting a mismatched build. GitHub remains formal authority over this dated snapshot.
+
+- **Verified Shadow evidence:** 16 distinct existing natural-schedule artifact ZIPs, **16/21 context observations**, 15,604 identical overlapping 60-minute candle instances across 15 adjacent run pairs, **nine actual capture intervals over six hours** (latest 374 minutes), maximum source lag 55 minutes. The independent sixteenth original-archive read-only [audit #38117712031](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38117712031) passed. Source receipts: [15 observations](research/receipts/2026-10-11-shadow-fifteen-incremental-audit-v0-1.json) and [16th bridge](research/receipts/2026-10-11-shadow-sixteen-incremental-audit-v0-1.json). **`REVIEW_REQUIRED` / `INSUFFICIENT`**, NOT continuous warmup, original Cron slot identity or missed-trigger root-cause proof.
+- **Production website:** [GitHub Pages run #38120258816](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38120258816), source `a7ee3e951...`, completed `build=success / deploy=success / browser-production=success`; **60/60** deployed desktop/mobile browser tests passed and exact served content hash was checked. [Public dashboard](https://qookey109-pixel.github.io/crypto-autopilot/) is still **not live-trading authority**.
+- **Separate unresolved health:** Research Automation Health natural [#38118418391](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38118418391) reported a failed Core100 training workflow; versioned Core100 runtime comparator [diagnosis](docs/CORE100_RUNTIME_DRIFT_HEALTH_MAINTENANCE_DIAGNOSTIC_2026_10_11.md) is `RUNTIME_CHANGED / REVIEW_REQUIRED`. The last reviewed Cloud Project Maintenance [#38118448804](https://github.com/qookey109-pixel/crypto-autopilot/actions/runs/38118448804) reported `OBSERVATION_CHANGED` during propose **before #797 merged**; stale bot [#789](https://github.com/qookey109-pixel/crypto-autopilot/pull/789) is **CLOSED_UNMERGED**. Do not infer a successful post-merge natural maintenance rerun from the guard's CI success.
+- **Hard boundaries:** Core100 model quality **`REJECT`**; Cloud Paper **`NOT_WIRED / NOT_RUN / NOT_CONFIGURED`**; no live trading or real-money orders; no model promotion, threshold/source switch, holdout, training re-authorization, Cron/collector dispatch, R2/D1/provider work, backfill or new expense. Runtime cost target remains **0 USD/month**.
+- **Next:** confirm the *next naturally triggered* Shadow / Research Health / Maintenance runs, authenticate any new original ZIP before increasing the 16/21 projection, diagnose failures by workflow instead of collapsing them into one health flag; never equate a successful collector job with source-continuity PASS. The **nine-run Cron theoretical arrival-grid** discussion directly below is a historically bounded 2026-10-09 subset, not the current overall evidence count.
+
+---
+
+## Cloud-only maintenance V0.1
+
+The [versioned maintenance contract](config/cloud_project_maintenance_v0_1.json) is effective under its `AUTHORIZED_ON_MAIN_MERGE` gate. The GitHub-hosted listener follows same-repository natural Health V0.2 completions on `main`; it adds no cron. Natural acceptance is complete, and the rollout record is in the [status history](docs/archive/CURRENT_STATUS_HISTORY_2026_12_25.md).
+
 - CLOUD-01 / CLOUD-02 in the [continuation runbook](docs/PROJECT_CONTINUATION_RUNBOOK.md) remain the model-independent work cards. Existing Work Item intake remains the only issue system.
 - All work and validation stay on GitHub-hosted sources/runners. Local files, local cleanup, and local recovery remain `EXCLUDED_BY_USER`.
 - Automatic repair stays limited to the two marked blocks. Program defects get a bounded handoff; draft PRs do not merge automatically.
