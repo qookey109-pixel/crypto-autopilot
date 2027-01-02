@@ -1,0 +1,31 @@
+name: Fed liquidity V0.1
+# Reads the dated H.4.1 pages of the Federal Reserve once, to check the reader or to build the
+# committed history. The hourly analysts add the newest week themselves.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/fed-liquidity-v0-1.yml
+      - scripts/run_fed_liquidity_v0_1.py
+      - src/crypto_autopilot/research/fed_liquidity_v0_1.py
+permissions: {}
+concurrency:
+  group: fed-liquidity-v0-1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  read:
+    if: github.repository == 'qookey109-pixel/crypto-autopilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c requirements/ci-constraints.txt -e .
+      - run: python scripts/run_fed_liquidity_v0_1.py --state fed-liquidity/releases.json --since 2018-01-04 --most 600
+      - run: cat fed-liquidity/releases.json
