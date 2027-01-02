@@ -21,10 +21,12 @@ from crypto_autopilot.lineage import sha256_json
 from crypto_autopilot.models import Candle
 from crypto_autopilot.research import research_traders_v0_1 as base
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
-from crypto_autopilot.technical import _wilder
+from crypto_autopilot.research.strategy_fit_v0_1 import situations
+from crypto_autopilot.technical import _ema, _wilder
 
 STEP_MS, DAY_MS, HOUR_MS = base.STEP_MS, base.DAY_MS, 3_600_000
 HOUR_BARS, DAY_BARS = HOUR_MS // STEP_MS, DAY_MS // STEP_MS
+FOUR_HOUR_BARS = 4 * HOUR_BARS
 LONG, SHORT = 1, -1
 BITCOIN_FALL = 0.03
 Series = Mapping[str, base.RunningSeries]
@@ -37,6 +39,8 @@ class Part:
     share: float
     stop: float
     target: float
+    # A share with a price of its own waits there. The stop of all shares is known beforehand.
+    limit: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +61,20 @@ class Plan:
     most_units: float = math.inf
     # The pattern began here. After a trade in the same coin it must begin again.
     pattern_ms: int | None = None
+    # An analyst with several methods takes the lowest number first.
+    order: int = 0
+    play: str = ""
+    situation: str | None = None
+    # A grid buys the same share again after it was sold, until the plan ends.
+    repeat: bool = False
+
+    @property
+    def ladder(self) -> bool:
+        return self.parts[0].limit is not None
+
+    @property
+    def average_limit(self) -> float:
+        return sum(part.share * part.limit for part in self.parts)
 
 
 class Side:
@@ -71,6 +89,7 @@ class Side:
         lows = [min(c.low for c in group) for group in groups]
         self.high, self.low = (highs, lows) if side > 0 else (
             [-value for value in lows], [-value for value in highs])
+        self._averages: dict[int, tuple[float | None, ...]] = {}
 
     def __len__(self) -> int:
         return len(self.close)
@@ -81,6 +100,12 @@ class Side:
         ranges += [max(self.high[i], self.close[i - 1]) - min(self.low[i], self.close[i - 1])
                    for i in range(1, len(self))]
         return _wilder(tuple(ranges), 14)
+
+    def average(self, bars: int) -> tuple[float | None, ...]:
+        """The exponential average of the closes."""
+        if bars not in self._averages:
+            self._averages[bars] = _ema(tuple(self.close), bars)
+        return self._averages[bars]
 
     def is_high(self, i: int) -> bool:
         """A turning point above two bars on each side. Known once the second one has closed."""
@@ -123,6 +148,19 @@ class Coin:
     def index(self, at_ms: int) -> int:
         return (at_ms - self.first) // STEP_MS
 
+    @cached_property
+    def _situations(self) -> tuple[str | None, ...]:
+        whole = len(self.candles) // FOUR_HOUR_BARS * FOUR_HOUR_BARS
+        groups = [self.candles[i:i + FOUR_HOUR_BARS] for i in range(0, whole, FOUR_HOUR_BARS)]
+        return situations([Candle(
+            group[0].time_ms, group[0].open, max(c.high for c in group), min(c.low for c in group),
+            group[-1].close, sum(c.volume for c in group)) for group in groups])
+
+    def situation(self, at_ms: int) -> str | None:
+        """One of the six situations at the last closed 4-hour bar, or None without the history."""
+        last = self.index(at_ms) // FOUR_HOUR_BARS - 1
+        return self._situations[last] if last >= 0 else None
+
     def turnover(self, day: int) -> float:
         """The money that changed hands on one complete day."""
         return sum(c.close * c.volume
@@ -141,6 +179,9 @@ class Order:
     quantities: list[float]
     entry: float
     risk_usd: float
+    started: bool = False
+    # The size of every share, so that a grid can place it again.
+    sizes: tuple[float, ...] = ()
 
 
 @dataclass(slots=True)
@@ -170,6 +211,11 @@ class Analyst:
 
     def __init__(self, rules: Mapping[str, Any], cost: float) -> None:
         self.rules, self.cost = rules, cost
+        self.market: Mapping[str, Coin] = {}
+
+    def see(self, market: Mapping[str, Coin]) -> None:
+        """Every analyst may compare the coins. It still sees no account."""
+        self.market = market
 
     def plans(self, coin: Coin, start_ms: int) -> Iterable[Plan]:
         raise NotImplementedError
@@ -177,14 +223,19 @@ class Analyst:
     def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
         """Move the stops with bars that closed before ``at_ms``, never beyond the first stop."""
 
+    def keeps_waiting(self, plan: Plan, coin: Coin, at_ms: int) -> bool:
+        """Whether the orders of a ladder may still wait."""
+        return True
+
     def net_reward(self, entry: float, parts: Sequence[Part]) -> float:
         """What the targets earn for each unit that the stops lose, both after costs."""
-        wins = sum(p.share * (abs(p.target - entry) - self.cost * (entry + p.target))
-                   for p in parts)
+        wins = sum(p.share * (abs(p.target - (p.limit or entry))
+                              - self.cost * ((p.limit or entry) + p.target)) for p in parts)
         return wins / self.unit_risk(entry, parts)
 
     def unit_risk(self, entry: float, parts: Sequence[Part]) -> float:
-        return sum(p.share * (abs(entry - p.stop) + self.cost * (entry + p.stop)) for p in parts)
+        return sum(p.share * (abs((p.limit or entry) - p.stop)
+                              + self.cost * ((p.limit or entry) + p.stop)) for p in parts)
 
 
 def tighten(position: Position, part: int, stop: float) -> None:
@@ -459,7 +510,8 @@ class Account:
             limits["money_per_plan"] * equity / entry,
             (limits["money_of_all_plans"] * equity - money) / entry, plan.most_units)
         quantities = self.split(quantity, plan, entry) if quantity > 0 else None
-        return Order(plan, quantities, entry, sum(quantities) * unit) if quantities else None
+        return Order(plan, quantities, entry, sum(quantities) * unit,
+                     sizes=tuple(quantities)) if quantities else None
 
     def choose(self, plans: Sequence[Plan]) -> None:
         """At most one new plan at a time: the first choice of the analyst, or none."""
@@ -470,9 +522,9 @@ class Account:
         if self.halted or not free or (
                 len(self.held) + len(self.orders) >= self.limits["maximum_plans"]):
             return
-        plan = min(free, key=lambda item: (-item.rank, item.coin))
+        plan = min(free, key=lambda item: (item.order, -item.rank, item.coin))
         bar = self.bar(plan.coin, plan.at_ms)
-        order = self.accept(plan, plan.limit or bar.open)
+        order = self.accept(plan, plan.average_limit if plan.ladder else plan.limit or bar.open)
         if order is None:
             return
         self.placed += 1
@@ -515,7 +567,9 @@ class Account:
             "notionalUsd": round(position.quantity * position.entry, 2),
             "feesUsd": round(position.fees, 4), "fundingUsd": round(position.funding, 4),
             "netPnlUsd": round(net, 4), "r": round(net / position.risk_usd, 2),
-            "exits": list(position.exits)}
+            "exits": list(position.exits),
+            **({"play": position.plan.play, "situation": position.plan.situation}
+               if position.plan.play else {})}
 
     # One candle
 
@@ -538,7 +592,9 @@ class Account:
             for part, left in enumerate(list(position.left)):
                 if not left:
                     continue
-                if side * bar.open <= side * position.stops[part]:
+                if position.marks.get("leave"):
+                    self.leave(name, part, bar.open, at_ms, position.marks["leave"])
+                elif side * bar.open <= side * position.stops[part]:
                     self.leave(name, part, bar.open, at_ms, self.stop_reason(position, part, True))
                 elif late:
                     self.leave(name, part, bar.open, at_ms, "max_holding_time")
@@ -555,6 +611,9 @@ class Account:
             order, bar = self.orders[name], self.bar(name, at_ms)
             plan, part = order.plan, order.plan.parts[0]
             if bar is None:
+                continue
+            if plan.ladder:
+                self.fill_ladder(order, bar)
                 continue
             side = plan.side
             low, high = (bar.low, bar.high) if side > 0 else (-bar.high, -bar.low)
@@ -579,9 +638,72 @@ class Account:
                 self.held[name].price = bar.close
                 self.held[name].marks["filled_ms"] = at_ms
 
+    def fill_ladder(self, order: Order, bar: Candle) -> None:
+        """Every share waits at its own price. The first exit withdraws the shares still waiting."""
+        plan, name, side = order.plan, order.plan.coin, order.plan.side
+        held, stop = self.held.get(name), side * plan.parts[0].stop
+        low, high = (bar.low, bar.high) if side > 0 else (-bar.high, -bar.low)
+        stopped = low <= stop
+        if plan.repeat and order.started:
+            order.quantities = [0.0 if held and held.left[i] else size
+                                for i, size in enumerate(order.sizes)]
+        if (bar.time_ms >= plan.expires_ms or side * bar.open <= stop
+                or not self.analyst.keeps_waiting(plan, self.coins[name], bar.time_ms)
+                or order.started and not plan.repeat and (held is None or held.exits)
+                or not order.started and not plan.repeat and not stopped and high >= side * plan.parts[0].target):
+            self.cancel(name)
+            return
+        step, smallest, _, minimum_usd = self.order_rules[name]
+        room = self.limits["share_of_bar_volume"] * bar.volume
+        for i, part in enumerate(plan.parts):
+            if not order.quantities[i] or low >= side * part.limit:
+                continue
+            # A grid order is placed again only after the price was above it.
+            if plan.repeat and side * bar.open <= side * part.limit:
+                continue
+            size = round(math.floor(min(order.quantities[i], room) / step + 1e-9) * step, 12)
+            if size < max(smallest, self.limits["minimum_order_usd"] / part.limit,
+                          minimum_usd / part.limit):
+                continue
+            room, order.quantities[i], order.started = room - size, 0.0, True
+            self.add(order, i, size, bar.time_ms)
+        if name in self.held and order.started:
+            position = self.held[name]
+            position.price = bar.close
+            if position.marks.get("filled_ms") == bar.time_ms and stopped:
+                for i, left in enumerate(list(position.left)):
+                    if left:
+                        self.leave(name, i, plan.parts[i].stop, bar.time_ms + STEP_MS, "stop")
+        order.risk_usd = sum(
+            size * self.analyst.unit_risk(part.limit, [part]) / part.share
+            for size, part in zip(order.quantities, plan.parts, strict=True))
+        if stopped or not plan.repeat and (
+                name not in self.held and order.started or not any(order.quantities)):
+            del self.orders[name]
+
+    def add(self, order: Order, part: int, size: float, at_ms: int) -> None:
+        """Put one share of a ladder into the position. Its price is the average of the shares."""
+        plan, price = order.plan, order.plan.parts[part].limit
+        fee = size * price * self.cost
+        self.cash -= fee
+        if plan.coin not in self.held:
+            self.held[plan.coin] = Position(
+                plan, at_ms, price, 0.0, [0.0] * len(plan.parts), [p.stop for p in plan.parts],
+                0.0, plan.parts[0].stop, price=price)
+        held = self.held[plan.coin]
+        held.entry = (held.entry * held.size + price * size) / (held.size + size)
+        held.quantity += size
+        held.left[part] += size
+        held.fees += fee
+        # A grid that buys the same share again still risks it only once.
+        if part not in (filled := held.marks.setdefault("filled", set())):
+            filled.add(part)
+            held.risk_usd += size * self.analyst.unit_risk(price, [plan.parts[part]]) / plan.parts[
+            part].share
+        held.marks["filled_ms"] = at_ms
+
     def cancel(self, coin: str) -> None:
-        del self.orders[coin]
-        self.unfilled += 1
+        self.unfilled += not self.orders.pop(coin).started
 
     def during(self, at_ms: int) -> None:
         """Stops before targets, because a candle does not tell which came first."""
@@ -637,17 +759,21 @@ def bitcoin_fell(series: Series, at_ms: int) -> bool:
 
 
 def horizon_hours(entry: Mapping[str, Any]) -> int:
-    rules = entry["rules"]
-    return rules.get("maximum_hours") or rules.get("maximum_days", 1) * 24
+    def hours(rules: Mapping[str, Any]) -> int:
+        return rules.get("maximum_hours") or rules.get("maximum_days", 1) * 24
+    return max(map(hours, (play["rules"] for play in entry["rules"]["plays"])), default=24) if (
+        "plays" in entry["rules"]) else hours(entry["rules"])
 
 
 def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]) -> dict[str, Any]:
     """The account of one analyst. It gets no other analyst, so it cannot depend on one."""
     start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
     capital = float(config["virtual_equity_usd"])
+    chosen = entry["rules"].get("coins", series)
     coins = {name: Coin(name, item, config["price_steps"][name], end)
-             for name, item in series.items()}
+             for name, item in series.items() if name in chosen}
     analyst = load_analyst(entry, config)
+    analyst.see(coins)
     waiting: dict[int, list[Plan]] = {}
     for coin in coins.values():
         for plan in analyst.plans(coin, start):

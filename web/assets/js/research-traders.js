@@ -8,7 +8,8 @@ const TRADER_EXITS = {
   stop: "停損", stop_gap: "停損（跳空）", stop_same_bar_collision: "停損（同一根 K 線也觸及停利）",
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
-  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天"
+  funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天",
+  losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
@@ -38,8 +39,9 @@ const traderTime = value => `<time>${escapeHtml(formatTradeTime(value))}</time>`
 
 // A head trader keeps, for each trade, what it saw and which strategy it chose for that.
 function traderReason(trade) {
-  if (!trade.situation) return "";
-  const situation = trade.situation.split("_").map(part => TRADER_SITUATIONS[part]).join("、");
+  if (!trade.situation && !trade.play) return "";
+  const situation = (trade.situation || "").split("_").map(part => TRADER_SITUATIONS[part]).join("、");
+  if (trade.play) return `<small class="trader-reason">${escapeHtml(trade.play)}${situation ? `<br>進場時 4 小時線：${situation}` : ""}</small>`;
   return `<small class="trader-reason">${TRADER_PERIODS[trade.timeFrame]}，${situation}<br>${escapeHtml(trade.strategyName)}（過去 ${number(trade.pastTrades, 0)} 筆，平均 ${number(trade.pastMeanR, 2)}R${trade.fits ? "" : "，未合格"}）</small>`;
 }
 
@@ -189,7 +191,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
-  followAnalyst(id);
+  followAnalyst(id.replace(/-(full|once)$/, "")); // Every version of an analyst has the same knowledge.
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
@@ -357,7 +359,7 @@ function renderTraderGroup() {
     `同一段時間，什麼都不做、平均買進同樣 ${coins.length} 個幣的報酬是 ${paperPercent(data.buyAndHoldPct, { signed: true })}（未扣成本）。`;
   document.getElementById("trader-source").textContent =
     (group === "SEVEN"
-      ? `每位分析師各自看同樣 ${coins.length} 個 Pionex 永續合約，可以做多也可以放空，不開槓桿。一筆最多虧掉帳戶的 ${number(data.accountLimits.risk_per_plan * 100, 1)}%，最多用 ${number(data.accountLimits.money_per_plan * 100, 0)}% 資金。當天虧到 ${number(data.accountLimits.daily_loss * 100, 0)}% 就不再開新單。`
+      ? `每位分析師從同樣 ${coins.length} 個 Pionex 永續合約裡挑，可以做多也可以放空，不開槓桿。一筆最多虧掉帳戶的 ${number(data.accountLimits.risk_per_plan * 100, 1)}%，最多用 ${number(data.accountLimits.money_per_plan * 100, 0)}% 資金。當天虧到 ${number(data.accountLimits.daily_loss * 100, 0)}% 就不再開新單。`
       : data.control
       ? `每個分析師交易同樣 ${coins.length} 個 Pionex 永續合約。看訊號進場的，每筆用 ${number(data.accountRules.signals.position_share_of_equity * 100, 0)}% 資金，同時最多 ${data.accountRules.signals.maximum_open_positions} 筆，每天最多開 ${data.accountRules.signals.maximum_new_positions_per_day} 筆。比較強弱的，每天調整一次。`
       : `每個策略的資金平均分給 ${coins.length} 個 Pionex 永續合約：${coins.join("、")}。`)

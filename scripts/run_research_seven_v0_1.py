@@ -18,6 +18,7 @@ import run_research_traders_v0_1 as runner
 from run_high_risk_contracts_v0_1 import stored_series
 
 from crypto_autopilot.lineage import sha256_json
+from crypto_autopilot.research import analyst_seven_plays_v0_1  # noqa: F401 - adds its methods
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 
 CONFIG = "config/research_seven_v0_1.json"
