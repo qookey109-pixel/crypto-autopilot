@@ -560,6 +560,38 @@
 
 延伸查閱　[Google｜模型上線前後的資料差異](https://developers.google.com/machine-learning/guides/rules-of-ml/) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
+<a id="note-grid_reset_cost"></a>
+
+## 突破後重新開網格，風險會歸零嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-grid_rules)
+
+論文的做法是漲破上緣就收回本金重開，跌破下緣就留著幣，用賺到的錢再開一個。這樣會一直累積跌下來的庫存。
+
+> 計算示例｜連續三次跌破，每次整體少 6%，剩下 0.94 的三次方，總共虧 16.94%。
+
+**核對方式**　把每次重開前留下的庫存和虧損都算進同一個帳戶。專案的動態網格五年輸給一直持有，不再換格距重測。
+
+**判讀限制**　每次重開都當成新的帳戶，前一次的虧損不見了。
+
+延伸查閱　[動態網格論文｜arXiv](https://arxiv.org/html/2506.11921v1) · [重啟網格原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#會重新開始的網格)
+
+<a id="note-list_short_tail"></a>
+
+## 多數新幣會跌，為什麼放空還是會虧？
+
+**待驗證假說** · [回導讀](paths.md#path-launch_unlock)
+
+跌幅最多是一倍，漲幅沒有上限。所以多數幣下跌時，少數暴漲的幣仍可能吃掉全部獲利。專案測過這個做法，有一年就是這樣虧損，結果不合格。
+
+> 計算示例｜放空十個幣，每個金額相同。九個跌 40%，一個漲 400%，總共是 3.6 減 4，平均每個虧 4%。
+
+**核對方式**　同時看平均、中位數和最大單筆虧損。這個做法在已測的年份不再換持有天數重測。
+
+**判讀限制**　只報下跌比例，沒有列出漲最多的幾個幣。
+
+延伸查閱　[放空剛上市新幣的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#放空剛上市的新幣) · [RockawayX｜2024 年上市後價格](https://rockawayx.com/insights/bullish-or-bearish-what-really-happens-when-tokens-list-on-a-cex)
+
 <a id="rejected"></a>
 
 ## 查回既有未通過紀錄

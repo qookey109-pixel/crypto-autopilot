@@ -53,7 +53,18 @@
     "wallet_follow": ["DATA"],
     "news_timeline": ["DATA"],
     "defi_network": ["RISK"],
-    "ai_reliability": ["TESTING"]
+    "ai_reliability": ["TESTING"],
+    "regulation": ["RISK"],
+    "uptrend": ["ENTRY", "EXIT"],
+    "grid_rules": ["ENTRY", "EXIT", "RISK"],
+    "launch_unlock": ["RISK", "TESTING"],
+    "liquidity_call": ["REGIME"],
+    "stablecoin_use": ["DATA", "RISK"],
+    "event_calendar": ["RISK", "REGIME"],
+    "miner_cost": ["DATA"],
+    "coin_classes": ["RISK", "DATA"],
+    "scam_check": ["RISK"],
+    "free_data": ["DATA"]
   },
   "tools": {
     "TREND": ["REGIME"],
@@ -209,6 +220,7 @@
     "note.trust_discount": ["DATA"],
     "note.unlock_liquidity": ["RISK"],
     "note.unlock_supply": ["DATA"],
+    "note.allowance_balance": ["DATA", "RISK"],
     "note.validator_net": ["RISK"],
     "note.vintage_event_control": ["TESTING"],
     "note.vol_scaling": ["RISK"],
@@ -257,6 +269,29 @@
     "rectangle.two_part_exit": {"parent": "chart_pattern.rectangle", "name": "箱型突破分兩批出場", "use": ["ENTRY", "EXIT"], "status": "UNTESTED"},
     "channel_breakout.open_interest": {"parent": "strategy.channel_breakout", "name": "未平倉量確認的突破", "use": ["ENTRY"], "status": "UNTESTED"},
     "double_bottom.bollinger": {"parent": "chart_pattern.double_bottom", "name": "布林通道 W 底", "use": ["ENTRY"], "status": "UNTESTED"}
+  },
+  "data": {
+    "uptrend": {"access": "HISTORY", "what": "日線與成交量", "source": "派網與幣安公開行情", "note": "要含已經下市的幣。"},
+    "grid_rules": {"access": "HISTORY", "what": "日線、小時線與手續費", "source": "派網與幣安公開行情", "note": "網格成交要用更細的 K 線核對。"},
+    "listing": {"access": "HISTORY", "what": "上市時間與第一筆行情", "source": "交易所公告與公開行情", "note": "公告時間要另外保存。"},
+    "launch_unlock": {"access": "FORWARD", "what": "上市公告、上市後行情", "source": "交易所公告與公開行情", "note": "公告沒有統一的歷史檔，要自己存。"},
+    "note.unlock_window": {"access": "BACKGROUND", "what": "解鎖日程", "source": "DefiLlama 的解鎖資料要付費", "note": "沒有查到免費又會更新的來源。"},
+    "note.unlock_receiver": {"access": "BACKGROUND", "what": "解鎖對象", "source": "項目官方文件", "note": "要逐個項目人工查。"},
+    "note.unlock_actual": {"access": "BACKGROUND", "what": "實際領取數量", "source": "鏈上合約", "note": "要逐個合約查，沒有整理好的免費來源。"},
+    "note.unlock_supply": {"access": "BACKGROUND", "what": "解鎖日程", "source": "DefiLlama 的解鎖資料要付費", "note": "只用來避開風險，不當進場理由。"},
+    "note.unlock_liquidity": {"access": "BACKGROUND", "what": "解鎖日程", "source": "DefiLlama 的解鎖資料要付費", "note": "只用來避開風險，不當進場理由。"},
+    "fund_flows": {"access": "FORWARD", "what": "ETF 每日流入", "source": "TFTC 資料檔，2024 年 1 月起", "note": "改過的數字會蓋掉舊的，晚一天再用。"},
+    "world_liquidity": {"access": "HISTORY", "what": "聯準會資產、財政部帳戶、逆回購、利率", "source": "FRED，需要免費金鑰", "note": "可以查某一天當時看得到的值。"},
+    "liquidity_call": {"access": "HISTORY", "what": "聯準會資產、財政部帳戶、逆回購", "source": "FRED，需要免費金鑰", "note": "每週四才公布，逆回購單位不同。"},
+    "macro": {"access": "HISTORY", "what": "通膨、就業與利率的公布值", "source": "FRED 歷次公布版本", "note": "市場預期值沒有查到免費來源。"},
+    "event_calendar": {"access": "FORWARD", "what": "公布日程", "source": "美國勞工統計局與聯準會官方日曆", "note": "會改期，要每週存一份。"},
+    "stablecoin_use": {"access": "FORWARD", "what": "各種穩定幣的流通量", "source": "DefiLlama，不用金鑰", "note": "歷史可能重算，要自己存當時的值。"},
+    "derivatives": {"access": "FORWARD", "what": "未平倉量、資金費率", "source": "交易所公開行情", "note": "幣安官方的未平倉量只有最近一個月。"},
+    "heatmap": {"access": "BACKGROUND", "what": "清算熱區", "source": "付費平台的估計", "note": "是模型推估，不是真實倉位。"},
+    "coin_classes": {"access": "FORWARD", "what": "幣種分類", "source": "CoinDesk 公開方法文件", "note": "只有現在的分類，要自己存每季版本。"},
+    "miner_cost": {"access": "BACKGROUND", "what": "礦工成本", "source": "上市公司財報與研究機構", "note": "每季才更新，也只含部分礦工。"},
+    "regulation": {"access": "BACKGROUND", "what": "法規進度", "source": "主管機關公告", "note": "只當風險提醒。"},
+    "scam_check": {"access": "BACKGROUND", "what": "詐騙手法", "source": "研究論文與警方報告", "note": "只用來避開。"}
   },
   "analysts": {
     "SHARED": {
@@ -412,7 +447,7 @@
           "ENTRY"
         ],
         "note.unlock_supply": [
-          "ENTRY"
+          "RISK"
         ],
         "note.unlock_liquidity": [
           "RISK"

@@ -22,7 +22,10 @@ ANALYSTS = {"SHARED": "共用", "sam": "2140 Sam", "cryptocred": "CryptoCred", "
 NOTE_ROLES = {"definition": "DEFINITION", "hypothesis": "HYPOTHESIS", "record": "RECORD",
               "public_case": "CASE"}
 NOTE_STATUS = {"HYPOTHESIS": "UNTESTED", "RECORD": "RECORDED"}
-FIELDS = {"schema", "status", "subjects", "tools", "exceptions", "same_as", "variants", "analysts"}
+ACCESS = {"HISTORY": "免費，查得到當時的數字", "FORWARD": "免費，但要從現在開始自己存",
+          "BACKGROUND": "沒有可用的免費資料，只當背景"}
+FIELDS = {"schema", "status", "subjects", "tools", "exceptions", "same_as", "variants", "data",
+          "analysts"}
 
 
 def need(ok: bool, message: str) -> None:
@@ -67,6 +70,15 @@ def expand(
                           "status": NOTE_STATUS.get(role, "REFERENCE"), "subject": name}
     need(set(exceptions) <= set(items), f"unknown ids: {sorted(set(exceptions) - set(items))}")
 
+    for key, source in tags["data"].items():
+        need((key in sections or key in items) and set(source) == {"access", "what", "source", "note"}
+             and source["access"] in ACCESS and all(v.strip() for v in source.values()),
+             f"{key}: invalid data source")
+    for key, row in items.items():
+        source = tags["data"].get(key) or tags["data"].get(row["subject"])
+        if source:
+            row["data"] = source["access"]
+
     for key, target in tags["same_as"].items():
         need(key in items and target in items and key != target and target not in tags["same_as"],
              f"{key}: invalid same_as")
@@ -99,6 +111,8 @@ def expand(
             need(known is not None and known["status"] != "REJECTED" and "same_as" not in known,
                  f"{who}: {key} cannot be used")
             check_uses(use, f"{who}: {key}")
+            need(known.get("data") != "BACKGROUND" or not {"ENTRY", "EXIT"} & set(use),
+                 f"{who}: {key} has no free data, so it cannot open or close a trade")
             users.setdefault(key, []).append(who)
         for key in chosen["counterexamples"]:
             need(items.get(key, {}).get("status") == "REJECTED" and key not in chosen["uses"],
@@ -110,7 +124,7 @@ def expand(
         need(key in shared or len(names) == 1, f"{key}: used by two analysts, so it is shared")
     for key, row in [*items.items(), *variants.items()]:
         row["analysts"] = users.get(key, [])
-    return {"items": items, "variants": variants, "analysts": lists}
+    return {"items": items, "variants": variants, "data": dict(tags["data"]), "analysts": lists}
 
 
 def catalog_page(
@@ -149,6 +163,13 @@ def catalog_page(
         lines.append(
             f"| [{title}](research/paths.md#path-{key}) | {'、'.join(USES[u] for u in uses)} | "
             f"{count['DEFINITION']} | {count['HYPOTHESIS']} | {count['RECORD'] + count['CASE']} |")
+    lines += ["", "## 免費資料", "",
+              "這裡只列查證過的項目，沒有列出的主題還沒查。標成「只當背景」的內容不能當作進場或出場理由。", "",
+              "| 主題或筆記 | 資料 | 能不能用 | 來源 | 注意 |", "| --- | --- | --- | --- | --- |"]
+    for key, row in catalog["data"].items():
+        name = f"[{subjects[key]}](research/paths.md#path-{key})" if key in subjects else link(key)
+        lines.append(f"| {name} | {row['what']} | {ACCESS[row['access']]} | {row['source']} | "
+                     f"{row['note']} |")
     lines += ["", "## 三種資料庫", "", "它們連到上面的筆記，不另外計數。", ""]
     lines += [f"- [{TITLES[kind]}](research/{kind}.md)　{len(doc['items'])} 筆"
               for kind, doc in documents.items()]

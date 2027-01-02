@@ -1,0 +1,87 @@
+"""Check the arithmetic, sources and free-data labels of the subjects added from public sources."""
+
+from __future__ import annotations
+
+import copy
+import math
+import unittest
+from datetime import date
+
+from crypto_autopilot.knowledge.catalog import ACCESS
+from scripts.build_knowledge_base import study_paths
+from tests.test_knowledge_catalog_v0_1 import TAGS, build
+from tests.test_knowledge_research_v0_1 import GUIDE
+from tests.test_knowledge_study_paths_v0_1 import PATHS, PRACTICE, TOPICS
+
+
+class PracticeNoteTests(unittest.TestCase):
+    def test_examples_can_be_recomputed(self) -> None:
+        cases = {
+            "reg_clock": f"已有 {(date(2027, 3, 31) - date(2026, 6, 30)).days} 天",
+            "reg_tw": f"比全業務的 {5 + 1.3:g} 億元少 {5 + 1.3 - (1 + .3):g} 億元",
+            "reg_news": f"約跌 {1 - 95 / (.4 * 120 + .6 * 95):.2%}",
+            "trend_ladder": f"只虧 {5 * (110 - 103) - 10 * (103 - 100)}",
+            "trend_giveback": f"共賺 {(120 - 100) + (120 - 110)}",
+            "trend_trail": f"停損升到 {(126 + 104) / 2:g}",
+            "trend_vol_size": f"{.25 / .8:.2%}",
+            "trend_vote": f"降到 {3 / 9:.2%}",
+            "grid_step_cost": f"淨賺約 {1 - .0005 * (100 + 101):.2f}",
+            "grid_outside": f"虧 {95000 - 88000:,} 美元",
+            "grid_open": f"寬度是 {(110 - 100) / 1.25:g} 倍",
+            "grid_stop": f"仍虧 {round(10 * (95 - 88.2)) - 40}",
+            "grid_reset_cost": f"總共虧 {1 - .94**3:.2%}",
+            "prelist_runup": f"從首筆買進虧 {1 - 1.01 / 1.56:.2%}，從公告時買進虧 {1 - 1.01 / 1.3:.2%}",
+            "list_short_tail": f"平均每個虧 {(4 - 9 * .4) / 10:.0%}",
+            "list_dead": f"全部平均是虧 {-(80 * 10 - 20 * 95) / 100:g}%",
+            "unlock_window": f"約跌 {1 - .88 / .95:.2%}",
+            "unlock_receiver": f"共 {600 * .5 + 300 * .4 + 100 * .1:g} 萬枚",
+            "liq_units": f"多算 {22 * 1000 - 22:,} 百萬美元",
+            "liq_samples": f"有 {260 - 13 + 1} 個重疊樣本，真正不重疊的只有 {260 // 13} 個",
+            "stable_bills": f"約 {70 / 35 * .71:.2f} 個基點",
+            "cal_quiet": f"多付 {10000 * (.001 - .0002):g} 美元",
+            "cost_listed": f"加權後是 {.3 * 80000 + .7 * 60000:,.0f} 美元",
+            "cost_layers": f"全部成本卻虧 {50000 + 30000 + 25000 - 90000:,}",
+            "class_bets": f"約等於 {10 / (1 + 9 * .8):.2f} 個",
+            "class_crash": f"從 {10 / (1 + 9 * .5):.2f} 降到 {10 / (1 + 9 * .9):.2f}",
+            "scam_address": f"約損失 {83_800_000 / 6633:,.0f} 美元",
+            "scam_daily": f"約 {1.01**365:.2f} 倍",
+            "scam_recover": f"約 {1_400_000_000 / 10516:,.0f} 美元",
+            "data_forward": f"約 {288 * 100 * 365 / 10000:,.0f} 萬筆",
+        }
+        for key, text in cases.items():
+            with self.subTest(key):
+                self.assertIn(text, TOPICS[key]["example"])
+        self.assertTrue(math.isclose(.8 * 1 - .2 * 4, 0, abs_tol=1e-12))
+
+    def test_every_note_is_sourced_and_stays_unvalidated(self) -> None:
+        _, notes = study_paths(PATHS, GUIDE)
+        added = [k for k, v in notes.items() if v[0] in PRACTICE]
+        self.assertEqual(len(added), sum(PRACTICE.values()))
+        for key in added:
+            with self.subTest(key):
+                self.assertIn(notes[key][1], {"定義與計算", "待驗證假說"})
+                self.assertRegex(TOPICS[key]["example"], r"^計算示例｜.*[0-9]")
+                refs = TOPICS[key]["refs"]
+                self.assertGreaterEqual(len(refs), 2)
+                self.assertTrue(any(GUIDE["sources"][r]["path"].startswith("https://")
+                                    for r in refs if r in GUIDE["sources"]))
+
+    def test_knowledge_without_free_data_cannot_open_a_trade(self) -> None:
+        catalog = build(TAGS)
+        self.assertEqual(catalog["items"]["note.unlock_window"]["data"], "BACKGROUND")
+        self.assertEqual(catalog["items"]["note.list_dead"]["data"], "FORWARD")
+        self.assertNotIn("data", catalog["items"]["note.drift"])
+        self.assertEqual({v["access"] for v in TAGS["data"].values()}, set(ACCESS))
+        for edit in (
+            lambda t: t["analysts"]["gcr"]["uses"].update({"note.unlock_supply": ["ENTRY"]}),
+            lambda t: t["data"]["note.unlock_supply"].update(access="PAID"),
+            lambda t: t["data"].update(nothing=t["data"]["uptrend"]),
+        ):
+            tags = copy.deepcopy(TAGS)
+            edit(tags)
+            with self.assertRaises(ValueError):
+                build(tags)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2165,3 +2165,243 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　資料庫去重無法排除基礎模型在預訓練時讀過結果。
 
 延伸查閱　[Google｜訓練與測試資料去重](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets) · [語言模型與金融文本前視偏誤研究](https://arxiv.org/abs/2309.17322)
+
+<a id="note-reg_news"></a>
+
+## 法規消息對價格的影響怎麼檢查？
+
+**待驗證假說** · [回導讀](paths.md#path-regulation)
+
+表決前市場已經有預期，所以只看通過或沒過不夠。先記下消息第一次可以看到的時間和當時的預期，再比較同時段沒有受影響的資產。
+
+> 計算示例｜預期通過機率 40%，通過值 120、沒過值 95，事前合理價是 105。結果沒過時約跌 9.52%。
+
+**核對方式**　用官方公告時間，不用事後報導時間。樣本很少時只描述，不算勝率。
+
+**判讀限制**　事件前已經走漏，或同一天還有其他大消息，不能把漲跌都算給法規。
+
+延伸查閱　[CLARITY 法案進度與表決](https://defirate.com/odds/clarity-act/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+<a id="note-trend_factor_gap"></a>
+
+## 學術上的幣圈趨勢因子，扣掉成本還剩多少？
+
+**待驗證假說** · [回導讀](paths.md#path-uptrend)
+
+一篇重做的研究發現，修正資料後，趨勢因子在扣掉各種手續費後平均是負的。只有拿掉一個異常幣，而且用最低的手續費，結果才明顯大於零。
+
+> 計算示例｜每週毛報酬 2.7%，來回換手成本 1.5%，只剩 1.2%。成本升到 2.7% 就完全沒有獲利。
+
+**核對方式**　查有沒有單一幣撐起全部成績，也查放空那一邊真的借得到、賣得掉。
+
+**判讀限制**　只引用原始論文的結論，沒有看後來的重做結果。
+
+延伸查閱　[幣圈趨勢因子重做檢查｜arXiv](https://arxiv.org/pdf/2611.01951) · [Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends)
+
+<a id="note-grid_zero"></a>
+
+## 沒有方向優勢時，網格的期望值是多少？
+
+**定義與計算** · [回導讀](paths.md#path-grid_rules)
+
+假設漲跌機率各半又不計手續費，網格會用很多次小賺換一次大虧，平均剛好是零。加上手續費就變成負的。
+
+> 計算示例｜80% 的機會賺 1、20% 的機會虧 4，期望值是 0。每次再付 0.1 的成本，期望值變成 −0.1。
+
+**核對方式**　用隨機漫步的假資料先跑一次。程式若在假資料上賺錢，多半是成交假設寫錯。
+
+**判讀限制**　把高勝率當成有優勢，沒有看虧一次要幾次才賺得回來。
+
+延伸查閱　[動態網格論文｜arXiv](https://arxiv.org/html/2506.11921v1) · [區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md)
+
+<a id="note-list_dead"></a>
+
+## 研究上市表現時，已經下市的幣怎麼算？
+
+**定義與計算** · [回導讀](paths.md#path-launch_unlock)
+
+樣本要用當時上市的全部幣。如果只用現在還在的幣，表現會看起來好很多。
+
+> 計算示例｜上市 100 個，80 個平均漲 10%，20 個下市前跌 95%。全部平均是虧 11%，只看留下來的卻是賺 10%。
+
+**核對方式**　名單要含下市日期和最後成交價。查不到最後價格時，分別用最好與最壞的情況算。
+
+**判讀限制**　用今天的交易對清單回推過去，卻沒有說明少了哪些幣。
+
+延伸查閱　[交易所上市效果｜AFT 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.11) · [最強幣輪動原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十五筆真實輸入)
+
+<a id="note-unlock_actual"></a>
+
+## 公告的解鎖時間和實際領取一樣嗎？
+
+**定義與計算** · [回導讀](paths.md#path-launch_unlock)
+
+分開保存公告時間、合約可以領取的時間和真正領走的數量。可以領取不代表已經賣出。
+
+> 計算示例｜公告解鎖 1,000 萬枚，第一天只領走 620 萬枚，實際進入流通的最多是 62%。
+
+**核對方式**　直接看合約或官方文件。第三方日曆改過日期時，兩個版本都留下。
+
+**判讀限制**　用現在的日曆重建過去，沒有發現日期後來改過。
+
+延伸查閱　[OpenZeppelin 代幣歸屬](https://docs.openzeppelin.com/contracts/5.x/api/finance) · [DefiLlama｜API 文件](https://api-docs.defillama.com/)
+
+<a id="note-liq_units"></a>
+
+## 三個流動性數字的單位一樣嗎？
+
+**定義與計算** · [回導讀](paths.md#path-liquidity_call)
+
+聯準會資產與財政部帳戶以百萬美元表示，逆回購以十億美元表示。相減前要先換成同一個單位。
+
+> 計算示例｜資產 6,600,000 百萬、財政部帳戶 900,000 百萬、逆回購 22 十億，換算後淨額 5,678,000 百萬美元。忘記換算會多算 21,978 百萬美元。
+
+**核對方式**　程式讀取時檢查來源標示的單位，單位改變就停止計算。
+
+**判讀限制**　圖上看起來合理就不查單位，逆回購很小時錯誤不容易發現。
+
+延伸查閱　[FRED｜財政部帳戶餘額](https://fred.stlouisfed.org/series/WTREGEN) · [FRED｜隔夜逆回購餘額](https://fred.stlouisfed.org/series/RRPONTSYD) · [聯準會｜H.4.1 每週資產負債表](https://www.federalreserve.gov/Releases/h41)
+
+<a id="note-liq_release"></a>
+
+## 每週的流動性資料，最早哪一天能用？
+
+**定義與計算** · [回導讀](paths.md#path-liquidity_call)
+
+資料記到星期三，聯準會在星期四下午四點半左右公布。回測時要用公布時間，不是用資料日期。
+
+> 計算示例｜美東星期四 16:30，冬天是台北星期五 05:30，離星期三收盤已超過一天。提早用一天就是偷看未來。
+
+**核對方式**　用 FRED 的當時可見版本取值，並保留修訂後的版本作比較。
+
+**判讀限制**　用星期三的日期對齊同一天的幣價。
+
+延伸查閱　[聯準會｜H.4.1 每週資產負債表](https://www.federalreserve.gov/Releases/h41) · [FRED API｜當時可見的數值](https://fred.stlouisfed.org/docs/api/fred/realtime_period.html)
+
+<a id="note-liq_samples"></a>
+
+## 流動性和幣價高度相關，樣本真的夠嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-liquidity_call)
+
+兩條都往上的長期曲線很容易高度相關。要改看變化量，並計算不重疊的期間有幾個。
+
+> 計算示例｜五年約 260 週，用 13 週變化看似有 248 個重疊樣本，真正不重疊的只有 20 個。
+
+**核對方式**　把時間錯開當對照，再看前半段和後半段是否都成立。
+
+**判讀限制**　直接用價格和總額的水準算相關，或自己挑領先幾週最好看。
+
+延伸查閱　[FRED API｜當時可見的數值](https://fred.stlouisfed.org/docs/api/fred/realtime_period.html) · [statsmodels｜異質變異與自相關穩健估計](https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html)
+
+<a id="note-stable_mint"></a>
+
+## 穩定幣增發會讓比特幣上漲嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-stablecoin_use)
+
+一份用 2017 至 2019 年資料的研究沒有發現增發後 20 天內幣價有明顯變化，增發比較像是在回應價格偏離一美元。先把增發、已經流通和轉入交易所分開。
+
+> 計算示例｜公告增發 20 億，其中 15 億只是先印好或換鏈，真正新增流通只有 5 億。
+
+**核對方式**　檢查增發前幣價是不是已經上漲。用已流通的變化，不用公告金額。
+
+**判讀限制**　比特幣先漲、之後才增發，卻說是增發推升價格。
+
+延伸查閱　[穩定幣發行與幣價｜CEPR](https://cepr.org/voxeu/columns/stable-coins-dont-inflate-crypto-markets) · [DefiLlama｜API 文件](https://api-docs.defillama.com/)
+
+<a id="note-stable_chains"></a>
+
+## 同一枚穩定幣跨到別的鏈，會被算兩次嗎？
+
+**定義與計算** · [回導讀](paths.md#path-stablecoin_use)
+
+鎖在原鏈、再到另一條鏈發行的憑證，只能算一次。看每條鏈的數字時可以分開，加總時要扣掉被鎖住的部分。
+
+> 計算示例｜原鏈共 100 枚，其中 40 枚鎖住，另一條鏈有 40 枚憑證。總流通是 100 枚，不是 140 枚。
+
+**核對方式**　分清官方直接發行和橋接憑證，再核對各鏈加總和發行人公告。
+
+**判讀限制**　把換鏈當成資金流入，或重複扣掉官方直接發行的數量。
+
+延伸查閱　[DefiLlama｜API 文件](https://api-docs.defillama.com/) · [跨鏈鎖定與釋放](https://notes.ethereum.org/%40MarioHavel/bridges)
+
+<a id="note-cal_moved"></a>
+
+## 官方改期後，舊的回測還對嗎？
+
+**定義與計算** · [回導讀](paths.md#path-event_calendar)
+
+事件日要保存當時公布的日期和後來真正公布的日期。改期公告前後，市場知道的事情不同。
+
+> 計算示例｜原訂 10 日、後來改到 13 日。用舊日期看前後一天，會完全錯過真正公布的 13 日。
+
+**核對方式**　每週保存一次官方日曆，並標出取得時間。
+
+**判讀限制**　用現在的日曆回填過去，看不出曾經改期。
+
+延伸查閱　[美國 CPI 官方發布日曆](https://www.bls.gov/schedule/news_release/cpi.htm) · [ALFRED 歷次發布資料](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+<a id="note-cost_listed"></a>
+
+## 上市礦工的平均成本能代表全網嗎？
+
+**定義與計算** · [回導讀](paths.md#path-miner_cost)
+
+上市公司只占一部分算力，成本也可能比較高或比較低。用算力占比加權，並把不知道的部分留成範圍。
+
+> 計算示例｜上市礦工占 30%、成本 80,000，其他占 70%、假設 60,000，加權後是 66,000 美元。
+
+**核對方式**　對不知道的部分分別用高低兩個假設，結論若改變就不要下判斷。
+
+**判讀限制**　把上市公司的平均直接寫成全網損益兩平點。
+
+延伸查閱　[CoinShares 礦工成本報導｜The Block](https://www.theblock.co/news/business/2026-03-26-bitcoin-miners-face-breakeven-pressure-as-ai-pivot-accelerates-coinshares-says-395259) · [Glassnode｜比特幣挖礦指標](https://docs.glassnode.com/basic-api/endpoints/mining)
+
+<a id="note-class_asof"></a>
+
+## 分類改過之後，過去的板塊績效要重算嗎？
+
+**定義與計算** · [回導讀](paths.md#path-coin_classes)
+
+CoinDesk 依主要用途把每個幣放進一個產業，再歸到 7 大類，每季調整一次。回測要用當時的分類，不能用今天的分類回推。
+
+> 計算示例｜某幣 6 月從甲類改到乙類。1 到 5 月的漲幅仍屬甲類，6 月起才算乙類。
+
+**核對方式**　保存每次調整的生效日。查不到舊分類時，標明是用現在的分類回推。
+
+**判讀限制**　用今天的熱門題材命名過去的幣，讓題材看起來早就很強。
+
+延伸查閱　[CoinDesk｜數位資產分類方法](https://downloads.coindesk.com/cd3/CDI/Digital-Asset-Classification-Standard-Methodology.pdf) · [ALFRED 歷次發布資料](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+<a id="note-data_first_seen"></a>
+
+## 怎麼分清資料的日期和看得到的日期？
+
+**定義與計算** · [回導讀](paths.md#path-free_data)
+
+每筆資料存三個時間：說的是哪一天、第一次看到是什麼時候、後來什麼時候改過。回測只能用第二個時間。
+
+> 計算示例｜以世界協調時間計，ETF 星期一的流入在星期二 02:00 才更新。美股冬天在星期一 21:00 收盤，當時就使用等於提早 5 小時知道。
+
+**核對方式**　隨機抽幾天，用存檔確認當時真的看得到。
+
+**判讀限制**　只存一個日期，之後無法分辨是偷看還是當時已知。
+
+延伸查閱　[外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md) · [FRED API｜當時可見的數值](https://fred.stlouisfed.org/docs/api/fred/realtime_period.html)
+
+<a id="note-data_paid"></a>
+
+## 只有付費來源的資料，能不能寫成策略？
+
+**定義與計算** · [回導讀](paths.md#path-free_data)
+
+DefiLlama 的鎖倉量與穩定幣資料免費，解鎖時間和 ETF 流量則屬於付費方案。專案不花錢，所以解鎖先當背景知識。
+
+> 計算示例｜每月 300 美元，一年是 3,600 美元，超出專案每月 0 元的限制。
+
+**核對方式**　先找官方文件或合約能不能直接查到。找不到免費而且會更新的來源，就不進入策略。
+
+**判讀限制**　用試用帳號或網頁截圖建立策略，之後資料卻停止更新。
+
+延伸查閱　[DefiLlama｜API 文件](https://api-docs.defillama.com/) · [Keyrock｜一萬六千次代幣解鎖](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/)

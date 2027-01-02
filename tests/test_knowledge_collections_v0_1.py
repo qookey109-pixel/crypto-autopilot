@@ -9,7 +9,12 @@ import unittest
 from crypto_autopilot.knowledge.collections import TITLES, collection_pages
 from scripts.build_knowledge_base import study_paths, unique_fields
 from tests.test_knowledge_research_v0_1 import GUIDE, STUDY
-from tests.test_knowledge_study_paths_v0_1 import EXPANSION, PATHS, TOPICS
+from tests.test_knowledge_study_paths_v0_1 import (
+    EXPANSION,
+    PATHS,
+    PRACTICE,
+    TOPICS,
+)
 
 DOCUMENTS = {
     k: json.loads((STUDY / f"{k}.json").read_text("utf-8"), object_pairs_hook=unique_fields)
@@ -31,7 +36,9 @@ class ResearchCollectionTests(unittest.TestCase):
             self.assertGreaterEqual(len(set(topic["refs"])), 2)
             self.assertTrue(any(guide["sources"][k]["path"].startswith("https://")
                                 for k in topic["refs"] if k in guide["sources"]))
-        paths["sections"] = [s for s in paths["sections"] if s["id"] not in EXPANSION]
+        added |= {k for k, v in notes.items() if v[0] in PRACTICE}
+        paths["sections"] = [s for s in paths["sections"]
+                             if s["id"] not in EXPANSION | set(PRACTICE)]
         for group in guide["groups"]:
             group["topics"] = [t for t in group["topics"] if t["id"] not in added]
         page, previous = study_paths(paths, guide)

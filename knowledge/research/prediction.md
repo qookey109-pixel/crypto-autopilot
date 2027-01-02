@@ -1217,3 +1217,19 @@ P10、P90 是預測分布的第十和第九十分位數。兩者夾出的中央�
 延伸查閱　[scikit-learn｜機率校準與交叉驗證](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html) · [Brier 分數](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html) · [時間序列切分](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
 
 相關紀錄　[時間序列模型未超過基準](reviews.md#reviews-historical_forecast_gate)
+
+<a id="note-trend_vote"></a>
+
+## 同時看九種長度，會比挑一種好嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-uptrend)
+
+每種長度各自判斷有沒有創新高，再把結果平均成部位大小。這樣不用挑一個最好看的長度。論文作者報告結果不錯，但專案用同樣的想法測 2020 年 8 月至 2023 年 7 月，只有第一年獲利，所以不合格。
+
+> 計算示例｜九種長度有六種在持有，部位是 66.67%。之後三種出場，部位降到 33.33%。
+
+**核對方式**　論文作者的成績和專案的成績要分開寫。這個做法在這些資料上已經結束，不再換長度重測。
+
+**判讀限制**　只引用論文的成績，沒有一起寫出專案測過不合格。
+
+延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢)
