@@ -110,7 +110,12 @@ class EntryTests(unittest.TestCase):
             if "crypto_autopilot.knowledge" in path.read_text(encoding="utf-8")
             or "from ..knowledge" in path.read_text(encoding="utf-8")
         ]
-        self.assertEqual(users, ["scripts/build_knowledge_base.py"])
+        # The historical test reads the rules. It writes a report and no account or analyst uses it.
+        self.assertEqual(sorted(users), [
+            "scripts/build_knowledge_base.py",
+            "scripts/run_knowledge_strategy_test_v0_1.py",
+            "src/crypto_autopilot/research/knowledge_strategy_test_v0_1.py",
+        ])
 
 
 class CausalityTests(unittest.TestCase):

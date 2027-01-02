@@ -1,0 +1,306 @@
+{
+  "schema": "qookey-knowledge-strategy-test-plan-v0.1",
+  "status_date": "2027-01-01",
+  "status": "OWNER_APPROVED_ONE_RUN",
+  "authority_receipt": "research/receipts/2027-01-01-knowledge-strategy-test-v0-1-authority.json",
+  "purpose": "Test once the knowledge base strategies that have no result on crypto history, per direction, time frame and market situation, and fill their result cards.",
+  "known_before_this_plan": [
+    "Twelve strategies of the knowledge base were rejected earlier. They are not tested again.",
+    "All earlier tests on the 2020-2023 Binance history and the 2023-2025 Pionex history failed, among them daily breakouts (config/daily_breakout_earlier_years_plan_v0_1.json, two versions). The years are therefore known to the project, but not for these rules.",
+    "The large market moves of these years are public knowledge. The rules were not adapted to them.",
+    "For open interest, file names of the archives were counted: 3843 of 93799 coin days are missing. One file was opened to read its columns. No return was calculated."
+  ],
+  "first": {
+    "plan": "config/daily_breakout_earlier_years_plan_v0_1.json",
+    "why_first": "It has the most coins and years, includes coins that disappeared later, and leaves the smaller Pionex trial budget for what survives.",
+    "year_boundaries_utc": [
+      "2020-08-01T00:00:00Z",
+      "2021-08-01T00:00:00Z",
+      "2022-08-01T00:00:00Z",
+      "2023-08-01T00:00:00Z"
+    ],
+    "years": [
+      0,
+      1,
+      2
+    ],
+    "open_interest_years": [
+      1,
+      2
+    ],
+    "open_interest_years_rule": "Files for most coins start on 2021-12-01, so these two rules are judged on the last two years. Their first year is shorter."
+  },
+  "second": {
+    "plan": "config/pionex_all_coin_evaluation_plan_v0_1.json",
+    "end_exclusive_utc": "2025-08-01T00:00:00Z",
+    "maximum_requests": 6000,
+    "year_boundaries_utc": [
+      "2023-08-01T00:00:00Z",
+      "2024-08-01T00:00:00Z",
+      "2025-08-01T00:00:00Z"
+    ],
+    "opened": "Only when a cell passes the first history, and only for the strategies, directions and time frames that passed.",
+    "maximum_trials": 24,
+    "order": "Lowest p-value first. What is beyond the limit stays unproven.",
+    "delisted_coins": "Coins that disappeared later come from Binance, stay named as Binance, and may only fail a cell."
+  },
+  "open_interest": {
+    "provider": "binance_usdm",
+    "dataset": "daily metrics, sum_open_interest in coins",
+    "start": "2021-12-01",
+    "kept": "The last value before each 4-hour close.",
+    "maximum_requests": 700000,
+    "maximum_missing_day_share": 0.1,
+    "in_thousands": [
+      "BONK",
+      "FLOKI",
+      "LUNC",
+      "PEPE",
+      "RATS",
+      "SHIB"
+    ],
+    "second_history": "Pionex publishes no open interest. Binance's values for the same coin are used and stay named as Binance's."
+  },
+  "periods": [
+    "4H",
+    "1D"
+  ],
+  "strategies": {
+    "bollinger_reversion": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "cci_correction": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "consecutive_closes": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "daily_pivot_bounce": {
+      "periods": [
+        "4H"
+      ]
+    },
+    "ema_5_8_13": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "funding_overheat": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "golden_cross": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "guppy_ribbon": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "ichimoku_pullback": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "inside_bar": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "keltner_breakout": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "last_stochastic": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "leverage_flush_rebound": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "macd_zero_swing": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "moving_momentum": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "nr7_breakout": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "open_interest_surge": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "outside_bar": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "parabolic_sar": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "percent_b_money_flow": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "pivot_extension": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "price_ma_cross": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "rsi2_pullback": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "slope_trend": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "stochastic_cross": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "stochastic_pop": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "supertrend": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "technical_rating": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "volatility_breakout": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    },
+    "volatility_expansion": {
+      "periods": [
+        "4H",
+        "1D"
+      ]
+    }
+  },
+  "left_out": {
+    "bar_up_down": "Needs an opening gap. Crypto trades all day, so the signal almost never exists.",
+    "gap_and_go": "Needs an opening gap. Crypto trades all day, so the signal almost never exists.",
+    "greedy_gap": "Needs an opening gap. Crypto trades all day, so the signal almost never exists."
+  },
+  "not_tested_for_missing_data": {
+    "token_unlock": "No free and complete history of unlock dates was found."
+  },
+  "rules": {
+    "parameters": "The values written in the entries. No other value is tried.",
+    "directions": "Long and short trade in separate books.",
+    "situation": "strategy_fit_v0_1.situations at the signal bar: EMA20, EMA50 and EMA200 order, and ATR14 against its median of 100 bars",
+    "engine": "crypto_autopilot.knowledge.rules.replay",
+    "same_bar_stop_and_target": "STOP",
+    "maximum_cost_share_of_risk": 0.12,
+    "maximum_cost_share_rule": "A trade is skipped when base costs of entry and exit would be more than this share of the loss at the stop. Same limit as config/strategy_generation_v0_2.json.",
+    "funding": "Paid or received while a trade is open. The exit bar counts at its worse end.",
+    "minimum_trades_per_year": 30,
+    "best_coins_removed": 5,
+    "standard_errors": 1.645,
+    "alpha": 0.05,
+    "samples": 1999,
+    "seed": 20270101,
+    "block_weeks": 4,
+    "multiple_testing": "All cells with enough trades are judged together. The signs of four-week blocks are drawn once for all cells, and a cell's p-value is how often the best of all cells looks as good by luck. The second history repeats this for the cells tried there.",
+    "fit": "Enough trades and a profit every year, p-value at most alpha, a profit after stress costs and a profit without the five best coins. Then the same again on the second history, also with the delisted coins.",
+    "weekend_and_sessions": "Averages are described only. They decide nothing and are not strategies."
+  },
+  "rules_sha256": "ca87653108a2deadea5cb529965f1fffd538d895448c46cdc17d79d6d29ffd91",
+  "decision": {
+    "best_possible_outcome": "RESEARCH_CARD_SUITABLE",
+    "thresholds_may_change_after_results": false,
+    "rerun_with_new_parameters": false
+  },
+  "trial_budget": {
+    "cells": 708,
+    "pionex_history": "24 trials are reserved in config/strategy_trial_budget_pionex_v0_1.json"
+  },
+  "known_limits": [
+    "Coins move together, so 192 coins are far fewer than 192 independent tests.",
+    "The first history is Binance, not Pionex.",
+    "Open interest falling fast stands in for liquidations. It is not the amount that was liquidated."
+  ],
+  "authority": {
+    "execution_authorized": true,
+    "workflow_created": true,
+    "provider_access_authorized": true,
+    "schedule_authorized": false,
+    "r2_access_authorized": false,
+    "validation_year_access_authorized": false,
+    "holdout_access_authorized": false,
+    "strategy_registration_authorized": false,
+    "paper_submission_authorized": false,
+    "real_money_order_authorized": false,
+    "live_trading_authorized": false
+  },
+  "monthly_budget_usd": 0
+}

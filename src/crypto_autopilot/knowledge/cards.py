@@ -37,7 +37,7 @@ class Card:
     low_r: float | None
     years: tuple[tuple[int, float], ...]
     failed_checks: tuple[str, ...]
-    coin_trades: int
+    coin_trades: int | None  # None: the table does not keep the coins of this cell
     coin_mean_r: float | None
     provider: str
     tested_years: tuple[str, ...]
@@ -69,6 +69,7 @@ def card(
             count, total = int(own[0]), float(own[1])
         if verdict == SUITABLE and count >= MINIMUM_COIN_TRADES and total <= 0:
             verdict = NOT_SUITABLE
+    kept = rows.get("by_coin_kept") != "SUITABLE_ONLY" or cell["status"] == "FIT"
     made = date.fromisoformat(table["valid_from_utc"][:10])
     return Card(
         strategy=strategy,
@@ -82,7 +83,7 @@ def card(
         low_r=cell["low_r"],
         years=tuple((int(n), float(mean)) for n, mean in cell["years"]),
         failed_checks=tuple(k for k, passed in cell["checks"].items() if not passed),
-        coin_trades=count,
+        coin_trades=count if symbol is None or kept else None,
         coin_mean_r=total / count if count else None,
         provider=rows["provider"],
         tested_years=tuple(v[:10] for v in rows["learning_years"]),
