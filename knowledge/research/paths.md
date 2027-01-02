@@ -6,7 +6,7 @@
 
 [真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
 
-共 657 筆研究條目。65 個主題收錄 604 筆，另有 53 筆基本條目。
+共 659 筆研究條目。65 個主題收錄 606 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -77,7 +77,7 @@
 - [幣種分類與連動](#path-coin_classes)（3 筆）
 - [詐騙與授權風險](#path-scam_check)（3 筆）
 - [免費資料從哪裡來](#path-free_data)（4 筆）
-- [交易者常用的進出場習慣](#path-trade_habits)（9 筆）
+- [交易者常用的進出場習慣](#path-trade_habits)（11 筆）
 - [其他淘汰的做法](#path-rejected_ideas)（10 筆）
 - [基本條目](#path-basics)（53 筆）
 
@@ -1504,6 +1504,8 @@
 - [八成做長線、兩成做短線，有什麼代價？](risk.md#note-habit_two_hands)　待驗證假說
 - [逆勢小量加碼，勝率高就安全嗎？](risk.md#note-habit_scale_against)　待驗證假說
 - [單邊行情時，兩邊掛單為什麼只成交一邊？](execution.md#note-habit_one_side)　待驗證假說
+- [翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？](risk.md#note-habit_net_coins)　待驗證假說
+- [交易者公開說的預測，怎麼算準不準？](validation.md#note-call_ledger)　定義與計算
 
 [回主題目錄](#topics)
 

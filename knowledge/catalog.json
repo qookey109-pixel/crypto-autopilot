@@ -872,6 +872,8 @@
     "note.habit_two_hands": {"use": ["ENTRY", "EXIT"], "role": "HYPOTHESIS", "status": "UNTESTED", "subject": "trade_habits", "analysts": ["sam"]},
     "note.habit_scale_against": {"use": ["ENTRY", "EXIT"], "role": "HYPOTHESIS", "status": "UNTESTED", "subject": "trade_habits", "analysts": ["aoa"]},
     "note.habit_one_side": {"use": ["ENTRY", "EXIT"], "role": "HYPOTHESIS", "status": "UNTESTED", "subject": "trade_habits", "analysts": ["richmanbtc"]},
+    "note.habit_net_coins": {"use": ["EXIT", "RISK"], "role": "HYPOTHESIS", "status": "UNTESTED", "subject": "trade_habits", "analysts": ["sam"]},
+    "note.call_ledger": {"use": ["TESTING"], "role": "DEFINITION", "status": "REFERENCE", "subject": "trade_habits", "analysts": []},
     "note.rej_breakout": {"use": ["TESTING"], "role": "RECORD", "status": "RECORDED", "subject": "rejected_ideas", "linked": ["reviews.rej_breakout"], "analysts": []},
     "note.rej_meanrev": {"use": ["TESTING"], "role": "RECORD", "status": "RECORDED", "subject": "rejected_ideas", "linked": ["reviews.rej_meanrev"], "analysts": []},
     "note.rej_rank_sides": {"use": ["TESTING"], "role": "RECORD", "status": "RECORDED", "subject": "rejected_ideas", "linked": ["reviews.rej_rank_sides"], "analysts": []},
@@ -968,7 +970,7 @@
   },
   "analysts": {
     "SHARED": {"name": "共用", "uses": {"indicator.atr": ["RISK", "EXIT"], "note.limit_life": ["TESTING"], "note.partial_fill": ["TESTING"], "note.bar_path": ["TESTING"], "note.price_tick": ["TESTING"], "note.loss_budget": ["RISK"], "note.gap_stress": ["RISK"], "note.stat_wilson": ["TESTING"], "note.walk_forward": ["TESTING"], "note.calibration_bins": ["TESTING"], "note.shared_exposure": ["REGIME", "RISK"], "note.stop_race": ["EXIT", "RISK"]}, "counterexamples": []},
-    "sam": {"name": "2140 Sam", "uses": {"indicator.choppiness": ["REGIME"], "note.grid_inventory": ["RISK", "TESTING"], "note.grid_lock": ["TESTING"], "note.habit_two_hands": ["RISK"]}, "counterexamples": ["strategy.range_bounce", "note.rej_false_break"]},
+    "sam": {"name": "2140 Sam", "uses": {"indicator.choppiness": ["REGIME"], "note.grid_inventory": ["RISK", "TESTING"], "note.grid_lock": ["TESTING"], "note.habit_two_hands": ["RISK"], "note.habit_net_coins": ["EXIT", "RISK"]}, "counterexamples": ["strategy.range_bounce", "note.rej_false_break"]},
     "cryptocred": {"name": "CryptoCred", "uses": {"liquidity_sweep.prior_day_reclaim": ["ENTRY", "EXIT"], "note.stop_cluster": ["ENTRY"], "note.equal_extremes": ["ENTRY"], "note.habit_time_stop": ["EXIT"], "note.habit_no_retest": ["ENTRY"], "note.habit_clean_cross": ["ENTRY"], "note.habit_exit_regime": ["EXIT"]}, "counterexamples": ["strategy.failed_breakout", "note.rej_false_break"]},
     "gcr": {"name": "GCR", "uses": {"strategy.overheat_breakdown": ["ENTRY", "EXIT"], "strategy.funding_overheat": ["ENTRY"], "note.unlock_supply": ["RISK"], "note.unlock_liquidity": ["RISK"], "note.habit_news_reaction": ["ENTRY"]}, "counterexamples": ["note.rej_new_short", "note.rej_rank_sides"]},
     "aoa": {"name": "AOA", "uses": {"range_bounce.volume_sweep": ["ENTRY", "EXIT"], "indicator.relative_volume": ["ENTRY"], "note.habit_scale_against": ["RISK"]}, "counterexamples": ["strategy.range_bounce", "strategy.failed_breakout", "note.rej_meanrev", "note.cluster_loss"]},

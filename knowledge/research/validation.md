@@ -2417,3 +2417,19 @@ DefiLlama 的鎖倉量與穩定幣資料免費，解鎖時間和 ETF 流量則�
 **判讀限制**　用試用帳號或網頁截圖建立策略，之後資料卻停止更新。
 
 延伸查閱　[DefiLlama｜API 文件](https://api-docs.defillama.com/) · [Keyrock｜一萬六千次代幣解鎖](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/)
+
+<a id="note-call_ledger"></a>
+
+## 交易者公開說的預測，怎麼算準不準？
+
+**定義與計算** · [回導讀](paths.md#path-trade_habits)
+
+看到發言當下就記下時間、幣種、方向、目標、失效價和期限，之後不能改。期限到了再用當時的價格判定，沒說中、沒寫期限和後來刪掉的都要留在表上。
+
+> 計算示例｜12 次發言中，5 次沒有寫期限或失效價，不能判定。其餘 7 次說中 4 次，命中率約 57%。同樣 7 次一律猜漲會中 5 次，約 71%，所以這次看不出預測能力。
+
+**核對方式**　同時比較發言後 1、10、30、90 天的報酬。一份研究看了 180 位網紅約 3.6 萬則推文，平均第 1 天漲 1.83%，30 天後卻是 −6.5%。
+
+**判讀限制**　只收錄說中的發言，或等結果出來才決定期限和目標。
+
+延伸查閱　[加密貨幣網紅推文研究摘要](https://ideas.repec.org/a/spr/reaccs/v29y2024i3d10.1007_s11142-024-09838-4.html) · [哈佛商學院｜跟著網紅買幣的報酬](https://www.library.hbs.edu/working-knowledge/when-celebrity-crypto-influencers-rake-in-cash-investors-lose-big)
