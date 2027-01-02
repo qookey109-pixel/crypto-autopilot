@@ -487,6 +487,133 @@ class SecondLow(HourPlay):
             [between, max(between, (between + before) / 2)], coin.first + first * DAY_MS)
 
 
+class RatioLadder(HourPlay):
+    """Buy a cheap coin near the bottom of its long range and sell it at fixed shares of it.
+
+    The first purchase is made below the lowest line. With ``after_touch`` the price must first
+    reach the second line and come back. The two are separate methods, so a coin has one position.
+    """
+
+    def levels(self, coin: Coin, day: int) -> tuple[float, float] | None:
+        """The low after the highest price of the range, and that highest price."""
+        daily, first = coin.side(LONG, DAY_BARS), day + 1 - self.rules["range_days"]
+        if first < 0:
+            return None
+        top = max(range(first, day + 1), key=daily.high.__getitem__)
+        if top == day:
+            return None
+        low = min(daily.low[top + 1:day + 1])
+        return (low, daily.high[top]) if 0 < low < daily.high[top] else None
+
+    def hour_plan(self, coin: Coin, side: int, hour: int, at: int) -> Plan | None:
+        rules, day = self.rules, at_day(coin, at) - 1
+        if side != LONG or at % DAY_MS or coin.name in rules["leave_out"]:
+            return None
+        found = self.levels(coin, day)
+        if found is None:
+            return None
+        (low, high), daily = found, coin.side(LONG, DAY_BARS)
+        width, close = high - low, daily.close[day]
+        # A range that is small beside the daily noise, or a dear coin, is another game.
+        if close >= rules["highest_price"] or high < low * rules["minimum_range_ratio"]:
+            return None
+        line = [low + share * width for share in rules["lines"]]
+        bottom = max(i for i in range(day + 1 - rules["range_days"], day + 1) if daily.low[i] == low)
+        if close >= line[0] or day - bottom < rules["days_after_low"]:
+            return None
+        touched = any(daily.high[i] >= line[1] for i in range(bottom, day + 1))
+        if touched != rules["after_touch"]:
+            return None
+        stop = low + rules["stop_share"] * (line[0] - low) - coin.tick
+        plan = self.market_order(coin, side, at, stop, line[3:6], coin.first + bottom * DAY_MS)
+        return plan and replace(plan, risk_scale=rules["risk_scale"])
+
+    def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
+        """Leave after two closes in a row that each lost a line which the price had reached."""
+        if at_ms % DAY_MS or at_ms == position.at_ms:
+            return
+        day, entered = at_day(coin, at_ms) - 1, at_day(coin, position.at_ms)
+        found = self.levels(coin, entered - 1)
+        if day - entered < 2 or found is None:
+            return
+        daily, (low, high) = coin.side(LONG, DAY_BARS), found
+        lines = [low + share * (high - low) for share in self.rules["lines"]]
+
+        def place(i: int) -> int:
+            return sum(daily.close[i] >= line for line in lines)
+        if place(day) < place(day - 1) < place(day - 2):
+            position.marks["leave"] = "lost_two_lines"
+
+
+class SecondBreak(HourPlay):
+    """After a fall, the first close above a line is ignored and the second one is bought."""
+
+    def hour_plan(self, coin: Coin, side: int, hour: int, at: int) -> Plan | None:
+        rules, daily, day = self.rules, coin.side(LONG, DAY_BARS), at_day(coin, at) - 1
+        first = day + 1 - rules["range_days"]
+        if side != LONG or at % DAY_MS or first < 0:
+            return None
+        bottom = min(range(first, day + 1), key=daily.low.__getitem__)
+        highs = [i for i in daily.highs if first <= i < bottom]
+        # The last steep part of the fall starts at the turning point before the low.
+        tall = [i for i in highs if daily.high[i] >= daily.low[bottom] * (1 + rules["minimum_fall"])]
+        if not tall:
+            return None
+        low, high = daily.low[bottom], daily.high[tall[-1]]
+        line, stop = (low + rules[name] * (high - low) for name in ("break_line", "stop_line"))
+        breaks = [i for i in range(bottom + 1, day + 1)
+                  if daily.close[i] > line >= daily.close[i - 1]]
+        if len(breaks) != 2 or breaks[1] != day:
+            return None
+        return self.market_order(
+            coin, side, at, stop - coin.tick,
+            [low + share * (high - low) for share in rules["targets"]], coin.first + bottom * DAY_MS)
+
+
+class SplitShort(HourPlay):
+    """After a bounce, a new close below the earlier low is sold short and bought back in parts."""
+
+    def hour_plan(self, coin: Coin, side: int, hour: int, at: int) -> Plan | None:
+        rules, daily, day = self.rules, coin.side(LONG, DAY_BARS), at_day(coin, at) - 1
+        if side != SHORT or at % DAY_MS or day < 1:
+            return None
+        lows = [i for i in daily.lows if day - rules["most_days"] <= i < day - 2]
+        if not lows:
+            return None
+        neck, bounce = lows[-1], [i for i in daily.highs if lows[-1] < i < day - 1]
+        if not bounce:
+            return None
+        level, top = daily.low[neck], max(daily.high[i] for i in bounce)
+        if not daily.close[day] < level <= daily.close[day - 1] or (
+                top - level < rules["bounce_atr"] * daily.atr[day]):
+            return None
+        # The height of the bounce is measured down from the line, and most leaves before its end.
+        height, whole = top - level, level - (top - level)
+        near = level - rules["near"] * height
+        if whole <= 0:
+            return None
+        entry = coin.side(LONG, 1).open[coin.index(at)]
+        stop = top + coin.tick
+        parts = (Part(rules["near_share"], stop, -coin.toward_entry(-near)),
+                 Part(1 - rules["near_share"], stop, -coin.toward_entry(-whole)))
+        if not near < entry < stop:
+            return None
+        reward = self.net_reward(entry, parts)
+        if reward < rules["minimum_net_reward"]:
+            return None
+        return Plan(at, coin.name, SHORT, parts, rank=reward, pattern_ms=coin.first + neck * DAY_MS,
+                    leaves_ms=at + rules["maximum_hours"] * HOUR_MS)
+
+    def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
+        """A close back above the line proves the break wrong."""
+        if at_ms % DAY_MS or at_ms == position.at_ms:
+            return
+        day = at_day(coin, at_ms) - 1
+        level = coin.side(LONG, DAY_BARS).low[at_day(coin, position.plan.pattern_ms)]
+        if coin.side(LONG, DAY_BARS).close[day] > level:
+            position.marks["leave"] = "break_failed"
+
+
 class LiquidityPlaybook(Playbook):
     """Dollar liquidity decides whether anything may be bought, and sells everything when it falls.
 
@@ -515,4 +642,5 @@ seven.KINDS.update({
     "DEEP_PULLBACK": DeepPullback, "PANIC_RECLAIM": PanicReclaim, "TREND_BOX": TrendBox,
     "VALUE_LADDER": ValueLadder, "RUN_FADE": RunFade, "GRID": Grid,
     "TREND_HOLD": TrendHold, "PUMP_FADE": PumpFade, "STRONG_COIN": StrongCoin,
-    "SECOND_LOW": SecondLow, "LIQUIDITY_PLAYBOOK": LiquidityPlaybook})
+    "SECOND_LOW": SecondLow, "RATIO_LADDER": RatioLadder, "SECOND_BREAK": SecondBreak,
+    "SPLIT_SHORT": SplitShort, "LIQUIDITY_PLAYBOOK": LiquidityPlaybook})

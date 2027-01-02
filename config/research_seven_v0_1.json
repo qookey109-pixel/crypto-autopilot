@@ -1,7 +1,7 @@
 {
   "schema": "qookey-research-seven-v0.1",
   "status": "OWNER_APPROVED_RESEARCH_ONLY",
-  "purpose": "Seven analysts that follow the public methods of known traders, each with its own virtual money. Six trade. Three of them also run as a single method to compare with.",
+  "purpose": "Seven analysts that follow the public methods of known traders, each with its own virtual money and a playbook. Some also run as a single method or an earlier version to compare with.",
   "authority_receipt": "research/receipts/2027-01-01-research-seven-v0-1-authority.json",
   "provider": "PIONEX_PUBLIC",
   "market_config": "config/research_league_v0_1.json",
@@ -730,6 +730,373 @@
       }
     },
     {
+      "id": "sam-2026",
+      "kind": "PLAYBOOK",
+      "name": "2026 年新版：八招",
+      "inspired_by": "2140 Sam",
+      "branch": "research-seven-sam-2026-v0-1",
+      "rules": {
+        "plays": [
+          {
+            "name": "山寨幣比例：低檔先買一半",
+            "kind": "RATIO_LADDER",
+            "rules": {
+              "range_days": 80,
+              "highest_price": 1.0,
+              "minimum_range_ratio": 1.5,
+              "lines": [
+                0.236,
+                0.382,
+                0.5,
+                0.618,
+                0.786,
+                1.0
+              ],
+              "days_after_low": 3,
+              "after_touch": false,
+              "stop_share": 0.0,
+              "risk_scale": 0.5,
+              "leave_out": [
+                "BNB",
+                "OKB",
+                "HYPE",
+                "ASTER",
+                "CAKE",
+                "LIT",
+                "EDGE",
+                "GRVT"
+              ],
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 2160
+            }
+          },
+          {
+            "name": "山寨幣比例：回檔再買另一半",
+            "kind": "RATIO_LADDER",
+            "rules": {
+              "range_days": 80,
+              "highest_price": 1.0,
+              "minimum_range_ratio": 1.5,
+              "lines": [
+                0.236,
+                0.382,
+                0.5,
+                0.618,
+                0.786,
+                1.0
+              ],
+              "days_after_low": 3,
+              "after_touch": true,
+              "stop_share": 0.382,
+              "risk_scale": 0.5,
+              "leave_out": [
+                "BNB",
+                "OKB",
+                "HYPE",
+                "ASTER",
+                "CAKE",
+                "LIT",
+                "EDGE",
+                "GRVT"
+              ],
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 2160
+            }
+          },
+          {
+            "name": "第二次站上 0.382 才買",
+            "kind": "SECOND_BREAK",
+            "coins": [
+              "BTC",
+              "ETH"
+            ],
+            "rules": {
+              "range_days": 80,
+              "minimum_fall": 0.2,
+              "break_line": 0.382,
+              "stop_line": 0.236,
+              "targets": [
+                0.786,
+                1.0
+              ],
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 2160
+            }
+          },
+          {
+            "name": "第二次站上 0.786 才買",
+            "kind": "SECOND_BREAK",
+            "coins": [
+              "BTC",
+              "ETH"
+            ],
+            "rules": {
+              "range_days": 80,
+              "minimum_fall": 0.2,
+              "break_line": 0.786,
+              "stop_line": 0.618,
+              "targets": [
+                1.0,
+                1.236
+              ],
+              "minimum_net_reward": 1.0,
+              "maximum_hours": 2160
+            }
+          },
+          {
+            "name": "反彈後再破前低才放空，分兩次出",
+            "kind": "SPLIT_SHORT",
+            "sides": {
+              "DOWN": "SHORT"
+            },
+            "rules": {
+              "most_days": 40,
+              "bounce_atr": 1.5,
+              "near": 0.786,
+              "near_share": 0.75,
+              "minimum_net_reward": 0.5,
+              "maximum_hours": 720
+            }
+          },
+          {
+            "name": "長線抱上漲",
+            "kind": "TREND_HOLD",
+            "coins": [
+              "BTC",
+              "ETH"
+            ],
+            "sides": {
+              "UP": "LONG"
+            },
+            "rules": {
+              "stop_atr": 3.0,
+              "targets_r": [
+                2,
+                4,
+                8
+              ],
+              "minimum_net_reward": 1.5,
+              "maximum_hours": 2160
+            }
+          },
+          {
+            "name": "下跌時分批買",
+            "kind": "VALUE_LADDER",
+            "coins": [
+              "BTC",
+              "ETH"
+            ],
+            "sides": {
+              "DOWN": "LONG"
+            },
+            "rules": {
+              "average_hours": 168,
+              "distance_atr": 6.0,
+              "steps_atr": [
+                2.0,
+                5.0,
+                8.0
+              ],
+              "stop_atr": 12.0,
+              "order_hours": 72,
+              "minimum_net_reward": 0.7,
+              "maximum_hours": 336
+            }
+          },
+          {
+            "name": "盤整網格",
+            "kind": "GRID",
+            "coins": [
+              "BTC",
+              "ETH",
+              "SOL",
+              "ZEC",
+              "ADA",
+              "BNB",
+              "LTC",
+              "XRP",
+              "ONDO",
+              "NEAR",
+              "QNT",
+              "ICP",
+              "DOGE",
+              "AAVE",
+              "UNI",
+              "LINK",
+              "AVAX",
+              "DOT",
+              "SUI",
+              "HBAR"
+            ],
+            "sides": {
+              "MIXED": "LONG"
+            },
+            "rules": {
+              "range_bars": 60,
+              "middle_band": 0.2,
+              "step_atr": 1.0,
+              "fewest_steps": 4,
+              "most_steps": 10,
+              "step_costs": 4,
+              "maximum_hours": 336
+            }
+          }
+        ]
+      },
+      "knowledge": {
+        "uses": {
+          "indicator.atr": [
+            "RISK",
+            "EXIT"
+          ],
+          "indicator.ema": [
+            "REGIME"
+          ],
+          "note.price_tick": [
+            "TESTING"
+          ],
+          "note.bar_path": [
+            "TESTING"
+          ],
+          "note.loss_budget": [
+            "RISK"
+          ],
+          "note.limit_life": [
+            "TESTING"
+          ],
+          "note.habit_two_hands": [
+            "RISK"
+          ],
+          "note.grid_inventory": [
+            "RISK"
+          ],
+          "indicator.fibonacci_retracement": [
+            "ENTRY",
+            "EXIT"
+          ]
+        },
+        "counterexamples": [
+          "strategy.range_bounce"
+        ],
+        "private": [
+          "只買 1 美元以下的山寨幣，不買平台幣。把最近 80 天的高點到低點分成幾條線，在最低那條線以下先買一半。",
+          "碰過第二條線又跌回來，才買另一半。賺到 0.618、0.786 和 1 的位置各賣三分之一。",
+          "收盤連續兩天各跌破一條線，就全部賣掉。",
+          "比特幣和以太幣大跌後，第一次站上關鍵線不買，第二次站上才買。",
+          "放空不追，等反彈後再跌破前低。到目標的 0.786 先出四分之三，收盤站回就認錯。",
+          "行情方向不明才開網格，出現上漲或下跌趨勢就不再補單。轉成下跌時全部出場。",
+          "網格從最近 10 天的前低到前高，價格在中間附近才開。波動大的幣格子少一點。",
+          "每一格賺的至少是來回成本的兩倍。跌破前低再多半格就整組停損。",
+          "長線只做比特幣和以太幣，上漲途中分三次賣。",
+          "轉成下跌時長線全部出場；跌得離一週平均很遠，才分三張單慢慢買。"
+        ],
+        "written_as": {
+          "indicator.atr": [
+            "Side.atr"
+          ],
+          "indicator.ema": [
+            "Coin.situation"
+          ],
+          "note.price_tick": [
+            "Coin.toward_entry"
+          ],
+          "note.bar_path": [
+            "Account.during"
+          ],
+          "note.loss_budget": [
+            "Account.accept"
+          ],
+          "note.limit_life": [
+            "Account.fill_orders"
+          ],
+          "note.habit_two_hands": [
+            "TrendHold.hour_plan",
+            "Grid.hour_plan"
+          ],
+          "note.grid_inventory": [
+            "Account.fill_ladder",
+            "Account.add"
+          ],
+          "行情方向不明才開網格，出現上漲或下跌趨勢就不再補單。轉成下跌時全部出場。": [
+            "Grid.keeps_waiting",
+            "Grid.manage"
+          ],
+          "網格從最近 10 天的前低到前高，價格在中間附近才開。波動大的幣格子少一點。": [
+            "Grid.hour_plan"
+          ],
+          "每一格賺的至少是來回成本的兩倍。跌破前低再多半格就整組停損。": [
+            "Grid.hour_plan"
+          ],
+          "長線只做比特幣和以太幣，上漲途中分三次賣。": [
+            "TrendHold.hour_plan",
+            "Playbook.plans"
+          ],
+          "轉成下跌時長線全部出場；跌得離一週平均很遠，才分三張單慢慢買。": [
+            "TrendHold.manage",
+            "ValueLadder.hour_plan"
+          ],
+          "indicator.fibonacci_retracement": [
+            "RatioLadder.levels",
+            "SecondBreak.hour_plan"
+          ],
+          "只買 1 美元以下的山寨幣，不買平台幣。把最近 80 天的高點到低點分成幾條線，在最低那條線以下先買一半。": [
+            "RatioLadder.hour_plan"
+          ],
+          "碰過第二條線又跌回來，才買另一半。賺到 0.618、0.786 和 1 的位置各賣三分之一。": [
+            "RatioLadder.hour_plan"
+          ],
+          "收盤連續兩天各跌破一條線，就全部賣掉。": [
+            "RatioLadder.manage"
+          ],
+          "比特幣和以太幣大跌後，第一次站上關鍵線不買，第二次站上才買。": [
+            "SecondBreak.hour_plan"
+          ],
+          "放空不追，等反彈後再跌破前低。到目標的 0.786 先出四分之三，收盤站回就認錯。": [
+            "SplitShort.hour_plan",
+            "SplitShort.manage"
+          ]
+        },
+        "not_written": [
+          {
+            "method": "黑天鵝抄底",
+            "reason": "他主張不設停損，和每筆都要有停損衝突，只記錄"
+          },
+          {
+            "method": "獲利後加碼",
+            "reason": "0.618 加碼、停損也放 0.618，說法互相衝突，沒看到圖不能寫"
+          },
+          {
+            "method": "淨利幣留下的部分不設停損",
+            "reason": "和每筆都要有停損衝突，改用分批賣出"
+          },
+          {
+            "method": "頭肩、三角、等幅這些型態",
+            "reason": "畫線規則還沒寫清楚"
+          },
+          {
+            "method": "十大指標投票、九轉完整數法",
+            "reason": "原頁讀不到，或在付費課程"
+          },
+          {
+            "method": "資金八成長線、兩成短線",
+            "reason": "每位都要遵守同樣的風險上限，所以沒有照搬"
+          }
+        ],
+        "sha256": {
+          "indicator.atr": "c5bc3c8bf8036e86d83831ad24fec34a62129eb7082313a7c4df17e8944c1dbd",
+          "indicator.ema": "fa5a0b55b4aa4c08b632385dc014757781f30b8c75aac9faaee45b9d7359ec1a",
+          "indicator.fibonacci_retracement": "cbb197498aa26fbf141a32bec1cc238670d0aab8611b1f4557700fbc957a6e7a",
+          "note.bar_path": "aecacb641bac67135c3a2287a9a8a352fbe3623990e032c674842e851bcdc58a",
+          "note.grid_inventory": "396ae851728897df806af8ebd07674a14cc1d6c6d659ee99d927ad85b3f04bcf",
+          "note.habit_two_hands": "912b08e354ba0754aa34303974025184fb28e388abbeabda797447d5e615bc25",
+          "note.limit_life": "db374a9f4429c9f69313d5ef8ee81ac5cf9b78ecc0fa8b7aa5ec13dcc2d4f941",
+          "note.loss_budget": "dbf0e5a77ef670ff56cbe4ffc1ec4dfecd28a98279cdb5d8c24a0d1923447a56",
+          "note.price_tick": "ec4fa167ffba9eb4d7839854f9f598092c5d6724eb7b8714650e5a04f1d93dbd",
+          "strategy.range_bounce": "5a3cc0ba1ac3bb5b90d7ae50477e61cd5ff823bf16431538a1230e1fbdaf72fb"
+        }
+      }
+    },
+    {
       "id": "sam",
       "kind": "PLAYBOOK",
       "name": "兩手策略：大行情抱長線，盤整用網格",
@@ -920,12 +1287,8 @@
             "reason": "每位都要遵守同樣的風險上限，所以沒有照搬"
           },
           {
-            "method": "淨利幣",
-            "reason": "他本人有 2024 和 2026 兩種版本，要分開做，等直播讀完再加進新版"
-          },
-          {
-            "method": "斐波那契 0.618 到 0.5 之間買回檔",
-            "reason": "剛從直播讀到，要先看圖確認畫法，會放進新版"
+            "method": "2026 年的新打法",
+            "reason": "寫在 Sam 的 2026 年新版，兩版並排比較"
           }
         ],
         "sha256": {
@@ -1700,5 +2063,6 @@
     "BONK": 1e-09,
     "ENSO": 0.0001
   },
-  "knowledge_commit": "33c8ea4d89cb1ea5d581c92be3a3970077ccb724"
+  "knowledge_commit": "33c8ea4d89cb1ea5d581c92be3a3970077ccb724",
+  "authority_note": "The owner approved the training of one analyst in research/receipts/2027-01-02-research-seven-v0-4-authority.json. No other analyst learns from prices, and no choice is made by results."
 }

@@ -3,11 +3,6 @@ name: Fed liquidity V0.1
 # committed history. The hourly analysts add the newest week themselves.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/fed-liquidity-v0-1.yml
-      - scripts/run_fed_liquidity_v0_1.py
-      - src/crypto_autopilot/research/analyst_seven_liquidity_v0_1.py
 permissions: {}
 concurrency:
   group: fed-liquidity-v0-1-${{ github.ref }}

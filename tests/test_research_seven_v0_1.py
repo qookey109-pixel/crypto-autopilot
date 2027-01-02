@@ -220,7 +220,7 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
         assert grid or all(
             trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
     sides = {trade["side"] for trade in late["closed"]}
-    assert sides == {"LONG"} if grid else sides <= {"LONG", "SHORT"} and "LONG" in sides
+    assert sides == {"LONG"} if name in ("sam", "sam-once", "hayes") else sides <= {"LONG", "SHORT"} and "LONG" in sides
 
 
 def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, monkeypatch) -> None:
@@ -844,3 +844,74 @@ def test_the_page_names_the_liquidity_that_was_public() -> None:
     shown = contest.liquidity_now(ENTRIES["hayes"], fed.Liquidity(weeks), weeks[20]["published_ms"])
     assert shown == {"state": "RISING", "publishedMs": weeks[20]["published_ms"], "changePct": 2.63}
     assert contest.liquidity_now(ENTRIES["hayes"], fed.Liquidity([]), START)["state"] is None
+
+
+def days(*rows) -> list[tuple]:
+    return [bar for row in rows for bar in one_day(*row)]
+
+
+def slide(first: float, last: float, count: int, wide=0.5) -> list[tuple]:
+    """Days that move evenly from one price to another."""
+    step = (last - first) / count
+    return [(first + i * step, max(first + i * step, first + (i + 1) * step) + wide,
+             min(first + i * step, first + (i + 1) * step) - wide, first + (i + 1) * step)
+            for i in range(count)]
+
+
+def ratio(number: int, *rows, tick=0.001, scale=0.001) -> list[seven.Plan]:
+    """The made-up prices are around 100, so they are divided to cost less than one dollar."""
+    small = [tuple(value * scale for value in row) for row in days(*rows, rows[-1])]
+    return found("RATIO_LADDER", method("sam-2026", number)["rules"], small, 1)
+
+
+def test_sam_buys_a_cheap_coin_near_the_bottom_of_its_range(monkeypatch) -> None:
+    monkeypatch.setitem(globals(), "coin", lambda rows, tick=0.00001: seven.Coin(
+        "X", traders.RunningSeries("X", candles(rows), ()), tick, 10**15))
+    fall = [*[(150, 151, 149, 150)] * 9, (150, 200.5, 149, 200), *slide(200, 100.5, 70)]
+    calm = [(100.5, 104, 101, 103)] * 3
+    plan = ratio(0, *fall, *calm)[0]
+    low, width = 0.1, 0.1005
+    assert plan.risk_scale == 0.5 and plan.parts[0].stop == pytest.approx(low - 0.00001)
+    assert [part.target for part in plan.parts] == pytest.approx(
+        [low + share * width for share in (0.618, 0.786, 1.0)], abs=2e-5)
+    # The second purchase waits until the price touched the second line and came back.
+    assert ratio(1, *fall, *calm) == []
+    back = [*fall, *calm, (103, 140, 102, 120)]
+    assert all(plan.at_ms <= FIRST + len(fall + calm) * DAY for plan in ratio(0, *back))
+    again = [plan for plan in ratio(1, *back, (120, 121, 110, 112))]
+    assert again and again[0].parts[0].stop == pytest.approx(
+        low + 0.382 * 0.236 * width - 0.00001, abs=2e-5)
+    # A dear coin and a platform coin are left alone.
+    assert [*found("RATIO_LADDER", method("sam-2026", 0)["rules"], days(*fall, *calm, calm[-1]), 1)] == []
+
+
+def test_sam_ignores_the_first_break_and_buys_the_second() -> None:
+    rules = method("sam-2026", 2)["rules"]
+    fall = [*[(200, 201, 199, 200)] * 40, (200, 210, 199, 200), *slide(200, 100.5, 40)]
+    line = 100 + 0.382 * 110
+    up = [(100.5, 120, 100.2, 118), (118, 146, 117, 145), (145, 146, 130, 132)]
+    second = (132, 147, 131, 146)
+    assert found("SECOND_BREAK", rules, days(*fall, *up, up[-1]), 1) == []
+    plans = found("SECOND_BREAK", rules, days(*fall, *up, second, second), 1)
+    assert len(plans) == 1 and 145 > line
+    assert plans[0].parts[0].stop == pytest.approx(100 + 0.236 * 110 - 0.1)
+    assert [part.target for part in plans[0].parts] == pytest.approx([186.4, 210], abs=0.11)
+
+
+def test_sam_sells_short_after_a_bounce_and_buys_back_in_two_parts() -> None:
+    rules = method("sam-2026", 4)["rules"]
+    rows = [*[(120, 121, 119, 120)] * 20, *slide(120, 101, 5), (101, 102, 100, 101.5),
+            *slide(101.5, 112, 4), (112, 113, 111, 112), *slide(112, 101, 4)]
+    down = (101, 101.5, 98, 99)
+
+    def sells(*more) -> list[seven.Plan]:
+        analyst = seven.KINDS["SPLIT_SHORT"](rules, COST)
+        return list(analyst.plans(coin(days(*rows, *more, (99,) * 4)), FIRST))
+    plan, = sells(down)
+    top = 113
+    assert plan.side == -1 and [part.stop for part in plan.parts] == pytest.approx([top + 0.1] * 2)
+    assert [part.share for part in plan.parts] == pytest.approx([0.75, 0.25])
+    near, whole = (part.target for part in plan.parts)
+    assert near == pytest.approx(100 - 0.786 * 13, abs=0.11) and whole == pytest.approx(87, abs=0.11)
+    # Without a close below the earlier low nothing is sold.
+    assert sells((101, 101.5, 98, 100.5)) == []

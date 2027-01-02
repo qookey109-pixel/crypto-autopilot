@@ -1,13 +1,8 @@
 name: Analyst seven training V0.1
 # Trains the trees of one analyst on public Binance history before the closed year. A change of
-# the settings is a new version, so this runs by hand or for a pull request that changes them.
+# the settings is a new version, so this runs by hand only.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/analyst-seven-training-v0-1.yml
-      - config/analyst_seven_training_v0_1.json
-      - scripts/train_analyst_seven_model_v0_1.py
 permissions: {}
 concurrency:
   group: analyst-seven-training-v0-1-${{ github.ref }}

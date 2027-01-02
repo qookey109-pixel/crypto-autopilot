@@ -10,7 +10,7 @@ const TRADER_EXITS = {
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天",
   losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變",
-  liquidity_fell: "美元被抽走，全部賣出"
+  liquidity_fell: "美元被抽走，全部賣出", lost_two_lines: "連破兩條線，全部賣出", break_failed: "跌破後又站回，認錯出場"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
@@ -222,7 +222,7 @@ function chooseTrade(place, { scroll = false } = {}) {
 function renderTraderDetail() {
   const { data, id } = traderView;
   const row = traderRows(data).find(item => item.id === id);
-  followAnalyst(id.replace(/-(full|once)$/, "")); // Every version of an analyst has the same knowledge.
+  followAnalyst(id.replace(/-(full|once|2026)$/, "")); // Every version of an analyst has the same knowledge.
   const control = row === data.control;
   const person = traderPerson(row);
   document.getElementById("trader-name").textContent = person ? `${person[0]}：${row.name}` : row.name;
