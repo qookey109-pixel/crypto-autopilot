@@ -293,3 +293,22 @@ def test_every_step_that_talks_to_github_has_the_token() -> None:
         word in step for word in ("git push", "ls-remote", "gh run download"))]
     assert len(talking) == 3
     assert all("GH_TOKEN: ${{ github.token }}" in step for step in talking)
+
+
+def test_a_ladder_counts_against_the_risk_of_all_its_shares():
+    # Of three equal shares only the first is filled before the target.
+    part = [seven.Part(1 / 3, 90.0, 102.0, limit) for limit in (100.0, 98.0, 96.0)]
+    plan = seven.Plan(FIRST, "X", 1, tuple(part), FIRST + DAY, 0.0, limit=100.0,
+                      expires_ms=FIRST + DAY)
+    rows = [(101.0, 101.0, 99.0, 101.0, 1e9), (101.0, 103.0, 101.0, 102.0, 1e9)] * 48
+    item = seven.Coin("X", traders.RunningSeries("X", tuple(
+        Candle(FIRST + i * STEP, *row) for i, row in enumerate(rows)), ()), 0.01, END)
+    analyst = seven.load_analyst(ENTRIES["brandt"], LIVE)
+    account = check.HistoryAccount(analyst, {"X": item}, LIVE["limits_per_account"],
+                                   {"X": check.FREE_SIZES}, 10_000.0)
+    account.orders["X"] = seven.Order(plan, [1.0] * 3, 98.0, 0.0, sizes=(1.0,) * 3)
+    for bar in item.candles:
+        account.step(bar.time_ms, ())
+    (trade,) = account.closed
+    whole = sum(p.limit - 90 + 0.001 * (p.limit + 90) for p in part)
+    assert trade["riskUsd"] == pytest.approx(whole)

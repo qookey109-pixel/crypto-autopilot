@@ -226,8 +226,8 @@ class HistoryAccount(seven.Account):
     """The same account. It also closes what an exchange stopped trading."""
 
     def row(self, position: seven.Position) -> dict[str, Any]:
-        return {**super().row(position), "riskUsd": position.risk_usd,
-                "order": position.plan.order}
+        return {**super().row(position), "order": position.plan.order,
+                "riskUsd": position.risk_usd}
 
     def leave_gone(self, at_ms: int, last: int) -> None:
         for name in sorted({*self.held, *self.orders}):
