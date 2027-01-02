@@ -12,6 +12,8 @@ import pytest
 
 from crypto_autopilot.backtest import FundingPoint
 from crypto_autopilot.models import Candle
+from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
+from crypto_autopilot.research import analyst_seven_model_v0_1 as model
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research import pionex_all_coin_evaluation_v0_1 as panel
 from crypto_autopilot.research import pionex_all_coin_sources_v0_1 as sources
@@ -40,6 +42,9 @@ def piece(name: str, seed: int, days: int = 99) -> check.Piece:
     return check.Piece(name, FIRST, bars, funding, 0.01, months)
 
 
+FACTS = {"liquidity": fed.Liquidity([{
+    "published_ms": FIRST + (i * 7 - 200) * DAY, "reverse_repos": 0, "treasury_account": 0,
+    "total_assets": round(7_000_000 * 1.002 ** min(i, 40))} for i in range(60)])}
 NAMES = ["BTC", "ETH", "SOL", "XRP", "ADA", "DOGE"]
 PIECES = [piece(name, seed) for seed, name in enumerate(NAMES)]
 
@@ -51,30 +56,78 @@ def live_config() -> dict:
             "order_rules": {"coins": dict.fromkeys(NAMES, check.FREE_SIZES)}}
 
 
-@pytest.mark.parametrize("name", list(ENTRIES))
-def test_the_check_trades_exactly_like_the_live_engine(name):
-    entry, config = loose(name), live_config()
+def monthly(plans):
+    return lambda month: [(index, plan) for index, plan in plans
+                          if panel.month_start(plan.at_ms) == month]
+
+
+def assert_same_as_live(entry: dict) -> list[dict]:
+    config = live_config()
     series = {p.name: traders.RunningSeries(p.name, p.coin().candles, p.funding) for p in PIECES}
-    expected = seven.simulate(entry, series, config)
-    plans = [item for month in check.months_between(START, END) for item in check.month_plans(
-        [entry], PIECES, month, cost=0.001, lookback_days=400, coins=100)[entry["id"]]]
-    account, days = check.replay(
-        entry, plans, check.Lanes(lambda index, _: PIECES[index].coin(), 9), config=config,
-        cost=0.001, start_ms=START, end_ms=END)
+    expected = seven.simulate(entry, series, config, FACTS)
+    # The check makes the orders of each method apart and joins them again for the account.
+    singles, plans = check.single_methods([entry]), []
+    for month in check.months_between(START, END):
+        found = check.month_plans(list(singles.values()), PIECES, month, cost=0.001,
+                                  lookback_days=400, coins=100, facts=FACTS)
+        plans += [(index, replace(plan, order=method["order"])) for method in check.methods(entry)
+                  for index, plan in found[method["ruleId"]]]
+    longest = (seven.horizon_hours(entry) // 24 + 3) * DAY
+
+    def window(index: int, month: int) -> seven.Coin:
+        return PIECES[index].coin(0, check.next_month(month) + longest)
+    account, days = check.replay(entry, monthly(plans), check.Lanes(window, 9), config=config,
+                                 cost=0.001, start_ms=START, end_ms=END, facts=FACTS)
     keys = ("coin", "side", "enteredAtMs", "entryPrice", "netPnlUsd", "r", "exits")
     closed = [t for t in account.closed if t["exitReason"] != "end_of_history"]
-    wanted = expected["closed"]
     assert sorted([[t[k] for k in keys] for t in closed], key=str) == sorted(
-        [[t[k] for k in keys] for t in wanted], key=str)
-    assert [round(value, 4) for value in days] == [
-        day["equityUsd"] for day in expected["days"]]
+        [[t[k] for k in keys] for t in expected["closed"]], key=str)
+    assert [round(value, 4) for value in days] == [day["equityUsd"] for day in expected["days"]]
     assert account.placed == expected["ordersPlaced"]
+    return closed
+
+
+@pytest.mark.parametrize("name", list(ENTRIES))
+def test_the_check_trades_exactly_like_the_live_engine(name):
+    assert_same_as_live(loose(name))
+
+
+def test_orders_that_follow_each_other_for_weeks_keep_their_candles(monkeypatch):
+    tree = {"signal": [0], "threshold": [0.0], "left": [-1], "right": [-2], "value": [0.5, 0.3]}
+    forests = {name: model.Forest.of([tree]) for name in model.TARGETS}
+    monkeypatch.setattr(model, "load_models", lambda *_: model.Models((FIRST,), (forests,)))
+    rules = {"model": "", "model_sha256": "", "largest_coins": 1, "distance": 0.5,
+             "stop_ranges": 2.0, "hold_bars": 4, "minimum_expected_r": 0.1, "maximum_hours": 2}
+    found = assert_same_as_live({"id": "m", "name": "m", "kind": "MODEL_ORDERS",
+                                 "inspired_by": "m", "rules": rules})
+    # Orders still trade at the end of the second month, in the one coin with the most turnover.
+    assert found[-1]["enteredAtMs"] > END - DAY and len({t["coin"] for t in found}) == 1
+
+
+def test_a_model_never_saw_the_year_that_it_is_checked_on(monkeypatch):
+    singles = check.single_methods(LIVE["analysts"])
+    script.check_models(CONFIG, singles)
+    stored = script.load("config/analyst_seven_model_v0_1.json")
+    stored["trainings"][1]["train_end_exclusive_utc"] = "2022-08-01T00:00:00Z"
+    monkeypatch.setattr(script, "load", lambda path: stored)
+    with pytest.raises(Exception, match="has seen the years"):
+        script.check_models(CONFIG, singles)
+
+
+def test_accounts_that_share_a_rule_share_its_result():
+    singles = check.single_methods(LIVE["analysts"])
+    assert sum(len(one["accounts"]) for one in singles.values()) == sum(
+        len(check.methods(entry)) for entry in LIVE["analysts"])
+    used = {name for one in singles.values() for name in one["accounts"]}
+    assert used == {entry["id"] for entry in LIVE["analysts"]}
+    assert all("liquidity" in one["rules"] for one in singles.values()
+               if one["kind"] == "LIQUIDITY_PLAYBOOK")
 
 
 def test_the_examples_above_contain_trades():
     config, series = live_config(), {
         p.name: traders.RunningSeries(p.name, p.coin().candles, p.funding) for p in PIECES}
-    traded = [name for name in ENTRIES if seven.simulate(loose(name), series, config)["closed"]]
+    traded = [name for name in ENTRIES if seven.simulate(loose(name), series, config, FACTS)["closed"]]
     assert len(traded) >= 6, traded
 
 
@@ -126,7 +179,7 @@ def test_a_coin_that_disappears_is_sold_at_its_last_price():
     plan = seven.Plan(at, "XRP", 1, (seven.Part(0.5, price / 2, price * 2),) * 2,
                       leaves_ms=at + 30 * DAY, rank=1)
     account, days = check.replay(
-        entry, [(0, plan)], check.Lanes(lambda *_: gone.coin(), 1), config=live_config(),
+        entry, monthly([(0, plan)]), check.Lanes(lambda *_: gone.coin(), 1), config=live_config(),
         cost=0.001, start_ms=START, end_ms=END)
     trade, = account.closed
     assert trade["exitReason"] == "no_longer_traded"
@@ -146,7 +199,7 @@ def test_two_methods_in_one_coin_both_end_with_their_coin():
         loaded.append(month)
         return gone.coin()
     account, _ = check.replay(
-        entry, [(0, plan) for plan in plans], check.Lanes(load, 9), config=live_config(),
+        entry, monthly([(0, plan) for plan in plans]), check.Lanes(load, 9), config=live_config(),
         cost=0.001, start_ms=START, end_ms=END)
     assert [t["exitReason"] for t in account.closed] == ["no_longer_traded"] * 2
     assert [t["enteredAtMs"] for t in account.closed] == [first, second]
@@ -193,10 +246,20 @@ def test_more_tries_make_the_strict_check_harder():
 
 def test_nothing_runs_before_all_seven_are_ready(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(script, "fetch_published", lambda url: pytest.fail("no download"))
+    fewer = {**LIVE, "analysts": [e for e in LIVE["analysts"] if e["inspired_by"] != "GCR"]}
+    monkeypatch.setattr(script.live, "load_config", lambda: fewer)
     monkeypatch.setattr(sys, "argv", ["x", "--earlier", str(tmp_path), "--output", str(tmp_path)])
     script.main()
-    assert json.loads(capsys.readouterr().out)["status"] == "WAITING"
-    assert not any(value for value in CONFIG["authority"].values())
+    assert json.loads(capsys.readouterr().out) == {"status": "WAITING", "missing": ["GCR"]}
+    assert [name for name, value in CONFIG["authority"].items() if value] == ["execution_authorized"]
+
+
+def test_a_stored_result_is_not_calculated_again(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(script, "fetch_published", lambda url: pytest.fail("no download"))
+    (tmp_path / f"{script.result_id(CONFIG, LIVE)}.json").write_text("{}")
+    monkeypatch.setattr(sys, "argv", ["x", "--earlier", str(tmp_path), "--output", str(tmp_path)])
+    script.main()
+    assert json.loads(capsys.readouterr().out)["status"] == "ALREADY_DONE"
 
 
 def test_the_identity_follows_the_rules_and_not_the_switch():
@@ -215,9 +278,9 @@ def test_the_whole_check_runs_on_made_up_prices():
         "recent_start_utc": "2021-04-01T00:00:00Z", "end_exclusive_utc": "2021-04-10T00:00:00Z",
         "year_boundaries_utc": ["2021-03-01T00:00:00Z", "2021-04-10T00:00:00Z"]}
     live = {**LIVE, "analysts": [loose(name) for name in ENTRIES]}
-    report = script.evaluate(config, live, PIECES, ["an-older-rule"], workers=2)
+    report = script.evaluate(config, live, PIECES, ["an-older-rule"], workers=2, facts=FACTS)
     json.dumps(report, allow_nan=False)
     assert set(report["accounts"]) == set(ENTRIES)
     assert sum(method["all"]["trades"] for method in report["methods"]) > 0
     assert report["tries"]["rules"] == len({m["ruleId"] for m in report["methods"]}) + 1
-    assert report == script.evaluate(config, live, PIECES, ["an-older-rule"], workers=1)
+    assert report == script.evaluate(config, live, PIECES, ["an-older-rule"], workers=1, facts=FACTS)

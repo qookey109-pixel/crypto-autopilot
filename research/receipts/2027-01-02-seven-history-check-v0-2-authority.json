@@ -1,0 +1,22 @@
+{
+  "schema": "qookey-seven-history-check-authority-v0.2",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-seven-history-check-v0-1-authority.json",
+  "config": "config/seven_history_check_v0_1.json",
+  "owner_messages": [
+    {
+      "at_utc": "2027-01-02T01:30:47Z",
+      "text": "用幣安歷史  但我要你知道一點 歷史會賠的 現在不一定會賠"
+    },
+    {
+      "at_utc": "2027-01-02T01:33:15Z",
+      "text": "等等 你不等 七位分析師 做好 再跑幣安嗎？"
+    }
+  ],
+  "reading": "The owner asked for the check on Binance history and wanted it to wait until all seven analysts were finished. Their rules are final in commit 66ae41fe8487ff97c84e89885275cc672b8600cf, so the check is switched on.",
+  "authorized": "One hosted run for each version of the rules, on public Binance archives before 2025-08-01.",
+  "model_note": "The trees of richmanbtc were trained once for each year of the check, and each training ended 31 days before its year. The runner verifies this. Nothing is trained here.",
+  "not_authorized": "As in the receipt that this one extends.",
+  "monthly_budget_usd": 0
+}

@@ -1,8 +1,8 @@
 {
   "schema": "qookey-seven-history-check-v0.1",
   "status_date": "2027-01-02",
-  "status": "PREPARED_WAITING_FOR_ALL_SEVEN",
-  "authority_receipt": "research/receipts/2027-01-02-seven-history-check-v0-1-authority.json",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "authority_receipt": "research/receipts/2027-01-02-seven-history-check-v0-2-authority.json",
   "purpose": "Show in which market situations each method of the seven analysts earned or lost money on Binance history, and where the past holds too few trades to say so.",
   "written_before_any_result": "On 2027-01-02, before any rule of the seven was run on past prices. The numbers below are not changed after a result. A changed number needs a new version, and every rule tried stays counted.",
   "analysts_config": "config/research_seven_v0_1.json",
@@ -59,6 +59,11 @@
     "earned": "The average trade stays above zero in 95 percent of the draws of whole months. Lost is the mirror of it. Everything between is unclear, and fewer trades or months are too few.",
     "tries": "Six situations for every rule ever run here. The stricter check divides the tail by that number."
   },
+  "accounts": {
+    "methods": "Every different rule trades alone once, with the common sizes. What it earns for each unit of risk does not depend on the size of an account.",
+    "analysts": "Every account of the live analysts runs as it is, loans and smaller sizes after losses included. The seven main accounts are compared, and the others show what the sizes and the loans change.",
+    "names": "1000PEPE of Binance is called PEPE, so that the rules know the coin. A coin without a known liquidation rate borrows nothing."
+  },
   "controls": {
     "bitcoin": "Bought at the start of the check period with the same money and held, costs and funding included",
     "no_trade": "0 percent",
@@ -68,11 +73,12 @@
   "known_limits": [
     "These years were used by earlier tests of other ideas, and their large moves are public knowledge. They are no proof for the future.",
     "Each trade may take 0.1 percent of the volume of a candle. Binance has more volume than Pionex, so fills are easier here.",
+    "Liquidation rates are those of Pionex in 2027. Earlier ones are not known.",
     "A coin that disappears is sold at its last price. A coin month without valid files is a gap, and an open trade ends there."
   ],
   "result_branch": "seven-history-check-v0-1",
   "authority": {
-    "execution_authorized": false,
+    "execution_authorized": true,
     "strategy_validation": false,
     "strategy_registration": false,
     "strategy_promotion": false,
