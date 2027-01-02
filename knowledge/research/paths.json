@@ -3561,6 +3561,41 @@
           "topic": "call_ledger",
           "evidence": "definition",
           "invalid_if": "只收錄說中的發言，或等結果出來才決定期限和目標。"
+        },
+        {
+          "topic": "habit_level_wear",
+          "evidence": "hypothesis",
+          "invalid_if": "等價格跌破後才回頭數測試次數，或把連續幾根碰到同一價位算成好幾次。"
+        },
+        {
+          "topic": "habit_late_retest",
+          "evidence": "hypothesis",
+          "invalid_if": "只比較有回測的突破，或看完結果才選分界時間。"
+        },
+        {
+          "topic": "habit_quiet_box",
+          "evidence": "hypothesis",
+          "invalid_if": "把兩次訪談的數字混在一起，或挑事後最賺的緩衝幅度。"
+        },
+        {
+          "topic": "habit_cover_most",
+          "evidence": "hypothesis",
+          "invalid_if": "看到反彈後才把目標改近，讓每一筆都像是賺到八成。"
+        },
+        {
+          "topic": "habit_divergence_trim",
+          "evidence": "hypothesis",
+          "invalid_if": "用事後才看得出來的高點標記背離，再用高點的價格當成出場價。"
+        },
+        {
+          "topic": "habit_losing_shrink",
+          "evidence": "hypothesis",
+          "invalid_if": "只看連虧那一段，沒有算之後少賺的部分。"
+        },
+        {
+          "topic": "habit_extreme_basis",
+          "evidence": "hypothesis",
+          "invalid_if": "用最大溢價那一天當進場點，或忽略溢價擴大時合約那邊要補的保證金。"
         }
       ]
     },

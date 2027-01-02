@@ -6,7 +6,7 @@
 
 [真實市場案例庫](cases.md) · [策略失敗資料庫](reviews.md) · [知識關聯資料庫](relations.md)
 
-共 659 筆研究條目。65 個主題收錄 606 筆，另有 53 筆基本條目。
+共 666 筆研究條目。65 個主題收錄 613 筆，另有 53 筆基本條目。
 
 每筆可查方法、算例、核對方式、判讀限制與來源。公開案例的事件有原始出處，教學算例採假設數字。既有研究維持原判定。
 
@@ -77,7 +77,7 @@
 - [幣種分類與連動](#path-coin_classes)（3 筆）
 - [詐騙與授權風險](#path-scam_check)（3 筆）
 - [免費資料從哪裡來](#path-free_data)（4 筆）
-- [交易者常用的進出場習慣](#path-trade_habits)（11 筆）
+- [交易者常用的進出場習慣](#path-trade_habits)（18 筆）
 - [其他淘汰的做法](#path-rejected_ideas)（10 筆）
 - [基本條目](#path-basics)（53 筆）
 
@@ -1506,6 +1506,13 @@
 - [單邊行情時，兩邊掛單為什麼只成交一邊？](execution.md#note-habit_one_side)　待驗證假說
 - [翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？](risk.md#note-habit_net_coins)　待驗證假說
 - [交易者公開說的預測，怎麼算準不準？](validation.md#note-call_ledger)　定義與計算
+- [同一個支撐被測試越多次，會越強還是越弱？](market.md#note-habit_level_wear)　待驗證假說
+- [突破後多久才回測，會影響勝率嗎？](execution.md#note-habit_late_retest)　待驗證假說
+- [Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？](market.md#note-habit_quiet_box)　待驗證假說
+- [空單已經賺到大部分跌幅，還要抱最後一段嗎？](risk.md#note-habit_cover_most)　待驗證假說
+- [指標和持倉方向相反時，先收一部分有用嗎？](risk.md#note-habit_divergence_trim)　待驗證假說
+- [連續虧損時把單筆風險調小，會改善結果嗎？](risk.md#note-habit_losing_shrink)　待驗證假說
+- [只在溢價極端時才收租，會比一直做好嗎？](risk.md#note-habit_extreme_basis)　待驗證假說
 
 [回主題目錄](#topics)
 

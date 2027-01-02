@@ -1617,6 +1617,42 @@
     "kol_hbs": {
       "name": "哈佛商學院｜跟著網紅買幣的報酬",
       "path": "https://www.library.hbs.edu/working-knowledge/when-celebrity-crypto-influencers-rake-in-cash-investors-lose-big"
+    },
+    "cred_levels": {
+      "name": "CryptoCred｜支撐壓力新版課程，影片摘要",
+      "path": "https://www.youtube.com/watch?v=j5pBnAiQz-c"
+    },
+    "cred_levels_old": {
+      "name": "CryptoCred｜支撐壓力早期課程，影片摘要",
+      "path": "https://www.youtube.com/watch?v=azB9Q_9MYsI"
+    },
+    "cred_entry": {
+      "name": "CryptoCred｜進場方式，影片摘要",
+      "path": "https://www.youtube.com/watch?v=7mnz-JxhHnk"
+    },
+    "cred_qa": {
+      "name": "CryptoCred｜問答 2018",
+      "path": "https://xamanap.medium.com/q-a-with-cryptocred-bbcc680ba713"
+    },
+    "brandt_2026": {
+      "name": "Peter Brandt｜訪談 2026",
+      "path": "https://chatwithtraders.com/episode/329-peter-brandt"
+    },
+    "brandt_2024": {
+      "name": "Peter Brandt｜訪談 2024",
+      "path": "https://www.tradingwithrayner.com/how-to-trade-for-a-living-with-peter-brandt/"
+    },
+    "brandt_2011": {
+      "name": "Peter Brandt｜訪談 2011",
+      "path": "https://www.peterlbrandt.com/wp-content/uploads/2017/05/03.16.2011-Mercenary-Traders-Interview-With-a-Trading-Legend-Pts-1-8.pdf"
+    },
+    "gcr_30": {
+      "name": "GCR 貼文三十則整理，轉述",
+      "path": "https://www.techflowpost.com/en-US/article/11871"
+    },
+    "mex_basis": {
+      "name": "BitMEX｜期貨溢價的波動，約 2017 年",
+      "path": "https://www.bitmex.com/blog/bitcoin-basis-volatility"
     }
   },
   "groups": [
@@ -3305,6 +3341,17 @@
             "rich_critic",
             "rich_qiita"
           ]
+        },
+        {
+          "id": "habit_late_retest",
+          "question": "突破後多久才回測，會影響勝率嗎？",
+          "method": "CryptoCred 說好的突破會很快離開，隔很久才第一次回測的價位，比一到三小時內就回測可靠。時間和離開的距離都要先換成數字。",
+          "example": "計算示例｜3 小時內就回測的 40 次中 16 次成功，是 40%。隔 24 小時以上的 25 次中 14 次成功，是 56%。",
+          "check": "沒有回來的突破也要記下來，不然會高估等回測的做法。時間分界在看資料前就固定。",
+          "refs": [
+            "cred_entry",
+            "cred_levels_old"
+          ]
         }
       ]
     },
@@ -4757,6 +4804,50 @@
           "refs": [
             "est_partial",
             "disp"
+          ]
+        },
+        {
+          "id": "habit_cover_most",
+          "question": "空單已經賺到大部分跌幅，還要抱最後一段嗎？",
+          "method": "GCR 的貼文整理提到，已經拿到預期跌幅的 70% 到 90%，就該重新考慮要不要為了剩下的一點繼續抱。內容是別人轉述。",
+          "example": "計算示例｜100 放空、目標 40。跌到 52 時賺 48，已經是預期的 80%。再抱下去最多多賺 12，反彈到 70 卻會少賺 18。",
+          "check": "目標價要在進場前寫好。和固定停利、移動停損用同一批空單比較，並計入資金費。",
+          "refs": [
+            "gcr_30",
+            "gcr_notes"
+          ]
+        },
+        {
+          "id": "habit_divergence_trim",
+          "question": "指標和持倉方向相反時，先收一部分有用嗎？",
+          "method": "CryptoCred 在問答中說，1 小時、4 小時或日線出現和持倉相反的背離，他會先收一部分。他沒有說收多少，所以比例要自己先訂。",
+          "example": "計算示例｜背離時賺 2 倍風險，先收三分之一。之後回到 1 倍出場，平均 1.33 倍，比不收的 1 倍好。若漲到 5 倍才出場，平均只有 4 倍。",
+          "check": "背離要等轉折確認後才算，確認晚了幾根就用那時的價格。大漲行情要分開統計。",
+          "refs": [
+            "cred_qa",
+            "indicator.rsi"
+          ]
+        },
+        {
+          "id": "habit_losing_shrink",
+          "question": "連續虧損時把單筆風險調小，會改善結果嗎？",
+          "method": "Peter Brandt 在 2011 年說，平常一筆約冒 1% 的風險，開始虧損後會降到 0.75%、0.5%，最低到 0.25%，開始賺錢後再放大。",
+          "example": "計算示例｜連虧 4 筆，固定 1% 約虧 3.94%。改成 1%、0.75%、0.5%、0.25%，約虧 2.48%。之後第一筆賺 3 倍風險，固定的賺回 3%，縮小的只賺回 0.75%。",
+          "check": "虧損會縮小，但賺回來也變慢。用整個帳戶的淨值和最大回落比較，不看勝率。什麼時候放大也要先寫好。",
+          "refs": [
+            "brandt_2011",
+            "risk"
+          ]
+        },
+        {
+          "id": "habit_extreme_basis",
+          "question": "只在溢價極端時才收租，會比一直做好嗎？",
+          "method": "BitMEX 約 2017 年的文章提到，可以在市場極度緊張時建立收租部位，等溢價恢復正常就平倉，不必抱到到期。文章沒有標作者，也不是明確的門檻規則。",
+          "example": "計算示例｜剩 30 天的期貨年化溢價 100%，價差約 8.22%。10 天後溢價降到 20%，剩 20 天的價差約 1.10%，扣成本前約賺 7.12%。",
+          "check": "專案測過挑時機做資金費率對沖，輸給一直對沖。新差別只有極端才做，要先固定門檻並算進沒有機會的日子。",
+          "refs": [
+            "mex_basis",
+            "funding"
           ]
         }
       ]
@@ -6839,6 +6930,29 @@
           "refs": [
             "gcr_notes",
             "context"
+          ]
+        },
+        {
+          "id": "habit_level_wear",
+          "question": "同一個支撐被測試越多次，會越強還是越弱？",
+          "method": "CryptoCred 在教學影片裡認為第一次測試最好，次數越多越弱，因為想買的人已經買完。先固定價位的寬度和兩次測試至少隔幾根，再依次數分組。",
+          "example": "計算示例｜第一次測試 50 次守住 30 次，守住率 60%。第三次以後 20 次守住 9 次，只有 45%。",
+          "check": "守住的定義要先寫好，例如 10 根內先漲 1 倍 ATR。和附近的普通價位比較，才知道支撐有沒有用。",
+          "refs": [
+            "cred_levels",
+            "cred_levels_old"
+          ]
+        },
+        {
+          "id": "habit_quiet_box",
+          "question": "Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？",
+          "method": "他 2026 年說喜歡 8 到 12 週，最長約 14 週，高低差約 15% 以內，14 日 ADX 低於約 12，突破上緣再加 30 日 ATR 的 50% 才買。2024 年說 8 到 16 週，加的幅度依長短從約 20% 到接近 100%。",
+          "example": "計算示例｜箱子 92 到 104，高低差約 13%，符合 15% 以內。30 日 ATR 是 3，買進停損單放在 104 加 1.5，也就是 105.5。",
+          "check": "和專案測過的日線突破比較，那些沒有箱子長度和安靜的條件，結果不合格。幣的歷史短，符合的次數可能很少。",
+          "refs": [
+            "brandt_2026",
+            "brandt_2024",
+            "chart_pattern.rectangle"
           ]
         }
       ]

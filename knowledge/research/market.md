@@ -3023,3 +3023,35 @@ GCR 的貼文整理提到，市場對消息的反應比消息本身重要。先�
 延伸查閱　[GCR 貼文整理，轉述](https://cryptonarratives.substack.com/p/compilation-of-the-best-gcr-nuggets) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
 相關紀錄　[法規預期與市場反應](relations.md#relations-news_expect)
+
+<a id="note-habit_level_wear"></a>
+
+## 同一個支撐被測試越多次，會越強還是越弱？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 在教學影片裡認為第一次測試最好，次數越多越弱，因為想買的人已經買完。先固定價位的寬度和兩次測試至少隔幾根，再依次數分組。
+
+> 計算示例｜第一次測試 50 次守住 30 次，守住率 60%。第三次以後 20 次守住 9 次，只有 45%。
+
+**核對方式**　守住的定義要先寫好，例如 10 根內先漲 1 倍 ATR。和附近的普通價位比較，才知道支撐有沒有用。
+
+**判讀限制**　等價格跌破後才回頭數測試次數，或把連續幾根碰到同一價位算成好幾次。
+
+延伸查閱　[CryptoCred｜支撐壓力新版課程，影片摘要](https://www.youtube.com/watch?v=j5pBnAiQz-c) · [CryptoCred｜支撐壓力早期課程，影片摘要](https://www.youtube.com/watch?v=azB9Q_9MYsI)
+
+<a id="note-habit_quiet_box"></a>
+
+## Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+他 2026 年說喜歡 8 到 12 週，最長約 14 週，高低差約 15% 以內，14 日 ADX 低於約 12，突破上緣再加 30 日 ATR 的 50% 才買。2024 年說 8 到 16 週，加的幅度依長短從約 20% 到接近 100%。
+
+> 計算示例｜箱子 92 到 104，高低差約 13%，符合 15% 以內。30 日 ATR 是 3，買進停損單放在 104 加 1.5，也就是 105.5。
+
+**核對方式**　和專案測過的日線突破比較，那些沒有箱子長度和安靜的條件，結果不合格。幣的歷史短，符合的次數可能很少。
+
+**判讀限制**　把兩次訪談的數字混在一起，或挑事後最賺的緩衝幅度。
+
+延伸查閱　[Peter Brandt｜訪談 2026](https://chatwithtraders.com/episode/329-peter-brandt) · [Peter Brandt｜訪談 2024](https://www.tradingwithrayner.com/how-to-trade-for-a-living-with-peter-brandt/) · [矩形（箱型）](../entries/chart_pattern/rectangle.md)
