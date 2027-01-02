@@ -64,7 +64,9 @@
     "miner_cost": ["DATA"],
     "coin_classes": ["RISK", "DATA"],
     "scam_check": ["RISK"],
-    "free_data": ["DATA"]
+    "free_data": ["DATA"],
+    "trade_habits": ["EXIT", "ENTRY"],
+    "rejected_ideas": ["TESTING"]
   },
   "tools": {
     "TREND": ["REGIME"],
@@ -349,10 +351,23 @@
         ],
         "note.equal_extremes": [
           "ENTRY"
+        ],
+        "note.habit_time_stop": [
+          "EXIT"
+        ],
+        "note.habit_no_retest": [
+          "ENTRY"
+        ],
+        "note.habit_clean_cross": [
+          "ENTRY"
+        ],
+        "note.habit_exit_regime": [
+          "EXIT"
         ]
       },
       "counterexamples": [
-        "strategy.failed_breakout"
+        "strategy.failed_breakout",
+        "note.rej_false_break"
       ]
     },
     "aoa": {
@@ -363,11 +378,16 @@
         ],
         "indicator.relative_volume": [
           "ENTRY"
+        ],
+        "note.habit_scale_against": [
+          "RISK"
         ]
       },
       "counterexamples": [
         "strategy.range_bounce",
-        "strategy.failed_breakout"
+        "strategy.failed_breakout",
+        "note.rej_meanrev",
+        "note.cluster_loss"
       ]
     },
     "brandt": {
@@ -393,10 +413,14 @@
         ],
         "chart_pattern.flag": [
           "ENTRY"
+        ],
+        "note.habit_weekend": [
+          "EXIT"
         ]
       },
       "counterexamples": [
-        "strategy.channel_breakout"
+        "strategy.channel_breakout",
+        "note.rej_breakout"
       ]
     },
     "sam": {
@@ -410,10 +434,14 @@
         ],
         "note.grid_lock": [
           "TESTING"
+        ],
+        "note.habit_two_hands": [
+          "RISK"
         ]
       },
       "counterexamples": [
-        "strategy.range_bounce"
+        "strategy.range_bounce",
+        "note.rej_false_break"
       ]
     },
     "hayes": {
@@ -433,9 +461,22 @@
         ],
         "note.carry_hard_gate": [
           "TESTING"
+        ],
+        "note.liq_units": [
+          "TESTING"
+        ],
+        "note.liq_release": [
+          "TESTING"
+        ],
+        "note.liq_direction": [
+          "REGIME"
         ]
       },
-      "counterexamples": []
+      "counterexamples": [
+        "note.rej_hedge_timing",
+        "note.cost_reversal",
+        "note.rej_rank_sides"
+      ]
     },
     "gcr": {
       "uses": {
@@ -451,9 +492,15 @@
         ],
         "note.unlock_liquidity": [
           "RISK"
+        ],
+        "note.habit_news_reaction": [
+          "ENTRY"
         ]
       },
-      "counterexamples": []
+      "counterexamples": [
+        "note.rej_new_short",
+        "note.rej_rank_sides"
+      ]
     },
     "richmanbtc": {
       "uses": {
@@ -465,9 +512,15 @@
         ],
         "note.side_regression": [
           "TESTING"
+        ],
+        "note.habit_one_side": [
+          "RISK"
         ]
       },
-      "counterexamples": []
+      "counterexamples": [
+        "note.regime_decay",
+        "note.model_paired_controls"
+      ]
     }
   }
 }

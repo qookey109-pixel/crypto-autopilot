@@ -488,6 +488,8 @@ Delta 描述標的微小變動時權利金的一階敏感度，Gamma 描述 Delt
 
 延伸查閱　[Bybit 自動減倉](https://www.bybit.com/zh-TW/help-center/article/Auto-Deleveraging-ADL) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
 
+相關紀錄　[2025-10-10　史上最大清算與平台內脫鉤](cases.md#cases-october_cascade)
+
 <a id="note-treasury_months"></a>
 
 ## 金庫資產能支應多久
@@ -1602,7 +1604,7 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 
 延伸查閱　[Kraken｜提領狀態定義](https://support.kraken.com/articles/360000382543-what-does-the-status-of-my-deposit-or-withdrawal-mean-) · [PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports)
 
-相關紀錄　[2022-11-09　FTX 信用危機與資產轉出](cases.md#cases-ftx_run) · [交易所負債與提款壓力](relations.md#relations-venue_run)
+相關紀錄　[2022-11-09　FTX 信用危機與資產轉出](cases.md#cases-ftx_run) · [2025-02-21　Bybit 冷錢包遭竊約 15 億美元](cases.md#cases-bybit_theft) · [交易所負債與提款壓力](relations.md#relations-venue_run)
 
 <a id="note-abuse_cash"></a>
 
@@ -1818,6 +1820,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 
 延伸查閱　[Catching Crypto Trends 論文](https://abarbon.com/papers/catching-crypto-trends) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
 
+相關紀錄　[大跌時的連動與加碼](relations.md#relations-crash_bets)
+
 <a id="note-trend_giveback"></a>
 
 ## 等量加碼會不會把獲利吐光？
@@ -1850,6 +1854,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 
 延伸查閱　[九種長度趨勢做法的規則摘要](https://www.cxoadvisory.com/technical-trading/crypto-asset-trend-following-strategies/) · [平均真實波幅](../entries/indicator/atr.md)
 
+相關紀錄　[九種長度合併後仍只在大漲時賺](reviews.md#reviews-rej_trend_nine)
+
 <a id="note-grid_outside"></a>
 
 ## 合約網格跌出下緣後會發生什麼？
@@ -1865,6 +1871,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　只看已配對的格子獲利，把買滿的庫存虧損放到一邊。
 
 延伸查閱　[派網｜全倉合約網格說明](https://intercom.help/pionex/en/articles/14616323-cross-margin-futures-grids-bot) · [OKX｜合約網格常見問題](https://www.okx.com/en-au/help/futures-grid-bot-faq)
+
+相關紀錄　[開網格條件與跌破下緣](relations.md#relations-grid_exit)
 
 <a id="note-grid_stop"></a>
 
@@ -1898,6 +1906,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 
 延伸查閱　[Keyrock｜一萬六千次代幣解鎖](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/) · [解鎖量與流通量](https://coinmarketcap.com/academy/article/coinmarketcap-adds-new-metrics-to-empower-user-decisions)
 
+相關紀錄　[解鎖對象與消化天數](relations.md#relations-unlock_absorb)
+
 <a id="note-stable_venue"></a>
 
 ## 只有一個平台脫鉤時，抵押品該用哪個價格？
@@ -1913,6 +1923,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　把平台內的短暫價格說成穩定幣本身倒了，或反過來忽略自己就在那個平台。
 
 延伸查閱　[CoinGecko｜2025 年 10 月 10 日急跌](https://www.coingecko.com/learn/october-10-crypto-crash-explained) · [幣安對 10 月 10 日脫鉤的說明](https://fxnewsgroup.com/forex-news/cryptocurrency/binance-issues-statement-on-recent-market-volatility/)
+
+相關紀錄　[2025-10-10　史上最大清算與平台內脫鉤](cases.md#cases-october_cascade)
 
 <a id="note-cal_quiet"></a>
 
@@ -1962,6 +1974,8 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 
 延伸查閱　[CoinGecko｜2025 年 10 月 10 日急跌](https://www.coingecko.com/learn/october-10-crypto-crash-explained) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
+相關紀錄　[2026-02-05　跌到 6 萬美元附近，原因沒有定論](cases.md#cases-february_flush) · [多空排名的獲利只來自一邊](reviews.md#reviews-rej_rank_sides) · [大跌時的連動與加碼](relations.md#relations-crash_bets)
+
 <a id="note-scam_address"></a>
 
 ## 從轉帳紀錄複製地址，為什麼會出事？
@@ -2009,3 +2023,83 @@ FDIC 記錄該行於 3 月關閉。依底層銀行合併出入金服務估計共
 **判讀限制**　對方知道你被騙的細節，就以為他是官方人員。
 
 延伸查閱　[FBI 2025 年網路犯罪報告摘要](https://www.theblock.co/news/ecosystems/2026-04-12-fbi-says-crypto-related-fraud-losses-hit-record-11-4-billion-in-2025-with-seniors-bearing-the-brunt-397134) · [Chainalysis｜可疑代幣的篩選限制](https://www.chainalysis.com/blog/crypto-crime-2024-pump-and-dump/)
+
+<a id="note-habit_time_stop"></a>
+
+## 假突破的單子拖太久，要不要先出場？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 認為這類單子應該很快反轉，拖太久就表示看法可能錯了。先固定幾根 K 線內要有反應，到時間沒有就出場。
+
+> 計算示例｜10 筆中 6 筆在 5 根內賺 1.2 倍風險，其他 4 筆抱到最後各虧 0.6 倍，共賺 4.8 倍。4 筆改在第 5 根各虧 0.2 倍出場，共賺 6.4 倍。
+
+**核對方式**　同時比較不設時間停損、換成 3 根和 8 根的結果。根數在看資料前就固定。
+
+**判讀限制**　看完結果才挑剛好最好的根數，或把後來會賺的單子也算成應該提早走。
+
+延伸查閱　[CryptoCred｜交易管理影片 2020](https://www.youtube.com/watch?v=_ndAoizXy64) · [CryptoCred｜乾淨的兩次穿越 2019](https://www.youtube.com/watch?v=owF4u48hUKI)
+
+<a id="note-habit_exit_regime"></a>
+
+## 趨勢盤和盤整盤該用同一種出場嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 在趨勢用移動停損，在盤整用固定目標。他也不會自動把停損移到成本價，因為價格常回頭碰重要價位。
+
+> 計算示例｜100 進場、95 停損。趨勢漲到 130，移動停損 122 出場賺 4.4 倍風險，固定目標 110 只賺 2 倍。盤整漲到 110 又回到 100，固定目標賺 2 倍，移動停損可能是 0。
+
+**核對方式**　行情要在進場前就分好。另外比較移到成本價和不移的差別。
+
+**判讀限制**　出場後才決定這次是趨勢還是盤整。
+
+延伸查閱　[CryptoCred｜交易管理影片 2020](https://www.youtube.com/watch?v=_ndAoizXy64) · [平均趨向指標](../entries/indicator/adx.md)
+
+<a id="note-habit_weekend"></a>
+
+## 虧損的部位不過週末，在全年無休的幣圈怎麼用？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天虧損也先砍，而且獲利後不加碼。幣圈沒有休市，只能改成固定時間檢查。
+
+> 計算示例｜20 筆在檢查時各虧 0.4 倍風險，全部出場共虧 8 倍。若續抱，12 筆各虧 1 倍、8 筆各賺 0.5 倍，同樣共虧 8 倍。
+
+**核對方式**　先確認檢查時間是不是剛好碰到交易清淡。和停損價不變的版本比較。
+
+**判讀限制**　把期貨市場的週末跳空直接套到沒有休市的幣圈。
+
+延伸查閱　[Peter Brandt｜短句整理 2021](https://www.peterlbrandt.com/evergreen-280-characters-less/) · [Peter Brandt｜三日移動停損問答](https://peterlbrandt.com/wp-content/uploads/2016/03/3-Day-Trailing-Stop-Rule-3DTSR.pdf)
+
+<a id="note-habit_two_hands"></a>
+
+## 八成做長線、兩成做短線，有什麼代價？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+2140 的 Sam 說他把大部分資產放在大行情，小部分做震盪，再用短線淨利回補長線。上漲時會少賺，下跌時短線也補不了長線的虧損。
+
+> 計算示例｜10,000 元中 8,000 做長線、2,000 做短線。大漲 30% 且短線賺 10%，共賺 26%。大跌 30% 且短線同樣賺 10%，仍虧 22%。
+
+**核對方式**　和全部長抱、全部放現金比較，風險用整個帳戶算。
+
+**判讀限制**　只報短線勝率，沒有把長線的虧損算進來。
+
+延伸查閱　[2140 Sam｜網格教學 2021](https://www.youtube.com/watch?v=Cn3M7wfXa6s) · [派網｜全倉合約網格說明](https://intercom.help/pionex/en/articles/14616323-cross-margin-futures-grids-bot)
+
+<a id="note-habit_scale_against"></a>
+
+## 逆勢小量加碼，勝率高就安全嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+第三方統計 AOA 的公開紀錄，說他多半在價格不利時小量加碼，勝率高，但平均虧損比平均獲利大，獲利也集中在少數日子。
+
+> 計算示例｜100 筆有 77 筆各賺 1，23 筆各虧 3，總共賺 8。若其中 10 來自最好的兩天，拿掉後變成虧 2。
+
+**核對方式**　看最大單日虧損和拿掉最好的幾天後的結果。加碼次數和總風險要事先封頂。
+
+**判讀限制**　沒有下載原始紀錄重算，就把第三方統計當成已經核對的事實。
+
+延伸查閱　[AOA 公開紀錄統計，第三方](https://economybloc.com/article/130051/) · [AOA 公開紀錄另一份統計，第三方](https://sigbtc.pro/ko/community/analysis-board/post/15375)

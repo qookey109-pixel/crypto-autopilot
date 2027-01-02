@@ -54,7 +54,7 @@
 
 延伸查閱　[策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
-相關紀錄　[多模型挑選與隨機贏家](reviews.md#reviews-model_paired_controls)
+相關紀錄　[多模型挑選與隨機贏家](reviews.md#reviews-model_paired_controls) · [單一最佳參數守不住](reviews.md#reviews-rej_peak) · [單一幣種反覆調整](reviews.md#reviews-rej_one_coin)
 
 <a id="note-matched_control"></a>
 
@@ -734,6 +734,8 @@
 
 延伸查閱　[Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) · [策略生成與篩選](../../docs/STRATEGY_GENERATION_V0_1.md)
 
+相關紀錄　[單一最佳參數守不住](reviews.md#reviews-rej_peak) · [單一幣種反覆調整](reviews.md#reviews-rej_one_coin)
+
 <a id="note-fee_ceiling"></a>
 
 ## 單邊成本損益兩平點
@@ -750,7 +752,7 @@
 
 延伸查閱　[CFA 交易執行與成本分解](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/trade-strategy-execution) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
 
-相關紀錄　[跨平台費率差與交易成本](reviews.md#reviews-cost_reversal)
+相關紀錄　[跨平台費率差與交易成本](reviews.md#reviews-cost_reversal) · [冷清漲跌反轉每年都虧](reviews.md#reviews-rej_quiet)
 
 <a id="note-lag_break"></a>
 
@@ -959,6 +961,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　看到反彈才選暫停終點會誇大效果。
 
 延伸查閱　[專案績效回饋門檻](../../docs/STRATEGY_FEEDBACK_V0_1.md) · [驗證設計](../../docs/STRATEGY_EDGE_VALIDATION_V0_1.md)
+
+相關紀錄　[2025-02-21　Bybit 冷錢包遭竊約 15 億美元](cases.md#cases-bybit_theft)
 
 <a id="note-mechanism_chain"></a>
 
@@ -1812,7 +1816,7 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 
 延伸查閱　[CoinGlass｜清算熱力圖的估計方式](https://www.coinglass.com/legend/indicators/liquidation-heatmap) · [清算方向與資料覆蓋](../../docs/LIQUIDATION_QUALITY_CONTEXT_V0_1.md) · [Hyblock｜清算熱力圖方法](https://academy.hyblockcapital.com/tools/liquidation-levels-1)
 
-相關紀錄　[2020-03-12　全球流動性緊縮與 BTC 急跌](cases.md#cases-black_thursday) · [2024-08-05　日圓套利交易平倉與跨市場急跌](cases.md#cases-yen_unwind) · [估計熱區與實際事件](relations.md#relations-heat_test)
+相關紀錄　[2020-03-12　全球流動性緊縮與 BTC 急跌](cases.md#cases-black_thursday) · [2024-08-05　日圓套利交易平倉與跨市場急跌](cases.md#cases-yen_unwind) · [2025-10-10　史上最大清算與平台內脫鉤](cases.md#cases-october_cascade) · [2026-02-05　跌到 6 萬美元附近，原因沒有定論](cases.md#cases-february_flush) · [估計熱區與實際事件](relations.md#relations-heat_test)
 
 <a id="note-heat_baseline"></a>
 
@@ -1897,6 +1901,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　暫時高點可能來自正常大額入金，單靠走勢不能證明借幣裝飾帳面。
 
 延伸查閱　[Glassnode｜交易所公開儲備範圍](https://research.glassnode.com/proof-of-reserves/) · [PCAOB｜儲備證明的限制](https://pcaobus.org/resources/information-for-investors/investor-advisories/investor-advisory-exercise-caution-with-third-party-verification-proof-of-reserve-reports)
+
+相關紀錄　[2025-02-21　Bybit 冷錢包遭竊約 15 億美元](cases.md#cases-bybit_theft)
 
 <a id="note-custody_split"></a>
 
@@ -2114,7 +2120,7 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 
 延伸查閱　[GDELT｜事件提及與記錄時間](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf) · [美國 SEC｜社群帳號未授權發文時間線](https://www.sec.gov/newsroom/speeches-statements/gensler-x-account)
 
-相關紀錄　[消息來源與澄清效果](relations.md#relations-correction)
+相關紀錄　[2025-04-07　關稅急跌與一小時後被否認的假消息](cases.md#cases-tariff_rumor) · [消息來源與澄清效果](relations.md#relations-correction)
 
 <a id="note-news_residual"></a>
 
@@ -2181,6 +2187,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　事件前已經走漏，或同一天還有其他大消息，不能把漲跌都算給法規。
 
 延伸查閱　[CLARITY 法案進度與表決](https://defirate.com/odds/clarity-act/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
+
+相關紀錄　[2025-04-07　關稅急跌與一小時後被否認的假消息](cases.md#cases-tariff_rumor) · [法規預期與市場反應](relations.md#relations-news_expect)
 
 <a id="note-trend_factor_gap"></a>
 
@@ -2262,6 +2270,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 
 延伸查閱　[FRED｜財政部帳戶餘額](https://fred.stlouisfed.org/series/WTREGEN) · [FRED｜隔夜逆回購餘額](https://fred.stlouisfed.org/series/RRPONTSYD) · [聯準會｜H.4.1 每週資產負債表](https://www.federalreserve.gov/Releases/h41)
 
+相關紀錄　[單位換算與流動性方向](relations.md#relations-liquidity_bridge)
+
 <a id="note-liq_release"></a>
 
 ## 每週的流動性資料，最早哪一天能用？
@@ -2309,6 +2319,8 @@ Bonferroni 法將整批容許的第一類錯誤率除以完整檢定數。
 **判讀限制**　比特幣先漲、之後才增發，卻說是增發推升價格。
 
 延伸查閱　[穩定幣發行與幣價｜CEPR](https://cepr.org/voxeu/columns/stable-coins-dont-inflate-crypto-markets) · [DefiLlama｜API 文件](https://api-docs.defillama.com/)
+
+相關紀錄　[穩定幣增發與外部流通](relations.md#relations-mint_cause)
 
 <a id="note-stable_chains"></a>
 

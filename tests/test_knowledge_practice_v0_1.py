@@ -46,6 +46,14 @@ class PracticeNoteTests(unittest.TestCase):
             "scam_address": f"約損失 {83_800_000 / 6633:,.0f} 美元",
             "scam_daily": f"約 {1.01**365:.2f} 倍",
             "scam_recover": f"約 {1_400_000_000 / 10516:,.0f} 美元",
+            "habit_time_stop": f"共賺 {6 * 1.2 - 4 * .2:g} 倍",
+            "habit_no_retest": f"剩 {4 * .5 + 6 * 2 - 8:g} 倍",
+            "habit_exit_regime": f"賺 {(122 - 100) / (100 - 95):g} 倍",
+            "habit_weekend": f"同樣共虧 {20 * .4:g} 倍",
+            "habit_news_reaction": f"低了約 {(2 - .1) / .5:g} 個",
+            "habit_two_hands": f"仍虧 {.8 * .3 - .2 * .1:.0%}",
+            "habit_scale_against": f"總共賺 {77 - 23 * 3}",
+            "habit_one_side": f"共虧 {sum(range(96, 101)) - 5 * 94}",
             "data_forward": f"約 {288 * 100 * 365 / 10000:,.0f} 萬筆",
         }
         for key, text in cases.items():
@@ -55,8 +63,8 @@ class PracticeNoteTests(unittest.TestCase):
 
     def test_every_note_is_sourced_and_stays_unvalidated(self) -> None:
         _, notes = study_paths(PATHS, GUIDE)
-        added = [k for k, v in notes.items() if v[0] in PRACTICE]
-        self.assertEqual(len(added), sum(PRACTICE.values()))
+        added = [k for k, v in notes.items() if v[0] in PRACTICE and v[0] != "rejected_ideas"]
+        self.assertEqual(len(added), sum(PRACTICE.values()) - PRACTICE["rejected_ideas"])
         for key in added:
             with self.subTest(key):
                 self.assertIn(notes[key][1], {"定義與計算", "待驗證假說"})

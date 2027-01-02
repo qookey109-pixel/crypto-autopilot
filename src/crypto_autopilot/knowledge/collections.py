@@ -12,14 +12,15 @@ from typing import Any
 TITLES = {"cases": "真實市場案例庫", "reviews": "策略失敗資料庫", "relations": "知識關聯資料庫"}
 INTRO = {
     "cases": (
-        "這是公開資料的事後重建。日線按 StatMuse 原表日期列 BTC/USD，保留前收、"
-        "事件日開高低收和次收。漲跌均與前一收盤比較。量比使用原表 VOLUME 除以前一日同欄，"
+        "這是公開資料的事後重建。每件寫明日線取自 StatMuse 的 BTC/USD 或"
+        "幣安現貨的 BTC/USDT，日期照原表，保留前收、事件日開高低收和次收。兩種來源的量單位不同，不能互相比較。漲跌均與前一收盤比較。量比使用原表 VOLUME 除以前一日同欄，"
         "資料涵蓋可能不全，不換算成 BTC 枚數或單一平台成交量。鏈上與合約統計各有觀察期間，"
         "不能當作事前預測。"
     ),
     "reviews": (
-        "以下十筆沿用原研究，點進原紀錄可追到報告及限制。結果可能是虧損、落後對照或未達某項門檻。"
-        "診斷和再檢查方法是研究建議，沒有重跑試驗或改變判定。"
+        "以下各筆沿用原研究，點進原紀錄可追到報告及限制。結果可能是虧損、落後對照或未達某項門檻。"
+        "診斷和再檢查方法是研究建議，沒有重跑試驗或改變判定。相近的想法合併成一筆，"
+        "並寫明要有什麼新證據才值得重測。"
         "另查[未通過的規則](failures.md#rejected)與[分行情結果卡](../cards/README.md)。"
     ),
     "relations": (
@@ -41,6 +42,7 @@ LABELS = {
         "bias": "可能偏誤",
         "next_check": "如何複查",
         "invalid_if": "判讀界線",
+        "reopen": "什麼新證據才值得重測",
     },
     "relations": {
         "support": "支持條件",
@@ -49,16 +51,17 @@ LABELS = {
     },
 }
 EXTRA_FIELDS = {
-    "cases": {"date", "candle", "refs", "related"},
+    "cases": {"date", "market", "candle", "refs", "related"},
     "reviews": {"related"},
     "relations": {"from", "to"},
 }
+MARKETS = {"StatMuse BTC/USD", "幣安現貨 BTC/USDT"}
 NAV = " · ".join(f"[{title}](research/{key}.md)" for key, title in TITLES.items())
 
 
-def candle_lines(bar: dict[str, Any]) -> list[str]:
+def candle_lines(bar: dict[str, Any], market: str) -> list[str]:
     fields = {"prior_close", "prior_volume", "open", "high", "low", "close", "volume", "next_close"}
-    if (not isinstance(bar, dict) or set(bar) != fields
+    if (market not in MARKETS or not isinstance(bar, dict) or set(bar) != fields
             or any(type(x) not in (int, float) or not math.isfinite(x) or x <= 0 for x in bar.values())
             or any(not bar["low"] <= bar[k] <= bar["high"] for k in ("open", "close"))):
         raise ValueError("invalid event candle")
@@ -70,7 +73,7 @@ def candle_lines(bar: dict[str, Any]) -> list[str]:
         "| ---: | ---: | ---: | ---: | ---: | ---: |",
         "| " + " | ".join(f"{bar[k]:,.2f}" for k in
                           ("prior_close", "open", "high", "low", "close", "next_close")) + " |", "",
-        f"**BTC/USD**　當日 {current:+.2%}，次日 {following:+.2%}。"
+        f"**{market}**　當日 {current:+.2%}，次日 {following:+.2%}。"
         f"原表量由 {bar['prior_volume']:,} 到 {bar['volume']:,}，為前日 {ratio:.2f} 倍。", "",
     ]
 
@@ -136,7 +139,7 @@ def collection_pages(
             menu.append(f"- [{name}](#{anchor})")
             lines.extend([f'<a id="{anchor}"></a>', "", "## " + name, ""])
             if kind == "cases":
-                lines.extend(candle_lines(item["candle"]))
+                lines.extend(candle_lines(item["candle"], item["market"]))
             elif kind == "reviews":
                 lines.extend(["**原紀錄**　" + links[key], "", "> " + topics[key]["example"], ""])
             else:

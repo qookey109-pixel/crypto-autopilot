@@ -4,7 +4,7 @@
 
 [回知識庫](README.md) · [標籤原檔](tags.json) · [目錄資料](catalog.json)
 
-共 914 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
+共 933 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
 
 ## 依用途
 
@@ -13,19 +13,19 @@
 | 用途 | 筆數 |
 | --- | ---: |
 | 判斷行情 | 116 |
-| 進場 | 267 |
-| 出場 | 174 |
+| 進場 | 276 |
+| 出場 | 183 |
 | 風險控制 | 165 |
-| 測試與成交 | 222 |
+| 測試與成交 | 232 |
 | 讀懂資料 | 191 |
 
 ## 依可信度
 
 | 狀態 | 筆數 |
 | --- | ---: |
-| 待驗證 | 314 |
+| 待驗證 | 323 |
 | 測過，不合格 | 13 |
-| 已有測試結論 | 10 |
+| 已有測試結論 | 20 |
 | 背景知識，不需要測 | 582 |
 
 ## 依主題
@@ -95,6 +95,8 @@
 | [幣種分類與連動](research/paths.md#path-coin_classes) | 風險控制、讀懂資料 | 2 | 1 | 0 |
 | [詐騙與授權風險](research/paths.md#path-scam_check) | 風險控制 | 3 | 0 | 0 |
 | [免費資料從哪裡來](research/paths.md#path-free_data) | 讀懂資料 | 4 | 0 | 0 |
+| [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 0 | 9 | 0 |
+| [其他淘汰的做法](research/paths.md#path-rejected_ideas) | 測試與成交 | 0 | 0 | 10 |
 | [基本條目](research/paths.md#path-basics) | 測試與成交 | 37 | 12 | 4 |
 
 ## 免費資料
@@ -129,9 +131,9 @@
 
 它們連到上面的筆記，不另外計數。
 
-- [真實市場案例庫](research/cases.md)　6 筆
-- [策略失敗資料庫](research/reviews.md)　10 筆
-- [知識關聯資料庫](research/relations.md)　20 筆
+- [真實市場案例庫](research/cases.md)　10 筆
+- [策略失敗資料庫](research/reviews.md)　20 筆
+- [知識關聯資料庫](research/relations.md)　30 筆
 
 ## 依分析師
 
@@ -161,8 +163,9 @@
 - [波動指數（CHOP）](entries/indicator/choppiness.md)　判斷行情，背景知識，不需要測
 - [網格配對賺錢，整體資產也增加了嗎？](research/execution.md#note-grid_inventory)　風險控制、測試與成交，背景知識，不需要測
 - [網格獲利，為什麼沒有通過比較？](research/failures.md#note-grid_lock)　測試與成交，已有測試結論
+- [八成做長線、兩成做短線，有什麼代價？](research/risk.md#note-habit_two_hands)　風險控制，待驗證
 
-反例，原版測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)
+反例，專案測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)、[假突破後放空，比一般放空好，為什麼仍然不合格？](research/failures.md#note-rej_false_break)
 
 <a id="cryptocred"></a>
 
@@ -171,8 +174,12 @@
 - [跌破昨低後收復](entries/chart_pattern/liquidity_sweep.md)　進場、出場，待驗證
 - [停損密集區的穿價事件（Stop cascade）](research/execution.md#note-stop_cluster)　進場，待驗證
 - [等高點附近一定藏有停損單嗎？](research/market.md#note-equal_extremes)　進場，待驗證
+- [假突破的單子拖太久，要不要先出場？](research/risk.md#note-habit_time_stop)　出場，待驗證
+- [強勢突破不回測，等回測會錯過多少？](research/execution.md#note-habit_no_retest)　進場，待驗證
+- [怎樣才算乾淨的假突破？](research/market.md#note-habit_clean_cross)　進場，待驗證
+- [趨勢盤和盤整盤該用同一種出場嗎？](research/risk.md#note-habit_exit_regime)　出場，待驗證
 
-反例，原版測過不合格，不能當規則：[假突破反向](entries/strategy/failed_breakout.md)
+反例，專案測過不合格，不能當規則：[假突破反向](entries/strategy/failed_breakout.md)、[假突破後放空，比一般放空好，為什麼仍然不合格？](research/failures.md#note-rej_false_break)
 
 <a id="gcr"></a>
 
@@ -182,6 +189,9 @@
 - [資金費率過熱反轉](entries/strategy/funding_overheat.md)　進場，待驗證
 - [解鎖量會使可流通供給增加多少？](research/market.md#note-unlock_supply)　風險控制，背景知識，不需要測
 - [解鎖相當於幾日成交量](research/market.md#note-unlock_liquidity)　風險控制，待驗證
+- [利多出來卻不漲，代表什麼？](research/market.md#note-habit_news_reaction)　進場，待驗證
+
+反例，專案測過不合格，不能當規則：[放空新幣五年賺 187.7%，為什麼不合格？](research/failures.md#note-rej_new_short)、[買強幣、空弱幣，賺的到底是哪一邊？](research/failures.md#note-rej_rank_sides)
 
 <a id="aoa"></a>
 
@@ -189,8 +199,9 @@
 
 - [箱緣帶量刺破後收回](entries/strategy/range_bounce.md)　進場、出場，待驗證
 - [相對成交量](entries/indicator/relative_volume.md)　進場，背景知識，不需要測
+- [逆勢小量加碼，勝率高就安全嗎？](research/risk.md#note-habit_scale_against)　風險控制，待驗證
 
-反例，原版測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)、[假突破反向](entries/strategy/failed_breakout.md)
+反例，專案測過不合格，不能當規則：[區間邊緣反彈](entries/strategy/range_bounce.md)、[假突破反向](entries/strategy/failed_breakout.md)、[跌深就買，為什麼多數在付手續費前就虧了？](research/failures.md#note-rej_meanrev)、[平均每筆賺錢，為什麼帳戶大幅虧損？](research/failures.md#note-cluster_loss)
 
 <a id="richmanbtc"></a>
 
@@ -199,6 +210,9 @@
 - [只預測到期價格，能否知道停利和停損哪個先到？](research/prediction.md#note-path_first_touch)　測試與成交，背景知識，不需要測
 - [掛單沒成交，訓練資料要留嗎？](research/prediction.md#note-target_return)　測試與成交，背景知識，不需要測
 - [LightGBM 的兩個分數要怎麼讀？](research/prediction.md#note-side_regression)　測試與成交，背景知識，不需要測
+- [單邊行情時，兩邊掛單為什麼只成交一邊？](research/execution.md#note-habit_one_side)　風險控制，待驗證
+
+反例，專案測過不合格，不能當規則：[早期有效，換一段時間為什麼失效？](research/failures.md#note-regime_decay)、[48 個選幣評分模型，如何避免只拿冠軍說故事？](research/failures.md#note-model_paired_controls)
 
 <a id="hayes"></a>
 
@@ -209,6 +223,11 @@
 - [資金費由哪一方負擔](research/risk.md#note-funding_payer)　進場，背景知識，不需要測
 - [預估費率與實際帳單](research/failures.md#note-funding_estimate)　測試與成交，待驗證
 - [資金費率對沖十項過九項，為何不能換算成九十分？](research/failures.md#note-carry_hard_gate)　測試與成交，已有測試結論
+- [三個流動性數字的單位一樣嗎？](research/validation.md#note-liq_units)　測試與成交，背景知識，不需要測
+- [每週的流動性資料，最早哪一天能用？](research/validation.md#note-liq_release)　測試與成交，背景知識，不需要測
+- [怎麼把流動性說成寬鬆、收緊或看不出來？](research/market.md#note-liq_direction)　判斷行情，待驗證
+
+反例，專案測過不合格，不能當規則：[挑時機做資金費率對沖，為什麼輸給一直對沖？](research/failures.md#note-rej_hedge_timing)、[一般費用下獲利，成本加壓後還成立嗎？](research/failures.md#note-cost_reversal)、[買強幣、空弱幣，賺的到底是哪一邊？](research/failures.md#note-rej_rank_sides)
 
 <a id="brandt"></a>
 
@@ -221,8 +240,9 @@
 - [頭肩底](entries/chart_pattern/head_shoulders_bottom.md)　進場，待驗證
 - [頭肩頂](entries/chart_pattern/head_shoulders_top.md)　進場，待驗證
 - [旗形](entries/chart_pattern/flag.md)　進場，待驗證
+- [虧損的部位不過週末，在全年無休的幣圈怎麼用？](research/risk.md#note-habit_weekend)　出場，待驗證
 
-反例，原版測過不合格，不能當規則：[通道突破（唐奇安）](entries/strategy/channel_breakout.md)
+反例，專案測過不合格，不能當規則：[通道突破（唐奇安）](entries/strategy/channel_breakout.md)、[買突破的做法，為什麼只有大漲那年賺錢？](research/failures.md#note-rej_breakout)
 
 ## 變化版
 

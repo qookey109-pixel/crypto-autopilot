@@ -38,7 +38,7 @@
 
 延伸查閱　[急跌反彈原紀錄](../../docs/STRATEGY_FEEDBACK_V0_1.md#急跌後買反彈) · [投資組合限制](../../docs/PORTFOLIO_ADMISSION_V0_1.md)
 
-相關紀錄　[急跌反彈與資金擁擠](reviews.md#reviews-cluster_loss)
+相關紀錄　[急跌反彈與資金擁擠](reviews.md#reviews-cluster_loss) · [跌深買進在扣成本前就虧](reviews.md#reviews-rej_meanrev)
 
 <a id="note-grid_lock"></a>
 
@@ -212,7 +212,7 @@
 
 延伸查閱　[最強幣輪動原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十五筆真實輸入) · [選幣與隨機對照設計](../../config/coin_rotation_plan_v0_1.json) · [主動成交量排名的五年檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二十三筆真實輸入)
 
-相關紀錄　[熱門幣輪動與下市偏誤](reviews.md#reviews-rotation_control)
+相關紀錄　[熱門幣輪動與下市偏誤](reviews.md#reviews-rotation_control) · [多空排名的獲利只來自一邊](reviews.md#reviews-rej_rank_sides)
 
 <a id="note-model_paired_controls"></a>
 
@@ -266,7 +266,7 @@
 
 延伸查閱　[集中收取資金費的檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十七筆真實輸入) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
 
-相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate)
+相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate) · [對沖挑時機輸給一直對沖](reviews.md#reviews-rej_hedge_timing)
 
 <a id="note-time_reverse"></a>
 
@@ -316,7 +316,7 @@
 
 延伸查閱　[派網資金費率與結算](https://www.pionex.com/blog/zh/funding-rate/) · [外部資料可用時間](../../docs/EXTERNAL_MARKET_CONTEXT_V0_1.md)
 
-相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate) · [持倉擴張與資金費率](relations.md#relations-btc_rates) · [費率升高與估計清算集中](relations.md#relations-btc_map)
+相關紀錄　[高費率集中與年度虧損](reviews.md#reviews-carry_hard_gate) · [對沖挑時機輸給一直對沖](reviews.md#reviews-rej_hedge_timing) · [持倉擴張與資金費率](relations.md#relations-btc_rates) · [費率升高與估計清算集中](relations.md#relations-btc_map)
 
 <a id="note-stop_race"></a>
 
@@ -591,6 +591,188 @@
 **判讀限制**　只報下跌比例，沒有列出漲最多的幾個幣。
 
 延伸查閱　[放空剛上市新幣的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#放空剛上市的新幣) · [RockawayX｜2024 年上市後價格](https://rockawayx.com/insights/bullish-or-bearish-what-really-happens-when-tokens-list-on-a-cex)
+
+相關紀錄　[放空新幣敗給少數暴漲](reviews.md#reviews-rej_new_short) · [上市前漲幅與放空風險](relations.md#relations-listing_tail)
+
+<a id="note-rej_breakout"></a>
+
+## 買突破的做法，為什麼只有大漲那年賺錢？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+把日線突破、趨勢線突破和放量突破放在一起看。三種都只做多，成績要和同期一直持有比較。
+
+> 專案紀錄｜日線突破三年是 +0.97%、−0.13%、−0.43%。放量突破是 +5.54%、−0.53%、−0.18%。趨勢線突破三年都賺，但合計只有 1.21%。
+
+**核對方式**　第一年全部幣種平均買進持有賺 557%。查原報告的兩項運氣檢定，三種都沒過。
+
+**判讀限制**　把趨勢線突破的三年獲利當成有效，忽略隨機進場約有一半至少一樣好。
+
+延伸查閱　[較早年度日線突破原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第八筆真實輸入) · [日線趨勢線突破原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第九筆真實輸入) · [較早年度放量突破原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十二筆真實輸入)
+
+相關紀錄　[買突破只在大漲時有效](reviews.md#reviews-rej_breakout)
+
+<a id="note-rej_meanrev"></a>
+
+## 跌深就買，為什麼多數在付手續費前就虧了？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+比較扣成本前後的結果。如果扣成本前就虧，降低手續費也救不回來。
+
+> 專案紀錄｜派網 320 個幣種的均值回歸，4 小時線 12 個候選兩年都虧損，4 小時與日線所有候選在扣成本前就虧損。RSI 回升的 4 小時版本也是兩年都虧。
+
+**核對方式**　三個大幣的早期測試同樣三年都虧。每個版本的適用幣種和週期要分開寫。
+
+**判讀限制**　把跌深反彈的漂亮圖例當成反證，沒有算同條件失敗的次數。
+
+延伸查閱　[派網 320 個幣種原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第六筆真實輸入) · [突破與均值回歸原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二筆真實輸入) · [第一批自動策略原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十一筆真實輸入)
+
+相關紀錄　[跌深買進在扣成本前就虧](reviews.md#reviews-rej_meanrev)
+
+<a id="note-rej_rank_sides"></a>
+
+## 買強幣、空弱幣，賺的到底是哪一邊？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+把做多和放空的成績拆開看。避險有效只表示大盤影響小，不表示選幣有用。
+
+> 專案紀錄｜依漲幅排名三年是 +39.8%、−9.3%、−18.2%，放空那邊三年都虧。依資金費率排名是 +87.4%、+1.6%、−2.7%，放空那邊也是三年都虧。
+
+**核對方式**　依漲幅排名沒有明顯贏過隨機選幣，依資金費率排名有贏，但整體獲利還不能排除運氣。
+
+**判讀限制**　只看合計獲利，沒發現幾乎都來自 2020 年 8 月到 2021 年 7 月。
+
+延伸查閱　[多強空弱原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十六筆真實輸入) · [資金費率排名原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十九筆真實輸入)
+
+相關紀錄　[多空排名的獲利只來自一邊](reviews.md#reviews-rej_rank_sides)
+
+<a id="note-rej_trend_nine"></a>
+
+## 合併九種長度的趨勢，為什麼還是不合格？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+同時看每年獲利、進出場時機和最大回落。少虧和賺錢是兩件事。
+
+> 專案紀錄｜三年是 +15.4%、−2.5%、−4.3%，合計 +7.8%，最大回落 11.0%。同樣部位一直持有的最大回落是 32.3%。
+
+**核對方式**　九種長度單獨看也都只有第一年獲利，所以問題不在挑哪一種長度。
+
+**判讀限制**　引用論文的好成績時，沒有放上這份結果。
+
+延伸查閱　[九種長度趨勢原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十八筆真實輸入) · [合併九種長度趨勢的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#合併九種長度的趨勢)
+
+相關紀錄　[九種長度合併後仍只在大漲時賺](reviews.md#reviews-rej_trend_nine) · [趨勢合併與專案結果](relations.md#relations-trend_tested)
+
+<a id="note-rej_new_short"></a>
+
+## 放空新幣五年賺 187.7%，為什麼不合格？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+看中位數、平均數和單日最大虧損。多數新幣下跌時，少數暴漲的幣仍會造成大虧。
+
+> 專案紀錄｜五年有四年獲利，第四年虧 7.3%。那一年新幣 14 天漲跌的中位數是 −10.5%，平均卻是 +6.0%。最差一天虧 16.8%。
+
+**核對方式**　兩項運氣檢定是 0.013 和 0.025，門檻是 0.0045。來源研究也看過其中四年半的資料。
+
+**判讀限制**　只用合計獲利說它有效，沒有提到門檻和單日虧損。
+
+延伸查閱　[放空新幣原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二十二筆真實輸入) · [放空剛上市新幣的專案檢查](../../docs/STRATEGY_FEEDBACK_V0_1.md#放空剛上市的新幣)
+
+相關紀錄　[放空新幣敗給少數暴漲](reviews.md#reviews-rej_new_short)
+
+<a id="note-rej_quiet"></a>
+
+## 冷清時的漲跌隔天會反轉嗎？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+先看扣成本前有沒有獲利，再看每天換新部位要付多少成本。
+
+> 專案紀錄｜五年每年都虧 57% 到 68%，合計 −99.2%。一年換手約 602 倍，扣成本前也虧 25.2 個百分點。
+
+**核對方式**　999 次隨機選幣約有 70% 至少一樣好，代表排名沒有用。
+
+**判讀限制**　把虧損全部怪給手續費。
+
+延伸查閱　[冷清漲跌反轉原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第二十六筆真實輸入) · [策略研究索引](../../docs/STRATEGY_INDEX_V0_1.md)
+
+相關紀錄　[冷清漲跌反轉每年都虧](reviews.md#reviews-rej_quiet)
+
+<a id="note-rej_false_break"></a>
+
+## 假突破後放空，比一般放空好，為什麼仍然不合格？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+贏過對照組只表示少虧。還要看自己是不是每年都賺錢。
+
+> 專案紀錄｜4 小時線兩年報酬的中位數是 −1.07% 和 −1.33%，扣成本前就沒有獲利。日線是 +0.03% 和 −0.21%。
+
+**核對方式**　同一次測試的區間網格也沒有贏過只買一次的對照組。
+
+**判讀限制**　把少虧寫成有效，或把做空的問題全部歸給成本。
+
+延伸查閱　[假突破放空與網格原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十三筆真實輸入) · [區間網格原研究](../../docs/CHANNEL_2140_METHODS_RESEARCH_V0_1.md)
+
+相關紀錄　[假突破放空只是少虧](reviews.md#reviews-rej_false_break) · [乾淨假突破與舊測試](relations.md#relations-false_break_tested)
+
+<a id="note-rej_hedge_timing"></a>
+
+## 挑時機做資金費率對沖，為什麼輸給一直對沖？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+有獲利還不夠，要看挑時機有沒有比最簡單的做法多賺。
+
+> 專案紀錄｜兩年合計 +5.13%，一直對沖的對照是 +6.31%。第一年 +4.23%，第二年只剩 +0.87%。
+
+**核對方式**　九項檢查過了八項。對照組事先只用來比較，不能看到結果後改成候選。
+
+**判讀限制**　只說過了八項，沒有說沒過的是最重要的比較。
+
+延伸查閱　[資金費率對沖原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十筆真實輸入) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)
+
+相關紀錄　[對沖挑時機輸給一直對沖](reviews.md#reviews-rej_hedge_timing)
+
+<a id="note-rej_peak"></a>
+
+## 最佳參數很賺，旁邊的參數卻守不住，代表什麼？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+把最佳參數往旁邊移一格，成績就掉很多，多半是剛好碰到，不是穩定的做法。
+
+> 專案紀錄｜長線趨勢的最佳候選三年賺 4.0%、3.3%、3.7%，3 個相鄰參數都沒撐住。派網日線突破 12 個候選有 11 個兩年都賺，最佳那個同樣沒守住。
+
+**核對方式**　MACD 轉折和動能的版本也卡在同一關。看整片參數，不只看第一名。
+
+**判讀限制**　把最佳參數單獨拿出來當推薦設定。
+
+延伸查閱　[趨勢追蹤原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第一筆真實輸入) · [派網 320 個幣種原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第六筆真實輸入) · [第二批自動策略原始判讀](../../docs/STRATEGY_FEEDBACK_V0_1.md#第十四筆真實輸入)
+
+相關紀錄　[單一最佳參數守不住](reviews.md#reviews-rej_peak)
+
+<a id="note-rej_one_coin"></a>
+
+## 只用一個幣反覆調參數，問題出在哪裡？
+
+**既有研究結果** · [回導讀](paths.md#path-rejected_ideas)
+
+固定分段檢查，每一段都要成立。單一幣種的樣本少，試得越多越容易碰巧。
+
+> 專案紀錄｜ZEC 第三版 64 組參數在最差的一段沒有一組獲利。ZEC 的 MACD 測試選出 24 組，確認時也沒有一組獲利。一百個幣的方向模型換了門檻，仍沒有一個在四段都有效。
+
+**核對方式**　查原回執。這些結果只限當時的幣種、週期和成本。
+
+**判讀限制**　挑出最好的一段來說明策略有效。
+
+延伸查閱　[ZEC 第三版開發結果](https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-21-zec-v0-3-development-completion-v0-1.json) · [ZEC 的 MACD 測試結果](https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-18-bitget-macd-zec-binance-vision-read-only-completion-v0-2.json) · [一百個幣方向模型的門檻測試](https://github.com/qookey109-pixel/crypto-autopilot/blob/6321a096/research/receipts/2026-09-15-core100-threshold-sweep-replay-run-34936331199.json)
+
+相關紀錄　[單一幣種反覆調整](reviews.md#reviews-rej_one_coin)
 
 <a id="rejected"></a>
 

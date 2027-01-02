@@ -3501,6 +3501,119 @@
       ]
     },
     {
+      "id": "trade_habits",
+      "title": "交易者常用的進出場習慣",
+      "focus": "把公開說過的習慣寫成可以檢查的條件，再和不這樣做的結果比較。",
+      "scope": "來源是交易者自己的影片、文章，或別人整理的統計。全部都沒有在專案測過。",
+      "example": "教學情境｜同一筆單，有人等停損，有人到時間就走，要用同一批交易比較才知道差別。",
+      "items": [
+        {
+          "topic": "habit_time_stop",
+          "evidence": "hypothesis",
+          "invalid_if": "看完結果才挑剛好最好的根數，或把後來會賺的單子也算成應該提早走。"
+        },
+        {
+          "topic": "habit_no_retest",
+          "evidence": "hypothesis",
+          "invalid_if": "只拿後來大漲的突破當例子，沒有列出同時期失敗的突破。"
+        },
+        {
+          "topic": "habit_clean_cross",
+          "evidence": "hypothesis",
+          "invalid_if": "先看到後來下跌，才說這次穿越很乾淨。"
+        },
+        {
+          "topic": "habit_exit_regime",
+          "evidence": "hypothesis",
+          "invalid_if": "出場後才決定這次是趨勢還是盤整。"
+        },
+        {
+          "topic": "habit_weekend",
+          "evidence": "hypothesis",
+          "invalid_if": "把期貨市場的週末跳空直接套到沒有休市的幣圈。"
+        },
+        {
+          "topic": "habit_news_reaction",
+          "evidence": "hypothesis",
+          "invalid_if": "只找事後下跌的利多，沒有統計利多不漲後又上漲的次數。"
+        },
+        {
+          "topic": "habit_two_hands",
+          "evidence": "hypothesis",
+          "invalid_if": "只報短線勝率，沒有把長線的虧損算進來。"
+        },
+        {
+          "topic": "habit_scale_against",
+          "evidence": "hypothesis",
+          "invalid_if": "沒有下載原始紀錄重算，就把第三方統計當成已經核對的事實。"
+        },
+        {
+          "topic": "habit_one_side",
+          "evidence": "hypothesis",
+          "invalid_if": "回測假設兩邊都會成交，讓部位看起來一直是零。"
+        }
+      ]
+    },
+    {
+      "id": "rejected_ideas",
+      "title": "其他淘汰的做法",
+      "focus": "把測過不合格的想法依原因合併，查它在哪種行情失效，再看值不值得重測。",
+      "scope": "只引用原本的報告，沒有重跑。不合格表示沒有達到門檻，不一定代表規則完全沒用。",
+      "example": "閱讀示例｜同樣不合格，有的是每年都虧，有的是賺錢但分不出是不是運氣，處理方式不同。",
+      "items": [
+        {
+          "topic": "rej_breakout",
+          "evidence": "record",
+          "invalid_if": "把趨勢線突破的三年獲利當成有效，忽略隨機進場約有一半至少一樣好。"
+        },
+        {
+          "topic": "rej_meanrev",
+          "evidence": "record",
+          "invalid_if": "把跌深反彈的漂亮圖例當成反證，沒有算同條件失敗的次數。"
+        },
+        {
+          "topic": "rej_rank_sides",
+          "evidence": "record",
+          "invalid_if": "只看合計獲利，沒發現幾乎都來自 2020 年 8 月到 2021 年 7 月。"
+        },
+        {
+          "topic": "rej_trend_nine",
+          "evidence": "record",
+          "invalid_if": "引用論文的好成績時，沒有放上這份結果。"
+        },
+        {
+          "topic": "rej_new_short",
+          "evidence": "record",
+          "invalid_if": "只用合計獲利說它有效，沒有提到門檻和單日虧損。"
+        },
+        {
+          "topic": "rej_quiet",
+          "evidence": "record",
+          "invalid_if": "把虧損全部怪給手續費。"
+        },
+        {
+          "topic": "rej_false_break",
+          "evidence": "record",
+          "invalid_if": "把少虧寫成有效，或把做空的問題全部歸給成本。"
+        },
+        {
+          "topic": "rej_hedge_timing",
+          "evidence": "record",
+          "invalid_if": "只說過了八項，沒有說沒過的是最重要的比較。"
+        },
+        {
+          "topic": "rej_peak",
+          "evidence": "record",
+          "invalid_if": "把最佳參數單獨拿出來當推薦設定。"
+        },
+        {
+          "topic": "rej_one_coin",
+          "evidence": "record",
+          "invalid_if": "挑出最好的一段來說明策略有效。"
+        }
+      ]
+    },
+    {
       "id": "basics",
       "title": "基本條目",
       "focus": "先根據資料與交易發生的次序，檢查模型輸入、模擬成交、曝險與研究對照。",
