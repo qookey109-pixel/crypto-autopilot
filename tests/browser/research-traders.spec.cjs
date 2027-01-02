@@ -296,3 +296,19 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await expect(page.locator("#home-analyst-list li").first()).toContainText("非本人操作或背書");
   await expect(page.locator("#home-analyst-market")).toContainText("另外 1 位準備中。");
 });
+
+test("ranks only the main account of each analyst and keeps the others beside it", async ({ page }) => {
+  const row = (id, equity, more = {}) => ({ ...SEVEN.traders[1], ...trader(id, "箱子", "SHORT", 6, equity, 2), inspiredBy: "AOA", waiting: [], ...more });
+  const view = await open(page, SAMPLE, LEAGUE, { ...SEVEN, overlap: [], preparing: [], traders: [
+    row("aoa-main", 9_900, { main: true, sizing: "比特幣和以太幣各最多用一半資金。" }),
+    row("brandt-main", 10_200, { main: true, inspiredBy: "Peter Brandt" }), row("aoa-full", 10_900)] });
+  const rows = view.locator("#trader-table tr");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("第 1 名Peter Brandt");
+  await expect(rows.nth(3)).toContainText("比較用AOA（共同 0.5% 對照）");
+  await view.locator('[data-trader="aoa-main"]').click();
+  await expect(view.locator("#trader-summary")).toContainText("資金做法：比特幣和以太幣各最多用一半資金。");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto("./#overview");
+  await expect(page.locator("#home-analyst-list li")).toHaveCount(2);
+});

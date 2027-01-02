@@ -989,3 +989,10 @@ def test_a_main_account_never_borrows(name: str, monkeypatch) -> None:
     monkeypatch.setattr(seven.Account, "accept", watched)
     simulate(name, START + 30 * DAY)
     assert 0 < max(most) <= 1.0 + 1e-9
+
+
+def test_the_page_names_and_explains_every_account() -> None:
+    page = (ROOT / "web/assets/js/trader-guide.js").read_text(encoding="utf-8")
+    for entry in CONFIG["analysts"]:
+        assert f'"{seven.candidate_id(entry)}": [' in page, entry["id"]
+        assert f'"{entry["id"]}": [' in page, entry["id"]
