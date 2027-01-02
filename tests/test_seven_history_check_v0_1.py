@@ -138,7 +138,7 @@ def test_two_methods_in_one_coin_both_end_with_their_coin():
     entry, gone = ENTRIES["sam-main"], piece("BTC", 3, 95)
     first, second = START + 9 * DAY // 2, utc_ms("2021-04-02T00:00:00Z")
     plans = [seven.Plan(at, "BTC", 1, (seven.Part(1, gone.price(at) / 2, gone.price(at) * 2),),
-                        leaves_ms=at + 30 * DAY, rank=1, play=play)
+                        leaves_ms=at + 60 * DAY, rank=1, play=play)
              for at, play in ((first, "a"), (second, "b"))]
     loaded = []
 
