@@ -70,3 +70,13 @@ Arthur Hayes 只用當時已經公布的聯準會數字。richmanbtc 每一年�
 - 這些年份被專案的其他測試用過，大漲大跌也是大家都知道的事，不能當成未來的證明。
 - Sam、GCR 和 AOA 指定的幣是 2026 年寫下的，都是活下來的幣，成績會偏好。
 - 幣安的成交量比派網大，實際成交會比這裡難。
+
+## The first result is not used
+
+Result `c4a15edd5a4f2a67` (2027-01-02) is wrong for Peter Brandt and for the strong trend method
+of CryptoCred. Where a short measured a target below zero, the program read it as a price far
+above the entry and closed the trade there at once. One short of OM lost 61 times its risk that
+way. A price below zero now becomes the smallest possible price, which is not reached, so the stop
+or the time ends the trade. No number of a rule changed. The program refuses an order with a stop
+or target on the wrong side, and every result counts them in `ordersWithImpossiblePrices`, which
+must be 0. The corrected result has another identity and is the one to read.

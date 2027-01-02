@@ -76,6 +76,12 @@ class Plan:
     def average_limit(self) -> float:
         return sum(part.share * part.limit for part in self.parts)
 
+    def possible(self, opened: float) -> bool:
+        """Before the trade every stop is on the losing side of its entry and every target on the
+        other, and no price is below zero. ``opened`` is the entry of an order without a price."""
+        return all(min(part.stop, part.target) > 0 and self.side * part.stop < self.side * (
+            part.limit or self.limit or opened) < self.side * part.target for part in self.parts)
+
 
 class Side:
     """The bars of one coin for one direction. Short sides are turned upside down."""
@@ -169,6 +175,17 @@ class Coin:
     def toward_entry(self, price: float) -> float:
         """A target in upside-up prices of its side, rounded so that it is reached sooner."""
         return round(math.floor(price / self.tick + 1e-9) * self.tick, 12)
+
+    def part(self, side: int, share: float, stop: float, target: float,
+             limit: float | None = None) -> Part:
+        """A share of a plan, from prices that are upside up for its side.
+
+        A rule can measure a price below zero: the target of a short, or the far stop of a long.
+        No trade happens there, so that price becomes the smallest one and is not reached.
+        """
+        def real(price: float) -> float:
+            return max(side * price, self.tick)
+        return Part(share, real(stop), real(target), None if limit is None else real(limit))
 
 
 @dataclass(slots=True)
@@ -295,7 +312,7 @@ class DailySweep(Analyst):
             above = [daily.high[i] for i in highs if daily.high[i] > opened]
             if at < start_ms or not above or min(above) <= bars.close[bar] or stop >= opened:
                 return None
-            parts = (Part(1.0, abs(stop), abs(min(above))),)
+            parts = (coin.part(side, 1.0, stop, min(above)),)
             reward = self.net_reward(abs(opened), parts)
             if reward < rules["minimum_net_reward"]:
                 return None
@@ -378,7 +395,7 @@ class VolumeBox(Analyst):
         usual = statistics.median(c.close * c.volume for c in coin.candles[
             bar + 1 - rules["size_bars"]:bar + 1])
         return Plan(
-            at, coin.name, side, tuple(Part(0.5, abs(stop), abs(target)) for target in targets),
+            at, coin.name, side, tuple(coin.part(side, 0.5, stop, target) for target in targets),
             leaves_ms=at + rules["maximum_hours"] * HOUR_MS,
             rank=coin.turnover(at_day(coin, at) - 1),
             risk_scale=rules["wild_risk_scale"] if wild else 1.0,
@@ -431,7 +448,7 @@ class LongBox(Analyst):
         inside = min(high, daily.high[day]) - max(low, daily.low[day])
         slow = daily.low[day - 1]
         fast = daily.low[day] if whole and inside / whole > rules["last_day_share"] else slow
-        parts = Part(0.5, abs(fast), abs(near)), Part(0.5, abs(slow), abs(far))
+        parts = coin.part(side, 0.5, fast, near), coin.part(side, 0.5, slow, far)
         if (max(fast, slow) >= entry
                 or self.net_reward(abs(entry), parts) < rules["minimum_net_reward"]):
             return None
@@ -879,7 +896,11 @@ def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]
     analyst.see(coins, facts)
     waiting: dict[int, list[Plan]] = {}
     for coin in coins.values():
+        opens = coin.side(LONG, 1).open
         for plan in analyst.plans(coin, start):
+            if plan.at_ms < coin.end and not plan.possible(opens[coin.index(plan.at_ms)]):
+                raise ValueError(f"{plan.play or entry['id']} {coin.name}: a stop or target is "
+                                 "on the wrong side of the entry")
             waiting.setdefault(plan.at_ms, []).append(plan)
     if keep is not None:
         keep |= {"analyst": analyst, "plans": [plan for at in sorted(waiting) for plan in waiting[at]]}

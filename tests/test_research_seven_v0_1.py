@@ -15,6 +15,7 @@ from crypto_autopilot.research import analyst_seven_plays_v0_1 as plays
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
 from crypto_autopilot.research import analyst_seven_model_v0_1 as model
+from crypto_autopilot.research import analyst_top_v0_1 as top
 from crypto_autopilot.research import research_traders_v0_1 as traders
 from crypto_autopilot.research.trend_family_evaluation_v0_1 import utc_ms
 
@@ -1127,3 +1128,37 @@ def test_the_page_names_and_explains_every_account() -> None:
     for entry in CONFIG["analysts"]:
         assert f'"{seven.candidate_id(entry)}": [' in page, entry["id"]
         assert f'"{entry["id"]}": [' in page, entry["id"]
+
+
+def test_a_short_whose_target_is_below_zero_is_not_closed_at_once() -> None:
+    # The box is much higher than the price after the fall, as in OM on 2025-05-31.
+    deep = [(o, h, 60.0 if low == 100 else low, *rest) for o, h, low, *rest in long_box_rows()]
+    rows = upside_down(deep, top=118.0)
+    item = coin(rows)
+    (plan,) = [p for p in seven.load_analyst(ENTRIES["brandt"], CONFIG).plans(item, FIRST)
+               if p.side < 0]
+    assert plan.possible(6.0) and {part.target for part in plan.parts} == {item.tick}
+    book = play([(6.0,) * 4] * 96, "brandt", plan, [1.0, 1.0])
+    assert not book.closed and sum(book.held["X"].left) == 2
+
+
+@pytest.mark.parametrize("kind, number", [
+    ("TREND_PULLBACK", None), ("MAJORITY", 0), ("WASHED_OUT", 1)])
+def test_a_price_below_zero_becomes_the_smallest_price(kind: str, number: int | None) -> None:
+    rules = {"minimum_net_reward": 0.1, "maximum_hours": 24}
+    analyst = seven.KINDS[kind](rules, COST) if number is None else (
+        (top.Majority, top.WashedOut)[number](rules, COST))
+    item = coin([(1.0,) * 4] * 8, tick=0.01)
+    short = analyst.market_order(item, -1, FIRST, -1.5, [0.5, 2.0], FIRST)
+    long = analyst.market_order(item, 1, FIRST, -0.5, [4.0, 7.0], FIRST)
+    assert [(part.stop, part.target) for part in short.parts] == [(1.5, 0.01)] * 2
+    assert [(part.stop, part.target) for part in long.parts] == [(0.01, 4.0), (0.01, 7.0)]
+    assert short.possible(1.0) and long.possible(1.0)
+
+
+def test_an_account_refuses_a_plan_with_a_price_on_the_wrong_side(monkeypatch) -> None:
+    part = seven.Part(1.0, 1.1, 6.3)  # A short that wants to buy back far above its entry.
+    monkeypatch.setattr(seven.LongBox, "plans", lambda self, coin, start: [
+        seven.Plan(start, coin.name, -1, (part,), start + seven.DAY_MS, 0.0)])
+    with pytest.raises(ValueError, match="wrong side"):
+        simulate("brandt", START + 20 * seven.DAY_MS)
