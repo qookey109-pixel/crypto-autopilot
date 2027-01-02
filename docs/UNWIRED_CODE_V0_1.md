@@ -15,13 +15,15 @@
 
 1. 從每個工作檔列出它執行的程式，再沿著匯入關係一路往下找，包含套件自動載入的部分。
 2. 另外用檔名和模組名搜尋整個專案，確認沒有工作檔提到這 119 個。
-3. 測試不算「有人用」。110 個直接被測試引用，38 個還有手動指令檔會用到，18 個寫在設定或收據裡。所以要刪除時，測試和指令檔得一起處理，凍結的收據不能改。
+3. 測試不算「有人用」。113 個被測試引用，38 個還有手動指令檔會用到，18 個寫在設定或收據裡。所以要刪除時，測試和指令檔得一起處理，凍結的收據不能改。
 
 限制：這是用程式掃描的結果。如果有人從外部手動執行，掃描看不到。分類依檔案用途整理，動手前要再查一次。
 
 ## Cloudflare 模擬帳戶的零件（42 個）
 
-這個方案從未執行，已改用 GitHub 模擬帳戶。最適合封存。
+這個方案從未執行，已改用 GitHub 模擬帳戶。
+
+2027-01-02 為了封存再查一次：42 個都不能單獨搬走。39 個有測試引用，另外 3 個是其他零件的底層。全部 42 個裡有 6 個還寫在凍結的設定或收據裡。所以全部留在原處，只標成舊方案。以後若要封存，得連同測試和相關零件一起搬，並先確認新分析師用不到。
 
 | 程式 | 測試 | 指令檔 | 設定或收據 |
 | --- | :-: | :-: | :-: |
@@ -64,7 +66,7 @@
 | [`research.shared_signal_publish_v0_1`](../src/crypto_autopilot/research/shared_signal_publish_v0_1.py) | 有 |  |  |
 | [`research.signal_quality_admission`](../src/crypto_autopilot/research/signal_quality_admission.py) | 有 |  |  |
 | [`training.prepaid_core100_comparison_v0_1`](../src/crypto_autopilot/training/prepaid_core100_comparison_v0_1.py) | 有 |  |  |
-| [`training.prepaid_core100_comparison_v0_2`](../src/crypto_autopilot/training/prepaid_core100_comparison_v0_2.py) |  |  |  |
+| [`training.prepaid_core100_comparison_v0_2`](../src/crypto_autopilot/training/prepaid_core100_comparison_v0_2.py) | 有 |  |  |
 | [`training.prepaid_core100_d1_v0_1`](../src/crypto_autopilot/training/prepaid_core100_d1_v0_1.py) | 有 |  |  |
 | [`training.runtime_manifest_field_review_v0_1`](../src/crypto_autopilot/training/runtime_manifest_field_review_v0_1.py) | 有 |  |  |
 
@@ -83,7 +85,7 @@
 | [`binance_funding_materialization_plan`](../src/crypto_autopilot/binance_funding_materialization_plan.py) | 有 | 有 | 有 |
 | [`binance_funding_materialization_plan_v0_2`](../src/crypto_autopilot/binance_funding_materialization_plan_v0_2.py) | 有 | 有 | 有 |
 | [`features.orderflow`](../src/crypto_autopilot/features/orderflow.py) | 有 |  |  |
-| [`history.ctk_diagnosis_v0_1`](../src/crypto_autopilot/history/ctk_diagnosis_v0_1.py) |  | 有 |  |
+| [`history.ctk_diagnosis_v0_1`](../src/crypto_autopilot/history/ctk_diagnosis_v0_1.py) | 有 | 有 |  |
 | [`history.ctk_diagnosis_v0_2`](../src/crypto_autopilot/history/ctk_diagnosis_v0_2.py) | 有 | 有 |  |
 | [`history.ctk_lifecycle_diagnosis_v0_3`](../src/crypto_autopilot/history/ctk_lifecycle_diagnosis_v0_3.py) | 有 | 有 | 有 |
 | [`history.lit_diagnosis`](../src/crypto_autopilot/history/lit_diagnosis.py) |  | 有 |  |
@@ -158,7 +160,7 @@
 | [`research.resource_planning`](../src/crypto_autopilot/research/resource_planning.py) | 有 |  |  |
 | [`research.statistical_edge_gate`](../src/crypto_autopilot/research/statistical_edge_gate.py) | 有 |  |  |
 | [`research.strategy_scorecard_v0_1`](../src/crypto_autopilot/research/strategy_scorecard_v0_1.py) | 有 | 有 | 有 |
-| [`research.stress_comparison_v0_1`](../src/crypto_autopilot/research/stress_comparison_v0_1.py) |  |  |  |
+| [`research.stress_comparison_v0_1`](../src/crypto_autopilot/research/stress_comparison_v0_1.py) | 有 |  |  |
 | [`research.technical_confluence_v0_1`](../src/crypto_autopilot/research/technical_confluence_v0_1.py) | 有 |  |  |
 | [`research.tradingagents_challenger`](../src/crypto_autopilot/research/tradingagents_challenger.py) | 有 |  | 有 |
 | [`research.venue_local_liquidation_summary_v0_1`](../src/crypto_autopilot/research/venue_local_liquidation_summary_v0_1.py) | 有 |  |  |
