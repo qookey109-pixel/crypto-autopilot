@@ -25,7 +25,7 @@ def test_each_account_has_a_guide_and_no_guide_is_left_over() -> None:
         used.add(candidate.candidate_id)
     used |= {trader.candidate.candidate_id
              for trader in runner.load_traders(runner.load(runner.CONFIG))}
-    used |= {candidate_id(entry) for entry in SEVEN["analysts"]}
+    used |= {candidate_id(entry) for entry in (*SEVEN["analysts"], *contest.eighth(SEVEN))}
     assert len(written) == len(set(written)) and set(written) == used
 
 
@@ -35,5 +35,5 @@ def test_each_analyst_and_head_trader_has_a_name_of_its_own() -> None:
     accounts = {row["id"] for row in runner.load(runner.LEAGUE)["analysts"]}
     accounts |= {row["id"] for row in runner.load(runner.HEADS)["head_traders"]}
     accounts.add(runner.load(runner.LISTINGS)["analyst"]["id"])
-    accounts |= {row["id"] for row in (*SEVEN["analysts"], *SEVEN["preparing"])}
+    accounts |= {row["id"] for row in (*SEVEN["analysts"], SEVEN["top"], *SEVEN["preparing"])}
     assert set(people) == accounts and len(set(people.values())) == len(accounts)

@@ -254,7 +254,7 @@ def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, mon
     broken = deepcopy(config)
     broken["analysts"][1]["rules"] = {}
     view, fourth = rows(broken, remote)
-    assert [row["id"] for row in view["failedAnalysts"]] == ["aoa"] and set(fourth) == {
+    assert [row["id"] for row in view["failedAnalysts"]] == ["aoa", "top"] and set(fourth) == {
         "cryptocred", "brandt"}
     for name in ("cryptocred", "brandt"):
         assert first[name] == second[name] == third[name] == fourth[name]
@@ -450,7 +450,7 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(contest, "stored_series", lambda folder, config: flat)
     view = contest.run(CONFIG, market=tmp_path, state=tmp_path, now_ms=now, remote=None,
                        provenance={})
-    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and view["preparing"] == []
+    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) + 1 and view["preparing"] == []
     assert all(row["equityUsd"] == 10_000 and not row["days"] for row in view["traders"])
     assert {row["review"]["status"] for row in view["traders"]} == {"NOT_YET"}
     assert view["overlap"] == [] and view["bitcoinHoldPct"] is None

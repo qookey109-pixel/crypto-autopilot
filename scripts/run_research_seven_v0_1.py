@@ -23,6 +23,7 @@ from crypto_autopilot.research import analyst_seven_plays_v0_1  # noqa: F401 - a
 from crypto_autopilot.research import analyst_review_v0_1 as monthly
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research import analyst_seven_liquidity_v0_1 as fed
+from crypto_autopilot.research import analyst_top_v0_1 as top
 
 CONFIG = "config/research_seven_v0_1.json"
 VIEW_SCHEMA = "qookey-research-seven-view-v0.1"
@@ -57,6 +58,16 @@ def with_own_sizes(config: Mapping[str, Any]) -> dict[str, Any]:
         *loans, *(entry for entry in main if entry["id"] not in replaced),
         *({**entry, "compare": True} for entry in main if entry["id"] in replaced),
         *config["analysts"]]}
+
+
+def eighth(config: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The account of top. It comes last because it hears the others."""
+    if "top" not in config:
+        return []
+    about = config["top"]
+    return [{**{key: about[key] for key in ("id", "kind", "name", "branch", "rules", "sizing")},
+             "inspired_by": "top", "limits": {**about["limits"], "borrow": {
+                 **about["limits"]["borrow"], "rates": config["borrowed_accounts"]["rates"]}}}]
 
 
 def borrowed(config: Mapping[str, Any], main: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -122,15 +133,23 @@ def run(
     facts = {"liquidity": fed.Liquidity(releases)}
     rows, records, failed = [], {}, []
     by_id = {entry["id"]: seven.candidate_id(entry) for entry in config["analysts"]}
-    for entry in config["analysts"]:
+    voices: list[top.Voice] = []
+    for entry in (*config["analysts"], *eighth(config)):
+        kept: dict[str, Any] = {}
         try:
-            row = seven.simulate(entry, series, config, facts)
+            row = seven.simulate(entry, series, config, {**facts, "voices": voices}, kept)
         except Exception as error:  # noqa: BLE001 - one analyst must not stop another
             print(f"::error::{entry['id']} could not be calculated: {error!r}")
             failed.append({"id": entry["id"], "name": entry["name"],
                            "inspiredBy": entry["inspired_by"], "step": "CALCULATE"})
             continue
-        rows.append({**row, "knowledge": knowledge_of(entry, library),
+        if "follows" in entry and "compare" not in entry:
+            voices.append(top.Voice(entry["inspired_by"], kept["analyst"], kept["plans"],
+                                    (*row["closed"], *row["open"])))
+        if entry["kind"] == "TOP":
+            row |= {"main": True, "parts": top.parts(row)}
+        rows.append({**row, **(
+                         {"knowledge": knowledge_of(entry, library)} if "knowledge" in entry else {}),
                      "sizing": entry.get("sizing", config["common_sizing"]), **(
             {"main": not entry.get("compare"), "followsId": by_id[entry["follows"]]}
             if "follows" in entry else {}), **(
@@ -162,7 +181,8 @@ def run(
                        "reason": row["reason"]} for row in config["preparing"]],
         "accountLimits": config["limits_per_account"],
         "bitcoinHoldPct": monthly.hold_return(bitcoin, start),
-        "overlap": monthly.overlap([row for row in rows if row.get("main")] or rows, capital=config["virtual_equity_usd"],
+        "overlap": monthly.overlap(
+            [row for row in rows if row.get("main") and "parts" not in row] or rows, capital=config["virtual_equity_usd"],
                                    rules=config["overlap"]),
     }
     if records:
@@ -178,7 +198,7 @@ def check_scope(config: Mapping[str, Any]) -> None:
     runner.require(config["status"] == "OWNER_APPROVED_RESEARCH_ONLY"
                    and not any(config["authority"].values()), "Research scope changed")
     for key in ("id", "branch"):
-        values = [entry[key] for entry in config["analysts"]]
+        values = [entry[key] for entry in (*config["analysts"], *eighth(config))]
         runner.require(len(set(values)) == len(values), f"Two analysts share one {key}")
 
 

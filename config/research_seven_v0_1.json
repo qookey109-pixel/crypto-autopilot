@@ -2646,5 +2646,69 @@
         }
       }
     ]
+  },
+  "top": {
+    "id": "top",
+    "kind": "TOP",
+    "name": "聽七位，也有自己的想法",
+    "branch": "research-seven-top-v0-1",
+    "rule": "The eighth analyst. It reads the seven ranked accounts as they stood before each moment. Hearing and its own ideas share one account and are counted apart. Without all seven it is not calculated.",
+    "authority_receipt": "research/receipts/2027-01-02-research-seven-v0-7-authority.json",
+    "how_it_chooses": "Of the plans of the seven it takes those that another independent analyst agrees with, or whose method has earned money in at least 10 closed trades. A method that lost money over at least 10 trades is left alone, and so is a coin in which somebody holds the opposite position. The best record comes first. Analysts that share at least half of their positions count as one voice.",
+    "not_used": "The comparison with similar situations of the past failed its check on 2027-01-02 (docs/SIMILAR_SITUATIONS_V0_1.md), so it opens no trade.",
+    "sizing": "一筆碰到停損最多虧 3%，全部合計最多 15%，一筆最多押 20% 資金，最多用 5 倍合約。top 是我們自己設計的，這些數字都是我們訂的。",
+    "rules": {
+      "voices": 7,
+      "maximum_hours": 4320,
+      "hear": {
+        "shared_positions": 0.5,
+        "minimum_record": 10,
+        "doubt": 20
+      },
+      "own": [
+        {
+          "name": "多數人同邊就做比特幣",
+          "kind": "MAJORITY",
+          "rules": {
+            "shared_positions": 0.5,
+            "voices": 3,
+            "stop_atr": 4.0,
+            "targets_r": [
+              2,
+              5
+            ],
+            "minimum_net_reward": 1.0,
+            "maximum_hours": 1440
+          }
+        },
+        {
+          "name": "被洗出場後證明看對，再進場",
+          "kind": "WASHED_OUT",
+          "rules": {
+            "least_loss": 0.03,
+            "days": 5,
+            "targets_r": [
+              2,
+              4
+            ],
+            "minimum_net_reward": 1.0,
+            "maximum_hours": 240
+          }
+        }
+      ]
+    },
+    "limits": {
+      "risk_per_plan": 0.03,
+      "risk_of_all_plans": 0.15,
+      "money_per_plan": 0.2,
+      "daily_loss": 1,
+      "scale_money": true,
+      "maximum_plans": 10,
+      "new_plans_at_once": 3,
+      "borrow": {
+        "times": 5,
+        "stop_within": 0.75
+      }
+    }
   }
 }
