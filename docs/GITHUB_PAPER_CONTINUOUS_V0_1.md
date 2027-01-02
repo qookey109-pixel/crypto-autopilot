@@ -148,7 +148,7 @@ and it merges after all tests pass. This account itself never promotes a strateg
 
 New entries need a market regime of the last 24 hours, so every cycle can open one
 after a successful daily read. Open positions are managed in every cycle, also
-without market data for new entries, after a drawdown stop, or after the strategy has left the registry. While
+without market data for new entries, or after the strategy has left the registry. While
 one position is open, no new one is added.
 
 ## A ledger for each strategy
@@ -160,9 +160,9 @@ USD 10,000. [strategy_ledgers_v0_1.py](../src/crypto_autopilot/paper/strategy_le
 uses the same engine, prices, sizing and limits.
 
 - **Overall risk.** The account is the only place where strategies are combined.
-  Its total, group and coin limits, daily limits and drawdown stop apply to all of
+  Its total, group and coin limits, daily limits apply to all of
   them together. The ledgers are a comparison and never change the account. Each
-  ledger has the same limits for itself, including the drawdown stop.
+  ledger has the same limits for itself.
 - **Horizon.** The registry entry needs `maximum_holding_ms`, the limit the strategy
   was tested with, or `null` without one. Up to 24 hours is `SHORT`, up to 7 days
   `SWING`, longer or `null` `LONG`. A signal with another limit is not taken.
@@ -193,15 +193,18 @@ Each report stores the measured values under `account_risk`.
 | Risk in similar strategies | 2% of equity | [portfolio](../config/portfolio_admission_v0_1.json) |
 | Notional per market | 1.5 times equity | portfolio |
 | Total notional | 3 times equity | portfolio |
-| **Account drawdown** | **10% below the peak** | [account](../config/paper_account_risk_v0_1.json) |
+| Account drawdown | no limit; 10% below the peak is a line that is only recorded | [account](../config/paper_account_risk_v0_1.json) |
 
-The repository had no account drawdown limit. **10% is a proposal that the owner
-has not chosen.** At 1% risk per trade it equals about ten full losses in a row.
+On 2027-01-02 the owner decided that simulated accounts have no limit for the
+cumulative drawdown ([receipt](../research/receipts/2027-01-02-paper-account-drawdown-record-only-v0-1-authority.json)).
+Every report still holds the current and the deepest drawdown, and
+`drawdown_limit_passed` says when the 10% line was passed. Nothing stops there. The
+stop of every trade, the daily limits and the validation standards are unchanged.
 
-At the limit the account opens nothing new and reports `REVIEW_REQUIRED` with
-`ACCOUNT_DRAWDOWN_LIMIT`. Open positions keep their stop and target, so the final
-loss can exceed 10%. The stop stays on after a recovery. To resume, one reviewed
-pull request sets `drawdown_counted_from_slot` to a later slot.
+With `at_drawdown_limit` set to `STOP_NEW_ENTRIES_KEEP_EXITS_UNTIL_REVIEWED_RESET` the
+account opens nothing new beyond the line and reports `REVIEW_REQUIRED` with
+`ACCOUNT_DRAWDOWN_LIMIT`, until one reviewed pull request moves
+`drawdown_counted_from_slot` to a later slot.
 
 ## Exit prices
 

@@ -4,6 +4,7 @@ import copy
 import json
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -71,7 +72,13 @@ def test_a_book_holds_two_legs_and_starts_its_slots_again_each_quarter() -> None
     assert days[3]["holdings"][0]["net_pnl_usd"] == pytest.approx(0.005 * days[2]["equity_usd"])
 
 
-def test_a_loss_at_the_limit_closes_the_whole_book() -> None:
+def test_a_loss_beyond_the_line_keeps_the_book_as_shipped() -> None:
+    days = days_of(replay({START + DAY: -0.12}), 2)
+    assert [row["state"] for row in days] == [books.ACTIVE] * 2 and days[1]["holdings"]
+
+
+def test_a_policy_that_stops_closes_the_whole_book(monkeypatch) -> None:
+    monkeypatch.setitem(globals(), "POLICY", replace(POLICY, stops_at_drawdown_limit=True))
     days = days_of(replay({START + DAY: -0.12}), 2)
     assert days[0]["state"] == books.ACTIVE and days[1]["state"] == books.STOPPED
     assert days[1]["holdings"] == [] and days[1]["gross_exposure_usd"] == 0
@@ -186,7 +193,9 @@ def record(tmp_path: Path, remote: Path, name: str, now: int, run=None) -> list[
         started=lambda _: START - 1, replays={"x": lambda client, plan: run or replay()})
 
 
-def test_the_branch_gains_each_day_once_and_the_site_can_read_it(tmp_path: Path) -> None:
+def test_the_branch_gains_each_day_once_and_the_site_can_read_it(
+        tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setitem(globals(), "POLICY", replace(POLICY, stops_at_drawdown_limit=True))
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
     hour = 3_600_000

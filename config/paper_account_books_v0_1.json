@@ -12,8 +12,8 @@
   "periods": "A book starts its slots again at every quarter, as the frozen plan does, with the money that it has then.",
   "risk": {
     "source": "config/paper_account_risk_v0_1.json",
-    "at_drawdown_limit": "CLOSE_EVERYTHING_AND_STAY_IN_CASH_UNTIL_REVIEWED",
-    "why_stricter": "The shared account keeps its positions with their stops at the limit. These strategies have no stop for each position, so the whole book is sold at that close.",
+    "at_drawdown_limit": "RECORD_AND_SHOW_ONLY",
+    "note": "Follows at_drawdown_limit of the source. If that stops again, the whole book is sold at that close, because these strategies have no stop for each position.",
     "exposure": "The gross and single-coin limits of config/portfolio_admission_v0_1.json apply to every day."
   },
   "requests": {

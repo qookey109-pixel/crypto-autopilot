@@ -1,0 +1,20 @@
+{
+  "schema": "qookey-paper-account-drawdown-authority-v0.1",
+  "status": "ACTIVE_VIRTUAL_ACCOUNT_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2026-12-22-paper-account-risk-v0-1-authority.json",
+  "owner_message": "模擬帳戶最多可以跌多少  不設限 跌幅 因為就是模擬帳戶啊",
+  "configs": [
+    "config/paper_account_risk_v0_1.json",
+    "config/paper_account_books_v0_1.json"
+  ],
+  "change": "A simulated account no longer stops new entries, and a simulated book is no longer sold, when it is 10 percent below its peak. The drawdown is still measured, recorded and shown, and drawdown_limit_passed says when the line was passed.",
+  "unchanged": [
+    "the validation and promotion standards",
+    "the stop of every trade",
+    "the risk of one trade, the daily loss and position limits, and the exposure limits",
+    "every preregistered test, including the hedged funding test of 2027-07"
+  ],
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipt that this one extends, including real money orders and live trading."
+}
