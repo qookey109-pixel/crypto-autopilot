@@ -456,6 +456,22 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     assert view["overlap"] == [] and view["bitcoinHoldPct"] is None
 
 
+def test_the_hourly_command_ends_well_with_every_analyst(tmp_path, monkeypatch, capsys) -> None:
+    now = START + 5 * DAY
+    monkeypatch.setattr(contest, "load_config", lambda: TEST_CONFIG)
+    monkeypatch.setattr(runner, "utc_ms", lambda text: utc_ms(text) if text else START)
+    monkeypatch.setattr(contest, "stored_series", lambda folder, config: series(now))
+    monkeypatch.setattr(contest.time, "time_ns", lambda: now * 1_000_000)
+    monkeypatch.setattr(sys, "argv", ["run", "--state", str(tmp_path), "--market", str(tmp_path)])
+    contest.main()
+    out = capsys.readouterr().out
+    assert "::error::" not in out, out[:800]
+    said = json.loads(out)
+    view = json.loads((tmp_path / "view.json").read_text(encoding="utf-8"))
+    assert said["failed"] == [] and set(said["analysts"]) == {*ENTRIES, "top"}
+    assert len(view["traders"]) == len(ENTRIES) + 1
+
+
 def test_the_league_and_the_new_analysts_cannot_stop_each_other() -> None:
     workflow = (ROOT / ".github/workflows/research-traders-v0-1.yml").read_text(encoding="utf-8")
     step = workflow.split("Trade the candles with the new analysts")[1].split("- if:")[0]

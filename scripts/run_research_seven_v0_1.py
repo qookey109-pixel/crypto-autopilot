@@ -231,7 +231,7 @@ def main() -> None:
         "analysts": {row["id"]: {key: row[key] for key in (
             "returnPct", "closedCount", "ordersPlaced", "ordersUnfilled")} for row in view["traders"]},
         "knowledgeToReview": {row["id"]: row["knowledge"]["changed"] for row in view["traders"]
-                              if row["knowledge"]["changed"]}}, ensure_ascii=False, indent=1))
+                              if row.get("knowledge", {}).get("changed")}}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
