@@ -65,6 +65,8 @@ class Plan:
     order: int = 0
     play: str = ""
     situation: str | None = None
+    # A grid buys the same share again after it was sold, until the plan ends.
+    repeat: bool = False
 
     @property
     def ladder(self) -> bool:
@@ -178,6 +180,8 @@ class Order:
     entry: float
     risk_usd: float
     started: bool = False
+    # The size of every share, so that a grid can place it again.
+    sizes: tuple[float, ...] = ()
 
 
 @dataclass(slots=True)
@@ -218,6 +222,10 @@ class Analyst:
 
     def manage(self, position: Position, coin: Coin, at_ms: int) -> None:
         """Move the stops with bars that closed before ``at_ms``, never beyond the first stop."""
+
+    def keeps_waiting(self, plan: Plan, coin: Coin, at_ms: int) -> bool:
+        """Whether the orders of a ladder may still wait."""
+        return True
 
     def net_reward(self, entry: float, parts: Sequence[Part]) -> float:
         """What the targets earn for each unit that the stops lose, both after costs."""
@@ -502,7 +510,8 @@ class Account:
             limits["money_per_plan"] * equity / entry,
             (limits["money_of_all_plans"] * equity - money) / entry, plan.most_units)
         quantities = self.split(quantity, plan, entry) if quantity > 0 else None
-        return Order(plan, quantities, entry, sum(quantities) * unit) if quantities else None
+        return Order(plan, quantities, entry, sum(quantities) * unit,
+                     sizes=tuple(quantities)) if quantities else None
 
     def choose(self, plans: Sequence[Plan]) -> None:
         """At most one new plan at a time: the first choice of the analyst, or none."""
@@ -635,15 +644,22 @@ class Account:
         held, stop = self.held.get(name), side * plan.parts[0].stop
         low, high = (bar.low, bar.high) if side > 0 else (-bar.high, -bar.low)
         stopped = low <= stop
+        if plan.repeat and order.started:
+            order.quantities = [0.0 if held and held.left[i] else size
+                                for i, size in enumerate(order.sizes)]
         if (bar.time_ms >= plan.expires_ms or side * bar.open <= stop
-                or order.started and (held is None or held.exits)
-                or not order.started and not stopped and high >= side * plan.parts[0].target):
+                or not self.analyst.keeps_waiting(plan, self.coins[name], bar.time_ms)
+                or order.started and not plan.repeat and (held is None or held.exits)
+                or not order.started and not plan.repeat and not stopped and high >= side * plan.parts[0].target):
             self.cancel(name)
             return
         step, smallest, _, minimum_usd = self.order_rules[name]
         room = self.limits["share_of_bar_volume"] * bar.volume
         for i, part in enumerate(plan.parts):
             if not order.quantities[i] or low >= side * part.limit:
+                continue
+            # A grid order is placed again only after the price was above it.
+            if plan.repeat and side * bar.open <= side * part.limit:
                 continue
             size = round(math.floor(min(order.quantities[i], room) / step + 1e-9) * step, 12)
             if size < max(smallest, self.limits["minimum_order_usd"] / part.limit,
@@ -654,14 +670,15 @@ class Account:
         if name in self.held and order.started:
             position = self.held[name]
             position.price = bar.close
-            if position.marks["filled_ms"] == bar.time_ms and stopped:
+            if position.marks.get("filled_ms") == bar.time_ms and stopped:
                 for i, left in enumerate(list(position.left)):
                     if left:
                         self.leave(name, i, plan.parts[i].stop, bar.time_ms + STEP_MS, "stop")
         order.risk_usd = sum(
             size * self.analyst.unit_risk(part.limit, [part]) / part.share
             for size, part in zip(order.quantities, plan.parts, strict=True))
-        if name not in self.held and order.started or not any(order.quantities):
+        if stopped or not plan.repeat and (
+                name not in self.held and order.started or not any(order.quantities)):
             del self.orders[name]
 
     def add(self, order: Order, part: int, size: float, at_ms: int) -> None:
@@ -674,11 +691,14 @@ class Account:
                 plan, at_ms, price, 0.0, [0.0] * len(plan.parts), [p.stop for p in plan.parts],
                 0.0, plan.parts[0].stop, price=price)
         held = self.held[plan.coin]
-        held.entry = (held.entry * held.quantity + price * size) / (held.quantity + size)
+        held.entry = (held.entry * held.size + price * size) / (held.size + size)
         held.quantity += size
         held.left[part] += size
         held.fees += fee
-        held.risk_usd += size * self.analyst.unit_risk(price, [plan.parts[part]]) / plan.parts[
+        # A grid that buys the same share again still risks it only once.
+        if part not in (filled := held.marks.setdefault("filled", set())):
+            filled.add(part)
+            held.risk_usd += size * self.analyst.unit_risk(price, [plan.parts[part]]) / plan.parts[
             part].share
         held.marks["filled_ms"] = at_ms
 

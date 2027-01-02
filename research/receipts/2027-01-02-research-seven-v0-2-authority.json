@@ -17,9 +17,10 @@
       "text": "繼續吧"
     }
   ],
-  "reading": "Each analyst gets a playbook with several methods. The single-method versions stay unchanged and run beside them.",
+  "reading": "Each analyst gets a playbook with several methods. The single-method versions stay unchanged and run beside them. GCR and Sam, approved as the next batch in the owner's draft, start as playbooks.",
   "module": "src/crypto_autopilot/research/analyst_seven_plays_v0_1.py",
   "ladder_rule": "At most three equal limit orders with one stop. Number, sizes and largest loss are fixed before the first fill. No order grows after a loss.",
   "monthly_budget_usd": 0,
-  "not_authorized": "As in the receipt that this one extends."
+  "not_authorized": "As in the receipt that this one extends.",
+  "grid_rule": "Sam's grid buys equal shares inside a known range with one stop below it. The same share is bought again only after it was sold, so the risk at the stop never exceeds the plan."
 }

@@ -9,7 +9,7 @@ const TRADER_EXITS = {
   target: "停利", target_same_bar_collision: "停利（同一根 K 線也觸及停損）",
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約那一邊被強制平倉", new_listing: "放空滿 14 天",
-  losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧"
+  losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {

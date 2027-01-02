@@ -25,7 +25,7 @@ from test_research_traders_v0_1 import walk  # noqa: E402
 CONFIG = contest.load_config()
 ENTRIES = {entry["id"]: entry for entry in CONFIG["analysts"]}
 FIRST_THREE = ("cryptocred", "aoa", "brandt")
-FULL = tuple(f"{name}-full" for name in FIRST_THREE)
+FULL = tuple(name for name, entry in ENTRIES.items() if entry["kind"] == "PLAYBOOK")
 STEP, DAY, HOUR = seven.STEP_MS, seven.DAY_MS, seven.HOUR_MS
 COST = 0.001
 FIRST = utc_ms("2026-10-14T00:00:00Z")
@@ -57,7 +57,7 @@ def loose(name: str) -> dict:
             play["rules"] |= {"minimum_net_reward": 0.2} | {
                 "DAILY_SWEEP": {"support_distance_atr": 5},
                 "TREND_BOX": {"box_days": 14, "edge_band": 0.9, "days_between_tests": 1,
-                              "minimum_net_reward": 0.05, "maximum_days": 4, "trend_days": play["rules"].get("trend_days")},
+                              "minimum_net_reward": 0.05, "maximum_days": 4, "breakout_atr": 0, "trend_days": play["rules"].get("trend_days")},
                 }.get(play["kind"], {})
         return entry
     entry["rules"] |= {
@@ -155,11 +155,15 @@ def test_a_later_run_does_not_change_what_already_happened(name: str) -> None:
     assert late["days"][:30] == early["days"]
     done = [trade for trade in late["closed"] if trade["exitedAtMs"] <= START + 30 * DAY]
     assert done == [t for t in early["closed"] if t["exitedAtMs"] <= START + 30 * DAY]
+    grid = name.startswith("sam")
     for row in (early, late):
         total = sum(trade["netPnlUsd"] for trade in (*row["closed"], *row["open"]))
         assert row["equityUsd"] == pytest.approx(10_000 + total, abs=0.02)
-        assert all(trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
-    assert {"LONG", "SHORT"} == {trade["side"] for trade in late["closed"]}
+        # A grid counts everything that it bought again, so only its others can be checked here.
+        assert grid or all(
+            trade["notionalUsd"] <= 0.2 * 10_500 for trade in (*row["closed"], *row["open"]))
+    sides = {trade["side"] for trade in late["closed"]}
+    assert sides == {"LONG"} if grid else sides <= {"LONG", "SHORT"} and "LONG" in sides
 
 
 def test_a_changed_or_broken_analyst_leaves_the_others_as_they_are(tmp_path, monkeypatch) -> None:
@@ -386,7 +390,7 @@ def test_a_run_before_the_start_waits_without_a_trade(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(contest, "stored_series", lambda folder, config: flat)
     view = contest.run(CONFIG, market=tmp_path, state=tmp_path, now_ms=now, remote=None,
                        provenance={})
-    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 4
+    assert view["status"] == "WAITING" and len(view["traders"]) == len(ENTRIES) and len(view["preparing"]) == 2
     assert all(row["equityUsd"] == 10_000 and not row["days"] for row in view["traders"])
 
 
@@ -597,6 +601,8 @@ def test_brandt_needs_a_trend_for_the_small_box_and_admits_a_mistake(side: int) 
     rules = {**method("brandt-full", 1)["rules"], "box_days": 70}
     box = long_box_rows()
     rise = [bar for i in range(28) for bar in one_day(80 + i, 81 + i, 79 + i, 81 + i)]
+    assert found("TREND_BOX", rules, [*rise, *box], side) == []  # Only 2 beyond a box of 10.
+    rules["breakout_atr"] = 0.2
     assert len(found("TREND_BOX", rules, [*rise, *box], side)) == 1
     assert found("TREND_BOX", rules, [*[(105,) * 4] * 28 * 96, *box], side) == []
 
@@ -617,3 +623,114 @@ def test_brandt_needs_a_trend_for_the_small_box_and_admits_a_mistake(side: int) 
     start = FIRST + 2 * DAY  # Friday 2026-10-16
     assert reasons([100, 100, 98, 102, 98, 98, 102], start) == ["losing_week", None, None, "losing_days"]
     assert reasons([100, 100, 102, 98, 102, 98, 102], start) == [None] * 4
+
+
+def grid_plan(**changes) -> seven.Plan:
+    """Two levels, 100 and 98, each sold 2 higher, with one stop below."""
+    return limit_plan(limit=100.0, repeat=True, expires_ms=FIRST + DAY, parts=(
+        seven.Part(.5, 96.0, 102.0, 100.0), seven.Part(.5, 96.0, 100.0, 98.0)), **changes)
+
+
+def run_grid(rows, keeps=lambda plan, coin, at_ms: True) -> seven.Account:
+    book = account(coin(rows), "aoa")
+    book.analyst.keeps_waiting = keeps
+    for i, bar in enumerate(book.coins["X"].candles):
+        book.step(bar.time_ms, [] if i else [grid_plan()])
+        money, risk = book.used()
+        assert risk <= 50.5 and money <= 2_001  # Buying again never risks more than the plan.
+    return book
+
+
+def test_a_grid_sells_one_level_higher_and_buys_the_same_level_again() -> None:
+    swing = [(101, 101, 99.5, 100), (100, 102.5, 100, 102)]
+    once, twice = run_grid(swing), run_grid(swing * 2)
+    assert (len(once.closed), len(twice.closed)) == (1, 2) and "X" in twice.orders
+    gain = once.equity() - 10_000
+    size = once.orders["X"].sizes[0]
+    assert gain == pytest.approx(size * (2 - COST * 202)) and not twice.held
+    assert twice.equity() - 10_000 == pytest.approx(2 * gain, rel=0.01)
+    both = run_grid([(101, 101, 97.5, 98.5), (98.5, 100.5, 98.5, 100.2)])
+    assert [row["price"] for row in both.held["X"].exits] == [100] and both.held["X"].left[0]
+
+
+def test_a_grid_ends_below_its_range_or_when_a_trend_begins() -> None:
+    stopped = run_grid([(101, 101, 97.5, 98), (98, 98, 95, 95.5), (97, 103, 97, 103)])
+    assert not stopped.held and not stopped.orders and stopped.closed[0]["r"] == -1
+    assert stopped.equity() == pytest.approx(9_950, abs=0.5)
+    trend = run_grid([(101, 101, 100.5, 101)] * 2 + [(101, 101, 97, 98)],
+                     keeps=lambda plan, coin, at_ms: at_ms < FIRST + STEP)
+    assert not trend.orders and not trend.closed and trend.equity() == 10_000
+
+
+def test_sam_opens_a_grid_near_the_middle_of_a_range(monkeypatch) -> None:
+    rules = {**method("sam", 2)["rules"], "range_bars": 40}
+    four = lambda o, h, low, c: [*hour(o, h, low, c), *[(c,) * 4] * 12]  # noqa: E731
+    path = [*range(100, 110, 2), *range(110, 90, -2), *range(90, 100, 2)] * 3
+    rows = [bar for a, b in zip([100, *path], [*path, 100]) for bar in four(
+        a, max(a, b) + (b == 110), min(a, b) - (b == 90), b)]
+    plan = [p for p in found("GRID", rules, [*rows, (100,) * 4], 1)][-1]
+    assert plan.repeat and plan.parts[0].stop < 89 and all(
+        part.limit < 100 and part.target > part.limit for part in plan.parts)
+    assert all(p.target - p.limit >= 4 * COST * p.limit for p in plan.parts)
+    high = [*rows, *four(100, 109, 100, 109), (109,) * 4]
+    at = FIRST + len(high) // 16 * 4 * HOUR
+    assert not [p for p in found("GRID", rules, high, 1) if p.at_ms == at]
+    (once,) = [p for p in found("GRID", ENTRIES["sam-once"]["rules"]["plays"][0]["rules"] | {
+        "range_bars": 40}, [*rows, (100,) * 4], 1) if p.at_ms == plan.at_ms]
+    assert once.limit is None and once.parts[0].stop == plan.parts[0].stop
+    grid = seven.KINDS["GRID"](rules, COST)
+    for now, waits in (("MIXED_QUIET", True), ("UP_ACTIVE", False), (None, False)):
+        monkeypatch.setattr(seven.Coin, "situation", lambda self, at_ms, now=now: now)
+        assert grid.keeps_waiting(plan, coin(rows), FIRST) is waits
+
+
+def test_sam_holds_a_rise_once_and_leaves_when_it_falls(monkeypatch) -> None:
+    ways = lambda self, at_ms: "UP_QUIET" if at_ms >= FIRST + 20 * DAY else "MIXED_QUIET"  # noqa: E731
+    monkeypatch.setattr(seven.Coin, "situation", ways)
+    rows = [bar for _ in range(21) for bar in one_day(100, 102, 98, 100)]
+    found_plans = found("TREND_HOLD", method("sam", 0)["rules"], [*rows, (100,) * 4], 1)
+    assert found_plans and {plan.pattern_ms for plan in found_plans} == {FIRST + 20 * DAY}
+    position = seven.Position(found_plans[0], FIRST, 100.0, 1.0, [1.0], [90.0], 1.0, 90.0)
+    monkeypatch.setattr(seven.Coin, "situation", lambda self, at_ms: "DOWN_ACTIVE")
+    seven.KINDS["TREND_HOLD"]({}, COST).manage(position, coin(rows), FIRST + DAY)
+    assert position.marks["leave"] == "trend_ended"
+
+
+def test_gcr_sells_a_soared_coin_only_after_it_turned_and_never_a_small_one() -> None:
+    rules = method("gcr", 1)["rules"]
+    days = [bar for _ in range(8) for bar in one_day(100, 101, 99, 100)]
+    days += [*one_day(100, 130, 100, 130), *one_day(150, 160, 145, 155)]
+    last = lambda close: [*days, *[(155,) * 4] * 15, (155, 155, close, close), (close,) * 4]  # noqa: E731
+    sell = lambda close, **market: [p for p in found("PUMP_FADE", rules, last(close), 1, market)]  # noqa: E731
+    assert sell(146) == []
+    analyst = seven.KINDS["PUMP_FADE"](rules, COST)
+    item = coin(last(140))
+    analyst.see({"X": item})
+    (plan,) = analyst.plans(item, FIRST)
+    assert plan.side == -1 and plan.parts[0].stop == pytest.approx(160.1)
+    assert [part.target for part in plan.parts] == pytest.approx([130, 115])
+    bigger = seven.Coin("B", traders.RunningSeries("B", candles(last(140), volume=1e12), ()), .1, 10**15)
+    analyst.see({"X": item, **{str(i): bigger for i in range(50)}})
+    assert list(analyst.plans(item, FIRST)) == []
+
+
+def test_gcr_buys_the_strongest_only_when_most_coins_rise(monkeypatch) -> None:
+    rules = method("gcr", 2)["rules"]
+    rows = [bar for i in range(30) for bar in one_day(100 + i, 102 + i, 99 + i, 101 + i)]
+    rows += [*one_day(131, 136, 130, 135), (135,) * 4]
+    flat = [(100,) * 4] * len(rows)
+    at = FIRST + 31 * DAY
+
+    def buys(rising, others=1):
+        monkeypatch.setattr(seven.Coin, "situation", lambda self, at_ms: (
+            "UP_QUIET" if self.name in rising else "MIXED_QUIET"))
+        market = {name: seven.Coin(name, traders.RunningSeries(name, candles(flat), ()), .1, 10**15)
+                  for name in ("BTC", "B", "C")}
+        for i in range(others):
+            steep = [(100 + j / 20,) * 4 for j in range(len(rows))]
+            market[f"S{i}"] = seven.Coin("S", traders.RunningSeries("S", candles(steep), ()), .1, 10**15)
+        return [p for p in found("STRONG_COIN", rules, rows, 1, market) if p.at_ms == at]
+    assert len(buys({"BTC", "B", "X"})) == 1
+    assert buys({"B", "X", "C"}) == []  # Bitcoin does not rise.
+    assert buys({"BTC", "X"}) == []  # Too few coins rise.
+    assert buys({"BTC", "B", "C", "X", "S"}, others=5) == []  # Five coins are stronger.
