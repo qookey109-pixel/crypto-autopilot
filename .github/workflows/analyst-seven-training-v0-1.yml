@@ -27,7 +27,7 @@ jobs:
         run: python scripts/train_analyst_seven_model_v0_1.py --trial --output trial/model.json
       - name: Train everything
         run: python scripts/train_analyst_seven_model_v0_1.py --output model/analyst_seven_model_v0_1.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: analyst-seven-model-${{ github.run_id }}
           path: model
