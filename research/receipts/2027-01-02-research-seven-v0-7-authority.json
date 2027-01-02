@@ -1,0 +1,25 @@
+{
+  "schema": "qookey-research-seven-authority-v0.7",
+  "status": "OWNER_APPROVED_RESEARCH_ONLY",
+  "date": "2027-01-02",
+  "extends": "research/receipts/2027-01-02-research-seven-v0-6-authority.json",
+  "owner_messages": [
+    {
+      "text": "然後我會做一個 頭頭  就是 七位分析師 所有的知識 都會參考 然後 最好的選擇 去實際依目前時盤 做模擬"
+    },
+    {
+      "text": "頭頭怎麼挑人 應該是寫在 他自己的交易策略裡面"
+    },
+    {
+      "text": "然後第八位 就叫 top"
+    },
+    {
+      "text": "好，第八位就叫 top，負責參考七位的知識和看法，選出最好的做法。 除了這個之外 還有自己的想法"
+    }
+  ],
+  "reading": "top has a virtual account of its own, beside the seven. How it chooses is written in its own rules. Trades from hearing the seven and trades from its own ideas are counted apart.",
+  "config": "config/research_seven_v0_1.json",
+  "config_part": "top",
+  "monthly_budget_usd": 0,
+  "not_authorized": "As in the receipts that this one extends. Choosing an analyst never stops, changes or deletes another one."
+}

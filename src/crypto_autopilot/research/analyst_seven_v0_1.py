@@ -538,7 +538,7 @@ class Account:
         """How many times its own money a plan may use. The stop must come well before the price at
         which an exchange would take the position away, so a far stop borrows less or nothing."""
         rule = self.limits.get("borrow")
-        rate = rule["rates"].get(plan.coin) if rule and plan.play in rule["plays"] else None
+        rate = rule["rates"].get(plan.coin) if rule and plan.play in rule.get("plays", (plan.play,)) else None
         if rate is None:
             return 1.0
         away = max(abs(p.stop / (p.limit or entry) - 1) for p in plan.parts) / rule["stop_within"]
@@ -842,7 +842,7 @@ def load_analyst(entry: Mapping[str, Any], config: Mapping[str, Any]) -> Analyst
 
 def candidate_id(entry: Mapping[str, Any]) -> str:
     """Changed rules are another version, and so are the changed sizes of a main account."""
-    sizes = [entry["limits"]] if "follows" in entry else []
+    sizes = [entry["limits"]] if "follows" in entry or entry["kind"] == "TOP" else []
     return f"{entry['id']}-{sha256_json([entry['kind'], entry['rules'], *sizes])[:12]}"
 
 
@@ -859,13 +859,17 @@ def bitcoin_fell(series: Series, at_ms: int) -> bool:
 def horizon_hours(entry: Mapping[str, Any]) -> int:
     def hours(rules: Mapping[str, Any]) -> int:
         return rules.get("maximum_hours") or rules.get("maximum_days", 1) * 24
+    if "maximum_hours" in entry["rules"]:
+        return entry["rules"]["maximum_hours"]
     return max(map(hours, (play["rules"] for play in entry["rules"]["plays"])), default=24) if (
         "plays" in entry["rules"]) else hours(entry["rules"])
 
 
 def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any],
-             facts: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """The account of one analyst. It gets no other analyst, so it cannot depend on one."""
+             facts: Mapping[str, Any] | None = None,
+             keep: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The account of one analyst. It gets no other analyst, so it cannot depend on one. Only the
+    eighth, top, hears the others through ``facts``. ``keep`` receives the rules and plans."""
     start, end = utc_ms(config["start_utc"]), utc_ms(config["end_utc"])
     capital = float(config["virtual_equity_usd"])
     chosen = entry["rules"].get("coins", series)
@@ -877,6 +881,8 @@ def simulate(entry: Mapping[str, Any], series: Series, config: Mapping[str, Any]
     for coin in coins.values():
         for plan in analyst.plans(coin, start):
             waiting.setdefault(plan.at_ms, []).append(plan)
+    if keep is not None:
+        keep |= {"analyst": analyst, "plans": [plan for at in sorted(waiting) for plan in waiting[at]]}
     account = Account(analyst, coins, {**config["limits_per_account"], **entry.get("limits", {})},
                       config["order_rules"]["coins"], capital)
     days: list[float] = []

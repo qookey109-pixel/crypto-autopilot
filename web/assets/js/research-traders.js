@@ -10,7 +10,8 @@ const TRADER_EXITS = {
   trailing_stop: "移動停損", max_holding_time: "到達持有時間上限", ranking: "強弱排名改變", funding_ranking: "資金費率排名改變",
   funding: "資金費率變低", liquidation: "合約被強制平倉", new_listing: "放空滿 14 天",
   losing_days: "連續兩天收盤都在虧", losing_week: "到週末還在虧", trend_ended: "行情改變",
-  liquidity_fell: "美元被抽走，全部賣出", lost_two_lines: "連破兩條線，全部賣出", break_failed: "跌破後又站回，認錯出場"
+  liquidity_fell: "美元被抽走，全部賣出", lost_two_lines: "連破兩條線，全部賣出", break_failed: "跌破後又站回，認錯出場",
+  voices_gone: "多數人改變看法"
 };
 const TRADER_PERIODS = { "1H": "1 小時", "4H": "4 小時", "1D": "1 天" };
 const TRADER_SITUATIONS = {
@@ -54,14 +55,22 @@ function traderHeadNow(row) {
 }
 
 const TRADER_NOT_THE_PERSON = "參考其公開做法的模擬策略，非本人操作或背書";
+const traderNotice = row => row.parts ? "專案自己設計的模擬策略" : TRADER_NOT_THE_PERSON;
 
 function traderModelled(row) {
   const waiting = row.waiting.map(order => `${order.coin} ${order.side === "SHORT" ? "放空" : "買進"} ${number(order.limitPrice, 6)}`);
-  return `這是參考 ${row.inspiredBy} 公開做法的模擬策略，非本人操作或背書，門檻數字是我們訂的。${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
+  const about = row.parts ? "top 是這個專案自己設計的第八位。他聽七位的看法來挑，也有自己的想法，兩種成績分開算。"
+    : `這是參考 ${row.inspiredBy} 公開做法的模擬策略，非本人操作或背書，門檻數字是我們訂的。`;
+  return `${about}${TRADER_HORIZONS[row.horizon]}，一筆最多持有 ${
     row.maximumHoldingHours < 48 ? `${number(row.maximumHoldingHours, 0)} 小時` : `${number(row.maximumHoldingHours / 24, 0)} 天`}。`
     + (row.sizing ? `資金做法：${row.sizing}` : "") + (row.ordersUnfilled ? `送出 ${number(row.ordersPlaced, 0)} 張單，其中 ${number(row.ordersUnfilled, 0)} 張沒等到價格，不算交易。` : "")
     + (waiting.length ? `正在等的單：${waiting.join("、")}。` : "");
 }
+
+// What top earned by hearing the others and by its own ideas.
+const traderParts = row => (row.parts || []).map(part => part.tradeCount
+  ? `${part.name}：${number(part.tradeCount, 0)} 筆，淨損益 ${paperUsd(part.netPnlUsd, { signed: true })}。`
+  : `${part.name}：還沒有交易。`).join("");
 
 // The numbers that decide whether this analyst may buy at all.
 function traderLiquidity({ liquidity }) {
@@ -96,7 +105,7 @@ function traderControls(data) {
 function traderHolding(row, control) {
   if (row.coinsNow) return traderHeadNow(row);
   if (control) return "一開始把資金平均分給所有分析師，之後不調整。";
-  if (row.inspiredBy) return traderModelled(row);
+  if (row.inspiredBy) return traderModelled(row) + traderParts(row);
   if (row.style === "HEDGED") return "買現貨，同時放空一樣多的合約，賺取資金費。只做 Pionex 也有現貨的幣，每天檢查一次。";
   if (row.style === "FUNDING_RANKING") return "每天比較所有幣過去 7 天的資金費率，買最低的三分之一，放空最高的三分之一。";
   if (row.style === "NEW_LISTING_SHORT") return `${formatTradeTime(row.startMs)}才加入，所以不和其他分析師排名次。Pionex 有新的幣上市時，在第一個完整交易日之後放空 14 天，同時買進同樣金額的 100 個舊幣，抵銷大盤漲跌。它的五年歷史測試賺錢，但八項只過五項，沒有合格。這種機會大約一個月一次，其他時間持有現金。舊幣那一邊目前損益 ${paperUsd(row.hedgePnlUsd, { signed: true })}。`;
@@ -322,7 +331,7 @@ function renderTraderTable() {
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>不適用</td><td>不適用</td><td>不適用</td><td>不適用</td></tr>` : `<tr>
     <th scope="row">${ranks.has(row.id) ? `<span class="trader-rank">第 ${ranks.get(row.id)} 名</span>` : row.startMs ? `<span class="trader-rank">${formatTradeTime(row.startMs).slice(5, 10)} 加入</span>` : besides.includes(row) ? `<span class="trader-rank">比較用</span>` : ""}<button class="trader-select" type="button" data-trader="${escapeHtml(row.id)}"
-      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}${row.inspiredBy ? `<br>${TRADER_NOT_THE_PERSON}` : ""}</small>` : ""}</th>
+      aria-pressed="${row.id === traderView.id}">${escapeHtml(traderPerson(row)?.[0] ?? row.name)}</button>${traderPerson(row) ? `<small class="trader-strategy">${escapeHtml(row.name)}${row.inspiredBy ? `<br>${traderNotice(row)}` : ""}</small>` : ""}</th>
     <td>${TRADER_HORIZONS[row.horizon] || (row === data.control ? "對照" : "主管")}</td><td>${paperUsd(row.equityUsd)}</td>
     <td><span class="${row.returnPct < 0 ? "cell-loss" : "cell-pass"}">${paperPercent(row.returnPct, { signed: true })}</span></td>
     <td>${paperPercent(row.maxDrawdownPct)}</td>${row === data.control
@@ -467,7 +476,7 @@ function homeAnalyst(row, place, scale) {
   const what = last && (last.exitedAtMs ? "出場" : { SHORT: "放空", HEDGED: "對沖" }[last.side] ?? "買進");
   const link = homeNode("a", "", homeNode("span", "analyst-place", place),
     homeNode("span", "analyst-name", homeNode("strong", "", TRADER_PEOPLE[row.id]?.[0] ?? row.name), homeNode("span", "", row.name),
-      ...(row.inspiredBy ? [homeNode("small", "", TRADER_NOT_THE_PERSON)] : []),
+      ...(row.inspiredBy ? [homeNode("small", "", traderNotice(row))] : []),
       homeNode("small", "", last ? `${homeTime(last.exitedAtMs ?? last.enteredAtMs)} ${what} ${last.coin}，持倉 ${row.open.length} 筆` : "還沒有交易，持有現金")),
     percentBar(row.returnPct || null, scale),
     homeNode("span", `change ${row.returnPct < 0 ? "fall" : row.returnPct > 0 ? "rise" : ""}`, paperPercent(row.returnPct, { signed: true })));

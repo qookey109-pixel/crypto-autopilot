@@ -297,6 +297,17 @@ test("shows the new analysts first and keeps the earlier ones in the records", a
   await expect(page.locator("#home-analyst-market")).toContainText("另外 1 位準備中。");
 });
 
+test("shows what top earned by hearing the others and by its own ideas", async ({ page }) => {
+  const view = await open(page, SAMPLE, LEAGUE, { ...SEVEN, overlap: [], traders: [{ ...SEVEN.traders[1],
+    ...trader("top", "聽七位，也有自己的想法", "LONG", 4320, 10_050, 2), inspiredBy: "top", main: true, waiting: [], parts: [
+      { name: "聽七位", tradeCount: 3, closedCount: 2, netPnlUsd: 80, averageR: 0.4 },
+      { name: "自己想的", tradeCount: 0, closedCount: 0, netPnlUsd: 0, averageR: null }] }] });
+  await view.locator('[data-trader="top"]').click();
+  await expect(view.locator("#trader-summary")).toContainText("top 是這個專案自己設計的第八位");
+  await expect(view.locator("#trader-summary")).toContainText("聽七位：3 筆，淨損益 +US$80.00。自己想的：還沒有交易。");
+  await expect(view.locator("#trader-table")).not.toContainText("非本人操作或背書");
+});
+
 test("says how much of a trade is borrowed and where it would be taken away", async ({ page }) => {
   await open(page);
   const story = await page.evaluate(() => tradeStory({ coin: "BTC", side: "LONG", enteredAtMs: 1, entryPrice: 100,
