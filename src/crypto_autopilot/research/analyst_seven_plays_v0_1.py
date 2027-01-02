@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Any
 
+from crypto_autopilot.research import analyst_seven_model_v0_1  # noqa: F401 - adds its methods
 from crypto_autopilot.research import analyst_seven_v0_1 as seven
 from crypto_autopilot.research.analyst_seven_v0_1 import (
     DAY_BARS, DAY_MS, FOUR_HOUR_BARS, HOUR_BARS, HOUR_MS, LONG, SHORT,
@@ -424,6 +425,7 @@ class Playbook(Analyst):
     def __init__(self, rules: Mapping[str, Any], cost: float) -> None:
         super().__init__(rules, cost)
         self.plays = [seven.KINDS[play["kind"]](play["rules"], cost) for play in rules["plays"]]
+        self.renews = any(play.renews for play in self.plays)
 
     def see(self, market: Mapping[str, Coin], facts: Mapping[str, Any] | None = None) -> None:
         super().see(market, facts)

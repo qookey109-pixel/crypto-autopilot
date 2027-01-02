@@ -209,6 +209,9 @@ class Position:
 class Analyst:
     """The rules of one analyst. A subclass reads closed bars and never an account."""
 
+    # Whether an order that just ended makes room for the next one at the same moment.
+    renews = False
+
     def __init__(self, rules: Mapping[str, Any], cost: float) -> None:
         self.rules, self.cost = rules, cost
         self.market: Mapping[str, Coin] = {}
@@ -732,6 +735,9 @@ class Account:
         if not at_ms % DAY_MS:
             self.opening, self.halted = self.equity(), False
         self.at_open(at_ms)
+        if self.analyst.renews:
+            for name in [n for n, o in self.orders.items() if at_ms >= o.plan.expires_ms]:
+                self.cancel(name)
         self.choose(plans)
         self.fill_orders(at_ms)
         self.during(at_ms)

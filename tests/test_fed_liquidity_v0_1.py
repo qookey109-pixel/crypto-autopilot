@@ -47,6 +47,7 @@ def test_an_early_page_is_plain_text() -> None:
     Foreign official and international accounts                241,000   +    1,000   -   10,000      239,000
     Others                                                     179,135   +   87,404   -  234,100      153,302
   Deposits with F.R. Banks, other than reserve balances
+    A name with a long gap                                                                                       x
     U.S. Treasury, General Account                             211,566   +   21,283   -  176,423      169,957 
  Total assets                                                       (0)    4,443,718   -    4,962   -    9,383  
     U.S. Treasury, General Account                                           169,957   -   16,529   -  201,876 

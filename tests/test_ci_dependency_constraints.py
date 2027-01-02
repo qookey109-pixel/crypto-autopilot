@@ -14,6 +14,7 @@ EXPECTED = {
     "boto3": "1.43.75",
     "botocore": "1.43.75",
     "jmespath": "1.1.0",
+    "numpy": "2.2.6",
     "pyarrow": "21.0.0",
     "python-dateutil": "2.9.0.post0",
     "s3transfer": "0.19.2",
@@ -55,7 +56,7 @@ class CIDependencyConstraintsTests(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         self.assertEqual(
             project["dependencies"],
-            ["boto3>=1.35,<2", "pyarrow>=18,<22"],
+            ["boto3>=1.35,<2", "numpy>=2.2,<3", "pyarrow>=18,<22"],
         )
 
     def test_current_scientific_workflows_do_not_use_unconstrained_pip_installs(self) -> None:
