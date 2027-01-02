@@ -2,10 +2,10 @@
 
 用幣安歷史看七位分析師的**每一招，在哪種行情賺錢、哪種行情賠錢、資料夠不夠**。規則在 2027-01-02 寫好，當時還沒有任何一招跑過真實歷史。
 
-**狀態：準備好了，還沒執行。** Q 要等七位都做好再一起跑，現在還缺 Arthur Hayes 和 richmanbtc。
+**狀態：七位都定稿，2027-01-02 開啟執行。** 每個版本的規則跑一次，結果在分支 `seven-history-check-v0-1`。
 
 - 設定：`config/seven_history_check_v0_1.json`
-- 授權：`research/receipts/2027-01-02-seven-history-check-v0-1-authority.json`
+- 授權：`research/receipts/2027-01-02-seven-history-check-v0-1-authority.json`，開啟執行見 `v0-2`
 - 計算：`src/crypto_autopilot/research/seven_history_check_v0_1.py`
 - 執行：`scripts/run_seven_history_check_v0_1.py`，由 `.github/workflows/seven-history-check-v0-1.yml` 在 GitHub 上執行
 
@@ -29,7 +29,9 @@ Q 在 2027-01-02 提醒：「歷史會賠的，現在不一定會賠」。所以
 | 成本 | 每次成交 0.05% 手續費加 0.05% 滑價，再加資金費 |
 | 行情 | 專案既有的 6 種，用下單當時已收完的 4 小時 K 線判斷 |
 
-算兩次：先讓每一招單獨交易，看它在各種行情的成績；再讓每位用一個帳戶跑全部招式，和「一直抱著比特幣」及「不交易」比較，也看七位是不是其實都在押同一件事。
+算兩次：先讓每一招單獨交易，看它在各種行情的成績；再讓每位用一個帳戶跑全部招式，和「一直抱著比特幣」及「不交易」比較，也看七位是不是其實都在押同一件事。單招檢查時，不同帳戶共用的同一招只算一次。帳戶檢查時，槓桿、強制平倉和連虧縮小都照即時帳戶的規則。
+
+Arthur Hayes 只用當時已經公布的聯準會數字。richmanbtc 每一年只用當年那個模型，程式會先確認訓練在檢查前一個月就結束，不符就不執行。
 
 ### 怎麼下結論
 

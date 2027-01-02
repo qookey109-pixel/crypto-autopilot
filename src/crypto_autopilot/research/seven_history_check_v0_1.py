@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import statistics
 from array import array
 from collections import OrderedDict, defaultdict
@@ -37,6 +38,8 @@ STEP_MS, DAY_MS, HOUR_MS = seven.STEP_MS, seven.DAY_MS, seven.HOUR_MS
 CLOSED_FROM_MS = utc_ms("2025-08-01T00:00:00Z")
 COLUMNS = 5  # open, high, low, close, volume
 # Any order size is possible. Today's steps do not fit the prices of earlier years.
+# Binance trades some cheap coins by the thousand, as in 1000PEPE.
+THOUSANDS = re.compile(r"^10+(?=[A-Z])")
 FREE_SIZES = (1e-8, 0.0, math.inf, 0.0)
 
 EARNED, LOST, UNCLEAR, TOO_FEW = "EARNED", "LOST", "UNCLEAR", "TOO_FEW"
@@ -102,7 +105,7 @@ def piece_of(series: SymbolSeries, eligibility: Mapping[str, Any]) -> Piece:
     turnover = {month: statistics.median(daily[(month - first) // DAY_MS - days:
                                                (month - first) // DAY_MS])
                 for month in panel.eligible_months(series, eligibility)}
-    return Piece(series.symbol.removesuffix("USDT"), first, bars, series.funding,
+    return Piece(THOUSANDS.sub("", series.symbol.removesuffix("USDT")), first, bars, series.funding,
                  price_step(v for c in candles for v in (c.high, c.low, c.close)), turnover)
 
 
@@ -142,13 +145,33 @@ def methods(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     return [{"analystId": entry["id"], "inspiredBy": entry["inspired_by"], "order": order,
              "name": play["name"], "ruleId": sha256_json([
                  play["kind"], play["rules"], play.get("sides"),
-                 sorted(play.get("coins", rules.get("coins", ())))])[:16]}
+                 sorted(play.get("coins", rules.get("coins", ()))),
+                 # What a method needs to know from outside the market is part of its rule.
+                 *([play["liquidity"], rules["liquidity"]] if "liquidity" in play else ())])[:16]}
             for order, play in enumerate(rules["plays"])]
+
+
+def single_methods(entries: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Every different rule once, as an analyst of its own. Accounts that share it are named.
+
+    It has the common sizes, because the sizes of an account do not change what a method earns
+    for each unit of risk.
+    """
+    found: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        book = playbook(entry)
+        for method in methods(entry):
+            single = found.setdefault(method["ruleId"], {
+                "id": method["ruleId"], "name": method["name"], "kind": book["kind"],
+                "inspired_by": entry["inspired_by"], "accounts": [],
+                "rules": {**book["rules"], "plays": [book["rules"]["plays"][method["order"]]]}})
+            single["accounts"].append(entry["id"])
+    return found
 
 
 def month_plans(
     entries: Sequence[Mapping[str, Any]], pieces: Sequence[Piece], month: int, *,
-    cost: float, lookback_days: int, coins: int,
+    cost: float, lookback_days: int, coins: int, facts: Mapping[str, Any] | None = None,
 ) -> dict[str, list[tuple[int, seven.Plan]]]:
     """All orders that the rules want in one month, before any account decides.
 
@@ -157,13 +180,15 @@ def month_plans(
     end, market = min(next_month(month), CLOSED_FROM_MS), {}
     for index in universe(pieces, month, coins):
         coin = pieces[index].coin(month - lookback_days * DAY_MS, end)
+        if coin.name in market:
+            raise HistoryCheckError(f"two coins are called {coin.name}")
         market[coin.name] = index, coin
     output = {}
     for entry in map(playbook, entries):
         chosen = entry["rules"].get("coins", market)
         seen = {name: coin for name, (_, coin) in market.items() if name in chosen}
         analyst = seven.KINDS[entry["kind"]](entry["rules"], cost)
-        analyst.see(seen)
+        analyst.see(seen, facts)
         output[entry["id"]] = [
             (market[name][0], plan) for name, coin in seen.items()
             for plan in analyst.plans(coin, month) if month <= plan.at_ms < coin.end]
@@ -219,26 +244,47 @@ class HistoryAccount(seven.Account):
                         self.leave(name, part, position.price, at_ms, reason)
 
 
+Orders = Callable[[int], Sequence[tuple[int, seven.Plan]]]
+
+
 def replay(
-    entry: Mapping[str, Any], plans: Iterable[tuple[int, seven.Plan]], lanes: Lanes, *,
-    config: Mapping[str, Any], cost: float, start_ms: int, end_ms: int,
+    entry: Mapping[str, Any], orders: Orders, lanes: Lanes, *, config: Mapping[str, Any],
+    cost: float, start_ms: int, end_ms: int, facts: Mapping[str, Any] | None = None,
+    sink: Callable[[list[dict[str, Any]]], None] | None = None,
 ) -> tuple[HistoryAccount, list[float]]:
-    """Trade the plans candle by candle. Days without an order or position are skipped."""
-    entry, waiting = playbook(entry), defaultdict(list)
-    for index, plan in plans:
-        waiting[plan.at_ms].append((index, plan))
-    times, following = sorted(waiting), 0
+    """Trade candle by candle. Days without an order or position are skipped.
+
+    ``orders`` gives the plans of one month, so that only one month of them is in memory. With a
+    ``sink`` the finished trades leave the account once a month.
+    """
+    entry = playbook(entry)
+    analyst = seven.KINDS[entry["kind"]](entry["rules"], cost)
+    analyst.see({}, facts)  # The orders are known, so only the facts still matter.
     account = HistoryAccount(
-        seven.KINDS[entry["kind"]](entry["rules"], cost), lanes,
-        {**config["limits_per_account"], **entry.get("limits", {})},
+        analyst, lanes, {**config["limits_per_account"], **entry.get("limits", {})},
         defaultdict(lambda: FREE_SIZES), float(config["virtual_equity_usd"]))
+
+    def hand_over() -> None:
+        if sink and account.closed:
+            sink(list(account.closed))
+            account.closed.clear()
     days: list[float] = []
-    at = start_ms
+    at, loaded_until = start_ms, start_ms
+    waiting: dict[int, list[tuple[int, seven.Plan]]] = {}
+    times: list[int] = []
+    following = 0
     while at < end_ms:
+        if at >= loaded_until:
+            hand_over()
+            month = panel.month_start(at)
+            loaded_until, waiting, following = next_month(month), defaultdict(list), 0
+            for index, plan in orders(month):
+                waiting[plan.at_ms].append((index, plan))
+            times = sorted(waiting)
         while following < len(times) and times[following] < at:
             following += 1
         if not account.held and not account.orders and not at % DAY_MS:
-            upcoming = times[following] if following < len(times) else end_ms
+            upcoming = times[following] if following < len(times) else loaded_until
             quiet = (min(upcoming, end_ms) - at) // DAY_MS
             if quiet:
                 days += [account.cash] * quiet
@@ -246,16 +292,15 @@ def replay(
                 continue
         account.leave_gone(at, end_ms)
         now = waiting.get(at, ())
-        taken = {item.plan.coin for item in (*account.held.values(), *account.orders.values())}
         for index, plan in now:
-            # A second method in a coin may stay longer than the first, so the stretch moves on.
-            if plan.coin not in taken or account.limits.get("plays_share_a_coin"):
-                lanes.now[plan.coin] = index, panel.month_start(at)
+            # The newest stretch also holds the days since the entry of an open position.
+            lanes.now[plan.coin] = index, panel.month_start(at)
         value = account.step(at, [plan for _, plan in now])
         at += STEP_MS
         if not at % DAY_MS:
             days.append(value)
     account.leave_gone(end_ms, end_ms)
+    hand_over()
     return account, days
 
 
@@ -387,7 +432,7 @@ def account_report(
     for value in values:
         top = max(top, value)
         fall = max(fall, 1 - value / top)
-    marks = [values[(at - start_ms) // DAY_MS] for at in boundaries]
+    marks = [max(values[(at - start_ms) // DAY_MS], 0.01) for at in boundaries]
     return {"returnPct": round((values[-1] / capital - 1) * 100, 2),
             "maxDrawdownPct": round(fall * 100, 2),
             "yearReturnPct": [round((b / a - 1) * 100, 2)
@@ -397,7 +442,7 @@ def account_report(
 def overlap(days: Mapping[str, Sequence[float]], capital: float) -> dict[str, dict[str, float]]:
     """How much the accounts move together from week to week. 1 is the same, 0 is unrelated."""
     def weekly(values: Sequence[float]) -> list[float]:
-        marks = [capital, *values][::7]
+        marks = [max(value, 0.01) for value in [capital, *values][::7]]
         return [b / a - 1 for a, b in zip(marks, marks[1:], strict=False)]
     moves = {name: weekly(values) for name, values in days.items()}
     moving = {name: row for name, row in moves.items() if len(set(row)) > 1}
