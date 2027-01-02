@@ -225,17 +225,9 @@ class Lanes(Mapping[str, seven.Coin]):
 class HistoryAccount(seven.Account):
     """The same account. It also closes what an exchange stopped trading."""
 
-    def add(self, order: seven.Order, part: int, size: float, at_ms: int) -> None:
-        """Remember what the whole plan could lose. A small win of one share and a loss of all
-        shares would otherwise count the same in an average."""
-        super().add(order, part, size, at_ms)
-        self.held[self.key(order.plan)].marks["whole_risk"] = sum(
-            size * self.analyst.unit_risk(share.limit, [share]) / share.share
-            for size, share in zip(order.sizes, order.plan.parts, strict=True))
-
     def row(self, position: seven.Position) -> dict[str, Any]:
         return {**super().row(position), "order": position.plan.order,
-                "riskUsd": position.marks.get("whole_risk", position.risk_usd)}
+                "riskUsd": position.risk_usd}
 
     def leave_gone(self, at_ms: int, last: int) -> None:
         for name in sorted({*self.held, *self.orders}):
