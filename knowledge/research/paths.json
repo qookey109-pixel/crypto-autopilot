@@ -3551,6 +3551,16 @@
           "topic": "habit_one_side",
           "evidence": "hypothesis",
           "invalid_if": "回測假設兩邊都會成交，讓部位看起來一直是零。"
+        },
+        {
+          "topic": "habit_net_coins",
+          "evidence": "hypothesis",
+          "invalid_if": "只看翻倍的幣，或把剩下的部位當成零成本，忽略它回跌也是虧損。"
+        },
+        {
+          "topic": "call_ledger",
+          "evidence": "definition",
+          "invalid_if": "只收錄說中的發言，或等結果出來才決定期限和目標。"
         }
       ]
     },

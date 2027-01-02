@@ -79,6 +79,8 @@
     "INDECISION": ["ENTRY"]
   },
   "exceptions": {
+    "note.habit_net_coins": ["EXIT", "RISK"],
+    "note.call_ledger": ["TESTING"],
     "note.account_ratio": ["DATA"],
     "note.aggressor_delta": ["DATA"],
     "note.annual_carry": ["ENTRY"],
@@ -436,6 +438,10 @@
           "TESTING"
         ],
         "note.habit_two_hands": [
+          "RISK"
+        ],
+        "note.habit_net_coins": [
+          "EXIT",
           "RISK"
         ]
       },

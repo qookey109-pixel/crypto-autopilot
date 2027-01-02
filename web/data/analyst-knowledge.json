@@ -3,7 +3,7 @@
  "authority": false,
  "mode": "REFERENCE_ONLY",
  "affectsDecision": false,
- "revision": "09786d357fe0a6f0c8c60a92e51937b4339e32b73f67587b5fb07d0cf0a57495",
+ "revision": "d64e171281de56f27549988d924e4c23a2847f2db7e7919a843ab0eb1422c54d",
  "shown": 3,
  "names": {
   "use": {
@@ -60,16 +60,20 @@
     ],
     "EXIT": [
      {
-      "id": "indicator.atr",
-      "why": "SHARED"
+      "id": "note.habit_net_coins",
+      "why": "OWN"
      },
      {
-      "id": "note.stop_race",
+      "id": "indicator.atr",
       "why": "SHARED"
      },
      {
       "id": "strategy.range_bounce",
       "why": "COUNTER"
+     },
+     {
+      "id": "note.stop_race",
+      "why": "SHARED"
      },
      {
       "id": "note.rej_false_break",
@@ -88,6 +92,10 @@
      {
       "id": "strategy.range_bounce",
       "why": "COUNTER"
+     },
+     {
+      "id": "note.habit_net_coins",
+      "why": "OWN"
      },
      {
       "id": "indicator.atr",
@@ -1266,6 +1274,13 @@
    "text": "CryptoCred 在趨勢用移動停損，在盤整用固定目標。他也不會自動把停損移到成本價，因為價格常回頭碰重要價位。",
    "limit": "出場後才決定這次是趨勢還是盤整。",
    "path": "knowledge/research/risk.md#note-habit_exit_regime"
+  },
+  "note.habit_net_coins": {
+   "title": "翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？",
+   "status": "UNTESTED",
+   "text": "漲一倍時賣掉一部分拿回本金，剩下的繼續抱。Q 的研究文件提到 2140 的直播有這個章節，但沒有取得逐字內容。文件裡的比例是一位受訪者自己調整的：虧 10% 停損、漲 75% 保本、漲 100% 賣一半，不是 Sam 的規則。",
+   "limit": "只看翻倍的幣，或把剩下的部位當成零成本，忽略它回跌也是虧損。",
+   "path": "knowledge/research/risk.md#note-habit_net_coins"
   },
   "note.habit_news_reaction": {
    "title": "利多出來卻不漲，代表什麼？",

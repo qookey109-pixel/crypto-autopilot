@@ -2103,3 +2103,19 @@ Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天�
 **判讀限制**　沒有下載原始紀錄重算，就把第三方統計當成已經核對的事實。
 
 延伸查閱　[AOA 公開紀錄統計，第三方](https://economybloc.com/article/130051/) · [AOA 公開紀錄另一份統計，第三方](https://sigbtc.pro/ko/community/analysis-board/post/15375)
+
+<a id="note-habit_net_coins"></a>
+
+## 翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+漲一倍時賣掉一部分拿回本金，剩下的繼續抱。Q 的研究文件提到 2140 的直播有這個章節，但沒有取得逐字內容。文件裡的比例是一位受訪者自己調整的：虧 10% 停損、漲 75% 保本、漲 100% 賣一半，不是 Sam 的規則。
+
+> 計算示例｜花 1,000 元買 100 枚，漲到每枚 20 元，賣 50 枚扣 0.1% 手續費收回 999 元，還差 1 元才回本。同時另有 6 個幣沒翻倍，各虧 10%，共虧 600 元，剩下的 50 枚要再賣到 601 元以上，全部加起來才賺錢。
+
+**核對方式**　用同一批進場比較翻倍全賣、賣一半續抱、全程移動停損，沒翻倍和下架的幣都要算。一份澳洲股票測試中，漲到目標就賣掉一部分會讓回落變小，但報酬也都變低。
+
+**判讀限制**　只看翻倍的幣，或把剩下的部位當成零成本，忽略它回跌也是虧損。
+
+延伸查閱　[分批停利測試，澳洲股票](https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work) · [Odean 處分效果研究](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf)
