@@ -4,7 +4,7 @@
 
 [回知識庫](README.md) · [標籤原檔](tags.json) · [目錄資料](catalog.json)
 
-共 935 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
+共 942 筆知識和 5 個變化版，依用途、可信度和使用者整理。原文沒有搬動，點名稱會回到原本的頁面。目前沒有任何規則通過專案的歷史驗證，「待驗證」只能在研究區試。
 
 ## 依用途
 
@@ -13,9 +13,9 @@
 | 用途 | 筆數 |
 | --- | ---: |
 | 判斷行情 | 116 |
-| 進場 | 276 |
-| 出場 | 184 |
-| 風險控制 | 166 |
+| 進場 | 280 |
+| 出場 | 186 |
+| 風險控制 | 169 |
 | 測試與成交 | 233 |
 | 讀懂資料 | 191 |
 
@@ -23,7 +23,7 @@
 
 | 狀態 | 筆數 |
 | --- | ---: |
-| 待驗證 | 324 |
+| 待驗證 | 331 |
 | 測過，不合格 | 13 |
 | 已有測試結論 | 20 |
 | 背景知識，不需要測 | 583 |
@@ -95,7 +95,7 @@
 | [幣種分類與連動](research/paths.md#path-coin_classes) | 風險控制、讀懂資料 | 2 | 1 | 0 |
 | [詐騙與授權風險](research/paths.md#path-scam_check) | 風險控制 | 3 | 0 | 0 |
 | [免費資料從哪裡來](research/paths.md#path-free_data) | 讀懂資料 | 4 | 0 | 0 |
-| [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 1 | 10 | 0 |
+| [交易者常用的進出場習慣](research/paths.md#path-trade_habits) | 進場、出場 | 1 | 17 | 0 |
 | [其他淘汰的做法](research/paths.md#path-rejected_ideas) | 測試與成交 | 0 | 0 | 10 |
 | [基本條目](research/paths.md#path-basics) | 測試與成交 | 37 | 12 | 4 |
 
@@ -179,6 +179,9 @@
 - [強勢突破不回測，等回測會錯過多少？](research/execution.md#note-habit_no_retest)　進場，待驗證
 - [怎樣才算乾淨的假突破？](research/market.md#note-habit_clean_cross)　進場，待驗證
 - [趨勢盤和盤整盤該用同一種出場嗎？](research/risk.md#note-habit_exit_regime)　出場，待驗證
+- [同一個支撐被測試越多次，會越強還是越弱？](research/market.md#note-habit_level_wear)　進場、風險控制，待驗證
+- [突破後多久才回測，會影響勝率嗎？](research/execution.md#note-habit_late_retest)　進場，待驗證
+- [指標和持倉方向相反時，先收一部分有用嗎？](research/risk.md#note-habit_divergence_trim)　出場，待驗證
 
 反例，專案測過不合格，不能當規則：[假突破反向](entries/strategy/failed_breakout.md)、[假突破後放空，比一般放空好，為什麼仍然不合格？](research/failures.md#note-rej_false_break)
 
@@ -191,6 +194,7 @@
 - [解鎖量會使可流通供給增加多少？](research/market.md#note-unlock_supply)　風險控制，背景知識，不需要測
 - [解鎖相當於幾日成交量](research/market.md#note-unlock_liquidity)　風險控制，待驗證
 - [利多出來卻不漲，代表什麼？](research/market.md#note-habit_news_reaction)　進場，待驗證
+- [空單已經賺到大部分跌幅，還要抱最後一段嗎？](research/risk.md#note-habit_cover_most)　出場，待驗證
 
 反例，專案測過不合格，不能當規則：[放空新幣五年賺 187.7%，為什麼不合格？](research/failures.md#note-rej_new_short)、[買強幣、空弱幣，賺的到底是哪一邊？](research/failures.md#note-rej_rank_sides)
 
@@ -227,6 +231,7 @@
 - [三個流動性數字的單位一樣嗎？](research/validation.md#note-liq_units)　測試與成交，背景知識，不需要測
 - [每週的流動性資料，最早哪一天能用？](research/validation.md#note-liq_release)　測試與成交，背景知識，不需要測
 - [怎麼把流動性說成寬鬆、收緊或看不出來？](research/market.md#note-liq_direction)　判斷行情，待驗證
+- [只在溢價極端時才收租，會比一直做好嗎？](research/risk.md#note-habit_extreme_basis)　進場、風險控制，待驗證
 
 反例，專案測過不合格，不能當規則：[挑時機做資金費率對沖，為什麼輸給一直對沖？](research/failures.md#note-rej_hedge_timing)、[一般費用下獲利，成本加壓後還成立嗎？](research/failures.md#note-cost_reversal)、[買強幣、空弱幣，賺的到底是哪一邊？](research/failures.md#note-rej_rank_sides)
 
@@ -242,6 +247,8 @@
 - [頭肩頂](entries/chart_pattern/head_shoulders_top.md)　進場，待驗證
 - [旗形](entries/chart_pattern/flag.md)　進場，待驗證
 - [虧損的部位不過週末，在全年無休的幣圈怎麼用？](research/risk.md#note-habit_weekend)　出場，待驗證
+- [Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？](research/market.md#note-habit_quiet_box)　進場，待驗證
+- [連續虧損時把單筆風險調小，會改善結果嗎？](research/risk.md#note-habit_losing_shrink)　風險控制，待驗證
 
 反例，專案測過不合格，不能當規則：[通道突破（唐奇安）](entries/strategy/channel_breakout.md)、[買突破的做法，為什麼只有大漲那年賺錢？](research/failures.md#note-rej_breakout)
 

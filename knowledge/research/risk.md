@@ -2119,3 +2119,67 @@ Peter Brandt 星期五收盤還在虧就出場，2025 年又補充連續兩天�
 **判讀限制**　只看翻倍的幣，或把剩下的部位當成零成本，忽略它回跌也是虧損。
 
 延伸查閱　[分批停利測試，澳洲股票](https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work) · [Odean 處分效果研究](https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/areinvestorsreluctant.pdf)
+
+<a id="note-habit_cover_most"></a>
+
+## 空單已經賺到大部分跌幅，還要抱最後一段嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+GCR 的貼文整理提到，已經拿到預期跌幅的 70% 到 90%，就該重新考慮要不要為了剩下的一點繼續抱。內容是別人轉述。
+
+> 計算示例｜100 放空、目標 40。跌到 52 時賺 48，已經是預期的 80%。再抱下去最多多賺 12，反彈到 70 卻會少賺 18。
+
+**核對方式**　目標價要在進場前寫好。和固定停利、移動停損用同一批空單比較，並計入資金費。
+
+**判讀限制**　看到反彈後才把目標改近，讓每一筆都像是賺到八成。
+
+延伸查閱　[GCR 貼文三十則整理，轉述](https://www.techflowpost.com/en-US/article/11871) · [GCR 貼文整理，轉述](https://cryptonarratives.substack.com/p/compilation-of-the-best-gcr-nuggets)
+
+<a id="note-habit_divergence_trim"></a>
+
+## 指標和持倉方向相反時，先收一部分有用嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 在問答中說，1 小時、4 小時或日線出現和持倉相反的背離，他會先收一部分。他沒有說收多少，所以比例要自己先訂。
+
+> 計算示例｜背離時賺 2 倍風險，先收三分之一。之後回到 1 倍出場，平均 1.33 倍，比不收的 1 倍好。若漲到 5 倍才出場，平均只有 4 倍。
+
+**核對方式**　背離要等轉折確認後才算，確認晚了幾根就用那時的價格。大漲行情要分開統計。
+
+**判讀限制**　用事後才看得出來的高點標記背離，再用高點的價格當成出場價。
+
+延伸查閱　[CryptoCred｜問答 2018](https://xamanap.medium.com/q-a-with-cryptocred-bbcc680ba713) · [相對強弱指標](../entries/indicator/rsi.md)
+
+<a id="note-habit_losing_shrink"></a>
+
+## 連續虧損時把單筆風險調小，會改善結果嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+Peter Brandt 在 2011 年說，平常一筆約冒 1% 的風險，開始虧損後會降到 0.75%、0.5%，最低到 0.25%，開始賺錢後再放大。
+
+> 計算示例｜連虧 4 筆，固定 1% 約虧 3.94%。改成 1%、0.75%、0.5%、0.25%，約虧 2.48%。之後第一筆賺 3 倍風險，固定的賺回 3%，縮小的只賺回 0.75%。
+
+**核對方式**　虧損會縮小，但賺回來也變慢。用整個帳戶的淨值和最大回落比較，不看勝率。什麼時候放大也要先寫好。
+
+**判讀限制**　只看連虧那一段，沒有算之後少賺的部分。
+
+延伸查閱　[Peter Brandt｜訪談 2011](https://www.peterlbrandt.com/wp-content/uploads/2017/05/03.16.2011-Mercenary-Traders-Interview-With-a-Trading-Legend-Pts-1-8.pdf) · [風險與部位](../../docs/RISK_POSITION_SIZING_V0_1.md)
+
+<a id="note-habit_extreme_basis"></a>
+
+## 只在溢價極端時才收租，會比一直做好嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+BitMEX 約 2017 年的文章提到，可以在市場極度緊張時建立收租部位，等溢價恢復正常就平倉，不必抱到到期。文章沒有標作者，也不是明確的門檻規則。
+
+> 計算示例｜剩 30 天的期貨年化溢價 100%，價差約 8.22%。10 天後溢價降到 20%，剩 20 天的價差約 1.10%，扣成本前約賺 7.12%。
+
+**核對方式**　專案測過挑時機做資金費率對沖，輸給一直對沖。新差別只有極端才做，要先固定門檻並算進沒有機會的日子。
+
+**判讀限制**　用最大溢價那一天當進場點，或忽略溢價擴大時合約那邊要補的保證金。
+
+延伸查閱　[BitMEX｜期貨溢價的波動，約 2017 年](https://www.bitmex.com/blog/bitcoin-basis-volatility) · [資金費率資料規格](../../docs/SIMULATION_FUNDING_ADMISSION_V0_1.md)

@@ -79,6 +79,13 @@
     "INDECISION": ["ENTRY"]
   },
   "exceptions": {
+    "note.habit_level_wear": ["ENTRY", "RISK"],
+    "note.habit_late_retest": ["ENTRY"],
+    "note.habit_quiet_box": ["ENTRY"],
+    "note.habit_cover_most": ["EXIT"],
+    "note.habit_divergence_trim": ["EXIT"],
+    "note.habit_losing_shrink": ["RISK"],
+    "note.habit_extreme_basis": ["ENTRY", "RISK"],
     "note.habit_net_coins": ["EXIT", "RISK"],
     "note.call_ledger": ["TESTING"],
     "note.account_ratio": ["DATA"],
@@ -365,6 +372,16 @@
         ],
         "note.habit_exit_regime": [
           "EXIT"
+        ],
+        "note.habit_level_wear": [
+          "ENTRY",
+          "RISK"
+        ],
+        "note.habit_late_retest": [
+          "ENTRY"
+        ],
+        "note.habit_divergence_trim": [
+          "EXIT"
         ]
       },
       "counterexamples": [
@@ -418,6 +435,12 @@
         ],
         "note.habit_weekend": [
           "EXIT"
+        ],
+        "note.habit_quiet_box": [
+          "ENTRY"
+        ],
+        "note.habit_losing_shrink": [
+          "RISK"
         ]
       },
       "counterexamples": [
@@ -476,6 +499,10 @@
         ],
         "note.liq_direction": [
           "REGIME"
+        ],
+        "note.habit_extreme_basis": [
+          "ENTRY",
+          "RISK"
         ]
       },
       "counterexamples": [
@@ -501,6 +528,9 @@
         ],
         "note.habit_news_reaction": [
           "ENTRY"
+        ],
+        "note.habit_cover_most": [
+          "EXIT"
         ]
       },
       "counterexamples": [

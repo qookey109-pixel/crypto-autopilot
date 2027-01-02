@@ -1201,3 +1201,19 @@ CryptoCred 說大盤整後的第一段常常不給回測，強趨勢時他把橫
 **判讀限制**　回測假設兩邊都會成交，讓部位看起來一直是零。
 
 延伸查閱　[對 richmanbtc 教材的批評](https://web-lukes.info/articles/richmanbtc-mlbot-nanpin-problem) · [richmanbtc｜公開教學](https://qiita.com/richmanbtc/items/05916384bf9d2b1e2f35)
+
+<a id="note-habit_late_retest"></a>
+
+## 突破後多久才回測，會影響勝率嗎？
+
+**待驗證假說** · [回導讀](paths.md#path-trade_habits)
+
+CryptoCred 說好的突破會很快離開，隔很久才第一次回測的價位，比一到三小時內就回測可靠。時間和離開的距離都要先換成數字。
+
+> 計算示例｜3 小時內就回測的 40 次中 16 次成功，是 40%。隔 24 小時以上的 25 次中 14 次成功，是 56%。
+
+**核對方式**　沒有回來的突破也要記下來，不然會高估等回測的做法。時間分界在看資料前就固定。
+
+**判讀限制**　只比較有回測的突破，或看完結果才選分界時間。
+
+延伸查閱　[CryptoCred｜進場方式，影片摘要](https://www.youtube.com/watch?v=7mnz-JxhHnk) · [CryptoCred｜支撐壓力早期課程，影片摘要](https://www.youtube.com/watch?v=azB9Q_9MYsI)

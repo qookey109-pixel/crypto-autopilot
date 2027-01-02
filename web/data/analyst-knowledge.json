@@ -3,7 +3,7 @@
  "authority": false,
  "mode": "REFERENCE_ONLY",
  "affectsDecision": false,
- "revision": "d64e171281de56f27549988d924e4c23a2847f2db7e7919a843ab0eb1422c54d",
+ "revision": "ddd912e6020722a919014f3d2c3dea382178429a3e51f3554b9c21c1e40f1b42",
  "shown": 3,
  "names": {
   "use": {
@@ -214,6 +214,14 @@
       "why": "OWN"
      },
      {
+      "id": "note.habit_level_wear",
+      "why": "OWN"
+     },
+     {
+      "id": "note.habit_late_retest",
+      "why": "OWN"
+     },
+     {
       "id": "note.rej_false_break",
       "why": "COUNTER"
      }
@@ -236,6 +244,10 @@
       "why": "OWN"
      },
      {
+      "id": "note.habit_divergence_trim",
+      "why": "OWN"
+     },
+     {
       "id": "indicator.atr",
       "why": "SHARED"
      },
@@ -250,16 +262,20 @@
     ],
     "RISK": [
      {
-      "id": "indicator.atr",
-      "why": "SHARED"
+      "id": "note.habit_level_wear",
+      "why": "OWN"
      },
      {
-      "id": "note.loss_budget",
+      "id": "indicator.atr",
       "why": "SHARED"
      },
      {
       "id": "strategy.failed_breakout",
       "why": "COUNTER"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
      },
      {
       "id": "note.gap_stress",
@@ -364,12 +380,16 @@
       "why": "OWN"
      },
      {
-      "id": "indicator.atr",
-      "why": "SHARED"
+      "id": "note.habit_cover_most",
+      "why": "OWN"
      },
      {
       "id": "note.rej_new_short",
       "why": "COUNTER"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
      },
      {
       "id": "note.stop_race",
@@ -796,6 +816,10 @@
       "why": "OWN"
      },
      {
+      "id": "note.habit_extreme_basis",
+      "why": "OWN"
+     },
+     {
       "id": "note.cost_reversal",
       "why": "COUNTER"
      },
@@ -832,12 +856,16 @@
       "why": "OWN"
      },
      {
-      "id": "indicator.atr",
-      "why": "SHARED"
+      "id": "note.habit_extreme_basis",
+      "why": "OWN"
      },
      {
       "id": "note.rej_hedge_timing",
       "why": "COUNTER"
+     },
+     {
+      "id": "indicator.atr",
+      "why": "SHARED"
      },
      {
       "id": "note.loss_budget",
@@ -976,6 +1004,10 @@
       "why": "OWN"
      },
      {
+      "id": "note.habit_quiet_box",
+      "why": "OWN"
+     },
+     {
       "id": "note.rej_breakout",
       "why": "COUNTER"
      }
@@ -1008,16 +1040,20 @@
     ],
     "RISK": [
      {
-      "id": "indicator.atr",
-      "why": "SHARED"
+      "id": "note.habit_losing_shrink",
+      "why": "OWN"
      },
      {
-      "id": "note.loss_budget",
+      "id": "indicator.atr",
       "why": "SHARED"
      },
      {
       "id": "strategy.channel_breakout",
       "why": "COUNTER"
+     },
+     {
+      "id": "note.loss_budget",
+      "why": "SHARED"
      },
      {
       "id": "note.gap_stress",
@@ -1268,12 +1304,54 @@
    "limit": "先看到後來下跌，才說這次穿越很乾淨。",
    "path": "knowledge/research/market.md#note-habit_clean_cross"
   },
+  "note.habit_cover_most": {
+   "title": "空單已經賺到大部分跌幅，還要抱最後一段嗎？",
+   "status": "UNTESTED",
+   "text": "GCR 的貼文整理提到，已經拿到預期跌幅的 70% 到 90%，就該重新考慮要不要為了剩下的一點繼續抱。內容是別人轉述。",
+   "limit": "看到反彈後才把目標改近，讓每一筆都像是賺到八成。",
+   "path": "knowledge/research/risk.md#note-habit_cover_most"
+  },
+  "note.habit_divergence_trim": {
+   "title": "指標和持倉方向相反時，先收一部分有用嗎？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 在問答中說，1 小時、4 小時或日線出現和持倉相反的背離，他會先收一部分。他沒有說收多少，所以比例要自己先訂。",
+   "limit": "用事後才看得出來的高點標記背離，再用高點的價格當成出場價。",
+   "path": "knowledge/research/risk.md#note-habit_divergence_trim"
+  },
   "note.habit_exit_regime": {
    "title": "趨勢盤和盤整盤該用同一種出場嗎？",
    "status": "UNTESTED",
    "text": "CryptoCred 在趨勢用移動停損，在盤整用固定目標。他也不會自動把停損移到成本價，因為價格常回頭碰重要價位。",
    "limit": "出場後才決定這次是趨勢還是盤整。",
    "path": "knowledge/research/risk.md#note-habit_exit_regime"
+  },
+  "note.habit_extreme_basis": {
+   "title": "只在溢價極端時才收租，會比一直做好嗎？",
+   "status": "UNTESTED",
+   "text": "BitMEX 約 2017 年的文章提到，可以在市場極度緊張時建立收租部位，等溢價恢復正常就平倉，不必抱到到期。文章沒有標作者，也不是明確的門檻規則。",
+   "limit": "用最大溢價那一天當進場點，或忽略溢價擴大時合約那邊要補的保證金。",
+   "path": "knowledge/research/risk.md#note-habit_extreme_basis"
+  },
+  "note.habit_late_retest": {
+   "title": "突破後多久才回測，會影響勝率嗎？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 說好的突破會很快離開，隔很久才第一次回測的價位，比一到三小時內就回測可靠。時間和離開的距離都要先換成數字。",
+   "limit": "只比較有回測的突破，或看完結果才選分界時間。",
+   "path": "knowledge/research/execution.md#note-habit_late_retest"
+  },
+  "note.habit_level_wear": {
+   "title": "同一個支撐被測試越多次，會越強還是越弱？",
+   "status": "UNTESTED",
+   "text": "CryptoCred 在教學影片裡認為第一次測試最好，次數越多越弱，因為想買的人已經買完。先固定價位的寬度和兩次測試至少隔幾根，再依次數分組。",
+   "limit": "等價格跌破後才回頭數測試次數，或把連續幾根碰到同一價位算成好幾次。",
+   "path": "knowledge/research/market.md#note-habit_level_wear"
+  },
+  "note.habit_losing_shrink": {
+   "title": "連續虧損時把單筆風險調小，會改善結果嗎？",
+   "status": "UNTESTED",
+   "text": "Peter Brandt 在 2011 年說，平常一筆約冒 1% 的風險，開始虧損後會降到 0.75%、0.5%，最低到 0.25%，開始賺錢後再放大。",
+   "limit": "只看連虧那一段，沒有算之後少賺的部分。",
+   "path": "knowledge/research/risk.md#note-habit_losing_shrink"
   },
   "note.habit_net_coins": {
    "title": "翻倍後賣一半，留下的「淨利幣」真的沒有風險嗎？",
@@ -1302,6 +1380,13 @@
    "text": "一篇批評指出，下跌時買單一直成交、賣單碰不到，部位就越積越多。那只是推論，沒有附測試，所以先當待驗證的風險。",
    "limit": "回測假設兩邊都會成交，讓部位看起來一直是零。",
    "path": "knowledge/research/execution.md#note-habit_one_side"
+  },
+  "note.habit_quiet_box": {
+   "title": "Peter Brandt 的長方形突破，具體要多久、多窄、多安靜？",
+   "status": "UNTESTED",
+   "text": "他 2026 年說喜歡 8 到 12 週，最長約 14 週，高低差約 15% 以內，14 日 ADX 低於約 12，突破上緣再加 30 日 ATR 的 50% 才買。2024 年說 8 到 16 週，加的幅度依長短從約 20% 到接近 100%。",
+   "limit": "把兩次訪談的數字混在一起，或挑事後最賺的緩衝幅度。",
+   "path": "knowledge/research/market.md#note-habit_quiet_box"
   },
   "note.habit_scale_against": {
    "title": "逆勢小量加碼，勝率高就安全嗎？",
